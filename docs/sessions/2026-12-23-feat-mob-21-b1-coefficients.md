@@ -41,7 +41,7 @@ Afficher sur le téléphone les coefficients à la place des crédits quand l'é
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Que faire des crédits du semestre en tête du détail et sur la carte de la liste, en mode coefficients ? | **Masquer partout** (chef, 23 déc.) : détail par le marqueur du serveur, liste par la copie de l'identité de l'école. | Fait |
-| 2 | Après un changement de réglage par l'administration, la liste suit-elle tout de suite ? | Non : la copie de l'identité se met à jour en arrière-plan et prend effet au lancement suivant, alors que le détail suit tout de suite (marqueur du serveur). Pendant ce temps, la carte peut montrer « 30 crédits » et le détail des coefficients. Proposition : Codex ajoute le marqueur à la réponse de la liste (`mes-publications`), le téléphone le lit, et `modeResultats.js` disparaît. Sinon, on accepte le décalage d'un lancement, rare (le réglage change une fois). | À trancher par le coordinateur |
+| 2 | Après un changement de réglage par l'administration, la liste suit-elle tout de suite ? | Non : la copie de l'identité se met à jour en arrière-plan et prend effet au lancement suivant, alors que le détail suit tout de suite (marqueur du serveur). Pendant ce temps, la carte peut montrer « 30 crédits » et le détail des coefficients. Proposition : Codex ajoute le marqueur à la réponse de la liste (`mes-publications`), le téléphone le lit, et `modeResultats.js` disparaît. Sinon, on accepte le décalage d'un lancement, rare (le réglage change une fois). **Tranché par le chef le 23 déc. : marqueur du serveur, sur cette branche, avant la fusion de #602.** Consigne à Codex : `boites/codex/entree/2026-12-23-0911-mob-21-b1-marqueur-liste.md`. | Décidé, en cours |
 
 ## Grille des 14 questions
 
@@ -65,7 +65,7 @@ Afficher sur le téléphone les coefficients à la place des crédits quand l'é
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par le coordinateur (`relecture-branche`), puis trancher la question 2.
+1. Codex ajoute `mode_affichage_resultats` à la racine de `GET /api/evaluations/mes-publications` (question 2, décidée), puis le téléphone lit ce marqueur dans `etudes/resultatsApi.js`, la carte le suit, et `etudes/modeResultats.js` est retiré. Ensuite, relecture par le coordinateur (`relecture-branche`).
 2. Le chef essaie le détail d'un semestre sur son téléphone, base de démo en mode `coefficients` (réglage dans « Identité et marque » du site), puis en mode `credits`.
 3. Lot DOC proposé par Codex pour les relevés privés (hors de ce lot).
 
@@ -84,8 +84,8 @@ dans le dossier ..\travaux-planner\mob-21-b1.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/application/mob-21-retours-demo-hestim.md (§ 4, B1) et cette fiche (docs/sessions/2026-12-23-feat-mob-21-b1-coefficients.md).
 Fait : écrans du téléphone (détail en coefficients, tête et carte sans crédits), tests, fiche, fichier du module.
-Reste : relecture du coordinateur ; question 2 (marqueur dans la liste, ou décalage d'un lancement accepté) ; essai du chef sur son téléphone.
-Questions en attente : la 2.
+Reste : marqueur de la liste (Codex côté serveur, puis le téléphone ; question 2 décidée par le chef le 23 déc.) ; relecture du coordinateur ; essai du chef sur son téléphone.
+Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur dans les commits.
 ```
