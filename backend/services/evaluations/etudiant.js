@@ -1,4 +1,4 @@
-// Lit les instantanés actifs du compte étudiant et les coefficients de leur maquette publiée.
+// Lit les instantanés actifs de l'étudiant, le mode d'affichage de son école et les coefficients publiés.
 import { col, Op, Transaction } from "sequelize";
 import { enTransaction } from "../../models/acces.js";
 import {
@@ -57,13 +57,24 @@ function vueEtudiante(resultat) {
     };
 }
 
+async function lireModeAffichageResultats(transaction) {
+    const reglage = await ConfigurationEtablissement.findByPk(1, {
+        attributes: ["mode_affichage_resultats"], raw: true, transaction,
+    });
+    return reglage?.mode_affichage_resultats === "coefficients" ? "coefficients" : "credits";
+}
+
 export async function listerPublicationsEtudiant(user, query) {
     const filtre = filtreDemande(query);
     const { page, limite, offset } = pagination(query);
-    const { rows, count } = await ResultatEvaluation.findAndCountAll({
-        ...publicationsActives(user, filtre), order: [["id_contexte", "DESC"]], limit: limite, offset,
+    const options = publicationsActives(user, filtre);
+    return enTransaction({ isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ, readOnly: true }, async (transaction) => {
+        const { rows, count } = await ResultatEvaluation.findAndCountAll({
+            ...options, order: [["id_contexte", "DESC"]], limit: limite, offset, transaction,
+        });
+        const mode = await lireModeAffichageResultats(transaction);
+        return { publications: rows.map(vueEtudiante), total: count, page, limite, mode_affichage_resultats: mode };
     });
-    return { publications: rows.map(vueEtudiante), total: count, page, limite };
 }
 
 export async function lirePublicationEtudiant(user, idContexte) {
@@ -76,10 +87,7 @@ export async function lirePublicationEtudiant(user, idContexte) {
         });
         if (!resultat) throw introuvable();
         const vue = vueEtudiante(resultat);
-        const reglage = await ConfigurationEtablissement.findByPk(1, {
-            attributes: ["mode_affichage_resultats"], raw: true, transaction,
-        });
-        const avecCoefficients = reglage?.mode_affichage_resultats === "coefficients";
+        const avecCoefficients = (await lireModeAffichageResultats(transaction)) === "coefficients";
         const idMaquette = resultat.publication.id_maquette;
         const coefficientsMatieres = avecCoefficients
             ? await coefficientsDe(ModuleEvaluation, "id_module", idMaquette, transaction) : new Map();
