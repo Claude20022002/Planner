@@ -1,3 +1,4 @@
+// Migration des plages réservées aux reprises et leurs usages.
 import { resetDatabase, closeDatabase, createUser } from "./helpers/testApp.js";
 import sequelize from "../../config/db.js";
 import { Campus, ContrainteDeclaree, Cours, Creneau, Filiere, Groupe, ParametrePlanning, Salle, ValeurParametre, VersionParametres } from "../../models/index.js";
@@ -27,7 +28,7 @@ const reprises = async () =>
     }));
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     prof = await createUser("enseignant");
     const campus = await Campus.findOne({ where: { actif: true } });
     const filiere = await Filiere.create({ code_filiere: "PLR", nom_filiere: "Plages reprises" });

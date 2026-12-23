@@ -1,5 +1,6 @@
 import { Op, fn, col, where as condition } from "sequelize";
 import { Affectation, Campus, Cours, CoursComposante, Creneau, Enseignement, EnseignementGroupe, EnvoiEdt, Salle, Users } from "../../models/index.js";
+import { enTransaction } from "../../models/acces.js";
 import { avecDescendants } from "../planning/groupes.js";
 import { appliquerRamadan } from "../planning/ramadan.js";
 
@@ -51,32 +52,39 @@ const trier = (lignes) => lignes.sort((x, y) => `${x.date}${x.debut}${x.id}`.loc
 /**
  * Publie aussitôt une séance changée ponctuellement : sa ligne est retirée des mois publiés où elle
  * figurait, puis réécrite, telle qu'elle est maintenant, dans le mois publié de chaque classe qui
- * la suit. Une séance supprimée disparaît simplement. Les mois jamais publiés ne sont pas touchés.
+ * la suit. Une séance supprimée disparaît. Renvoie les identifiants des classes où la ligne a été écrite.
  */
 export const publierSeance = async (idAffectation) => {
     const id = Number(idAffectation);
-    if (!id) return;
-    const seance = await Affectation.findByPk(id, { include: INCLUDES_LIGNE });
-    const contenant = await EnvoiEdt.findAll({ where: condition(fn("JSON_CONTAINS", col("seances"), JSON.stringify({ id })), 1) });
-
-    let cibles = [];
-    let ligne = null;
-    if (seance && seance.creneau && STATUTS_PUBLIABLES.includes(seance.statut)) {
-        await appliquerRamadan([seance]);
-        ligne = ligneDe(seance);
-        // Les classes qui suivent la séance : son groupe, ses sous-groupes, et ceux des groupes réunis par l'enseignement
-        const reunis = seance.id_enseignement ? (await EnseignementGroupe.findAll({ where: { id_enseignement: seance.id_enseignement }, attributes: ["id_groupe"] })).map((l) => l.id_groupe) : [];
-        const classes = await avecDescendants([...new Set([seance.id_groupe, ...reunis])]);
-        cibles = await EnvoiEdt.findAll({ where: { id_groupe: classes, mois: moisDe(ligne.date) } });
-    }
-
-    const parId = new Map([...contenant, ...cibles].map((e) => [e.id_envoi, e]));
-    const idsCibles = new Set(cibles.map((e) => e.id_envoi));
-    for (const envoi of parId.values()) {
-        const lignes = (envoi.seances ?? []).filter((l) => l.id !== id);
-        if (ligne && idsCibles.has(envoi.id_envoi)) lignes.push(ligne);
-        await envoi.update({ seances: trier(lignes) });
-    }
+    if (!id) return [];
+    return enTransaction(async (transaction) => {
+        const seance = await Affectation.findByPk(id, { include: INCLUDES_LIGNE, transaction, lock: transaction.LOCK.UPDATE });
+        const contenant = condition(fn("JSON_CONTAINS", col("seances"), JSON.stringify({ id })), 1);
+        let classes = [];
+        let ligne = null;
+        if (seance?.creneau && STATUTS_PUBLIABLES.includes(seance.statut)) {
+            await appliquerRamadan([seance], { transaction });
+            ligne = ligneDe(seance);
+            const reunis = seance.id_enseignement ? (await EnseignementGroupe.findAll({
+                where: { id_enseignement: seance.id_enseignement }, attributes: ["id_groupe"], transaction,
+            })).map((l) => l.id_groupe) : [];
+            classes = await avecDescendants([seance.id_groupe, ...reunis], transaction);
+        }
+        const envois = await EnvoiEdt.findAll({
+            where: classes.length ? { [Op.or]: [contenant, { id_groupe: classes, mois: moisDe(ligne.date) }] } : contenant,
+            transaction, lock: transaction.LOCK.UPDATE, order: [["id_envoi", "ASC"]],
+        });
+        const groupes = new Set(classes);
+        const resultat = [];
+        for (const envoi of envois) {
+            const lignes = (envoi.seances ?? []).filter((l) => l.id !== id);
+            const cible = ligne && groupes.has(envoi.id_groupe) && envoi.mois === moisDe(ligne.date);
+            if (cible) lignes.push(ligne);
+            await envoi.update({ seances: trier(lignes) }, { transaction });
+            if (cible) resultat.push(envoi.id_groupe);
+        }
+        return resultat;
+    });
 };
 
 /** Les lignes publiées, par séance, de plusieurs envois : la plus récente gagne si une séance figure deux fois. */
