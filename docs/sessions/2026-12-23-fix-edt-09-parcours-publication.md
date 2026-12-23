@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-parcours-publication` |
-| Dernier commit | `1b320f0b` |
+| Dernier commit | `d9340449` |
 
 ## Objectif de la session
 
@@ -21,6 +21,7 @@ Cause : le test exige encore qu'une séance créée après publication reste inv
 
 - `9358a493` : plan court `docs/conception/emploi-du-temps/edt-09-parcours-publication.md`
 - `1b320f0b` : fiche de session
+- `d9340449` : fiche, tête `1b320f0b`
 
 Aucun code. `docs/plan/suivi.md` non modifié. Pas de push.
 
@@ -40,7 +41,7 @@ Aucun test lancé. Playwright est interdit pendant cette session : une recette M
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : correctif du parcours de publication → plan écrit, en attente de validation
-- Branche `fix/edt-09-parcours-publication`, tête `1b320f0b`, partie de `1bdc83d6`
+- Branche `fix/edt-09-parcours-publication`, tête `d9340449`, partie de `1bdc83d6`
 
 ## Reste à faire, dans l'ordre
 
@@ -60,7 +61,7 @@ fix/edt-09-parcours-publication, dans le dossier
 ..\travaux-planner\edt-09-parcours-publication.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-parcours-publication.md et cette fiche.
-Fait : le plan court, commit 9358a493, fiche 1b320f0b. Aucun code.
+Fait : le plan court, commit 9358a493, fiche d9340449. Aucun code.
 Reste : attendre le « validé » du coordinateur, puis modifier donnees.mjs
 et publication.spec.cjs, lancer ESLint, mettre la fiche à jour.
 Ne lance pas Playwright. Ne touche pas suivi.md. Jamais de git push.
