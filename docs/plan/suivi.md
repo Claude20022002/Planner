@@ -6,9 +6,9 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 23 décembre 2026, 12 h 22 (coordinateur)
+## État au 23 décembre 2026, 12 h 18 (coordinateur)
 
-**MOT-14 P3** (LNS par fenêtres F2 et F4) : code fait (PR brouillon #622, base `feat/mot-14-portefeuille`), `SOLVER_LNS=non` par défaut ; le solveur compte 169 tests sur 169. **CX-36** (banc de P3, `etude/mot-14-p3-mesure`) : relu, **prêt**, critère de famille compris ; précision 10 visée ; protocole de calibrage validé par le chef. **Au chef** : le calibrage sur le serveur. **M0 (CX-34, #607) n'est toujours pas lancé.** **QUA-20** (Codex, `test/qua-20-reset-base`) : plan validé, code en cours. **Écran d'E9** (Cursor, `feat/edt-09-e9-publication-ecran`, au-dessus de #626) : plan validé, code en cours.
+**MOT-14 P3** (LNS par fenêtres F2 et F4) : code fait (PR brouillon #622, base `feat/mot-14-portefeuille`), `SOLVER_LNS=non` par défaut ; le solveur compte 169 tests sur 169. **CX-36** (banc de P3, `etude/mot-14-p3-mesure`) : relu, **prêt**, critère de famille compris ; précision 10 visée ; protocole de calibrage validé par le chef. **Au chef** : le calibrage sur le serveur. **M0 (CX-34, #607) n'est toujours pas lancé.** **QUA-20** (Codex, `test/qua-20-reset-base`) : plan validé ; Codex en limite d'usage jusqu'à 12 h 28, à relancer. **Écran d'E9** (Cursor, `feat/edt-09-e9-publication-ecran`, au-dessus de #626) : plan validé, code en cours.
 
 ## État au 23 décembre 2026, 11 h 50 (coordinateur)
 
