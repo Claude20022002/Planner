@@ -1,9 +1,9 @@
 // Rôle : règles de saisie et d’impression des demandes de l’enseignant (MOB-23, lot 7a).
-// Constantes recopiées : à remplacer par shared/catalogueDemandes.js à la réunion des branches.
 
 import { aujourdhui, dansJours } from '../../../../shared/dates.js';
+import { CODES_CATALOGUE_ENSEIGNANT } from '../../../../shared/catalogueDemandes.js';
 
-export const CODES_ENSEIGNANT = Object.freeze(['attestation_travail', 'demande_libre']);
+export const CODES_ENSEIGNANT = CODES_CATALOGUE_ENSEIGNANT;
 export const TEXTE_LIBRE_MAX = 300;
 export const PERIODE_JOURS_MAX = 366;
 export const PDF_MAX = 20 * 1024 * 1024;
@@ -98,7 +98,7 @@ export const LIBELLES_IMPRESSION = Object.freeze({
 });
 
 export const identiteTitulaire = (demande) => {
-  const personne = demande?.enseignant ?? demande?.titulaire ?? demande?.demandeur ?? demande?.etudiant;
+  const personne = demande?.titulaire;
   if (!personne) return '';
   return [personne.prenom, personne.nom].filter(Boolean).join(' ');
 };

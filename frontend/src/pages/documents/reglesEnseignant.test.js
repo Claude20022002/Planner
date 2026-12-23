@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { configurerHorloge, oublierHorloge } from '../../../../shared/dates.js';
+import { CODES_CATALOGUE_ENSEIGNANT } from '../../../../shared/catalogueDemandes.js';
 import {
-  LIBELLES_IMPRESSION, corpsDepotEnseignant, depotOuvert, impressionPermise, langueDocument,
-  periodeRefusee, referenceCreation, texteLibreRefuse,
+  CODES_ENSEIGNANT, LIBELLES_IMPRESSION, corpsDepotEnseignant, depotOuvert, identiteTitulaire,
+  impressionPermise, langueDocument, periodeRefusee, referenceCreation, texteLibreRefuse,
 } from './reglesEnseignant.js';
 
 const HORLOGE = { fuseau: 'UTC', decalages: [{ depuis: '1970-01-01T00:00:00.000Z', minutes: 0 }] };
@@ -57,4 +58,33 @@ test('les libellés d’impression existent en français et en anglais', () => {
   assert.match(source, /unicode-bidi: isolate/);
   assert.match(source, /DOCUMENT_REVOQUE/);
   assert.match(source, /libelles.langue/);
+});
+
+test('l’identité du titulaire vient du seul champ titulaire', () => {
+  assert.equal(identiteTitulaire({
+    titulaire: { prenom: 'Amina', nom: 'Benali' },
+    enseignant: { prenom: 'Autre', nom: 'Nom' },
+    demandeur: { prenom: 'Encore', nom: 'Autre' },
+    etudiant: { prenom: 'Eleve', nom: 'Test' },
+  }), 'Amina Benali');
+  assert.equal(identiteTitulaire({
+    enseignant: { prenom: 'Amina', nom: 'Benali' },
+  }), '');
+});
+
+test('les codes du catalogue enseignant viennent de shared', () => {
+  assert.deepEqual([...CODES_ENSEIGNANT], [...CODES_CATALOGUE_ENSEIGNANT]);
+  const source = readFileSync(new URL('./reglesEnseignant.js', import.meta.url), 'utf8');
+  assert.match(source, /shared\/catalogueDemandes\.js/);
+  assert.doesNotMatch(source, /\['attestation_travail', 'demande_libre'\]/);
+});
+
+test('un compte admin sans droit enseignant ne voit pas la file enseignant', () => {
+  const source = readFileSync(new URL('../Documents.jsx', import.meta.url), 'utf8');
+  const debut = source.indexOf('export const peutLireFileEnseignant');
+  const fin = source.indexOf('export const peutEntrerDocuments');
+  const bloc = source.slice(debut, fin);
+  assert.doesNotMatch(bloc, /admin/);
+  assert.match(bloc, /DROIT_LIRE_ENSEIGNANT/);
+  assert.match(bloc, /DROIT_TRAITER_ENSEIGNANT/);
 });

@@ -1,9 +1,9 @@
 // Rôle : règles des demandes de documents de l’enseignant sur le téléphone (MOB-23, lot 7a).
-// Constantes recopiées : à remplacer par shared/catalogueDemandes.js à la réunion des branches.
 import { aujourdhui, dansJours } from '../../../shared/dates.js';
+import { CODES_CATALOGUE_ENSEIGNANT } from '../../../shared/catalogueDemandes.js';
 import { langueDe } from './demandes';
 
-export const CODES_ENSEIGNANT = ['attestation_travail', 'demande_libre'];
+export const CODES_ENSEIGNANT = CODES_CATALOGUE_ENSEIGNANT;
 export const TEXTE_LIBRE_MAX = 300;
 export const PERIODE_JOURS_MAX = 366;
 export const CLE_LISTE_ENSEIGNANT = 'demandes-documents-enseignant';

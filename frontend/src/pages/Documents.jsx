@@ -20,7 +20,7 @@ const MesDemandes = lazy(() => import('./documents/MesDemandes'));
 const MesDemandesEnseignant = lazy(() => import('./documents/MesDemandesEnseignant'));
 
 export const peutLireFileEnseignant = (user) =>
-  user?.role === 'admin' || aDroit(user, DROIT_LIRE_ENSEIGNANT) || aDroit(user, DROIT_TRAITER_ENSEIGNANT);
+  aDroit(user, DROIT_LIRE_ENSEIGNANT) || aDroit(user, DROIT_TRAITER_ENSEIGNANT);
 
 export const peutEntrerDocuments = (user) =>
   ['admin', 'etudiant', 'enseignant'].includes(user?.role)

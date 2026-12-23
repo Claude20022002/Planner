@@ -1,7 +1,10 @@
 // Rôle : dépôt enseignant, cache sans texte libre, impression et création fermée (MOB-23, lot 7a).
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { configurerHorloge, oublierHorloge } from '../../shared/dates.js';
+import { CODES_CATALOGUE_ENSEIGNANT } from '../../shared/catalogueDemandes.js';
 import {
-  cacheDossierEnseignant, cacheListeEnseignant, corpsDepotEnseignant, depotOuvert, documentRevoque,
+  CODES_ENSEIGNANT, cacheDossierEnseignant, cacheListeEnseignant, corpsDepotEnseignant, depotOuvert, documentRevoque,
   periodeRefusee, texteLibreRefuse, textesEnseignant,
 } from '../src/documents/demandesEnseignant';
 
@@ -42,6 +45,13 @@ test('les textes existent en français et en anglais', () => {
   expect(textesEnseignant('fr').attestation).toBe('Attestation de travail');
   expect(textesEnseignant('en').attestation).toBe('Employment letter');
   expect(textesEnseignant('ar').attestation).toBe('شهادة عمل');
+});
+
+test('les codes du catalogue enseignant viennent de shared', () => {
+  expect(CODES_ENSEIGNANT).toEqual([...CODES_CATALOGUE_ENSEIGNANT]);
+  const source = readFileSync(join(__dirname, '../src/documents/demandesEnseignant.js'), 'utf8');
+  expect(source).toMatch(/shared\/catalogueDemandes\.js/);
+  expect(source).not.toMatch(/\['attestation_travail', 'demande_libre'\]/);
 });
 
 test('le cache du dossier enseignant ne garde ni texte libre ni motif', () => {
