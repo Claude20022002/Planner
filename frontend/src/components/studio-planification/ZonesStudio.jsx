@@ -21,7 +21,7 @@ export default function ZonesStudio({ bandeau, grille, occupe, message }) {
         <Typography id={idGrille} component="h2" variant="subtitle1" sx={{ marginBlockEnd: 1 }}>
           {t('zones.grille')}
         </Typography>
-        {grille}
+        {grille(idGrille)}
       </Box>
       <BarreEtat message={message} />
     </Paper>

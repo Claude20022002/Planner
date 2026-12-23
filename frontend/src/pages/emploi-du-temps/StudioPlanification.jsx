@@ -3,16 +3,18 @@
  * dans l'adresse (`?vue=groupe&id=12&semaine=2035-01-08`), la lecture dans `useSemaineStudio`, le reste dans les
  * composants de `components/studio-planification`. Rien ne s'écrit depuis cette page.
  */
+import { useMemo } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ZonesStudio from '../../components/studio-planification/ZonesStudio.jsx';
 import BandeauStudio from '../../components/studio-planification/BandeauStudio.jsx';
 import EtatSemaine from '../../components/studio-planification/EtatSemaine.jsx';
+import GrilleSemaine from '../../components/studio-planification/GrilleSemaine.jsx';
 import useSemaineStudio from '../../components/studio-planification/useSemaineStudio.js';
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
 import { aujourdhuiIso, dateValide, formaterDate } from '../../components/studio-planification/formats.js';
-import { dateDuJour, lundiDe } from '../../components/studio-planification/modeleGrille.js';
+import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-planification/modeleGrille.js';
 
 const TYPES = ['groupe', 'enseignant', 'salle'];
 
@@ -24,6 +26,10 @@ export default function StudioPlanification() {
   const semaine = lundiDe(dateValide(params.get('semaine')) ? params.get('semaine') : aujourdhuiIso());
   const lecture = useSemaineStudio({ type, id, semaine });
   const groupes = useGroupesStudio();
+  const { donnees } = lecture;
+  const modele = useMemo(() => (donnees ? modeleGrille(donnees.jeu, donnees.vue) : null), [donnees]);
+  // Pendant une nouvelle lecture, la semaine affichée reste (la zone porte aria-busy) ; le squelette, seulement au début
+  const montrerGrille = modele && (lecture.etat === 'pret' || (lecture.etat === 'chargement' && lecture.nombre > 0));
 
   const aller = (suite) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine, ...suite });
   const message = ['pret', 'vide'].includes(lecture.etat)
@@ -43,7 +49,9 @@ export default function StudioPlanification() {
             onSemaine={(jours) => aller({ semaine: dateDuJour(semaine, jours) })}
           />
         )}
-        grille={lecture.etat === 'pret' ? null : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />}
+        grille={(idTitre) => (montrerGrille
+          ? <GrilleSemaine modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre} />
+          : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
       />
     </Stack>
   );
