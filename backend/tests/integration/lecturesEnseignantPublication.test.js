@@ -1,6 +1,6 @@
-// Rôle : vérifier le résultat et l'annulation d'une publication ponctuelle sur MySQL.
+// Rôle : vérifier l'écriture et la lecture des séances publiées sur MySQL.
 import { jest } from "@jest/globals";
-import { EnvoiEdt } from "../../models/index.js";
+import { Affectation, EnvoiEdt } from "../../models/index.js";
 import { seancesDeLEnseignant } from "../../services/planning/seancesDeLEnseignant.js";
 import { publierSeance } from "../../services/calendrier/versionPubliee.js";
 import { closeDatabase, createPlanningFixture, createUser, resetDatabase } from "./helpers/testApp.js";
@@ -56,4 +56,35 @@ test("une séance reste lisible dans le mois publié après son déplacement et 
     const publiees = await seancesDeLEnseignant({ idUser, du: jour, au: jour });
     expect(publiees).toEqual([expect.objectContaining({ id_affectation: seance.id_affectation, date_seance: jour, source: "publie" })]);
     expect(await seancesDeLEnseignant({ idUser: autre.id_user, du: nouveauJour, au: nouveauJour })).toEqual([]);
+});
+
+test("la recherche groupée trouve la publication du 101e candidat hors du mois demandé", async () => {
+    const admin = await createUser("admin");
+    const enseignant = await createUser("enseignant");
+    const { affectation, autreGroupe } = await createPlanningFixture({ admin, enseignant });
+    const {
+        date_seance: jour, id_groupe, id_cours, id_creneau, id_salle, id_user_admin, id_user_enseignant,
+    } = affectation;
+    const copies = await Affectation.bulkCreate(Array.from({ length: 100 }, () => ({
+        date_seance: jour, id_groupe, id_cours, id_creneau, id_salle, id_user_admin, id_user_enseignant,
+    })));
+    const id = copies.at(-1).id_affectation;
+    const datePublication = new Date(`${jour}T12:00:00Z`);
+    datePublication.setUTCMonth(datePublication.getUTCMonth() + 1, 1);
+    const nouveauJour = datePublication.toISOString().slice(0, 10);
+    const ligne = { id, date: jour, debut: "09:00", fin: "10:00", id_creneau, id_salle, id_user_enseignant };
+    await EnvoiEdt.bulkCreate([
+        { id_groupe: autreGroupe.id_groupe, mois: jour.slice(0, 7), envoye_le: new Date(jour), seances: [ligne] },
+        { id_groupe, mois: nouveauJour.slice(0, 7), envoye_le: datePublication,
+            seances: [{ ...ligne, date: nouveauJour, debut: "11:00", fin: "12:00" }] },
+        { id_groupe: autreGroupe.id_groupe, mois: nouveauJour.slice(0, 7), envoye_le: datePublication, seances: [] },
+    ]);
+
+    const travail = await seancesDeLEnseignant({ idUser: id_user_enseignant, du: jour, au: jour });
+    expect(travail.map((s) => s.id_affectation)).toEqual([affectation, ...copies.slice(0, -1)].map((s) => s.id_affectation));
+    const publiees = await seancesDeLEnseignant({ idUser: id_user_enseignant, du: nouveauJour, au: nouveauJour });
+    expect(publiees).toEqual([expect.objectContaining({
+        id_affectation: id, date_seance: nouveauJour, source: "publie",
+        creneau: expect.objectContaining({ heure_debut: "11:00:00" }),
+    })]);
 });

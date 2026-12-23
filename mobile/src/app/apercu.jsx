@@ -1,8 +1,8 @@
 // Rôle : aperçu commun. PDF et images dans l'application, Word et PowerPoint par « Ouvrir avec… ». Le poids est montré avant le téléchargement (avenant 4, M8). Une coupure de transfert dit que le prochain essai reprend (lot 13t) ; un refus du serveur ou un fichier illisible garde la phrase d'ouverture.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { File } from 'expo-file-system';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useAuth } from '../auth/AuthContext';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -14,6 +14,7 @@ import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement
 import { copieFichierProjet, telechargerFichierProjet } from '../projets/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
+import { fichierLocalAutorise, mimeDeNature, natureDuFichier } from '../apercu/fichierLocal';
 import { useModeTelechargement } from '../apercu/reseau';
 import Lecteur from '../documents/Lecteur';
 import { ouvrirAvec } from '../documents/fichiers';
@@ -30,10 +31,7 @@ const issueDuTransfert = (e) => (e?.message === 'taille' || /^statut 4\d\d$/.tes
 /** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
 const copieExistante = (source, id, uri, mime, taille, rang) => {
   try {
-    if (source === 'local' && uri) {
-      const local = new File(uri);
-      return local.exists ? local : null;
-    }
+    if (source === 'local' && uri) return fichierLocalAutorise(uri);
     // Copies du dossier isolé par école et par compte (avenant 6, lot 13i)
     if (source === 'annonce' && id) return copieAnnonce(id, taille, mime);
     if (source === 'evenement' && id && rang) return copieFichierEvenement(id, rang, taille, mime);
@@ -49,6 +47,7 @@ export default function Apercu() {
   const { couleurs } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const { etat } = useAuth();
   const params = useLocalSearchParams();
   const source = texte(params.source) || 'local';
   const id = texte(params.id);
@@ -104,7 +103,27 @@ export default function Apercu() {
     };
   }, [source, id]);
 
+  // Dès que le fichier est là, le type vient de sa signature
+  useEffect(() => {
+    if (!fichier) return undefined;
+    let actif = true;
+    natureDuFichier(fichier).then(
+      (nature) => {
+        if (!actif) return;
+        const mime = mimeDeNature(nature);
+        if (mime) setMeta((m) => ({ ...m, mime }));
+        else if (nature === 'zip' || nature === 'ole') setMeta((m) => ({ ...m, mime: m.mime || 'application/zip' }));
+        else setErreur('ouverture');
+      },
+      () => actif && setErreur('ouverture')
+    );
+    return () => {
+      actif = false;
+    };
+  }, [fichier]);
+
   const mode = modeDuType(meta.mime);
+  const localRefuse = source === 'local' && !fichier;
   const poids = formaterPoids(meta.taille);
 
   const montrer = useCallback(
@@ -155,6 +174,9 @@ export default function Apercu() {
     telecharger();
   }, [source, reseau, fichier, erreur]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (etat === 'chargement') return null;
+  if (etat !== 'connecte') return <Redirect href="/connexion" />;
+
   const retour = (
     <BoutonEntete
       icone={lecture ? X : ArrowLeft}
@@ -189,7 +211,7 @@ export default function Apercu() {
               <Text className="font-moyen text-sm text-lettre">{poids}</Text>
             </View>
           ) : null}
-          {erreur ? <Message>{t(erreur === 'coupure' ? 'app.document.coupure' : 'app.document.erreur')}</Message> : null}
+          {erreur || localRefuse ? <Message>{t(erreur === 'coupure' ? 'app.document.coupure' : 'app.document.erreur')}</Message> : null}
           {enCours ? (
             <View className="gap-2" accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progression * 100) }}>
               <View className="h-2 overflow-hidden rounded-pilule bg-filet">
@@ -202,7 +224,7 @@ export default function Apercu() {
                 </Appui>
               </View>
             </View>
-          ) : (
+          ) : localRefuse ? null : (
             <Appui
               onPress={ouvrir}
               disabled={sansPoids}
