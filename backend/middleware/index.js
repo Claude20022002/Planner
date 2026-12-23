@@ -63,7 +63,7 @@ export {
 } from "./validationMiddleware.js";
 
 // Logging
-export { logger, errorLogger, requestLogger } from "./loggerMiddleware.js";
+export { logger, requestLogger } from "./loggerMiddleware.js";
 
 // Route non trouvée (déjà exporté depuis errorHandler)
 // export { notFound } from "./notFoundMiddleware.js";
