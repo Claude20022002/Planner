@@ -16,22 +16,8 @@ export const lireMargeSalle = async ({ active, date, transaction } = {}) => {
     return { active, margePct: resultats.get(pct).valeur, margePlaces: resultats.get(places).valeur };
 };
 
-/**
- * La marge est inactive dans le produit jusqu'à son activation explicite. Les barèmes
- * d'établissement sont indexés par type. Une entrée « null » en places laisse agir le pourcentage seul.
- */
-export const evaluerCapaciteSalle = (salle, effectif = 0, { active = false, margePct = {}, margePlaces = {} } = {}) => {
-    const { capacite, type_salle, marge_places, capacite_max } = salle;
-    let marge = 0;
-    if (active) {
-        const relative = Math.floor(capacite * (margePct?.[type_salle] ?? 0) / 100);
-        const places = Object.hasOwn(margePlaces ?? {}, type_salle) ? margePlaces[type_salle] : 0;
-        marge = marge_places ?? (places === null ? relative : Math.min(relative, places));
-    }
-    const limite = Math.min(capacite + marge, capacite_max ?? Infinity);
-    const exces = Math.max(0, effectif - capacite);
-    return { limite, admis: effectif <= limite, exces, exces_pct: Math.floor(100 * exces / Math.max(1, capacite)) };
-};
+// La règle de capacité vit dans le verdict partagé (EDT-09 E2) : le studio l'exécute aussi dans le navigateur
+export { evaluerCapaciteSalle } from "../../../shared/planning/verdict/capacite.js";
 
 /** Tolerance et plafond dur pour Timefold ; tolerance nulle tant que la marge est inactive. */
 export const bornesSalle = (salle, { active = false, margePct = {}, margePlaces = {} } = {}) => {
