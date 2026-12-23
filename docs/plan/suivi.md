@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 21 h 08 (coordinateur)
+
+**`main` de nouveau verte** (`c152aa18`, CI et CodeQL) : le chef a fusionné **#639** (QUA-20), **#638** (parcours de la publication) et **#640** (banc de l'enseignant, 5 requêtes). **Suite** : mettre à jour depuis main les PR ouvertes, une à la fois, et relancer leur CI (#634, #601, #605, #606, #602, #624…), puis l'ordre de fusion au chef. **QUA-19** : #635 attend l'essai Android ; lots du serveur commités en local (`fix/qua-19-durcissement-serveur`), recettes MySQL et PR à faire ; seuils des lots 3 et 5 au chef ; lots A et D ; avis privé à corriger avant le 30 déc.
+
 ## État au 23 décembre 2026, 15 h 20 (coordinateur)
 
 **CI de `main` rouge** (`1bdc83d6`) pour trois causes, toutes en cours de correction : (1) remise à zéro de la base de test trop lente → **QUA-20, PR #639** (recette verte, médiane de 40,5 s à 11,3 s) ; (2) `publication.spec.cjs` périmé depuis E9 (décision B du 7 déc.) → **PR #638** (Cursor) ; (3) banc des requêtes SQL, route de l'enseignant à 6 requêtes pour un budget de 3 → **PR #640** (Codex, relue, 5 requêtes sur MySQL ; mise à jour de 15 h 35). **Ordre de fusion** : #639, #638, #640 ; ensuite les autres PR, chacune remise à jour sur main, toute la CI verte (B1, B2, B3 de MOB-21 compris, sans `--admin`). **QUA-19** : correctif mobile (failles n° 1 et 2, avis privé) **PR #635**, relu, essai sur téléphone Android à faire avant la fusion ; correctifs du serveur, lots 1a, 1b, 2 et 4 relus et commités en local (`fix/qua-19-durcissement-serveur`, non poussé), lots 3 et 5 en attente des seuils du chef ; lots A et D pas commencés. **#612 fermée** (son contenu était déjà sur main). **E9, écran** : #634 prête (rouge seulement à cause de main).
