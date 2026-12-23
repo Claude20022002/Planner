@@ -7,7 +7,7 @@
 | Contrat | [REFERENCE_RAPIDE.md](../../api/REFERENCE_RAPIDE.md) : `POST /api/affectations` rend HTTP 201 avec `publication` (`faite`, `sans_objet`, `echec`) |
 | Branche | `feat/edt-09-e9-publication-ecran`, depuis la tête d'E9 `43c0c821` (PR #626) ; dossier `edt-09-e9-ecrans` |
 | Rédigé par | agent de Cursor (Grok 4.7), le 23 déc. 2026 |
-| **Validé** | en attente |
+| **Validé** | par le coordinateur le 2026-12-23 (lot S du site, sans migration ni droit nouveau ; délégation du chef, `AGENTS.md`), réponses 1 à 10 selon les propositions, avec les précisions V1 à V3 du § 12 ; les phrases décrivent un état et ne fixent aucun choix de produit, le chef peut les reprendre |
 
 Aucun code avant la validation de ce plan. Le serveur, `shared/` et `docs/plan/suivi.md` restent hors de ce lot.
 
@@ -202,3 +202,9 @@ Si #626 n'est pas encore dans la branche de code, `publication` manque et l'écr
 - Traduction de toute la page des séances.
 - Distinguer un avis non parti après `faite`.
 - Republier le mois depuis l'alerte elle-même. Le lien ouvre l'écran du mois, où la confirmation existe déjà.
+
+## 12. Précisions du coordinateur (validation du 23 déc.)
+
+- **V1, phrase d'`echec`.** Écrire « n'a pas pu être mis à jour » au lieu de « n'a pas été mis à jour » : l'écran constate un échec, il ne sait pas si une partie du mois a suivi. En anglais : « could not be updated ». En arabe : « تعذّر تحديث جدول الحصص المنشور ». Le reste suit le tableau du § 3.
+- **V2, lien du mois.** `mois` = les sept premiers caractères de `date_seance` envoyée. `groupe` = l'`id_groupe` de la séance envoyée ; si la séance n'a pas de groupe, le lien s'ouvre sans `groupe`, et l'écran du mois choisit sa classe comme aujourd'hui (`EdtMensuel.jsx:36` et `:54`). Le test de l'aide couvre les deux cas.
+- **V3, fin de l'alerte.** L'alerte se ferme par son bouton, à la création réussie suivante sans `echec`, et quand on quitte la page (état local). Elle ne se rouvre pas après une modification (`PUT`).
