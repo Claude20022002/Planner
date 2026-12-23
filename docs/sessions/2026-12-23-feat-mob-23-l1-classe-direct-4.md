@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB, applications de l'enseignant |
 | Dossier de travail | `..\travaux-planner\mob-23-l1` |
-| Dernier commit | `96e3e846` |
+| Dernier commit | `83ae66a5` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Corriger les deux écrans de pilotage après la troisième relecture : erreur d�
 ## Fait
 
 - `96e3e846` : le pilotage rattrape l’échec d’action, n’envoie qu’une fois, et confirme avant Terminer. Tests dans `mobile/__tests__/direct-pilotage.test.js`.
+- `83ae66a5` : fiche de session.
 
 ## Vérifié
 
