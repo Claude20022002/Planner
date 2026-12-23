@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-23-l7a-ecrans` |
-| Dernier commit | `b16fcb94` |
+| Dernier commit | `d98c60c5` |
 
 ## Objectif de la session
 
