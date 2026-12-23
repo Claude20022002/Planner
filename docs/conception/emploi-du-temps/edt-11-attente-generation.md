@@ -8,6 +8,7 @@
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-23 |
 | Taille | M : un écran, un petit ajout côté serveur, sans migration |
 | **Validé** | **par Claude20022002 le 2026-12-23** (outil de questions, « Je valide tel quel ») |
+| Corrigé | 23 déc., avant le code : textes dans `attenteGeneration.{fr,en,ar}.js` (il n'y a pas de `ar.js`) ; défilement du chiffre sans la bibliothèque `motion`, qu'aucun écran n'importe (§ 4.3, § 4.6, § 5). Le comportement visé est inchangé ; à confirmer par le chef |
 
 Ce plan ne touche ni au solveur, ni au rapport, ni au lancement. Il refait l'écran affiché **pendant** une génération. Le plan [EDT-GEN](generation-vue-utilisateur.md) (« Prêt à générer ? », résultat lisible, résultat en lot) reste un plan à part, toujours à viser par le chef ; ses étapes suivront sous leur propre numéro.
 
@@ -107,10 +108,10 @@ Chaque mouvement dit un changement d'état ; aucun n'est décoratif. Les durées
 |---|---|---|---|
 | Pastille de l'étape en cours | anneau qui tourne lentement (préparation) ou qui se remplit selon l'avancée (calcul, placement), en SVG `stroke-dashoffset` | rotation 1,6 s en boucle ; remplissage 320 ms | anneau fixe, rempli à la valeur |
 | Passage à l'étape suivante | la coche se trace, le trait vers l'étape suivante se remplit (`transform: scaleX`, jamais une largeur) | 320 ms | coche et trait posés d'un coup |
-| « 382 séances placées » | le nombre défile de l'ancienne valeur à la nouvelle (`animate` de `motion`) | 320 ms | valeur posée d'un coup |
+| « 382 séances placées » | le nombre défile de l'ancienne valeur à la nouvelle (`requestAnimationFrame`, courbe de la charte) | 320 ms | valeur posée d'un coup |
 | Barre de l'étape | `transform: scaleX` | 200 ms | sans transition |
 
-Le mouvement réduit est lu par `useReducedMotion` de `motion` pour les animations JS. Les animations CSS sont déjà coupées par `index.css`. Aucune propriété de mise en page n'est animée.
+Le mouvement réduit est lu par `useMediaQuery('(prefers-reduced-motion: reduce)')` de MUI pour le chiffre. Les animations CSS ne s'écrivent que sous `@media (prefers-reduced-motion: no-preference)` : sans cette préférence, rien n'est animé. Aucune propriété de mise en page n'est animée. La bibliothèque `motion` n'est pas utilisée : elle figure dans `package.json`, mais aucun écran ne l'importe, et l'importer ajouterait son poids à la page (EP-19).
 
 ### 4.4 « Arrêter »
 
@@ -124,7 +125,7 @@ Une seule région `role="status"` : l'étape en cours (sa phrase), l'arrêt dema
 
 ### 4.6 Textes (français ; anglais et arabe dans la PR, RI-28)
 
-| Clé (`gen.wait.*`) | Texte |
+| Clé (`attenteGeneration.*`) | Texte |
 |---|---|
 | `title` | Génération en cours |
 | `scope` | {{periode}}, {{filieres}} |
@@ -145,9 +146,9 @@ Une seule région `role="status"` : l'étape en cours (sa phrase), l'arrêt dema
 | `stopped` | Arrêt demandé. La solution trouvée est en cours de placement. |
 | `almostDone` | Placement en cours, presque fini. |
 | `help` | Vous pouvez quitter la page. La génération continue et vous la retrouverez ici. |
-| `gen.done` (modifiée) | Génération terminée. |
+| `done` | Génération terminée. |
 
-Retirés : `gen.wait.help` actuel (« de 30 secondes à 4 minutes », remplacé par la limite réelle) et `gen.stop` (« Arrêter et garder », remplacé par `gen.wait.stop`).
+Retirés de `fr.js` et `en.js` : `gen.wait` (dont l'aide « de 30 secondes à 4 minutes », remplacée par la limite réelle), `gen.stop` et `gen.done`. L'arabe n'a pas de `ar.js` : il passe par des fichiers propres à chaque écran, déclarés dans `i18n/index.js`. Les textes de l'attente vont donc dans `attenteGeneration.{fr,en,ar}.js`.
 
 ## 5. Fichiers créés ou modifiés
 
@@ -162,9 +163,11 @@ Retirés : `gen.wait.help` actuel (« de 30 secondes à 4 minutes », remplacé 
 | `frontend/src/components/generation/EtapesGeneration.jsx` | créé | la liste ordonnée des étapes et la barre de l'étape en cours | ≤ 110 |
 | `frontend/src/components/generation/PastilleEtape.jsx` | créé | coche, anneau animé ou cercle vide, en SVG | ≤ 70 |
 | `frontend/src/components/generation/SolutionEnCours.jsx` | créé | « N séances placées sur M » qui défile | ≤ 60 |
-| `frontend/src/components/generation/LancementGeneration.jsx` | modifié | pendant l'attente, la zone seule (introduction, formulaire et en-tête cachés) | 111 → ≤ 110 |
+| `frontend/src/components/generation/LancementGeneration.jsx` | modifié | pendant l'attente, la zone seule (introduction, formulaire et en-tête cachés) ; la région annoncée (§ 4.5), qui reste en place à la fin | 111 → ≤ 120 |
 | `frontend/src/components/generation/useSuiviGeneration.js` | modifié | `arreter` sans toast, état `arretDemande` ; fin sans toast | 89 → ≤ 95 |
-| `frontend/src/i18n/fr.js`, `en.js`, `ar.js` | modifiés | clés du § 4.6 | — |
+| `frontend/src/i18n/attenteGeneration.fr.js`, `.en.js`, `.ar.js` | créés | textes du § 4.6 | ≤ 40 chacun |
+| `frontend/src/i18n/fr.js`, `en.js`, `index.js` | modifiés | anciennes clés retirées ; espace `attenteGeneration` déclaré | — |
+| `frontend/src/components/generation/useChiffreAnime.js` | créé | défilement du chiffre, coupé sous le mouvement réduit | ≤ 40 |
 | `frontend/tests/parcours/generation.spec.cjs` | modifié | § 8 | +15 |
 | `docs/plan/modules/EDT-emploi-du-temps.md` | modifié | ligne EDT-11 | — |
 
