@@ -104,6 +104,60 @@ Deux PR de taille M, la seconde au-dessus de la première (question 12).
 5. **« Appliquer »** : envoi, messages de succès, de refus et de 409 ; le lot se vide seulement en cas de succès.
 6. **Parcours Playwright et mesures** : profil lent (processeur divisé par six, « Slow 3G »), axe-core, `dir="rtl"`, réduction des animations.
 
+
+## 4 bis. Contrat des deux routes (fixé par le coordinateur le 23 déc. à 23 h 40)
+
+Le coordinateur l'a ajouté après le visa, pour qu'E3a (serveur, Codex) et E3b (écrans, agent de Cursor) se codent en parallèle sur la même forme. Les noms des champs sont ceux de la séance dans le jeu de la semaine d'E2 (`backend/services/planning/studio/semaine.js`). Un écart découvert au code est une question au coordinateur, et non un changement de part et d'autre.
+
+**`POST /api/studio-planification/lots`** (`planning.ecrire`)
+
+```json
+{
+  "cartes": [
+    {
+      "id": "c-1",
+      "objet": "seance",
+      "type": "deplacer",
+      "origine": "main",
+      "forcer": false,
+      "seance": {
+        "id": 12,
+        "avant": { "date_seance": "2027-01-11", "id_creneau": 3, "id_salle": 4, "id_user_enseignant": 15, "maj": "2026-12-20T10:00:00.000Z" }
+      },
+      "apres": { "date_seance": "2027-01-12", "id_creneau": 5 }
+    }
+  ]
+}
+```
+
+- `apres` ne porte que les champs qui changent, parmi `date_seance`, `id_creneau`, `id_salle` et `id_user_enseignant`.
+- `seance.avant.maj` est la version de la séance : son `maj` dans le jeu de la semaine.
+- `id` est l'identifiant de la carte dans le navigateur ; le serveur le renvoie dans ses refus.
+
+| Réponse | Corps |
+|---|---|
+| 200 | `{ "lot": "<uuid>", "seances": [ { "id": 12, "avant": {…}, "apres": {…}, "maj": "<nouvelle version>" } ], "enseignant": { "modifiees_mois_publie": 3, "vers_mois_publie": 1 } }` |
+| 409 | `{ "code": "version_changee", "seances": [ { "id": 12, "modifiee_le": "…", "modifiee_par": "<nom affichable>" } ] }` |
+| 422, refus | `{ "code": "lot_refuse", "carte": "c-1", "seance": 12, "violations": [ { "code": "conflit_salle", "ressource": "…", "solution": "…", "forcable": false } ] }` : la première carte en cause, codes du catalogue d'EDT-03 |
+| 422, type | `{ "code": "type_pas_encore_pris_en_charge", "carte": "c-1" }` |
+| 400 | `{ "code": "lot_invalide", "champ": "…" }` : corps mal formé, lot vide, carte en double sur une même séance |
+| 403, 404, 413 | `{ "code": "droit_manquant" }`, `{ "code": "hors_portee" }`, `{ "code": "lot_trop_grand" }` |
+
+Un refus n'écrit rien : le lot est refusé en bloc.
+
+**`GET /api/studio-planification/indicateurs?debut=AAAA-MM-JJ&fin=AAAA-MM-JJ&portee=<vue>:<id>`** (`planning.lire`)
+
+```json
+{
+  "periode": { "debut": "2027-01-11", "fin": "2027-01-17" },
+  "volume_prevu": 420,
+  "plafonds": [ { "id_user_enseignant": 15, "heures_semaine": 20, "heures_jour": 6 } ]
+}
+```
+
+- `volume_prevu` est le nombre de séances prévues sur la période, d'après `suiviModules`.
+- Le navigateur calcule les quatre chiffres à partir du jeu, du lot et de cette réponse.
+
 ## 5. Les fichiers et leurs propriétaires pendant E3
 
 | Fichier | Créé ou modifié | Propriétaire |
@@ -112,10 +166,10 @@ Deux PR de taille M, la seconde au-dessus de la première (question 12).
 | `backend/services/planning/seances.js` | modifié (transaction extérieure, sans notification) | Codex |
 | `backend/controllers/studioPlanificationController.js`, `backend/routes/studioPlanificationRoutes.js` | modifiés (créés par E2) | Codex |
 | `backend/tests/studio-planification/lots*.test.js`, `backend/tests/integration/studioLots.test.js`, banc SQL | créés | Codex |
-| `frontend/src/components/studio-planification/lotStudio.js`, `glisser.js`, `useGlisser.js`, `BarreSuivi.jsx`, `VoletLot.jsx`, `RangeeIndicateurs.jsx`, `indicateurs.js` et leurs tests | créés | session Claude « studio » |
-| `GrilleSemaine.jsx`, `VueSemaine.jsx`, `CaseGrille.jsx`, `CarteSeance.jsx`, `BandeauStudio.jsx`, `BarreEtat.jsx`, `useVerdictsGrille.js`, `StudioPlanification.jsx` (tous créés par E2) | modifiés | session Claude « studio » |
-| `frontend/src/i18n/studioPlanification.{fr,en,ar}.js`, `frontend/src/services/api.js` | modifiés | session Claude « studio » (`api.js` : deux appels seulement) |
-| `frontend/tests/parcours/studio-e3.spec.cjs`, `donneesStudio.mjs` | créé, modifié | session Claude « studio » |
+| `frontend/src/components/studio-planification/lotStudio.js`, `glisser.js`, `useGlisser.js`, `BarreSuivi.jsx`, `VoletLot.jsx`, `RangeeIndicateurs.jsx`, `indicateurs.js` et leurs tests | créés | agent de Cursor (chef, 23 déc., 23 h 35) |
+| `GrilleSemaine.jsx`, `VueSemaine.jsx`, `CaseGrille.jsx`, `CarteSeance.jsx`, `BandeauStudio.jsx`, `BarreEtat.jsx`, `useVerdictsGrille.js`, `StudioPlanification.jsx` (tous créés par E2) | modifiés | agent de Cursor (chef, 23 déc., 23 h 35) |
+| `frontend/src/i18n/studioPlanification.{fr,en,ar}.js`, `frontend/src/services/api.js` | modifiés | agent de Cursor (`api.js` : deux appels seulement) |
+| `frontend/tests/parcours/studio-e3.spec.cjs`, `donneesStudio.mjs` | créé, modifié | agent de Cursor (chef, 23 déc., 23 h 35) |
 | `docs/plan/modules/EDT-emploi-du-temps.md`, `suivi.md` | modifiés | coordinateur |
 
 Personne d'autre ne touche à ces fichiers pendant E3. Les fichiers de `shared/planning/verdict/` ne changent pas. Si E3 révèle un manque dans l'évaluateur, c'est une question au coordinateur avant tout code.
