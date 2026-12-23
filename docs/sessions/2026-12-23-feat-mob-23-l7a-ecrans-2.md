@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-23-l7a-ecrans` |
-| Dernier commit | `878fef55` |
+| Dernier commit | `18ed6dc4` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Appliquer la relecture du coordinateur : identité du titulaire, file enseignant
 ## Fait
 
 - `878fef55` : la file lit `titulaire`, le compte `admin` n’ouvre plus la file enseignant, les codes viennent de `shared/catalogueDemandes.js`. Tests de régression.
+- `18ed6dc4` : fiche de session.
 
 ## Vérifié
 
