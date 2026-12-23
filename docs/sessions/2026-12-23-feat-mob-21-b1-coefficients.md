@@ -34,6 +34,7 @@ Afficher sur le téléphone les coefficients à la place des crédits quand l'é
 - Jest du mobile, `--ci --maxWorkers=4 --forceExit` : **159 suites, 1 234 tests, tous réussis**. Au premier passage, `mise-en-page.test.js` a dépassé son délai de 30 s (trois suites tournaient en même temps sur le poste) ; relancé seul : 13 sur 13. Le test touche l'écran Alertes, que ce lot ne modifie pas.
 - `npx eslint src` : 0 erreur, 3 avertissements qui existaient déjà (`src/i18n.js`, `import/no-named-as-default-member`).
 - Fichiers de moins de 300 lignes : le plus long, `textes.js`, 297 ; commentaire de rôle en tête de chacun.
+- **Migration 0125 rejouée sur MySQL 8.4.13** (23 déc., base jetable, `migrator` de la branche) : base neuve migrée jusqu'à 0124, puis 0125 sur une base qui a déjà sa ligne de `ConfigurationEtablissement` ; colonne `ENUM('credits','coefficients')`, non nulle, défaut `credits`, ligne existante en `credits` ; `up` relancé à la main sans erreur ; `down` qui retire la colonne, puis 0125 réappliquée ; aucune migration en attente. 14 contrôles sur 14.
 - Pas vérifié : aucun essai sur un téléphone ni dans un émulateur. Le 320 px et le 200 % tiennent par construction (texte qui passe à la ligne, aucune largeur fixe, aucune cible nouvelle) mais ne sont pas mesurés. Le chef le voit sur l'iPhone avec la base de démo, comme le plan le demande (§ 1).
 
 ## Questions
