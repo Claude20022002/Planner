@@ -14,7 +14,7 @@
 ## 0. En bref
 
 - **69 options** relevées chez nOS, sur seize écrans ou zones (§ 3).
-- **9 sont déjà faites** sur `main` sans rien de plus à prévoir (règles en phrases, contradictions entre règles, marge annoncée, génération arrêtable, bilan par contrainte…) ; **Planner a déjà quelque chose pour 20 options** en tout, souvent hors du studio.
+- **9 sont déjà faites** sur `main` sans rien de plus à prévoir (règles en phrases, contradictions entre règles, marge annoncée, génération arrêtable, bilan par contrainte…) ; **Planner a déjà un écran ou un service pour 33 options** en tout, souvent hors du studio.
 - **43 sont prévues** par un plan visé (E2 à E9, N-a à N-f, G1 à G3, MOT-13c c1 et c2, IAG-02).
 - **8 sont écartées** pour une raison écrite (plusieurs écoles sous un compte, mémoire de l'IA sur la personne, contenu montré au seul survol, modes de génération différés…).
 - **9 manquent** et ne sont dans aucun plan. Elles se rangent en **7 manques** (M1 à M7) : **une étape nouvelle** (N-g, export et impression), **des ajouts à des étapes existantes** (N-a, N-b, E4, G1, G2) et un report à ADM-03, sans migration nouvelle (§ 5).
@@ -146,7 +146,7 @@ Chaque option a un numéro (I-01 à I-69), dit avec nos mots, puis trois colonne
 |---|---|---|---|---|
 | I-51 | chercher une séance, un groupe, un enseignant, une salle | liste paginée des séances (`pages/gestion/Affectations.jsx`) | N-b (recherche de l'onglet Séance) ; Ctrl+K (E4) | — |
 | I-52 | pourquoi elle ne tient pas | refus après l'envoi (`ViolationsDialog.jsx`) | N-b, raisons d'EDT-03 | — |
-| I-53 | toutes les façons de la placer, l'une recommandée avec sa raison | créneaux possibles sans recommandation (`AssistantCreneauxDialog.jsx`, `services/planning/assistant.js`) | N-b (critères de `comparer.js`) | — |
+| I-53 | toutes les façons de la placer, l'une recommandée avec sa raison | créneaux possibles sans recommandation (`AssistantCreneauxDialog.jsx`, `services/planning/assistant.js`) | N-b (critères du cas 1 d'IAG-02, `comparer.js`, **à écrire** à l'étape 3 d'IAG-02) | — |
 
 ### 3.11 Studio : règles et ajouts
 
@@ -205,7 +205,7 @@ Un seul état par option, le plus avancé qui la couvre entièrement :
 | **Écarté**, avec sa raison | 8 | I-04, 26, 27, 28, 57, 65, 66, 69 (et l'image d'I-64) |
 | **Manque**, dans aucun plan | 9 | I-06 et 07 (M7), 14 (M3), 33 (M4), 37 (M1), 45 (M6), 49 et 50 (M2), 67 (M5) ; plus le plein écran d'I-68 (M6) |
 
-**Planner a déjà quelque chose pour 20 options** (Fait, ou existant hors du studio qu'un plan reprend) : I-08, 09, 11, 13, 15, 16, 17, 24, 25, 30, 32, 33, 46, 48, 53, 59, 62, 66, 67, 68.
+**Planner a déjà un écran ou un service pour 33 options** (colonne « Planner a déjà » remplie, souvent hors du studio, que le plan reprend ou complète) : I-06, 08, 09, 11, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 28, 30, 31, 32, 33, 34, 36, 38, 42, 46, 48, 51, 52, 53, 59, 62, 66, 67, 68. I-26 (« un seul objectif ») et I-69 (« une école par installation ») n'y comptent pas : ils disent une limite, pas une option.
 
 Ce qui manque est petit à côté de ce qui est prévu : **le travail du studio est d'abord de coder les plans visés**. Les manques tiennent sans migration nouvelle.
 
@@ -243,7 +243,7 @@ Chaque dessin suit les règles du studio déjà visées : **une seule action ple
 |---|---|
 | **Calcul** | pour chaque problème ouvert, les corrections que N-b sait déjà proposer, rejouées **en mémoire** par l'évaluateur unique (`shared/planning/verdict/`) : séances qui deviennent placables, séances déplacées, ressources ajoutées. Tri : séances débloquées, puis le moins de séances déplacées. Même calcul contrefactuel que le cas 3 d'IAG-02 (« la disponibilité qui débloque ») |
 | **Route** | `GET /api/studio-planification/problemes?portee=&semaine=` rend la liste **et** le bloc `leviers` (trois au plus) ; `planning.lire`, portée du compte |
-| **Ignorer** | `POST /api/studio-planification/problemes/:cle/ignorer` et `DELETE …/ignorer` ; la ligne passe en bas, grisée, « Ignoré par X, le 12 janv. », et se rétablit d'un geste. **Où c'est gardé** : dans la table de N-d (`NotesPlanification`, nature `ignore`, cible `probleme`), **sans migration de plus** ; avant N-d, dans la session du navigateur seulement (Q6) |
+| **Ignorer** | `POST /api/studio-planification/problemes/:cle/ignorer` et `DELETE …/ignorer` ; la ligne passe en bas, grisée, « Ignoré par X, le 12 janv. », et se rétablit d'un geste. **Où c'est gardé** : dans la table de N-d (`NotesPlanification`, cible `probleme`), avec **une troisième valeur de `nature`, `ignore`**, à côté de `note` et `signet` (avenant, § 4.7) : la migration de N-d la prévoit dès sa création, donc **sans migration de plus**, mais l'avenant § 4.7 se corrige d'une ligne avant que N-d écrive sa migration ; avant N-d, dans la session du navigateur seulement (Q6) |
 | **États** | chargement : squelette de trois lignes, `aria-busy` ; vide : la section ne s'affiche pas ; erreur : « Le calcul de ce qui débloque n'a pas abouti. » + « Réessayer », la liste des problèmes reste utilisable |
 | **Clavier** | la section est un bouton de repli (`aria-expanded`) puis une liste ; Entrée sur une ligne lance son action ; aucun raccourci propre |
 | **Lecteurs d'écran** | chaque ligne se lit « correction, compte, coût, action » ; le résultat d'une action s'annonce dans la barre d'état |
@@ -295,7 +295,7 @@ L'avenant (§ 9) nomme les étapes N-a à N-f sans leurs routes. Les voici, tout
 | E3 (indicateurs) | `GET /indicateurs?debut=&fin=&portee=` | `planning.lire` | le volume prévu de la période et les plafonds de charge ; le navigateur recalcule les quatre indicateurs à chaque pas |
 | N-b | `GET /problemes?portee=&semaine=` | `planning.lire` | la liste « À signaler » (le `signaler.js` d'IAG-02, un seul calcul) et les leviers (M2) |
 | N-b | `POST /problemes/:cle/ignorer`, `DELETE /problemes/:cle/ignorer` | `planning.ecrire` | M2 |
-| N-b | `GET /seances/:id/options?semaine=` | `planning.lire` | créneaux possibles classés, l'un « recommandé » avec sa raison (critères de `comparer.js`) |
+| N-b | `GET /seances/:id/options?semaine=` | `planning.lire` | créneaux possibles classés, l'un « recommandé » avec sa raison (critères de `comparer.js`, à écrire à l'étape 3 d'IAG-02 ; si N-b passe avant, N-b l'écrit et IAG-02 le reprend) |
 | N-c | `GET /enseignements/:id/enseignants-possibles` | `planning.ecrire` et rôle 4 | enseignants compétents et libres, du moins au plus chargé (logique de `remplacantsPossibles`, `imprevus.js:45`) |
 | N-c | `POST /lots` (existe en E3) | selon chaque carte | accepte `objet: groupe` et `objet: enseignement` (avenant, § 4.6) |
 | N-c | règles : routes existantes de MOT-13 (`/api/moteur/versions`, `/apercu`, `/:id/appliquer`, `GET /versions/:id`) et celle de l'effet chiffré de c2 | celles de MOT-13c | aucune route du studio |
@@ -322,7 +322,7 @@ L'ordre de l'avenant ne change pas ; les ajouts se logent dans leurs étapes, et
 | Q3 | Regrouper le tableau du jour **par module** (M1) ? | **oui**, quatrième regroupement de N-a, sans route |
 | Q4 | Charges des enseignants et occupation des salles **dans Résultats** (M4) ? | **oui**, deux tableaux repliés de G2, sur des lectures qui existent |
 | Q5 | « Ce qui débloque le plus » dans Problèmes, **calculé sans IA**, pendant l'essai (M2) ? | **oui** : c'est l'aide au conseil la plus utile sans l'assistant, et l'assistant la réutilisera |
-| Q6 | « Ignorer » un problème : où le garder ? | dans la **table de N-d** (nature `ignore`), sans migration de plus ; avant N-d, le temps de la session seulement |
+| Q6 | « Ignorer » un problème : où le garder ? | dans la **table de N-d**, avec une troisième nature `ignore` prévue dès sa migration (une ligne de l'avenant, § 4.7, à corriger), sans migration de plus ; avant N-d, le temps de la session seulement |
 | Q7 | Ajouter un enseignant **qui n'existe pas encore** (poste à pourvoir, vacataire à recruter) depuis le studio ? | **non pour l'essai** : on choisit un enseignant existant (N-c) ; un poste « à pourvoir » demanderait une ressource sans compte, donc une migration, à décider plus tard |
 | Q8 | Joindre **une image** (capture) à l'assistant ? | **non** : une image peut porter des noms d'étudiants que le détecteur ne lit pas, et la lire demanderait un modèle qui voit les images ; texte, PDF, DOCX et tableur suffisent (IAG-02 étape 9) |
 | Q9 | Question 12 de MOT-13c, toujours ouverte : quelles règles de charge ajouter ? Candidats tirés du mode « enseignants seuls » : (a) au plus N séances d'affilée ; (b) une pause de midi d'au moins N minutes ; (c) au plus N jours de cours par semaine ; (d) une plage commune libre à deux enseignants ; (e) au plus N modules différents dans la journée | **retenir (a), (b) et (c)** pour c3 : ce sont les plaintes les plus fréquentes d'un emploi du temps du supérieur ; (d) et (e) après l'essai |

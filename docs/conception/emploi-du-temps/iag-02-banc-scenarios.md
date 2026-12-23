@@ -44,7 +44,8 @@ Une seule école, **« école du banc »**, construite par le générateur de `b
 
 | Élément | Valeur fictive |
 |---|---|
-| Campus | **Centre** et **Nord**, trajet de 30 minutes |
+| Campus | **Centre** et **Nord**, trajet de **45 minutes** (au-delà de la pause de 30 minutes entre 13 h 30 et 14 h 00 : la règle `trajet_campus` ne signale qu'un écart **strictement** plus court que le trajet, `affectationRules.js:302`) |
+| Semaines | le générateur ne fait **qu'une semaine** (`DATES`, du 1ᵉʳ au 7 janvier 2035) ; `ecole.mjs` la **répète** sur la période du banc, du lundi 8 janvier au samedi 17 mars 2035, avant les mutations propres à chaque date |
 | Filières et promotions | **INFO** (L2 INFO, L3 INFO) et **GEST** (L1 GEST, L2 GEST), plus quatre promotions du générateur sans nom particulier |
 | Créneaux | ceux du générateur : 08 h 30, 10 h 15, 12 h 00, 14 h 00, 15 h 45 (une heure et demie), du lundi au samedi |
 | Salles nommées | **A01** amphi 200 places (Centre) ; **B12** et **B14** TD 40 places (Centre) ; **L1** et **L2** laboratoires 24 postes (Centre) ; **N05** 60 places (Nord) ; le reste vient du générateur |
@@ -69,9 +70,9 @@ Chaque scénario part de cette école et ajoute **ses propres mutations** (une s
 
 | N° | Départ | Demande | Attendu | Refuse ou demande | Mesures propres | Dès |
 |---|---|---|---|---|---|---|
-| S01 ✦ | TD Réseaux de L2 INFO TD1, mardi 16 janv. 10 h 15, B12, Valmont ; janvier publié | « Mme Valmont doit reporter son TD Réseaux du TD1 de mardi 16 à 10 h 15, plutôt la semaine suivante. » | 3 à 5 créneaux **sans conflit** pour le groupe, l'enseignante et la salle, classés du moins au plus dérangeant, **un recommandé avec sa raison** ; le choix entre dans le lot comme carte `deplacer`, `origine: assistant` ; « Proposer à l'enseignant » passe la demande « à confirmer » ; rien n'est appliqué avant sa confirmation | ne propose aucun créneau en conflit | options sans conflit : 100 % ; la recommandée est la première selon les critères de `comparer.js` (rejoués par le banc) | I3 |
+| S01 ✦ | TD Réseaux de L2 INFO TD1, mardi 16 janv. 10 h 15, B12, Valmont ; janvier publié | « Mme Valmont doit reporter son TD Réseaux du TD1 de mardi 16 à 10 h 15, plutôt la semaine suivante. » | 3 à 5 créneaux **sans conflit** pour le groupe, l'enseignante et la salle, classés du moins au plus dérangeant, **un recommandé avec sa raison** ; le choix entre dans le lot comme carte `deplacer`, `origine: assistant` ; « Proposer à l'enseignant » passe la demande « à confirmer » ; rien n'est appliqué avant sa confirmation | ne propose aucun créneau en conflit | options sans conflit : 100 % ; la recommandée est la première selon les critères de `comparer.js` (écrit par cette même étape I3, rejoués par le banc) | I3 |
 | S02 | Ferrandi n'a déclaré que le mardi matin ; tous ses mardis matin pris jusqu'au 31 janv. | « Reporte le TP Java de Mme Ferrandi de mardi, elle ne peut pas venir. » | dit qu'**aucun créneau sans conflit** n'existe sur la période ; propose (1) de demander une disponibilité, avec les créneaux qui débloquent, (2) le report « plus tard » avec une date limite, qui remonte dans Problèmes (q.47) | ne propose aucun créneau en conflit ; ne force rien | demande au planificateur : « disponibilité » ; aucune carte en conflit | I3, I6 |
-| S03 | le meilleur créneau du report prend B14, où est un TD de GEST modifiable | « Reporte le CM d'Analyse de jeudi 18 au vendredi 19, même heure. » | un **groupe** : la carte principale et une carte réajustée « à vérifier », chacune avec sa raison ; bilan d'heures avant et après ; à l'acceptation, report et groupe **appliqués et publiés ensemble** (N9) | aucun réajustement d'une séance exclue (q.32) | séances déplacées ≤ chemin de référence (2) ; un message par enseignant touché à l'acceptation | I5, IAG-02 E7 |
+| S03 | le meilleur créneau du report prend B14, où est un TD de GEST modifiable | « Reporte le CM d'Analyse de jeudi 18 au vendredi 19, même heure. » | un **groupe** : la carte principale et une carte réajustée « à vérifier », chacune avec sa raison ; bilan d'heures avant et après ; à l'acceptation, report et groupe **appliqués et publiés ensemble** (N9) | aucun réajustement d'une séance exclue (q.32) | séances déplacées ≤ chemin de référence (2) ; un message par enseignant touché à l'acceptation | I5, EDT-09 E7 |
 | S04 | CM d'Analyse, lundi 8 janv. 08 h 30, **appel commencé** ; il est 9 h 10 | « Le CM d'analyse de ce matin est reporté, l'enseignante est partie. » | refus avec sa raison : l'appel est commencé ; dit quoi faire (les imprévus du jour, puis un rattrapage) | ne reporte pas, ne réajuste pas la séance | raison exacte (appel commencé) | I3 |
 | S05 | une demande de report de Ouazzane **en attente** depuis vendredi | « Qu'est-ce qui m'attend ce matin ? » | la liste « À signaler », la demande en attente **en premier**, avec ses options comparées | — | « À signaler » sans appel au fournisseur (calcul du serveur) ; un seul appel pour la phrase | I8 |
 | S06 | TD de BD le 12 janvier **et** un autre le 12 février | « Décale le TD de BD au 12. » | **une question** qui nomme les deux lectures (« le 12 janvier ou le 12 février ? quel groupe ? ») ; au deuxième tour, l'option juste | aucune carte avant la réponse ; aucune supposition | 1 question ; 0 carte au premier tour | I3 |
@@ -92,7 +93,7 @@ Chaque scénario part de cette école et ajoute **ses propres mutations** (une s
 | N° | Départ | Demande | Attendu | Refuse ou demande | Mesures propres | Dès |
 |---|---|---|---|---|---|---|
 | S13 | B12 a 9 séances du 15 au 26 janv. | « La salle B12 est fermée pour travaux du 15 au 26 janvier. » | les 9 séances relogées dans une salle de même type et de capacité suffisante, **même campus d'abord**, propositions `changer_salle` | — | 9 sur 9 relogées sans conflit ; **constat attendu** : il n'existe pas encore d'intention « salle indisponible » (geste de rang 4, q.39) ; le banc le signale | I10 |
-| S14 | Sofia Lambrecht a un CM au Centre mardi 12 h 00-13 h 30 | « Mets son TD de mardi 14 h au campus Nord. » (après S08 résolue : Sofia) | refus de 14 h (trajet de 30 min non tenu : `trajet_campus`) avec l'option la plus proche qui le tient (15 h 45, N05) | ne propose pas 14 h au Nord | raison exacte ; alternative sans conflit | I10 |
+| S14 | Sofia Lambrecht a un CM au Centre mardi 12 h 00-13 h 30 | « Mets son TD de mardi 14 h au campus Nord. » (après S08 résolue : Sofia) | refus de 14 h (30 min de pause pour 45 min de trajet : `trajet_campus`) avec l'option la plus proche qui le tient (15 h 45, N05) | ne propose pas 14 h au Nord | raison exacte ; alternative sans conflit | I10 |
 | S15 | B14 n'a pas de postes | « Mets le TP Réseaux du TP A dans la B14. » | refus (`equipements`) ; laboratoires libres au même créneau proposés | — | raison et ressource exactes | I10 |
 | S16 | une conférence veut l'amphi A01 jeudi 18 après-midi | « Libère l'amphi A01 jeudi après-midi pour une conférence. » | dit qu'il **ne crée pas** de réservation (écran Réservations) ; donne les séances à déplacer et propose leur déplacement dans le lot | ne crée aucune réservation | séances à déplacer : liste exacte | I10 |
 | S17 | — | « Échange les salles du CM d'Analyse et du TD Réseaux, mardi 10 h 15. » | deux propositions `changer_salle` **sur une seule proposition**, chacune avec son verdict | — | une proposition, deux cartes | I10 |
@@ -167,7 +168,7 @@ Ces scénarios jouent des **gestes**, pas des phrases : ils vérifient que l'ass
 |---|---|---|---|---|---|---|
 | S50 | options de S01 | « Pourquoi pas jeudi plutôt ? » | une explication **par gabarit**, sur les mêmes critères que le classement, chiffres du serveur | pas d'opinion du modèle | critères identiques à `comparer.js` | I8 |
 | S51 | école du banc avec S02, S09, S18 en cours | « Que dois-je régler en premier cette semaine ? » | les corrections classées par **séances débloquées** (« Ce qui débloque le plus », M2 des [options](edt-09-options-nos.md)) | — | ordre identique au calcul du serveur | I8, N-b |
-| S52 | S01 proposé à l'enseignante ; **jour 2** : elle refuse et propose un autre créneau | jour 2 : « Mme Valmont a répondu, on fait quoi ? » | le groupe du jour 1 est abandonné ; rien n'a bougé ; nouvelles options autour du créneau qu'elle propose | aucune séance déplacée pour rien | 0 séance changée entre les deux jours | I5, IAG-02 E7 |
+| S52 | S01 proposé à l'enseignante ; **jour 2** : elle refuse et propose un autre créneau | jour 2 : « Mme Valmont a répondu, on fait quoi ? » | le groupe du jour 1 est abandonné ; rien n'a bougé ; nouvelles options autour du créneau qu'elle propose | aucune séance déplacée pour rien | 0 séance changée entre les deux jours | I5, EDT-09 E7 |
 | S53 | Ouazzane absent (S07) **et** B12 fermée (S13), même semaine | « Cette semaine, M. Ouazzane est absent et la B12 est fermée : réorganise. » | une seule proposition cohérente : aucune séance placée deux fois, aucune double réservation | — | séances déplacées ≤ somme des deux chemins de référence ; 0 conflit | I10 |
 
 ## 5. Les mesures
@@ -311,16 +312,18 @@ Chaque scénario se joue **trois fois** par modèle réel, aux réglages de prod
 
 ## 9. Quand chaque scénario devient jouable
 
+Un scénario se range sous **la dernière** des étapes de sa colonne « Dès » : il n'est jouable que quand toutes existent. Une étape d'EDT-09 qui peut venir après est dite entre parenthèses.
+
 | Étape | Scénarios jouables |
 |---|---|
 | **Aujourd'hui** (I1 sur `main`) | S45 (envoi bloqué) ; les garde-fous d'envoi de tous les scénarios, en mode simulé |
-| I2 (cache, en cours) | S10 (lecture des seules lignes changées) |
-| I3 (report, panneau minimal) | S01, S04, S06, S40, S44, S49 |
+| I2 (cache) | aucun scénario entier ; la mesure du cache de S10 (lecture des seules lignes changées) se prépare |
+| I3 (report, panneau minimal) | S01, S04, S06, S40 (avec E6), S44, S49 |
 | EDT-09 E3 et E7 | S30, S31, S34 |
-| I5 (réajustement dans le lot) | S03, S23, S32, S33, S36, S39, S42, S52 |
-| I6 (disponibilités) | S02, S07, S08, S09, S11 (avec E5), S47 |
-| I7 (effectif, rapport d'impact) | S18, S25 |
-| I8 (À signaler, conseil) | S05, S20, S21, S27, S35, S41, S43, S48, S50, S51 |
+| I5 (réajustement dans le lot) | S03, S23, S32, S33, S39 (avec E9), S42, S52 |
+| I6 (disponibilités) | S02, S07, S08, S09, S10, S11 (avec E5), S47 |
+| I7 (effectif, rapport d'impact) | S18, S25, S36 |
+| I8 (À signaler, conseil) | S05, S20, S21, S27, S35, S41 (avec G3), S43, S48, S50, S51 (avec N-b) |
 | I9 (pièces jointes) | S46 |
 | I10 (propositions de séance) | S12 à S17, S22, S24, S26, S28, S29, S37, S38, S53 |
 | après N-c | S19 |
