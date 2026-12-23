@@ -31,7 +31,8 @@ export const jeuDepuisCache = (s) => {
     const enseignants = lire("fiche|").map(([[id], fiche]) => ({ id_user: Number(id), statut: fiche.statut, plafond: s.plafonds?.[id] ?? null }));
     const ligne = (a, champs) => ({
         id_affectation: a.id_affectation, statut: "planifie", id_creneau: 2, heure_debut: a.heure_debut, heure_fin: a.heure_fin,
-        id_salle: a.id_salle ?? null, id_groupe: a.id_groupe ?? 99, id_user_enseignant: a.id_user_enseignant, id_enseignement: a.id_enseignement ?? null, ...champs,
+        id_salle: a.id_salle ?? null, id_groupe: a.id_groupe ?? 99, id_user_enseignant: a.id_user_enseignant,
+        id_enseignement: a.id_enseignement ?? null, ...champs,
     });
     const jeu = {
         aujourdhui: new Date().toISOString().slice(0, 10),
@@ -47,7 +48,9 @@ export const jeuDepuisCache = (s) => {
         seances: [
             ...duJour.map((a) => ligne(a, { date_seance: date })),
             // Charge de la semaine : le lendemain, pour ne compter ni dans le jour posé ni dans ses conflits
-            ...lire("semaine|").flatMap(([[id], liste]) => liste.map((a) => ligne(a, { date_seance: lendemain(date), id_user_enseignant: Number(id), id_groupe: 99, id_salle: null }))),
+            ...lire("semaine|").flatMap(([[id], liste]) =>
+                liste.map((a) => ligne(a, { date_seance: lendemain(date), id_user_enseignant: Number(id), id_groupe: 99, id_salle: null })),
+            ),
         ],
         occupations: [],
         enseignants,

@@ -65,7 +65,10 @@ const construire = (jeu) => {
             const parId = parCle(famille, "id_groupe");
             const parents = new Set(famille.map((g) => g.id_groupe_parent).filter(Boolean));
             const feuilles = descendants(groupe, famille).filter((g) => !parents.has(g.id_groupe));
-            resultat = (feuilles.length ? feuilles : [groupe]).map((f) => ({ feuille: f.id_groupe, lignee: [f, ...ancetres(f, parId)].map((g) => g.id_groupe) }));
+            resultat = (feuilles.length ? feuilles : [groupe]).map((f) => ({
+                feuille: f.id_groupe,
+                lignee: [f, ...ancetres(f, parId)].map((g) => g.id_groupe),
+            }));
         }
         memoLignees.set(idGroupe, resultat);
         return resultat;

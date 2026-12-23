@@ -27,7 +27,14 @@ const plagesDeLaPose = (r, { date, creneau, regime, cours, lignees, enseignants,
     const touchees = plagesDuMoment(r.plagesDu(date), { jour: jourDe(date), creneau });
     if (!touchees.length) return [];
     const feuillesDuGroupe = new Map(groupesVises(touchees).map((g) => [g, new Set(r.lignees(g).map((l) => l.feuille))]));
-    const seance = { regime, idCours: cours.id_cours, idFiliere: cours.id_filiere, feuilles: lignees.map((l) => l.feuille), enseignants, idSalle: salle?.id_salle ?? null };
+    const seance = {
+        regime,
+        idCours: cours.id_cours,
+        idFiliere: cours.id_filiere,
+        feuilles: lignees.map((l) => l.feuille),
+        enseignants,
+        idSalle: salle?.id_salle ?? null,
+    };
     return plagesVisees(touchees, seance, feuillesDuGroupe).map((k) => ({ code: k.gabarit, id_contrainte: k.id_contrainte }));
 };
 
