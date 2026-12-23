@@ -1,0 +1,100 @@
+// Rôle : écrire sa propre fiche et rendre les coordonnées aux étudiants du cours.
+import { FicheEnseignant, Users } from "../../models/index.js";
+import { enTransaction } from "../../models/acces.js";
+import { isValidEmail } from "../../utils/validationHelper.js";
+import { aRole, avecRoles } from "../habilitations/roles.js";
+import { ErreurMetier } from "../planning/enseignements.js";
+import { donneesCoursEtudiant, nomsEnseignants } from "../cours/supports.js";
+import { servicesDesCours } from "./servicesDuCours.js";
+
+const champsTexte = {
+    email_contact: 254, lien_linkedin: 300, lien_site: 300, presentation: 600, bureau: 120, horaires_reception: 200,
+};
+const refus = () => new ErreurMetier("Ce cours n'est pas accessible.", 403, "COURS_INTERDIT");
+const ficheInvalide = (message) => new ErreurMetier(message, 400, "FICHE_ENSEIGNANT_INVALIDE");
+
+const verifierEnseignant = (user) => {
+    if (!user?.actif || !aRole(user, "enseignant")) {
+        throw new ErreurMetier("Cette fiche est réservée aux enseignants.", 403, "ENSEIGNANTS_SEULEMENT");
+    }
+};
+
+const lireLien = (valeur, champ, max) => {
+    let url;
+    try {
+        url = new URL(valeur);
+    } catch {
+        throw ficheInvalide("Saisissez une adresse qui commence par https://.");
+    }
+    if (!/^https:\/\/[^/\\]/i.test(valeur) || url.protocol !== "https:" || url.username || url.password || url.href.length > max) {
+        throw ficheInvalide("Saisissez une adresse qui commence par https://.");
+    }
+    if (champ === "lien_linkedin" && url.hostname !== "linkedin.com" && !url.hostname.endsWith(".linkedin.com")) {
+        throw ficheInvalide("Saisissez une adresse LinkedIn.");
+    }
+    return url.href;
+};
+
+const texteValide = (valeur, champ, max) => {
+    if (valeur === null) return null;
+    if (typeof valeur !== "string") throw ficheInvalide("Chaque champ de la fiche doit contenir du texte.");
+    const texte = valeur.trim();
+    if (!texte) return null;
+    if (Array.from(texte).length > max) throw ficheInvalide(`Un champ dépasse la limite de ${max} caractères.`);
+    if (/<(?:\/?[a-z]|[!?])/iu.test(texte) || texte.includes("\0")) throw ficheInvalide("La fiche accepte uniquement du texte brut.");
+    if (champ === "email_contact" && (!isValidEmail(texte) || /[?#%<>]/u.test(texte))) throw ficheInvalide("Saisissez une adresse e-mail valide.");
+    return champ.startsWith("lien_") ? lireLien(texte, champ, max) : texte;
+};
+
+const vuePrivee = (fiche) => ({
+    ...Object.fromEntries(Object.keys(champsTexte).map((champ) => [champ, fiche?.[champ] ?? null])),
+    photo_visible: Boolean(fiche?.photo_visible),
+});
+
+export const lireMaFiche = async (user) => {
+    verifierEnseignant(user);
+    return vuePrivee(await FicheEnseignant.findByPk(user.id_user));
+};
+
+export const ecrireMaFiche = async (user, corps) => {
+    verifierEnseignant(user);
+    if (!corps || typeof corps !== "object" || Array.isArray(corps)) throw ficheInvalide("Envoyez les champs de la fiche.");
+    const champs = Object.fromEntries(Object.entries(champsTexte).filter(([champ]) => Object.hasOwn(corps, champ))
+        .map(([champ, max]) => [champ, texteValide(corps[champ], champ, max)]));
+    if (Object.hasOwn(corps, "photo_visible")) {
+        if (typeof corps.photo_visible !== "boolean") throw ficheInvalide("Le choix d'afficher la photo doit être vrai ou faux.");
+        champs.photo_visible = corps.photo_visible;
+    }
+    return enTransaction(async (transaction) => {
+        // Même ordre de prise des verrous que l'anonymisation : le compte, puis sa fiche.
+        const compte = await Users.findByPk(user.id_user, { attributes: ["id_user", "actif"], transaction, lock: transaction.LOCK.UPDATE });
+        verifierEnseignant(await avecRoles(compte, { transaction }));
+        const fiche = await FicheEnseignant.findByPk(user.id_user, { transaction });
+        if (!Object.keys(champs).length) return vuePrivee(fiche);
+        const ecrite = fiche ? await fiche.update(champs, { transaction }) : await FicheEnseignant.create({ ...champs, id_user: user.id_user }, { transaction });
+        return vuePrivee(ecrite);
+    });
+};
+
+export const identifiantCours = (valeur) => {
+    const id = Number(valeur);
+    if (typeof valeur !== "string" || !/^\d+$/.test(valeur) || !Number.isSafeInteger(id) || id <= 0) throw refus();
+    return id;
+};
+
+export const lireEnseignantsDuCours = async (user, valeur) => {
+    const idCours = identifiantCours(valeur);
+    const { annee, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { idCours, questions: true });
+    const groupes = [...new Set([...sections, ...classesAvecQuestions].map((s) => s.id_groupe))];
+    if (!seances.length && !groupes.length) throw refus();
+    const services = await servicesDesCours([idCours], groupes, annee);
+    const ids = [...seances.map((s) => s.ligne.id_user_enseignant), ...sections.flatMap((s) => s.auteurs), ...services.map((s) => s.id_user)];
+    const enseignants = await nomsEnseignants(ids, { include: [{
+        model: FicheEnseignant, as: "ficheEnseignant", attributes: Object.keys(champsTexte),
+    }] });
+    if (!enseignants.length) throw refus();
+    return enseignants.map(({ id_user, nom, prenom, ficheEnseignant: fiche }) => ({
+        id_user, nom, prenom,
+        ...Object.fromEntries(Object.keys(champsTexte).filter((champ) => fiche?.[champ]).map((champ) => [champ, fiche[champ]])),
+    }));
+};

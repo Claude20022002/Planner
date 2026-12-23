@@ -1,6 +1,7 @@
+// Rôle : vérifier les effets de la désactivation et de l'anonymisation des comptes.
 import { resetDatabase, closeDatabase, createUser, loginAs, anonymous, createPlanningFixture, PASSWORD } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, Appartenir, AuthSession, Desactivation, JournalSecurite, PushToken, Users } from "../../models/index.js";
+import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, PushToken, Users } from "../../models/index.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
 import { appliquerProgrammees, envoyerPreavis } from "../../services/desactivation/programmation.js";
 
@@ -209,5 +210,13 @@ describe("Supprimer ou désactiver", () => {
         expect(user).toMatchObject({ nom: "Ancien compte", email: `anonyme-${etudiant.id_user}@invalide.local`, telephone: null });
         expect(user.anonymise_le).not.toBeNull();
         expect((await adminClient.send("post", `/api/users/${etudiant.id_user}/reactivation`)).status).toBe(409);
+    });
+
+    test("l'anonymisation supprime la fiche de contact de l'enseignant", async () => {
+        const prof = await createUser("enseignant", { email: "cours@example.test" });
+        await FicheEnseignant.create({ id_user: prof.id_user, email_contact: "contact@exemple.org", photo_visible: true });
+        expect((await adminClient.send("post", `/api/users/${prof.id_user}/desactivation`, { motif: "depart" })).status).toBe(200);
+        expect((await adminClient.send("post", `/api/users/${prof.id_user}/anonymisation`)).status).toBe(200);
+        expect(await FicheEnseignant.findByPk(prof.id_user)).toBeNull();
     });
 });

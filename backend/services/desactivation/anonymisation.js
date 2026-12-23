@@ -1,4 +1,5 @@
-import { AbonnementCalendrier, AppareilEtudiant, Desactivation, Enseignant, Etudiant, MfaCodeSecours, Users } from "../../models/index.js";
+// Rôle : effacer l'identité et les données personnelles d'un compte désactivé.
+import { AbonnementCalendrier, AppareilEtudiant, Desactivation, Enseignant, Etudiant, FicheEnseignant, MfaCodeSecours, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { effacerContributionsQuestions } from "../cours/questions/purge.js";
@@ -45,6 +46,7 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
         );
         await Etudiant.update({ numero_etudiant: `ANON-${user.id_user}` }, { where: { id_user: user.id_user }, transaction });
         await Enseignant.update({ bureau: null, entreprise: null }, { where: { id_user: user.id_user }, transaction });
+        await FicheEnseignant.destroy({ where: { id_user: user.id_user }, transaction });
         await MfaCodeSecours.destroy({ where: { id_user: user.id_user }, transaction });
         await AppareilEtudiant.destroy({ where: { id_user: user.id_user }, transaction });
         await AbonnementCalendrier.destroy({ where: { id_user: user.id_user }, transaction });

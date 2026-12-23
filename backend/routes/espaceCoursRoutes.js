@@ -12,6 +12,8 @@ import { jetonDe } from "../services/cours/studylib.js";
 import { lireCorpsNatif, preparerDepot } from "../services/cours/depotSupport.js";
 import { lecteursDuSupport } from "../services/cours/lecturesSupports.js";
 import { appelsDeLaClasse, elevesDeLaClasse, exporterPresences } from "../services/presences/historique.js";
+import { ecrireMaFiche, lireEnseignantsDuCours, lireMaFiche } from "../services/enseignants/fiche.js";
+import { annoncesDuCours } from "../services/annonces/annoncesDuCours.js";
 
 /**
  * Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md, § 7). Une classe est désignée par
@@ -123,6 +125,22 @@ router.get("/supports-cours/:id/lecteurs", authenticateToken, planification(asyn
 // ── Étudiant ───────────────────────────────────────────────────────────
 router.get("/etudiant/cours", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json(await mesCours(req.user));
+}));
+router.get("/etudiant/cours/:idCours/enseignants", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lireEnseignantsDuCours(req.user, req.params.idCours));
+}));
+router.get("/etudiant/cours/:idCours/annonces", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    const { id_groupe: groupe } = req.query;
+    const limite = typeof req.query.limite === "string" && /^\d+$/.test(req.query.limite) ? req.query.limite : undefined;
+    res.set("Cache-Control", "no-store").json(await annoncesDuCours(req.user, req.params.idCours, { groupe, limite }));
+}));
+
+// ── Fiche du compte enseignant ─────────────────────────────────────────
+router.get("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lireMaFiche(req.user));
+}));
+router.put("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await ecrireMaFiche(req.user, req.body));
 }));
 
 export default router;
