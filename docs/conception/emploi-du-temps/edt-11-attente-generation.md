@@ -7,7 +7,7 @@
 | Branche | `feat/edt-11-attente-generation`, dossier `..\travaux-planner\edt-11-attente`, depuis `origin/main` (`1bdc83d6`) |
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-23 |
 | Taille | M : un écran, un petit ajout côté serveur, sans migration |
-| **Validé** | en attente : **à valider par le chef** |
+| **Validé** | **par Claude20022002 le 2026-12-23** (outil de questions, « Je valide tel quel ») |
 
 Ce plan ne touche ni au solveur, ni au rapport, ni au lancement. Il refait l'écran affiché **pendant** une génération. Le plan [EDT-GEN](generation-vue-utilisateur.md) (« Prêt à générer ? », résultat lisible, résultat en lot) reste un plan à part, toujours à viser par le chef ; ses étapes suivront sous leur propre numéro.
 
