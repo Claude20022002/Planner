@@ -6,7 +6,7 @@
 | Plans qu'il exécute | [EDT-09](edt-09-studio-planification.md) (§ 4 « Droits et portée », « Services et routes », « Format de la carte », « Appliquer, annuler, publier » ; § 8 ; § 9 étape 3), [avenant nOS](edt-09-avenant-nos.md) (§ 4.4, indicateurs ; § 9, route `GET /indicateurs`) ; visés par le chef le 21 déc. 2026 |
 | Branche | `doc/edt-09-e3-plan-travail`, depuis `origin/main` (`fa50a4e4`) ; dossier `travaux-planner\edt-09-e3-plan` |
 | Rédigé par | le coordinateur, le 23 déc. 2026 vers 23 h 30, à la demande du chef (« commençons à coder le studio ») |
-| État | **brouillon, rien de codé.** Le plan touche à l'écriture des séances, aux droits et à la portée : **visa du chef** avant tout code |
+| État | **visé par le chef le 23 déc. 2026 à 23 h 30**, avec les 14 propositions du § 7. #599 et #608 ne sont pas fusionnées : E3a part de `feat/edt-09-e2-lecture` (repli de la question 1) |
 
 Ce document ne change pas les plans visés. Il dit dans quel ordre E3 se code, quels fichiers elle touche et à qui ils appartiennent, et ce qu'il reste à trancher. Si ce document et les plans visés se contredisent, les plans visés l'emportent, puis `regles-interface.md`, puis `DESIGN.md`.
 
