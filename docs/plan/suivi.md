@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 1 h 10 (coordinateur)
+
+**MOB-21** : A1, A2-A3, A5, B1, B2, B3 et le correctif du mot de passe poussés (PR #600 à #602, #605, #606 ; écrans du téléphone de B1 à B3 faits) ; **A4** prêt, branche à pousser ; **0127 libéré** (B3 sans migration). **MOB-22** : serveur livré par Codex et commité (`feat/mob-22-fiche-enseignant`, 0128), recette MySQL à finir ; avenant CV et T-25 à venir. **MOB-23** (applications de l'enseignant) : plan visé (`etude/mob-23-applications-enseignant`, `1626d12e`) ; lot 1 en correction chez Cursor (QR) ; plan du lot 7 rendu par Codex, à relire. **MOT-14** : étude d'optimisation du noyau visée (#603). **EDT-09** : options de nOS et banc de scénarios de l'assistant rendus (#604) ; le studio sera codé par l'équipe du coordinateur après leur visa. Fiche : [2026-12-23-doc-coordination-2026-12-14-soir.md](../sessions/2026-12-23-doc-coordination-2026-12-14-soir.md).
+
 ## État au 22 décembre 2026, 15 h 37 (coordinateur)
 
 **13 h 43** : **#593, #597 et #596 fusionnées** par le chef. La branche de coordination reçoit `main` (`9d2b2438`), avec un conflit levé dans `EDT-emploi-du-temps.md` (ligne d'EDT-09 de `main`, ligne d'EDT-10 de la branche).
