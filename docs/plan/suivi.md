@@ -818,7 +818,8 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0126 | MOB-21, lot B2 : signatures des annonces par service, écrites par l’administration (même plan, Codex) ; réservée par le coordinateur le 22 déc. ; **validée par le chef le 22 déc.** | réservée |
 | 0127 | ~~MOB-21, lot B3~~ : **libéré** par le chef le 22 déc. à 23 h 21 (B3 se fait sans migration, avec le référent de STA-02) ; numéro libre pour la prochaine réservation | libre |
 | 0128 | MOB-22 : fiche de l'enseignant pour ses étudiants, table `FicheEnseignant` (`etude/mob-presentation`, plan `19317962`, Codex) ; réservée par le coordinateur le 22 déc. ; **validée par le chef le 22 déc. (22 h 17)** | réservée |
-| 0129 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0129 | MOB-23 lot 7a : demandes de documents de l'enseignant, migration DOC additive (`profil_demandeur`, `periode_debut`, `periode_fin`, `reference_creation` dans `DemandesDocuments` ; `code_catalogue_enseignant` dans `ModelesDocuments`) (`etude/mob-23-l7-documents-enseignant`, plan `804b0450`, Codex) ; réservée par le coordinateur et **validée par le chef le 23 déc. (2 h 02)** | réservée |
+| 0130 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
