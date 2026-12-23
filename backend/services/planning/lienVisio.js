@@ -1,5 +1,6 @@
 import { Affectation, CoursComposante, Enseignement } from "../../models/index.js";
 import { motifLienVisioRefuse } from "../../../shared/lienVisio.js";
+import { versionsPourEnseignant } from "./seancesDeLEnseignant.js";
 import { ErreurMetier } from "./enseignements.js";
 
 /**
@@ -28,10 +29,12 @@ export const estADistance = (seance) => {
  * l'administration et à l'enseignant de la séance (V-3). Rend { id_affectation, lien_visio }.
  */
 export const modifierLienVisio = async (acteur, idAffectation, lien) => {
-    const seance = await Affectation.findByPk(idAffectation, {
-        attributes: ["id_affectation", "id_user_enseignant", "id_salle", "lien_visio"],
+    const travail = await Affectation.findByPk(idAffectation, {
+        attributes: ["id_affectation", "id_user_enseignant", "id_salle", "lien_visio", "id_groupe", "id_enseignement", "date_seance", "id_creneau", "statut"],
         include: [{ model: Enseignement, as: "enseignement", attributes: ["id_enseignement"], include: [{ model: CoursComposante, as: "composante", attributes: ["modalite"] }] }],
     });
+    if (!travail) throw new ErreurMetier("Séance introuvable", 404);
+    const [seance] = acteur?.role === "enseignant" ? await versionsPourEnseignant([travail]) : [travail];
     if (!seance) throw new ErreurMetier("Séance introuvable", 404);
     if (acteur?.role !== "admin" && seance.id_user_enseignant !== acteur?.id_user) {
         throw new ErreurMetier("Seul l'enseignant de la séance ou l'administration peut changer son lien de visio", 403);

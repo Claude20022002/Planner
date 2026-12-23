@@ -1,4 +1,35 @@
 {
-  "role": "Failles hautes ou critiques acceptées, une par avis, lues par scripts/audit.mjs. Chacune dit sa raison et expire au plus 30 jours après sa dernière revue. Plan : docs/conception/exploitation/fix-audit-dependances.md.",
-  "exceptions": []
+  "role": "Failles hautes ou critiques acceptées, une par avis, lues par scripts/audit.mjs. Chacune dit sa raison et expire au plus 30 jours après sa dernière revue. « bloque_par » : correctif publié mais bloqué par cette chaîne de paquets, vérifiée à chaque audit (QUA-19). Plans : docs/conception/exploitation/fix-audit-dependances.md, docs/conception/qualite/qua-19-audit-securite.md.",
+  "exceptions": [
+    {
+      "dossier": "mobile",
+      "avis": "GHSA-42h4-gpjh-8xhf",
+      "paquet": "domutils",
+      "chemin": "react-native-svg > css-select > domutils",
+      "bloque_par": ["react-native-svg", "css-select"],
+      "raison": "Déni de service par removeSubsets() sur un document HTML ou XML hostile. L'application ne passe à react-native-svg/css que ses propres logos SVG, livrés avec elle (LocalSvg : mobile/src/navigation/FeuilleApplications.jsx, mobile/src/alertes/LigneFil.jsx), jamais un SVG reçu. Le correctif domutils 4.1 n'est pas admis par css-select 5, que tire react-native-svg 15.",
+      "revue": "2026-12-23",
+      "expire": "2027-01-22"
+    },
+    {
+      "dossier": "mobile",
+      "avis": "GHSA-67qx-9g9r-35qr",
+      "paquet": "domutils",
+      "chemin": "react-native-svg > css-select > domutils",
+      "bloque_par": ["react-native-svg", "css-select"],
+      "raison": "Déni de service par getFeed() sur un flux RSS ou Atom hostile. Ni l'application ni css-select n'appellent getFeed() ni parseFeed() (recherche dans mobile/src le 23 déc. 2026). Même blocage que GHSA-42h4-gpjh-8xhf.",
+      "revue": "2026-12-23",
+      "expire": "2027-01-22"
+    },
+    {
+      "dossier": "mobile",
+      "avis": "GHSA-rwwr-mcmf-whxp",
+      "paquet": "plist",
+      "chemin": "expo-sharing > @expo/config-plugins > xcode > simple-plist > plist",
+      "bloque_par": ["expo-sharing", "@expo/config-plugins", "xcode", "simple-plist"],
+      "raison": "Déni de service par parseBinary() sur un plist binaire hostile. @expo/config-plugins ne sert qu'à la préparation du projet iOS (prebuild, sur le poste ou la CI) et n'entre pas dans l'application installée ; aucun plist reçu de l'extérieur n'y est lu. Le correctif plist 5.0.1 n'est pas admis par simple-plist 1.3.1.",
+      "revue": "2026-12-23",
+      "expire": "2027-01-22"
+    }
+  ]
 }

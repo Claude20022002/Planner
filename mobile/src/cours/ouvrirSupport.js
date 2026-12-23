@@ -1,12 +1,13 @@
 // Rôle : ouvrir un support de cours. Un lien part dans le navigateur. Un fichier s'ouvre dans l'aperçu (poids, lecture, reprise).
 import { Linking } from 'react-native';
 import { lienSupport } from '../api/donnees';
+import { adresseOuverte } from '../espaces/ouvrir';
 
 /** Rejette si le lien ne s'obtient pas : l'écran appelant dit l'échec */
 export const ouvrirSupport = async (router, s, ligne = '') => {
   if (s.type === 'lien') {
     const url = await lienSupport(s.id_support);
-    if (/^https?:\/\//.test(url)) await Linking.openURL(url);
+    if (adresseOuverte(url)) await Linking.openURL(url);
     return;
   }
   router.push({

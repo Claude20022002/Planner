@@ -3,12 +3,10 @@ import crypto from "crypto";
 import { Op } from "sequelize";
 import {
     AbonnementCalendrier,
-    Affectation,
     Cours,
     CoursComposante,
     Creneau,
     Enseignement,
-    EnseignementEnseignant,
     Groupe,
     Salle,
     SessionExamen,
@@ -17,7 +15,7 @@ import {
     Users,
 } from "../../models/index.js";
 import { seancesDeLEtudiant } from "../planning/monEmploiDuTemps.js";
-import { appliquerRamadan } from "../planning/ramadan.js";
+import { seancesDeLEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { identite } from "../etablissement/identite.js";
 
 /**
@@ -210,12 +208,8 @@ const surveillancesDe = async (idUser, du, au) => {
 
 /** Enseignant : ses séances, comme intervenant principal ou en co-enseignement. */
 const contenuEnseignant = async (user, du, au) => {
-    const co = await EnseignementEnseignant.findAll({ where: { id_user: user.id_user, role: "co_enseignant", statut_service: { [Op.ne]: "refuse" } }, attributes: ["id_enseignement"] });
-    const seances = await Affectation.findAll({
-        where: {
-            date_seance: { [Op.between]: [du, au] },
-            [Op.or]: [{ id_user_enseignant: user.id_user }, ...(co.length ? [{ id_enseignement: co.map((c) => c.id_enseignement) }] : [])],
-        },
+    const seances = await seancesDeLEnseignant({
+        idUser: user.id_user, du, au, coEnseignement: "co_enseignant",
         include: [
             { model: Cours, as: "cours", attributes: ["id_cours", "nom_cours", "type_cours"] },
             { model: Groupe, as: "groupe", attributes: ["id_groupe", "nom_groupe"] },
@@ -225,7 +219,6 @@ const contenuEnseignant = async (user, du, au) => {
             { model: Enseignement, as: "enseignement", attributes: ["id_enseignement"], include: [{ model: CoursComposante, as: "composante", attributes: ["type", "modalite", "mention"] }] },
         ],
     });
-    await appliquerRamadan(seances);
     return seances.filter((s) => s.creneau).map((s) => depuisSeance(s, { avecGroupe: true }));
 };
 

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { UniqueConstraintError } from "sequelize";
+import { versionsPourEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { Affectation, MediaQuiz, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { estQuestionnaire, exigerOuvertSiQuestionnaire, refuserSessionReelle } from "./natureQuestionnaire.js";
@@ -74,8 +75,10 @@ export const verifierGroupe = async (user, idGroupe) => {
 /** La séance visée doit être l'une de celles de l'enseignant. */
 export const verifierSeance = async (user, idAffectation) => {
     if (idAffectation === undefined || idAffectation === null || idAffectation === "") return null;
-    const seance = await Affectation.findOne({ where: { id_affectation: Number(idAffectation) || 0, id_user_enseignant: user.id_user }, attributes: ["id_affectation"] });
-    if (!seance) throw new ErreurMetier("Cette séance n'est pas l'une des vôtres", 403);
+    const travail = await Affectation.findByPk(Number(idAffectation) || 0);
+    const [seance] = travail ? await versionsPourEnseignant([travail]) : [];
+    if (!seance) throw new ErreurMetier("Séance introuvable", 404);
+    if (seance.id_user_enseignant !== user.id_user) throw new ErreurMetier("Cette séance n'est pas l'une des vôtres", 403);
     return seance.id_affectation;
 };
 
