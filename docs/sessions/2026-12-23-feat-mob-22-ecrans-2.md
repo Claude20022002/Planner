@@ -5,7 +5,7 @@
 | Fait par | Cursor |
 | Chantier | MOB, lot écrans |
 | Dossier de travail | `..\travaux-planner\mob-22-ecrans` |
-| Dernier commit | `fbc52955` |
+| Dernier commit | `04487924` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Correctif court. La règle `lienCourriel` acceptait `?`, `&`, `#`, `%`, `,` et `
 ## Fait
 
 - `fbc52955` : `courriel.js` porte la règle sûre. `ficheCours.js` l'appelle. La carte À propos montre une adresse refusée, sélectionnable, sans Écrire. Tests de régression.
+- `04487924` : fichier du module et cette fiche.
 
 ## Vérifié
 
