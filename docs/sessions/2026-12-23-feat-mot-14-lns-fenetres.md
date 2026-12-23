@@ -121,6 +121,14 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 - `etude/mot-14-p3-mesure` est maintenant à `aae2d7eb` : le coordinateur y avait poussé son visa (`04133f1d`), puis l'a annulé sans `--force`. Le contenu est identique à `751825bf`, et le dossier local est à jour.
 - Fiche de mission close et précision 10 marquée visée dans la conception (ce commit).
 
+## Calibrage lancé sur le serveur (20 h 38)
+
+- Le chef pensait l'avoir lancé ; à 20 h 33, aucune trace sur le serveur (ni `calibrage.json`, ni `cal-1`, charge à 0,08). **À sa demande, l'agent l'a lancé** (autorisation donnée pour cette campagne).
+- Installation sur le modèle des mesures précédentes : dossier de travail détaché `~/planner-bench/mesure-p3` à `aae2d7eb` (arbre propre), JDK 21 de `~/planner-bench/jdk` (compilation en `--release 17`), Python 3.13 de `~/planner-bench/venv` (scipy 1.18.1 ; `requirements.lock` inchangé depuis `8dd199cb`), `BENCH_HOST_ID=serveur-1`.
+- **Recette** sur le serveur (cœur 2, 20 calculs à 5 s) : code 0, rapport `CALIBRAGE`, arbre resté propre. Son réglage ne compte pas.
+- **Campagne** : script `~/planner-bench/mesure-p3-calibrage.sh`, détaché (`setsid nohup`) ; partie 1 sur le cœur 2 (180 calculs), partie 2 sur le cœur 3 (170 calculs), `choom`, `nice -n 10`, arrêt partagé ; rapport `p3_rapport` enchaîné à la fin. Début 20 h 38, fin attendue vers 23 h 45. À 20 h 42 : 3 passages par partie, tous `resolu`.
+- Fichiers : journal `~/planner-bench/etat/p3-calibrage.log` (« fin partie 1 code 0 », « fin partie 2 code 0 », « rapport code 0 »), passages dans `~/planner-bench/etat/p3-calibrage/cal-1` et `cal-2`, synthèse `~/planner-bench/etat/p3-calibrage/calibrage.json` ; voisins au départ dans `etat/voisins-p3-calibrage-avant.txt`.
+
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait (PR brouillon #622), `SOLVER_LNS=non` par défaut. Outil de mesure CX-36 prêt avec le critère de famille ; protocole de calibrage validé ; calibrage à lancer sur le serveur.
@@ -131,7 +139,7 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 
 1. Le chef pousse `etude/mot-14-p3-mesure` (`751825bf`) et cette fiche (`feat/mot-14-lns-fenetres`).
 2. ~~Verdict de CX-36, précision 10, numéro~~ : faits par le coordinateur à 12 h 22 (CX-36 prêt).
-3. Le chef lance le calibrage sur le serveur, depuis `etude/mot-14-p3-mesure` à jour (`aae2d7eb`, même contenu que `751825bf`), puis commite `calibrage.json` à la racine de la branche. Si le réglage retenu n'est pas 16 / 20 000, retoucher les deux constantes de `Lns.Reglage.DEFAUT` avant de construire l'image (demande au coordinateur).
+3. Calibrage **lancé le 23 déc. à 20 h 38** (voir plus haut), à récupérer vers 23 h 45. Prévu à l'origine : le chef le lance sur le serveur, depuis `etude/mot-14-p3-mesure` à jour (`aae2d7eb`, même contenu que `751825bf`), puis commite `calibrage.json` à la racine de la branche. Si le réglage retenu n'est pas 16 / 20 000, retoucher les deux constantes de `Lns.Reglage.DEFAUT` avant de construire l'image (demande au coordinateur).
 4. ~~Relancer seuls `ControleNoyauTest` et `CollegeFictifTest`~~ : fait, les deux passent.
 5. Grille de développement et ablations (serveur, chef), verdict par `p3_rapport` ; puis confirmation sur 501 à 503 avec l'accord du chef ; activation de `SOLVER_LNS=oui` : décision du chef.
 6. Pour tout le chantier : lancer M0 sur le serveur, mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
@@ -173,7 +181,9 @@ de 1,02 » confirmé par le chef et codé ; protocole de calibrage validé par l
 faciles, privé 300 serré, privé 800 moyen, 9 réglages).
 Vérifie d'abord avec git ls-remote l'état des deux branches, et si calibrage.json est commité sur la branche
 du banc. CX-36 jugé prêt et précision 10 visée par le coordinateur (decisions.md, bd33ce20).
-Reste : calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
+Calibrage lancé sur le serveur le 23 déc. à 20 h 38 (~/planner-bench/etat/p3-calibrage.log ; fin
+vers 23 h 45). Reste : récupérer calibrage.json (lecture seule par ssh -o BatchMode=yes debian@iplanner.fr
+depuis PowerShell), le commiter à la racine de etude/mot-14-p3-mesure ; calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
 verdict ; confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier :
 M0, débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
