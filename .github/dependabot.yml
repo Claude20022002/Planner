@@ -1,0 +1,39 @@
+# Rôle : Dependabot pour Planner (QUA-19, D1, plan validé le 23 déc. 2026).
+# - Actions de GitHub : mises à jour chaque semaine, car elles sont épinglées par empreinte de commit
+#   (question 13) et ne bougeraient plus sans lui.
+# - npm, Maven et Docker : « open-pull-requests-limit: 0 » coupe les mises à jour de confort ;
+#   les mises à jour de SÉCURITÉ restent ouvertes (réglage du dépôt), une PR groupée par dossier.
+# Chaque PR de Dependabot passe par la CI et la relecture, comme toute PR.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Casablanca }
+    commit-message: { prefix: "Dépendances (actions)" }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: npm
+    directories: [/backend, /frontend, /mobile, /vitrine]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Casablanca }
+    open-pull-requests-limit: 0
+    commit-message: { prefix: "Dépendances (sécurité)" }
+    groups:
+      securite-npm: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: maven
+    directory: /solver
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Casablanca }
+    open-pull-requests-limit: 0
+    commit-message: { prefix: "Dépendances (sécurité)" }
+    groups:
+      securite-maven: { applies-to: security-updates, patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /solver, /vitrine]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Casablanca }
+    open-pull-requests-limit: 0
+    commit-message: { prefix: "Dépendances (sécurité)" }
+    groups:
+      securite-docker: { applies-to: security-updates, patterns: ["*"] }

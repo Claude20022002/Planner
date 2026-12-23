@@ -8,6 +8,11 @@
  * - dès qu'une exception du dossier a expiré, ou couvre plus de 30 jours après sa dernière revue ;
  * - dès que le paquet en faute publie une version hors de la plage de l'avis (« npm view <paquet> version »).
  *   On ne se fie pas à « fixAvailable » : pour picomatch, npm y propose un faux correctif (umzug 3.8.2).
+ *   Sauf si l'exception dit « bloque_par » : la chaîne des paquets, d'une dépendance directe du dossier
+ *   jusqu'au parent du paquet en faute (QUA-19, décision du chef du 23 déc. 2026). On prend alors la plus
+ *   haute version de chaque maillon que permet le maillon d'avant (la première dans la même version
+ *   majeure que l'installée) ; l'exception tient tant que le dernier maillon n'admet encore que des
+ *   versions touchées. Dès qu'il en admet une corrigée, l'audit échoue : monter et retirer l'exception.
  * Les failles moyennes et basses sont affichées sans bloquer. Aucune dépendance.
  *
  * Lancement, depuis le dossier audité : node ../scripts/audit.mjs backend
@@ -23,6 +28,7 @@ export const FICHIER_EXCEPTIONS = path.join(RACINE, 'deploy', 'audit-exceptions.
 export const DUREE_MAX_JOURS = 30;
 const BLOQUANTES = new Set(['high', 'critical']);
 const CHAMPS = ['dossier', 'avis', 'paquet', 'chemin', 'raison', 'revue', 'expire'];
+export const cleAvis = (avis, paquet) => `${avis} ${paquet}`;
 const JOUR = 24 * 60 * 60 * 1000;
 
 // ── Versions et plages (le sous-ensemble de semver qu'emploient les avis de npm audit) ──────────
@@ -79,6 +85,9 @@ const dateValide = (texte) => /^\d{4}-\d{2}-\d{2}$/.test(texte) && !Number.isNaN
 /** Erreurs de forme d'une exception (champs, dates, durée) ; vide si elle est bien écrite */
 export const defautsException = (e) => {
   const defauts = CHAMPS.filter((champ) => typeof e[champ] !== 'string' || e[champ].trim() === '').map((c) => `champ « ${c} » manquant`);
+  if ('bloque_par' in e && !(Array.isArray(e.bloque_par) && e.bloque_par.length && e.bloque_par.every((m) => typeof m === 'string' && m.trim()))) {
+    defauts.push('« bloque_par » : liste non vide de noms de paquets');
+  }
   if (defauts.length) return defauts;
   if (!dateValide(e.revue) || !dateValide(e.expire)) return ['dates « revue » et « expire » au format AAAA-MM-JJ'];
   const duree = jours(e.revue, e.expire);
@@ -90,9 +99,10 @@ export const defautsException = (e) => {
 /**
  * Décide de l'audit d'un dossier.
  * dernieresVersions : { paquet: dernière version publiée }, pour les paquets des failles listées.
+ * blocages : { « avis paquet » : { bloque, detail } }, pour les exceptions qui disent « bloque_par ».
  * Rend { erreurs, notes } ; l'audit échoue s'il y a au moins une erreur.
  */
-export const evaluer = ({ rapport, exceptions, dossier, aujourdhui, dernieresVersions = {} }) => {
+export const evaluer = ({ rapport, exceptions, dossier, aujourdhui, dernieresVersions = {}, blocages = {} }) => {
   const erreurs = [];
   const notes = [];
   const duDossier = exceptions.filter((e) => e.dossier === dossier);
@@ -119,7 +129,12 @@ export const evaluer = ({ rapport, exceptions, dossier, aujourdhui, dernieresVer
     const derniere = dernieresVersions[a.paquet];
     if (!derniere) erreurs.push(`dernière version publiée de ${a.paquet} inconnue : impossible de vérifier l'exception ${a.avis}`);
     else if (!dansPlage(derniere, a.plage)) {
-      erreurs.push(`${a.paquet} ${derniere} est publiée, hors de la plage « ${a.plage} » de ${a.avis} : monter et retirer l'exception`);
+      const blocage = exception.bloque_par ? blocages[cleAvis(a.avis, a.paquet)] : undefined;
+      if (!exception.bloque_par) {
+        erreurs.push(`${a.paquet} ${derniere} est publiée, hors de la plage « ${a.plage} » de ${a.avis} : monter et retirer l'exception`);
+      } else if (!blocage) erreurs.push(`blocage de ${a.paquet} par ${exception.bloque_par.join(' > ')} non vérifié : exception ${a.avis} refusée`);
+      else if (!blocage.bloque) erreurs.push(`${a.paquet} n'est plus bloqué (${blocage.detail}) : monter et retirer l'exception ${a.avis}`);
+      else notes.push(`exception tenue jusqu'au ${exception.expire} : ${nom} (${a.paquet} ${derniere} corrigé mais bloqué : ${blocage.detail})`);
     } else notes.push(`exception tenue jusqu'au ${exception.expire} : ${nom} (dernière version ${derniere}, toujours touchée)`);
   }
 
@@ -129,7 +144,33 @@ export const evaluer = ({ rapport, exceptions, dossier, aujourdhui, dernieresVer
 
 // ── Lancement : npm audit, npm view, puis verdict ──────────────────────────────────────────────
 
-const npm = (args) => spawnSync('npm', args, { encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 64 * 1024 * 1024 });
+// Sous Windows, npm passe par cmd.exe, qui avale « ^ », « < » et « > » : chaque argument y est mis entre guillemets
+const WINDOWS = process.platform === 'win32';
+const npm = (args) => spawnSync('npm', WINDOWS ? args.map((x) => `"${x}"`) : args, { encoding: 'utf8', shell: WINDOWS, maxBuffer: 64 * 1024 * 1024 });
+
+const vue = (args) => {
+  const r = npm(['view', ...args, '--json']);
+  if (r.status !== 0 || !r.stdout.trim()) return undefined;
+  return JSON.parse(r.stdout);
+};
+
+/** Plus haute version publiée de « nom » dans « plage » (npm choisit), ou undefined */
+const plusHaute = (nom, plage) => [vue([`${nom}@${plage}`, 'version'])].flat().filter(Boolean).at(-1);
+
+/** Suit la chaîne « bloque_par » jusqu'au paquet en faute : { bloque, detail } */
+export const verifierBlocage = ({ chaine, paquet, plageAvis, installee, plusHauteVersion, dependances }) => {
+  let version = plusHauteVersion(chaine[0], `^${installee}`);
+  const etapes = [`${chaine[0]}@${version}`];
+  for (const [i, nom] of chaine.entries()) {
+    const suivant = chaine[i + 1] ?? paquet;
+    const plage = version && dependances(nom, version)?.[suivant];
+    if (!plage) return { bloque: false, detail: `${etapes.join(' > ')} ne dépend plus de ${suivant} : chaîne à revoir` };
+    version = plusHauteVersion(suivant, plage);
+    if (!version) return { bloque: false, detail: `aucune version de ${suivant} dans « ${plage} »` };
+    etapes.push(`${suivant}@${version} (« ${plage} »)`);
+  }
+  return { bloque: dansPlage(version, plageAvis), detail: etapes.join(' > ') };
+};
 
 const lancer = () => {
   const dossier = process.argv[2] || path.basename(process.cwd());
@@ -151,8 +192,20 @@ const lancer = () => {
     if (vue.status === 0 && vue.stdout.trim()) dernieresVersions[paquet] = vue.stdout.trim();
   }
 
+  const verrou = fs.existsSync('package-lock.json') ? JSON.parse(fs.readFileSync('package-lock.json', 'utf8')).packages || {} : {};
+  const blocages = {};
+  for (const a of avisDuRapport(rapport)) {
+    const e = exceptions.find((x) => x.dossier === dossier && x.avis === a.avis && x.paquet === a.paquet && x.bloque_par);
+    const installee = e && verrou[`node_modules/${e.bloque_par[0]}`]?.version;
+    if (!e || !installee) continue;
+    blocages[cleAvis(a.avis, a.paquet)] = verifierBlocage({
+      chaine: e.bloque_par, paquet: a.paquet, plageAvis: a.plage, installee,
+      plusHauteVersion: plusHaute, dependances: (nom, version) => vue([`${nom}@${version}`, 'dependencies']),
+    });
+  }
+
   const aujourdhui = new Date().toISOString().slice(0, 10);
-  const { erreurs, notes } = evaluer({ rapport, exceptions, dossier, aujourdhui, dernieresVersions });
+  const { erreurs, notes } = evaluer({ rapport, exceptions, dossier, aujourdhui, dernieresVersions, blocages });
   const total = rapport.metadata?.vulnerabilities?.total ?? '?';
   console.log(`Audit de ${dossier} (${aujourdhui}) : ${total} ligne(s) dans npm audit.`);
   for (const note of notes) console.log(`  · ${note}`);
