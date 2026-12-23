@@ -90,3 +90,20 @@ export const retirerPhoto = async (idUser) => {
   }
   await AsyncStorage.removeItem(cle);
 };
+
+/** Déconnexion : le dossier des photos et toutes les clés photo, de tous les comptes. */
+export const oublierPhotos = async () => {
+  try {
+    const dossier = new Directory(Paths.document, 'compte-photos');
+    if (dossier.exists) dossier.delete();
+  } catch {
+    // déjà absent
+  }
+  try {
+    const cles = await AsyncStorage.getAllKeys();
+    const aRetirer = (cles ?? []).filter((cle) => cle.startsWith('compte.photo.'));
+    if (aRetirer.length) await AsyncStorage.multiRemove(aRetirer);
+  } catch {
+    // le stockage est déjà vide
+  }
+};
