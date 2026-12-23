@@ -53,13 +53,17 @@ Toutes ces vérifications ont été faites sur ce poste, sur données fictives s
 - `bench/kernel` sur la branche de mesure : **344 réussis**. Le premier passage avait échoué sur le mutant `reaffectation`, qui visait l'ancien texte. Ce mutant a été corrigé, puis tout a été relancé.
 - **Empreintes : 147 identiques sur 147.** Ce sont 21 cas × 7 stratégies, 500 000 coups, entre le noyau de `71a07faf` et celui de P2. Les 21 cas : 9 instances E6, privé 300 et privé 800 avec le profil supposé, et 10 variantes datées.
 - Tests des outils (`test_p2_*`, `test_m0`) : 21 réussis. Recette de `m0 profil` réussie.
+- **Semaines réelles de HESTIM** (le chef a dit « lance les commandes » le 23 déc. au soir) : 378 empreintes identiques sur 378.
+  - Les jeux : les 18 semaines de base (`cas-reel-s1/semaines`) et les variantes de CX-33 « trous-doubles » et « serré », chacun avec les 7 stratégies, à 500 000 coups.
+  - Les données ont été lues par l'outil depuis `donnees-terrain`, hors du dépôt, et rien n'en a été copié. La sortie est dans `travaux-planner\resultats-bench\p2-reel\`.
+- **`mvn verify` complet** (Maven 3.9 dans Docker, dépendances de `~/.m2`) : 121 tests réussis, BUILD SUCCESS.
 - **Pas fait** : le débit. Il se mesure sur le serveur seulement.
 
 ## Questions
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Le chef a demandé si tous les paramètres de HESTIM sont pris en compte. P2 ne change aucune règle, mais les vérifications ne portent que sur des données fictives. Faut-il vérifier aussi sur les semaines réelles de HESTIM ? | Réponse du chef : « oui, ajoute l'option --reel ». C'est fait (`c1b0b8c9`, branche de mesure) et vérifié sur les deux semaines fictives du dépôt : 14 identiques sur 14. Il reste au chef à la lancer sur les semaines de HESTIM (commande dans la consigne, § 1 bis). | tranchée |
+| 1 | Le chef a demandé si tous les paramètres de HESTIM sont pris en compte. P2 ne change aucune règle, mais les vérifications ne portent que sur des données fictives. Faut-il vérifier aussi sur les semaines réelles de HESTIM ? | Réponse du chef : « oui, ajoute l'option --reel ». C'est fait (`c1b0b8c9`, branche de mesure) et vérifié sur les deux semaines fictives du dépôt : 14 identiques sur 14. Il reste au chef à la lancer sur les semaines de HESTIM (commande dans la consigne, § 1 bis). | tranchée ; lancée le 23 déc. au soir à la demande du chef : 378 identiques sur 378 |
 | 2 | Qui lance le débit de P2 sur le serveur, et quand ? Il faut environ 15 à 30 min sur un cœur. | Le chef, avec M0 ou juste après, d'après `TASK-MOT-14-P2-index-positions.md` | ouverte |
 
 ## État laissé
@@ -74,12 +78,14 @@ Toutes ces vérifications ont été faites sur ce poste, sur données fictives s
 ## Reste à faire, dans l'ordre
 
 1. Le chef pousse les trois branches. Il ouvre la PR de P2 vers `main` en brouillon, jusqu'au verdict du débit.
-2. Le chef lance les empreintes de P2 sur les semaines réelles de HESTIM (`--reel`, § 1 bis de la consigne), hors du dépôt.
-3. Mesures sur le serveur : M0 (`TASK-CX-34-m0.md`), puis le débit de P2 (`TASK-MOT-14-P2-index-positions.md`). Les deux demandent le chemin du profil préparé.
-4. Après le verdict : sortir la PR de P2 du brouillon et la fusionner (chef). Elle entre en production avec la prochaine image du solveur.
-5. Ensuite P1 (`feat/mot-14-portefeuille`), dont la prédiction s'appuie sur le rapport de M0.
+2. Mesures sur le serveur : M0 (`TASK-CX-34-m0.md`), puis le débit de P2 (`TASK-MOT-14-P2-index-positions.md`). Les deux demandent le chemin du profil préparé.
+3. Après le verdict : sortir la PR de P2 du brouillon et la fusionner (chef). Elle entre en production avec la prochaine image du solveur.
+4. P1 (`feat/mot-14-portefeuille`) : code fait le 23 déc. au soir, voir sa fiche (`feat/mot-14-portefeuille`), dont la prédiction s'appuie sur le rapport de M0.
 
 ## Commandes pour le chef de projet
+
+Le 23 déc. au soir, à la demande du chef (« lance les commandes »), la session a poussé les trois branches. `gh` n'est pas installé sur le poste, donc la PR reste à ouvrir. Ce qui reste à lancer :
+
 
 ```powershell
 git -C "..\travaux-planner\mot-14-m0" push origin etude/mot-14-m0
@@ -101,8 +107,7 @@ docs/conception/moteur-planification/mot-14-index-positions.md, l'étude mot-14-
 Fait : code et test de P2 (4 mutants tués), bench/kernel 344 réussis, 147 empreintes identiques
 sur 147 (données fictives), outils p2_empreintes et p2_debit, correctif du profil de M0.
 Reste : débit de P2 et M0 sur le serveur (chef seulement), verdict de la question 9, PR ; puis P1.
-Questions en attente : qui lance les mesures sur le serveur ; résultat de --reel sur les semaines de HESTIM
-(lancé par le chef).
+Questions en attente : qui lance les mesures sur le serveur. Les semaines de HESTIM sont faites (378 identiques).
 Règles : données fictives seulement sur le poste ; rien lancé sur le serveur par l'agent ; données
 d'écoles réelles jamais lues ni copiées ; fiche à jour, suivi.md non modifié ; jamais de git push ;
 pas de co-auteur dans les commits.
