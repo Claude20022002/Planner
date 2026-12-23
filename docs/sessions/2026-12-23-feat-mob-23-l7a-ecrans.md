@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-23-l7a-ecrans` |
-| Dernier commit | `7b87ce20` |
+| Dernier commit | `b16fcb94` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Coder l’étape 3 du lot 7a : écrans du site et du téléphone pour l’attest
 ## Fait
 
 - `7b87ce20` : dépôt, suivi et retrait côté enseignant ; file de la direction ; page `/documents/:id/imprimer` ; téléphone, cache limité, textes FR EN AR ; tests.
+- `b16fcb94` : ligne du module MOB et fiche de session.
 
 ## Vérifié
 
