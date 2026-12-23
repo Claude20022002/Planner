@@ -67,7 +67,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
                 majSession(session, {
                     progress: Math.min(70, 10 + Math.round((60 * (e.secondes || 0)) / duree)),
                     last_message: "Calcul de la semaine type",
-                    config: { ...(session.config || {}), suivi: { ...solutionEnCours(e, aPlacer), secondes: e.secondes ?? 0, duree_max_s: duree } },
+                    config: { ...(session.config || {}), suivi: { ...solutionEnCours(e, { aPlacer, epinglees: probleme.lecons.length - aPlacer }), secondes: e.secondes ?? 0, duree_max_s: duree } },
                 }),
         });
 
