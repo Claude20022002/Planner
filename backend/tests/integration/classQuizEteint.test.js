@@ -1,3 +1,4 @@
+// Activation de ClassQuiz et montée de la migration correspondante.
 import crypto from "crypto";
 import request from "supertest";
 import app from "../../app.js";
@@ -40,7 +41,7 @@ const partieDemarree = () => JSON.stringify({ event: "game.started", game_id: cr
 beforeAll(async () => {
     Object.assign(process.env, { QUIZ_URL: QUIZ, QUIZ_WEBHOOK_SECRET: SECRET, CLASSQUIZ_OIDC_CLIENT_SECRET: SECRET, OIDC_ISSUER: EMETTEUR });
     reinitialiserFournisseur();
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     enseignant = await createUser("enseignant");
     definirClientClassQuiz(async (chemin, corps) => {
         appels.push(chemin);
