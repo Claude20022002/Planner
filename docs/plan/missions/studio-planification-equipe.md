@@ -152,3 +152,15 @@ Le code du serveur, les scripts et les tests n'en relèvent pas.
 13. **Chef, 22 déc. vers 10 h 57** : l'entrée de menu est pour le planificateur, la direction et l'observateur ; la route reste sous `planning.lire`.
 14. Accepté : chemin du plan.
 15. Oui, pour le lot D2 seul (tableau ci-dessus).
+
+## 10. Vague 3 (23 déc., après le visa de #604)
+
+**#604 visée par le chef** (23 déc., 1 h 33) avec toutes ses propositions. **D1 (#599) relue : prête** (caractérisation qui mord, 268 tests du studio relancés, CI verte du 22 déc.) ; à fusionner par le chef, après le correctif d'audit du site.
+
+| Lot | Agent | Branche | Fichiers à lui |
+|---|---|---|---|
+| **P. Report de #604 dans les plans** (conception seule) | session Claude « studio » (à ouvrir par le chef) | `doc/edt-09-avenant-604`, depuis `origin/main` | `docs/conception/emploi-du-temps/edt-09-avenant-nos.md` (§ 4.7 : nature `ignore` ; § 9 : N-g et les ajouts M1 à M6 dans leurs étapes ; routes du § 5.8 de l'étude), `docs/conception/emploi-du-temps/edt-09-studio-planification.md` (§ 9, ordre), `docs/plan/modules/EDT-emploi-du-temps.md` (D1 livrée : `validerAffectation` appelle le verdict partagé, trois fichiers nouveaux dans `services/planning`), sa fiche de session |
+| **D2. E2, écrans en lecture** | session Claude « studio », **après la fusion de D1** | `feat/edt-09-e2-lecture` | inchangé (§ 9) ; la question 2 de D1 (capacité, disponibilités et plages dans le jeu) y est acceptée |
+| **E. E9** | Codex, **après MOB-22** (avenant CV, T-25, photo) | `feat/edt-09-e9-lectures-enseignant` | inchangé (§ 9) |
+
+Réponses du coordinateur aux questions de D1 : (1) `2763f803` gardé ; (2) proposition retenue, à E2 ; (3) accepté ; (4) jugé sur la mesure Chrome d'E2 ; (5) le lot P reporte la ligne du module.
