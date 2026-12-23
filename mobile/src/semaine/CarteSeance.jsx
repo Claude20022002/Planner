@@ -1,12 +1,17 @@
-// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire.
+// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire. Pour l'enseignant, un bouton ouvre les actions de la séance (MOB-16, lot 1b) sans changer le parcours étudiant.
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
+import { useAuth } from '../auth/AuthContext';
+import ActionsSeance from '../enseignant/seance/ActionsSeance';
+import { textesSeance } from '../enseignant/seance/textes';
 import { deA, heure } from '../quand';
 import useMaintenant from '../hooks/useMaintenant';
-import { couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
+import { CIBLE_TACTILE, couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import { estEnCours, lieuSeance } from './lieu';
@@ -28,6 +33,10 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { couleurs } = theme;
+  const { role } = useAuth() ?? {};
+  const enseignant = role === 'enseignant';
+  const tx = textesSeance(i18n.language);
+  const [actions, setActions] = useState(false);
   const annule = s.status === 'annule';
   const special = estChangee(s.status);
   const enCours = estEnCours(s, useMaintenant([s]));
@@ -35,6 +44,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const cadre = groupee ? 'px-4 py-3' : `mx-4 mb-2 rounded-petit border p-3 ${enCours ? 'border-accent' : 'border-transparent'}`;
   const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
+    <>
     <Appui
       onPress={onPress}
       accessibilityRole="button"
@@ -62,7 +72,21 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
           </View>
         ) : null}
       </View>
+      {/* Actions de la séance (MOB-16, lot 1b) : un bouton nommé pour les lecteurs d'écran, sur la carte seule */}
+      {enseignant ? (
+        <Appui
+          onPress={() => setActions(true)}
+          accessibilityRole="button"
+          accessibilityLabel={tx.actions}
+          style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }}
+          className="items-center justify-center rounded-pilule"
+        >
+          <Icone de={EllipsisVertical} taille={20} couleur={couleurs.lettreAttenuee} />
+        </Appui>
+      ) : null}
     </Appui>
+    {enseignant && actions ? <ActionsSeance seance={s} fermer={() => setActions(false)} /> : null}
+    </>
   );
 }
 
