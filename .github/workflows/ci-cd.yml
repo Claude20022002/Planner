@@ -415,6 +415,38 @@ jobs:
           "
           test -f ../frontend/dist/index.html
 
+  # ── 7 bis. Secrets dans les commits (QUA-19, D4) ─────────────────────────
+  # gitleaks lit chaque commit de la PR (ou du push sur main), pas seulement l'état final : un secret
+  # ajouté puis retiré reste dans l'historique public. Valeurs masquées (--redact) dans le journal.
+  # Exceptions : .gitleaks.toml, valeur exacte seulement. Un secret trouvé se change aussitôt ;
+  # l'historique ne se réécrit pas (plan, question 8). Binaire tiré par version et empreinte.
+  secrets-gitleaks:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Installer gitleaks (empreinte vérifiée)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Chercher des secrets dans les commits
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          TETE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then plage="$TETE"; else plage="$BASE..$TETE"; fi
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --log-opts="$plage" --redact --no-banner --exit-code 1
+
   # ── 8. Publication des images (lot ME-0b) ────────────────────────────────
   # Seulement après une fusion sur main et tous les contrôles verts : une image publiée a passé la
   # suite complète et les parcours. Étiquetées par le commit (complet et court) et « main » ; le
@@ -423,7 +455,7 @@ jobs:
   publier-images:
     name: Publier ${{ matrix.image }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-frontend, test-backend, test-mobile, test-solver, test-parcours, test-scripts, demarrage-readme]
+    needs: [build-frontend, test-backend, test-mobile, test-solver, test-parcours, test-scripts, demarrage-readme, secrets-gitleaks]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
