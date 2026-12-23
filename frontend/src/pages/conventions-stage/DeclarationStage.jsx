@@ -2,6 +2,7 @@
 import { Chip, Link, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { localeEcran } from '../../utils/dates';
+import { lienCourriel } from './lienCourriel';
 import { cible } from './modeleMonStage';
 
 const enDate = (valeur) => (valeur ? new Date(`${valeur}T00:00:00`) : null);
@@ -51,7 +52,7 @@ export default function DeclarationStage({ convention, fiche, estEtudiant }) {
             variant="body2"
             underline="always"
             dir="ltr"
-            href={`mailto:${encodeURIComponent(referent.email).replace('%40', '@')}`}
+            href={lienCourriel(referent.email)}
             sx={{ ...cible, display: 'inline-grid', alignItems: 'center', maxInlineSize: '100%' }}
           >
             {referent.email}
