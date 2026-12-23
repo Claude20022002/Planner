@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| État | ouverte, le 23 déc. 2026 à 12 h 15 |
+| État | **close** le 2026-12-23 à 12 h 22 : CX-36 prêt, précision 10 visée, questions 1 à 3 acceptées (`decisions.md`, `bd33ce20`, PR #557) |
 | Agent | la session coordinatrice (Claude, branche `doc/coordination-2026-12-14-soir`, PR #557) |
 | Modèle recommandé | le plus capable : la relecture porte sur un outil statistique qui rend un verdict, et une erreur fausserait toute la campagne de P3 |
 | Attribuée le | 2026-12-23, par la session de P3 ; demande du chef : oui, le 2026-12-23 |
@@ -89,3 +89,4 @@ Tu ne modifies pas les branches de P3 ; une correction se renvoie à la session 
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-23 | Relecture préparée par la session de P3 (fiche de session, « Suite de la session ») ; critère de famille ajouté (`751825bf`) ; tests de durée relancés (`591a0acb`) | proposé : conforme |
+| 2026-12-23, 12 h 22 | Coordinateur : CX-36 relu sur `e1a5c775`, `2f1f35fe` et `751825bf`, `test_p3` 17 sur 17 ; précision 10 visée ; questions 1 à 3 acceptées telles que proposées ; décisions A à D, précisions 1 à 9, correction 6, critère de famille, protocole de calibrage et tests de durée reportés (`decisions.md` et `suivi.md`, `bd33ce20`). Incident : visa poussé d'abord sur `etude/mot-14-p3-mesure` (`04133f1d`), annulé par `aae2d7eb` sans `--force` ; contenu identique à `751825bf` | **CX-36 prêt** ; mission close |
