@@ -1,3 +1,4 @@
+// Rôle : lire et administrer les séances enregistrées.
 import {
     Affectation,
     Cours,
@@ -13,9 +14,10 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { enregistrerSeance, notifierChangementSeance, supprimerSeance, verifierSeance } from "../services/planning/seances.js";
 import { STATUTS_ACTIFS, aujourdhui } from "../services/planning/affectationRules.js";
-import { notifierNouvelleAffectation } from "../utils/notificationHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { repondreErreurPlanning } from "../utils/erreursPlanning.js";
+import { seancesDeLEnseignant, versionsPourEnseignant } from "../services/planning/seancesDeLEnseignant.js";
+import { publierNouvelleSeance } from "../services/calendrier/envoiEdt.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
 import { etudiantAppartientAuGroupe } from "../middleware/accessMiddleware.js";
 
@@ -27,25 +29,12 @@ export { getAllAffectations } from "./listeAffectationsController.js";
 
 // 🔍 Récupérer une affectation par ID
 export const getAffectationById = asyncHandler(async (req, res) => {
-    const affectation = await Affectation.findOne({
+    let affectation = await Affectation.findOne({
         where: { id_affectation: req.params.id },
-        include: [
-            { model: Cours, as: "cours" },
-            { model: Groupe, as: "groupe" },
-            {
-                model: Users,
-                as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
-            },
-            { model: Salle, as: "salle" },
-            { model: Creneau, as: "creneau" },
-            {
-                model: Users,
-                as: "admin_createur",
-                attributes: { exclude: ["password_hash"] },
-            },
-        ],
+        include: INCLUDES_AFFECTATION,
     });
+
+    if (req.user.role === "enseignant" && affectation) [affectation] = await versionsPourEnseignant([affectation]);
 
     // Admin : tout ; enseignant : ses séances ; étudiant : les séances de son groupe.
     // Une séance inaccessible répond 404 pour ne pas révéler son existence.
@@ -124,9 +113,9 @@ export const createAffectation = asyncHandler(async (req, res) => {
 
     const affectationComplete = await Affectation.findByPk(resultat.affectation.id_affectation, { include: INCLUDES_AFFECTATION });
     try {
-        await notifierNouvelleAffectation({ id_user_enseignant: affectationComplete.id_user_enseignant, affectation: affectationComplete });
+        await publierNouvelleSeance(affectationComplete);
     } catch (error) {
-        console.error("Erreur lors de l'envoi de la notification:", error);
+        console.error("Publication ou notification de la nouvelle séance impossible :", error.message);
     }
 
     res.status(201).json({
@@ -207,21 +196,21 @@ export const getAffectationsByEnseignant = asyncHandler(async (req, res) => {
         where.date_seance = { [Op.gte]: req.query.date_from };
     }
 
+    const include = [
+        ...INCLUDES_AFFECTATION.filter(({ as }) => as !== "admin_createur"),
+        // Modalité : la fiche propose le lien de visio pour une séance à distance (lot EC-11)
+        { model: Enseignement, as: "enseignement", attributes: ["id_enseignement"], include: [{ model: CoursComposante, as: "composante", attributes: ["modalite"] }] },
+    ];
+    if (req.user.role === "enseignant") {
+        const du = req.query.date_from || undefined;
+        const au = du ? req.query.date_to || undefined : undefined;
+        const seances = await seancesDeLEnseignant({ idUser: req.user.id_user, du, au, include });
+        seances.sort((a, b) => a.date_seance.localeCompare(b.date_seance) || a.id_affectation - b.id_affectation);
+        return res.json(createPaginationResponse(seances.slice(offset, offset + limit), seances.length, page, limit));
+    }
     const { count, rows: affectations } = await Affectation.findAndCountAll({
         where,
-        include: [
-            { model: Cours, as: "cours" },
-            { model: Groupe, as: "groupe" },
-            {
-                model: Users,
-                as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
-            },
-            { model: Salle, as: "salle" },
-            { model: Creneau, as: "creneau" },
-            // Modalité : la fiche propose le lien de visio pour une séance à distance (lot EC-11)
-            { model: Enseignement, as: "enseignement", attributes: ["id_enseignement"], include: [{ model: CoursComposante, as: "composante", attributes: ["modalite"] }] },
-        ],
+        include,
         limit,
         offset,
         order: [["date_seance", "ASC"], ["id_affectation", "ASC"]],
