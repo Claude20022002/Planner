@@ -25,8 +25,8 @@
 ## Questions en attente (chef)
 
 - Seuils des lots 3 et 5 de QUA-19 (chiffres dans la fiche précédente) ; SMTP de chaque installation avant le paquet du lot 1b.
-- Essai Android de #635 (correctif mobile, failles n° 1 et 2, avis privé), à faire avant la fusion.
-- Calibrage de P3 sur le serveur ; lancement de M0 (CX-34, #607).
+- Calibrage de P3 : **lancé par le chef le 23 déc. vers 21 h 12** ; en lire le rapport. Lancement de M0 (CX-34, #607).
+- #635 : **essai Android fait** (chef, 21 h 12) ; mise à jour depuis main (`5a69bbb0`), à proposer à la fusion quand la CI est verte, puis publier l'avis privé.
 - Réglages de GitHub : motifs génériques du scan de secrets ; plus tard, « Secrets (gitleaks) » et « CodeQL » requis.
 
 ## Reste à faire, dans l'ordre
@@ -66,5 +66,6 @@ Aucun code avant un plan validé.
 D'abord : main est verte depuis c152aa18 (QUA-20, parcours et banc fusionnés, 23 déc., 21 h 07).
 Mets à jour depuis main les PR ouvertes une à une et relance leur CI (#634, #601, #605, #606, #602,
 #624, puis les autres), puis propose au chef l'ordre de fusion. Ensuite QUA-19 : recettes MySQL et
-PR des lots du serveur, seuils des lots 3 et 5, essai Android de #635, lots A et D.
+PR des lots du serveur, seuils des lots 3 et 5, #635 à fusionner (essai Android fait) puis avis privé à publier,
+lecture du calibrage de P3, lots A et D.
 ```
