@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 23 h 50 (coordinateur)
+
+**#602 et #605 fusionnées** ; suite de l'ordre de fusion à #606. **QUA-19, serveur** : plan court fait (étapes 0 à 6), constats corrigés, Traefik à part. **P3** : calibrage fini, réglage 16 / 5 000 retenu. Codex (E3a) et l'agent de Cursor (E3b) sont à la session du studio. Lots 3 et 5 de QUA-19 derrière E3a.
+
 ## État au 23 décembre 2026, 23 h 08 (coordinateur)
 
 **Toute la CI est verte** à 23 h 07 : `main` (`ff131300`) et 15 PR (#634, #602, #605, #606, #601, #624, #636, #637, #641, #611, #608, #599, #630, #621, #642). Ordre de fusion proposé au chef dans la fiche du soir (6e). **QUA-19** : avis privé des failles n° 1 et 2 publié ; lots du serveur 1a, 1b, 2 et 4 en **PR #642** ; seuils des lots 3 et 5 visés (10 000 par minute et par adresse ; 8 Mo, 2 Mo) ; lot D : trois constats hauts du serveur (détail privé, dans la boîte), plan court à valider par le chef ; lot A commencé. **P3** : calibrage attendu vers 23 h 45.
