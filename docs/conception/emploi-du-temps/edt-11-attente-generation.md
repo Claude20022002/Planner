@@ -10,7 +10,7 @@
 | **Validé** | **par Claude20022002 le 2026-12-23** (outil de questions, « Je valide tel quel ») |
 | Corrigé | 23 déc., avant le code : textes dans `attenteGeneration.{fr,en,ar}.js` (il n'y a pas de `ar.js`) ; défilement du chiffre sans la bibliothèque `motion`, qu'aucun écran n'importe (§ 4.3, § 4.6, § 5). Le comportement visé est inchangé ; **confirmé par le chef le 23 déc.** |
 | Corrigé en codant | 23 déc. : (1) **Timefold**, le moteur de la production, ne rend pas `nombreNonPlacees` pendant le calcul : le chiffre se lit alors dans ses leçons placées, **seulement quand la solution courante est sans conflit dur** (`dur = 0`), moins les leçons déjà fixées ; sinon « Recherche d'une première solution. » (§ 4.1) ; (2) `config.suivi` porte aussi `secondes`, pour une durée restante exacte ; (3) la pastille de l'étape en cours ne se remplit plus : elle tourne (« en cours »), et la seule barre porte l'avancée, sinon les deux disaient la même chose ; (4) le mouvement réduit se vérifie dans le même parcours (`emulateMedia`) et non dans un second, qui aurait lancé une deuxième génération réelle. **Confirmé par le chef le 23 déc.** |
-| Corrigé à la relecture | 23 déc., **retenu par le chef** : les unités des durées (« s », « min ») étaient écrites en dur, et l'arabe lisait « بدأ منذ 3 min 55 s ». Elles passent par deux clés de texte par langue, `seconds` et `minutes` (§ 4.6) ; `duree(secondes, t)` reçoit la traduction ; un test de plus (§ 8) |
+| Corrigé à la relecture | 23 déc., **retenu par le chef** : les unités des durées (« s », « min ») étaient écrites en dur, et l'arabe lisait « بدأ منذ 3 min 55 s ». Elles passent par deux clés de texte par langue, `seconds` et `minutes` (§ 4.6) ; `duree(secondes, t)` reçoit la traduction ; un test de plus (§ 8). **Relecture de la PR #636** (23 déc., demandée par le chef) : la portée de la zone passe par la clé `scope` (§ 4.6), qui manquait ; la période et les filières y sont séparées par un point, comme dans le reste de la zone |
 
 Ce plan ne touche ni au solveur, ni au rapport, ni au lancement. Il refait l'écran affiché **pendant** une génération. Le plan [EDT-GEN](generation-vue-utilisateur.md) (« Prêt à générer ? », résultat lisible, résultat en lot) reste un plan à part, toujours à viser par le chef ; ses étapes suivront sous leur propre numéro.
 
@@ -130,7 +130,7 @@ Une seule région `role="status"` : l'étape en cours (sa phrase), l'arrêt dema
 | Clé (`attenteGeneration.*`) | Texte |
 |---|---|
 | `title` | Génération en cours |
-| `scope` | {{periode}}, {{filieres}} |
+| `scope` | {{periode}} · {{filieres}} |
 | `steps.preparation` · `calcul` · `placement` | Préparation · Calcul de la semaine type · Placement sur les semaines |
 | `stepState.done` · `current` · `todo` | terminée · en cours · à venir |
 | `now.preparation` | Lecture des enseignements, des salles et des disponibilités. |

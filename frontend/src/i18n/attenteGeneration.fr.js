@@ -1,6 +1,8 @@
 // Textes de l'attente d'une génération (EDT-11), relus selon unslop (RI-60).
 export default {
   title: 'Génération en cours',
+  // La période, puis les filières (ou « toutes les filières »)
+  scope: '{{periode}} · {{filieres}}',
   steps: { preparation: 'Préparation', calcul: 'Calcul de la semaine type', placement: 'Placement sur les semaines' },
   stepState: { done: 'terminée', current: 'en cours', todo: 'à venir' },
   now: {

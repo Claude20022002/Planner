@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { avanceeEtape, duree, etapeDe, etatsDesEtapes, resteCalcul, solutionDe } from './attente.js';
 import textesFr from '../../i18n/attenteGeneration.fr.js';
 import textesAr from '../../i18n/attenteGeneration.ar.js';
+import textesEn from '../../i18n/attenteGeneration.en.js';
 
 // Un `t` réduit à l'interpolation de react-i18next, sur les textes réels d'une langue
 const traduction = (textes) => (cle, valeurs) =>
@@ -64,4 +65,11 @@ test("les unités de la durée suivent la langue : pas de « min » ni de « s �
     const t = traduction(textesAr);
     assert.equal(duree(42, t), '42 ث');
     assert.equal(duree(235, t), '3 د 55 ث');
+});
+
+test('la portée de la zone (période et filières) est traduite dans les trois langues', () => {
+    for (const textes of [textesFr, textesEn, textesAr]) {
+        const t = traduction(textes);
+        assert.equal(t('attenteGeneration.scope', { periode: '2026-2027 · S2', filieres: 'L1, L2' }), '2026-2027 · S2 · L1, L2');
+    }
 });

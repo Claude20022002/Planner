@@ -1,6 +1,8 @@
 // Texts of the generation wait screen (EDT-11), checked against unslop (RI-60).
 export default {
   title: 'Generation in progress',
+  // La période, puis les filières (ou « toutes les filières »)
+  scope: '{{periode}} · {{filieres}}',
   steps: { preparation: 'Preparation', calcul: 'Typical week', placement: 'Placing on the weeks' },
   stepState: { done: 'done', current: 'in progress', todo: 'to come' },
   now: {

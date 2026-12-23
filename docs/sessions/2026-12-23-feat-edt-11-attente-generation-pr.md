@@ -15,7 +15,7 @@ Sous `prefers-reduced-motion: reduce`, rien ne bouge. Le lecteur d'écran n'a qu
 ### Fichiers
 
 - Serveur : `services/generation/timefold/suivi.js` (créé, 24 lignes), `generation.js` (195), `tests/utils/suiviGeneration.test.js`.
-- Site : `AttenteGeneration` (79), `EtapesGeneration` (80), `PastilleEtape` (60), `SolutionEnCours` (32), `useChiffreAnime` (39), `attente.js` et son test, `LancementGeneration` (140, visé ≤ 120), `useSuiviGeneration` (103, visé ≤ 95).
+- Site : `AttenteGeneration` (79), `EtapesGeneration` (80), `PastilleEtape` (60), `SolutionEnCours` (32), `useChiffreAnime` (39), `attente.js` et son test, `LancementGeneration` (143, visé ≤ 120), `useSuiviGeneration` (103, visé ≤ 95).
 - Textes : `i18n/attenteGeneration.{fr,en,ar}.js`. Les anciennes clés `gen.wait`, `gen.stop` et `gen.done` sont retirées de `fr.js` et `en.js`.
 - Parcours : `tests/parcours/generation.spec.cjs`.
 

@@ -1,6 +1,8 @@
 // نصوص شاشة انتظار التوليد (EDT-11).
 export default {
   title: "التوليد جارٍ",
+  // La période, puis les filières (ou « toutes les filières »)
+  scope: "{{periode}} · {{filieres}}",
   steps: { preparation: "التحضير", calcul: "حساب الأسبوع النموذجي", placement: "التوزيع على الأسابيع" },
   stepState: { done: "منتهية", current: "جارية", todo: "قادمة" },
   now: {

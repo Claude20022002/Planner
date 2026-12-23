@@ -39,26 +39,35 @@ Un seul : les unités des durées passent par des textes traduits. Le chef l'a r
 | 2 | Où traduire le reste de la page et retirer « Timefold » de l'introduction ? | Étape 1 d'EDT-GEN | répondue, 23 déc. |
 | 3 | Les unités des durées en arabe, dans EDT-11 ? | Oui, deux clés par langue (« 42 ث », « 1 د 05 ث ») | répondue, 23 déc., faite |
 
+## Suite : PR #636, CI et relecture (23 déc., nuit)
+
+- Le chef a poussé la branche et ouvert la **PR #636**. `origin/main` a été fusionné dans la branche (`8ab02c70`, sans conflit), pour récupérer les trois correctifs qui ont remis `main` au vert (#638, #639, #640). Fusion et non réécriture : un push simple suffit, et le squash garde `main` linéaire.
+- **CI verte sur `8ab02c70`** : les 12 contrôles, dont Test Backend et Parcours de démonstration.
+- **Relecture** faite par cette même session, à la demande du chef. C'est une auto-relecture, qui ne remplace pas celle du coordinateur. Verdict : **à corriger, un point**. La clé `scope` du § 4.6 manquait, et la portée était assemblée en dur dans `LancementGeneration.jsx`.
+- **Correction** (commit de cette fiche) : clé `scope` (« {{periode}} · {{filieres}} ») en français, anglais et arabe, utilisée par `LancementGeneration` ; le plan corrige le § 4.6 et complète la ligne « Corrigé à la relecture ». Un test vérifie la clé dans les trois langues. `attente.test.js` : **9 sur 9** ; ESLint ne signale rien. `LancementGeneration.jsx` passe à 143 lignes, chiffre aussi mis à jour dans la description de PR.
+- Relancés pendant la relecture : `suiviGeneration.test.js` (6 sur 6) et `verifier-neutre` (rien à signaler).
+- Petits points laissés tels quels, au choix du coordinateur : `kept` n'a pas de singulier ; la phrase de l'étape est à la fois affichée et dans la région annoncée, comme le veut le § 4.5, donc lue deux fois quand on parcourt la page.
+
 ## Relevé hors périmètre
 
 En arabe, l'icône d'un bouton touche son texte. L'application n'a pas de réglage RTL des styles de MUI (`stylis-plugin-rtl`), donc les marges de `startIcon` ne s'inversent pas. Le défaut touche tous les boutons à icône du site et existait avant EDT-11. Il reste à le confier au coordinateur.
 
 ## État laissé
 
-- EDT-11 → **terminée, à pousser** (`feat/edt-11-attente-generation`, non poussée).
+- EDT-11 → **terminée, PR #636 ouverte**, correction de la relecture commitée, **à pousser** (`feat/edt-11-attente-generation`).
 - Chantier EDT : EDT-GEN reste à viser par le chef. Son étape 1 reprend la traduction du reste de la page et l'introduction.
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse et ouvre la PR avec la description préparée.
-2. Le coordinateur relit, puis la CI joue le parcours complet.
+1. Le chef pousse le commit de la correction ; la CI repart.
+2. Le coordinateur relit la PR #636, puis elle est fusionnée en squash.
 3. Après la fusion : `suivi.md` est mis à jour par le coordinateur.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\edt-11-attente" push -u origin feat/edt-11-attente-generation
-gh pr create --repo Claude20022002/Planner --base main --head feat/edt-11-attente-generation --title "EDT-11 : l'attente de la génération" --body-file "..\travaux-planner\edt-11-attente\docs\sessions\2026-12-23-feat-edt-11-attente-generation-pr.md"
+git -C "..\travaux-planner\edt-11-attente" push origin feat/edt-11-attente-generation
+gh pr checks 636 --repo Claude20022002/Planner --watch
 ```
 
 ## Prompt de reprise
@@ -69,9 +78,9 @@ feat/edt-11-attente-generation, dans le dossier ..\travaux-planner\edt-11-attent
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, la conception
 docs/conception/emploi-du-temps/edt-11-attente-generation.md (visée, corrections confirmées le 23 déc.)
 et la fiche docs/sessions/2026-12-23-feat-edt-11-attente-generation-2.md.
-Fait : tout le plan, unités des durées traduites, thème sombre et placement long vérifiés, description
-de PR prête (…-pr.md, grille du § 9).
-Reste : le chef pousse et ouvre la PR ; relecture du coordinateur ; corriger ce que la relecture ou la
+Fait : tout le plan, unités des durées traduites, thème sombre et placement long vérifiés ; PR #636
+ouverte, branche à jour sur main, CI verte ; auto-relecture faite et son point corrigé (clé scope).
+Reste : le chef pousse la correction ; relecture du coordinateur ; corriger ce que la relecture ou la
 CI relève.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; aucune donnée réelle ;
