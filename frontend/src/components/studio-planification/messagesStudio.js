@@ -5,15 +5,24 @@
  */
 import { formaterDate, nomDuJour } from './formats.js';
 
-export const messageDeLaBarre = (t, langue, { lecture, semaine, choisie, caseAtteinte, verdicts, lent }) => {
+const champsDeLaCase = (t, langue, laCase, etat, prefixe = '') => ({
+  jour: `${nomDuJour(laCase.date, langue)} ${formaterDate(laCase.date, langue, { day: 'numeric', month: 'long' })}`,
+  heures: t(`${prefixe}grille.heures`, { debut: laCase.heure_debut, fin: laCase.heure_fin }),
+  verdict: t(`${prefixe}verdict.${etat}`),
+});
+
+/** Titre du détail d'une case (`t` sans préfixe : clés complètes). */
+export const titreDeLaCase = (t, langue, laCase, etat) =>
+  t('studioPlanification.detail.titre', champsDeLaCase(t, langue, laCase, etat, 'studioPlanification.'));
+
+/** `raisonCourte(verdict)` : la première raison du verdict et sa ressource, ajoutée au message de la case. */
+export const messageDeLaBarre = (t, langue, { lecture, semaine, choisie, caseAtteinte, verdicts, lent, raisonCourte = () => '' }) => {
   if (choisie && caseAtteinte) {
-    const etat = verdicts?.get(`${caseAtteinte.date}|${caseAtteinte.ligne}`)?.verdict ?? (lent ? 'calcul' : null);
+    const verdict = verdicts?.get(`${caseAtteinte.date}|${caseAtteinte.ligne}`);
+    const etat = verdict?.verdict ?? (lent ? 'calcul' : null);
     if (etat) {
-      return t('annonce.case', {
-        jour: `${nomDuJour(caseAtteinte.date, langue)} ${formaterDate(caseAtteinte.date, langue, { day: 'numeric', month: 'long' })}`,
-        heures: t('grille.heures', { debut: caseAtteinte.heure_debut, fin: caseAtteinte.heure_fin }),
-        verdict: t(`verdict.${etat}`),
-      });
+      const raison = verdict ? raisonCourte(verdict) : '';
+      return [t('annonce.case', champsDeLaCase(t, langue, caseAtteinte, etat)), raison].filter(Boolean).join(' · ');
     }
   }
   if (['pret', 'vide'].includes(lecture.etat)) return t('annonce.chargee', { date: formaterDate(semaine, langue), nombre: lecture.nombre });

@@ -39,6 +39,27 @@ export default {
     actuel: 'Créneau actuel',
     calcul: 'Vérification…',
   },
+  raisons: {
+    plage_a_eviter: { libelle: 'Plage que l’école préfère éviter', solution: 'Choisissez un créneau hors de cette plage si possible.' },
+    voeu_eviter: { libelle: 'L’enseignant préfère éviter ce créneau', solution: 'Choisissez un autre créneau si possible.' },
+    hors_equipe: { libelle: 'Enseignant hors de l’équipe de l’enseignement', solution: 'Ajoutez-le à l’équipe ou choisissez un enseignant de l’équipe.' },
+    marge_capacite: { libelle: 'Salle juste assez grande, dans la marge admise', solution: 'Choisissez une salle plus grande si possible.' },
+    max_heures_semaine: {
+      libelle: 'Plafond hebdomadaire de l’enseignant dépassé',
+      solution: 'Confiez la séance à un autre enseignant ou déplacez-la sur une autre semaine.',
+    },
+    salle_distanciel: { libelle: 'Séance à distance : une salle n’est pas nécessaire', solution: 'Retirez la salle pour la laisser libre.' },
+    inconnu: { libelle: 'Motif non décrit', solution: 'Vérifiez ce créneau dans l’emploi du temps.' },
+  },
+  detail: {
+    titre: '{{jour}}, {{heures}} : {{verdict}}',
+    raison: '{{raison}} : {{ressource}}',
+    solution: 'Que faire : {{solution}}',
+    bloquant: 'Bloque le créneau',
+    nonBloquant: 'À savoir',
+    ouvrir: 'Entrée pour le détail',
+    fermer: 'Fermer',
+  },
   grille: {
     aide: 'Entrée ou un clic choisit une séance : chaque case dit alors si elle peut y aller. Échap revient aux séances.',
     jour: '{{jour}} {{date}}',

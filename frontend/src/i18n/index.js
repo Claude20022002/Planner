@@ -33,6 +33,9 @@ import convocationsAr from './convocations.ar.js';
 import studioPlanificationFr from './studioPlanification.fr.js';
 import studioPlanificationEn from './studioPlanification.en.js';
 import studioPlanificationAr from './studioPlanification.ar.js';
+import explicationsFr from './planification/explications.fr.js';
+import explicationsEn from './planification/explications.en.js';
+import explicationsAr from './planification/explications.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -147,6 +150,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageFr,
             convocations: convocationsFr,
             studioPlanification: studioPlanificationFr,
+            planification: { explications: explicationsFr },
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
@@ -191,6 +195,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageEn,
             convocations: convocationsEn,
             studioPlanification: studioPlanificationEn,
+            planification: { explications: explicationsEn },
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
@@ -215,6 +220,7 @@ i18n.use(initReactI18next).init({
             avisStage: avisStageAr,
             convocations: convocationsAr,
             studioPlanification: studioPlanificationAr,
+            planification: { explications: explicationsAr },
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,

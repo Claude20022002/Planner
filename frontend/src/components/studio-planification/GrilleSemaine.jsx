@@ -4,20 +4,23 @@
  * seul arrêt de tabulation (`useNavigationGrille`) ; une séance choisie fait afficher le verdict de chaque case.
  * En-têtes collants en propriétés logiques ; sens de lecture suivi.
  */
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import CaseGrille from './CaseGrille.jsx';
+import DetailCreneau from './DetailCreneau.jsx';
+import { titreDeLaCase } from './messagesStudio.js';
 import useNavigationGrille from './useNavigationGrille.js';
 import { dateCourte, nomDuJour } from './formats.js';
 
 const enTete = { position: 'sticky', backgroundColor: 'background.paper', zIndex: 1, padding: 1 };
 const ligneDeGrille = { display: 'grid', gridColumn: '1 / -1', gridTemplateColumns: 'subgrid' };
 
-export default function GrilleSemaine({ modele, libelles, vue, idTitre, choisie, verdicts, lent, onChoisir, onAnnonce }) {
+export default function GrilleSemaine({ modele, libelles, vue, idTitre, choisie, verdicts, lent, onChoisir, onAnnonce, raisons }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const nav = useNavigationGrille({ modele, choisie, onChoisir });
   const idAide = useId();
+  const [detail, setDetail] = useState(null);
   return (
     <>
     <Typography id={idAide} variant="body2" sx={{ color: 'text.secondary', marginBlockEnd: 1 }}>{t('aide')}</Typography>
@@ -45,12 +48,17 @@ export default function GrilleSemaine({ modele, libelles, vue, idTitre, choisie,
               <CaseGrille
                 key={c.date} laCase={modele.cases.get(`${c.date}|${l.cle}`)} nav={nav} choisie={choisie}
                 verdict={verdicts?.get(`${c.date}|${l.cle}`)} lent={lent} libelles={libelles} vue={vue} onAnnonce={onAnnonce}
+                raisons={raisons} onDetail={(laCase, verdict, liste) => setDetail({ laCase, verdict, liste })}
               />
             ))}
           </Box>
         ))}
       </Box>
     </Box>
+    <DetailCreneau
+      ouvert={Boolean(detail)} raisons={detail?.liste ?? []} formater={raisons.formater} onFermer={() => setDetail(null)}
+      titre={detail ? titreDeLaCase(raisons.t, i18n.language, detail.laCase, detail.verdict.verdict) : ''}
+    />
     </>
   );
 }

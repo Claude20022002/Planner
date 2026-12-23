@@ -14,6 +14,7 @@ import GrilleSemaine from '../../components/studio-planification/GrilleSemaine.j
 import useSemaineStudio from '../../components/studio-planification/useSemaineStudio.js';
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
 import useVerdictsGrille from '../../components/studio-planification/useVerdictsGrille.js';
+import useRaisons from '../../components/studio-planification/useRaisons.js';
 import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
 import { aujourdhuiIso, dateValide } from '../../components/studio-planification/formats.js';
 import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-planification/modeleGrille.js';
@@ -36,9 +37,12 @@ export default function StudioPlanification() {
   const [choix, setChoix] = useState({ pour: null, seance: null, caseAtteinte: null });
   const ici = choix.pour === donnees ? choix : { seance: null, caseAtteinte: null };
   const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie: ici.seance, premiere: null });
+  const raisons = useRaisons({ donnees, choisie: ici.seance });
 
   const aller = (suite) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine, ...suite });
-  const message = messageDeLaBarre(t, i18n.language, { lecture, semaine, choisie: ici.seance, caseAtteinte: ici.caseAtteinte, verdicts, lent });
+  const message = messageDeLaBarre(t, i18n.language, {
+    lecture, semaine, choisie: ici.seance, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
+  });
 
   return (
     <Stack spacing={2}>
@@ -55,7 +59,8 @@ export default function StudioPlanification() {
         )}
         grille={(idTitre) => (montrerGrille
           ? <GrilleSemaine
-            modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre} choisie={ici.seance} verdicts={verdicts} lent={lent}
+            modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
+            choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
             onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}
             onAnnonce={(laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase }))}
           />
