@@ -19,8 +19,10 @@ import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
 import BoutonEntete from '../../ui/BoutonEntete';
+import { roleDuCompte } from '../../api/donnees';
+import FormulaireEnseignant from './formulaireEnseignant';
 
-export default function Demander() {
+function DemanderEtudiant() {
   const router = useRouter();
   const { i18n, t } = useTranslation();
   const { couleurs } = useTheme();
@@ -103,4 +105,8 @@ export default function Demander() {
       </KeyboardAvoidingView>
     </Ecran>
   );
+}
+
+export default function Demander() {
+  return roleDuCompte?.() === 'enseignant' ? <FormulaireEnseignant /> : <DemanderEtudiant />;
 }

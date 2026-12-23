@@ -9,12 +9,23 @@ import PageHeader from '../design-system/components/PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import useTitreOnglet from '../hooks/useTitreOnglet';
 import { aDroit } from '../utils/droits';
+import { DROIT_LIRE_ENSEIGNANT, DROIT_TRAITER_ENSEIGNANT } from './documents/reglesEnseignant';
 
 const DocumentsDelivrance = lazy(() => import('./DocumentsDelivrance'));
 const DocumentsRegistre = lazy(() => import('./DocumentsRegistre'));
 const DocumentsModeles = lazy(() => import('./DocumentsModeles'));
 const FileDemandes = lazy(() => import('./documents/FileDemandes'));
+const FileDemandesEnseignant = lazy(() => import('./documents/FileDemandesEnseignant'));
 const MesDemandes = lazy(() => import('./documents/MesDemandes'));
+const MesDemandesEnseignant = lazy(() => import('./documents/MesDemandesEnseignant'));
+
+export const peutLireFileEnseignant = (user) =>
+  user?.role === 'admin' || aDroit(user, DROIT_LIRE_ENSEIGNANT) || aDroit(user, DROIT_TRAITER_ENSEIGNANT);
+
+export const peutEntrerDocuments = (user) =>
+  ['admin', 'etudiant', 'enseignant'].includes(user?.role)
+  || aDroit(user, 'documents.demandes.delivrer')
+  || peutLireFileEnseignant(user);
 
 function PortailDocuments() {
   const { t } = useTranslation();
@@ -24,12 +35,16 @@ function PortailDocuments() {
   const [choix, setChoix] = useState(() => parametres.get('onglet'));
   const admin = user?.role === 'admin';
   const etudiant = user?.role === 'etudiant';
+  const enseignant = user?.role === 'enseignant';
   const file = aDroit(user, 'documents.demandes.delivrer');
+  const fileEnseignant = peutLireFileEnseignant(user);
   useTitreOnglet(t('documents.titre'));
 
   const onglets = [
     ...(file ? [{ cle: 'demandes', contenu: <FileDemandes admin={admin} /> }] : []),
+    ...(fileEnseignant ? [{ cle: 'demandesEnseignant', contenu: <FileDemandesEnseignant /> }] : []),
     ...(etudiant ? [{ cle: 'mesDemandes', contenu: <MesDemandes /> }] : []),
+    ...(enseignant ? [{ cle: 'mesDemandes', contenu: <MesDemandesEnseignant /> }] : []),
     ...(admin ? [{ cle: 'delivrer', contenu: <DocumentsDelivrance /> }] : []),
     ...(admin || etudiant ? [{ cle: 'registre', contenu: <DocumentsRegistre admin={admin} /> }] : []),
     ...(admin ? [{ cle: 'modeles', contenu: <DocumentsModeles /> }] : []),
@@ -50,7 +65,7 @@ function PortailDocuments() {
       )}
       <Box id={prefixe + 'panneau'} role={onglets.length > 1 ? 'tabpanel' : undefined}
         aria-labelledby={onglets.length > 1 ? prefixe + actif.cle : undefined}>
-        <Suspense fallback={<Skeleton height={80} />}>{actif.contenu}</Suspense>
+        <Suspense fallback={<Skeleton height={80} />}>{actif?.contenu}</Suspense>
       </Box>
     </DashboardLayout>
   );
@@ -58,9 +73,15 @@ function PortailDocuments() {
 
 export default function Documents() {
   const { user } = useAuth();
-  const accesParRole = ['admin', 'etudiant'].includes(user?.role);
+  if (!peutEntrerDocuments(user) && user) {
+    return (
+      <PrivateRoute requiredDroit="documents.demandes.delivrer">
+        <PortailDocuments />
+      </PrivateRoute>
+    );
+  }
   return (
-    <PrivateRoute requiredDroit={accesParRole ? null : 'documents.demandes.delivrer'}>
+    <PrivateRoute>
       <PortailDocuments />
     </PrivateRoute>
   );

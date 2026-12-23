@@ -197,7 +197,8 @@ const entreesJustificatifs = (user) =>
 export const navigationFor = (user) => {
   let sections = navigationParRole(user);
   const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
-  if (['admin', 'etudiant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')) {
+  if (['admin', 'etudiant', 'enseignant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')
+    || aDroit(user, 'documents.enseignants.demandes.lire') || aDroit(user, 'documents.enseignants.demandes.traiter')) {
     entrees.push({ key: 'documents.titre', icon: <Description />, path: '/documents', aussi: ['/demandes'] });
   }
   if (entrees.length) {

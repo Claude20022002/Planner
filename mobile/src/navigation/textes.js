@@ -4,7 +4,7 @@
 export const fr = {
   applications: {
     titre: 'Applications',
-    groupes: { etudes: 'Études', ressources: 'Ressources' },
+    groupes: { etudes: 'Études', ressources: 'Ressources', travail: 'Mon travail' },
     noms: { cours: 'Cours', projets: 'Projets', absences: 'Absences', examens: 'Examens', resultats: 'Notes', calendrier: 'Calendrier', documents: 'Documents', finance: 'Finance', stage: 'Stage', idees: 'Idées', bibliotheque: 'Bibliothèque' },
   },
 };
@@ -12,7 +12,7 @@ export const fr = {
 export const en = {
   applications: {
     titre: 'Apps',
-    groupes: { etudes: 'Studies', ressources: 'Resources' },
+    groupes: { etudes: 'Studies', ressources: 'Resources', travail: 'My work' },
     noms: { cours: 'Courses', projets: 'Projects', absences: 'Absences', examens: 'Exams', resultats: 'Grades', calendrier: 'Calendar', documents: 'Documents', finance: 'Finance', stage: 'Internship', idees: 'Ideas', bibliotheque: 'Library' },
   },
 };

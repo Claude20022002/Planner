@@ -23,7 +23,11 @@ jest.mock('../src/stage/photo', () => ({ choisirPhoto: jest.fn(), formatTaille: 
 const mockPush = { notificationsActives: jest.fn(async () => false), etatAutorisation: jest.fn(async () => 'refusee'), inscrireAuxNotifications: jest.fn(), desinscrireDesNotifications: jest.fn() };
 jest.mock('../src/push', () => mockPush);
 const mockDemander = jest.fn();
-jest.mock('../src/documents/demandesApi', () => ({ envoyerDemande: (...a) => mockDemander(...a) }));
+jest.mock('../src/documents/demandesApi', () => ({
+  envoyerDemande: (...a) => mockDemander(...a),
+  envoyerDemandeEnseignant: jest.fn(),
+  lireCatalogueEnseignant: jest.fn(async () => ({ data: [], creation_active: true })),
+}));
 
 const routeur = {};
 const { act, monter } = doublerEcrans(jest, { routeur });

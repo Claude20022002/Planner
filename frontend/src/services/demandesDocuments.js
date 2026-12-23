@@ -10,8 +10,17 @@ const demande = (id) => BASE + '/' + encodeURIComponent(id);
 const post = (url, body) => request(url, { method: 'POST', body });
 const CODES_RENOUVELLEMENT = new Set(['TOKEN_EXPIRED', 'TOKEN_MISSING', 'TOKEN_INVALID']);
 
+const requeteListe = (etat, profil) => {
+  const params = new URLSearchParams();
+  if (etat) params.set('etat', etat);
+  if (profil) params.set('profil', profil);
+  const query = params.toString();
+  return query ? BASE + '?' + query : BASE;
+};
+
 export const demandesDocuments = {
-  lister: (etat, signal) => request(etat ? BASE + '?etat=' + encodeURIComponent(etat) : BASE, { signal }),
+  lister: (etat, signal, profil) => request(requeteListe(etat, profil), { signal }),
+  catalogueEnseignant: (signal) => request(BASE + '/catalogue/enseignant', { signal }),
   detail: (id, signal) => request(demande(id), { signal }),
   creer: (corps) => post(BASE, corps),
   geste: (id, geste, corps) => post(demande(id) + '/' + geste, corps),

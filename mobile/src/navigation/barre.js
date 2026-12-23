@@ -9,10 +9,10 @@ import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'applications', 'compte'];
 
 /**
- * Onglets de l'enseignant (MOB-02) : le scan et les applications restent des écrans étudiants ; un
- * enseignant a sa journée, sa semaine et son compte. Les routes demeurent déclarées, seule la barre se réduit.
+ * Onglets de l'enseignant : journée, semaine, Applications (Mes documents, lot 7a) et compte.
+ * Le scan reste un écran étudiant. Les routes demeurent déclarées, seule la barre se réduit.
  */
-export const ONGLETS_ENSEIGNANT = ['index', 'semaine', 'compte'];
+export const ONGLETS_ENSEIGNANT = ['index', 'semaine', 'applications', 'compte'];
 
 /*
  * Mesures en px (dp). La pilule reste détachée des bords (réponse 38), mais chaque onglet montre

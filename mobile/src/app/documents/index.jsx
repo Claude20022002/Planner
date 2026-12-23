@@ -18,6 +18,8 @@ import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import PiedAction from '../../ui/PiedAction';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
+import { roleDuCompte } from '../../api/donnees';
+import ListeEnseignant from './listeEnseignant';
 
 function Carte({ demande, tx, langue, empile, onPress }) {
   const motif = motifDe(langue, demande.etat, demande);
@@ -49,7 +51,7 @@ function Rubrique({ titre, demandes, tx, langue, empile, onOuvrir }) {
   );
 }
 
-export default function MesDocuments() {
+function MesDocumentsEtudiant() {
   const router = useRouter();
   const { i18n, t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
@@ -114,4 +116,8 @@ export default function MesDocuments() {
       {vide ? null : <PiedAction libelle={tx.demander} onPress={demander} raison={raison} />}
     </Ecran>
   );
+}
+
+export default function MesDocuments() {
+  return roleDuCompte?.() === 'enseignant' ? <ListeEnseignant /> : <MesDocumentsEtudiant />;
 }
