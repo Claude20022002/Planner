@@ -94,3 +94,17 @@ def test_lecture_jfr():
     assert r["echantillons"] == 2
     assert r["incluses_pct"] == {"Voisinages.kempe": 50.0, "Recuit.essayer": 50.0, "Marge.retirerEvitables": 0.0}
     assert r["propres_pct"][0][1] == 50.0
+
+
+def test_profil_exige_le_profil_prepare_hors_recette(tmp_path):
+    with pytest.raises(SystemExit):
+        m0.main(["profil", "--sortie", str(tmp_path / "sortie")])
+
+
+def test_profil_suppose_genere_le_superieur_prive():
+    from bench.runner.m0_profil import instance_privee, profil_suppose
+
+    profil = profil_suppose()
+    assert all(p["provenance"] == "assumed" and p["n_obs"] == 0 for p in profil["parameters"].values())
+    instance = instance_privee(300, "tight", 201, profil)
+    assert instance["problem"]["lecons"] and instance["planted"]["assignments"]
