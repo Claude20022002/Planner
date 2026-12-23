@@ -5,7 +5,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · suite du [plan QUA-19 visé le 23 décembre](qua-19-audit-securite.md) |
 | Branche | `fix/qua-19-durcissement-serveur`, base `1bdc83d6` |
 | Rédigé par | Codex, le 23 décembre 2026 |
-| **Validé** | En attente de Claude20022002, après relecture du coordinateur |
+| **Validé** | Par Claude20022002 le 23 décembre 2026 à 13 h 57, après relecture du coordinateur : décisions 1 à 6 selon les propositions du § 3, avec les précisions V1 à V5 du § 6 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -74,3 +74,11 @@ Aucune migration prévue. Les opérations éventuelles sur les journaux et les l
 Le pilote du supérieur sert de référence. Les imports doivent rester praticables lors de la mise en route (EP-1, M7) et les jeux de génération servir de référence au contrat (EP-10, M18). Les droits et les destinations déclarées restent les références (EP-12 à EP-14, M5 et M6). L'ordre de lecture doit être vérifié sur une connexion lente pour les dépôts et en classe sur une adresse partagée. Les contextes sans appareil et avec projection ou papier gardent leurs parcours. Aucun changement du poids des écrans n'est prévu. [Registre des études](../../etude-marche/14-reprendre-et-depasser.md).
 
 Pour ajuster un plafond ou une URL après la recette, revoir le paramètre concerné dans le lot et repasser son test. Préparer le retour par lot selon EP-9. Pour les journaux et le courriel, le retour doit conserver les garanties de masquage et de transport. Le coordinateur tient le bilan et les avis conformément au plan QUA-19.
+
+## 6. Précisions du visa (coordinateur, 23 décembre 2026)
+
+- **V1. Publication.** La branche n'est poussée qu'avec le code relu d'un lot. Les messages de commit, le titre de la PR et la fiche décrivent le correctif, pas le défaut. Les constats restent désignés par leur numéro.
+- **V2. Ordre.** Lots 1a, 1b, 2 et 4 d'abord. Pour les lots 3 (B-2) et 5 (B-6), le principe est visé, pas les seuils : Codex écrit d'abord la méthode de mesure (script et données fictives), le coordinateur la lance, puis les chiffres vont au chef avant le code.
+- **V3. Relais.** Les changements de `deploy/vps/nginx-hestim.conf` restent dans le dépôt. Le chef les applique sur le serveur par un paquet de mise à jour, après la fusion.
+- **V4. Preuves.** Chaque test de régression échoue avant le correctif et passe après. Le coordinateur fait les commits (un fichier à la fois) et lance les tests qui demandent MySQL.
+- **V5. Taille des fichiers.** `app.js`, `sendEmail.js` et les contrôleurs des enseignants et des étudiants dépassent déjà le repère de 300 lignes. Ils ne grossissent pas : la logique nouvelle va dans des modules courts à part (quota de lecture, validation du nombre de lignes, budget du solveur), appelés depuis ces fichiers.
