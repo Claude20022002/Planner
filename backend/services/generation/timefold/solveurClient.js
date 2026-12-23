@@ -20,6 +20,7 @@ const appeler = async (chemin, options = {}) => {
     try {
         reponse = await fetch(`${base()}${chemin}`, {
             ...options,
+            redirect: "error",
             signal: AbortSignal.timeout(DELAI_MS),
             headers: { "Content-Type": "application/json", "X-Solver-Token": process.env.SOLVER_TOKEN || "", ...(options.headers || {}) },
         });
@@ -53,7 +54,7 @@ export const arreterCalcul = (id) => appeler(`/timetables/${encodeURIComponent(i
 /** Supervision (lot ME-21) : le service répond-il sur /health (public, sans jeton) ? Délai court. */
 export const solveurJoignable = async () => {
     try {
-        return (await fetch(`${base()}/health`, { signal: AbortSignal.timeout(3000) })).ok;
+        return (await fetch(`${base()}/health`, { redirect: "error", signal: AbortSignal.timeout(3000) })).ok;
     } catch {
         return false;
     }
