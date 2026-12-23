@@ -11,4 +11,6 @@ export default sequelize.define("FicheEnseignant", {
     bureau: DataTypes.STRING(120),
     horaires_reception: DataTypes.STRING(200),
     photo_visible: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    cv_cle: DataTypes.STRING(500),
+    cv_depose_le: DataTypes.DATE,
 }, { tableName: "FicheEnseignant", freezeTableName: true });
