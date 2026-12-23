@@ -4,6 +4,8 @@ import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { ecrireCache, lireCache, viderCache } from '../cache';
 import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
 import { viderCopiesDocuments } from '../documents/fichiers';
+import { oublierCarriere } from '../compte/carriere';
+import { oublierPhotos } from '../compte/photo';
 import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
 import { lireRefus } from '../refus/phrase';
 
@@ -19,11 +21,13 @@ const etape = (action) => {
   }
 };
 
-/** Même chemin que la déconnexion : clés planner.cache.*, aperçu, bibliothèque. */
+/** Même chemin que la déconnexion : clés planner.cache.*, aperçu, bibliothèque, fichiers du compte. */
 const purgerTelephone = async () => {
   await etape(() => definirTitulaire(null));
   await etape(() => viderApercu());
   await etape(() => viderCopiesDocuments());
+  await etape(() => oublierCarriere());
+  await etape(() => oublierPhotos());
   await etape(() => viderCache());
 };
 
