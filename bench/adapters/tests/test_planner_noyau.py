@@ -136,3 +136,31 @@ def test_image_sans_identite_interrompt_la_campagne(serveur):
     compte, _, trace = calculer(serveur, changes=lambda etat: etat.pop("moteur"))
     assert compte["status"] == "feasible" and trace["verdict"] == "invalide"
     assert anomalie(dict(compte, campaign="e6"), trace, "noyau", compte["image_digest"]) == "moteur absent de la réponse"
+
+
+def _reponse_plantee(reponse):
+    instance = generate(dict(normalize("S1-easy"), rule_profile="full"), seed=201)
+    reponse.update(statut="NOT_SOLVING", score="0hard/0medium/0soft", dur=0, moyen=0, souple=0,
+                   moteur=dict(demande="noyau", utilise="noyau"), fautesHeritees=dict(dur=0, violations=[]),
+                   lecons=[dict(id=a["lesson_id"], creneauId=a["slot_id"], salleId=a["room_id"])
+                           for a in instance["planted"]["assignments"]])
+    return instance
+
+
+def test_lns_et_recherches_transmises_au_service(serveur):
+    reponse, _, options = serveur
+    instance = _reponse_plantee(reponse)
+    planner_noyau.solve(instance, 9, 1, 201, "full", image="image-p3", poll=0, limites="vps", recherches=1, lns=True)
+    assert options == dict(SOLVER_MOTEUR="noyau", SOLVER_RECHERCHES="1", SOLVER_LNS="oui", limites="vps", image="image-p3")
+
+
+def test_lns_absente_laisse_le_defaut_du_service(serveur):
+    reponse, _, options = serveur
+    instance = _reponse_plantee(reponse)
+    planner_noyau.solve(instance, 9, 1, 201, "full", image="image-p3", poll=0, limites="vps")
+    assert options == dict(SOLVER_MOTEUR="noyau", limites="vps", image="image-p3")
+
+
+def test_lns_refuse_une_valeur_ambigue():
+    with pytest.raises(ValueError):
+        planner_noyau.solve(dict(), 9, 1, 201, "full", lns="oui")
