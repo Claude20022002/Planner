@@ -5,7 +5,7 @@
 | Fait par | Cursor |
 | Chantier | MOB, lot écrans |
 | Dossier de travail | `..\travaux-planner\mob-22-ecrans` |
-| Dernier commit | `04487924` |
+| Dernier commit | `e11e6814` |
 
 ## Objectif de la session
 
