@@ -129,6 +129,15 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 - **Campagne** : script `~/planner-bench/mesure-p3-calibrage.sh`, détaché (`setsid nohup`) ; partie 1 sur le cœur 2 (180 calculs), partie 2 sur le cœur 3 (170 calculs), `choom`, `nice -n 10`, arrêt partagé ; rapport `p3_rapport` enchaîné à la fin. Début 20 h 38, fin attendue vers 23 h 45. À 20 h 42 : 3 passages par partie, tous `resolu`.
 - Fichiers : journal `~/planner-bench/etat/p3-calibrage.log` (« fin partie 1 code 0 », « fin partie 2 code 0 », « rapport code 0 »), passages dans `~/planner-bench/etat/p3-calibrage/cal-1` et `cal-2`, synthèse `~/planner-bench/etat/p3-calibrage/calibrage.json` ; voisins au départ dans `etat/voisins-p3-calibrage-avant.txt`.
 
+## Résultat du calibrage (23 h 39) et retouche du réglage
+
+- Fin à 23 h 39 : partie 1 code 0 (180 passages), partie 2 code 0 (170), rapport code 0, verdict `CALIBRAGE`. Contrôle des 350 passages : tous `resolu`, 0 faute nouvelle, 0 invalide, une révision (`aae2d7eb`), un hôte (`serveur-1`), 35 paires par bras.
+- **Réglage retenu : 16 / 5 000.** Médianes appariées $(C'+1)/(C+1)$ contre le noyau seul : 16/5000 **0,983** ; 8/5000 et 32/5000 0,984 ; 32/20000 0,991 ; 16/20000 (l'ancien défaut), 16/50000, 8/20000, 8/50000 et 32/50000 **1,000**. Aucun ex æquo, aucune instance exclue.
+- **Lecture** (sans seuil, le calibrage n'en a pas) : le gain est faible et l'écart entre les trois réglages à 5 000 coups (0,0014) est de l'ordre du bruit ; c'est surtout le budget court qui compte. Le calibrage porte sur des instances faciles ou moyennes et sans l'arrêt sans progrès (remarque 2), donc il ne prédit pas la grille ; mais il annonce que la médiane ≤ 0,95 exigée sur la grille sera difficile à atteindre.
+- `calibrage.json` rapatrié à l'identique (SHA-256 `451ac185…` des deux côtés) et commité seul à la racine du banc : **`3ad84f5a`**.
+- **Retouche** (question 3 de la mission, au visa du coordinateur) : `Lns.COUPS_MIN_FENETRE` 20 000 → **5 000**, test `leBudgetDUneFenetreEstEnCoups` mis à jour (ajout de `budget(120) = 6 000`), réponse C et précision 10 de la conception : **`6acf7575`**. `mvn test` du solveur : **169 sur 169** (3 min, poste libre). Réunie dans le banc : **`c559a4d9`** ; `p3.py` y lit bien (16, 5 000), `lire_reglage` accepte `calibrage.json` commité, `test_p3` 17 sur 17.
+- **Avant la grille** : les instances impaires d'ITC-2007 ne sont sur le serveur qu'en `.json` converti (`~/planner-bench/instances/comp01.json` …) ; `p3.py` exige les sources `.ctt` ou `.ectt` (`--itc-dossier`). Il faut les télécharger sur le serveur, comme les paires d'E6c (`~/planner-bench/itc2007-paires`).
+
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait (PR brouillon #622), `SOLVER_LNS=non` par défaut. Outil de mesure CX-36 prêt avec le critère de famille ; protocole de calibrage validé ; calibrage à lancer sur le serveur.
@@ -182,8 +191,10 @@ faciles, privé 300 serré, privé 800 moyen, 9 réglages).
 Vérifie d'abord avec git ls-remote l'état des deux branches, et si calibrage.json est commité sur la branche
 du banc. CX-36 jugé prêt et précision 10 visée par le coordinateur (decisions.md, bd33ce20).
 Calibrage lancé sur le serveur le 23 déc. à 20 h 38 (~/planner-bench/etat/p3-calibrage.log ; fin
-vers 23 h 45). Reste : récupérer calibrage.json (lecture seule par ssh -o BatchMode=yes debian@iplanner.fr
-depuis PowerShell), le commiter à la racine de etude/mot-14-p3-mesure ; calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
+vers 23 h 45). Calibrage fini : réglage 16 / 5 000 (calibrage.json, 3ad84f5a) ; Lns.COUPS_MIN_FENETRE passé à 5 000
+(6acf7575, 169/169), réuni dans le banc (c559a4d9). Reste : visa du coordinateur sur 6acf7575 ; sources
+.ctt/.ectt des ITC-2007 impaires à mettre sur le serveur ; image planner-solver:p3 construite depuis
+c559a4d9 ; calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
 verdict ; confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier :
 M0, débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
