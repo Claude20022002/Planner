@@ -65,10 +65,54 @@ Le premier chargement de la page du studio, sur le build, compte 10 fichiers JS 
 Lecture :
 
 - **Le verdict de la case atteinte tient RI-51** au profil lent : 345 ms au 95ᵉ centile pour un déplacement. Il a fallu sortir l'état de la page de `DashboardLayout`, qui se rendait à chaque geste.
-- **Le choix d'une séance ne tient pas encore** les 400 ms ni les tâches de 50 ms au profil lent : 1 145 ms au 95ᵉ centile, avec une tâche de 834 ms. Le calcul du verdict n'y est pour rien, il reste découpé en tranches (séries ci-dessus). C'est le **rendu React** du passage aux cases : toutes les cases se rendent, chacune avec sa bulle MUI, et le focus est repris. Au poste sans ralentissement, il prend 61 ms. Sur une vraie semaine (30 cases, plusieurs séances par case), il grandira. Pistes : `memo` sur `CaseGrille` avec des propriétés stables, et une seule bulle pour toute la grille. **À traiter avant la PR d'E2** (critère 3 du § 1 du plan de travail).
+- **Le choix d'une séance ne tient pas encore** les 400 ms ni les tâches de 50 ms au profil lent : 1 145 ms au 95ᵉ centile, avec une tâche de 834 ms. Le calcul du verdict n'y est pour rien, il reste découpé en tranches (séries ci-dessus). C'est le **rendu React** du passage aux cases : toutes les cases se rendent, chacune avec sa bulle MUI, et le focus est repris. Au poste sans ralentissement, il prend 61 ms. Sur une vraie semaine (30 cases, plusieurs séances par case), il grandira. Pistes : `memo` sur `CaseGrille` avec des propriétés stables, et une seule bulle pour toute la grille. **Traité en partie avant la PR d'E2** (critère 3 du § 1 du plan de travail) : voir la sous-partie suivante.
 - **Rapport ×1 / ×6 de 15, et non de 6** : le ralentissement de CDP s'ajoute à la charge du poste. Il faut refaire la mesure sur un poste au repos avant de conclure.
 - **EP-19 (200 Ko au premier chargement)** n'est tenu par aucune page de l'application : le socle commun pèse déjà environ 470 Kio en gzip. Le studio y ajoute 12,7 Kio. C'est un sujet de l'application, pas d'E2, à signaler au coordinateur.
 - **Le poids du jeu reste loin du seuil** de 100 Kio. Les séries de Node (37 Kio à 12 000 étudiants) restent la référence pour une grande école.
+
+### Optimisation du choix d'une séance (23 décembre, soir)
+
+Un profil CPU par CDP, pris sur un build sans minification (5 choix à ×6), a montré où passait le temps :
+
+- `formaterDate` venait en tête avec 819 ms de temps propre. Chaque appel construisait un `Intl.DateTimeFormat`, à chaque rendu, dans les en-têtes de la grille, dans le bandeau et dans la barre d'état.
+- Le bandeau (`BandeauStudio`, avec son `Autocomplete`) se rendait à chaque geste.
+- Toutes les cases se rendaient à chaque déplacement : leurs propriétés changeaient d'identité à chaque rendu.
+
+Ce qui a été corrigé :
+
+- un formateur gardé par langue et par jeu d'options (`formats.js`, avec un test) ;
+- `memo` sur `CaseGrille` : chaque case ne reçoit que l'élément actif qui la concerne (`cleActiveDans`) ;
+- des rappels stables (`refDe`, `choisir`, `onDetail`, `onChoisir`, `onAnnonce`), et `useRaisons` qui rend toujours le même objet ;
+- `memo` sur le bandeau.
+
+La bulle unique pour toute la grille n'est pas faite. Elle toucherait RI-38 (la raison au focus et au survol), pour un gain estimé à environ 300 ms sur les 5 choix du profil.
+
+Le poste était chargé, et les séries varient du simple au double d'une fois à l'autre. Les deux builds ont donc été mesurés en alternance (avant = `fd84621f`, après = cette optimisation), dans les mêmes conditions :
+
+| Build | CPU | Case atteinte p50 / p95 | Déplacement p50 / p95 | Tâches longues · plus longue |
+|---|---|---|---|---|
+| avant, 1ʳᵉ série | ×6 | 656 / 1 379 | 207 / 628 | 119 · 1 438 |
+| après, 1ʳᵉ série | ×6 | 737 / **1 067** | 272 / 484 | 114 · **839** |
+| avant, 2ᵉ série | ×6 | 1 574 / 1 978 | 554 / 810 | 118 · 1 404 |
+| après, 2ᵉ série | ×6 | 661 / **1 134** | 53 / 401 | 94 · **870** |
+| avant | ×1 | 91 / 145 | 27 / 33 | 30 · 362 |
+| après | ×1 | **48 / 77** | 19 / 60 | **5 · 89** |
+
+Ce que montrent ces séries :
+
+- **Au poste sans ralentissement**, il reste 5 tâches de plus de 50 ms au lieu de 30, et la plus longue passe de 362 à 89 ms.
+- **Au profil lent**, le 95ᵉ centile du choix baisse d'un quart à près de la moitié, et la plus longue tâche passe d'environ 1,4 s à environ 0,85 s.
+- **Le choix d'une séance ne tient toujours pas les 400 ms à ×6**. Ce qui reste est le rendu des composants MUI, réparti entre toutes les cases :
+  - les styles d'emotion (`serializeStyles`, `sx`), environ 2,8 s sur les 5 choix ;
+  - les traductions, environ 0,9 s ;
+  - la bulle de chaque case, environ 0,3 s.
+
+  Aucun poste n'est dominant. Aller plus loin demanderait :
+  - des cases sans `sx` (styles statiques) ;
+  - une seule bulle pour toute la grille ;
+  - ou une mesure sur un poste au repos, avant de décider.
+
+  **Décision du chef** : la PR attend-elle ces pistes, ou les laisse-t-elle à une étape suivante ?
 
 ## Seuils proposés (à valider au rendez-vous R-B1)
 
