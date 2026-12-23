@@ -13,7 +13,7 @@ Répondre au chef : que peut-on encore optimiser dans le noyau du solveur, en pr
 
 ## Plan
 
-[mot-14-optimisation-noyau.md](../conception/moteur-planification/mot-14-optimisation-noyau.md) : **au visa du chef**.
+[mot-14-optimisation-noyau.md](../conception/moteur-planification/mot-14-optimisation-noyau.md) : **visé par le chef le 23 déc.** (« je valide tes propositions » : questions 1 à 16 selon la proposition).
 
 ## Fait
 
@@ -29,20 +29,21 @@ Répondre au chef : que peut-on encore optimiser dans le noyau du solveur, en pr
 
 ## Questions
 
-Les 16 questions sont au § 3 de l'étude, chacune avec sa proposition. Les plus urgentes : 1 (ordre M0, P2, P1, P3), 2 (lancer M0 sur le serveur), 3 (mesurer aux limites de production, 1,5 CPU et 640 Mio), 4 (second fil pour P1), 7 (sceller les graines 501 à 503).
+Les 16 questions du § 3 de l'étude sont **tranchées selon la proposition** (chef, 23 déc.) : ordre M0, P2, P1, P3 ; M0 sur le serveur ; mesures aux limites de production (1,5 CPU, 640 Mio) ; second fil pour P1 (1 recherche quand un autre calcul tourne) ; graines fixes ; pas de relance sur l'arrêt sans progrès ; graines 501 à 503 scellées ; critères 0,97 (P1), 0,95 (P3), 1,03 (P2) ; LNS limitée à F2 et F4 ; arrêt sans progrès gardé à 20 s ; partiel, réoptimisation et calendrier rattachés ailleurs ; profils écartés ; mesures sur une branche de mesure (banc + piste).
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 16 | voir l'étude, § 3 | — | au chef |
+| 1 à 16 | voir l'étude, § 3 | propositions suivies (chef, 23 déc.) | tranchées |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14, étude d'optimisation du noyau → **plan au visa du chef**.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14, étude d'optimisation du noyau → **plan visé (23 déc.)** ; M0 à lancer sur le serveur.
+- Pour `decisions.md` (le coordinateur le reporte) : chef, 23 déc., « je valide tes propositions » sur l'étude d'optimisation du noyau, questions 1 à 16 selon la proposition ; graines 501 à 503 **scellées** pour les verdicts de MOT-14.
 - Chantier MOT : sans changement ; aucune fonction ouverte par cette session.
 
 ## Reste à faire, dans l'ordre
 
-1. Visa du chef sur l'étude et réponses aux questions du § 3.
+1. Le coordinateur reporte le visa dans `decisions.md` et `suivi.md`, et fait sceller les graines 501 à 503 (aucun usage hors verdict).
 2. M0 sur le serveur (le coordinateur ou le chef le lance) : profil JFR sans calendrier, dispersion sur 5 graines, effet du sondage, coût du vérificateur à 15, 30 et 60 s.
 3. P2 sur `refactor/mot-14-index-positions`, puis P1, puis P3, chacune avec sa fiche courte et sa mesure.
 
@@ -67,9 +68,10 @@ Fait : étude commitée (c291b6ca). 15 pistes classées, trois plans de code (P2
 P1 portefeuille de graines, P3 LNS F2 et F4), protocoles dans le cadre d'E6, 16 questions au chef.
 Les trajectoires d'E6b et d'E6c montrent que le noyau n'a pas convergé à 60 s, mais que le débit
 brut rapporte peu de qualité. Aucune mesure locale (poste chargé), rien lancé sur le serveur.
-Reste : visa du chef et réponses aux questions du § 3 ; puis M0 sur le serveur (lancé par le
-coordinateur ou le chef) ; puis P2, P1 et P3, une branche chacune, sans code avant le visa.
-Questions en attente : 1 à 16 du § 3 de l'étude.
+Visa du chef le 23 déc. (propositions suivies). Reste : M0 sur le serveur (lancé par le
+coordinateur ou le chef) ; puis P2 (refactor/mot-14-index-positions), P1, P3, une branche et
+une fiche courte chacune, renvoyant à l'étude.
+Questions : 1 à 16 tranchées selon la proposition (chef, 23 déc.) ; aucune en attente.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; aucune mesure
 pendant que d'autres agents tournent sur le poste ; rien sur le serveur ; aucune donnée d'école
 dans le dépôt ; fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.

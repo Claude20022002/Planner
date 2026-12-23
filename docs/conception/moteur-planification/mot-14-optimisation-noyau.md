@@ -6,7 +6,7 @@
 | Branche | `etude/mot-14-optimisation-noyau` (depuis `origin/main`, `71a07faf`) |
 | Rédigé par | session Claude Code (Claude Opus 5.5), le 23 déc. 2026 |
 | Taille | étude, sans code ; les trois premières pistes sont des fonctions S, S et M |
-| **Validé** | en attente (chef : le noyau est en production, et les pistes P1 et P3 changent l'usage du processeur et le résultat rendu) |
+| **Validé** | **par Claude20022002 le 2026-12-23** (message : « je valide tes propositions ») : étude visée, questions 1 à 16 tranchées selon la proposition |
 
 ## 1. Objet et critère de « terminé »
 
@@ -75,22 +75,22 @@ Lecture des `passages.jsonl` d'E6b et d'E6c, rangés hors du dépôt dans `trava
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Ordre de travail | **M0, puis P2, puis P1, puis P3**, une branche et une PR par piste (`refactor/mot-14-index-positions`, `feat/mot-14-portefeuille`, `feat/mot-14-lns-fenetres`), chacune avec une fiche courte qui renvoie à ce document | | tout |
-| 2 | Lancer **M0** sur le serveur (profil JFR sans calendrier, dispersion sur 5 graines, effet du sondage) | oui, quand le serveur est libre et sans changement des services voisins pendant la mesure ; environ 3 h sur deux cœurs réservés, un calcul par cœur (règle du 20 déc.) | | P1, P5 |
-| 3 | Limites des mesures : celles de la production (1,5 CPU, 640 Mio) ou celles d'E6 (2 CPU, 1 Gio) ? | **celles de la production**, pour les deux bras ; E6 reste la référence contre Timefold, et n'est pas rejouée | | protocoles |
-| 4 | P1 : le noyau peut-il prendre un **second fil** en production, sur 1,5 CPU partagés par deux calculs possibles ? | oui, **2 recherches par calcul** quand il est seul, **1** quand un second calcul tourne ; réglage `solver.noyau.recherches`, à 1 par défaut jusqu'au verdict | | P1 |
-| 5 | Reproductibilité : deux lancements identiques doivent-ils rendre le même planning ? | garder des **graines fixes** (1, 2…) ; accepter la variabilité d'aujourd'hui, due au temps (85 à 90 % de triplets identiques) | | P1, P3 |
-| 6 | Variante de P1 : quand l'arrêt sans progrès tombe avant le budget, **relancer une graine neuve** au lieu de rendre la main ? | **non pour l'instant** : l'attente de l'école passerait de 40 s environ au budget entier ; à rouvrir si P1 réussit | | — |
-| 7 | Jeux de confirmation : les graines 301 à 303 et les paires d'ITC-2007 ont été lues par E6c | **sceller dès maintenant les graines 501 à 503** pour les verdicts de ce document ; ITC-2007 paires en témoin non scellé ; développement sur 201 à 203 | | protocoles |
-| 8 | Critère de succès d'une piste de **qualité** (P1, P3) | les sept critères d'E6 en **non-infériorité** contre le noyau actuel, **et** médiane appariée $(C_{après}+1)/(C_{avant}+1)\le 0{,}97$ (P1) ou $\le 0{,}95$ (P3, R5 § 4), Wilcoxon apparié p < 0,01, aucune famille au-dessus de 1,02 | | P1, P3 |
-| 9 | Critère de succès d'une piste de **vitesse pure** (P2) | empreintes **identiques** à coups égaux sur tout le jeu de CX-17 ; médiane appariée des coups/s ≥ 1,03 sur privé 800, aucun scénario sous 0,98 | | P2 |
-| 10 | LNS : se limiter à **F2 (cours) et F4 (classe de salles)**, tirage et boucle (E4 à E6 réduites de `PLAN-LNS.md`) ? | oui ; F1, F3 et les arrêts propres (E7) seulement si P3 réussit ; `PLAN-LNS.md` visé pour ce sous-ensemble | | P3 |
-| 11 | Arrêt sans progrès | **garder 20 s** : à 10 s, +20 à +42 % de coût au 90ᵉ centile (§ 2.3) | | — |
-| 12 | Planning partiel au-dessus d'un seuil (P10) : quel seuil, et qui le fixe ? | **étude courte après P3**, sans code ; le seuil est un choix produit du chef, proposé en part placée de la feuille la moins servie (D4) | | P10 |
-| 13 | Réoptimisation depuis le planning publié (P8) | la rattacher au studio (**EDT-09, E7 et E8**) : MOT-14 n'ajoute une route que sur demande du studio ; le départ seul (A, Q27 du 3 déc.) est une fonction S, à part | | P8 |
-| 14 | Calendrier du supérieur (P6, P9) | P6 seulement quand le produit enverra le calendrier (reprise de `feat/mot-14-calendrier`) | | P6 |
-| 15 | Profils de recherche par établissement (P11) | **écartés** tant qu'aucun réglage ne tient sur graines neuves | | — |
-| 16 | Où vit le banc ? Il n'est pas sur `main` (dernière tête : `etude/mot-14-cas-reel`, `f2f4f741`, PR #586 en brouillon) | chaque mesure se fait sur une **branche de mesure** = banc + commit de la piste, comme pour CX-29 ; la fusion du banc dans `main` reste une décision à part | | protocoles |
+| 1 | Ordre de travail | **M0, puis P2, puis P1, puis P3**, une branche et une PR par piste (`refactor/mot-14-index-positions`, `feat/mot-14-portefeuille`, `feat/mot-14-lns-fenetres`), chacune avec une fiche courte qui renvoie à ce document | oui, proposition suivie (23 déc.) | tout |
+| 2 | Lancer **M0** sur le serveur (profil JFR sans calendrier, dispersion sur 5 graines, effet du sondage) | oui, quand le serveur est libre et sans changement des services voisins pendant la mesure ; environ 3 h sur deux cœurs réservés, un calcul par cœur (règle du 20 déc.) | oui, proposition suivie (23 déc.) | P1, P5 |
+| 3 | Limites des mesures : celles de la production (1,5 CPU, 640 Mio) ou celles d'E6 (2 CPU, 1 Gio) ? | **celles de la production**, pour les deux bras ; E6 reste la référence contre Timefold, et n'est pas rejouée | oui, proposition suivie (23 déc.) | protocoles |
+| 4 | P1 : le noyau peut-il prendre un **second fil** en production, sur 1,5 CPU partagés par deux calculs possibles ? | oui, **2 recherches par calcul** quand il est seul, **1** quand un second calcul tourne ; réglage `solver.noyau.recherches`, à 1 par défaut jusqu'au verdict | oui, proposition suivie (23 déc.) | P1 |
+| 5 | Reproductibilité : deux lancements identiques doivent-ils rendre le même planning ? | garder des **graines fixes** (1, 2…) ; accepter la variabilité d'aujourd'hui, due au temps (85 à 90 % de triplets identiques) | oui, proposition suivie (23 déc.) | P1, P3 |
+| 6 | Variante de P1 : quand l'arrêt sans progrès tombe avant le budget, **relancer une graine neuve** au lieu de rendre la main ? | **non pour l'instant** : l'attente de l'école passerait de 40 s environ au budget entier ; à rouvrir si P1 réussit | oui, proposition suivie (23 déc.) | — |
+| 7 | Jeux de confirmation : les graines 301 à 303 et les paires d'ITC-2007 ont été lues par E6c | **sceller dès maintenant les graines 501 à 503** pour les verdicts de ce document ; ITC-2007 paires en témoin non scellé ; développement sur 201 à 203 | oui, proposition suivie (23 déc.) | protocoles |
+| 8 | Critère de succès d'une piste de **qualité** (P1, P3) | les sept critères d'E6 en **non-infériorité** contre le noyau actuel, **et** médiane appariée $(C_{après}+1)/(C_{avant}+1)\le 0{,}97$ (P1) ou $\le 0{,}95$ (P3, R5 § 4), Wilcoxon apparié p < 0,01, aucune famille au-dessus de 1,02 | oui, proposition suivie (23 déc.) | P1, P3 |
+| 9 | Critère de succès d'une piste de **vitesse pure** (P2) | empreintes **identiques** à coups égaux sur tout le jeu de CX-17 ; médiane appariée des coups/s ≥ 1,03 sur privé 800, aucun scénario sous 0,98 | oui, proposition suivie (23 déc.) | P2 |
+| 10 | LNS : se limiter à **F2 (cours) et F4 (classe de salles)**, tirage et boucle (E4 à E6 réduites de `PLAN-LNS.md`) ? | oui ; F1, F3 et les arrêts propres (E7) seulement si P3 réussit ; `PLAN-LNS.md` visé pour ce sous-ensemble | oui, proposition suivie (23 déc.) | P3 |
+| 11 | Arrêt sans progrès | **garder 20 s** : à 10 s, +20 à +42 % de coût au 90ᵉ centile (§ 2.3) | oui, proposition suivie (23 déc.) | — |
+| 12 | Planning partiel au-dessus d'un seuil (P10) : quel seuil, et qui le fixe ? | **étude courte après P3**, sans code ; le seuil est un choix produit du chef, proposé en part placée de la feuille la moins servie (D4) | oui, proposition suivie (23 déc.) | P10 |
+| 13 | Réoptimisation depuis le planning publié (P8) | la rattacher au studio (**EDT-09, E7 et E8**) : MOT-14 n'ajoute une route que sur demande du studio ; le départ seul (A, Q27 du 3 déc.) est une fonction S, à part | oui, proposition suivie (23 déc.) | P8 |
+| 14 | Calendrier du supérieur (P6, P9) | P6 seulement quand le produit enverra le calendrier (reprise de `feat/mot-14-calendrier`) | oui, proposition suivie (23 déc.) | P6 |
+| 15 | Profils de recherche par établissement (P11) | **écartés** tant qu'aucun réglage ne tient sur graines neuves | oui, proposition suivie (23 déc.) | — |
+| 16 | Où vit le banc ? Il n'est pas sur `main` (dernière tête : `etude/mot-14-cas-reel`, `f2f4f741`, PR #586 en brouillon) | chaque mesure se fait sur une **branche de mesure** = banc + commit de la piste, comme pour CX-29 ; la fusion du banc dans `main` reste une décision à part | oui, proposition suivie (23 déc.) | protocoles |
 
 ## 4. Solution : les pistes classées
 
@@ -253,7 +253,7 @@ Public servi d'abord : le **supérieur privé**. Rien de propre à un pays ni à
 
 ## 9. Étapes de livraison
 
-1. Ce document visé, puis commité seul (fait à la rédaction, `etude/mot-14-optimisation-noyau`).
+1. Ce document visé, puis commité seul (`c291b6ca` ; visa du chef le 23 déc., porté ensuite).
 2. **M0 sur le serveur** (banc seulement, aucun code du produit) :
    (i) profil JFR à 20 000 000 coups, sans calendrier, sur privé 300 serré, privé 800 moyen et le grand jeu de MOT-02, pour la part de `Voisinages.kempe`, `Voisinages.reaffecter`, `Coup.collisionAvantPose`, `Etat.modifier`, `Couplage`, `MeilleurPartiel` et `Construction` ;
    (ii) graines 1 à 5 sur la grille de développement d'E6 en `core` (60 instances × 5, 60 s, une répétition), pour mesurer la dispersion entre graines et prédire P1 ;
