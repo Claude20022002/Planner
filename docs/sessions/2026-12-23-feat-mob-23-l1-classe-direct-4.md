@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB, applications de l'enseignant |
 | Dossier de travail | `..\travaux-planner\mob-23-l1` |
-| Dernier commit | `9c62c6b0` |
+| Dernier commit | `8c582680` |
 
 ## Objectif de la session
 
