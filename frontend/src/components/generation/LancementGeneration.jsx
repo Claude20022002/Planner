@@ -50,7 +50,7 @@ export default function LancementGeneration({ dateHeure }) {
     if (enCours) {
         const ids = session.config?.id_filieres ?? [];
         const codes = filieres.filter((f) => ids.includes(f.id_filiere)).map((f) => f.code_filiere);
-        const portee = `${libellePeriode(periodes.find((p) => p.id_periode === session.config?.id_periode))}, ${codes.length ? codes.join(', ') : t('ref.curriculum.allPrograms')}`;
+        const portee = `${libellePeriode(periodes.find((p) => p.id_periode === session.config?.id_periode))} · ${codes.length ? codes.join(', ') : t('ref.curriculum.allPrograms')}`;
         return (
             <>
                 {region}

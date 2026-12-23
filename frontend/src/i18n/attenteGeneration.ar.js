@@ -10,7 +10,12 @@ export default {
   },
   progress: "التقدّم: {{etape}}",
   best: "أفضل حل وُجد",
+  // Six formes de pluriel en arabe : sans elles, i18next retombe sur le français
+  placed_zero: "لا حصة موزعة من أصل {{total}}",
   placed_one: "حصة واحدة موزعة من أصل {{total}}",
+  placed_two: "حصتان موزعتان من أصل {{total}}",
+  placed_few: "{{count}} حصص موزعة من أصل {{total}}",
+  placed_many: "{{count}} حصة موزعة من أصل {{total}}",
   placed_other: "{{count}} حصة موزعة من أصل {{total}}",
   searching: "البحث عن حل أول.",
   kept: "الحل المعتمد: {{placees}} حصة من أصل {{total}}.",

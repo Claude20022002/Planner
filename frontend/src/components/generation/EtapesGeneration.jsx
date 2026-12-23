@@ -46,7 +46,7 @@ export default function EtapesGeneration({ etape, avancee, phrase }) {
                 {etapes.map(({ cle, etat }, i) => (
                     <Box component="li" key={cle} aria-current={etat === 'current' ? 'step' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, [large]: { flex: i < etapes.length - 1 ? 1 : '0 0 auto' } }}>
                         <Box sx={{ display: 'flex', color: etat === 'todo' ? 'text.secondary' : 'text.primary' }}>
-                            <PastilleEtape etat={etat} avancee={etat === 'current' ? avancee : null} />
+                            <PastilleEtape etat={etat} />
                         </Box>
                         <Typography variant="body2" sx={{ fontWeight: etat === 'current' ? 600 : 400, color: etat === 'todo' ? 'text.secondary' : 'text.primary', whiteSpace: { md: 'nowrap' } }}>
                             {t(`attenteGeneration.steps.${cle}`)}
