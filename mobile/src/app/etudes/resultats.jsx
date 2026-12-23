@@ -14,6 +14,7 @@ import {
   creditsPublication, datePublication, decisionPublication, lecturePublication, moyennePublication, titrePublication,
 } from '../../etudes/phrasesResultat';
 import { ListeEpreuves } from '../../etudes/notesPubliees';
+import { coefficientsEcole } from '../../etudes/modeResultats';
 import { estHorsLigne, estIntrouvable, lireEpreuves, lirePublications } from '../../etudes/resultatsApi';
 import { textesEtudes } from '../../etudes/textes';
 import VuesNotes from '../../etudes/VuesNotes';
@@ -31,7 +32,8 @@ function Carte({ publication, tx, langue, onPress }) {
   const titre = titrePublication(publication, tx);
   const date = datePublication(publication.publie_le, tx, langue);
   const moyenne = moyennePublication(publication.moyenne_semestre, tx, langue);
-  const credits = creditsPublication(publication.credits_acquis, tx, langue);
+  // En coefficients (MOB-21 B1), la carte ne montre pas les crédits : réglage lu dans l'identité gardée
+  const credits = coefficientsEcole() ? '' : creditsPublication(publication.credits_acquis, tx, langue);
   const decision = decisionPublication(publication.decision, tx);
   return (
     <Appui

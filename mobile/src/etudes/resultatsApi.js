@@ -107,10 +107,14 @@ export const vueEpreuve = (ligne) => ({
   libelle_matiere: ligne?.libelle_matiere || '',
 });
 
+/** Réglage de l'école (MOB-21 B1) : toute valeur autre que « coefficients » vaut « crédits ». */
+export const modeAffichage = (valeur) => (valeur === 'coefficients' ? 'coefficients' : 'credits');
+
 const vueMatiere = (ligne) => ({
   id_module: ligne?.id_module ?? null,
   libelle: ligne?.libelle || '',
   moyenne: ligne?.moyenne ?? null,
+  coefficient: ligne?.coefficient ?? null,
   etat: ligne?.etat ?? null,
   epreuves: (ligne?.epreuves || []).map(vueEpreuve),
 });
@@ -121,6 +125,7 @@ const vueUnite = (ligne) => ({
   moyenne: ligne?.moyenne ?? null,
   credits: ligne?.credits ?? null,
   credits_acquis: ligne?.credits_acquis ?? null,
+  coefficient: ligne?.coefficient ?? null,
   etat: ligne?.etat ?? null,
   matieres: (ligne?.matieres || []).map(vueMatiere),
 });
@@ -132,12 +137,14 @@ const vueUnite = (ligne) => ({
 export const vueDetail = (publication) => ({
   ...vueListe(publication),
   format: publication?.format === 'unites' ? 'unites' : 'matieres',
+  mode_affichage_resultats: modeAffichage(publication?.mode_affichage_resultats),
   echelle: publication?.echelle ?? null,
   lignes_modules: (publication?.lignes_modules || []).map((ligne) => ({
     id_module: ligne?.id_module ?? null,
     libelle: ligne?.libelle || '',
     moyenne: ligne?.moyenne ?? null,
     credits_acquis: ligne?.credits_acquis ?? null,
+    coefficient: ligne?.coefficient ?? null,
     etat: ligne?.etat ?? null,
   })),
   unites: publication?.format === 'unites' ? (publication.unites || []).map(vueUnite) : [],
