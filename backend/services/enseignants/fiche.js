@@ -2,6 +2,7 @@
 import { FicheEnseignant, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
 import { isValidEmail } from "../../utils/validationHelper.js";
+import { detecterType } from "../../utils/fichiers.js";
 import { aRole, avecRoles } from "../habilitations/roles.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { donneesCoursEtudiant, nomsEnseignants } from "../cours/supports.js";
@@ -12,11 +13,19 @@ const champsTexte = {
 };
 const refus = () => new ErreurMetier("Ce cours n'est pas accessible.", 403, "COURS_INTERDIT");
 const ficheInvalide = (message) => new ErreurMetier(message, 400, "FICHE_ENSEIGNANT_INVALIDE");
+const tailleMaxPhoto = 40 * 1024;
 
-const verifierEnseignant = (user) => {
+/** Vérifie le rôle enseignant avant de lire ou de modifier sa fiche. */
+export const verifierEnseignant = (user) => {
     if (!user?.actif || !aRole(user, "enseignant")) {
         throw new ErreurMetier("Cette fiche est réservée aux enseignants.", 403, "ENSEIGNANTS_SEULEMENT");
     }
+};
+
+/** Verrouille le compte puis relit son état et ses rôles avant toute écriture. */
+export const verrouillerEnseignant = async (idUser, transaction) => {
+    const compte = await Users.findByPk(idUser, { attributes: ["id_user", "actif"], transaction, lock: transaction.LOCK.UPDATE });
+    verifierEnseignant(await avecRoles(compte, { transaction }));
 };
 
 const lireLien = (valeur, champ, max) => {
@@ -46,9 +55,13 @@ const texteValide = (valeur, champ, max) => {
     return champ.startsWith("lien_") ? lireLien(texte, champ, max) : texte;
 };
 
+/** Métadonnée du CV destinée au compte enseignant. */
+export const etatCv = (fiche) => fiche?.cv_cle ? { depose_le: fiche.cv_depose_le } : null;
+
 const vuePrivee = (fiche) => ({
     ...Object.fromEntries(Object.keys(champsTexte).map((champ) => [champ, fiche?.[champ] ?? null])),
     photo_visible: Boolean(fiche?.photo_visible),
+    cv: etatCv(fiche),
 });
 
 export const lireMaFiche = async (user) => {
@@ -67,8 +80,7 @@ export const ecrireMaFiche = async (user, corps) => {
     }
     return enTransaction(async (transaction) => {
         // Même ordre de prise des verrous que l'anonymisation : le compte, puis sa fiche.
-        const compte = await Users.findByPk(user.id_user, { attributes: ["id_user", "actif"], transaction, lock: transaction.LOCK.UPDATE });
-        verifierEnseignant(await avecRoles(compte, { transaction }));
+        await verrouillerEnseignant(user.id_user, transaction);
         const fiche = await FicheEnseignant.findByPk(user.id_user, { transaction });
         if (!Object.keys(champs).length) return vuePrivee(fiche);
         const ecrite = fiche ? await fiche.update(champs, { transaction }) : await FicheEnseignant.create({ ...champs, id_user: user.id_user }, { transaction });
@@ -82,7 +94,8 @@ export const identifiantCours = (valeur) => {
     return id;
 };
 
-export const lireEnseignantsDuCours = async (user, valeur) => {
+/** Sélectionne les enseignants de ce cours que l'étudiant peut consulter. */
+export const enseignantsAccessibles = async (user, valeur, optionsFiche, attributs) => {
     const idCours = identifiantCours(valeur);
     const { annee, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { idCours, questions: true });
     const groupes = [...new Set([...sections, ...classesAvecQuestions].map((s) => s.id_groupe))];
@@ -90,11 +103,34 @@ export const lireEnseignantsDuCours = async (user, valeur) => {
     const services = await servicesDesCours([idCours], groupes, annee);
     const ids = [...seances.map((s) => s.ligne.id_user_enseignant), ...sections.flatMap((s) => s.auteurs), ...services.map((s) => s.id_user)];
     const enseignants = await nomsEnseignants(ids, { include: [{
-        model: FicheEnseignant, as: "ficheEnseignant", attributes: Object.keys(champsTexte),
-    }] });
+        model: FicheEnseignant, as: "ficheEnseignant", attributes: optionsFiche,
+    }], attributes: attributs });
     if (!enseignants.length) throw refus();
-    return enseignants.map(({ id_user, nom, prenom, ficheEnseignant: fiche }) => ({
-        id_user, nom, prenom,
-        ...Object.fromEntries(Object.keys(champsTexte).filter((champ) => fiche?.[champ]).map((champ) => [champ, fiche[champ]])),
-    }));
+    return enseignants;
+};
+
+const photoPublique = (avatar, visible) => {
+    if (!visible || typeof avatar !== "string") return null;
+    const virgule = avatar.indexOf(",");
+    const type = /^data:(image\/(?:jpeg|png|webp));base64$/.exec(avatar.slice(0, virgule))?.[1];
+    if (!type || avatar.length - virgule - 1 > 4 * Math.ceil(tailleMaxPhoto / 3)) return null;
+    const base64 = avatar.slice(virgule + 1);
+    const octets = Buffer.from(base64, "base64");
+    if (octets.length > tailleMaxPhoto || octets.toString("base64") !== base64 || !detecterType(octets, [type])) return null;
+    return avatar;
+};
+
+/** Renvoie les champs partagés des enseignants du cours, avec la photo autorisée et la présence d'un CV. */
+export const lireEnseignantsDuCours = async (user, valeur) => {
+    const enseignants = await enseignantsAccessibles(user, valeur,
+        [...Object.keys(champsTexte), "photo_visible", "cv_cle"], ["id_user", "nom", "prenom", "avatar_url"]);
+    return enseignants.map(({ id_user, nom, prenom, avatar_url: avatar, ficheEnseignant: fiche }) => {
+        const photo = photoPublique(avatar, fiche?.photo_visible);
+        return {
+            id_user, nom, prenom,
+            ...Object.fromEntries(Object.keys(champsTexte).filter((champ) => fiche?.[champ]).map((champ) => [champ, fiche[champ]])),
+            ...(photo && { avatar_url: photo }),
+            ...(fiche?.cv_cle && { cv: true }),
+        };
+    });
 };

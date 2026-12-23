@@ -48,6 +48,7 @@
 | T-22 | Projets de filière, équipes et livrables (VSC-15 et VSC-15b) | étudiants ciblés, enseignants, encadrants et gestionnaires habilités | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
 | T-23 | Mon stage : remises, reçus et fil (STA-05) | étudiants, référents, scolarité habilitée | non | clôture + 90 jours (visa du 18 déc.) |
 | T-24 | Assistant de planification par IA (IAG-02), **pas encore activé** | personnel de planification, enseignants ; noms d'étudiants lus sur le serveur pour bloquer un envoi | texte libre à risque | demande non conservée ; usage comme T-12 |
+| T-25 | Fiche de contact et CV de l'enseignant (MOB-22) | enseignants | texte libre et CV à risque | fiche masquée à la désactivation et effacée à l'anonymisation ; retrait du CV à tout moment |
 
 ## 2. Le détail
 
@@ -208,6 +209,14 @@ Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant l
 - **Donnée sensible** : texte libre à risque (motif de santé écrit dans la demande), comme T-04 et T-05.
 - **Conservation** : la demande et la conversation **ne sont pas conservées** (IAG-02, question 11) ; l'usage (jetons, durée, modèle) suit T-12 ; un envoi bloqué se journalise **sans son texte** (T-02).
 
+### T-25 · Fiche de contact de l'enseignant
+
+- **Finalité**. Permettre aux étudiants de joindre leur enseignant et de consulter le CV qu'il choisit de partager. [Plan MOB-22](../conception/application/mob-22-fiche-enseignant-et-cours.md)
+- **Données**. E-mail de contact, liens LinkedIn et site, présentation, bureau, heures de réception et choix de montrer la photo du compte. Le CV facultatif est un PDF de 5 Mo au plus dans le stockage privé MinIO de l'école. `FicheEnseignant` conserve la clé du PDF et la date du dernier dépôt. La photo affichée est limitée à 40 Ko après décodage.
+- **Base proposée**. Consentement retirable sans perte, à confirmer par l'école avec son juriste (loi 09-08, art. 4 et RGPD, art. 6-1-a).
+- **Destinataires**. L'enseignant consulte et modifie sa fiche. Les étudiants de ses groupes lisent les champs partagés et téléchargent le CV depuis le cours. L'application peut garder la fiche pour la lecture hors ligne et l'efface à la déconnexion. Le PDF se télécharge à la demande. Le traitement n'envoie aucune donnée à un tiers et ne journalise ni la fiche ni le CV.
+- **Conservation et droits**. L'enseignant peut vider ses champs, masquer la photo et remplacer ou retirer le CV. Le retrait efface le PDF et ses métadonnées. Un compte désactivé cesse d'apparaître aux étudiants. L'anonymisation efface le PDF avant de supprimer la fiche. L'export est prévu avec EP-12.
+
 ## 3. Durées décidées le 11 déc.
 
 Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 déc.** Elles ne sont pas encore codées (fonction à créer : [conformite.md](../plan/conformite.md), § 10). L'école les confirme avec son juriste : les obligations d'archives scolaires peuvent imposer plus long.
@@ -255,6 +264,7 @@ Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js
 | T-19 | `DocumentBibliotheque` (bibliotheque.js), `NoteDocument` (bibliotheque.js), `TelechargementDocument` (bibliotheque.js) |
 | T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere`, `EquipeProjetFiliere`, `MembreEquipeProjetFiliere`, `RenduProjetFiliere`, `FichierRenduProjetFiliere` |
 | T-23 | `RemiseStage` (remisesStage.js), `FichierRemiseStage` (remisesStage.js), `MessageStage` (remisesStage.js) |
+| T-25 | `FicheEnseignant` |
 | aucun | `AnneeUniversitaire`, `Campus`, `ConfigurationEtablissement`, `ContrainteDeclaree`, `Cours`, `CoursComposante`, `Creneau`, `Enseignement`, `EnseignementGroupe`, `Filiere`, `Groupe`, `ParametrePlanning`, `Periode`, `Salle`, `SessionExamenGroupe`, `SessionExamenSalle`, `TrajetCampus`, `ValeurParametre`, `ConflitAffectation`, `ModeleDocument` (documents.js) |
 
 « aucun » : aucune donnée personnelle, sauf l'identifiant d'un compte responsable ou auteur (`Cours.id_responsable`) et l'adresse de réponse de l'école (`ConfigurationEtablissement`).

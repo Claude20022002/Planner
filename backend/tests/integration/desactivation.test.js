@@ -4,6 +4,7 @@ import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, PushToken, Users } from "../../models/index.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
 import { appliquerProgrammees, envoyerPreavis } from "../../services/desactivation/programmation.js";
+import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 
 /**
  * Lot ME-17 : désactivation des comptes par l'administration (plan multi-établissements,
@@ -218,5 +219,36 @@ describe("Supprimer ou désactiver", () => {
         expect((await adminClient.send("post", `/api/users/${prof.id_user}/desactivation`, { motif: "depart" })).status).toBe(200);
         expect((await adminClient.send("post", `/api/users/${prof.id_user}/anonymisation`)).status).toBe(200);
         expect(await FicheEnseignant.findByPk(prof.id_user)).toBeNull();
+    });
+
+    test("l'anonymisation reprend après une panne de stockage et efface le CV avant la fiche", async () => {
+        const restaurer = configurerS3DeTest();
+        const stockage = installerFauxS3();
+        try {
+            const prof = await createUser("enseignant", { email: "cv@example.test" });
+            const client = await loginAs(prof);
+            const depot = await client.agent.put("/api/moi/fiche-enseignant/cv").set("X-CSRF-Token", client.csrf)
+                .type("application/pdf").send(Buffer.from("%PDF-1.7\n%%EOF"));
+            expect(depot.status).toBe(200);
+            const [objet] = stockage.objets.keys();
+            const fiche = await FicheEnseignant.findByPk(prof.id_user);
+            expect(fiche.cv_cle).toBeTruthy();
+            const compte = `/api/users/${prof.id_user}`;
+            expect((await adminClient.send("post", `${compte}/desactivation`, { motif: "depart" })).status).toBe(200);
+            stockage.panne();
+            expect((await adminClient.send("post", `${compte}/anonymisation`)).status).toBe(502);
+            expect((await FicheEnseignant.findByPk(prof.id_user)).cv_cle).toBe(fiche.cv_cle);
+            expect((await Users.findByPk(prof.id_user)).anonymise_le).toBeNull();
+            expect(stockage.objets.has(objet)).toBe(true);
+
+            stockage.panne(false);
+            expect((await adminClient.send("post", `${compte}/anonymisation`)).status).toBe(200);
+            expect(stockage.objets.has(objet)).toBe(false);
+            expect(await FicheEnseignant.findByPk(prof.id_user)).toBeNull();
+            expect((await Users.findByPk(prof.id_user)).anonymise_le).not.toBeNull();
+        } finally {
+            stockage.retirer();
+            restaurer();
+        }
     });
 });

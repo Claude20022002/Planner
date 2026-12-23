@@ -9,6 +9,7 @@ import { enregistrerEtablissement, oublierEtablissements } from "../../middlewar
 import { migrateurPour } from "../../migrations/migrator.js";
 import { AnneeUniversitaire, Appartenir, Campus, Enseignant, EnvoiEdt } from "../../models/index.js";
 import { lignesDuMois } from "../../services/calendrier/envoiEdt.js";
+import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { closeDatabase, createPlanningFixture, createUser, PASSWORD, resetDatabase } from "./helpers/testApp.js";
 
@@ -17,6 +18,7 @@ const baseB = "planner_fiche_b_test";
 const hoteA = "a.example.test";
 const hoteB = "b.example.test";
 const maFiche = "/api/moi/fiche-enseignant";
+const monCv = `${maFiche}/cv`;
 let connexionB, serveur, a, b;
 
 const creerClasse = (ecole, nom) => dansEtablissement(ecole, async () => {
@@ -49,6 +51,8 @@ const connecter = async (hote, user) => {
     return {
         get: (url) => agent.get(url).set("Host", hote),
         put: (champs) => agent.put(maFiche).set("Host", hote).set("X-CSRF-Token", csrf).send(champs),
+        deposerCv: (pdf) => agent.put(monCv).set("Host", hote).set("X-CSRF-Token", csrf).type("application/pdf").send(pdf),
+        retirerCv: () => agent.delete(monCv).set("Host", hote).set("X-CSRF-Token", csrf),
     };
 };
 
@@ -117,4 +121,66 @@ test("deux écoles avec les mêmes identifiants voient seulement leur fiche, et 
     expect(luA.body).toEqual([{ id_user: a.prof.id_user, nom: "Alpha", prenom: a.prof.prenom, presentation: "Fiche Alpha", email_contact: "alpha@exemple.org" }]);
     expect(luB.body).toEqual([{ id_user: b.prof.id_user, nom: "Bêta", prenom: b.prof.prenom, presentation: "Fiche Bêta", email_contact: "beta@exemple.org" }]);
     expect(refus.status).toBe(403);
+});
+
+const parserPdf = (res, fin) => {
+    const blocs = [];
+    res.on("data", (bloc) => blocs.push(bloc));
+    res.on("end", () => fin(null, Buffer.concat(blocs)));
+    res.on("error", fin);
+};
+
+test("un CV est remplacé et retiré, et seul l'étudiant du cours dans la bonne école peut lire le PDF", async () => {
+    const restaurer = configurerS3DeTest();
+    const stockage = installerFauxS3();
+    try {
+        const [prof, second, eleve, autre, eleveB] = await Promise.all([
+            connecter(hoteA, a.prof), connecter(hoteA, a.secondProf), connecter(hoteA, a.eleve),
+            connecter(hoteA, a.autre), connecter(hoteB, b.eleve),
+        ]);
+        const urlCv = `${a.url}/${a.prof.id_user}/cv`;
+        const urlSecond = `${a.url}/${a.secondProf.id_user}/cv`;
+        const pdf = Buffer.from("%PDF-1.7\n% premier CV\n%%EOF");
+        const remplacement = Buffer.from("%PDF-1.7\n% nouveau CV\n%%EOF");
+        expect((await request(serveur).get(urlCv).set("Host", hoteA)).status).toBe(401);
+        expect((await eleve.get(urlCv)).status).toBe(404);
+        expect((await eleve.deposerCv(pdf)).status).toBe(403);
+        expect((await prof.deposerCv(Buffer.from("Texte sans PDF"))).status).toBe(400);
+        expect((await prof.deposerCv(Buffer.alloc(5 * 1024 * 1024 + 1))).status).toBe(413);
+        expect(stockage.appels).toHaveLength(0);
+
+        expect((await prof.deposerCv(pdf)).status).toBe(200);
+        const [cle] = stockage.objets.keys();
+        const depose = await prof.deposerCv(remplacement);
+        expect(depose.status).toBe(200);
+        expect(depose.body).toEqual({ cv: { depose_le: expect.any(String) } });
+        expect([...stockage.objets.keys()]).toEqual([cle]);
+        expect((await prof.get(maFiche)).body).toMatchObject(depose.body);
+        expect((await prof.get(maFiche)).body).not.toHaveProperty("cv_cle");
+        expect((await eleve.get(a.url)).body).toEqual([expect.objectContaining({ cv: true })]);
+        expect((await eleveB.get(b.url)).body[0]).not.toHaveProperty("cv");
+
+        expect((await second.deposerCv(pdf)).status).toBe(200);
+        const lecturesAvant = stockage.appels.length;
+        for (const [client, url] of [[autre, urlCv], [eleve, urlSecond], [prof, urlCv], [eleveB, urlCv]]) {
+            expect((await client.get(url)).status).toBe(404);
+        }
+        expect(stockage.appels).toHaveLength(lecturesAvant);
+        const telecharge = await eleve.get(urlCv).buffer(true).parse(parserPdf);
+        expect(telecharge.status).toBe(200);
+        expect(telecharge.headers).toMatchObject({
+            "content-type": "application/pdf", "cache-control": "no-store", "content-disposition": 'attachment; filename="cv.pdf"',
+        });
+        expect(telecharge.body).toEqual(remplacement);
+
+        expect((await prof.retirerCv()).status).toBe(204);
+        expect((await prof.retirerCv()).status).toBe(204);
+        expect(stockage.objets.has(cle)).toBe(false);
+        expect((await prof.get(maFiche)).body.cv).toBeNull();
+        expect((await eleve.get(a.url)).body[0]).not.toHaveProperty("cv");
+        expect((await eleve.get(urlCv)).status).toBe(404);
+    } finally {
+        stockage.retirer();
+        restaurer();
+    }
 });

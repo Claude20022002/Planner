@@ -9,6 +9,8 @@ export const up = async ({ queryInterface: qi, sequelize = qi.sequelize }) => {
         bureau VARCHAR(120) NULL,
         horaires_reception VARCHAR(200) NULL,
         photo_visible BOOLEAN NOT NULL DEFAULT FALSE,
+        cv_cle VARCHAR(500) NULL,
+        cv_depose_le DATETIME NULL,
         createdAt DATETIME NOT NULL,
         updatedAt DATETIME NOT NULL,
         FOREIGN KEY (id_user) REFERENCES Users (id_user) ON DELETE CASCADE
