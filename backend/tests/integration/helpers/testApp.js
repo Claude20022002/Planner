@@ -1,3 +1,4 @@
+// Point d’entrée des fixtures d’intégration, des clients API de test et du reset de la base.
 import request from "supertest";
 import { anneeScolaire, dateSeanceDeLaFixture } from "./calendrierEssai.js";
 import app from "../../../app.js";
@@ -17,38 +18,19 @@ import {
 } from "../../../models/index.js";
 import { hashPassword } from "../../../utils/passwordHelper.js";
 import { resetRateLimiters } from "../../../middleware/rateLimiterMiddleware.js";
-import { runMigrations } from "../../../migrations/migrator.js";
+import { remettreBaseAZero } from "./remiseAZeroBase.js";
 import { oublierIdentite } from "../../../services/etablissement/identite.js";
 
 export const PASSWORD = "Hestim@2026";
 
-/**
- * Vide la base puis la reconstruit par les migrations versionnées : les tests
- * valident ainsi le même schéma que la production. Refuse de s'exécuter hors
- * d'une base de test, pour qu'une mauvaise configuration ne puisse jamais vider une vraie base.
- * Les migrations ne créent plus aucun campus dans une base sans comptes (PLA-03) : les deux campus
- * fictifs des tests sont créés ici. Avec { neuve: true }, la base reste telle que les migrations
- * la laissent.
- */
+// Les migrations ne créent pas de campus sur une installation neuve (PLA-03).
 export const CAMPUS_DE_TEST = [
     { code: "N", nom: "Campus Nord" },
     { code: "S", nom: "Campus Sud" },
 ];
 
-export const resetDatabase = async ({ neuve = false } = {}) => {
-    const dbName = sequelize.getDatabaseName();
-    if (!dbName?.endsWith("_test")) {
-        throw new Error(`Refus de réinitialiser "${dbName}" : seule une base *_test est autorisée`);
-    }
-    const [tables] = await sequelize.query(
-        "SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
-    );
-    await sequelize.query("SET FOREIGN_KEY_CHECKS = 0");
-    for (const { name } of tables) {
-        await sequelize.query(`DROP TABLE IF EXISTS \`${name}\``);
-    }
-    await sequelize.query("SET FOREIGN_KEY_CHECKS = 1");
-    await runMigrations();
+export const resetDatabase = async ({ neuve = false, reconstruire = false } = {}) => {
+    await remettreBaseAZero({ reconstruire: neuve || reconstruire });
     oublierIdentite();
     resetRateLimiters();
     if (neuve) return;
