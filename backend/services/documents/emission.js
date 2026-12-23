@@ -60,11 +60,19 @@ export async function creerDocumentScelle(user, modele, donnees, { transaction, 
     const mention = releve ? null : texteLibre(donnees.mention, { max: LIMITES_DOCUMENT.mentionMax, champ: "La mention" });
     const ecole = await identite();
     const date = new Date();
+    return inscrireDocumentScelle(user, modele, personne, date, (code) => construireContenu({
+        modele, personne, filiere, mention, releve, ecole, date, code,
+    }), { transaction, expireLe: modele.validite_jours ? dansNJours(date, modele.validite_jours) : null });
+}
+
+/** Numérote et inscrit le contenu figé, puis programme son archive après validation. */
+export async function inscrireDocumentScelle(user, modele, personne, date, contenuPour, { transaction, expireLe = null } = {}) {
+    const dans = transaction ? { transaction } : {};
     const code = await tirerCodeLibre({
         existe: async (essai) => Boolean(await DocumentDelivre.findOne({ where: { code_verification: essai }, attributes: ["id_document"], ...dans })),
     });
     if (!code) throw new ErreurMetier("Aucun code de vérification n'a pu être attribué, réessayez", 503, "CODE_INDISPONIBLE");
-    const contenu = construireContenu({ modele, personne, filiere, mention, releve, ecole, date, code });
+    const contenu = contenuPour(code);
     try {
         const document = await DocumentDelivre.create({
             id_modele: modele.id_modele,
@@ -75,7 +83,7 @@ export async function creerDocumentScelle(user, modele, donnees, { transaction, 
             delivre_le: date,
             delivre_par: user.id_user,
             statut: "delivre",
-            expire_le: modele.validite_jours ? dansNJours(date, modele.validite_jours) : null,
+            expire_le: expireLe,
         }, { ...dans, logging: false });
         if (transaction) programmerArchive(document, transaction);
         else await archiverSansBloquer(document);
