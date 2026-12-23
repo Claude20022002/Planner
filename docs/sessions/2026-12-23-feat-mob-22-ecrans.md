@@ -5,7 +5,7 @@
 | Fait par | Cursor |
 | Chantier | MOB, lot écrans |
 | Dossier de travail | `..\travaux-planner\mob-22-ecrans` |
-| Dernier commit | `c0e6568a` |
+| Dernier commit | `27dedb58` |
 
 ## Objectif de la session
 
@@ -21,6 +21,7 @@ Coder le site puis le téléphone de MOB-22 : photo du compte à 256 px et 40 Ko
 - `ee9bef00` : carte « Ma fiche pour mes étudiants » dans Paramètres, compte enseignant seulement, FR, EN, AR.
 - `2c73e146` : téléphone, C1 à C4 et fiche du Compte. Serveur simulé dans les tests.
 - `c0e6568a` : fichier du module et cette fiche.
+- `27dedb58` : la fiche cite les commits de la session.
 
 ## Vérifié
 
