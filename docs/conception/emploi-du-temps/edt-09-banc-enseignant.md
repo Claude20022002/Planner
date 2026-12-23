@@ -5,7 +5,7 @@
 | Module | [Planification](../../plan/modules/EDT-emploi-du-temps.md) · correctif E9 (#626) |
 | Branche | `fix/edt-09-banc-enseignant`, depuis `1bdc83d6` |
 | Rédigé par | Codex, le 23 décembre 2026 |
-| **Validé** | par le coordinateur le 23 décembre 2026 à 15 h 10 (correctif S, sans migration ni enjeu de sécurité) : réponse 1 selon la proposition, avec les précisions V1 à V3 du § 5 |
+| **Validé** | par le coordinateur le 23 décembre 2026 à 15 h 08 (correctif S, sans migration ni enjeu de sécurité) : réponse 1 selon la proposition, avec les précisions V1 à V3 du § 5 |
 
 ## 1. Constat
 
