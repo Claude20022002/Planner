@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, étape 9 |
 | Dossier de travail | `..\travaux-planner\edt-09-e9-ecrans` |
-| Dernier commit | `bc278ac4` |
+| Dernier commit | `ea4f6935` |
 
 ## Objectif de la session
 
@@ -23,6 +23,7 @@ Coder l'affichage, sur le site, de l'issue de publication d'une séance créée,
 - `e10f94a4`, `a7d5ba68`, `74547944` : dictionnaires français, anglais, arabe.
 - `01614e26` : branchement dans `i18n/index.js`.
 - `bc278ac4` : `Affectations.jsx` lit `publication` après création et rend l'alerte. Le fichier reste à 336 lignes.
+- `ea4f6935` : cette fiche.
 
 Aucun fichier de `backend/`, `shared/`, `docs/api/` ni `docs/plan/suivi.md`. Pas de push.
 
@@ -52,7 +53,7 @@ Le chef peut reprendre les phrases : elles décrivent un état.
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E9 affichage de `publication` → code fait, branche locale, en attente de relecture
-- Branche locale `feat/edt-09-e9-publication-ecran`, tête `bc278ac4`, empilée sur `43c0c821`
+- Branche locale `feat/edt-09-e9-publication-ecran`, tête `ea4f6935`, empilée sur `43c0c821`
 
 ## Reste à faire, dans l'ordre
 
@@ -75,7 +76,7 @@ feat/edt-09-e9-publication-ecran, dans le dossier ..\travaux-planner\edt-09-e9-e
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/emploi-du-temps/edt-09-e9-publication-ecran.md
 et cette fiche (docs/sessions/2026-12-23-feat-edt-09-e9-publication-ecran-2.md).
-Fait : plan validé (02ff5605) ; tests puis code du site (tête bc278ac4).
+Fait : plan validé (02ff5605) ; tests puis code du site (tête ea4f6935).
 Un seul écran crée une séance : frontend/src/pages/gestion/Affectations.jsx.
 L'aide est publicationCreation.js ; l'alerte est AlertePublicationEchec.jsx.
 Reste : relecture du coordinateur ; le chef pousse et ouvre la PR sur #626.
