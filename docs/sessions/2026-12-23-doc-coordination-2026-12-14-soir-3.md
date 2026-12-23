@@ -69,12 +69,14 @@
 | Session de l'audit du mobile (Claude) | `exp-audit-mobile` | 52 → 41 alertes, sans version majeure | Poussé, #623 verte | Plan visé, fiche |
 | Alexis, Whissy, Copilot, claude-1, claude-2 | boîtes | Rien de nouveau depuis le 22 déc. (Alexis : message du 22 à 21 h 38, MOB-16, devenu #619) | — | — |
 
-**Restes anciens à trier** (sans activité depuis plus d'une semaine) :
-- commits non poussés : `uix-14a-accueils` (4), `doc-03-avenant-1`, `iag-02-contexte`, `mob-odoo-hestim`, `vsc-15b-livrables-equipes` (1 chacun) ;
-- branches sans distant : `adm-03b-synchro-odoo`, `iag-02-reajustement-cache`, `mob-14-demo-vps`, `uix-03-axe-parcours`, `uix-15-relecture` ;
-- modifications non commitées : `mob-ab-c`, `vit-02`, `vit-04`, `vit-27`.
+**Restes anciens : triés avec le chef à 12 h 10** (voir `decisions.md`) :
+- huit dossiers dépassés retirés, leurs branches gardées ;
+- PR de documentation #631 (avenant 1 de DOC-03), #632 (maquettes UIX-14a) et #633 (plan UIX-03, à viser) ;
+- plans de VIT-04 et VIT-27 poussés, marqués « à valider » ; le dossier de VIT-02 remis au niveau de #448 ;
+- MOB-ODOO poussé et gardé pour le pilote ;
+- QUA-18 déjà dans `main`.
 
-Dans le dépôt principal, 3 fichiers sont modifiés depuis le 1er et le 14 déc. Les lignes EXP-10 de `suivi.md` et du module y sont des doublons : elles sont déjà inscrites sur la branche de coordination. S'y ajoutent les fichiers non suivis `docs/ecole/vit-09e-*` (16 déc.), à trier avec le chef.
+Restent en l'état : le dépôt de l'agence de marketing, des fichiers d'outils dans `mob-ab-c`, et dans le dossier principal les doublons d'EXP-10, le port de Live Server et `docs/ecole/vit-09e-*`.
 
 ## Questions en attente
 
@@ -102,11 +104,12 @@ Dans le dépôt principal, 3 fichiers sont modifiés depuis le 1er et le 14 déc
    - lot A (moi) : authentification, droits, isolation ;
    - lot D : CI et GitHub, dont #621 (lire les notes de version, passer les actions une par une, ne plus proposer de version majeure pour les actions), puis le serveur Debian, avec des commandes en lecture seule soumises au chef ;
    - lots B (Codex : serveur) et C (Cursor : site et mobile).
-5. **Suite** : le lot DOC de la purge R-11, à inscrire ; le plan de MOB-19 ; #609 quand elle sort du brouillon ; l'essai Android de #579 ; les travaux d'Alexis.
-6. **Conteneurs à retirer** après les recettes : `planner_jetable_7a` (3313), `planner_jetable_mob22c` (3307), `planner_jetable_edt09e2` (3382, à vérifier avant).
+5. **Visas à demander au chef** : #633 (UIX-03), VIT-04 et VIT-27, quand le site vitrine reprendra.
+6. **Suite** : le lot DOC de la purge R-11, à inscrire ; le plan de MOB-19 ; #609 quand elle sort du brouillon ; l'essai Android de #579 ; les travaux d'Alexis.
+7. **Conteneurs à retirer** après les recettes : `planner_jetable_7a` (3313), `planner_jetable_mob22c` (3307), `planner_jetable_edt09e2` (3382, à vérifier avant).
 
 ## Prompt de reprise
 
 ```text
-Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-3.md (« Reste à faire ») et la fin de docs/plan/decisions.md (23 déc., jusqu'aux numéros CX-34 à CX-36). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git, ni réseau, ni MySQL : tu commites pour lui, fichier par fichier, et tu fais ses mesures. Tu peux pousser tes branches et les branches relues des agents ; jamais de push sur main, jamais de --force, aucune fusion (elles restent au chef) ; pas de co-auteur ni de ligne d'attribution. Commandes au chef avec des chemins complets. Lis l'heure (date +%H:%M) avant de l'écrire. Tests d'intégration : un fichier à la fois, --testTimeout=400000, base jetable (DB_PORT=3313, conteneur planner_jetable_7a), jamais en même temps qu'une autre suite lourde. Aucun code avant un plan validé. Commence par les deux plans courts déjà commités : QUA-20 (Codex, dossier test-qua-20-reset-base, docs/conception/qualite/qua-20-reset-base.md, sans rapport de Codex) et l'écran d'E9 (Cursor, dossier edt-09-e9-ecrans, docs/conception/emploi-du-temps/edt-09-e9-publication-ecran.md, rapport boites\cursor\sortie\2026-12-23-1154-edt-09-e9-publication-ecran-plan.md) : valide ou corrige, puis envoie « validé ». Ensuite propose au chef l'ordre de fusion et les réglages de GitHub de la fiche, puis lance l'audit QUA-19 (lot A par toi, lot D avec #621).
+Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-3.md (« Reste à faire ») et la fin de docs/plan/decisions.md (23 déc., jusqu'au tri des restes anciens). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git, ni réseau, ni MySQL : tu commites pour lui, fichier par fichier, et tu fais ses mesures. Tu peux pousser tes branches et les branches relues des agents ; jamais de push sur main, jamais de --force, aucune fusion (elles restent au chef) ; pas de co-auteur ni de ligne d'attribution. Commandes au chef avec des chemins complets. Lis l'heure (date +%H:%M) avant de l'écrire. Tests d'intégration : un fichier à la fois, --testTimeout=400000, base jetable (DB_PORT=3313, conteneur planner_jetable_7a), jamais en même temps qu'une autre suite lourde. Aucun code avant un plan validé. Commence par les deux plans courts déjà commités : QUA-20 (Codex, dossier test-qua-20-reset-base, docs/conception/qualite/qua-20-reset-base.md, sans rapport de Codex) et l'écran d'E9 (Cursor, dossier edt-09-e9-ecrans, docs/conception/emploi-du-temps/edt-09-e9-publication-ecran.md, rapport boites\cursor\sortie\2026-12-23-1154-edt-09-e9-publication-ecran-plan.md) : valide ou corrige, puis envoie « validé ». Ensuite propose au chef l'ordre de fusion et les réglages de GitHub de la fiche, puis lance l'audit QUA-19 (lot A par toi, lot D avec #621).
 ```
