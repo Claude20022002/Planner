@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 21 h 45 (coordinateur)
+
+**#635 fusionnée** (correctif mobile de QUA-19, `ff131300`) ; avis privé mis à jour, publication soumise au chef. **14 PR remises à jour** sur `ff131300`, CI en cours (#634, #602, #605, #606, #601, #624, #636, #637, #641, #611, #608, #599, #630, #621) ; #619, #615 et #600 ont des conflits avec `main`. Conflits attendus entre PR : #605 après #602 (`IdentiteEcole.jsx`), #601, #637 et #611 après les autres (`MOB-application.md`). **Calibrage de P3** lancé à 20 h 38, fin vers 23 h 45. **QUA-19** : lots du serveur recettés sur MySQL, non poussés (décision du chef) ; seuils des lots 3 et 5 au chef ; lot D (CI et GitHub) relevé, commandes du serveur à valider ; lot A à faire.
+
 ## État au 23 décembre 2026, 21 h 08 (coordinateur)
 
 **`main` de nouveau verte** (`c152aa18`, CI et CodeQL) : le chef a fusionné **#639** (QUA-20), **#638** (parcours de la publication) et **#640** (banc de l'enseignant, 5 requêtes). **Suite** : mettre à jour depuis main les PR ouvertes, une à la fois, et relancer leur CI (#634, #601, #605, #606, #602, #624…), puis l'ordre de fusion au chef. **QUA-19** : #635 attend l'essai Android ; lots du serveur commités en local (`fix/qua-19-durcissement-serveur`), recettes MySQL et PR à faire ; seuils des lots 3 et 5 au chef ; lots A et D ; avis privé à corriger avant le 30 déc.
