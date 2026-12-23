@@ -5,7 +5,7 @@
 | Fait par | Codex |
 | Chantier | MOB, lot serveur |
 | Dossier de travail | `..\travaux-planner\mob-22-serveur` |
-| Dernier commit | `19317962`, plan visé par le chef |
+| Dernier commit | `d195f294`, fiche du plan d'avenant. Le coordinateur commite le code et cette fiche. |
 
 ## Objectif et plan
 
@@ -66,18 +66,30 @@ Le coordinateur a confirmé le contrat des routes, dont C4, et le numéro T-25. 
 
 Le [plan MOB-22](../conception/application/mob-22-fiche-enseignant-et-cours.md) intègre le CV privé et la règle de la photo décidée à 0 h 52. Le stockage MinIO des supports fournit le dépôt, la lecture côté serveur et la suppression par école. La colonne `cv_cle` reprend la longueur de 500 caractères du modèle des supports. Le plan décrit l'ordre d'effacement et la reprise si l'anonymisation échoue.
 
-État pour le suivi du coordinateur. Avenant en cours, plan rédigé sur la tête `51f3e629`, commit du plan attendu avant le code. Aucun nouveau test applicatif exécuté à cette étape. La fiche et le plan sont à commiter séparément par le coordinateur.
+### Livraison serveur de l'avenant
+
+- `df6eca4b` contient le plan d'avenant validé. `d195f294` contient la fiche de reprise avant le code. Le coordinateur a accepté la clé stable par compte et le comportement de reprise après l'échec SQL d'un remplacement.
+- 0128 et `FicheEnseignant` ajoutent `cv_cle` et `cv_depose_le`. Le dépôt, le remplacement, le retrait et l'anonymisation prennent le verrou du compte. Un premier dépôt suivi d'une annulation SQL efface l'objet sous un nouveau verrou si aucun autre dépôt n'a enregistré la clé. Après un échec SQL au remplacement, le nouveau PDF reste à la même clé et un nouvel essai met à jour la date. La date répond à la seconde, comme dans 0128.
+- Les enseignants déposent et retirent leur CV via `/api/moi/fiche-enseignant/cv`. Les étudiants autorisés le téléchargent en pièce jointe via `/api/etudiant/cours/:idCours/enseignants/:idUser/cv`. Le stockage ne signe aucun lien vers ce domaine. La fiche étudiante expose `cv: true` si le CV existe, et `avatar_url` si la photo est autorisée et valide, dans la limite de 40 Ko décodés.
+- Le registre T-25 couvre la fiche et le CV. Les fiches des modules MOB et PLA décrivent le lot en recette.
+
+### Vérification de l'avenant
+
+- 19 tests unitaires ciblés réussis, dont 12 nouveaux. Les 12 échouent au moins une fois quand on neutralise la partie qu'ils testent. Retirer la photo fait échouer les deux cas valides. Renvoyer l'avatar brut fait échouer les quatre cas qui doivent l'omettre. Changer la clé à chaque dépôt fait échouer deux cas. Sauter la validation du PDF fait échouer trois cas. Sauter le nettoyage du premier dépôt fait échouer un cas. Le code a été rétabli après chaque essai.
+- La suite serveur hors MySQL passe avec 123 suites et 1 578 tests (176,86 s). ESLint passe sur les 11 fichiers JavaScript du lot. `git diff --check` et `verifier-sensible` passent sur les fichiers suivis. Les mêmes règles d'espacement et de sensibilité passent sur les trois nouveaux fichiers.
+- Les suites MySQL `ficheEnseignant` et `desactivation` sont à rejouer par le coordinateur. Elles couvrent le parcours de dépôt, de remplacement, de retrait, les droits de lecture dans deux écoles et la reprise de l'anonymisation après une panne de stockage. Il rejoue aussi `down`, `up`, puis un second `up` de 0128 sur une base jetable.
+- État pour le suivi du coordinateur. Lot serveur de l'avenant livré pour relecture et recette MySQL. Le coordinateur commite et transmet le contrat à Cursor. Le chef décide de la publication après la recette.
 
 ### Prompt de reprise de l'avenant
 
 ```text
-Reprends MOB-22 sur feat/mob-22-fiche-enseignant dans
+Reprends le lot serveur MOB-22 sur feat/mob-22-fiche-enseignant dans
 ..\travaux-planner\mob-22-serveur. Lis AGENTS.md, le plan MOB-22 et cette fiche.
-Pars du commit du plan d'avenant fait par le coordinateur. Vérifie sa décision
-sur la reprise après un échec SQL au remplacement d'un CV, décrite au § 10.
-Implémente la migration 0128, le contrat CV et photo, l'anonymisation et T-25.
-Ajoute les tests du § 8 et vérifie qu'ils échouent sans les changements.
-Le coordinateur rejoue l'intégration MySQL. Fais le lint ciblé, le contrôle
-du diff et verifier-sensible, puis complète la fiche et dépose le contrat
-vérifié pour Cursor dans la boîte de sortie. Le coordinateur commite le travail.
+L'avenant CV, photo, anonymisation et T-25 est livré dans le dossier de travail.
+Consulte le rapport Codex dans boites/codex/sortie pour le contrat de Cursor.
+Relis et commite le lot, puis rejoue les suites MySQL ficheEnseignant et
+desactivation et la recette down, up, double up de 0128 sur une base jetable.
+Avant un down sur une base contenant des CV, retire leurs objets privés avec
+les clés de la table. Transmets le contrat à Cursor et la recette au chef.
+Le chef seul pousse, ouvre la PR et fusionne. Le coordinateur tient suivi.md.
 ```
