@@ -105,7 +105,7 @@ Deux PR de taille M, la seconde au-dessus de la première (question 12).
 6. **Parcours Playwright et mesures** : profil lent (processeur divisé par six, « Slow 3G »), axe-core, `dir="rtl"`, réduction des animations.
 
 
-## 4 bis. Contrat des deux routes (fixé par le coordinateur le 23 déc. à 23 h 40)
+## 4 bis. Contrat des deux routes (fixé par le coordinateur le 23 déc. à 23 h 36)
 
 Le coordinateur l'a ajouté après le visa, pour qu'E3a (serveur, Codex) et E3b (écrans, agent de Cursor) se codent en parallèle sur la même forme. Les noms des champs sont ceux de la séance dans le jeu de la semaine d'E2 (`backend/services/planning/studio/semaine.js`). Un écart découvert au code est une question au coordinateur, et non un changement de part et d'autre.
 
