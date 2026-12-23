@@ -4,22 +4,19 @@ import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 import EcranResultats from '../src/app/etudes/resultats';
 import EcranResultat from '../src/app/etudes/resultat';
-import { coefficientsEcole } from '../src/etudes/modeResultats';
-import { vueDetail } from '../src/etudes/resultatsApi';
+import { lirePublications, vueDetail } from '../src/etudes/resultatsApi';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 jest.setTimeout(60000);
 
 const mockRoute = { params: {}, push: jest.fn(), back: jest.fn() };
-const mockIdentite = { mode_affichage_resultats: 'credits' };
 
 jest.mock('../../shared/dates.js', () => {
   const reel = jest.requireActual('../../shared/dates.js');
   return { ...reel, aujourdhui: () => '2026-10-15' };
 });
 jest.mock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies: () => ({}) }));
-jest.mock('../src/ecole', () => ({ identiteEcole: () => mockIdentite }));
 jest.mock('../src/auth/AuthContext', () => ({ useAuth: () => ({ utilisateur: { id_user: 1 } }) }));
 jest.mock('expo-router', () => ({
   useRouter: () => mockRoute,
@@ -81,7 +78,6 @@ const lus = () => rendu.root.findAllByType(Text).map((n) => [].concat(n.props.ch
 beforeEach(() => {
   jest.clearAllMocks();
   mockRoute.params = {};
-  mockIdentite.mode_affichage_resultats = 'credits';
 });
 afterEach(() => { if (rendu) act(() => rendu.unmount()); rendu = null; });
 
@@ -119,18 +115,31 @@ test('une publication historique en coefficients montre le coefficient de chaque
   expect(texte).not.toMatch(/crédits/);
 });
 
-test('la carte du semestre suit le réglage gardé dans l’identité de l’école', async () => {
+test.each([
+  ['en crédits', { mode_affichage_resultats: 'credits' }, true],
+  ['en coefficients', { mode_affichage_resultats: 'coefficients' }, false],
+  ['sans marqueur', {}, true],
+  ['avec un mode inconnu', { mode_affichage_resultats: 'autre' }, true],
+])('la carte du semestre %s suit la réponse de la liste', async (_cas, reglage, creditsVisibles) => {
   planner.mockImplementation(async (chemin) => (
-    chemin === '/calendrier/annees' ? ANNEES : { publications: [SEMESTRE], total: 1, page: 1, limite: 20 }
+    chemin === '/calendrier/annees' ? ANNEES : { publications: [SEMESTRE], total: 1, page: 1, limite: 20, ...reglage }
   ));
   await act(async () => { rendu = create(<EcranResultats />); });
-  expect(lus()).toContain('30 crédits');
-  act(() => rendu.unmount());
+  const texte = lus();
+  expect(texte).toContain('12,00 / 20');
+  expect(texte.includes('30 crédits')).toBe(creditsVisibles);
+  const libelles = rendu.root.findAll((n) => n.props.accessibilityRole === 'button')
+    .map((n) => n.props.accessibilityLabel);
+  const libelleCarte = libelles.find((libelle) => libelle?.includes('12,00 / 20'));
+  expect(libelleCarte).toBeDefined();
+  expect(libelleCarte.includes('30 crédits')).toBe(creditsVisibles);
+});
 
-  mockIdentite.mode_affichage_resultats = 'coefficients';
-  await act(async () => { rendu = create(<EcranResultats />); });
-  expect(lus()).not.toContain('30 crédits');
-  expect(lus()).toContain('12,00 / 20');
+test('la liste blanche garde le réglage à la racine même lorsque la page est vide', async () => {
+  planner.mockResolvedValue({ publications: [], total: 0, page: 2, limite: 10, mode_affichage_resultats: 'coefficients', rang: 1 });
+  await expect(lirePublications()).resolves.toEqual({
+    publications: [], total: 0, page: 2, limite: 10, mode_affichage_resultats: 'coefficients',
+  });
 });
 
 test('liste blanche : un mode inconnu vaut « crédits », le coefficient passe, pas le rang', () => {
@@ -141,6 +150,4 @@ test('liste blanche : un mode inconnu vaut « crédits », le coefficient passe,
   expect(vue.unites[0].matieres[1].coefficient).toBe(2);
   expect(vue).not.toHaveProperty('rang');
   expect(vue.unites[0]).not.toHaveProperty('rang');
-  expect(coefficientsEcole({ mode_affichage_resultats: 'coefficients' })).toBe(true);
-  expect(coefficientsEcole(null)).toBe(false);
 });

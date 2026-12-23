@@ -14,7 +14,6 @@ import {
   creditsPublication, datePublication, decisionPublication, lecturePublication, moyennePublication, titrePublication,
 } from '../../etudes/phrasesResultat';
 import { ListeEpreuves } from '../../etudes/notesPubliees';
-import { coefficientsEcole } from '../../etudes/modeResultats';
 import { estHorsLigne, estIntrouvable, lireEpreuves, lirePublications } from '../../etudes/resultatsApi';
 import { textesEtudes } from '../../etudes/textes';
 import VuesNotes from '../../etudes/VuesNotes';
@@ -27,13 +26,12 @@ import Icone from '../../ui/Icone';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 
-function Carte({ publication, tx, langue, onPress }) {
+function Carte({ publication, modeAffichage, tx, langue, onPress }) {
   const { couleurs } = useTheme();
   const titre = titrePublication(publication, tx);
   const date = datePublication(publication.publie_le, tx, langue);
   const moyenne = moyennePublication(publication.moyenne_semestre, tx, langue);
-  // En coefficients (MOB-21 B1), la carte ne montre pas les crédits : réglage lu dans l'identité gardée
-  const credits = coefficientsEcole() ? '' : creditsPublication(publication.credits_acquis, tx, langue);
+  const credits = modeAffichage === 'coefficients' ? '' : creditsPublication(publication.credits_acquis, tx, langue);
   const decision = decisionPublication(publication.decision, tx);
   return (
     <Appui
@@ -163,6 +161,7 @@ function Corps({ tx, filtre, langue }) {
         <Carte
           key={publication.id_contexte}
           publication={publication}
+          modeAffichage={meta.mode_affichage_resultats}
           tx={tx}
           langue={langue}
           onPress={() => ouvrir(publication.id_contexte)}

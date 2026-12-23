@@ -108,7 +108,7 @@ export const vueEpreuve = (ligne) => ({
 });
 
 /** Réglage de l'école (MOB-21 B1) : toute valeur autre que « coefficients » vaut « crédits ». */
-export const modeAffichage = (valeur) => (valeur === 'coefficients' ? 'coefficients' : 'credits');
+const modeAffichage = (valeur) => (valeur === 'coefficients' ? 'coefficients' : 'credits');
 
 const vueMatiere = (ligne) => ({
   id_module: ligne?.id_module ?? null,
@@ -175,6 +175,7 @@ export const groupesParDate = (lignes) => {
 };
 
 export const pagePublications = (corps) => ({
+  mode_affichage_resultats: modeAffichage(corps?.mode_affichage_resultats),
   publications: (Array.isArray(corps?.publications) ? corps.publications : []).map(vueListe),
   total: Number(corps?.total) || 0,
 });
