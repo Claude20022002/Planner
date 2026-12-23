@@ -1,0 +1,34 @@
+/**
+ * Bandeau du studio (EDT-09 E2, question 6) : la vue, la semaine affichée, semaine précédente et suivante. Rien
+ * d'autre : ni indicateurs, ni commande d'écriture avant leurs étapes. Les flèches suivent le sens de lecture :
+ * en arabe, « précédente » pointe à droite (RI-42) ; les dates ne s'inversent pas.
+ */
+import { Box, Button, Stack, Typography } from '@mui/material';
+import { NavigateBefore, NavigateNext } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
+import SelecteurVue from './SelecteurVue.jsx';
+import { formaterDate } from './formats.js';
+
+const sensDeLecture = { '&:dir(rtl) svg': { transform: 'scaleX(-1)' } };
+
+export default function BandeauStudio({ idTitre, type, id, semaine, libelles, groupes, onChoisir, onSemaine }) {
+  const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
+  return (
+    <Stack spacing={1.5}>
+      <Typography id={idTitre} component="h2" variant="h6">
+        {t('semaine.du', { date: formaterDate(semaine, i18n.language) })}
+      </Typography>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between' }}>
+        <SelecteurVue type={type} id={id} libelles={libelles} groupes={groupes} onChoisir={onChoisir} />
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          <Button variant="outlined" startIcon={<NavigateBefore />} onClick={() => onSemaine(-7)} sx={sensDeLecture}>
+            {t('semaine.precedente')}
+          </Button>
+          <Button variant="outlined" endIcon={<NavigateNext />} onClick={() => onSemaine(7)} sx={sensDeLecture}>
+            {t('semaine.suivante')}
+          </Button>
+        </Box>
+      </Stack>
+    </Stack>
+  );
+}
