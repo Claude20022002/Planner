@@ -8,7 +8,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · hors chantier, à la demande du chef (23 déc. 2026) |
 | Branche | `etude/qua-19-audit-securite` |
 | Rédigé par | Claude Code (Opus 5.5), coordinateur, le 2026-12-23 |
-| **Validé** | en attente |
+| **Validé** | par Claude20022002 le 2026-12-23 (questions 8, 10 à 13 selon la proposition) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -52,12 +52,12 @@ Le chef demande, le 23 déc. vers 9 h 15, « un audit complet de sécurité, il 
 | 5 | Échelle de gravité et délais | CVSS 4.0 ; critique : correctif sous 72 h ; haute : 7 jours ; moyenne : 30 jours ; basse : au plan du module. Rien d'autre n'est fusionné avant une critique | retenu (chef, 23 déc.) | réglé |
 | 6 | Mobile à « haute » alors que 17 failles hautes sont là | le mobile passe par `scripts/audit.mjs`, comme le serveur. Ce qui se corrige sans changer Expo est corrigé ; le reste devient une **exception par avis**, avec sa raison (outillage de build absent de l'application installée, si c'est prouvé) et 30 jours d'expiration. Une exception non prouvée n'est pas acceptée | retenu (chef, 23 déc.) | réglé |
 | 7 | Correctif d'une faille | PR publique **au titre neutre** (ex. « contrôle d'accès des pièces jointes »), fusion dès la CI verte, avis publié après. Le fork privé de l'avis n'a pas de CI : il ne sert que pour une faille critique. Planner n'a pas encore d'école extérieure en production, la fenêtre d'exposition est courte | retenu (chef, 23 déc.) | réglé |
-| 8 | Secret trouvé dans l'historique | **changer le secret aussitôt**, ne pas réécrire l'historique (`--force` interdit). Le rapport de gitleaks reste hors du dépôt | | oui |
+| 8 | Secret trouvé dans l'historique | **changer le secret aussitôt**, ne pas réécrire l'historique (`--force` interdit). Le rapport de gitleaks reste hors du dépôt | retenu (chef, 23 déc., validation du plan) | réglé |
 | 9 | Serveur Debian | je prépare une liste de commandes **en lecture seule** (SSH, pare-feu, ports, conteneurs, mises à jour, n8n), tu les lances ou tu m'autorises à les lancer une fois ; aucune modification sans plan à part | retenu : **je lance**, après validation de la liste par le chef (chef, 23 déc.) | réglé |
-| 10 | Essai dynamique (EXP-08) | après la lecture : OWASP ZAP et Strix sur une **installation locale jetable**, données fictives, jamais le serveur. EXP-08 reste la fonction du test d'intrusion avant toute école extérieure ; QUA-19 en fait la première passe | | non |
-| 11 | CodeQL | langages `javascript-typescript`, `java` (solveur) et `actions` (workflows) ; requis dans le jeu de règles **après** un premier passage vert, quand les alertes hautes sont traitées | | oui |
-| 12 | Ordre avec le travail en cours (MOB-23 7a, E9) | le lot 0 tout de suite (par moi). Lots A et D par moi, après « Reste à faire » de la session. Codex après 7a, Cursor après les écrans de 7a | | non |
-| 13 | Actions de la CI | tirer chaque action tierce par **empreinte de commit** (`actions/checkout@<sha> # v7`), mises à jour par Dependabot | | non |
+| 10 | Essai dynamique (EXP-08) | après la lecture : OWASP ZAP et Strix sur une **installation locale jetable**, données fictives, jamais le serveur. EXP-08 reste la fonction du test d'intrusion avant toute école extérieure ; QUA-19 en fait la première passe | retenu (chef, 23 déc., validation du plan) | réglé |
+| 11 | CodeQL | langages `javascript-typescript`, `java` (solveur) et `actions` (workflows) ; requis dans le jeu de règles **après** un premier passage vert, quand les alertes hautes sont traitées | retenu (chef, 23 déc., validation du plan) | réglé |
+| 12 | Ordre avec le travail en cours (MOB-23 7a, E9) | le lot 0 tout de suite (par moi). Lots A et D par moi, après « Reste à faire » de la session. Codex après 7a, Cursor après les écrans de 7a | retenu (chef, 23 déc., validation du plan) | réglé |
+| 13 | Actions de la CI | tirer chaque action tierce par **empreinte de commit** (`actions/checkout@<sha> # v7`), mises à jour par Dependabot | retenu (chef, 23 déc., validation du plan) | réglé |
 
 ## 4. Solution
 
