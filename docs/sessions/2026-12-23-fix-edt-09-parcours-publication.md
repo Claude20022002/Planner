@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-parcours-publication` |
-| Dernier commit | `e642d453` |
+| Dernier commit | `361f9c2d` |
 
 ## Objectif de la session
 
@@ -21,6 +21,7 @@ Coder le plan validé : le parcours de publication distingue le changement en ma
 - `0aa23ad6` : plan validé par le coordinateur, précisions V1 à V3
 - `1520ebdf` : `frontend/tests/parcours/donnees.mjs` — séance du 25 janvier 2027 écrite après la publication, sans `EnvoiEdt` ; identifiant `seanceNonPubliee`
 - `e642d453` : `frontend/tests/parcours/publication.spec.cjs` — deux tests en série, nettoyage `try`/`finally`
+- `361f9c2d` : fiche de session
 
 `docs/plan/suivi.md` non modifié. Aucun fichier de l'application. Pas de push.
 
@@ -62,7 +63,7 @@ Aucun. V1 n'a pas demandé d'autre date. V2 : la suppression de fin des deux tes
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : correctif du parcours de publication → code livré, parcours à lancer par le coordinateur
-- Branche `fix/edt-09-parcours-publication`, tête `e642d453`, partie de `1bdc83d6`
+- Branche `fix/edt-09-parcours-publication`, tête `361f9c2d`, partie de `1bdc83d6`
 
 ## Reste à faire, dans l'ordre
 
