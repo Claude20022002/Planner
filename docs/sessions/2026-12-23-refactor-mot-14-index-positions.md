@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5) |
 | Chantier | MOT |
 | Dossiers de travail | `..\travaux-planner\mot-14-index-positions` (P2) et `..\travaux-planner\mot-14-p2-mesure` (banc) |
-| Dernier commit | P2 : fiche commitée après `6d8bbea3` ; banc : `8abf4cde` ; M0 : `8940f8b1` |
+| Dernier commit | P2 : fiche commitée après `6d8bbea3` ; banc : `c1b0b8c9` ; M0 : `8940f8b1` |
 
 ## Objectif de la session
 
@@ -59,7 +59,7 @@ Toutes ces vérifications ont été faites sur ce poste, sur données fictives s
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Le chef a demandé si tous les paramètres de HESTIM sont pris en compte. P2 ne change aucune règle, mais les vérifications ne portent que sur des données fictives. Faut-il vérifier aussi sur les semaines réelles de HESTIM ? | Ajouter `--reel DOSSIER` à `p2_empreintes`. Le chef le lance lui-même, hors du dépôt ; l'outil ne sort que des empreintes et des comptes. | ouverte |
+| 1 | Le chef a demandé si tous les paramètres de HESTIM sont pris en compte. P2 ne change aucune règle, mais les vérifications ne portent que sur des données fictives. Faut-il vérifier aussi sur les semaines réelles de HESTIM ? | Réponse du chef : « oui, ajoute l'option --reel ». C'est fait (`c1b0b8c9`, branche de mesure) et vérifié sur les deux semaines fictives du dépôt : 14 identiques sur 14. Il reste au chef à la lancer sur les semaines de HESTIM (commande dans la consigne, § 1 bis). | tranchée |
 | 2 | Qui lance le débit de P2 sur le serveur, et quand ? Il faut environ 15 à 30 min sur un cœur. | Le chef, avec M0 ou juste après, d'après `TASK-MOT-14-P2-index-positions.md` | ouverte |
 
 ## État laissé
@@ -74,9 +74,10 @@ Toutes ces vérifications ont été faites sur ce poste, sur données fictives s
 ## Reste à faire, dans l'ordre
 
 1. Le chef pousse les trois branches. Il ouvre la PR de P2 vers `main` en brouillon, jusqu'au verdict du débit.
-2. Mesures sur le serveur : M0 (`TASK-CX-34-m0.md`), puis le débit de P2 (`TASK-MOT-14-P2-index-positions.md`). Les deux demandent le chemin du profil préparé.
-3. Après le verdict : sortir la PR de P2 du brouillon et la fusionner (chef). Elle entre en production avec la prochaine image du solveur.
-4. Ensuite P1 (`feat/mot-14-portefeuille`), dont la prédiction s'appuie sur le rapport de M0.
+2. Le chef lance les empreintes de P2 sur les semaines réelles de HESTIM (`--reel`, § 1 bis de la consigne), hors du dépôt.
+3. Mesures sur le serveur : M0 (`TASK-CX-34-m0.md`), puis le débit de P2 (`TASK-MOT-14-P2-index-positions.md`). Les deux demandent le chemin du profil préparé.
+4. Après le verdict : sortir la PR de P2 du brouillon et la fusionner (chef). Elle entre en production avec la prochaine image du solveur.
+5. Ensuite P1 (`feat/mot-14-portefeuille`), dont la prédiction s'appuie sur le rapport de M0.
 
 ## Commandes pour le chef de projet
 
@@ -100,8 +101,8 @@ docs/conception/moteur-planification/mot-14-index-positions.md, l'étude mot-14-
 Fait : code et test de P2 (4 mutants tués), bench/kernel 344 réussis, 147 empreintes identiques
 sur 147 (données fictives), outils p2_empreintes et p2_debit, correctif du profil de M0.
 Reste : débit de P2 et M0 sur le serveur (chef seulement), verdict de la question 9, PR ; puis P1.
-Questions en attente : vérifier sur les semaines réelles de HESTIM (option --reel, lancée par le chef) ;
-qui lance les mesures sur le serveur.
+Questions en attente : qui lance les mesures sur le serveur ; résultat de --reel sur les semaines de HESTIM
+(lancé par le chef).
 Règles : données fictives seulement sur le poste ; rien lancé sur le serveur par l'agent ; données
 d'écoles réelles jamais lues ni copiées ; fiche à jour, suivi.md non modifié ; jamais de git push ;
 pas de co-auteur dans les commits.
