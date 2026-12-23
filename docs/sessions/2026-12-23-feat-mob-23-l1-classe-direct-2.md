@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB, applications de l'enseignant |
 | Dossier de travail | `..\travaux-planner\mob-23-l1` |
-| Dernier commit | `1826d832` |
+| Dernier commit | `9966a7a1` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Appliquer la relecture du coordinateur : QR lisible, brouillon dont le masquage 
 ## Fait
 
 - `1826d832` : QR tiré de `qrcode` 1.5.4, message et Réessayer si le brouillon reste publié, choix Photo retiré.
+- `9966a7a1` : fiche de session.
 
 ## Vérifié
 
