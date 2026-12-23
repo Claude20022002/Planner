@@ -19,8 +19,13 @@ Cette fiche renvoie à l'étude [`mot-14-optimisation-noyau.md`](mot-14-optimisa
 
 ## Deux précisions au plan de l'étude
 
-1. **Leçon non posée dans `reaffecter`.** Si la leçon tirée n'est pas posée (`creneau = -1`), le code actuel prend toutes les leçons mobiles non posées. L'index ne connaît pas les leçons non posées. Dans ce cas seul, l'ancienne boucle est gardée, et le résultat reste identique.
-2. **Forme du test.** `IndexPositionsTest` compare le nouveau `Voisinages` à une copie de l'ancien, gardée dans le test (`VoisinagesAvant`, le « voisinage de référence » du § 8). La comparaison se fait **coup par coup**, sur le même état et avec la même graine : leçons, créneaux et salles proposés, dans le même ordre, et refus de gelées. Si chaque proposition est identique et consomme les mêmes tirages, le témoin et le nombre d'évaluations le sont aussi. Le test vérifie aussi l'index contre l'état après chaque série de coups appliqués. Il porte sur trois problèmes fictifs générés dans le test, avec plus de 64 leçons (plusieurs mots par position), des séances doubles, des épinglées, des leçons non posées et une fenêtre de gelées.
+1. **Toutes les leçons sont posées pendant le recuit.** L'index ne tient que les leçons posées. Ce n'est pas une limite, pour trois raisons :
+   - Le recuit ne démarre que si `Construction.construire` rend vrai. Elle ne le fait qu'avec toutes les leçons posées, sans faute dure, ou avec le départ chargé en entier (`Calcul.lancer`, `Noyau`).
+   - Chaque coup ne vise que des créneaux du domaine de la leçon.
+   - Le code actuel plante déjà sur une leçon non posée (`penalite` lit `creneau = -1`).
+
+   Aucune boucle de secours n'est gardée pour ce cas.
+2. **Forme du test.** `IndexPositionsTest` compare le nouveau `Voisinages` à une copie de l'ancien, gardée dans le test (`VoisinagesAvant`, le « voisinage de référence » du § 8). La comparaison se fait **coup par coup**, sur le même état et avec la même graine : leçons, créneaux et salles proposés, dans le même ordre, et refus de gelées. Si chaque proposition est identique et consomme les mêmes tirages, le témoin et le nombre d'évaluations le sont aussi. Le test vérifie aussi l'index contre l'état après chaque série de coups appliqués. Il porte sur trois problèmes fictifs générés dans le test, avec plus de 64 leçons (plusieurs mots par position), des séances doubles, des épinglées et une fenêtre de gelées. Un coup sur quatre est appliqué, pour que l'état évolue.
    - Mutants à tuer (§ 8) : ne lire que la position `2c` ; ne pas effacer au retrait ; parcourir dans un autre ordre.
 
 ## Vérification et mesure
