@@ -1,4 +1,6 @@
+// Rôle : routes des quiz IA (/api/quiz-ia) : vérifier la disponibilité, générer des quiz, relire les brouillons et les créer dans ClassQuiz.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
@@ -33,10 +35,7 @@ const limiteIa = createRateLimiter({
     message: "Trop de demandes à l'IA : réessayez dans quelques minutes.",
 });
 
-// Corps brut limité à la taille d'un support (+ marge) ; au-delà, 413 avant toute lecture
-const corpsBrut = express.raw({ type: TYPES_SUPPORTS, limit: TAILLE_MAX + 1024 });
-const lireSupport = (req, res, next) =>
-    corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? `Support : ${TAILLE_MAX / 1024 / 1024} Mo au plus` : "Fichier illisible" }) : next()));
+const lireSupport = lireDepot({ types: TYPES_SUPPORTS, tailleMax: TAILLE_MAX, libelle: "support de 20 Mo au plus", facultatif: true });
 
 router.get("/disponibilite", planification(async (req, res) => res.json(await disponibilite(req.user))));
 

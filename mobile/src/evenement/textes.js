@@ -1,0 +1,51 @@
+// Rôle : phrases de l'écran Événement (démo du 9 déc.). Français, puis anglais sur le même sens.
+/** Choisit le paquet selon la langue de l'écran. */
+export const textesEvenement = (langue) => ((langue || '').startsWith('en') ? en : fr);
+
+const fr = {
+  titre: 'Événement',
+  introuvable: 'Cet événement n’est plus accessible. Revenez au calendrier pour voir les autres événements.',
+  erreur: 'Cet événement n’a pas pu s’afficher. Réessayez.',
+  horsLigne: 'Vous êtes hors connexion. Réessayez en ligne pour voir cet événement.',
+  quand: 'Quand',
+  lieu: 'Où',
+  programme: 'Au programme',
+  aPartirDe: 'À partir de {{debut}}',
+  toutLaJournee: 'Toute la journée',
+  dateAConfirmer: 'Date à confirmer',
+  sInscrire: 'S’inscrire',
+  sInscrireAide: 'Ouvre le formulaire d’inscription dans le navigateur.',
+  limite: 'Inscription jusqu’au {{date}}',
+  close: 'Inscriptions closes depuis le {{date}}',
+  pasDeCours: 'Pas de cours ce jour-là',
+  affiche: 'Affiche : {{titre}}',
+  afficheAide: 'Ouvre l’affiche en plein écran.',
+  piecesJointes: 'Pièces jointes',
+  pieceAide: 'Ouvre l’aperçu. Le fichier se télécharge d’abord.',
+  piecesIndisponibles: 'Les pièces jointes n’ont pas pu s’afficher. Réessayez.',
+  types: { evenement: 'Événement', examen: 'Examen', ferie: 'Jour férié', vacances: 'Vacances', stage: 'Stage', ramadan: 'Ramadan', autre: 'Journée banalisée' },
+};
+
+const en = {
+  titre: 'Event',
+  introuvable: 'This event is no longer available to you. Return to the calendar to see other events.',
+  erreur: 'This event could not be shown. Try again.',
+  horsLigne: 'You’re offline. Try again when you’re back online to see this event.',
+  quand: 'When',
+  lieu: 'Where',
+  programme: 'Programme',
+  aPartirDe: 'From {{debut}}',
+  toutLaJournee: 'All day',
+  dateAConfirmer: 'Date to be confirmed',
+  sInscrire: 'Register',
+  sInscrireAide: 'Opens the registration form in the browser.',
+  limite: 'Register by {{date}}',
+  close: 'Registration closed on {{date}}',
+  pasDeCours: 'No classes that day',
+  affiche: 'Poster: {{titre}}',
+  afficheAide: 'Opens the poster full screen.',
+  piecesJointes: 'Attachments',
+  pieceAide: 'Opens the preview. The file downloads first.',
+  piecesIndisponibles: 'The attachments couldn’t be shown. Try again.',
+  types: { evenement: 'Event', examen: 'Exam', ferie: 'Public holiday', vacances: 'Holidays', stage: 'Internship', ramadan: 'Ramadan', autre: 'No-class day' },
+};

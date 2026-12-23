@@ -12,6 +12,7 @@
     "surtitre": "Courses",
     "titre": "Published links.",
     "texte": "Students see the links published in their courses.",
+    "capture": "Published links for the data analysis course, group A.",
     "cartes": [
       {
         "titre": "Polls",
@@ -22,6 +23,7 @@
   "annonces": {
     "surtitre": "Announcements",
     "titre": "News from the school.",
+    "capture": "The list of received announcements. The programme workshop is unread.",
     "cartes": [
       {
         "titre": "An announcement",

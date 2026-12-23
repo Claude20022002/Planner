@@ -14,13 +14,13 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "channel": "preview",
-      "env": { "EXPO_PUBLIC_API_URL": "https://planner.hestim.ma" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://iplanner.fr" }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://planner.hestim.ma" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://iplanner.fr" }
     }
   },
   "submit": {

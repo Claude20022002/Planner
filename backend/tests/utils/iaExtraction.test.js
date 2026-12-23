@@ -77,13 +77,13 @@ describe("PowerPoint (.pptx)", () => {
 
 describe("Contrôles du fichier", () => {
     test("type non pris en charge ; ancien format Office expliqué", async () => {
-        await expect(extraireSupport({ contenu: Buffer.from("x"), type: "image/png" })).rejects.toMatchObject({ status: 415 });
+        await expect(extraireSupport({ contenu: Buffer.from("x"), type: "image/png" })).rejects.toMatchObject({ status: 400 });
         await expect(extraireSupport({ contenu: Buffer.from("x"), type: "application/msword", nom: "cours.doc" })).rejects.toThrow(/\.docx/);
     });
 
     test("contenu qui ne correspond pas au type annoncé", async () => {
-        await expect(extraireSupport({ contenu: await creerDocx(["x"]), type: PDF })).rejects.toMatchObject({ status: 415 });
-        await expect(extraireSupport({ contenu: creerPdf([["x"]]), type: PPTX })).rejects.toMatchObject({ status: 415 });
+        await expect(extraireSupport({ contenu: await creerDocx(["x"]), type: PDF })).rejects.toMatchObject({ status: 400 });
+        await expect(extraireSupport({ contenu: creerPdf([["x"]]), type: PPTX })).rejects.toMatchObject({ status: 400 });
     });
 
     test("fichier vide ou trop lourd", async () => {
@@ -101,7 +101,7 @@ describe("Contrôles du fichier", () => {
             if (piege.readUInt32LE(i) === 0x02014b50) piege.writeUInt32LE(1000, i + 24);
         }
         expect(piege.length).toBeLessThan(1024 * 1024);
-        await expect(extraireSupport({ contenu: piege, type: PPTX })).rejects.toMatchObject({ status: 413 });
+        await expect(extraireSupport({ contenu: piege, type: PPTX })).rejects.toMatchObject({ status: 400 });
 
         // Taille annoncée fausse mais contenu modeste : illisible, pas de plantage
         const petit = new JSZip();
@@ -111,7 +111,7 @@ describe("Contrôles du fichier", () => {
             if (faux.readUInt32LE(i) === 0x04034b50) faux.writeUInt32LE(10, i + 22);
             if (faux.readUInt32LE(i) === 0x02014b50) faux.writeUInt32LE(10, i + 24);
         }
-        await expect(extraireSupport({ contenu: faux, type: PPTX })).rejects.toMatchObject({ status: 422 });
+        await expect(extraireSupport({ contenu: faux, type: PPTX })).rejects.toMatchObject({ status: 400 });
     }, 60000);
 });
 

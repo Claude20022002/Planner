@@ -15,6 +15,8 @@
  *   lignes       « ligne-1 » à « ligne-6 » et « ligne-inconnue » : couleurs de ligne des filières
  *   panneau      ce qui est propre au panneau des départs (charnière, joint, lampes, pas-volet) ; son
  *                fond, ses cases et ses lettres sont couleurs.ecran et les jetons du sombre
+ *   scene        couleurs propres de la scène des jeux (collines, nuages, texte atténué) ; son ciel est
+ *                couleurs['bleu-nuit'] et son texte couleurs.blanc (MOB-15b)
  */
 import charte from './jetons.json';
 
@@ -34,3 +36,4 @@ export const mouvement = valeurs('mouvement');
 export const statuts = valeurs('statuts');
 export const lignes = valeurs('lignes');
 export const panneau = valeurs('panneau');
+export const scene = valeurs('scene');

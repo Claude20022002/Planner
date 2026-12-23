@@ -1,4 +1,5 @@
 import request from "supertest";
+import { anneeScolaire, dateSeanceDeLaFixture } from "./calendrierEssai.js";
 import app from "../../../app.js";
 import sequelize from "../../../config/db.js";
 import {
@@ -55,6 +56,9 @@ export const resetDatabase = async ({ neuve = false } = {}) => {
     // Base vide : la migration 0057 éteint ClassQuiz (installation neuve, lot ME-0c). Les tests
     // l'allument pour que son code reste vérifié ; classQuizEteint.test.js vérifie l'inverse
     await sequelize.query("UPDATE ConfigurationEtablissement SET classquiz_actif = 1 WHERE id = 1");
+    // Idem pour la Bibliothèque (migration 0092) : fermée par défaut, ouverte école par école ;
+    // bibliothequeEteinte.test.js vérifie la fermeture
+    await sequelize.query("UPDATE ConfigurationEtablissement SET bibliotheque_active = 1 WHERE id = 1");
     oublierIdentite();
     resetRateLimiters();
 };
@@ -62,16 +66,18 @@ export const resetDatabase = async ({ neuve = false } = {}) => {
 export const closeDatabase = () => sequelize.close();
 
 let userCounter = 0;
+let jeuCounter = 0;
 
 /**
  * Crée un compte (et son profil enseignant/étudiant) avec le mot de passe de test.
  */
 export const createUser = async (role, overrides = {}) => {
-    userCounter += 1;
+    const numero = ++userCounter;
+    // Le compteur ne doit pas être relu après un await.
     const user = await Users.create({
-        nom: `Nom${userCounter}`,
-        prenom: `Prenom${userCounter}`,
-        email: `${role}${userCounter}@hestim.test`,
+        nom: `Nom${numero}`,
+        prenom: `Prenom${numero}`,
+        email: `${role}${numero}@hestim.test`,
         role,
         actif: true,
         password_hash: await hashPassword(PASSWORD),
@@ -82,7 +88,7 @@ export const createUser = async (role, overrides = {}) => {
         await Enseignant.create({ id_user: user.id_user, specialite: "Informatique", departement: "Informatique" });
     }
     if (role === "etudiant") {
-        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + userCounter}`, niveau: "3A" });
+        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + numero}`, niveau: "3A" });
     }
     return user;
 };
@@ -126,27 +132,30 @@ export const anonymous = () => request(app);
  * une salle, un créneau, un cours et une séance pour l'enseignant fourni.
  */
 export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}) => {
+    const numero = ++jeuCounter;
+    // Le compteur ne doit pas être relu après un await.
     const scoped = (Model, data) => Model.create(data);
+    const dateSeance = dateSeanceDeLaFixture();
 
-    const filiere = await scoped(Filiere, { code_filiere: `IIA${userCounter}`, nom_filiere: "Informatique & IA" });
+    const filiere = await scoped(Filiere, { code_filiere: `IIA${numero}`, nom_filiere: "Informatique & IA" });
     const groupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3A-${userCounter}`,
+        nom_groupe: `IIA-3A-${numero}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     const autreGroupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3B-${userCounter}`,
+        nom_groupe: `IIA-3B-${numero}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     // Campus Nord : créé par resetDatabase
     const nord = await Campus.findOne({ where: { code: "N" } });
     const salle = await scoped(Salle, {
-        nom_salle: `N-10${userCounter}`,
+        nom_salle: `N-10${numero}`,
         type_salle: "Salle de cours",
         capacite: 40,
         id_campus: nord.id_campus,
@@ -158,7 +167,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
         duree_minutes: 105,
     });
     const cours = await scoped(Cours, {
-        code_cours: `INF${userCounter}`,
+        code_cours: `INF${numero}`,
         nom_cours: "Algorithmique",
         niveau: "3A",
         volume_horaire: 30,
@@ -170,7 +179,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
     let affectation = null;
     if (enseignant) {
         affectation = await scoped(Affectation, {
-            date_seance: "2027-01-04", // un lundi
+            date_seance: dateSeance,
             statut: "planifie",
             id_cours: cours.id_cours,
             id_groupe: groupe.id_groupe,

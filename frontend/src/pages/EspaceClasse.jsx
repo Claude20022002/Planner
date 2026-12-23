@@ -13,6 +13,7 @@ import OngletAppel from '../components/espaceCours/OngletAppel';
 import OngletEleves from '../components/espaceCours/OngletEleves';
 import OngletSondages from '../components/espaceCours/OngletSondages';
 import SondagesOuverts from '../components/espaceCours/SondagesOuverts';
+import EntreeQuestions from '../components/questionsClasse/EntreeQuestions';
 import useEspaceCours from '../hooks/useEspaceCours';
 import useSondages from '../hooks/useSondages';
 import { espaceCoursAPI } from '../services/espaceCours';
@@ -55,6 +56,7 @@ export default function EspaceClasse() {
   const gere = Boolean(espace?.gere);
   const sections = espace?.sections ?? [];
   const onglets = sondages.actif ? [...ONGLETS, 'sondages'] : ONGLETS;
+  const panneauQuestions = ['questions', 'signalements'].includes(parametres.get('onglet'));
   const onglet = gere && onglets.includes(parametres.get('onglet')) ? parametres.get('onglet') : 'supports';
   const retour = user?.role === 'etudiant' ? { libelle: t('espaceCours.mesCours'), chemin: '/mes-cours' } : { libelle: t('classes.page.titre'), chemin: '/mes-classes' };
   const nomFichier = espace ? `presences-${espace.classe.code_cours}-${espace.classe.nom_groupe}.csv` : 'presences.csv';
@@ -121,7 +123,10 @@ export default function EspaceClasse() {
       )}
       {!espace && !erreur && <Skeleton variant="rounded" height={180} />}
 
-      {gere && (
+      <EntreeQuestions key={`${idCours}:${idGroupe}:${user?.id_user}`} idCours={idCours} idGroupe={idGroupe}
+        groupe={espace?.classe.nom_groupe} role={user?.role} parametres={parametres} setParametres={setParametres} />
+
+      {!panneauQuestions && gere && (
         <Tabs
           value={onglet}
           onChange={(_, valeur) => setParametres(valeur === 'supports' ? {} : { onglet: valeur }, { replace: true })}
@@ -135,10 +140,10 @@ export default function EspaceClasse() {
         </Tabs>
       )}
 
-      {espace && onglet === 'supports' && supports}
-      {gere && onglet === 'appel' && <OngletAppel idCours={idCours} idGroupe={idGroupe} />}
-      {gere && onglet === 'eleves' && <OngletEleves idCours={idCours} idGroupe={idGroupe} nomFichier={nomFichier} />}
-      {gere && onglet === 'sondages' && <OngletSondages idCours={idCours} idGroupe={idGroupe} sondages={sondages.sondages} onRecharger={sondages.charger} />}
+      {!panneauQuestions && espace && onglet === 'supports' && supports}
+      {!panneauQuestions && gere && onglet === 'appel' && <OngletAppel idCours={idCours} idGroupe={idGroupe} />}
+      {!panneauQuestions && gere && onglet === 'eleves' && <OngletEleves idCours={idCours} idGroupe={idGroupe} nomFichier={nomFichier} />}
+      {!panneauQuestions && gere && onglet === 'sondages' && <OngletSondages idCours={idCours} idGroupe={idGroupe} sondages={sondages.sondages} onRecharger={sondages.charger} />}
 
       <SaisieDialog
         ouvert={Boolean(saisie)}

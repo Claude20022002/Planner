@@ -1,4 +1,6 @@
+// Rôle : routes des étudiants (/api/etudiants) : lire, créer, modifier, supprimer, importer et synchroniser les étudiants selon les droits.
 import express from "express";
+import { param } from "express-validator";
 import {
     getAllEtudiants,
     getEtudiantById,
@@ -10,72 +12,74 @@ import {
 } from "../controllers/index.js";
 import {
     authenticateToken,
-    requireAdmin,
-    requireOwnResourceOrAdmin,
     asyncHandler,
     validateEtudiantCreation,
     handleValidationErrors,
 } from "../middleware/index.js";
+import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
 
+/**
+ * Fiches des étudiants (ADM-01, annexe R154 à R160) : la scolarité, la direction et la vie scolaire
+ * lisent les fiches et la scolarité les écrit ; le responsable pédagogique lit dans
+ * sa portée seulement, et un étudiant hors de sa portée lui répond 404, comme un compte inexistant.
+ * L'étudiant garde l'accès à sa propre fiche.
+ */
 const router = express.Router();
 
-// 🔍 Récupérer tous les étudiants (Admin seulement : un enseignant voit ses classes par « mes-classes »,
-// pas toute l'école avec ses adresses et ses téléphones)
-router.get(
-    "/",
-    authenticateToken,
-    requireAdmin,
-    asyncHandler(getAllEtudiants)
-);
+// 🔍 Liste des étudiants (R154) : un enseignant voit ses classes par « mes-classes », pas toute
+// l'école avec ses adresses et ses téléphones ; la liste est filtrée à la portée
+router.get("/", authenticateToken, exigerDroit("etudiants.lire"), asyncHandler(getAllEtudiants));
 
-// 🔍 Récupérer un étudiant par ID (Admin ou propriétaire)
+// 🔍 Une fiche (R155) : soi, ou un rôle qui lit les fiches — 404 hors portée
 router.get(
     "/:id",
     authenticateToken,
-    requireOwnResourceOrAdmin("id"),
+    param("id").isInt({ min: 1, max: Number.MAX_SAFE_INTEGER }).toInt(),
+    handleValidationErrors,
+    exigerDroitOuSoi("etudiants.lire"),
     asyncHandler(getEtudiantById)
 );
 
-// ➕ Créer un étudiant (Admin seulement)
+// ➕ Créer une fiche étudiant (R156) : scolarité
 router.post(
     "/",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("etudiants.ecrire"),
     validateEtudiantCreation,
     handleValidationErrors,
     asyncHandler(createEtudiant)
 );
 
-// ✏️ Mettre à jour un étudiant (Admin seulement : numéro, niveau et groupe relèvent de la scolarité)
+// ✏️ Mettre à jour une fiche (R157) : numéro, niveau et groupe relèvent de la scolarité
 router.put(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("etudiants.ecrire"),
     handleValidationErrors,
     asyncHandler(updateEtudiant)
 );
 
-// 🗑️ Supprimer un étudiant (Admin seulement)
+// 🗑️ Supprimer une fiche (R158)
 router.delete(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("etudiants.ecrire"),
     asyncHandler(deleteEtudiant)
 );
 
-// 📥 Importer des étudiants en masse (Admin seulement)
+// 📥 Importer des étudiants en masse (R159)
 router.post(
     "/import",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("etudiants.ecrire"),
     asyncHandler(importEtudiants)
 );
 
-// 🔧 Réparer les liens groupe manquants (Admin seulement)
+// 🔧 Réparer les liens groupe manquants (R160)
 router.post(
     "/sync-groupes",
     authenticateToken,
-    requireAdmin,
+    exigerDroit("etudiants.ecrire"),
     asyncHandler(syncGroupesEtudiants)
 );
 

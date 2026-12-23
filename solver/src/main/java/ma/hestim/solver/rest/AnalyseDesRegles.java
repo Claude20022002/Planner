@@ -1,3 +1,4 @@
+// Rôle : maintenir les agrégats de violation et les identifiants du contrat de calcul.
 package ma.hestim.solver.rest;
 
 import java.util.ArrayList;
@@ -7,15 +8,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import ai.timefold.solver.core.api.score.analysis.ConstraintAnalysis;
 import ai.timefold.solver.core.api.score.analysis.ScoreAnalysis;
 import ai.timefold.solver.core.api.score.buildin.hardmediumsoft.HardMediumSoftScore;
 import ai.timefold.solver.core.api.score.stream.DefaultConstraintJustification;
-import ai.timefold.solver.core.api.solver.SolutionManager;
 import ma.hestim.solver.contraintes.ContraintesDeclarees.JustificationDeclaree;
-import ma.hestim.solver.domain.EmploiDuTemps;
 import ma.hestim.solver.domain.Lecon;
 
 /**
@@ -29,14 +29,13 @@ final class AnalyseDesRegles {
     }
 
     /** Ajoute {@code violations} et {@code leconsEnConflit} à la réponse. */
-    static void analyser(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutionManager, EmploiDuTemps solution,
-            Map<String, Object> reponse) {
-        ScoreAnalysis<HardMediumSoftScore> analyse = solutionManager.analyze(solution);
+    static void analyser(ScoreAnalysis<HardMediumSoftScore> analyse, Map<String, Object> reponse,
+            Predicate<HardMediumSoftScore> retenir) {
         List<Map<String, Object>> violations = new ArrayList<>();
         Set<String> leconsEnConflit = new LinkedHashSet<>();
         for (ConstraintAnalysis<HardMediumSoftScore> contrainte : analyse.constraintMap().values()) {
             HardMediumSoftScore s = contrainte.score();
-            if (s.hardScore() == 0 && s.mediumScore() == 0 && s.softScore() >= 0) {
+            if (!retenir.test(s) || s.hardScore() == 0 && s.mediumScore() == 0 && s.softScore() >= 0) {
                 continue;
             }
             int nombre = contrainte.matches() == null ? 0 : contrainte.matches().size();

@@ -16,25 +16,7 @@
       "Room occupancy",
       "Teacher workload"
     ],
-    "illustration": {
-      "label": "Example statistics screen: room occupancy and teacher workload",
-      "titreSalles": "Room occupancy",
-      "titreEnseignants": "Hours per week",
-      "salles": [
-        "Hall A",
-        "Room B12",
-        "Lab 2",
-        "Room C04",
-        "Hall B"
-      ],
-      "enseignants": [
-        "Tch. A",
-        "Tch. B",
-        "Tch. C",
-        "Tch. D",
-        "Tch. E"
-      ]
-    }
+    "capture": "Room occupancy. The C12 bar passes 75%."
   },
   "quotidien": {
     "surtitre": "Day to day",

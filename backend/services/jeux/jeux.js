@@ -2,6 +2,7 @@ import { Appartenir, Cours, CoursComposante, Enseignement, EnseignementEnseignan
 import { ancetres } from "../planning/groupes.js";
 import { etatsDuJeu } from './etatsDefis.js';
 import { groupesDeLAnnee } from "../annees/annees.js";
+import { aRole } from "../habilitations/roles.js";
 import { peutGererFiliere } from "../planning/droits.js";
 import { butEtNotion } from "../activites/but.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -22,6 +23,10 @@ const jeuOuErreur = (code) => {
     return jeu;
 };
 
+/** Rôles chargés en base à chaque requête (ADM-01, § 4.2). */
+export const estEtudiant = (user) => aRole(user, "etudiant");
+export const estAnimateur = (user) => aRole(user, "enseignant") || aRole(user, "intervenant");
+
 /**
  * Identifiants des groupes de l'étudiant **de l'année en cours** et de leurs groupes parents
  * (TP → TD → promotion). Règle unique : services/annees/annees.js (lot ME-18).
@@ -39,24 +44,24 @@ const coursDesEnseignements = async (idsEnseignements) => {
 };
 
 /**
- * Modules (cours) suivis par un étudiant ou enseignés par un enseignant ; [] pour l'administration.
+ * Modules suivis ou enseignés. Seuls les appelants du lot jeux admettent aussi les intervenants.
  * `groupes` : groupes de l'étudiant déjà lus par l'appelant (évite de les relire, 3 requêtes).
  */
-export const modulesDuJoueur = async (user, { groupes: groupesLus } = {}) => {
-    if (user.role === "etudiant") {
+export const modulesDuJoueur = async (user, { groupes: groupesLus, inclureIntervenant = false } = {}) => {
+    if (estEtudiant(user)) {
         const groupes = groupesLus ?? (await groupesDeLEtudiant(user.id_user));
         if (!groupes.length) return [];
         const liens = await EnseignementGroupe.findAll({ where: { id_groupe: groupes }, attributes: ["id_enseignement"] });
         return coursDesEnseignements(liens.map((l) => l.id_enseignement));
     }
-    if (user.role === "enseignant") {
+    if (inclureIntervenant ? estAnimateur(user) : user.role === "enseignant") {
         const services = await EnseignementEnseignant.findAll({ where: { id_user: user.id_user }, attributes: ["id_enseignement", "statut_service"] });
         return coursDesEnseignements(services.filter((s) => s.statut_service !== "refuse").map((s) => s.id_enseignement));
     }
     return [];
 };
 
-/** Proposer un jeu dans un module : responsable de la filière ou enseignant du module (l'administration ne gère pas les jeux). */
+/** Vérification historique partagée avec les devoirs pour les enseignants. */
 export const peutProposerDansModule = async (user, cours) => {
     if (user.role !== "enseignant") return false;
     if (await peutGererFiliere(user, cours.id_filiere)) return true;
@@ -82,18 +87,18 @@ export const choisirAvatar = async (user, avatar) => {
  * Accueil des jeux d'un utilisateur : son personnage, le catalogue avec sa progression, et ses
  * modules qui proposent un jeu (avec les codes des jeux proposés).
  */
-export const accueilJeux = async (user) => {
+export const accueilJeux = async (user, { inclureIntervenant = false } = {}) => {
     const [lignes, idsModules, profil] = await Promise.all([
         JeuProgression.findAll({ where: { id_user: user.id_user }, attributes: ["code_jeu", "id_defi", "points", "avec_solution"] }),
-        modulesDuJoueur(user),
+        modulesDuJoueur(user, { inclureIntervenant }),
         profilDuJoueur(user.id_user),
     ]);
     const propositions = idsModules.length
         ? await JeuModule.findAll({ where: { id_cours: idsModules }, include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }], order: [["id_cours", "ASC"]] })
         : [];
     const modules = new Map();
-    // L'enseignant voit tous ses modules, pour y proposer un jeu ; l'étudiant, ceux qui en ont un
-    if (user.role === "enseignant" && idsModules.length) {
+    // L'animateur voit tous ses modules, pour y proposer un jeu ; l'étudiant, ceux qui en ont un
+    if (estAnimateur(user) && idsModules.length) {
         const cours = await Cours.findAll({ where: { id_cours: idsModules }, attributes: ["id_cours", "code_cours", "nom_cours"], order: [["code_cours", "ASC"]] });
         for (const c of cours) modules.set(c.id_cours, { id_cours: c.id_cours, code: c.code_cours, nom: c.nom_cours, jeux: [] });
     }
@@ -106,9 +111,9 @@ export const accueilJeux = async (user) => {
         (module.details ??= []).push({ code: p.code_jeu, but: p.but ?? "entrainer", notion: p.notion ?? null });
     }
     for (const module of modules.values()) module.details ??= [];
-    // L'étudiant ne voit que les jeux choisis par ses enseignants ; l'enseignant, tout le catalogue pour choisir
+    // L'étudiant ne voit que les jeux choisis par ses enseignants ; l'animateur, tout le catalogue
     const proposes = new Set(propositions.map((p) => p.code_jeu));
-    const catalogue = user.role === "etudiant" ? JEUX.filter((jeu) => proposes.has(jeu.code)) : JEUX;
+    const catalogue = estEtudiant(user) ? JEUX.filter((jeu) => proposes.has(jeu.code)) : JEUX;
     return {
         profil,
         jeux: catalogue.map((jeu) => ({ code: jeu.code, type: jeu.type, modes: modesDuJeu(jeu), discipline: jeu.discipline, titre: jeu.titre, resume: jeu.resume, source: jeu.source, curriculum: jeu.curriculum, progression: resumeProgression(jeu, lignes) })),
@@ -119,7 +124,7 @@ export const accueilJeux = async (user) => {
 /** Défis réussis par l'utilisateur dans un jeu. */
 /** Un étudiant ne joue qu'aux jeux proposés dans l'un de ses modules. */
 export const jeuAccessible = async (user, jeu) => {
-    if (user.role !== "etudiant") return;
+    if (!estEtudiant(user)) return;
     const modules = await modulesDuJoueur(user);
     const propose = modules.length ? await JeuModule.count({ where: { code_jeu: jeu.code, id_cours: modules } }) : 0;
     if (!propose) throw new ErreurMetier("Ce jeu n'est pas proposé dans vos modules", 403);
@@ -189,27 +194,34 @@ const coursOuErreur = async (idCours) => {
 };
 
 /**
- * Un module que l'enseignant peut ouvrir. Hors de ses classes, la réponse est 404 avec le message
- * d'un module inexistant : le module d'un autre enseignant ne doit pas se distinguer d'un
- * identifiant qui n'existe pas (règle « 404 hors de ses classes », docs/plan/README.md, § 5).
+ * Module que l'animateur peut ouvrir. Hors de ses classes, la réponse est identique à celle
+ * d'un module inexistant (404). L'élève reçoit 403 sur les opérations d'animation.
  */
 export const coursDeSesClasses = async (user, idCours) => {
+    if (!estAnimateur(user)) throw new ErreurMetier("Réservé aux enseignants et aux intervenants", 403);
     const cours = await coursOuErreur(idCours);
-    if (!(await peutProposerDansModule(user, cours))) throw new ErreurMetier("Module introuvable", 404);
+    const autorise = user.role === "enseignant"
+        ? await peutProposerDansModule(user, cours)
+        : (await modulesDuJoueur(user, { inclureIntervenant: true })).includes(cours.id_cours);
+    if (!autorise) throw new ErreurMetier("Module introuvable", 404);
     return cours;
 };
 
-/** Modules où un jeu est proposé (vue des enseignants). */
-export const modulesDuJeu = async (code) => {
+/**
+ * Propositions visibles pour le joueur. L'élève et l'intervenant sont limités à leurs modules.
+ */
+export const modulesDuJeu = async (user, code) => {
     const jeu = jeuOuErreur(code);
-    const propositions = await JeuModule.findAll({ where: { code_jeu: jeu.code }, include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] });
+    const where = { code_jeu: jeu.code };
+    if (!aRole(user, "enseignant")) where.id_cours = await modulesDuJoueur(user, { inclureIntervenant: true });
+    const propositions = await JeuModule.findAll({ where, include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] });
     return propositions.map((p) => ({ id_cours: p.id_cours, code: p.cours?.code_cours, nom: p.cours?.nom_cours }));
 };
 
 /** Proposer (ou modifier) un jeu dans un module, avec son but et la notion visée. */
 export const proposerDansModule = async (user, code, idCours, donnees = {}) => {
-    const jeu = jeuOuErreur(code);
     const cours = await coursDeSesClasses(user, idCours);
+    const jeu = jeuOuErreur(code);
     const choix = butEtNotion(donnees, "entrainer");
     const [proposition, cree] = await JeuModule.findOrCreate({ where: { code_jeu: jeu.code, id_cours: cours.id_cours }, defaults: { id_user_auteur: user.id_user, ...choix } });
     if (!cree && (donnees.but !== undefined || donnees.notion !== undefined)) await proposition.update(choix);
@@ -217,8 +229,8 @@ export const proposerDansModule = async (user, code, idCours, donnees = {}) => {
 };
 
 export const retirerDuModule = async (user, code, idCours) => {
-    const jeu = jeuOuErreur(code);
     const cours = await coursDeSesClasses(user, idCours);
+    const jeu = jeuOuErreur(code);
     return JeuModule.destroy({ where: { code_jeu: jeu.code, id_cours: cours.id_cours } });
 };
 
@@ -249,8 +261,8 @@ export const inscritsDuModule = async (idCours) => {
  * (nom, prénom, personnage et points seulement), du plus avancé au moins avancé.
  */
 export const suiviDuModule = async (user, code, idCours) => {
-    const jeu = jeuOuErreur(code);
     const cours = await coursDeSesClasses(user, idCours);
+    const jeu = jeuOuErreur(code);
 
     const { etudiants: ids } = await inscritsDuModule(cours.id_cours);
     if (!ids.length) return { module: { id_cours: cours.id_cours, code: cours.code_cours, nom: cours.nom_cours }, etudiants: [] };

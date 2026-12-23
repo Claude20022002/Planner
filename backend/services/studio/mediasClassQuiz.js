@@ -21,13 +21,21 @@ let telecharger = async (nom) => {
     if (!base) throw new ErreurMetier("Le service de quiz n'est pas configuré", 503);
     let reponse;
     try {
-        reponse = await fetch(`${base}/api/v1/storage/download/${encodeURIComponent(nom)}`, { signal: AbortSignal.timeout(DELAI_MS) });
+        reponse = await fetch(`${base}/api/v1/storage/download/${encodeURIComponent(nom)}`, { signal: AbortSignal.timeout(DELAI_MS), redirect: "error" });
     } catch {
         throw new ErreurMetier("le service de quiz est injoignable", 502);
     }
     if (!reponse.ok) throw new ErreurMetier(`le service de quiz a répondu ${reponse.status}`, 502);
     if (Number(reponse.headers.get("content-length") || 0) > TAILLE_MAX_DEPOT) throw new ErreurMetier("fichier trop lourd", 413);
-    const contenu = Buffer.from(await reponse.arrayBuffer());
+    const morceaux = [];
+    let taille = 0;
+    if (!reponse.body) throw new ErreurMetier("fichier vide", 400);
+    for await (const morceau of reponse.body) {
+        taille += morceau.length;
+        if (taille > TAILLE_MAX_DEPOT) throw new ErreurMetier("fichier trop lourd", 413);
+        morceaux.push(morceau);
+    }
+    const contenu = Buffer.concat(morceaux, taille);
     return { contenu, type: reponse.headers.get("content-type") || "" };
 };
 

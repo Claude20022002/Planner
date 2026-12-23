@@ -24,6 +24,7 @@ import {
 import { Add, Delete, Edit, Groups, Publish } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import ViolationsDialog from '../../components/planning/ViolationsDialog';
+import ImpressionsEpreuve from '../../components/examens/ImpressionsEpreuve';
 import EmptyState from '../../design-system/components/EmptyState';
 import StateChip from '../../design-system/components/StateChip';
 import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
@@ -212,6 +213,7 @@ export default function Examens() {
                                                             <Publish fontSize="small" />
                                                         </IconButton>
                                                     )}
+                                                    <ImpressionsEpreuve examen={e} onPublier={() => action(() => examenAPI.publier(e.id_session), t('exams.published'))} />
                                                     <IconButton size="small" onClick={() => ouvrir(e)} aria-label={t('ref.common.editItem', { name: e.titre })}>
                                                         <Edit fontSize="small" />
                                                     </IconButton>

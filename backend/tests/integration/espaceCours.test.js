@@ -4,6 +4,7 @@ import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginA
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, SupportCours } from "../../models/index.js";
 import { definirClientStudyLib, transmettreDepot } from "../../services/cours/studylib.js";
+import { cheminStockageCours } from "../../services/cours/documentsCours.js";
 
 /**
  * Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md, lot E-2). La promotion a deux TD ;
@@ -62,7 +63,7 @@ beforeAll(async () => {
     [prof, coprof, profTd2] = [await createUser("enseignant"), await createUser("enseignant"), await createUser("enseignant")];
     fixture = await createPlanningFixture({ admin });
     const promo = fixture.groupe;
-    const commun = { niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere };
+    const commun = { niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere };
     td1 = await Groupe.create({ ...commun, nom_groupe: "TD1", id_groupe_parent: promo.id_groupe, type_groupe: "td" });
     td2 = await Groupe.create({ ...commun, nom_groupe: "TD2", id_groupe_parent: promo.id_groupe, type_groupe: "td" });
     const tp1 = await Groupe.create({ ...commun, nom_groupe: "TP1", id_groupe_parent: td1.id_groupe, type_groupe: "tp" });
@@ -111,7 +112,11 @@ describe("Espace de cours : supports d'une classe", () => {
         expect((await autre.send("post", `${base}/liens`, { url: "https://exemple.org" })).status).toBe(404);
         const etranger = await loginAs(etuTd2);
         expect((await etranger.get(`${base}/supports`)).status).toBe(404);
-        expect((await deposer(etranger)).status).toBe(404);
+        // ADM-01 : publier dans une classe est réservé à l'enseignant et au responsable pédagogique ;
+        // un étudiant est refusé par le routeur (403 DROIT_REQUIS) avant même la classe
+        const refus = await deposer(etranger);
+        expect(refus.status).toBe(403);
+        expect(refus.body.code).toBe("DROIT_REQUIS");
         expect(appelsStudyLib()).toEqual([]);
     });
 
@@ -141,6 +146,19 @@ describe("Espace de cours : supports d'une classe", () => {
         expect((await etu.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(404);
         expect((await client.get(`/api/supports-cours/${support.id_support}/ouvrir`)).status).toBe(200);
         await client.send("put", `/api/supports-cours/${support.id_support}`, { visible: true });
+    });
+
+    test("réglage par défaut (BIB-07a) : un support dans une section masquée garde sa référence et sa lecture par StudyLib", async () => {
+        expect(cheminStockageCours()).toBe("studylib");
+        const support = await SupportCours.findOne({ where: { titre: "Chapitre 1" } });
+        const client = await loginAs(prof);
+        await client.send("put", `/api/sections-cours/${support.id_section}`, { visible: false });
+        appelsStudyLib();
+        const ouvert = await client.get(`/api/supports-cours/${support.id_support}/ouvrir`);
+        await client.send("put", `/api/sections-cours/${support.id_section}`, { visible: true });
+        expect(ouvert.body.url).toBe(`https://fichiers.test/${support.id_document}`);
+        expect(appelsStudyLib()).toEqual([expect.objectContaining({ chemin: `/interne/documents/${support.id_document}/lien` })]);
+        expect((await support.reload()).id_document).toBe(support.id_document);
     });
 
     test("un document déposé dans un autre module est retiré de StudyLib et refusé", async () => {
@@ -192,12 +210,16 @@ describe("Espace de cours : supports d'une classe", () => {
         expect(appel).toMatchObject({ methode: "GET", chemin: "/documents/search", parametres: { q: "Réseaux" } });
         expect(String(appel.jeton.sub)).toBe(String(prof.id_user));
 
-        // Trop court, un étudiant de la classe, l'enseignant d'un autre TD : refusés sans appel à StudyLib
-        // (une classe qu'on ne gère pas est « introuvable », comme pour les autres ajouts)
+        // Trop court, l'enseignant d'un autre TD : refusés sans appel à StudyLib (une classe qu'on ne
+        // gère pas est « introuvable », comme pour les autres ajouts). L'étudiant de la classe lit
+        // (ADM-01, annexe R133) : StudyLib ne lui rend que les documents publiés, avec son jeton.
         expect((await (await loginAs(prof)).get(recherche("R"))).status).toBe(400);
-        expect((await (await loginAs(etuTd1)).get(recherche("Réseaux"))).status).toBe(404);
         expect((await (await loginAs(profTd2)).get(recherche("Réseaux"))).status).toBe(404);
         expect(appelsStudyLib()).toEqual([]);
+        const etudiant = await loginAs(etuTd1);
+        expect((await etudiant.get(recherche("Réseaux"))).status).toBe(200);
+        const [appelEtudiant] = appelsStudyLib();
+        expect(String(appelEtudiant.jeton.sub)).toBe(String(etuTd1.id_user));
     });
 
     test("un co-enseignant ajoute mais ne retire pas le support d'un autre ; l'auteur publie puis retire", async () => {

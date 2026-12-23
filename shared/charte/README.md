@@ -1,7 +1,7 @@
-<!-- Généré par shared/charte/generer.mjs, version 6, empreinte 4dc91132ad0c : ne pas modifier ; changer shared/charte/jetons.json -->
+<!-- Généré par shared/charte/generer.mjs, version 8, empreinte b8f76a01c43f : ne pas modifier ; changer shared/charte/jetons.json -->
 # Charte de Planner
 
-Guide généré depuis [jetons.json](jetons.json), version 6. Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.
+Guide généré depuis [jetons.json](jetons.json), version 8. Couleurs du logo relevées sur les SVG officiels du chef (18 nov., originaux dans shared/charte/logos-officiels/) ; bleu-profond : même teinte que bleu, plus sombre. Teintes des applications (version 3, VIT-09a) : celles de la grille d'UIX-09, converties en hexadécimal (logos de VIT-09a). Statuts, lignes des filières et panneau (version 4, UIX-10b) : valeurs d'avant la charte, sauf le panneau, qui passe au fond « ecran ». Pas du téléphone et scène des jeux (version 7, MOB-15b) : deux pas de 4 et 12 px hors du site ; couleurs de la scène telles qu'affichées avant la charte. Le jeton de texte à 12 px (version 8, MOB-12) est réservé au téléphone. Augmenter « version » à chaque valeur changée, puis lancer node shared/charte/generer.mjs.
 
 ## Changer une valeur
 
@@ -95,8 +95,9 @@ Le fond du mode sombre est `ecran` ; l'action est `bleu-clair`, avec le texte `e
 | `titre-grand` | `clamp(2.5rem, 1.75rem + 3.5vw, 4.5rem)` | titres de section des pages publiques et des accueils | oui |
 | `titre-moyen` | `clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)` | sous-titres des pages publiques | oui |
 | `texte-accroche` | `clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem)` | texte d'accroche sous un titre | oui |
-| `texte` | `1.0625rem` | texte courant | oui |
+| `texte` | `1.0625rem` | texte courant (17 px) : site, web et text-base du téléphone | oui |
 | `texte-petit` | `0.875rem` | légendes et mentions | oui |
+| `texte-mini` | `0.75rem` | libellés de la barre d'onglets, pastilles et mentions de l'application | — |
 | `interligne-titre` | `1.05` | interligne des titres | oui |
 | `interligne-texte` | `1.5` | interligne du texte | oui |
 | `titre-gestion-grand` | `1.75rem` | titre de page des écrans de gestion (échelle fixe, plus serrée) | — |
@@ -107,7 +108,9 @@ Le fond du mode sombre est `ecran` ; l'action est `bleu-clair`, avec le texte `e
 
 | Jeton | Valeur | Rôle | Site |
 |---|---|---|---|
+| `espace-0-5` | `0.25rem` | écart le plus serré du téléphone (4 px) : une icône et son texte, les lignes d'un bloc | — |
 | `espace-1` | `0.5rem` | écart le plus serré | oui |
+| `espace-1-5` | `0.75rem` | écart serré du téléphone (12 px) : entre les lignes d'une liste, marge d'une carte compacte | — |
 | `espace-2` | `1rem` | écart courant | oui |
 | `espace-3` | `1.5rem` | écart entre blocs voisins | oui |
 | `espace-4` | `2.5rem` | écart entre groupes | oui |
@@ -184,6 +187,16 @@ Le panneau reste sombre, même en thème clair : fond `ecran`, cases `surface-so
 | `lampe-retard` | `#F26322` | lampe et texte « reporté » sur le panneau | — |
 | `lampe-annule` | `#FF5A5F` | lampe et texte « annulé » sur le panneau | — |
 | `pas-volet` | `28ms` | décalage entre deux caractères dans la cascade des volets (hors de la famille mouvement, que l'empreinte de la vidéo du site couvre) | — |
+
+## Scène des jeux
+
+La scène des jeux est la même en clair et en sombre : ciel `bleu-nuit`, texte `blanc`. Seules ses couleurs propres sont ici. Avec les couleurs de l'école, l'application calcule la scène et garde 4,5:1 pour son texte.
+
+| Jeton | Valeur | Rôle | Site |
+|---|---|---|---|
+| `scene-collines` | `#0D1F33` | collines et arbres de la scène des jeux (décor) | — |
+| `scene-nuages` | `#3A5774` | nuages de la scène (décor, mais du texte peut passer dessus) | — |
+| `scene-texte-attenue` | `#D1D7DE` | texte secondaire écrit sur la scène : points, « /20 », bonnes réponses | — |
 
 ## Contrastes vérifiés
 
@@ -297,6 +310,17 @@ Seuils WCAG 2.2 : 4,5:1 pour le texte, 3:1 pour les traits, le focus et les comp
 | `lampe-retard` | `surface-sombre` | 4,94:1 | 4,5:1 |
 | `lampe-annule` | `ecran` | 5,72:1 | 4,5:1 |
 | `lampe-annule` | `surface-sombre` | 5,16:1 | 4,5:1 |
+
+### Scène des jeux (clair et sombre)
+
+| Texte ou trait | Fond | Rapport | Seuil |
+|---|---|---|---|
+| `blanc` | `bleu-nuit` | 11,82:1 | 4,5:1 |
+| `scene-texte-attenue` | `bleu-nuit` | 8,16:1 | 4,5:1 |
+| `blanc` | `scene-nuages` | 7,51:1 | 4,5:1 |
+| `scene-texte-attenue` | `scene-nuages` | 5,18:1 | 4,5:1 |
+| `blanc` | `scene-collines` | 16,65:1 | 4,5:1 |
+| `scene-texte-attenue` | `scene-collines` | 11,49:1 | 4,5:1 |
 
 ## Paires interdites
 

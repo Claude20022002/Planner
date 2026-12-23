@@ -48,4 +48,16 @@ class DemarrageTest {
         SolverFactory<Object> fabrique = contexte.getBean(SolverFactory.class);
         assertThat(fabrique.buildSolver()).isNotNull();
     }
+
+    @Test
+    void uneValeurDeMoteurInconnueEmpecheLeDemarrage() {
+        var app = new org.springframework.boot.SpringApplication(SolverApplication.class);
+        app.setWebApplicationType(org.springframework.boot.WebApplicationType.NONE);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> {
+            try (var ignore = app.run("--solver.moteur=inconnu")) {
+                throw new AssertionError("Le service a démarré avec un moteur inconnu.");
+            }
+        }).hasRootCauseInstanceOf(IllegalArgumentException.class)
+                .hasStackTraceContaining("SOLVER_MOTEUR inconnu");
+    }
 }

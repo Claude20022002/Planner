@@ -1,3 +1,4 @@
+// Rôle : lire les enseignements et gérer leur composition et leurs services.
 import {
     Affectation,
     Cours,
@@ -10,9 +11,8 @@ import {
     Periode,
     Users,
 } from "../models/index.js";
-import { filieresDuResponsable } from "../services/planning/droits.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import sequelize from "../config/db.js";
+import { filtrerEnseignementsDansPortee } from "../middleware/porteeReferentiel.js";
 import {
     ErreurMetier,
     effectifEnseignement,
@@ -21,6 +21,7 @@ import {
     scinderEnseignement,
 } from "../services/planning/enseignements.js";
 import { contientParentEtEnfant } from "../services/planning/groupes.js";
+import { change, ecrireStructure, exigerNonPlanifiee } from "../services/planning/structurePlanifiee.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -34,7 +35,11 @@ const INCLUDES = [
         as: "composante",
         include: [{ model: Cours, as: "cours", include: [{ model: Filiere, as: "filiere", attributes: ["id_filiere", "code_filiere", "nom_filiere"] }] }],
     },
-    { model: Groupe, as: "groupes", attributes: ["id_groupe", "nom_groupe", "type_groupe", "effectif", "id_filiere", "annee"], through: { attributes: [] } },
+    {
+        model: Groupe, as: "groupes",
+        attributes: ["id_groupe", "nom_groupe", "type_groupe", "effectif", "id_filiere", "annee", "niveau"],
+        through: { attributes: [] },
+    },
     { model: Periode, as: "periode", attributes: ["id_periode", "code", "id_annee"] },
     {
         model: EnseignementEnseignant,
@@ -44,15 +49,21 @@ const INCLUDES = [
     },
 ];
 
-const serialiser = (enseignement, seancesParId = new Map()) => ({
-    ...enseignement.toJSON(),
-    effectif: effectifEnseignement(enseignement),
-    nb_seances: seancesParId.get(enseignement.id_enseignement) || 0,
-});
+const serialiser = (enseignement, seancesParId = new Map()) => {
+    const donnees = enseignement.toJSON();
+    for (const groupe of donnees.groupes) delete groupe.niveau;
+    return {
+        ...donnees,
+        effectif: effectifEnseignement(enseignement),
+        nb_seances: seancesParId.get(enseignement.id_enseignement) || 0,
+    };
+};
 
 const repondreErreur = (res, error) => {
     if (error instanceof ErreurMetier) {
-        return res.status(error.status).json({ message: "Opération impossible", error: error.message });
+        // Un refus codé (EDT-01) garde sa phrase et son code : l'écran le traduit
+        const code = error.code ? { code: error.code } : {};
+        return res.status(error.status).json({ message: error.code ? error.message : "Opération impossible", error: error.message, ...code });
     }
     throw error;
 };
@@ -62,12 +73,8 @@ export const getEnseignements = asyncHandler(async (req, res) => {
     const where = {};
     if (req.query.id_periode) where.id_periode = req.query.id_periode;
 
-    let enseignements = await Enseignement.findAll({ where, include: INCLUDES, order: [["id_enseignement", "ASC"]] });
-    // Un responsable de filière ne voit que les enseignements de ses filières
-    if (req.user.role !== "admin") {
-        const siennes = new Set(await filieresDuResponsable(req.user.id_user));
-        enseignements = enseignements.filter((e) => siennes.has(e.composante.cours.id_filiere));
-    }
+    const tous = await Enseignement.findAll({ where, include: INCLUDES, order: [["id_enseignement", "ASC"]] });
+    let enseignements = await filtrerEnseignementsDansPortee(req.user, tous);
     if (req.query.id_filiere) {
         const idFiliere = Number(req.query.id_filiere);
         enseignements = enseignements.filter(
@@ -103,7 +110,7 @@ export const genererDepuisMaquette = asyncHandler(async (req, res) => {
 // 🔗 Mutualiser plusieurs enseignements en un seul
 export const fusionner = asyncHandler(async (req, res) => {
     try {
-        const id = await fusionnerEnseignements(req.body.ids || []);
+        const id = await ecrireStructure((transaction) => fusionnerEnseignements(req.body.ids || [], transaction));
         const enseignement = await Enseignement.findByPk(id, { include: INCLUDES });
         res.json({ message: "Enseignements mutualisés", enseignement: serialiser(enseignement) });
     } catch (error) {
@@ -114,7 +121,7 @@ export const fusionner = asyncHandler(async (req, res) => {
 // ✂️ Défaire une mutualisation : un enseignement par groupe
 export const scinder = asyncHandler(async (req, res) => {
     try {
-        const ids = await scinderEnseignement(Number(req.params.id));
+        const ids = await ecrireStructure((transaction) => scinderEnseignement(Number(req.params.id), transaction));
         res.json({ message: `${ids.length} enseignements après découpage`, ids });
     } catch (error) {
         repondreErreur(res, error);
@@ -133,8 +140,9 @@ export const updateEnseignement = asyncHandler(async (req, res) => {
     if (req.body.libelle !== undefined) data.libelle = req.body.libelle || null;
     if (req.body.id_periode !== undefined) data.id_periode = req.body.id_periode;
 
+    let ids = null;
     if (Array.isArray(req.body.groupes)) {
-        const ids = [...new Set(req.body.groupes.map(Number))];
+        ids = [...new Set(req.body.groupes.map(Number))];
         if (ids.length === 0) {
             return res.status(400).json({ message: "Erreur de validation", error: "Un enseignement concerne au moins un groupe" });
         }
@@ -149,17 +157,25 @@ export const updateEnseignement = asyncHandler(async (req, res) => {
                 error: "Un groupe et l'un de ses sous-groupes ne peuvent pas suivre le même enseignement",
             });
         }
-        await sequelize.transaction(async (transaction) => {
-            await EnseignementGroupe.destroy({ where: { id_enseignement: enseignement.id_enseignement }, transaction });
-            await EnseignementGroupe.bulkCreate(
-                ids.map((id_groupe) => ({ id_enseignement: enseignement.id_enseignement, id_groupe })),
-                { transaction }
-            );
-            await enseignement.update(data, { transaction });
-        });
-    } else {
-        await enseignement.update(data);
     }
+
+    const id_enseignement = enseignement.id_enseignement;
+    const actuels = (await EnseignementGroupe.findAll({ where: { id_enseignement }, attributes: ["id_groupe"] })).map((l) => l.id_groupe);
+    // Un renvoi à l'identique garde les liens et leurs composantes d'origine (EDT-01, § 5)
+    const groupesChangent = ids !== null && (ids.length !== actuels.length || ids.some((id) => !actuels.includes(id)));
+    const ecrire = async (transaction) => {
+        if (groupesChangent) {
+            await exigerNonPlanifiee({ enseignements: [id_enseignement], groupes: [...actuels, ...ids] }, transaction);
+            await EnseignementGroupe.destroy({ where: { id_enseignement }, transaction });
+            await EnseignementGroupe.bulkCreate(ids.map((id_groupe) => ({ id_enseignement, id_groupe })), { transaction });
+        } else {
+            await exigerNonPlanifiee({ enseignements: [id_enseignement] }, transaction);
+        }
+        await enseignement.update(data, { transaction });
+    };
+    // Le libellé seul reste libre ; le volume, la période et les groupes sont figés après génération
+    if (groupesChangent || change(enseignement, data, ["heures_prevues", "id_periode"])) await ecrireStructure(ecrire);
+    else await enseignement.update(data);
 
     const aJour = await Enseignement.findByPk(enseignement.id_enseignement, { include: INCLUDES });
     res.json({ message: "Enseignement mis à jour", enseignement: serialiser(aJour) });
@@ -171,10 +187,14 @@ export const deleteEnseignement = asyncHandler(async (req, res) => {
     if (!enseignement) {
         return res.status(404).json({ message: "Enseignement non trouvé", error: `Aucun enseignement avec l'ID ${req.params.id}` });
     }
-    const seances = await Affectation.count({ where: { id_enseignement: enseignement.id_enseignement } });
+    const seances = await ecrireStructure(async (transaction) => {
+        await exigerNonPlanifiee({ enseignements: [enseignement.id_enseignement] }, transaction);
+        const n = await Affectation.count({ where: { id_enseignement: enseignement.id_enseignement }, transaction });
+        if (!n) await enseignement.destroy({ transaction });
+        return n;
+    });
     if (seances > 0) {
         return res.status(409).json({ message: "Enseignement planifié", error: accorder(seances, "séance est déjà planifiée", "séances sont déjà planifiées") });
     }
-    await enseignement.destroy();
     res.json({ message: "Enseignement supprimé" });
 });

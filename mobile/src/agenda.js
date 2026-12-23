@@ -1,6 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import { planner } from './api/client';
-import { ORIGINE } from './config';
+import { origine } from './config';
 import { ouvrirAdresse } from './espaces/ouvrir';
 
 /**
@@ -10,7 +10,7 @@ import { ouvrirAdresse } from './espaces/ouvrir';
  */
 export const ajouterAuCalendrier = async (couleurs) => {
   const { chemin } = await planner('/agenda/abonnement');
-  const webcal = `${ORIGINE}${chemin}`.replace(/^https?:/, 'webcal:');
+  const webcal = `${origine()}${chemin}`.replace(/^https?:/, 'webcal:');
   const google = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
   if (Platform.OS === 'ios' && (await Linking.canOpenURL(webcal).catch(() => false))) {
     await Linking.openURL(webcal);

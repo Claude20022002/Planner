@@ -1,11 +1,13 @@
 /**
  * Événements de l'année affichée (UIX-06c, lot 4) : lecture, filtre « à confirmer », fiche, fériés et confirmation de date.
+ * Une période saisonnière (EDT-02) se confirme par son aperçu, ouvert dès sa création.
  * Une ancienne lecture ne remplace jamais la dernière ; après une action, la liste se relit sans repasser par le squelette.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { calendrierAPI, evenementAPI } from '../../services/api';
+import { etablissementAPI } from '../../services/etablissement';
 import { creerControleLecture } from '../gestion/controleLecture';
-import { EVENEMENT_VIDE } from './constantes';
+import { EVENEMENT_VIDE, estSaisonnier } from './constantes';
 import { datesAConfirmer, donneesEvenement, formulaireEvenement } from './calendrier';
 
 const FERME = { open: false, editing: null, form: EVENEMENT_VIDE };
@@ -19,6 +21,9 @@ export default function useEvenements({ annee, t, toast, executer }) {
   const [aConfirmerSeulement, setAConfirmerSeulement] = useState(false);
   const [evenementDialog, setEvenementDialog] = useState(FERME);
   const [confirmation, setConfirmation] = useState(SANS_CONFIRMATION);
+  const [paysFeries, setPaysFeries] = useState(undefined);
+  // Période saisonnière dont l'aperçu des horaires est ouvert (EDT-02)
+  const [apercuHoraire, setApercuHoraire] = useState(null);
 
   const debut = annee?.date_debut;
   const fin = annee?.date_fin;
@@ -49,27 +54,48 @@ export default function useEvenements({ annee, t, toast, executer }) {
     return () => lecture.invalider();
   }, [chargerEvenements, lecture]);
 
+  useEffect(() => {
+    let actif = true;
+    etablissementAPI
+      .lireConfiguration()
+      .then((config) => {
+        if (actif) setPaysFeries(config.pays_feries || null);
+      })
+      .catch(() => {
+        if (actif) setPaysFeries(null);
+      });
+    return () => {
+      actif = false;
+    };
+  }, []);
+
   const relireEvenements = () => chargerEvenements({ discret: true });
 
-  const ajouterFeries = () =>
-    executer(
-      () => calendrierAPI.genererFeries(annee.id_annee),
-      (resultat) => toast.success(t('ref.calendar.holidaysAdded', { count: resultat.crees, toConfirm: resultat.a_confirmer })),
-      relireEvenements,
-    );
+  const ajouterFeries = async () => {
+    try {
+      const resultat = await calendrierAPI.genererFeries(annee.id_annee);
+      toast.success(t('ref.calendar.holidaysAdded', { count: resultat.crees, toConfirm: resultat.a_confirmer }));
+      await relireEvenements();
+    } catch (error) {
+      const cle = { PAYS_FERIES_ABSENT: 'ref.calendar.noCountry', FERIES_HORS_COUVERTURE: 'ref.calendar.outOfCoverage' }[error.response?.data?.code];
+      toast.error(cle ? t(cle) : (error.response?.data?.error || error.response?.data?.errors?.[0]?.message || error.message));
+    }
+  };
 
   const ouvrirEvenement = (item = null) => setEvenementDialog({ open: true, editing: item, form: formulaireEvenement(item, annee) });
-  const enregistrerEvenement = (event) => {
-    event.preventDefault();
-    const { editing, form } = evenementDialog;
-    return executer(
-      () => (editing ? evenementAPI.update(editing.id_evenement, donneesEvenement(form)) : evenementAPI.create(donneesEvenement(form))),
-      () => {
-        toast.success(t('ref.calendar.eventSaved'));
-        setEvenementDialog(FERME);
-      },
+  const enregistrerEvenement = async (id, form) => {
+    let enregistre = null;
+    await executer(
+      () => (id ? evenementAPI.update(id, donneesEvenement(form)) : evenementAPI.create(donneesEvenement(form))),
+      ({ evenement }) => { enregistre = evenement; },
       relireEvenements,
     );
+    return enregistre;
+  };
+  const terminerEvenement = (periode) => {
+    toast.success(t('ref.calendar.eventSaved'));
+    setEvenementDialog(FERME);
+    if (estSaisonnier(periode.type_evenement) && !periode.date_confirmee) setApercuHoraire(periode);
   };
 
   // Une date confirmée différente de l'estimation décale l'événement : l'avertissement le dit
@@ -100,13 +126,17 @@ export default function useEvenements({ annee, t, toast, executer }) {
     chargerEvenements,
     relireEvenements,
     ajouterFeries,
+    paysFeries,
     evenementDialog,
     setEvenementDialog,
     ouvrirEvenement,
     enregistrerEvenement,
+    terminerEvenement,
     confirmation,
     setConfirmation,
     ouvrirConfirmation,
     confirmer,
+    apercuHoraire,
+    setApercuHoraire,
   };
 }

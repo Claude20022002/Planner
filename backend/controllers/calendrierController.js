@@ -1,9 +1,13 @@
+/** Années, semestres et événements du calendrier de l'école. */
 import { Op } from "sequelize";
 import sequelize from "../config/db.js";
-import { AnneeUniversitaire, Periode, Evenement } from "../models/index.js";
+import { AnneeUniversitaire, Periode, Evenement, ConfigurationEtablissement } from "../models/index.js";
+import { enTransaction } from "../models/acces.js";
+import { synchroniserEcheanceQuestions } from "../services/cours/questions/purge.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
-import { evenementsCalendrierMaroc } from "../utils/feriesMaroc.js";
+import { evenementsCalendrierPays, paysFeriesPrisEnCharge } from "../utils/feriesCalendrier.js";
+import { ErreurMetier } from "../services/planning/enseignements.js";
 import { accorder } from "../../shared/accords.js";
 
 const ANNEE_FIELDS = ["libelle", "date_debut", "date_fin", "active"];
@@ -55,8 +59,9 @@ export const updateAnnee = asyncHandler(async (req, res) => {
         return invalide(res, "Les semestres de l'année doivent rester compris dans ses dates");
     }
 
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await annee.update(data, { transaction });
+        if (data.date_fin !== undefined) await synchroniserEcheanceQuestions(annee.id_annee, annee.date_fin, transaction);
         if (annee.active) await activerSeulement(annee.id_annee, transaction);
     });
     res.json({ message: "Année universitaire mise à jour", annee });
@@ -119,23 +124,37 @@ export const deletePeriode = asyncHandler(async (req, res) => {
     res.json({ message: "Semestre supprimé" });
 });
 
-// ==================== JOURS FÉRIÉS DU MAROC ====================
+// ==================== JOURS FÉRIÉS DU PAYS DE L'ÉCOLE ====================
 
 /**
- * Pré-remplit le calendrier de l'année : fériés civils (confirmés), fêtes religieuses
- * et Ramadan (dates estimées, à confirmer). Sans doublon si on relance.
+ * Pré-remplit le calendrier de l'année avec le pays choisi par l'école.
+ * Le verrou de l'année est pris avant la recherche : deux générations simultanées ne doublonnent pas.
  */
 export const genererFeries = asyncHandler(async (req, res) => {
     const annee = await AnneeUniversitaire.findByPk(req.params.id);
     if (!annee) return introuvable(res, "Année", req.params.id);
 
-    const candidats = evenementsCalendrierMaroc(annee.date_debut, annee.date_fin);
     const crees = [];
     await sequelize.transaction(async (transaction) => {
+        const verrouillee = await AnneeUniversitaire.findByPk(annee.id_annee, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!verrouillee) throw new ErreurMetier("Année introuvable", 404);
+        const ligne = await ConfigurationEtablissement.findByPk(1, { transaction, lock: transaction.LOCK.UPDATE });
+        const pays = ligne?.pays_feries ?? null;
+        if (!paysFeriesPrisEnCharge(pays)) {
+            throw new ErreurMetier("Choisissez le pays des jours fériés avant d'ajouter les fériés.", 422, "PAYS_FERIES_ABSENT");
+        }
+        let candidats;
+        try {
+            candidats = evenementsCalendrierPays(pays, verrouillee.date_debut, verrouillee.date_fin);
+        } catch (erreur) {
+            if (erreur instanceof RangeError) throw new ErreurMetier(erreur.message, 422, "FERIES_HORS_COUVERTURE");
+            throw erreur;
+        }
         for (const evenement of candidats) {
             const existe = await Evenement.findOne({
                 where: { titre: evenement.titre, type_evenement: evenement.type_evenement, date_debut: evenement.date_debut },
                 transaction,
+                lock: transaction.LOCK.UPDATE,
             });
             if (!existe) {
                 crees.push(await Evenement.create({ ...evenement, id_user_createur: req.user.id_user }, { transaction }));

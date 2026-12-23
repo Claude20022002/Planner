@@ -1,0 +1,39 @@
+---
+// Section de contenu. Le titre précède le contenu dans le sens de lecture de la page.
+import Section from './Section.astro';
+import Titre from './Titre.astro';
+
+interface Props {
+  id: string;
+  titre: string;
+  ton?: 'clair' | 'gris' | 'sombre';
+  niveau?: 2 | 3;
+}
+
+const { id, titre, ton, niveau } = Astro.props;
+const etiquette = `${id}-titre`;
+---
+<Section id={id} ton={ton} etiquette={etiquette} large>
+  <div class="colonnes">
+    <Titre id={etiquette} niveau={niveau} taille="moyen">{titre}</Titre>
+    <div class="contenu"><slot /></div>
+  </div>
+</Section>
+
+<style>
+  .colonnes {
+    display: grid;
+    gap: var(--espace-3);
+    inline-size: 100%;
+    text-align: start;
+  }
+  .contenu { min-inline-size: 0; }
+
+  @media (min-width: 900px) {
+    .colonnes {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: start;
+      gap: var(--espace-5);
+    }
+  }
+</style>

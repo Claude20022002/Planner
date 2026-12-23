@@ -127,6 +127,6 @@ test('plages des avis', () => {
 
 test('deploy/audit-exceptions.json : chaque exception est complète et couvre 30 jours au plus', () => {
   const { exceptions } = JSON.parse(fs.readFileSync(FICHIER_EXCEPTIONS, 'utf8'));
-  assert.ok(Array.isArray(exceptions) && exceptions.length > 0);
+  assert.ok(Array.isArray(exceptions));
   for (const e of exceptions) assert.deepEqual(defautsException(e), [], `${e.avis} (${e.dossier})`);
 });

@@ -21,7 +21,7 @@ const exigerAdmin = (user) => {
     if (user.role !== "admin") throw new ErreurMetier("Réservé à l'administration", 403);
 };
 
-const telephoneDUnAutre = () => new ErreurMetier("Ce téléphone est lié au compte d'un autre étudiant : chacun pointe avec son propre téléphone.", 409);
+const telephoneDUnAutre = () => new ErreurMetier("Ce téléphone est lié au compte d'un autre étudiant : chacun pointe avec son propre téléphone.", 409, "TELEPHONE_AUTRE_ETUDIANT");
 
 const vueDemande = (d) => ({ id: d.id_demande, statut: d.statut, motif: d.motif ?? null, demandee_le: d.createdAt, decidee_le: d.decidee_le ?? null });
 
@@ -31,13 +31,13 @@ const vueDemande = (d) => ({ id: d.id_demande, statut: d.statut, motif: d.motif 
  * Rend sa demande : { id, statut, motif, demandee_le, decidee_le }.
  */
 export const demanderChangement = async (user, appareil, { motif } = {}, contexte = null) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
-    if (typeof appareil !== "string" || !APPAREIL.test(appareil)) throw new ErreurMetier("Faites la demande depuis l'application Planner, sur votre nouveau téléphone", 403);
+    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
+    if (typeof appareil !== "string" || !APPAREIL.test(appareil)) throw new ErreurMetier("Faites la demande depuis l'application Planner, sur votre nouveau téléphone", 403, "APPLICATION_TELEPHONE_REQUISE");
     const empreinte = empreinteAppareil(appareil);
     const [duCompte, duTelephone] = await Promise.all([AppareilEtudiant.findByPk(user.id_user), AppareilEtudiant.findOne({ where: { appareil: empreinte } })]);
     // Sans téléphone lié, le prochain scan lie celui-ci : pas besoin de l'administration
-    if (!duCompte) throw new ErreurMetier("Aucun téléphone n'est lié à votre compte : votre prochain scan liera celui-ci.", 409);
-    if (duCompte.appareil === empreinte) throw new ErreurMetier("Ce téléphone est déjà celui de votre compte.", 409);
+    if (!duCompte) throw new ErreurMetier("Aucun téléphone n'est lié à votre compte : votre prochain scan liera celui-ci.", 409, "TELEPHONE_NON_LIE");
+    if (duCompte.appareil === empreinte) throw new ErreurMetier("Ce téléphone est déjà celui de votre compte.", 409, "TELEPHONE_DEJA_LIE");
     if (duTelephone) throw telephoneDUnAutre();
 
     const texte = typeof motif === "string" && motif.trim() ? motif.trim().slice(0, 255) : null;
@@ -63,7 +63,7 @@ export const demanderChangement = async (user, appareil, { motif } = {}, context
 
 /** Dernière demande de l'étudiant, ou null : { id, statut, motif, demandee_le, decidee_le }. */
 export const maDemandeTelephone = async (user) => {
-    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403);
+    if (user.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
     const demande = await DemandeTelephone.findOne({ where: { id_user: user.id_user }, order: [["createdAt", "DESC"], ["id_demande", "DESC"]] });
     return demande ? vueDemande(demande) : null;
 };

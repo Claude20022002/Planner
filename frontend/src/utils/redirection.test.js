@@ -19,3 +19,10 @@ test('autres chemins et redirections ouvertes refusés', () => {
   assert.equal(cheminSuivantSur('https://exemple.com'), null);
   assert.equal(cheminSuivantSur(null), null);
 });
+
+test('une alerte de document revient uniquement au détail numérique interne', () => {
+  assert.equal(cheminSuivantSur('/demandes/42'), '/demandes/42');
+  assert.equal(cheminSuivantSur('/demandes/abc'), null);
+  assert.equal(cheminSuivantSur('/demandes/42?next=/admin'), null);
+  assert.equal(cheminSuivantSur('//exemple.org'), null);
+});

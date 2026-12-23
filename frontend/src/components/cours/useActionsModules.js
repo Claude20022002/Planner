@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { composanteAPI, coursAPI } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
+import { messageErreurReferentiel } from '../../utils/erreurReferentiel';
 import { COMPOSANTE_VIDE, MODULE_VIDE, TYPES, nombreOuNull } from './constantes';
 import { importerModules } from './importerModules';
 
@@ -12,7 +13,7 @@ export default function useActionsModules({ t, filiere, filieres, charger, setOu
     const [aSupprimer, setASupprimer] = useState(null);
     const [importOuvert, setImportOuvert] = useState(false);
 
-    const erreur = (error) => toast.error(error.response?.data?.error || error.response?.data?.errors?.[0]?.message || error.message);
+    const erreur = (error) => toast.error(messageErreurReferentiel(error, t));
 
     // ── Modules ───────────────────────────────────────────────────────────
     const ouvrirModule = (module = null) =>

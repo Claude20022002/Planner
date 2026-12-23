@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { MediaQuiz, QuestionQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { nomSur } from "../../utils/fichiers.js";
+import { detecterType, normaliserType, verifierFichier } from "../../utils/fichiers.js";
 import { exigerEnseignant } from "./questionnaires.js";
 
 /**
@@ -14,39 +14,23 @@ import { exigerEnseignant } from "./questionnaires.js";
  * refusé), jamais de SVG ni de HTML (qui pourraient porter du script), diffusion bac à sable.
  */
 
-const debut = (octets, decalage = 0) => (b) => b.length >= decalage + octets.length && b.subarray(decalage, decalage + octets.length).equals(Buffer.from(octets));
-const ascii = (texte, decalage = 0) => (b) => b.subarray(decalage, decalage + texte.length).toString("latin1") === texte;
-const ebml = debut([0x1a, 0x45, 0xdf, 0xa3]);
-const isoMp4 = ascii("ftyp", 4);
-const mp3 = (b) => ascii("ID3")(b) || (b.length > 1 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
-
-const TYPES = {
-    "image/png": { media: "image", signature: debut([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) },
-    "image/jpeg": { media: "image", signature: debut([0xff, 0xd8, 0xff]) },
-    "image/webp": { media: "image", signature: (b) => ascii("RIFF")(b) && ascii("WEBP", 8)(b) },
-    "image/gif": { media: "image", signature: ascii("GIF8") },
-    "audio/mpeg": { media: "audio", signature: mp3 },
-    "audio/ogg": { media: "audio", signature: ascii("OggS") },
-    "audio/wav": { media: "audio", signature: (b) => ascii("RIFF")(b) && ascii("WAVE", 8)(b) },
-    "audio/x-wav": { media: "audio", signature: (b) => ascii("RIFF")(b) && ascii("WAVE", 8)(b) },
-    "audio/mp4": { media: "audio", signature: isoMp4 },
-    "audio/x-m4a": { media: "audio", signature: isoMp4 },
-    "audio/webm": { media: "audio", signature: ebml },
-    "video/mp4": { media: "video", signature: isoMp4 },
-    "video/webm": { media: "video", signature: ebml },
+const FAMILLES = {
+    image: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    audio: ["audio/mpeg", "audio/ogg", "audio/wav", "audio/x-wav", "audio/mp4", "audio/x-m4a", "audio/webm"],
+    video: ["video/mp4", "video/webm"],
 };
-export const TYPES_MEDIAS_ACCEPTES = Object.keys(TYPES);
+const PAR_TYPE = new Map(Object.entries(FAMILLES).flatMap(([famille, types]) => types.map((type) => [type, famille])));
+export const TYPES_MEDIAS_ACCEPTES = [...PAR_TYPE.keys()];
 
-/** Type d'un contenu d'après sa signature (un fichier reçu sans type sûr, comme « image/* ») ; null s'il n'est pas accepté. */
-export const typeDuContenu = (contenu) => {
-    // Une vidéo MP4 et un son M4A ont la même signature : la vidéo d'abord
-    const ordre = ["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm", "audio/mpeg", "audio/ogg", "audio/wav"];
-    return ordre.find((type) => TYPES[type].signature(contenu)) ?? null;
-};
+/** Détecte le format d’un fichier importé si sa source ne fournit pas de type précis. */
+export const typeDuContenu = (contenu) => detecterType(contenu, TYPES_MEDIAS_ACCEPTES);
 
 // nginx accepte 25 Mo : une vidéo plus longue se coupe avant d'être déposée
 export const TAILLES_MAX = { image: 5 * 1024 * 1024, audio: 10 * 1024 * 1024, video: 20 * 1024 * 1024 };
 export const TAILLE_MAX_DEPOT = TAILLES_MAX.video;
+
+/** Plafond de lecture correspondant au type autorisé. */
+export const tailleMaxPourMedia = (type) => TAILLES_MAX[PAR_TYPE.get(type)];
 const QUOTA_OCTETS = () => (Number(process.env.STUDIO_QUOTA_MO) || 300) * 1024 * 1024;
 
 const vueMedia = (m) => ({
@@ -84,23 +68,21 @@ const lireDuree = (brut) => {
  */
 export const enregistrerMedia = async (user, fichier, { origine = "depot" } = {}) => {
     exigerEnseignant(user);
-    const typeMime = String(fichier.type ?? "").split(";")[0].trim().toLowerCase();
-    const regle = TYPES[typeMime];
-    if (!regle) throw new ErreurMetier("Média : image (PNG, JPEG, WebP, GIF), audio (MP3, OGG, WAV, M4A) ou vidéo (MP4, WebM) seulement", 415);
-    const contenu = fichier.contenu;
-    if (!Buffer.isBuffer(contenu) || !contenu.length) throw new ErreurMetier("Fichier vide", 400);
-    if (contenu.length > TAILLES_MAX[regle.media]) throw new ErreurMetier(`${regle.media === "image" ? "Image" : regle.media === "audio" ? "Audio" : "Vidéo"} : ${TAILLES_MAX[regle.media] / 1024 / 1024} Mo au plus`, 413);
-    if (!regle.signature(contenu)) throw new ErreurMetier("Le contenu du fichier ne correspond pas à son type", 415);
+    const typeMime = normaliserType(fichier.type);
+    const famille = PAR_TYPE.get(typeMime);
+    if (!famille) throw new ErreurMetier("Média : image, audio ou vidéo seulement", 400);
+    const tailleMax = tailleMaxPourMedia(typeMime);
+    const { contenu, nom } = verifierFichier({ ...fichier, nom: fichier.nom || famille }, { types: TYPES_MEDIAS_ACCEPTES, tailleMax, libelleTypes: "image, audio ou vidéo" });
     const utilise = (await MediaQuiz.sum("taille", { where: { id_user: user.id_user } })) ?? 0;
     if (utilise + contenu.length > QUOTA_OCTETS()) throw new ErreurMetier(`Espace des médias plein (${QUOTA_OCTETS() / 1024 / 1024} Mo) : supprimez des médias inutilisés`, 413, "QUOTA_MEDIAS");
     const media = await MediaQuiz.create({
         id_user: user.id_user,
-        type: regle.media,
+        type: famille,
         type_mime: typeMime === "audio/x-wav" ? "audio/wav" : typeMime,
-        nom: nomSur(fichier.nom || `${regle.media}`),
+        nom,
         taille: contenu.length,
         empreinte: crypto.createHash("sha256").update(contenu).digest("hex"),
-        duree: regle.media === "image" ? null : lireDuree(fichier.duree),
+        duree: famille === "image" ? null : lireDuree(fichier.duree),
         origine,
         description: lireDescription(fichier.description),
         transcription: fichier.transcription ?? null,

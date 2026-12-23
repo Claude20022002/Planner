@@ -14,6 +14,8 @@ jest.unstable_mockModule('../../models/index.js', () => ({
     Appartenir: appartenir, Cours: {}, CoursComposante: {}, Enseignement: enseignements,
     EnseignementEnseignant: {}, EnseignementGroupe: liens, Groupe: groupes,
     JeuEtatDefi: etatModele, JeuModule: affectations, JeuProfil: {}, JeuProgression: progression, Users: {},
+    // Rôles du compte (ADM-01) : les services les lisent pour distinguer l'élève de l'animateur
+    RoleCompte: {}, PorteeRole: {},
 }));
 jest.unstable_mockModule('../../services/planning/groupes.js', () => ({ ancetres: () => [] }));
 jest.unstable_mockModule('../../services/planning/droits.js', () => ({ peutGererFiliere: () => false }));
@@ -24,7 +26,8 @@ jest.unstable_mockModule('../../services/planning/enseignements.js', () => ({
 jest.unstable_mockModule('../../services/annees/annees.js', () => ({ groupesDeLAnnee: async () => [1] }));
 const { essayerSimulation, voirSolutionSimulation } = await import('../../services/jeux/simulations.js');
 const { enregistrerReussite } = await import('../../services/jeux/jeux.js');
-const user = { id_user: 7, role: 'etudiant' };
+// Rôles chargés comme le fait authenticateToken : les services décident sur eux, jamais sur le jeton
+const user = { id_user: 7, rolesComptes: [{ role: 'etudiant' }], porteesRoles: [] };
 const etat = { echecs: 0, solution_vue_le: null, update: jest.fn(async (valeurs) => Object.assign(etat, valeurs)) };
 
 beforeEach(() => {

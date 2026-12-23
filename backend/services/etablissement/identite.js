@@ -1,6 +1,8 @@
+import { detecterType, normaliserType, TYPES_IMAGES, verifierFichier } from "../../utils/fichiers.js";
 import { ConfigurationEtablissement } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { verifierCouleur } from "../../../shared/couleurs.js";
+import { codePaysFeries } from "../../utils/feriesCalendrier.js";
 import { horlogeDeLEcole } from "./horloge.js";
 
 /**
@@ -14,10 +16,10 @@ import { horlogeDeLEcole } from "./horloge.js";
  */
 
 // Valeurs d'une base qui n'aurait pas encore sa ligne (la migration 0055 la crée)
-const DEFAUT = { nom: "Planner", nom_court: "Planner", couleur_principale: "#1D4ED8", couleur_accent: "#0E7490", modele_edt: "planner", expediteur_nom: null, adresse_reponse: null, logo_type: null, logo_maj_le: null };
+const DEFAUT = { nom: "Planner", nom_court: "Planner", couleur_principale: "#1D4ED8", couleur_accent: "#0E7490", modele_edt: "planner", expediteur_nom: null, adresse_reponse: null, logo_type: null, logo_maj_le: null, pays_feries: null };
 
 export const MODELES_EDT = ["planner", "hestim"];
-const TYPES_LOGO = ["image/png", "image/jpeg", "image/webp"];
+export const TYPES_LOGO = TYPES_IMAGES;
 export const TAILLE_LOGO_MAX = 512 * 1024;
 const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -56,10 +58,10 @@ export const identitePublique = async () => {
     };
 };
 
-/** Pour le panneau de configuration (administration) : l'identité publique, l'expéditeur et l'adresse de réponse. */
+/** Pour le panneau de configuration (administration) : l'identité publique, l'expéditeur, l'adresse de réponse et le pays des fériés. */
 export const identiteComplete = async () => {
-    const { expediteur_nom: expediteurNom, adresse_reponse: adresseReponse } = await identite();
-    return { ...(await identitePublique()), expediteur_nom: expediteurNom, adresse_reponse: adresseReponse };
+    const { expediteur_nom: expediteurNom, adresse_reponse: adresseReponse, pays_feries: paysFeries } = await identite();
+    return { ...(await identitePublique()), expediteur_nom: expediteurNom, adresse_reponse: adresseReponse, pays_feries: paysFeries ?? null };
 };
 
 /** Oublie la lecture gardée en mémoire (après une modification, et dans les tests). */
@@ -94,19 +96,19 @@ export const modifierIdentite = async (donnees = {}) => {
         if (!MODELES_EDT.includes(donnees.modele_edt)) throw new ErreurMetier(`Modèle d'EDT : ${MODELES_EDT.join(" ou ")}`, 400);
         champs.modele_edt = donnees.modele_edt;
     }
+    if ("pays_feries" in donnees) {
+        try {
+            champs.pays_feries = codePaysFeries(donnees.pays_feries);
+        } catch (erreur) {
+            if (erreur instanceof RangeError) throw new ErreurMetier(erreur.message, 400, "PAYS_FERIES_INVALIDE");
+            throw erreur;
+        }
+    }
     if (!Object.keys(champs).length) throw new ErreurMetier("Rien à modifier", 400);
     const [ligne] = await ConfigurationEtablissement.findOrCreate({ where: { id: 1 }, defaults: { id: 1, ...DEFAUT } });
     await ligne.update(champs);
     oublierIdentite();
     return identitePublique();
-};
-
-/** Type réel d'une image d'après ses premiers octets (jamais d'après son nom ni ce que dit le client). */
-const typeReel = (octets) => {
-    if (octets.length >= 8 && octets.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-    if (octets.length >= 3 && octets[0] === 0xff && octets[1] === 0xd8 && octets[2] === 0xff) return "image/jpeg";
-    if (octets.length >= 12 && octets.subarray(0, 4).toString("latin1") === "RIFF" && octets.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
-    return null;
 };
 
 /**
@@ -124,11 +126,11 @@ const dateSuivante = (precedente) => {
  * Remplace le logo. PNG, JPEG ou WebP, 512 Ko au plus. Le SVG est refusé : il peut contenir du
  * script, et un logo s'affiche sur toutes les pages.
  */
-export const enregistrerLogo = async (octets) => {
-    if (!Buffer.isBuffer(octets) || !octets.length) throw new ErreurMetier("Envoyez une image (PNG, JPEG ou WebP)", 400);
-    if (octets.length > TAILLE_LOGO_MAX) throw new ErreurMetier("Logo trop lourd : 512 Ko au plus", 413);
-    const type = typeReel(octets);
-    if (!TYPES_LOGO.includes(type)) throw new ErreurMetier("Format refusé : PNG, JPEG ou WebP seulement", 415);
+export const enregistrerLogo = async (octets, typeDeclare = "application/octet-stream") => {
+    const annonce = normaliserType(typeDeclare);
+    const typeReel = annonce === "application/octet-stream" ? detecterType(octets, TYPES_LOGO) : annonce;
+    const type = typeReel ?? TYPES_LOGO[0];
+    verifierFichier({ contenu: octets, type }, { types: TYPES_LOGO, tailleMax: TAILLE_LOGO_MAX, libelleTypes: "PNG, JPEG ou WebP", tailleLisible: "512 Ko" });
     const [ligne] = await ConfigurationEtablissement.findOrCreate({ where: { id: 1 }, defaults: { id: 1, ...DEFAUT } });
     await ligne.update({ logo: octets, logo_type: type, logo_maj_le: dateSuivante(ligne.logo_maj_le) });
     oublierIdentite();

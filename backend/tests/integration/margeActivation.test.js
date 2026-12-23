@@ -1,4 +1,5 @@
 /** Activation de la marge, plafond non forçable, réservation, examen et report (MOT-14, étape 5). */
+import { DATE_SEANCE_ESSAI, decalerJour } from "./helpers/calendrierEssai.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, DemandeReport, Enseignant, Groupe } from "../../models/index.js";
@@ -8,8 +9,9 @@ import { validerAffectation } from "../../services/planning/affectationRules.js"
 import { appliquerVersion, creerVersion } from "../../services/moteur/valeurs/versions.js";
 import { CLE_ACTIVE, CLE_PCT, CLE_PLACES } from "../../services/moteur/valeurs/controleMarge.js";
 
-const LUNDI = "2026-12-07";
-const PLUS_TARD = "2027-03-02";
+// La séance du scénario suit celle du jeu commun pour éviter leur chevauchement.
+const LUNDI = decalerJour(DATE_SEANCE_ESSAI, 7);
+const PLUS_TARD = decalerJour(LUNDI, 85);
 const PCT = { "Salle de cours": 10, "Salle TD": 10, Amphithéâtre: 10 };
 const PLACES = { "Salle de cours": 5, "Salle TD": 5, Amphithéâtre: null };
 
@@ -106,7 +108,7 @@ test("une réservation au-delà du plafond est refusée même forcée", async ()
         type: "reunion",
         titre: "Réunion",
         id_salle: ref.salle.id_salle,
-        date: "2027-06-01",
+        date: decalerJour(LUNDI, 1),
         heure_debut: "09:00",
         heure_fin: "10:00",
         participants: [{ id_groupe: ref.groupe.id_groupe, role: "participant" }],
@@ -123,7 +125,7 @@ test("un examen au-delà du plafond est refusé même forcé", async () => {
     const reponse = await client.send("post", "/api/examens", {
         titre: "Épreuve",
         id_cours: ref.cours.id_cours,
-        date: "2027-06-08",
+        date: decalerJour(LUNDI, 8),
         heure_debut: "09:00",
         heure_fin: "11:00",
         groupes: [ref.groupe.id_groupe],
@@ -144,14 +146,14 @@ test("un report forcé au-delà du plafond est refusé et la séance ne bouge pa
     const creee = await enseignant.send("post", "/api/demandes-report", {
         id_affectation: seance.id_affectation,
         motif: "Colloque",
-        nouvelle_date: "2027-01-11",
+        nouvelle_date: decalerJour(DATE_SEANCE_ESSAI, 14),
     });
     expect(creee.status).toBe(201);
 
     await ref.salle.update({ capacite_max: 10 });
     const reponse = await client.send("patch", `/api/demandes-report/${creee.body.id_demande}/traiter`, {
         action: "approuver",
-        date: "2027-01-11",
+        date: decalerJour(DATE_SEANCE_ESSAI, 14),
         id_creneau: ref.creneau.id_creneau,
         id_salle: ref.salle.id_salle,
         forcer: true,

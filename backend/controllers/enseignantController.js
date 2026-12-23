@@ -1,12 +1,16 @@
-import sequelize from "../config/db.js";
+// Rôle : traiter les requêtes sur les fiches, compétences et charges des enseignants.
+import { enTransaction } from "../models/acces.js";
 import { Campus, CompetenceEnseignant, Cours, Creneau, Enseignant, Users } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
-import { STATUTS_ENSEIGNANT } from "../config/referentiel.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
+import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
+import { conditionPortee } from "../services/habilitations/portee.js";
+import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -30,7 +34,10 @@ const introuvable = (res, id) =>
 
 // 📊 Charge de chaque enseignant sur l'année (active par défaut) face à son service dû
 export const getChargesEnseignants = asyncHandler(async (req, res) => {
-    res.json(await chargesEnseignants({ idAnnee: req.query.id_annee || null }));
+    const droit = "enseignants.charges";
+    // La direction conserve la charge de tous les enseignants, y compris ceux sans service.
+    const porteeCours = aRole(req.user, "direction") ? undefined : await conditionPortee(req.user, { droit });
+    res.json(await chargesEnseignants({ idAnnee: req.query.id_annee || null, porteeCours }));
 });
 
 // 📊 Charge d'un enseignant (l'enseignant lui-même ou l'administration)
@@ -61,7 +68,7 @@ export const setCompetences = asyncHandler(async (req, res) => {
     if ((await Cours.count({ where: { id_cours: ids } })) !== ids.length) {
         return res.status(400).json({ message: "Erreur de validation", error: "Module introuvable" });
     }
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await CompetenceEnseignant.destroy({ where: { id_user: enseignant.id_user }, transaction });
         await CompetenceEnseignant.bulkCreate(ids.map((id_cours) => ({ id_user: enseignant.id_user, id_cours })), { transaction });
     });
@@ -70,6 +77,8 @@ export const setCompetences = asyncHandler(async (req, res) => {
 
 // 🕐 Disponibilité sur un créneau à une date (règle permanent / vacataire)
 export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
+    const idUser = Number(req.params.id) || 0;
+    if (!(await aUnServiceDansPortee(req.user, idUser))) return introuvable(res, req.params.id);
     const { date, id_creneau } = req.query;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !id_creneau) {
         return res.status(400).json({ message: "Erreur de validation", error: "Paramètres date (AAAA-MM-JJ) et id_creneau requis" });
@@ -77,7 +86,7 @@ export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
     if (!(await Creneau.findByPk(id_creneau))) {
         return res.status(404).json({ message: "Créneau non trouvé", error: `Aucun créneau avec l'ID ${id_creneau}` });
     }
-    res.json(await disponibiliteEnseignant({ idUser: Number(req.params.id), date, idCreneau: Number(id_creneau) }));
+    res.json(await disponibiliteEnseignant({ idUser, date, idCreneau: Number(id_creneau) }));
 });
 
 const campusInconnu = async (data) =>
@@ -139,6 +148,10 @@ export const createEnseignant = asyncHandler(async (req, res) => {
             message: "Utilisateur non trouvé",
             error: `Aucun utilisateur trouvé avec l'ID ${req.body.id_user}`,
         });
+    }
+
+    if (!aRole(await avecRoles(user), "enseignant")) {
+        return res.status(409).json({ message: "Le compte doit avoir le rôle enseignant", code: "role_enseignant_requis" });
     }
 
     // Vérifier que l'utilisateur n'est pas déjà un enseignant
@@ -222,19 +235,6 @@ export const deleteEnseignant = asyncHandler(async (req, res) => {
     });
 });
 
-// Colonnes facultatives du fichier d'import : statut, service dû, plafond, entreprise
-const nombreOuNull = (valeur) => (valeur === undefined || valeur === null || String(valeur).trim() === "" || Number.isNaN(Number(valeur)) ? null : Number(valeur));
-const colonnesP3Import = (ligne) => {
-    const statut = String(ligne.statut || "").trim().toLowerCase();
-    if (statut && !STATUTS_ENSEIGNANT.includes(statut)) throw new Error(`Statut inconnu : ${ligne.statut} (permanent ou vacataire)`);
-    return {
-        ...(statut && { statut }),
-        service_annuel_heures: nombreOuNull(ligne.service_annuel_heures),
-        max_heures_semaine: nombreOuNull(ligne.max_heures_semaine),
-        entreprise: String(ligne.entreprise || "").trim() || null,
-    };
-};
-
 // 📥 Importer des enseignants en masse
 export const importEnseignants = asyncHandler(async (req, res) => {
     const { enseignants } = req.body;
@@ -253,7 +253,6 @@ export const importEnseignants = asyncHandler(async (req, res) => {
 
     for (const enseignantData of enseignants) {
         try {
-            // Vérifier les champs requis
             if (!enseignantData.email || !enseignantData.nom || !enseignantData.prenom) {
                 results.errors.push({
                     email: enseignantData.email || "N/A",
@@ -262,10 +261,13 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 continue;
             }
 
-            // Colonnes facultatives validées avant toute création (pas de compte orphelin)
-            const colonnesP3 = colonnesP3Import(enseignantData);
+            // Spécialité, département et colonnes facultatives : avant toute requête
+            const ligne = verifierLigne(enseignantData);
+            if (ligne.erreur) {
+                results.errors.push({ email: enseignantData.email, error: ligne.erreur });
+                continue;
+            }
 
-            // Vérifier si l'email existe déjà
             let user = await Users.findOne({ where: { email: enseignantData.email } });
 
             // Le compte prend son adresse comme identifiant (reprise de 0064) : il ne peut pas
@@ -280,8 +282,18 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 continue;
             }
 
-            if (!user) {
-                // Créer l'utilisateur
+            // Les changements de rôle passent par l'attribution (ADM-01, § 4.6).
+            if (user && !aRole(await avecRoles(user), "enseignant")) {
+                const error = (await estCompteGere(user.id_user))
+                    ? "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles"
+                    : "Le compte existant doit avoir le rôle enseignant";
+                results.errors.push({ email: enseignantData.email, error });
+                continue;
+            }
+
+            const compteNouveau = !user;
+            let password_hash = null;
+            if (compteNouveau) {
                 // Mot de passe du fichier (provisoire) ou aléatoire + invitation ; à changer à la connexion.
                 // Provisoire, il suit quand même la politique : il reste valable jusqu'à la première connexion
                 if (enseignantData.password) {
@@ -290,58 +302,45 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                         results.errors.push({ email: enseignantData.email, error: verification.errors[0] });
                         continue;
                     }
+                    password_hash = await hashPassword(String(enseignantData.password));
+                } else {
+                    password_hash = await empreinteInutilisable();
                 }
-                const password_hash = enseignantData.password ? await hashPassword(String(enseignantData.password)) : await empreinteInutilisable();
-
-                user = await Users.create({
-                    nom: enseignantData.nom,
-                    prenom: enseignantData.prenom,
-                    email: enseignantData.email,
-                    role: "enseignant",
-                    telephone: enseignantData.telephone || null,
-                    actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
-                    password_hash: password_hash,
-                    must_change_password: true,
-                });
-                if (!enseignantData.password) await envoyerInvitation(user, await creerLienInvitation(user));
-            } else if (user.role !== "enseignant") {
-                // Mettre à jour le rôle si nécessaire
-                await user.update({ role: "enseignant" });
             }
 
-            // Vérifier si l'enseignant existe déjà
-            const existingEnseignant = await Enseignant.findByPk(user.id_user);
-            if (existingEnseignant) {
-                results.errors.push({
-                    email: enseignantData.email,
-                    error: "Enseignant déjà existant",
-                });
-                continue;
-            }
-
-            // Créer l'enseignant
-            const enseignant = await Enseignant.create({
-                id_user: user.id_user,
-                specialite: enseignantData.specialite || null,
-                departement: enseignantData.departement || null,
+            // Nouveau compte et fiche : une transaction par ligne. L'invitation attend la validation.
+            let lien = null;
+            const fiche = {
+                id_user: null,
+                specialite: ligne.specialite,
+                departement: ligne.departement,
                 grade: enseignantData.grade || null,
                 bureau: enseignantData.bureau || null,
-                ...colonnesP3,
+                ...ligne.colonnes,
+            };
+            await enTransaction(async (transaction) => {
+                if (!user) {
+                    user = await Users.create({
+                        nom: enseignantData.nom, prenom: enseignantData.prenom, email: enseignantData.email,
+                        role: "enseignant", telephone: enseignantData.telephone || null,
+                        actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
+                        password_hash, must_change_password: true,
+                    }, { transaction });
+                }
+                if (await Enseignant.findByPk(user.id_user, { transaction })) throw new Error("Enseignant déjà existant");
+                fiche.id_user = user.id_user;
+                await Enseignant.create(fiche, { transaction });
+                if (compteNouveau && !enseignantData.password) lien = await creerLienInvitation(user, transaction);
             });
+            if (lien) await envoyerInvitation(user, lien);
 
-            const enseignantAvecUser = await Enseignant.findByPk(enseignant.id_user, {
-                include: [
-                    {
-                        model: Users,
-                        as: "user",
-                        attributes: { exclude: ["password_hash"] },
-                    },
-                ],
-            });
-
-            results.success.push(enseignantAvecUser);
+            results.success.push(await Enseignant.findByPk(user.id_user, {
+                include: [{ model: Users, as: "user", attributes: { exclude: ["password_hash"] } }],
+            }));
         } catch (error) {
-            console.error(`Erreur lors de la création de l'enseignant ${enseignantData.email}:`, error);
+            if (error.message !== "Enseignant déjà existant") {
+                console.error(`Erreur lors de la création de l'enseignant ${enseignantData.email}:`, error);
+            }
             results.errors.push({
                 email: enseignantData.email || "N/A",
                 error: error.message || "Erreur lors de la création",

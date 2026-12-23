@@ -1,6 +1,8 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Annonce, AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, Notification, Periode, ResponsableFiliere } from "../../models/index.js";
+import { reglerHorloge } from "../../services/annonces/plafondEmail.js";
 
 /**
  * Annonces ciblées (R1) : l'administration écrit à n'importe quelle portée, un responsable à sa
@@ -33,7 +35,7 @@ beforeAll(async () => {
     etudiantTp = await createUser("etudiant");
     etranger = await createUser("etudiant");
     fixture = await createPlanningFixture({ admin, enseignant, etudiant });
-    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
     await Appartenir.bulkCreate([
         { id_user_etudiant: etudiantTp.id_user, id_groupe: tp.id_groupe },
         { id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe },
@@ -100,7 +102,7 @@ describe("Publier", () => {
         expect((await (await loginAs(etudiant)).send("post", "/api/annonces", { titre: "x", corps: "y", portee: "etablissement" })).status).toBe(403);
         const adm = await loginAs(admin);
         expect((await adm.send("post", "/api/annonces", { titre: " ", corps: "y", portee: "etablissement" })).status).toBe(400);
-        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere });
+        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere });
         expect((await adm.send("post", "/api/annonces", { titre: "x", corps: "y", portee: "groupe", id_cible: vide.id_groupe })).status).toBe(422);
     });
 
@@ -173,8 +175,11 @@ describe("Pièce jointe", () => {
 
     test("refus : autre type, contenu qui ne correspond pas, autre auteur", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain")).status).toBe(415);
-        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(415);
+        const typeRefuse = await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain");
+        expect(typeRefuse.status).toBe(400);
+        expect(typeRefuse.body.message).toBe("Fichier : PDF, PNG, JPEG ou WebP seulement");
+        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(400);
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, idAnnonceGroupe, contenu, type, nom), { tailleMax: 5 * 1024 * 1024 });
         expect((await deposer(await loginAs(autreEnseignant), idAnnonceGroupe, PDF, "application/pdf")).status).toBe(403);
     });
 });
@@ -232,5 +237,66 @@ describe("Envoi aux classes fermé (lot EC-5)", () => {
         const res = await prof.send("post", "/api/annonces", { titre: "Salle changée", corps: "Le TD a lieu en LABO02.", portee: "groupe", id_cible: fixture.groupe.id_groupe });
         expect(res.status).toBe(201);
         process.env.ANNONCES_ENSEIGNANTS_ACTIVES = "false";
+    });
+});
+
+describe("Plafond des courriels (COU-12, question 5)", () => {
+    const jour = new Date("2099-04-01T12:00:00.000Z");
+    const lendemain = new Date("2099-04-02T12:00:00.000Z");
+    const message = {
+        titre: "Remise du dossier",
+        corps: "Apporter le dossier le 1er avril 2099.",
+        portee: "groupe",
+        id_cible: null,
+        envoyer_email: true,
+    };
+
+    const poserVingt = async (idAuteur) => {
+        const lignes = await Annonce.bulkCreate(Array.from({ length: 20 }, () => ({
+            titre: "Remise du dossier",
+            corps: "Annonce déjà comptée pour le 1er avril 2099.",
+            portee: "groupe",
+            id_cible: fixture.groupe.id_groupe,
+            public: "etudiants",
+            envoyer_email: true,
+            id_user_auteur: idAuteur,
+            createdAt: jour,
+            updatedAt: jour,
+        })));
+        await Annonce.update({ createdAt: jour }, { where: { id_annonce: lignes.map((l) => l.id_annonce) }, silent: true });
+    };
+
+    afterEach(() => reglerHorloge());
+
+    test("la 21e avec courriel est refusée, une annonce sans courriel passe, le lendemain aussi", async () => {
+        reglerHorloge(() => jour);
+        await poserVingt(enseignant.id_user);
+        const prof = await loginAs(enseignant);
+        const corps = { ...message, id_cible: fixture.groupe.id_groupe };
+        const refusee = await prof.send("post", "/api/annonces", corps);
+        expect(refusee.status).toBe(429);
+        expect(refusee.body.code).toBe("ANNONCES_EMAIL_QUOTA");
+        expect(await Annonce.count({ where: { id_user_auteur: enseignant.id_user, envoyer_email: true } })).toBe(20);
+
+        const sans = await prof.send("post", "/api/annonces", { ...corps, titre: "Sans courriel", envoyer_email: false });
+        expect(sans.status).toBe(201);
+
+        reglerHorloge(() => lendemain);
+        const apres = await prof.send("post", "/api/annonces", { ...corps, titre: "Lendemain" });
+        expect(apres.status).toBe(201);
+    });
+
+    test("l'administration n'est pas plafonnée", async () => {
+        reglerHorloge(() => jour);
+        await poserVingt(admin.id_user);
+        const res = await (await loginAs(admin)).send("post", "/api/annonces", { ...message, id_cible: fixture.groupe.id_groupe, titre: "Information", corps: "Message de l'administration, le 1er avril 2099." });
+        expect(res.status).toBe(201);
+    });
+
+    test("un responsable de filière n'est pas plafonné", async () => {
+        reglerHorloge(() => jour);
+        await poserVingt(responsable.id_user);
+        const res = await (await loginAs(responsable)).send("post", "/api/annonces", { ...message, id_cible: fixture.groupe.id_groupe, titre: "Réunion", corps: "Message du responsable, le 1er avril 2099." });
+        expect(res.status).toBe(201);
     });
 });

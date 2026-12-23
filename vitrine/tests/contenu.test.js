@@ -117,9 +117,10 @@ test('QJE-15 : l\'ordre français du tableau, sans le terminal, les trois langue
   assert.notEqual(arabe.jeux.groupes[0].cartes[0].accroche, accroches['big-o-lab']);
 });
 
-// VIT-18 : les phrases validées par le chef le 19 nov. (plan docs/conception/vitrine/vit-18-textes-exacts.md, § 3)
+// VIT-18 : les phrases validées par le chef le 19 nov. (plan docs/conception/vitrine/vit-18-textes-exacts.md, § 3).
+// VIT-31 remplace la phrase d'ouverture ; validée par le chef le 8 déc.
 const PHRASES_EXACTES = [
-  ['accueil', 'Pour l\'enseignement supérieur et la formation professionnelle, Planner calcule l\'emploi du temps et accompagne chaque séance. Le collège et le lycée arrivent bientôt.'],
+  ['accueil', 'Pour le supérieur et la formation professionnelle, Planner place les cours, les TD et les TP selon les règles de l\'établissement ; le collège et le lycée arrivent bientôt.'],
   ['accueil', 'Quand une séance ne trouve pas sa place, Planner dit ce qui la bloque, et où le corriger.'],
   ['accueil', 'L\'enseignant coche chaque étudiant : présent, en retard ou absent. S\'il le veut, il affiche un QR code, que les étudiants scannent avec l\'application Planner. Le code change toutes les 30 secondes.'],
   ['accueil', 'Dix types de questions, avec images, sons et vidéos. Six se jouent en direct, les dix à son rythme.'],

@@ -215,6 +215,9 @@ describe("Calendrier académique", () => {
     });
 
     test("génération des fériés marocains : fêtes lunaires à confirmer, sans doublon si on relance", async () => {
+        const choix = await clients.admin.send("put", "/api/etablissement", { pays_feries: "MA" });
+        expect(choix.status).toBe(200);
+
         const premiere = await clients.admin.send("post", `/api/calendrier/annees/${annee.id_annee}/feries`);
         expect(premiere.status).toBe(201);
         expect(premiere.body.crees).toBeGreaterThan(10);

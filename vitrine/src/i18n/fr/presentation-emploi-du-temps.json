@@ -4,17 +4,29 @@
     "calcul": {
       "titre": "Calculer l’emploi du temps",
       "description": "Choisissez une période et les filières à inclure, puis lancez le calcul.",
-      "image": "Formulaire de génération avec la période et les filières sélectionnées."
+      "image": "Formulaire de génération avec la période et les filières sélectionnées.",
+      "etapes": [
+        "Dans « Générer », choisissez la période et les filières à inclure.",
+        "Lancez le calcul et attendez le rapport de génération."
+      ]
     },
     "rapport": {
       "titre": "Lire le rapport de génération",
       "description": "Retrouvez les séances créées et les points à corriger. Les liens du rapport mènent aux réglages concernés.",
-      "image": "Résumé du calcul et liste des points à corriger."
+      "image": "Résumé du calcul et liste des points à corriger.",
+      "etapes": [
+        "Consultez les séances créées et ouvrez les points à corriger."
+      ]
     },
     "publication": {
       "titre": "Publier les changements du mois",
       "description": "Dans l’emploi du temps du mois, vérifiez les classes concernées et confirmez la publication pour la filière.",
-      "image": "Emploi du temps du mois avec les classes dont les changements attendent la publication."
+      "image": "Emploi du temps du mois avec les classes dont les changements attendent la publication.",
+      "etapes": [
+        "Ouvrez les emplois du temps générés et vérifiez la grille d’une classe.",
+        "Dans l’emploi du temps du mois, sélectionnez une classe de la filière et publiez.",
+        "Téléchargez l’emploi du temps en PDF ou Excel, ou abonnez-vous à l’agenda dans les paramètres."
+      ]
     },
     "report": {
       "titre": "Demander le report d’une séance",
@@ -23,18 +35,7 @@
     }
   },
   "guide": {
-    "lien": "Voir le guide",
-    "titre": "Comment calculer et publier un emploi du temps",
-    "etapes": [
-      "Dans « Générer », choisissez la période et les filières à inclure.",
-      "Lancez le calcul et attendez le rapport de génération.",
-      "Consultez les séances créées et ouvrez les points à corriger.",
-      "Ouvrez les emplois du temps générés et vérifiez la grille d’une classe.",
-      "Dans l’emploi du temps du mois, sélectionnez une classe de la filière et publiez.",
-      "Téléchargez l’emploi du temps en PDF ou Excel, ou abonnez-vous à l’agenda dans les paramètres."
-    ],
-    "grille": "Grille de l’emploi du temps généré pour une classe.",
-    "mois": "Imprimer / PDF"
+    "lien": "Voir le guide"
   },
   "faq": {
     "titre": "Questions sur l’emploi du temps",
@@ -44,12 +45,20 @@
         "reponse": "Les étudiants voient la version publiée du mois. L’administration ou le responsable de filière publie les nouvelles séances après vérification."
       },
       {
-        "question": "Que se passe-t-il si certains enseignements restent incomplets ?",
-        "reponse": "Le rapport indique les enseignements incomplets et les points à corriger. Les liens ouvrent les écrans correspondants."
+        "question": "Toutes les séances seront-elles placées ?",
+        "reponse": "Pas toujours. Le rapport indique les enseignements incomplets et les points à corriger. Les liens ouvrent les écrans correspondants."
       },
       {
-        "question": "Un enseignant peut-il déplacer une séance ?",
-        "reponse": "L’enseignant propose un créneau libre. L’administration examine la demande."
+        "question": "Peut-on modifier après le calcul ?",
+        "reponse": "Oui. Chaque calcul est gardé en version, et vous revenez à une version précédente quand vous le voulez. Pour déplacer une séance, l'enseignant propose un créneau libre, et l'administration examine la demande. Après un changement de réglage, vous relancez le calcul."
+      },
+      {
+        "question": "Les données sont-elles protégées ?",
+        "reponse": "Chacun n'ouvre que ce que son rôle permet. La double authentification protège la connexion, et elle est obligatoire pour l'administration. Les connexions sont notées dans un journal que l'administration consulte.",
+        "lien": {
+          "texte": "Sécurité et données",
+          "page": "securite"
+        }
       }
     ]
   }

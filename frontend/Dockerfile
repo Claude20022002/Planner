@@ -22,7 +22,7 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ── Stage 2 : Nginx sécurisé ─────────────────────────────────────────────────
-FROM nginx:1.27-alpine
+FROM nginx:1.30.9-alpine
 LABEL maintainer="HESTIM Planner" \
       description="Frontend React/Vite servi par Nginx"
 

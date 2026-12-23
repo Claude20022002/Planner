@@ -1,5 +1,7 @@
+/** Génération automatique en tâche de fond, avec suivi de la semaine type et du déploiement. */
 import { Filiere, GenerationSession, Periode } from "../../../models/index.js";
 import { ErreurMetier } from "../../planning/enseignements.js";
+import { prendreVerrouPlanning } from "../../planning/structurePlanifiee.js";
 import { dateDesContraintes, preparerContraintes } from "../../moteur/contraintes/avantGeneration.js";
 import { bilanDesContraintes } from "../../moteur/contraintes/bilan.js";
 import { exigerValeursCoherentes } from "../../moteur/valeurs/validation.js";
@@ -7,12 +9,13 @@ import { lirePoidsDuSolveur } from "../../moteur/valeurs/poidsDuSolveur.js";
 import { construireProbleme, pourLeSolveur } from "./probleme.js";
 import { arreterCalcul, attendreSolution, lancerCalcul } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
-import { aCorriger, dureeAutomatique, resume } from "./rapport.js";
+import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
 import { accorder } from "../../../../shared/accords.js";
+import { contexteCourant } from "../../../contexte/etablissement.js";
+import { preuvesCalcul, preuvesPreparation, preuvesRefus } from "./preuvesGeneration.js";
 
 /**
- * Génération automatique par Timefold (phase E), en tâche de fond : construction du problème,
- * calcul de la semaine type par le service `solver/`, puis déploiement sur le semestre sous les
+ * Le service `solver/` calcule la semaine type. Planner la déploie sur le semestre sous les
  * règles de la phase B. L'avancement et le rapport final vivent dans GenerationSession, que le
  * frontend interroge, avec l'étape en cours (config.etape : preparation, calcul, placement ; R-4).
  * Sans durée demandée, la durée du calcul suit la taille du problème (rapport.js).
@@ -22,17 +25,25 @@ import { accorder } from "../../../../shared/accords.js";
 
 // Calculs en cours (pour l'arrêt anticipé, et pour que les tests attendent la fin)
 const enCours = new Map();
+const travailCourant = (id) => {
+    const travail = enCours.get(Number(id));
+    return travail?.ecole === contexteCourant().sequelize ? travail : null;
+};
 
 const majSession = (session, champs) => session.update(champs).catch(() => {});
 
 /** Passe à une étape lisible (preparation, calcul, placement), avec l'avancement et le message. */
 const etape = (session, cle, champs) => majSession(session, { ...champs, config: { ...(session.config || {}), etape: cle } });
 
-const executer = async (session, { id_periode, id_filieres, dureeSecondes, user }) => {
+const executer = async (session, { id_periode, id_filieres, dureeSecondes, user }, liberer) => {
     const debut = Date.now();
+    const explications = { etatPreparation: null, lignes: [] };
     try {
         await etape(session, "preparation", { progress: 5, last_message: "Préparation : enseignements, salles et disponibilités" });
-        const { probleme, index, exclus, avertissements, periode } = await construireProbleme({ id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60 });
+        const { probleme, index, exclus, exclusionsDetaillees, avertissements, periode, selectionVide } = await construireProbleme({
+            id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60,
+        });
+        Object.assign(explications, preuvesPreparation({ exclus: exclusionsDetaillees ?? exclus, avertissements, selectionVide, index }));
         const aPlacer = probleme.lecons.filter((l) => !l.epinglee).length;
         if (!aPlacer) {
             throw new ErreurMetier(exclus.length ? "Aucun enseignement à placer : tous sont déjà planifiés ou sans enseignant" : "Aucun enseignement sur cette période", 400);
@@ -55,7 +66,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
 
         await etape(session, "placement", { progress: 75, last_message: "Placement des séances sur les semaines du semestre" });
         const filieres = id_filieres.length ? await Filiere.findAll({ where: { id_filiere: id_filieres }, attributes: ["code_filiere"] }) : [];
-        const libelle = `Timefold ${periode.code} ${periode.annee?.libelle ?? ""}${filieres.length ? ` · ${filieres.map((f) => f.code_filiere).join(", ")}` : ""}`.trim();
+        const libelle = `Génération automatique ${periode.code} ${periode.annee?.libelle ?? ""}${filieres.length ? ` · ${filieres.map((f) => f.code_filiere).join(", ")}` : ""}`.trim();
         const deploiement = await deployerSemaineType({
             periode,
             placements: etat.lecons,
@@ -72,10 +83,12 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
 
         const nonPlaces = deploiement.enseignements.filter((e) => !e.complet);
         const leconsEnConflit = (etat.leconsEnConflit ?? []).filter((l) => index[l]).map((l) => index[l].module);
+        const calcul = origineCalcul(etat);
         const rapport = {
             // Ce que lit l'administration (M-3) : des chiffres positifs, puis quoi corriger et où
             resume: resume({ enseignements: deploiement.enseignements, exclus, creees: deploiement.creees }),
             a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit }),
+            ...bilanCalcul({ calcul, etat, index, probleme }),
             // Ancien champ, lu par l'écran actuel en attendant le résumé : les conflits à l'arrivée (toujours 0),
             // et non plus le score interne du solveur, qui affichait « −142 »
             regles_dures_enfreintes: 0,
@@ -103,15 +116,29 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
             nb_non_placees: nonPlaces.length + exclus.length,
             nb_conflits: 0,
             duration_ms: Date.now() - debut,
-            config: { ...(session.config || {}), rapport },
+            config: {
+                ...(session.config || {}), calcul, rapport,
+                explications: { ...explications, lignes: [...explications.lignes, ...preuvesCalcul({ etat, probleme, index }), ...deploiement.preuves] },
+            },
         });
     } catch (error) {
         // Un refus du contrôle de place garde tous ses manques dans le rapport, pour l'écran
-        const rapportRefus = error.code === "VALEURS_INVALIDES" ? { refus_valeurs: error.refus } : error.refus ? { refus_place: error.refus } : {};
-        const config = error.refus ? { ...(session.config || {}), ...rapportRefus } : session.config;
+        const refus = error.refus?.map((ligne) => {
+            const ancien = { ...ligne };
+            delete ancien.reglages;
+            delete ancien.libelleCible;
+            delete ancien.plages;
+            return ancien;
+        });
+        const rapportRefus = refus ? { [error.code === "VALEURS_INVALIDES" ? "refus_valeurs" : "refus_place"]: refus } : {};
+        const config = {
+            ...(session.config || {}), ...rapportRefus,
+            explications: { ...explications, lignes: [...explications.lignes, ...preuvesRefus(error)] },
+        };
         await session.update({ status: "failed", progress: 100, last_message: error.message.slice(0, 250), duration_ms: Date.now() - debut, config }).catch(() => {});
     } finally {
         enCours.delete(session.id_generation_session);
+        await liberer().catch(() => {});
     }
 };
 
@@ -120,34 +147,42 @@ export const lancerGeneration = async ({ id_periode, id_filieres = [], dureeSeco
     if (enCours.size) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
     const periode = await Periode.findByPk(id_periode);
     if (!periode) throw new ErreurMetier("Période introuvable", 404);
-    const session = await GenerationSession.create({
-        label: `Génération Timefold ${periode.code}`,
-        date_debut: periode.date_debut,
-        date_fin: periode.date_fin,
-        status: "running",
-        progress: 1,
-        last_message: "Génération démarrée",
-        config: { moteur: "timefold", id_periode, id_filieres, dureeSecondes },
-        id_user_admin: user.id_user,
-    });
-    const travail = { calcul: null };
+    // EDT-01 : la structure ne change pas entre sa lecture et le déploiement des séances
+    const liberer = await prendreVerrouPlanning();
+    let session;
+    try {
+        session = await GenerationSession.create({
+            label: `Génération automatique ${periode.code}`,
+            date_debut: periode.date_debut,
+            date_fin: periode.date_fin,
+            status: "running",
+            progress: 1,
+            last_message: "Génération démarrée",
+            config: { moteur: "timefold", id_periode, id_filieres, dureeSecondes },
+            id_user_admin: user.id_user,
+        });
+    } catch (erreur) {
+        await liberer();
+        throw erreur;
+    }
+    const travail = { calcul: null, ecole: contexteCourant().sequelize };
     enCours.set(session.id_generation_session, travail);
-    travail.promesse = executer(session, { id_periode, id_filieres, dureeSecondes, user });
+    travail.promesse = executer(session, { id_periode, id_filieres, dureeSecondes, user }, liberer);
     return session;
 };
 
 /** Arrêt anticipé : le solveur garde sa meilleure solution, qui est ensuite déployée. */
 export const arreterGeneration = async (idSession) => {
-    const travail = enCours.get(Number(idSession));
+    const travail = travailCourant(idSession);
     if (!travail?.calcul) throw new ErreurMetier("Aucun calcul en cours pour cette génération", 400);
     await arreterCalcul(travail.calcul);
 };
 
 /** Avancement tenu en mémoire pendant le déploiement (voir `executer`), ou null. */
-export const progressionEnMemoire = (idSession) => enCours.get(Number(idSession))?.progression ?? null;
+export const progressionEnMemoire = (idSession) => travailCourant(idSession)?.progression ?? null;
 
 /** Supervision (lot ME-21) : nombre de générations en cours dans ce processus. */
 export const generationsEnCours = () => enCours.size;
 
 /** Pour les tests : attend la fin d'une génération lancée dans ce processus. */
-export const attendreGeneration = async (idSession) => enCours.get(Number(idSession))?.promesse;
+export const attendreGeneration = async (idSession) => travailCourant(idSession)?.promesse;

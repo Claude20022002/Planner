@@ -2,6 +2,7 @@ import { Affectation, Cours, CoursComposante, Enseignement } from "../models/ind
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
 import { accorder } from "../../shared/accords.js";
+import { change, ecrireStructure, exigerNonPlanifiee } from "../services/planning/structurePlanifiee.js";
 
 /**
  * Composantes d'un module (CM, TD, TP, Projet) : volume, groupe visé, salle requise,
@@ -21,6 +22,9 @@ const COMPOSANTE_FIELDS = [
     "semaine_fin",
     "seances_par_semaine",
 ];
+
+// EDT-01 : ce que lit le calcul, figé une fois des séances générées ; la mention reste libre
+const CHAMPS_PLANIFICATION = COMPOSANTE_FIELDS.filter((champ) => champ !== "mention");
 
 const introuvable = (res, id) =>
     res.status(404).json({ message: "Composante non trouvée", error: `Aucune composante avec l'ID ${id}` });
@@ -89,7 +93,14 @@ export const updateComposante = asyncHandler(async (req, res) => {
         }
     }
 
-    await composante.update(data);
+    if (change(composante, data, CHAMPS_PLANIFICATION)) {
+        await ecrireStructure(async (transaction) => {
+            await exigerNonPlanifiee({ composantes: [composante.id_composante] }, transaction);
+            await composante.update(data, { transaction });
+        });
+    } else {
+        await composante.update(data);
+    }
     res.json({ message: "Composante mise à jour", composante });
 });
 
@@ -98,10 +109,15 @@ export const deleteComposante = asyncHandler(async (req, res) => {
     const composante = await CoursComposante.findByPk(req.params.id);
     if (!composante) return introuvable(res, req.params.id);
 
-    const enseignements = await Enseignement.findAll({ where: { id_composante: composante.id_composante }, attributes: ["id_enseignement"] });
-    const seances = enseignements.length
-        ? await Affectation.count({ where: { id_enseignement: enseignements.map((e) => e.id_enseignement) } })
-        : 0;
+    const seances = await ecrireStructure(async (transaction) => {
+        await exigerNonPlanifiee({ composantes: [composante.id_composante] }, transaction);
+        const enseignements = await Enseignement.findAll({ where: { id_composante: composante.id_composante }, attributes: ["id_enseignement"], transaction });
+        const n = enseignements.length
+            ? await Affectation.count({ where: { id_enseignement: enseignements.map((e) => e.id_enseignement) }, transaction })
+            : 0;
+        if (!n) await composante.destroy({ transaction });
+        return n;
+    });
     if (seances > 0) {
         return res.status(409).json({
             message: "Composante utilisée",
@@ -109,6 +125,5 @@ export const deleteComposante = asyncHandler(async (req, res) => {
         });
     }
 
-    await composante.destroy();
     res.json({ message: "Composante supprimée" });
 });

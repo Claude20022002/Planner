@@ -23,7 +23,7 @@ beforeAll(async () => {
     prof = await createUser("enseignant");
     etu = await createUser("etudiant");
     fixture = await createPlanningFixture({ admin });
-    td1 = await Groupe.create({ niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, nom_groupe: "TD1", id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "td" });
+    td1 = await Groupe.create({ niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, nom_groupe: "TD1", id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "td" });
     await Appartenir.create({ id_user_etudiant: etu.id_user, id_groupe: td1.id_groupe });
     const composante = await CoursComposante.create({ id_cours: fixture.cours.id_cours, type: "TD", volume_heures: 21, niveau_groupe: "td" });
     const enseignement = await Enseignement.create({ id_composante: composante.id_composante, heures_prevues: 20 });

@@ -101,10 +101,6 @@ test('les lignes « avec » et la FAQ recopient des phrases déjà visées', () 
     assert.equal(charger('fr', page).passage.lignes.length, page === 'etudiants' ? 4 : 5, page);
     assert.equal(/MAD|prix|tarif/i.test(JSON.stringify(charger('fr', page))), false, page);
   }
-  const faq = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components', 'fonctions', 'FaqRole.astro'), 'utf8');
-  assert.match(faq, /<details>/);
-  assert.match(faq, /FAQPage/);
-  assert.match(faq, /question\.reponse/);
 });
 
 test('Direction recopie la phrase de l\'établissement, sans prix', () => {

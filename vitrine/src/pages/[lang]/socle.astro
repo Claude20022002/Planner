@@ -6,11 +6,10 @@ import Gabarit from '../../components/socle/Gabarit.astro';
 import Section from '../../components/socle/Section.astro';
 import Titre from '../../components/socle/Titre.astro';
 import BoutonPrincipal from '../../components/socle/BoutonPrincipal.astro';
-import CadreAppareil from '../../components/socle/CadreAppareil.astro';
+import CadreOrdinateur from '../../components/socle/CadreOrdinateur.astro';
 import Presentation from '../../components/fonctions/Presentation.astro';
 import GrilleCartes from '../../components/fonctions/GrilleCartes.astro';
 import FinDePage from '../../components/fonctions/FinDePage.astro';
-import IllustrationStatistiques from '../../components/fonctions/IllustrationStatistiques.astro';
 import { fonctionnalites } from '../../components/catalogue/registre.js';
 import { traductions } from '../../i18n/index.js';
 import { cheminsLangues, chemin } from '../../i18n/langues.js';
@@ -23,6 +22,8 @@ const etab = traductions(lang, 'etablissement');
 const appli = traductions(lang, 'application');
 const titre = commun('socle.titre');
 const comptes = fonctionnalites(lang).find((entree) => entree.id === 'comptes');
+const langueCapture = lang === 'en' ? 'en' : 'fr';
+const occupation = `/captures/occupation-salles/${langueCapture}`;
 const sommaire = [
   { href: '#etablissement', texte: commun('socle.etablissement') },
   { href: '#personnes', texte: commun('socle.personnes') },
@@ -40,9 +41,12 @@ const sommaire = [
   <div id="etablissement">
     <Presentation id="statistiques" ton="gris" surtitre={etab('statistiques.surtitre')} titre={etab('statistiques.titre')}
       texte={etab('statistiques.texte')} points={etab('statistiques.points')}>
-      <CadreAppareil type="ordinateur" label={etab('statistiques.illustration.label')}>
-        <IllustrationStatistiques t={etab} />
-      </CadreAppareil>
+      <CadreOrdinateur
+        petite={{ src: `${occupation}-720.webp`, largeur: 720 }}
+        grande={{ src: `${occupation}-1440.webp`, largeur: 1440, hauteur: 900 }}
+        alt={etab('statistiques.capture')}
+        tailles="(min-width: 900px) 40rem, 90vw"
+      />
     </Presentation>
     <GrilleCartes id="quotidien" surtitre={etab('quotidien.surtitre')} titre={etab('quotidien.titre')} cartes={etab('quotidien.cartes')}
       icones={[DoorOpen, ClipboardCheck, MapPinned, FileSpreadsheet, UsersRound, Palette]} />

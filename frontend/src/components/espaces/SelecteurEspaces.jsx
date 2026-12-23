@@ -1,11 +1,13 @@
+/** Affiche le sélecteur des espaces accessibles au compte. */
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, ButtonBase, IconButton, Popover, Tooltip } from '@mui/material';
+import { Box, Button, ButtonBase, IconButton, Popover, Tooltip } from '@mui/material';
 import { Apps, CalendarMonth, LocalLibrary, NorthEast, Quiz } from '@mui/icons-material';
 import { ESPACES, adresseEspace } from '../../../../shared/espaces.js';
 import { libelle } from '../../../../shared/jeux/catalogue.js';
 import useClassQuiz from '../../hooks/useClassQuiz';
+import { adresseArrivee } from '../../routes/arrivee';
 import { ds } from '../../design-system/tokens';
 
 const ICONES = { calendar: CalendarMonth, library: LocalLibrary, quiz: Quiz };
@@ -20,7 +22,7 @@ const estDansPlanner = (adresse) => typeof adresse === 'string' && adresse.start
  * un geste pour l'ouvrir, un pour choisir. Même liste et même ordre que dans StudyLib, ClassQuiz
  * et l'application mobile (shared/espaces.js). Habillé en petit panneau des départs.
  */
-export default function SelecteurEspaces({ role, sx }) {
+export default function SelecteurEspaces({ role, sx, avecLibelle = false }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const bouton = useRef(null);
@@ -35,25 +37,21 @@ export default function SelecteurEspaces({ role, sx }) {
     if (espace.code === courant) return;
     // Planner est cette application, comme « Mes quiz » de l'enseignant ; la bibliothèque et le
     // quiz des étudiants sont d'autres applications
-    if (espace.code === 'planner') navigate(role ? `/dashboard/${role}` : '/');
+    if (espace.code === 'planner') navigate(adresseArrivee(role));
     else if (estDansPlanner(espace.adresse)) navigate(espace.adresse);
     else window.location.assign(espace.adresse);
   };
 
+  const propsBouton = { ref: bouton, onClick: () => setOuvert(true), 'aria-haspopup': true, 'aria-expanded': ouvert };
   return (
     <>
-      <Tooltip title={t('espaces.ouvrir')}>
-        <IconButton
-          ref={bouton}
-          onClick={() => setOuvert(true)}
-          aria-label={t('espaces.ouvrir')}
-          aria-haspopup="true"
-          aria-expanded={ouvert}
-          sx={{ color: 'inherit', ...sx }}
-        >
-          <Apps />
-        </IconButton>
-      </Tooltip>
+      {avecLibelle ? (
+        <Button {...propsBouton} color="inherit" startIcon={<Apps />} sx={sx}>{t('applications.espaces')}</Button>
+      ) : (
+        <Tooltip title={t('espaces.ouvrir')}>
+          <IconButton {...propsBouton} aria-label={t('espaces.ouvrir')} sx={{ color: 'inherit', ...sx }}><Apps /></IconButton>
+        </Tooltip>
+      )}
       <Popover
         open={ouvert}
         anchorEl={bouton.current}

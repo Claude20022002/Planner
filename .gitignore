@@ -52,3 +52,24 @@ shared/icones/apercu.html
 
 # Graphe local de Graphify (régénéré, ne se versionne pas)
 graphify-out/
+
+# Dépôt public (décision du 17 déc. 2026) : archives, exports et clés restent hors du dépôt ;
+# scripts/verifier-sensible.mjs les arrête aussi avant le commit et dans la CI.
+*.zip
+*.7z
+*.rar
+*.csv
+*.tsv
+*.ods
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sqlite
+*.sqlite3
+*.bundle
+*.apk
+*.aab
+prive/
+donnees-reelles/

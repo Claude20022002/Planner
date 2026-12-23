@@ -28,6 +28,7 @@ Un problème voisin de celui des cours : mêmes ressources, autres variables (da
 | `EXA.EPREUVE.MATERIEL` | Matériel spécialisé | Matériel exigé par l'épreuve. | donnee | liste_references | — | pédagogique, individuel (epreuve) | non | — | 2 | — | etablissement | periode | absent | 10.19 |
 | `EXA.EPREUVE.CORRECTION` | Temps de correction | Temps qui rend un enseignant moins disponible après l'épreuve. | donnee | duree_min | — | pédagogique, individuel (epreuve) | non | — | 4 | — | etablissement | periode | absent | 10.20 |
 | `EXA.EPREUVE.ENSEIGNANTS_SURVEILLENT` | Les enseignants surveillent | Sinon, la surveillance revient à l'administration. | donnee | booleen | `false` | global | non | — | 2 | — | etablissement | periode | plan (fichier 06, § 6.1) | ajout |
+| `EXA.EPREUVE.DELAI_CONVOCATION` | Délai de convocation | Minutes entre l'heure de convocation et le début de l'épreuve. Sans valeur, la convocation donne l'heure de début. | donnee | duree_min | — | global | non | — | 2 | — | etablissement | periode | parametre (services/planning/convocations.js (EDT-06)) | ajout |
 
 ## Règles des examens
 

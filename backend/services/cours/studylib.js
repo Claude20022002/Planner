@@ -1,3 +1,4 @@
+/** Client StudyLib pour les dépôts, les fiches et les liens de l'espace de cours. */
 import { ACCESS_COOKIE } from "../../config/authCookies.js";
 import { signerJetonService } from "../../utils/jetons.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -16,9 +17,10 @@ const DELAI_MS = 60_000;
 export const TAILLE_MAX_DEPOT = 21 * 1024 * 1024;
 
 // Remplaçable dans les tests (même principe que le client du service de quiz)
-let client = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(DELAI_MS) });
+const clientHttp = (url, options) => fetch(url, { ...options, signal: options.signal ?? AbortSignal.timeout(DELAI_MS) });
+let client = clientHttp;
 export const definirClientStudyLib = (fn) => {
-    client = fn ?? ((url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(DELAI_MS) }));
+    client = fn ?? clientHttp;
 };
 
 /** Jeton de l'utilisateur pour cette requête (cookie du site ou Bearer de l'application). */
@@ -81,8 +83,10 @@ export const chercherDocuments = async (jeton, q) => {
 };
 
 /** Document vu par l'utilisateur : le sien, ou un document publié de la Bibliothèque. */
-export const lireDocument = async (jeton, id) => {
-    const { status, corps } = await appeler(`/classe/documents/${encodeURIComponent(id)}`, { method: "GET", headers: { Authorization: `Bearer ${jeton}` } });
+export const lireDocument = async (jeton, id, signal) => {
+    const { status, corps } = await appeler(`/classe/documents/${encodeURIComponent(id)}`, {
+        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal, redirect: "error" }),
+    });
     if (status !== 200 || !corps?.data) throw echec(status, corps);
     return corps.data;
 };
@@ -100,9 +104,11 @@ export const supprimerDocument = async (jeton, id) => {
 };
 
 /** Lien signé de 5 minutes, pour un utilisateur dont Planner a vérifié les droits. */
-export const lienDocument = async (id, idUser) => {
+export const lienDocument = async (id, idUser, signal) => {
     const jeton = signerJetonService({ scope: "document:lien", doc: id, sub: idUser });
-    const { status, corps } = await appeler(`/interne/documents/${encodeURIComponent(id)}/lien`, { method: "GET", headers: { Authorization: `Bearer ${jeton}` } });
+    const { status, corps } = await appeler(`/interne/documents/${encodeURIComponent(id)}/lien`, {
+        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal, redirect: "error" }),
+    });
     if (status !== 200 || typeof corps?.url !== "string") throw echec(status, corps);
     return corps.url;
 };

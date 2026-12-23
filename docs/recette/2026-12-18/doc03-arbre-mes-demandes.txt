@@ -1,0 +1,77 @@
+- link "Aller au contenu":
+  - /url: "#contenu"
+- navigation "Menu":
+  - text: Planner
+  - img "Planner"
+  - link "Toutes les applications":
+    - /url: /applications
+  - heading "Emploi du temps" [level=2]
+  - list:
+    - listitem:
+      - button "Tableau"
+    - listitem:
+      - button "Emploi du temps"
+    - listitem:
+      - button "Mes examens"
+    - listitem:
+      - button "Offres de stage"
+    - listitem:
+      - button "Documents vérifiables"
+    - listitem:
+      - button "Conventions de stage"
+    - listitem:
+      - button "Avis de stage"
+    - listitem:
+      - button "Idées de projet"
+    - listitem:
+      - button "Anciens élèves"
+    - listitem:
+      - button "Liens de l’école"
+  - button "Applications"
+  - button "PN Prenom4 Nom4 etudiant4@hestim.test":
+    - text: PN
+    - paragraph: Prenom4 Nom4
+    - text: etudiant4@hestim.test
+  - group "Langue":
+    - button "Français" [pressed]: FR
+    - button "English": EN
+  - button "Mode sombre"
+  - button "Se déconnecter"
+- banner:
+  - link "Toutes les applications":
+    - /url: /applications
+  - navigation "Applications":
+    - list:
+      - listitem:
+        - link "Applications":
+          - /url: /applications
+      - listitem:
+        - link "Emploi du temps":
+          - /url: /dashboard/etudiant
+  - heading "Documents vérifiables" [level=1]
+  - button "Aide"
+  - button "Changer d’espace"
+  - button "Votre compte"
+  - button "Notifications": "13"
+- main:
+  - heading "Documents vérifiables" [level=2]
+  - tablist "Documents vérifiables":
+    - tab "Mes demandes" [selected]
+    - tab "Registre"
+  - tabpanel "Mes demandes":
+    - button "Demander un document"
+    - link "Bulletin":
+      - /url: /demandes/6
+    - paragraph: Envoyée · 18/12/2026 11:52
+    - link "Attestation de scolarité":
+      - /url: /demandes/5
+    - paragraph: En cours · 18/12/2026 11:43
+    - link "Attestation fictive de fin d’études":
+      - /url: /demandes/3
+    - paragraph: Prête · 18/12/2026 11:41
+    - link "Convention de stage":
+      - /url: /demandes/2
+    - paragraph: Bloquée · 18/12/2026 11:41
+    - link "Bulletin":
+      - /url: /demandes/1
+    - paragraph: Prête · 18/12/2026 11:41

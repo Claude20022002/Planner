@@ -1109,6 +1109,17 @@ try {
 
 ---
 
+### PATCH `/api/notifications/lire` - Marquer une liste du compte
+
+Corps `{ "ids": [1, 2] }` : de 1 à 100 entiers, ceux du compte connecté. La réponse `{ "marquees": 1 }` est le nombre de lignes passées à lues. Un identifiant d'un autre compte ne change rien et n'est pas cité. Liste vide, valeur non entière ou plus de 100 identifiants : 400.
+
+```javascript
+const response = await api.patch("/notifications/lire", { ids: [12, 15] });
+console.log(response.data.marquees);
+```
+
+---
+
 ### PATCH `/api/notifications/:id/lire` - Marquer comme lue
 
 **Requête Axios:**

@@ -3,6 +3,7 @@ import { Cours, CoursComposante, Filiere, Users } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { ecrireStructure, exigerNonPlanifiee } from "../services/planning/structurePlanifiee.js";
 import { normaliserTypeComposante, periodeDuSemestre } from "../config/referentiel.js";
 
 /**
@@ -167,7 +168,12 @@ export const deleteCours = asyncHandler(async (req, res) => {
         });
     }
 
-    await cours.destroy();
+    // Les composantes et enseignements partent en cascade : refusé s'ils ont des séances générées (EDT-01)
+    await ecrireStructure(async (transaction) => {
+        const composantes = await CoursComposante.findAll({ where: { id_cours: cours.id_cours }, attributes: ["id_composante"], transaction });
+        await exigerNonPlanifiee({ composantes: composantes.map((c) => c.id_composante) }, transaction);
+        await cours.destroy({ transaction });
+    });
 
     res.json({
         message: "Cours supprimé avec succès",

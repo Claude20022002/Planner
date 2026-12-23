@@ -58,7 +58,9 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     await etu.goto("/notifications");
     await expect(etu.getByText("Séance modifiée").first()).toBeVisible();
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible();
-    await etu.goto("/emploi-du-temps/etudiant");
+    // La semaine de la séance, pas la semaine en cours : préparée un dimanche avant minuit, la « séance
+    // du jour » est la veille du lundi où le test tourne, donc dans la semaine précédente (CI du 6 déc.)
+    await etu.goto(`/emploi-du-temps/etudiant?date=${seance.date}`);
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible({ timeout: 15_000 });
 
     // L'enseignante : même chose
@@ -66,7 +68,7 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
     await prof.goto("/notifications");
     await expect(prof.getByText("Séance modifiée").first()).toBeVisible();
-    await prof.goto("/emploi-du-temps/enseignant");
+    await prof.goto(`/emploi-du-temps/enseignant?date=${seance.date}`);
     await expect(prof.getByText(nouvelle.nom_salle).first()).toBeVisible({ timeout: 15_000 });
   } finally {
     const retour = await deplacer(affectation.id_salle);
@@ -85,7 +87,10 @@ test("Mes classes : les supports de cours s'ouvrent dans l'espace de la classe",
 
   await page.getByRole("button", { name: "Supports de cours" }).first().click();
   await expect(page).toHaveURL(/\/mes-classes\/\d+\/\d+$/);
-  await expect(page.getByRole("heading", { name: seance.cours, exact: true })).toBeVisible({ timeout: 15_000 });
+  // Le titre de l'espace de la classe est un titre de niveau 2 ; les cartes de « Mes classes » portent
+  // le même nom de module en niveau 3 (IIA-3A et IIA-3B : deux classes d'Algorithmique). Sans le niveau,
+  // l'attente se résolvait sur deux éléments et échouait en mode strict (CI du 7 déc.).
+  await expect(page.getByRole("heading", { name: seance.cours, exact: true, level: 2 })).toBeVisible({ timeout: 15_000 });
 });
 
 test("Paramètres : un seul thème ; une préférence StudyLib ancienne est ignorée, clair et sombre changent le menu", async ({ page }) => {

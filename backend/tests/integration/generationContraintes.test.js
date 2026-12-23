@@ -1,10 +1,13 @@
-import http from "http";
+/** Vérifie les contraintes déclarées envoyées au solveur et leur bilan. */
+import { jest } from "@jest/globals";
+import { creerRecetteSolveur } from "./helpers/recetteSolveur.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import {
+    Affectation,
     AnneeUniversitaire,
     Campus,
     ContrainteDeclaree,
@@ -22,19 +25,15 @@ import {
 } from "../../models/index.js";
 import { attendreGeneration } from "../../services/generation/timefold/generation.js";
 
-/**
- * MOT-13b : la génération envoie au solveur les contraintes déclarées, compilées, et les poids des
- * règles du profil ; le rapport porte le bilan de chaque contrainte. Un faux solveur HTTP pose la
- * k-ième séance sur le k-ième créneau : le bilan attendu se calcule à la main.
- */
-
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const JETON = "jeton-de-test-0123456789abcdef-0123";
 
 let client;
 let ref;
-let solveur;
-let problemes;
+const recette = creerRecetteSolveur((probleme) => {
+    const creneaux = [...probleme.creneaux].sort((a, b) => a.jour - b.jour || a.rang - b.rang);
+    return probleme.lecons.filter((l) => !l.epinglee).map((l, k) => ({ id: l.id, creneauId: creneaux[k].id, salleId: probleme.salles[0].id }));
+});
+const { moteur, problemes } = recette;
 
 /** Les poids par défaut du solveur, lus dans PreferencesEmploiDuTemps.java. */
 const poidsParDefaut = () => {
@@ -43,58 +42,24 @@ const poidsParDefaut = () => {
     return Object.fromEntries([...java.matchAll(/poids\.put\((\w+), (\d+)\);/g)].map((m) => [noms.get(m[1]), Number(m[2])]));
 };
 
-const demarrerFauxSolveur = () =>
-    new Promise((resolve) => {
-        problemes = [];
-        const resultats = new Map();
-        solveur = http.createServer((req, res) => {
-            let corps = "";
-            req.on("data", (c) => (corps += c));
-            req.on("end", () => {
-                const repondre = (code, data) => {
-                    res.writeHead(code, { "Content-Type": "application/json" });
-                    res.end(JSON.stringify(data));
-                };
-                if (req.headers["x-solver-token"] !== JETON) return repondre(401, {});
-                if (req.method === "POST" && req.url === "/timetables") {
-                    const probleme = JSON.parse(corps);
-                    problemes.push(probleme);
-                    const creneaux = [...probleme.creneaux].sort((a, b) => a.jour - b.jour || a.rang - b.rang);
-                    const id = `calcul-${problemes.length}`;
-                    resultats.set(id, probleme.lecons.filter((l) => !l.epinglee).map((l, k) => ({ id: l.id, creneauId: creneaux[k].id, salleId: probleme.salles[0].id })));
-                    return repondre(202, { id, dureeSecondes: probleme.dureeSecondes });
-                }
-                const m = req.url.match(/^\/timetables\/(.+)$/);
-                if (m && req.method === "GET") {
-                    return repondre(200, { id: m[1], statut: "NOT_SOLVING", secondes: 1, score: "0hard/0medium/-3soft", dur: 0, moyen: 0, souple: -3, lecons: resultats.get(m[1]) ?? [], violations: [], leconsEnConflit: [] });
-                }
-                return repondre(404, {});
-            });
-        });
-        solveur.listen(0, "127.0.0.1", () => {
-            process.env.SOLVER_URL = `http://127.0.0.1:${solveur.address().port}`;
-            process.env.SOLVER_TOKEN = JETON;
-            resolve();
-        });
-    });
-
 const declarer = async (corps) => {
     const creee = await client.send("post", "/api/moteur/versions", corps);
     expect(creee.status).toBe(201);
     expect((await client.send("post", `/api/moteur/versions/${creee.body.id_version}/appliquer`)).status).toBe(200);
 };
 
-const generer = async () => {
-    const reponse = await client.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
+const generer = async (idFiliere = ref.filiere.id_filiere) => {
+    const reponse = await client.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [idFiliere], duree_secondes: 10 });
     expect(reponse.status).toBe(202);
     const id = reponse.body.session.id_generation_session;
     await attendreGeneration(id);
-    return { session: (await client.get(`/api/generation-automatique/sessions/${id}`)).body, probleme: problemes.at(-1) };
+    const url = `/api/generation-automatique/sessions/${id}`;
+    return { session: (await client.get(url)).body, probleme: problemes.at(-1), lireExplications: () => client.get(`${url}/explications`) };
 };
 
 beforeAll(async () => {
     await resetDatabase();
-    await demarrerFauxSolveur();
+    await recette.demarrer();
     const admin = await createUser("admin");
     const profs = [await createUser("enseignant"), await createUser("enseignant"), await createUser("enseignant")];
     client = await loginAs(admin);
@@ -106,6 +71,7 @@ beforeAll(async () => {
     const espagnol = await groupe("4e A espagnol", "td", classe.id_groupe);
     const allemand = await groupe("4e A allemand", "td", classe.id_groupe);
     await Salle.create({ nom_salle: "S-COL1", type_salle: "Salle de cours", capacite: 30, id_campus: campus.id_campus });
+    if (moteur) await Salle.create({ nom_salle: "S-COL2", type_salle: "Salle de cours", capacite: 30, id_campus: campus.id_campus });
     for (const jour of ["lundi", "mardi"]) {
         for (const [r, debut, fin] of [[1, "09:00", "10:45"], [2, "11:00", "12:30"], [3, "13:30", "15:15"], [4, "15:30", "17:00"]]) {
             await Creneau.create({ jour_semaine: jour, heure_debut: debut, heure_fin: fin, duree_minutes: 90, rang: r });
@@ -125,10 +91,10 @@ beforeAll(async () => {
     const francais = await matiere("COL-FR", "Français", classe.id_groupe, profs[0], 2);
     const esp = await matiere("COL-ES", "Espagnol", espagnol.id_groupe, profs[1], 1);
     const all = await matiere("COL-AL", "Allemand", allemand.id_groupe, profs[2], 1);
-    ref = { filiere, classe, periode, francais, esp, all };
+    ref = { filiere, classe, periode, francais, esp, all, admin, prof: profs[0] };
 });
 afterAll(async () => {
-    await new Promise((r) => solveur.close(r));
+    await recette.fermer();
     await closeDatabase();
 });
 beforeEach(async () => {
@@ -144,6 +110,8 @@ describe("MOT-13b : ce que reçoit le solveur", () => {
     test("sans réglage de l'école : aucune contrainte, et exactement les poids d'avant MOT-13b", async () => {
         const { session, probleme } = await generer();
         expect(session.status).toBe("completed");
+        expect(session.config.moteur).toBe("timefold");
+        expect(session.config.calcul).toEqual({ demande: moteur ?? "timefold", utilise: moteur ?? "timefold" });
         expect(probleme.contraintesDeclarees).toEqual([]);
         expect(probleme.poidsDesRegles).toEqual(poidsParDefaut());
         expect(Object.keys(probleme.poidsDesRegles)).toHaveLength(9);
@@ -173,11 +141,22 @@ describe("MOT-13b : ce que reçoit le solveur", () => {
         expect(plage).toMatchObject({ famille: "PLAGE", niveau: "SOUPLE", poids: 30, salles: [], creneaux: [lundi9h] });
         expect(plage.lecons).toHaveLength(4);
 
-        // Le bilan : le français de lundi 9 h tombe dans la plage ; l'espagnol et l'allemand ne sont pas alignés
         const [bilanEnsemble, bilanPlage] = session.config.rapport.contraintes;
-        expect(bilanEnsemble).toMatchObject({ phrase: "Espagnol et Allemand en même temps pour le groupe 4e A.", nature: "impossible", etat: "non_respectee", fois: 2 });
-        expect(bilanEnsemble.exemples).toEqual(["Espagnol (4e A espagnol), lundi 13 h 30", "Allemand (4e A allemand), lundi 15 h 30"]);
-        expect(bilanPlage).toMatchObject({ nature: "souhait", insistance: "normal", etat: "non_respectee", fois: 1, exemples: ["Français (4e A), lundi 9 h"] });
+        expect(bilanEnsemble).toMatchObject({ phrase: "Espagnol et Allemand en même temps pour le groupe 4e A.", nature: "impossible" });
+        if (moteur) {
+            expect(bilanEnsemble).toMatchObject({ etat: "respectee", fois: 0, exemples: [] });
+            expect(bilanPlage).toMatchObject({ nature: "souhait", insistance: "normal" });
+            const creneauxDe = async (cours) => (await Affectation.findAll({
+                where: { id_cours: cours.id_cours, id_generation_session: session.id_generation_session },
+            })).map((a) => `${a.date_seance}/${a.id_creneau}`).sort();
+            const espagnol = await creneauxDe(ref.esp);
+            expect(espagnol.length).toBeGreaterThan(0);
+            expect(await creneauxDe(ref.all)).toEqual(espagnol);
+        } else {
+            // Le placement simulé est fixe, ce qui permet de vérifier les exemples précis du bilan.
+            expect(bilanEnsemble).toMatchObject({ etat: "non_respectee", fois: 2, exemples: ["Espagnol (4e A espagnol), lundi 13 h 30", "Allemand (4e A allemand), lundi 15 h 30"] });
+            expect(bilanPlage).toMatchObject({ nature: "souhait", insistance: "normal", etat: "non_respectee", fois: 1, exemples: ["Français (4e A), lundi 9 h"] });
+        }
     });
 
     test("une contrainte qui ne vise aucune séance part vide, et le bilan la dit sans effet", async () => {
@@ -201,5 +180,73 @@ describe("MOT-13 : une règle souple du solveur coupée ou remise plus finement 
         const r = await client.send("post", "/api/moteur/versions", { lignes: [{ cle: "HOR.REGLE.TROUS", portee: "filiere", id_portee: ref.filiere.id_filiere, valeur }] });
         expect(r.status).toBe(400);
         expect(r.body.violations.map((v) => v.code)).toEqual(["portee_non_tenue"]);
+    });
+});
+
+describe("EDT-03 : explications persistées dans la session", () => {
+    test("une filière sans enseignement donne une sélection vide sans appel au solveur", async () => {
+        const filiere = await Filiere.create({ code_filiere: "COL-VIDE", nom_filiere: "Filière vide" });
+        const avant = problemes.length;
+        const { session, lireExplications } = await generer(filiere.id_filiere);
+        expect(session.status).toBe("failed");
+        expect((await lireExplications()).body).toMatchObject({ etat_preparation: "selection_vide", data: [] });
+        expect(problemes).toHaveLength(avant);
+    });
+
+    test("un enseignement déjà planifié est exclu de la génération et n'a pas de solution proposée", async () => {
+        const composante = await CoursComposante.findOne({ where: { id_cours: ref.francais.id_cours } });
+        const enseignement = await Enseignement.findOne({ where: { id_composante: composante.id_composante } });
+        const creneau = await Creneau.findOne({ where: { jour_semaine: "mardi", rang: 4 } });
+        const manuelle = await Affectation.create({
+            date_seance: "2027-03-02", id_cours: ref.francais.id_cours, id_enseignement: enseignement.id_enseignement,
+            id_creneau: creneau.id_creneau, id_groupe: ref.classe.id_groupe, id_user_enseignant: ref.prof.id_user,
+            id_user_admin: ref.admin.id_user,
+        });
+        try {
+            const { session, probleme, lireExplications } = await generer();
+            expect(session.status).toBe("completed");
+            expect(probleme.lecons.filter((l) => !l.epinglee).map((l) => l.coursId)).not.toContain(ref.francais.id_cours);
+            const { body } = await lireExplications();
+            expect(body.etat_preparation).toBeNull();
+            expect(body.data).toContainEqual(expect.objectContaining({
+                code: "deja_planifie", source: "preparation", solution: null,
+                faits: expect.objectContaining({ id_enseignement: enseignement.id_enseignement }),
+            }));
+        } finally {
+            await manuelle.destroy();
+        }
+    });
+
+    if (!moteur) test("après un relais, la session garde la piste du résultat final Timefold", async () => {
+        const appeler = globalThis.fetch;
+        let leconId;
+        const espion = jest.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+            const reponse = await appeler(url, options);
+            if (!url.startsWith(`${process.env.SOLVER_URL}/timetables/`) || options?.method || !reponse.ok) return reponse;
+            const etat = await reponse.json();
+            const [nonPlacee, ...lecons] = etat.lecons;
+            leconId = nonPlacee.id;
+            return Response.json({
+                ...etat, lecons,
+                moteur: { demande: "noyau", utilise: "timefold", raisonRelais: "Témoin fictif refusé" },
+                diagnosticsPlacements: [{
+                    leconId, code: "placement_a_verifier",
+                    candidats: [{ creneauId: nonPlacee.creneauId, salleId: nonPlacee.salleId }],
+                }],
+            });
+        });
+        try {
+            const { session, lireExplications } = await generer();
+            expect(session.status).toBe("completed");
+            expect(session.config.calcul).toEqual({ demande: "noyau", utilise: "timefold", raisonRelais: "Témoin fictif refusé" });
+            const { body } = await lireExplications();
+            expect(body.data.filter((l) => l.source === "semaine_type")).toMatchObject([
+                { code: "placement_a_verifier", seances: [{ id: leconId }], faits: {
+                    creneauId: expect.any(Number), salleId: expect.any(Number),
+                } },
+            ]);
+        } finally {
+            espion.mockRestore();
+        }
     });
 });

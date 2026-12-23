@@ -1,4 +1,5 @@
 /** Vérifie le périmètre campus avant pagination sur la liste des affectations. */
+import { DATE_SEANCE_ESSAI, decalerJour } from "./helpers/calendrierEssai.js";
 import { afterAll, beforeAll, describe, expect, test } from "@jest/globals";
 import { Affectation, Campus, Salle } from "../../models/index.js";
 import { closeDatabase, createPlanningFixture, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
@@ -24,15 +25,15 @@ describe("Liste des affectations par campus", () => {
             id_user_enseignant: affectation.id_user_enseignant, id_creneau: affectation.id_creneau,
             id_user_admin: affectation.id_user_admin,
         };
-        seanceDistanciel = await Affectation.create({ ...champs, date_seance: "2027-01-05", id_salle: null });
-        seanceSud = await Affectation.create({ ...champs, date_seance: "2027-01-06", id_salle: salleSud.id_salle });
+        seanceDistanciel = await Affectation.create({ ...champs, date_seance: decalerJour(DATE_SEANCE_ESSAI, 1), id_salle: null });
+        seanceSud = await Affectation.create({ ...champs, date_seance: decalerJour(DATE_SEANCE_ESSAI, 2), id_salle: salleSud.id_salle });
         admin = await loginAs(compteAdmin);
         enseignant = await loginAs(compteEnseignant);
     });
 
     afterAll(closeDatabase);
 
-    const liste = "/api/affectations?date_from=2027-01-04&date_to=2027-01-06&ordre=asc&limit=1";
+    const liste = `/api/affectations?date_from=${DATE_SEANCE_ESSAI}&date_to=${decalerJour(DATE_SEANCE_ESSAI, 2)}&ordre=asc&limit=1`;
 
     test("filtre le total et la première page avant de charger les détails", async () => {
         const reponse = await admin.get(`${liste}&id_campus=${campusSud.id_campus}`).expect(200);

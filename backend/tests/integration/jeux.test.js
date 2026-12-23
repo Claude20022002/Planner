@@ -35,7 +35,7 @@ beforeAll(async () => {
 
     // Le module de l'enseignant est suivi par la promotion (fixture.groupe) ; un TP de cette
     // promotion et un autre groupe sans ce module
-    const tp = await Groupe.create({ nom_groupe: "IIA-3A-TP1", niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+    const tp = await Groupe.create({ nom_groupe: "IIA-3A-TP1", niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
     await Appartenir.bulkCreate([
         { id_user_etudiant: etudiantTp.id_user, id_groupe: tp.id_groupe },
         { id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe },

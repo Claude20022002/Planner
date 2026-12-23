@@ -1,11 +1,19 @@
+// Contrôleur des événements du calendrier et de leur confirmation.
 import { Op } from "sequelize";
 import { Evenement, Campus, Filiere, Groupe } from "../models/index.js";
+import { enTransaction } from "../models/acces.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { pick } from "../utils/validationHelper.js";
+import { verifierChangementCible } from "../services/calendrier/droitsFichiersEvenement.js";
+import { seancesChangeesAuRetrait } from "../services/planning/apercuHoraire.js";
+import { avisRetour } from "../services/planning/avisHoraire.js";
+import { preparerPeriode, quitteSonHoraire } from "../services/planning/periodesSaisonnieres.js";
 
 /**
  * Événements du calendrier : vacances, fériés, examens, Ramadan, stages, réunions…
  * Un événement « bloquant » interdit les séances de sa portée sur ses dates.
+ * Une période saisonnière (Ramadan) suit en plus les règles de periodesSaisonnieres.js ; son
+ * aperçu, sa confirmation et sa suppression passent par periodeSaisonniereController.js.
  */
 
 const EVENEMENT_FIELDS = [
@@ -29,7 +37,7 @@ const introuvable = (res, id) =>
     res.status(404).json({ message: "Événement non trouvé", error: `Aucun événement avec l'ID ${id}` });
 
 /** Cohérence dates / portée / cible. Retourne un message d'erreur ou null. */
-const verifierEvenement = async (data) => {
+const verifierEvenement = async (data, transaction) => {
     if (data.date_fin < data.date_debut) return "La date de fin doit être égale ou postérieure à la date de début";
     // Plage horaire : les deux heures ou aucune (journées entières)
     if (Boolean(data.heure_debut) !== Boolean(data.heure_fin)) return "Indiquez l'heure de début et l'heure de fin, ou aucune des deux";
@@ -46,7 +54,7 @@ const verifierEvenement = async (data) => {
         return null;
     }
     if (!data.id_cible) return `La portée « ${portee} » demande une cible (id_cible)`;
-    const cible = await CIBLE_PAR_PORTEE[portee].findByPk(data.id_cible);
+    const cible = await CIBLE_PAR_PORTEE[portee].findByPk(data.id_cible, { transaction });
     if (!cible) return `Cible introuvable pour la portée « ${portee} »`;
     if (portee === "niveau" && !data.niveau) return "La portée « niveau » demande le niveau concerné";
     if (portee !== "niveau") data.niveau = null;
@@ -75,7 +83,7 @@ export const getEvenementById = asyncHandler(async (req, res) => {
 
 export const createEvenement = asyncHandler(async (req, res) => {
     const data = pick(req.body, EVENEMENT_FIELDS);
-    const probleme = await verifierEvenement(data);
+    const probleme = (await verifierEvenement(data)) ?? (await preparerPeriode(data));
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
     const evenement = await Evenement.create({ ...data, id_user_createur: req.user.id_user });
@@ -83,20 +91,34 @@ export const createEvenement = asyncHandler(async (req, res) => {
 });
 
 export const updateEvenement = asyncHandler(async (req, res) => {
-    const evenement = await Evenement.findByPk(req.params.id);
-    if (!evenement) return introuvable(res, req.params.id);
+    const resultat = await enTransaction(async (transaction) => {
+        const evenement = await Evenement.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!evenement) return null;
+        const avant = evenement.toJSON();
+        const data = { ...avant, ...pick(req.body, EVENEMENT_FIELDS) };
+        const probleme = (await verifierEvenement(data, transaction)) ?? (await preparerPeriode(data, evenement, { transaction }));
+        if (probleme) return { probleme };
 
-    const data = { ...evenement.toJSON(), ...pick(req.body, EVENEMENT_FIELDS) };
-    const probleme = await verifierEvenement(data);
+        await verifierChangementCible(req.user, evenement, data, transaction);
+        const changees = quitteSonHoraire(evenement, data) ? await seancesChangeesAuRetrait(evenement, transaction) : null;
+        await evenement.update(pick(data, EVENEMENT_FIELDS), { transaction });
+        return { evenement, avant, changees };
+    });
+    if (!resultat) return introuvable(res, req.params.id);
+    const { evenement, avant, changees, probleme } = resultat;
     if (probleme) return res.status(400).json({ message: "Erreur de validation", error: probleme });
 
-    await evenement.update(pick(data, EVENEMENT_FIELDS));
+    // Les avis d'une période confirmée partent après l'écriture, avec les dates d'avant (EDT-02).
+    if (changees) {
+        const avis = await avisRetour(avant, changees, { supprimee: false });
+        return res.json({ message: "Événement mis à jour", evenement, avis });
+    }
     res.json({ message: "Événement mis à jour", evenement });
 });
 
 /**
  * ✔️ Confirmer une date (fête religieuse annoncée officiellement), éventuellement décalée.
- * Les séances touchées par un décalage seront replanifiées en phase P6.
+ * Une période saisonnière se confirme par son aperçu (periodeSaisonniereController.js).
  */
 export const confirmerEvenement = asyncHandler(async (req, res) => {
     const evenement = await Evenement.findByPk(req.params.id);
