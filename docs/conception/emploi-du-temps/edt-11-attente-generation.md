@@ -9,6 +9,7 @@
 | Taille | M : un écran, un petit ajout côté serveur, sans migration |
 | **Validé** | **par Claude20022002 le 2026-12-23** (outil de questions, « Je valide tel quel ») |
 | Corrigé | 23 déc., avant le code : textes dans `attenteGeneration.{fr,en,ar}.js` (il n'y a pas de `ar.js`) ; défilement du chiffre sans la bibliothèque `motion`, qu'aucun écran n'importe (§ 4.3, § 4.6, § 5). Le comportement visé est inchangé ; à confirmer par le chef |
+| Corrigé en codant | 23 déc. : (1) **Timefold**, le moteur de la production, ne rend pas `nombreNonPlacees` pendant le calcul : le chiffre se lit alors dans ses leçons placées, **seulement quand la solution courante est sans conflit dur** (`dur = 0`), moins les leçons déjà fixées ; sinon « Recherche d'une première solution. » (§ 4.1) ; (2) `config.suivi` porte aussi `secondes`, pour une durée restante exacte ; (3) la pastille de l'étape en cours ne se remplit plus : elle tourne (« en cours »), et la seule barre porte l'avancée, sinon les deux disaient la même chose ; (4) le mouvement réduit se vérifie dans le même parcours (`emulateMedia`) et non dans un second, qui aurait lancé une deuxième génération réelle. À confirmer par le chef |
 
 Ce plan ne touche ni au solveur, ni au rapport, ni au lancement. Il refait l'écran affiché **pendant** une génération. Le plan [EDT-GEN](generation-vue-utilisateur.md) (« Prêt à générer ? », résultat lisible, résultat en lot) reste un plan à part, toujours à viser par le chef ; ses étapes suivront sous leur propre numéro.
 
@@ -70,7 +71,7 @@ Décisions de conception prises dans ce plan, réversibles, à corriger par le c
 Une fonction pure, `solutionEnCours(etat, aPlacer)`, dans un fichier nouveau `suivi.js`, rend `{ placees, a_placer }` à partir de `nombreNonPlacees`. Elle rend `null` si l'état n'en porte pas encore : avant la première solution, ou quand le relais Timefold répond sans ce champ. `surProgression` l'écrit dans la session à chaque tour, avec la durée maximale :
 
 ```
-config.suivi = { placees: 382, a_placer: 412, duree_max_s: 227 }
+config.suivi = { placees: 382, a_placer: 412, secondes: 72, duree_max_s: 227 }
 ```
 
 Le champ est écrit avec `progress`, dans le même `session.update` qu'aujourd'hui. Il n'y a donc **aucune écriture de plus**. Il survit à un rechargement de la page. `GET /sessions/:id` le rend déjà, puisqu'il rend `config`. Le rapport final ne change pas.
