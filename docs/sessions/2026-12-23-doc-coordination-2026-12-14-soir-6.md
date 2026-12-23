@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Date | 2026-12-23, de 21 h 13 à 23 h 08 |
+| Date | 2026-12-23, de 21 h 13 à 23 h 41 |
 | Rôle | coordinateur (skills coordination, relecture-branche, equipe) |
 | Branche | `doc/coordination-2026-12-14-soir` (PR #557), dossier `travaux-planner\coordination-2026-12-14-soir` |
 | Fiche précédente | [2026-12-23-doc-coordination-2026-12-14-soir-5.md](2026-12-23-doc-coordination-2026-12-14-soir-5.md) |
@@ -20,6 +20,9 @@
 - **#608** : parcours de désactivation rouge, les données du studio portant la liste des comptes au-delà de 50 ; le parcours avance de page en page (`f303b838`).
 - `decisions.md` : l'heure du lancement du calibrage de P3 est corrigée (20 h 38, par la session de P3) ; mes heures de 21 h 45 à 21 h 55, écrites sans lire l'horloge, sont corrigées (21 h 33 et 21 h 39).
 
+- **Après 23 h 08** : #602 (23 h 13) et #605 (vers 23 h 35) fusionnées par le chef. La session « Studio de planification, app mobile » prend **Codex (E3a, depuis 23 h 32)** et **l'agent de Cursor (E3b, décision du chef à 23 h 34)** : ne rien leur envoyer avant qu'elle les dise libres ; les lots 3 et 5 de QUA-19 attendent derrière E3a. Elle écrit aussi dans `decisions.md` sur cette branche : `pull` avant chaque commit.
+- **Serveur, plan court validé à 23 h 14** ; le chef me fait lancer les étapes 0 à 4 (23 h 36 à 23 h 39) : constats hauts n° S-1 à S-3 corrigés, ainsi que S-4 et S-6 (détail et preuves dans `boites\coordinateur\releves\2026-12-23-qua-19-lot-d-serveur-releve.md`). SSH : retour arrière automatique de 5 min posé, nouvelle connexion par clé vérifiée, puis retour annulé. Planner répond 200 pendant et après.
+
 ## Vérifié
 
 - Recettes MySQL de #642 (base jetable 3313, un fichier à la fois) : `habilitations/imports.test.js` 2 sur 2, `generation.test.js` 10 sur 10 ; unitaires du backend 1 640 sur 1 640. Après la réécriture : seul le plan diffère de la version recettée ; aucun commit réécrit ne contient plus les deux paragraphes (les 34 commits d'origine les contenaient).
@@ -30,6 +33,9 @@
 
 ## Questions en attente (chef)
 
+- Reporter la clé de Qdrant dans l'identifiant Qdrant de n8n, puis lancer un workflow qui l'utilise (commande dans le relevé du serveur). D'ici là, ces workflows reçoivent 401.
+- Étapes 5 (sauvegarde puis mise à jour de n8n à une version fixée) et 6 (LLMNR, redémarrage) du plan court du serveur.
+
 - Valider le plan court de correction du serveur (`boites\coordinateur\releves\2026-12-23-qua-19-serveur-plan-court.md`) et répondre à ses quatre questions.
 - Lot D, réglages : D-1 (cinq comptes en écriture, branches sans règle), D-3 (motifs génériques du scan de secrets), D-4 (épinglage obligatoire), D-5 (« Secrets (gitleaks) » et « CodeQL » requis).
 - `TRUST_PROXY_HOPS` réel de l'installation, avant la mise en service du lot 3.
@@ -38,6 +44,7 @@
 ## Reste à faire, dans l'ordre
 
 1. **Ordre de fusion proposé au chef** (toutes vertes à 23 h 07, sur `ff131300`) :
+   - **fait** : #602 et #605 fusionnées.
    - a. sans conflit entre elles : #634, #641, #636, #608, #599, #630, #621, #642 ;
    - b. #602 (0125), puis #605 (0126) : je remets #605 à jour après #602 (conflit dans `IdentiteEcole.jsx`) et sa CI repasse ;
    - c. #606, puis #624 (0129) ; ensuite #625 mise sur `main` ;
@@ -75,7 +82,9 @@ Aucun code avant un plan validé.
 D'abord : toute la CI est verte à 23 h 07 sur main ff131300 (15 PR) ; suis l'ordre de fusion de la
 fiche, remets à jour #605 après #602 et #601, #637, #611 avant leur fusion. Lis le calibrage de P3
 (~/planner-bench/etat/p3-calibrage/calibrage.json, lecture seule, après 23 h 45) et commite-le à la
-racine de etude/mot-14-p3-mesure. QUA-19 : plan court du serveur à faire valider par le chef
-(constats hauts S-1 à S-3) puis vérifier ; consigne des lots 3 et 5 à Codex (10 000 par minute et
-par adresse ; 8 Mo à l'envoi, 2 Mo en réponse) ; lot A, suite.
+racine de etude/mot-14-p3-mesure. QUA-19 : serveur, étapes 0 à 4 faites (S-1 à S-4 et S-6
+corrigés) ; restent la clé dans n8n (chef), les étapes 5 et 6. Codex (E3a) et l'agent de Cursor (E3b) sont
+à la session du studio : rien à leur envoyer avant qu'elle les dise libres ; ensuite consigne des lots 3
+et 5 à Codex (10 000 par minute et par adresse ; 8 Mo à l'envoi, 2 Mo en réponse). Lot A, suite.
+#602 et #605 sont fusionnées : reprends l'ordre de fusion à #606.
 ```
