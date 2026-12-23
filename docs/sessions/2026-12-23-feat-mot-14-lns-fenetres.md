@@ -148,7 +148,7 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 
 1. Le chef pousse `etude/mot-14-p3-mesure` (`751825bf`) et cette fiche (`feat/mot-14-lns-fenetres`).
 2. ~~Verdict de CX-36, précision 10, numéro~~ : faits par le coordinateur à 12 h 22 (CX-36 prêt).
-3. Calibrage **lancé le 23 déc. à 20 h 38** (voir plus haut), à récupérer vers 23 h 45. Prévu à l'origine : le chef le lance sur le serveur, depuis `etude/mot-14-p3-mesure` à jour (`aae2d7eb`, même contenu que `751825bf`), puis commite `calibrage.json` à la racine de la branche. Si le réglage retenu n'est pas 16 / 20 000, retoucher les deux constantes de `Lns.Reglage.DEFAUT` avant de construire l'image (demande au coordinateur).
+3. ~~Calibrage~~ : fait (20 h 38 – 23 h 39), réglage 16 / 5 000, `calibrage.json` commité (`3ad84f5a`), réglage par défaut retouché (`6acf7575`) et réuni dans le banc (`c559a4d9`). **Reste : visa du coordinateur sur `6acf7575`**, puis les sources `.ctt`/`.ectt` des ITC-2007 impaires sur le serveur et l'image `planner-solver:p3` construite depuis `c559a4d9`.
 4. ~~Relancer seuls `ControleNoyauTest` et `CollegeFictifTest`~~ : fait, les deux passent.
 5. Grille de développement et ablations (serveur, chef), verdict par `p3_rapport` ; puis confirmation sur 501 à 503 avec l'accord du chef ; activation de `SOLVER_LNS=oui` : décision du chef.
 6. Pour tout le chantier : lancer M0 sur le serveur, mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
