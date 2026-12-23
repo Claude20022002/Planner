@@ -5,7 +5,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · correctif de test demandé par le chef le 23 décembre 2026 |
 | Branche | `test/qua-20-reset-base`, départ `4a27f5cc` |
 | Rédigé par | Codex, le 2026-12-23 |
-| **Validé** | En attente du coordinateur |
+| **Validé** | par le coordinateur le 2026-12-23 (correctif de test S, sans migration ni code applicatif ; délégation du chef, `AGENTS.md`), réponses 1 à 6 selon les propositions, avec les précisions V1 à V5 du § 9 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -114,3 +114,11 @@ Relever le premier reset séparément et la médiane des cinq suivants. Pour cha
 ## 8. Livraison et retour arrière
 
 Faire valider et commiter ce plan seul. Ensuite, coder, démontrer la garde rouge puis verte, et faire mesurer les deux révisions par le coordinateur avant le bilan. En cas de retour arrière, retirer le correctif de test pour rétablir la reconstruction à chaque appel. Le flux CI, `docs/plan/suivi.md`, le code applicatif et les migrations restent hors du correctif.
+
+## 9. Précisions du coordinateur (validation du 23 déc.)
+
+- **V1, préparation globale.** `globalSetup` ne passe pas par `setupFiles` : il importe lui-même `setupEnv.js` et `setupHorloge.js` avant `config/db.js`, et ferme sa connexion Sequelize avant de rendre la main. Sinon Jest garde une poignée ouverte.
+- **V2, `TRUNCATE` de toutes les tables.** C'est la décision du chef. Si la médiane des cinq remises à zéro dépasse 3 s sur MySQL 8.4.13, le dire dans la fiche avant d'essayer autre chose : ne vider que les tables non vides changerait les compteurs, et ce choix reviendra au coordinateur.
+- **V3, liste des tests de migration.** La liste du § 5 se revérifie au moment du code (`grep` des fichiers qui font du DDL ou appellent `runMigrations`). Un test oublié n'est pas dangereux, car le contrôle du schéma repasse par la reconstruction complète, mais la fiche doit le nommer.
+- **V4, Codex n'a pas MySQL.** Codex écrit le code, les tests et la preuve rouge. Le coordinateur les lance sur la base jetable (port 3313), un fichier à la fois, et fait les mesures du protocole aux deux révisions. Codex ne déclare pas « vert » ce qu'il n'a pas vu passer.
+- **V5, garde-fou.** Le contrôle `NODE_ENV=test` s'ajoute à celui du nom `*_test`, sans le remplacer. Avant de l'ajouter, relever dans la fiche les appels de `resetDatabase` depuis les parcours (`frontend/tests/parcours`, scripts de `backend/scripts`).
