@@ -101,20 +101,33 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 - **Verdict proposé** : conforme. Le calibrage peut être lancé ; la remarque 1 est à trancher avant la grille de développement.
 - **Questions 1 et 2 de Codex** : je propose d'accepter les graines 1 à 7 et les scénarios S1 à S3 faciles, privé 300 serré et 800 moyen ; c'est au chef de valider le protocole de calibrage.
 
+## Suite de la session (après-midi) : critère de famille, protocole de calibrage validé
+
+- **Branches** : `etude/mot-14-p3-mesure` poussée à `2f1f35fe`, `feat/mot-14-lns-fenetres` à `e8e9f69d` (`git ls-remote`). PR brouillon **#622**, base `feat/mot-14-portefeuille`.
+- **CI** : le workflow `ci-cd.yml` ne tourne que pour les PR **vers `main`**. #622 n'aura donc aucune CI ; seule la PR #618 (`feat/mot-14-portefeuille` → `main`) en a une, verte, mais sans le code de P3. Les 2 échecs de durée de `mvn verify` restent à lever autrement (voir plus bas).
+- **Remarque 1 tranchée par le chef : critère retenu.** La question 8 visée le 23 déc. exige « aucune famille au-dessus de 1,02 » pour P1 et P3 ; le § 9.4 l'avait omis. Commit `751825bf` sur `etude/mot-14-p3-mesure` (local, **non poussé**) :
+  - `p3_rapport.py` : médiane appariée par famille (`bench.analysis.starts.family` : synthétiques, supérieur privé, réelles ITC-2007, comme CX-10), critère `familles` ≤ 1,02 dans le verdict de développement et de confirmation ; les médianes par famille sont écrites dans le rapport. Pas dans le calibrage ni les ablations.
+  - `test_p3.py` : nouveau test (gain global, famille privée à 107/101 : seul le critère `familles` échoue, verdict « NON FAVORABLE ») ; **17 sur 17**.
+  - `TASK-CX-36` : le critère est ajouté à la liste du point 5, avec son origine.
+  - Ajouté **avant toute mesure** : aucun seuil n'est changé après une mesure.
+- **Protocole de calibrage validé par le chef** : graines 1 à 7 ; S1, S2, S3 faciles, privé 300 serré, privé 800 moyen ; les 9 réglages (8/16/32 × 5 000/20 000/50 000 coups) ; 350 calculs à 60 s, environ 3 h sur deux cœurs.
+- **Le chef laisse à la session coordinatrice** le verdict de relecture de CX-36 (proposé : conforme), le visa de la précision 10 (`Lns.Reglage`) et la confirmation du numéro CX-36.
+- **Tests de durée** : le chef demande de relancer seuls `ControleNoyauTest` et `CollegeFictifTest` **à poste libre**. À 14 h, poste à 94 % avec Codex et une JVM en cours : pas relancés.
+
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait, sans PR, réglage à `non` par défaut. Mesure à outiller (CX-36), puis à lancer sur le serveur.
-- À reporter dans `decisions.md` (par le coordinateur) : les réponses A à D, les précisions 1 à 9 (visées par le chef), la correction de la précision 6 (acceptée par le chef), et la précision 10 si elle est visée.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait (PR brouillon #622), `SOLVER_LNS=non` par défaut. Outil de mesure CX-36 prêt avec le critère de famille ; protocole de calibrage validé ; calibrage à lancer sur le serveur.
+- À reporter dans `decisions.md` (par le coordinateur) : les réponses A à D, les précisions 1 à 9 (visées par le chef), la correction de la précision 6, le critère de famille de la question 8 appliqué à P3 (chef, 23 déc.), la validation du protocole de calibrage (chef, 23 déc.), puis la précision 10 et le verdict de CX-36 quand le coordinateur les aura rendus.
 - Chantier MOT : il reste les mesures de M0, P2, P1 et P3, puis l'étude courte de P10 (question 12).
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse `etude/mot-14-p3-mesure` (commits locaux `e1a5c775` et `2f1f35fe`), puis cette fiche (`feat/mot-14-lns-fenetres`).
-2. Le coordinateur rend le verdict de relecture de CX-36, vise la précision 10, confirme le numéro CX-36 et tranche la remarque 1 (famille ≤ 1,02).
-3. Le chef valide le protocole de calibrage (graines 1 à 7, cinq scénarios), puis le lance sur le serveur avec les commandes du rapport de Codex (environ 3 h sur deux cœurs) ; il commite `calibrage.json`.
-4. Si le critère de famille est retenu, il s'ajoute à `p3_rapport.py` avant la grille. Ensuite : la grille de développement et les ablations, le verdict, puis la confirmation sur 501 à 503 avec l'accord du chef.
-5. L'activation de `SOLVER_LNS=oui` : décision du chef.
-6. En parallèle, pour tout le chantier : lancer M0 sur le serveur (première mesure qui manque à P1, P2 et P3), mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
+1. Le chef pousse `etude/mot-14-p3-mesure` (`751825bf`) et cette fiche (`feat/mot-14-lns-fenetres`).
+2. La session coordinatrice rend le verdict de CX-36, vise la précision 10 et confirme le numéro CX-36.
+3. Le chef lance le calibrage sur le serveur, depuis `etude/mot-14-p3-mesure` à jour (`751825bf`), puis commite `calibrage.json` à la racine de la branche. Si le réglage retenu n'est pas 16 / 20 000, retoucher les deux constantes de `Lns.Reglage.DEFAUT` avant de construire l'image (demande au coordinateur).
+4. Relancer seuls `ControleNoyauTest` et `CollegeFictifTest` quand aucun autre agent ne tourne.
+5. Grille de développement et ablations (serveur, chef), verdict par `p3_rapport` ; puis confirmation sur 501 à 503 avec l'accord du chef ; activation de `SOLVER_LNS=oui` : décision du chef.
+6. Pour tout le chantier : lancer M0 sur le serveur, mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
 
 ## Commandes pour le chef de projet
 
@@ -123,31 +136,39 @@ git -C "..\travaux-planner\mot-14-p3-mesure" push origin etude/mot-14-p3-mesure
 git -C "..\travaux-planner\mot-14-lns-fenetres" push origin feat/mot-14-lns-fenetres
 ```
 
-Commandes du serveur (calibrage, puis grille et ablations) : dans `boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md`, à lancer après la validation du protocole.
+Calibrage, sur le serveur, après `git pull` de `etude/mot-14-p3-mesure` ; `CPU1`, `CPU2`, `SORTIE` (nouveau dossier hors dépôt) à renseigner (rapport de Codex, `boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md`) :
+
+```bash
+mkdir -p "$SORTIE"
+BENCH_CPUSET="$CPU1" taskset -c "$CPU1" python -m bench.runner.p3 calibrage --graines 1 2 3 4 5 6 7 --partie 1/2 --arret-partage "$SORTIE/arret-calibrage" --sortie "$SORTIE/cal-1" &
+BENCH_CPUSET="$CPU2" taskset -c "$CPU2" python -m bench.runner.p3 calibrage --graines 1 2 3 4 5 6 7 --partie 2/2 --arret-partage "$SORTIE/arret-calibrage" --sortie "$SORTIE/cal-2" &
+wait
+python -m bench.runner.p3_rapport "$SORTIE/cal-1" "$SORTIE/cal-2" --sortie "$SORTIE/calibrage.json"
+```
+
+La grille et les ablations viennent après `calibrage.json` commité (commandes dans le même rapport).
 
 ## Prompt de reprise
 
 ```text
 Tu reprends MOT-14 (optimisation du noyau), chantier MOT, piste P3 (LNS par fenêtres F2 et F4), au stade
 de la mesure. Code de P3 : feat/mot-14-lns-fenetres (dossier ..\travaux-planner\mot-14-lns-fenetres,
-PR brouillon de base feat/mot-14-portefeuille). Banc : etude/mot-14-p3-mesure (dossier
-..\travaux-planner\mot-14-p3-mesure), outil CX-36 livré par Codex (e1a5c775) et correctif de M0 fusionné
-(2f1f35fe).
+PR brouillon #622, base feat/mot-14-portefeuille ; la CI ne tourne que pour les PR vers main). Banc :
+etude/mot-14-p3-mesure (dossier ..\travaux-planner\mot-14-p3-mesure), outil CX-36 (e1a5c775), correctif
+de M0 (2f1f35fe), critère de famille de la question 8 (751825bf).
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, cette fiche
-(docs/sessions/2026-12-23-feat-mot-14-lns-fenetres.md, surtout « Suite de la session »),
-docs/conception/moteur-planification/mot-14-lns-fenetres.md, bench/tasks/TASK-CX-36-p3-lns-fenetres.md,
-l'étude mot-14-optimisation-noyau.md (branche origin/etude/mot-14-optimisation-noyau, § 9.1, 9.4,
-question 8) et le rapport de Codex (..\travaux-planner\boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md).
-État : P3 codée (SOLVER_LNS à non), 5 mutants tués, mvn verify 167/169 (2 échecs de durée sous charge,
-à confirmer par la CI) ; CX-36 relu, conforme ; test_p3 16/16.
-Vérifie d'abord avec git ls-remote si le chef a poussé etude/mot-14-p3-mesure, et l'état de la CI de la PR.
-Reste, dans l'ordre : verdict du coordinateur sur CX-36, visa de la précision 10 et du numéro CX-36 ;
-remarque 1 (critère « aucune famille au-dessus de 1,02 » de la question 8, absent de l'outil) à trancher,
-puis à ajouter à p3_rapport.py avant la grille si elle est retenue ; validation du protocole de calibrage
-par le chef (graines 1 à 7, S1 à S3 faciles, privé 300 serré et 800 moyen) ; calibrage sur le serveur
-(chef seulement), calibrage.json commité ; grille de développement et ablations ; verdict ;
-confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier : M0 à lancer,
-débit de P2, outil CX-35 de P1.
+(docs/sessions/2026-12-23-feat-mot-14-lns-fenetres.md, surtout les deux « Suite de la session »),
+docs/conception/moteur-planification/mot-14-lns-fenetres.md, bench/tasks/TASK-CX-36-p3-lns-fenetres.md
+et le rapport de Codex (..\travaux-planner\boites\codex\sortie\2026-12-23-1118-cx-36-p3-rapport.md).
+État : P3 codée (SOLVER_LNS à non) ; CX-36 prêt, test_p3 17/17 ; critère « aucune famille au-dessus
+de 1,02 » confirmé par le chef et codé ; protocole de calibrage validé par le chef (graines 1 à 7, S1 à S3
+faciles, privé 300 serré, privé 800 moyen, 9 réglages).
+Vérifie d'abord avec git ls-remote que 751825bf est poussé, et si calibrage.json est commité sur la branche
+du banc. Reste : verdict de la session coordinatrice sur CX-36, visa de la précision 10 et du numéro ;
+calibrage (chef, serveur) ; relance seule de ControleNoyauTest et CollegeFictifTest à poste libre ;
+retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
+verdict ; confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier :
+M0, débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
 une faute bloquante (NON FIABLE) ; seuils jamais changés après une mesure ; mesures locales seulement sur
 données fictives et quand aucun autre agent ne tourne ; rien lancé sur le serveur par l'agent ; données
