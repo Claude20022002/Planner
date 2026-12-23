@@ -7,10 +7,12 @@ Quatre expériences (étude `docs/conception/moteur-planification/mot-14-optimis
   temps    coût du vérificateur à 15, 30 et 60 s, graine fixe, sans arrêt sans progrès.
 
     python -m bench.runner.m0 <expérience> --sortie DOSSIER [--partie 1/2] [--image planner-solver:m0] [--recette]
+    python -m bench.runner.m0 profil --profil-prive PROFIL.json --jfr JFR --sortie DOSSIER
     python -m bench.runner.m0 --estimate
 """
 
 import argparse
+import hashlib
 from itertools import product
 import json
 import os
@@ -141,7 +143,14 @@ def environnement(args):
         raise SystemExit("Arbre modifié : M0 se mesure sur une révision commitée.")
     return dict(revision=revision, arbre_modifie=bool(sale.strip()), hote=os.environ.get("BENCH_HOST_ID", platform.node()),
                 cpuset=os.environ.get("BENCH_CPUSET"), experience=args.experience, partie=args.partie,
-                image=args.image, recette=args.recette, python=platform.python_version())
+                image=args.image, recette=args.recette, python=platform.python_version(),
+                profil_prive=profil_prive(args))
+
+
+def profil_prive(args):
+    """Empreinte du profil préparé (jamais son contenu) ; « supposé » sans chemin."""
+    chemin = getattr(args, "profil_prive", None)
+    return "suppose" if chemin is None else hashlib.sha256(Path(chemin).read_bytes()).hexdigest()
 
 
 def main(argv=None):
@@ -151,6 +160,8 @@ def main(argv=None):
     parser.add_argument("--partie", default="1/1")
     parser.add_argument("--image", default="planner-solver:m0")
     parser.add_argument("--jfr", default="jfr", help="outil jfr du JDK (profil seulement)")
+    parser.add_argument("--profil-prive", type=Path,
+                        help="profil préparé du supérieur privé, hors du dépôt (profil seulement ; requis hors recette)")
     parser.add_argument("--recette", action="store_true", help="budgets de 5 s, cas minimaux : contrôle, pas mesure")
     parser.add_argument("--estimate", action="store_true")
     args = parser.parse_args(argv)
@@ -159,13 +170,15 @@ def main(argv=None):
         return 0
     if args.experience is None or args.sortie is None:
         parser.error("indiquer une expérience et --sortie")
+    if args.experience == "profil" and args.profil_prive is None and not args.recette:
+        parser.error("profil : indiquer --profil-prive (le profil préparé du supérieur privé, hors du dépôt)")
     args.sortie.mkdir(parents=True, exist_ok=True)
     suffixe = args.partie.replace("/", "-sur-")
     (args.sortie / f"environnement-{args.experience}-{suffixe}.json").write_text(
         json.dumps(environnement(args), ensure_ascii=False, indent=1), encoding="utf-8")
     if args.experience == "profil":
         from bench.runner.m0_profil import profiler
-        profiler(args.sortie, args.jfr, args.recette)
+        profiler(args.sortie, args.jfr, args.profil_prive, args.recette)
         return 0
     cas = dict(graines=cas_graines, sondage=cas_sondage, temps=cas_temps)[args.experience](args.recette)
     cas = partie(list(cas), args.partie)

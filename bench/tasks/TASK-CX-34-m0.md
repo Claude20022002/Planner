@@ -20,7 +20,7 @@ Rien n'est jugé : le rapport donne des quartiles, sans seuil.
 
 ## Ce qui est mesuré, exactement
 
-- **Instances** : grille de développement d'E6, profil `core` (S3 et S5, facile et serré, graines 201 à 203, cinq variantes d'épinglage) : 60 instances. `sondage` et `temps` en prennent 20 : S3 et S5 serrés, graines 201 et 202, cinq variantes. `profil` : supérieur privé simulé (300 serré, 800 moyen, 2 000 serré), graine 201, sans départ.
+- **Instances** : grille de développement d'E6, profil `core` (S3 et S5, facile et serré, graines 201 à 203, cinq variantes d'épinglage) : 60 instances. `sondage` et `temps` en prennent 20 : S3 et S5 serrés, graines 201 et 202, cinq variantes. `profil` : supérieur privé simulé (300 serré, 800 moyen, 2 000 serré), graine 201, sans départ. Il est généré avec le **profil préparé** du supérieur privé (`--profil-prive`), le même que pour CX-17. Ce profil reste hors du dépôt, et l'outil n'en garde que le SHA-256. En recette seulement, un profil supposé (les hypothèses du banc, sans donnée terrain) le remplace.
 - **Graines scellées** : 301 à 303 et **501 à 503** (scellées le 23 déc., question 7) sont refusées par l'outil et par `e6.instance_de`.
 - **Noyau** : celui de `main` (production), compilé depuis `solver/` par le banc. `graines` et `temps` le lancent en ligne de commande, un fil (`bench.kernel`). `graines` s'arrête après 20 s sans progrès, comme la production à 60 s. `temps` n'a pas d'arrêt sans progrès, et sa graine est fixe (1).
 - **Service** (`sondage`) : image construite depuis cette branche (`planner-solver:m0`), `SOLVER_MOTEUR=noyau`, limites de production `vps` (1,5 CPU, 640 Mio, question 3), 60 s, ordre des cadences alterné.
@@ -48,6 +48,7 @@ Recette sur un poste libre : budgets de 5 s, cas minimaux. C'est un **contrôle*
 & ..\bench-venv\Scripts\python.exe -m bench.runner.m0 --estimate
 & ..\bench-venv\Scripts\python.exe -m bench.runner.m0 graines --recette --sortie results/m0-recette
 & ..\bench-venv\Scripts\python.exe -m bench.runner.m0 temps --recette --sortie results/m0-recette
+& ..\bench-venv\Scripts\python.exe -m bench.runner.m0 profil --recette --jfr jfr --sortie results/m0-recette
 ```
 
 Sur le serveur, **lancées par le chef ou le coordinateur**, serveur libre, voisins inchangés pendant la mesure (sinon exécution invalide, comme dans E6). Branche à jour, arbre propre ; image construite depuis cette révision.
@@ -56,10 +57,11 @@ Sur le serveur, **lancées par le chef ou le coordinateur**, serveur libre, vois
 cd "$HOME/planner-bench/m0" && git rev-parse HEAD && git status --porcelain --untracked-files=no
 docker build -t planner-solver:m0 solver/
 PY="$HOME/planner-bench/venv/bin/python"; OUT="$HOME/planner-bench/etat/m0"
+PROFIL_PRIVE="<chemin du profil préparé du supérieur privé sur le serveur, celui de CX-17>"
 # 1. sondage, sur les deux cœurs (le quota de 1,5 CPU a besoin de deux cœurs)
 BENCH_CPUSET=2,3 BENCH_HOST_ID=serveur-1 choom -n 1000 -- taskset -c 2,3 nice -n 10 "$PY" -m bench.runner.m0 sondage --image planner-solver:m0 --sortie "$OUT"
 # 2. profil, sur un cœur
-BENCH_HOST_ID=serveur-1 taskset -c 2 nice -n 10 "$PY" -m bench.runner.m0 profil --jfr "$(dirname "$(readlink -f "$(command -v java)")")/jfr" --sortie "$OUT"
+BENCH_HOST_ID=serveur-1 taskset -c 2 nice -n 10 "$PY" -m bench.runner.m0 profil --profil-prive "$PROFIL_PRIVE" --jfr "$(dirname "$(readlink -f "$(command -v java)")")/jfr" --sortie "$OUT"
 # 3. graines puis temps, un processus par cœur
 for i in 1 2; do c=$((i + 1)); ( BENCH_HOST_ID=serveur-1 taskset -c $c nice -n 10 "$PY" -m bench.runner.m0 graines --partie $i/2 --sortie "$OUT" \
   && BENCH_HOST_ID=serveur-1 taskset -c $c nice -n 10 "$PY" -m bench.runner.m0 temps --partie $i/2 --sortie "$OUT" ) & done; wait
