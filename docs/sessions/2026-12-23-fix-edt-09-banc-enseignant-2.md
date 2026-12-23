@@ -47,3 +47,10 @@ avec --verifier, confirme le plafond de cinq et mesure le SQL avec des publicati
 commite les cinq fichiers indiqués dans le rapport et met à jour suivi.md. Le chef pousse et ouvre
 la PR après la relecture.
 ```
+
+## Recette du coordinateur (MySQL 8.4.13 jetable, 23 décembre, 15 h 33)
+
+- Base du banc (`preparer-base.mjs`, 18 000 séances). Avant le correctif : **6 requêtes**, 31 ms de SQL. Après : **5 requêtes**, 43 ms de SQL, et la même réponse (29 412 octets). `--verifier` passe sur la route, puis sur les 48 routes du banc.
+- Plages ouvertes (sans `du` ni `au`, `du` seul) : SQL valide sur MySQL, et les mêmes séances (391).
+- `lecturesEnseignantPublication.test.js` 4 sur 4 ; `lecturesEnseignant.test.js` 24 sur 24.
+- La piste à 4 requêtes (lectures 3 et 4 fusionnées) est écartée par Codex : on ne peut chercher par identifiant les séances trouvées dans la plage qu'une fois celles-ci chargées.
