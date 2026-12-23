@@ -1,4 +1,4 @@
-// Rôle : espace d'un cours, à la Google Classroom : son nom, des pastilles (Flux, Supports, Questions), la partie choisie ; copie hors ligne (conception mob-ab-c-cours-et-supports, § 4).
+// Rôle : espace d'un cours : nom, en-tête, pastilles (Flux, Supports, Questions, À propos), copie hors ligne (MOB-22).
 import { useState } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -6,9 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
-import { construireFlux, lireClasse } from '../../cours/donneesCours';
+import { construireFlux, lireClasse, resumerSupports } from '../../cours/donneesCours';
+import EnteteCours from '../../cours/EnteteCours';
 import { ouvrirDocumentBibliotheque, ouvrirSupport } from '../../cours/ouvrirSupport';
 import Parties from '../../cours/Parties';
+import PartieAPropos from '../../cours/PartieAPropos';
 import PartieFlux from '../../cours/PartieFlux';
 import PartieQuestions, { classesAvecQuestions } from '../../cours/PartieQuestions';
 import PartieSupports from '../../cours/PartieSupports';
@@ -23,9 +25,7 @@ import { couleursRoue } from '../../ui/rafraichir';
 const texte = (v) => (typeof v === 'string' ? v : '');
 
 /**
- * `classe` : « idCours » (le cours entier, depuis la liste) ou « idCours-idGroupe » (lien de
- * notification d'un sondage, EC-9) : les deux ouvrent toutes mes classes du cours. `partie` :
- * flux (par défaut), supports ou questions ; gardée dans l'adresse.
+ * `classe` : « idCours » ou « idCours-idGroupe ». `partie` : flux, supports, questions ou aPropos.
  */
 export default function EspaceDuCours() {
   const router = useRouter();
@@ -43,18 +43,19 @@ export default function EspaceDuCours() {
     { cle: 'flux', libelle: tx.parties.flux },
     { cle: 'supports', libelle: tx.parties.supports },
     ...(classesAvecQuestions(cours).length ? [{ cle: 'questions', libelle: tx.parties.questions }] : []),
+    { cle: 'aPropos', libelle: tx.parties.aPropos },
   ];
   const active = parties.some((p) => p.cle === params.partie) ? params.partie : 'flux';
   const choisir = (partie) => router.setParams({ partie });
 
   const espaces = donnees?.espaces ?? [];
-  // Ouvert par un lien de notification, le cours ne connaît son nom que par la réponse du serveur
   const code = cours?.code_cours || espaces[0]?.cours?.code_cours || texte(params.ligne);
   const couleur = lineColor(code || undefined);
   const nom = cours?.nom_cours || espaces[0]?.cours?.nom_cours || texte(params.nom);
   const documents = donnees?.documents ?? [];
+  const enseignants = (donnees?.enseignants?.length ? donnees.enseignants : cours?.enseignants) ?? [];
+  const resume = donnees ? resumerSupports({ espaces, documents }) : { nombre: 0 };
 
-  // Un lien qui ne s'obtient pas (fichier encore sur StudyLib, retiré) : le message dit quoi faire (RI-34)
   const ouvrirLeSupport = (s) => {
     setIndisponible(null);
     ouvrirSupport(router, s, code).catch((erreur) => {
@@ -62,7 +63,11 @@ export default function EspaceDuCours() {
       setIndisponible(classerLecture(erreur));
     });
   };
-  const ouvrirElement = (e) => (e.document ? ouvrirDocumentBibliotheque(router, e.document, code) : ouvrirLeSupport(e.support));
+  const ouvrirElement = (e) => {
+    if (e.annonce) router.push({ pathname: '/annonce/[id]', params: { id: String(e.annonce.id) } });
+    else if (e.document) ouvrirDocumentBibliotheque(router, e.document, code);
+    else ouvrirLeSupport(e.support);
+  };
   const ouvrirQuestions = (c) => router.push({ pathname: '/questions/[classe]', params: { classe: `${cours.id_cours}-${c.id_groupe}`, nom, ligne: code } });
   const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cours'))} />;
 
@@ -73,6 +78,7 @@ export default function EspaceDuCours() {
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
         {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-lg text-lettre" accessibilityRole="header">{nom}</Text> : null}
+        {cours ? <EnteteCours cours={{ ...cours, enseignants: cours.enseignants?.length ? cours.enseignants : enseignants }} documents={resume.nombre} langue={i18n.language} tx={tx} onAPropos={() => choisir('aPropos')} chargement={etat.chargement && !donnees} /> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
         {cours ? <Parties parties={parties} active={active} onChoisir={choisir} libelle={tx.parties.liste} /> : null}
         {cours ? (
@@ -89,20 +95,20 @@ export default function EspaceDuCours() {
         ) : null}
         {cours && donnees && active === 'flux' ? (
           <PartieFlux
-            flux={construireFlux({ espaces, documents })}
+            flux={construireFlux({ espaces, documents, annonces: donnees.annonces })}
             sondages={sondages}
             onRechargerSondages={rechargerSondages}
             tx={tx}
             langue={i18n.language}
             onOuvrir={ouvrirElement}
             onVoirSupports={() => choisir('supports')}
-            onAlertes={() => router.push('/alertes')}
           />
         ) : null}
         {cours && donnees && active === 'supports' ? (
           <PartieSupports espaces={espaces} documents={documents} couleur={couleur} tx={tx} onOuvrirSupport={ouvrirLeSupport} onOuvrirDocument={(d) => ouvrirDocumentBibliotheque(router, d, code)} />
         ) : null}
         {cours && active === 'questions' ? <PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrirQuestions} /> : null}
+        {cours && active === 'aPropos' ? <PartieAPropos enseignants={enseignants} seances={donnees?.seances} tx={tx} langue={i18n.language} chargement={etat.chargement && !donnees} /> : null}
       </ScrollView>
     </Ecran>
   );

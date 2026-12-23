@@ -28,7 +28,9 @@ jest.mock('../src/documents/fichiers', () => ({ dejaTelecharge: () => null, form
 jest.mock('../src/cours/SondagesOuverts', () => () => null);
 jest.mock('../src/cours/ouvrirSupport', () => ({ ouvrirSupport: jest.fn(() => Promise.resolve()), ouvrirDocumentBibliotheque: jest.fn() }));
 jest.mock('../src/cours/useCours', () => ({ useListeCours: jest.fn(), useCoursDeLaListe: jest.fn(), useEspaceCours: jest.fn() }));
-for (const icone of ['arrow-down-to-line', 'arrow-left', 'chevron-right', 'file-text', 'library', 'link', 'messages-square']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+for (const icone of ['arrow-down-to-line', 'arrow-left', 'chevron-right', 'file-text', 'globe', 'library', 'link', 'mail', 'map-pin', 'megaphone', 'messages-square']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+jest.mock('../src/cours/EnteteCours', () => () => null);
+jest.mock('../src/cours/PartieAPropos', () => () => null);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const useCours = require('../src/cours/useCours');
@@ -73,7 +75,7 @@ describe('Mes cours', () => {
     const recharger = jest.fn();
     useCours.useListeCours.mockReturnValue({ donnees: { cours: [] }, nouveaux: new Set(), etat: ETAT, recharger, tirer: jest.fn() });
     const vide = monter(MesCours);
-    expect(textes(vide).join(' ')).toMatch(/Ils apparaissent dès qu’un enseignant partage un support de cours ou ouvre les questions de la classe/);
+    expect(textes(vide).join(' ')).toMatch(/Vos cours apparaissent dès que l’école publie votre emploi du temps/);
     act(() => role(vide, 'button').find((b) => b.props.accessibilityLabel === 'Actualiser').props.onPress());
     expect(recharger).toHaveBeenCalled();
     useCours.useListeCours.mockReturnValue({ donnees: null, nouveaux: new Set(), etat: { ...ETAT, erreur: true }, recharger, tirer: jest.fn() });
@@ -92,7 +94,7 @@ describe('Espace d\'un cours', () => {
     mockParametres = { classe: '2' };
     const rendu = monter(EspaceDuCours);
     const onglets = role(rendu, 'tab');
-    expect(onglets.map((o) => [o.props.accessibilityLabel, o.props.accessibilityState.selected])).toEqual([['Flux', true], ['Supports de cours', false]]);
+    expect(onglets.map((o) => [o.props.accessibilityLabel, o.props.accessibilityState.selected])).toEqual([['Flux', true], ['Supports de cours', false], ['À propos', false]]);
     expect(textes(rendu)).toEqual(expect.arrayContaining(['Module fictif B', 'Support 4']));
     act(() => onglets[1].props.onPress());
     expect(mockRouteur.setParams).toHaveBeenCalledWith({ partie: 'supports' });
@@ -113,7 +115,7 @@ describe('Espace d\'un cours', () => {
     preparer(coursB([classe(4, 'Promotion', true)]), [espace(4, 'Promotion', 'Chapitre fictif')]);
     mockParametres = { classe: '2', partie: 'questions' };
     const rendu = monter(EspaceDuCours);
-    expect(role(rendu, 'tab').map((o) => o.props.accessibilityLabel)).toEqual(['Flux', 'Supports de cours', 'Questions']);
+    expect(role(rendu, 'tab').map((o) => o.props.accessibilityLabel)).toEqual(['Flux', 'Supports de cours', 'Questions', 'À propos']);
     const entree = role(rendu, 'button').find((b) => /^Questions de la classe/.test(b.props.accessibilityLabel));
     act(() => entree.props.onPress());
     expect(mockRouteur.push).toHaveBeenCalledWith({ pathname: '/questions/[classe]', params: { classe: '2-4', nom: 'Module fictif B', ligne: 'MOD-B' } });
