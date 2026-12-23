@@ -168,3 +168,21 @@ La description de la PR porte la grille du § 9 de `regles-interface.md`, le mod
 **Test de parité** : chaque scénario de `scenarios-regles.js` (D1) est rejoué deux fois, par `validerAffectation` et par `evaluerPose` sur un jeu bâti des mêmes données ; codes, ordre et `bloquant` doivent être identiques. Seul `introuvable` en est exclu : le navigateur ne pose que des entités du jeu.
 
 **Blocs, un commit chacun, tests verts** : (1) `capacite.js` et `plages.js` déplacés ; (2) `contexte.js` et la parité ; (3) lectures du serveur ; puis le pas 1 du § 4 (route et libellés), et la suite du § 4. Le poids du jeu complet se mesure au pas 7 (seuil de 100 Kio, sinon chargement par vue, question 19 du plan d'EDT-09).
+
+## 12. Pas 0, question 8 : la grille de la semaine en CSS (chef, 23 déc.)
+
+**Essai jetable**, hors du dépôt : FullCalendar 6.1.20, vue `timeGridWeek`, cinq séances, Chrome par Playwright, en `ltr` et en `rtl`, avec axe-core 4.10.3.
+
+- Les séances sortent de l'ordre de tabulation (`tabindex="-1"` posé dans `eventDidMount`) : aucun élément focusable n'y reste.
+- La zone qui défile (`fc-scroller`) ajoute **un second arrêt** de tabulation, que l'on pourrait retirer.
+- FullCalendar pose **ses propres rôles** : 1 `grid`, 2 `rowgroup`, 3 `row`, 7 `columnheader`, 19 `gridcell`. Notre `grid` ne peut pas s'y superposer. axe-core signale `aria-required-children` (1) et `aria-required-parent` (5), plus `scrollable-region-focusable` (1) et `color-contrast` (10).
+- Ses cellules sont des **jours entiers**. Le studio, lui, rend un verdict par **(jour, créneau de l'école)**.
+
+**Décision du chef** (question 20 d'EDT-09, outil de questions, 23 déc.) : **une grille propre en CSS** (`display: grid`), avec nos rôles `grid`, `row`, `columnheader`, `rowheader` et `gridcell`. Ses lignes sont les créneaux de l'école et ses colonnes les jours. Le tableau du jour de N-a la reprendra.
+
+Ce qui change dans ce plan :
+
+- `GrilleSemaine.jsx` n'importe pas FullCalendar. Chaque case (jour, créneau) est une `gridcell` qui porte ses séances et, une fois une séance choisie, son verdict. Les « événements d'arrière-plan » du pas 4 deviennent l'état de la case.
+- Au pas 6, le sens de droite à gauche vient des propriétés logiques et de `dir`, et non de l'option `direction` de FullCalendar.
+- Pour le glisser d'E3 : les événements natifs du pointeur et du clavier, sans `@fullcalendar/interaction`, que le studio n'importe plus. Aucune dépendance n'est ajoutée ni retirée.
+- Les pages actuelles qui utilisent FullCalendar ne changent pas.
