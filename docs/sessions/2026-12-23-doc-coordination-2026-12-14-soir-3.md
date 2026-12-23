@@ -55,13 +55,38 @@
 
 - La pile de 7a compte trois étages (#613, puis #624, puis #625) : le serveur repose sur les plans de #613. La CI ne tourne que pour les PR vers `main`. #624 et #625 n'auront donc leur CI que lorsque la PR du dessous sera fusionnée et que leur base passera à `main`.
 
+## Inventaire des agents (12 h 04)
+
+| Agent ou session | Où | Fait aujourd'hui | Commit, poussé, PR | Compte rendu |
+|---|---|---|---|---|
+| Codex | `test-qua-20-reset-base`, `test/qua-20-reset-base` | Plan court de QUA-20 (116 lignes, protocole de mesure pour le coordinateur) | Commité pour lui (`7f4c1ed8` plan à valider, `07d4a9a7` fiche), **non poussé**, pas de PR | Fiche écrite. **Aucun rapport dans `sortie\` et message laissé dans `entree\`** : la session s'est arrêtée avant la fin de la procédure. Le coordinateur a rangé le message dans `traites\`. |
+| Codex | `mot-14-p3-mesure` (mission de la session de MOT-14, 10 h 55) | Banc de P3, CX-36 (16/16 tests) | `e1a5c775` ; la session de MOT-14 y a ajouté `2f1f35fe` et `751825bf` (11 h 50), **1 commit non poussé** ; PR #622 | Rapports de 11 h 18 et 11 h 34, et fiches. Numéro CX-36 confirmé dans `decisions.md`. |
+| Codex | `mob-21-b1` (mission de la session de MOB-21) | Marqueur, téléphone, relecture et recette Android de B1 | Tout est poussé (#602) | Rapports de 9 h 35 à 10 h 39 et 6 fiches. Reste la recette sur iPhone par le chef. |
+| Cursor | `edt-09-e9-ecrans`, `feat/edt-09-e9-publication-ecran` | Plan court de l'affichage de l'issue de la publication (10 questions, chacune avec une proposition) | `7b378264` (plan), `aa1f41c5` et `73ce50bb` (fiche), **non poussé**, pas de PR | Rapport de 11 h 54, complet |
+| Cursor | `mob-23-l7a-ecrans` et `mob-23-l1` | Corrections de 7a et du lot 1 | Relues et poussées (#625, #610) | Rapports de 11 h 25 et 11 h 30, et fiches |
+| Session de MOT-14 (Claude) | `mot-14-p3-mesure`, `etude/mot-14-m0` | M0, P1, P2 et P3 ; missions CX-34 à CX-36 | #607, #609, #618 et #622 (en brouillon) | Fiches sur ses branches. Ses numéros CX n'étaient pas inscrits : c'est fait. |
+| Session d'E2 (Claude) | `edt-09-e2-lecture` | Pas 6 et 7, isolement de la route de la semaine | `fd84621f` (11 h 16), poussé (#608) | 3 fiches |
+| Session de l'audit du mobile (Claude) | `exp-audit-mobile` | 52 → 41 alertes, sans version majeure | Poussé, #623 verte | Plan visé, fiche |
+| Alexis, Whissy, Copilot, claude-1, claude-2 | boîtes | Rien de nouveau depuis le 22 déc. (Alexis : message du 22 à 21 h 38, MOB-16, devenu #619) | — | — |
+
+**Restes anciens à trier** (sans activité depuis plus d'une semaine) :
+- commits non poussés : `uix-14a-accueils` (4), `doc-03-avenant-1`, `iag-02-contexte`, `mob-odoo-hestim`, `vsc-15b-livrables-equipes` (1 chacun) ;
+- branches sans distant : `adm-03b-synchro-odoo`, `iag-02-reajustement-cache`, `mob-14-demo-vps`, `uix-03-axe-parcours`, `uix-15-relecture` ;
+- modifications non commitées : `mob-ab-c`, `vit-02`, `vit-04`, `vit-27`.
+
+Dans le dépôt principal, 3 fichiers sont modifiés depuis le 1er et le 14 déc. Les lignes EXP-10 de `suivi.md` et du module y sont des doublons : elles sont déjà inscrites sur la branche de coordination. S'y ajoutent les fichiers non suivis `docs/ecole/vit-09e-*` (16 déc.), à trier avec le chef.
+
 ## Questions en attente
 
 - Aucune question au chef. Les plans courts de QUA-20 (Codex) et de l'écran d'E9 (Cursor) sont à valider par le coordinateur : ce sont des fonctions S ou M, sans migration.
 
 ## Reste à faire, dans l'ordre
 
-1. **Plans courts** : lire les rapports de Codex (QUA-20) et de Cursor (écran d'E9) dans `boites\…\sortie\`. Valider ou corriger chaque plan, le commiter seul pour l'agent, puis lui envoyer « validé ».
+1. **Plans courts, à relire puis valider** :
+   - QUA-20 : `docs/conception/qualite/qua-20-reset-base.md`, déjà commité (`7f4c1ed8`) ; Codex n'a pas rendu de rapport, lire le plan directement ;
+   - écran d'E9 : `docs/conception/emploi-du-temps/edt-09-e9-publication-ecran.md` (`7b378264`). Rapport de Cursor de 11 h 54 : les phrases des trois issues sont à faire viser par le chef, si elles engagent le produit.
+
+   Envoyer ensuite « validé » à chaque agent, puis pousser chacune des deux branches.
    - QUA-20 : les mesures sur MySQL sont pour le coordinateur, car Codex n'a pas MySQL. Le conteneur `planner_jetable_7a` (port 3313) reste en marche pour cela.
 2. **Ordre de fusion proposé au chef**, chaque PR seulement si ses contrôles sont verts :
    1. #623, puis #610 ;
@@ -83,5 +108,5 @@
 ## Prompt de reprise
 
 ```text
-Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-3.md (« Reste à faire ») et la fin de docs/plan/decisions.md (23 déc., jusqu'à 11 h 47). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git, ni réseau, ni MySQL : tu commites pour lui, fichier par fichier, et tu fais ses mesures. Tu peux pousser tes branches et les branches relues des agents ; jamais de push sur main, jamais de --force, aucune fusion (elles restent au chef) ; pas de co-auteur ni de ligne d'attribution. Commandes au chef avec des chemins complets. Lis l'heure (date +%H:%M) avant de l'écrire. Tests d'intégration : un fichier à la fois, --testTimeout=400000, base jetable (DB_PORT=3313, conteneur planner_jetable_7a), jamais en même temps qu'une autre suite lourde. Aucun code avant un plan validé. Commence par les rapports de Codex (plan court de QUA-20, test/qua-20-reset-base) et de Cursor (plan court de l'écran d'E9, feat/edt-09-e9-publication-ecran, empilée sur #626) dans boites\codex\sortie et boites\cursor\sortie : valide ou corrige, commite le plan seul, puis envoie « validé ». Ensuite propose au chef l'ordre de fusion et les réglages de GitHub de la fiche, puis lance l'audit QUA-19 (lot A par toi, lot D avec #621).
+Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-3.md (« Reste à faire ») et la fin de docs/plan/decisions.md (23 déc., jusqu'aux numéros CX-34 à CX-36). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git, ni réseau, ni MySQL : tu commites pour lui, fichier par fichier, et tu fais ses mesures. Tu peux pousser tes branches et les branches relues des agents ; jamais de push sur main, jamais de --force, aucune fusion (elles restent au chef) ; pas de co-auteur ni de ligne d'attribution. Commandes au chef avec des chemins complets. Lis l'heure (date +%H:%M) avant de l'écrire. Tests d'intégration : un fichier à la fois, --testTimeout=400000, base jetable (DB_PORT=3313, conteneur planner_jetable_7a), jamais en même temps qu'une autre suite lourde. Aucun code avant un plan validé. Commence par les deux plans courts déjà commités : QUA-20 (Codex, dossier test-qua-20-reset-base, docs/conception/qualite/qua-20-reset-base.md, sans rapport de Codex) et l'écran d'E9 (Cursor, dossier edt-09-e9-ecrans, docs/conception/emploi-du-temps/edt-09-e9-publication-ecran.md, rapport boites\cursor\sortie\2026-12-23-1154-edt-09-e9-publication-ecran-plan.md) : valide ou corrige, puis envoie « validé ». Ensuite propose au chef l'ordre de fusion et les réglages de GitHub de la fiche, puis lance l'audit QUA-19 (lot A par toi, lot D avec #621).
 ```
