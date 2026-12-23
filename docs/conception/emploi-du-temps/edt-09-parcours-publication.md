@@ -6,7 +6,7 @@
 | Branche | `fix/edt-09-parcours-publication`, depuis `origin/main` (`1bdc83d6`) |
 | Rédigé par | agent de Cursor (Grok 4.7), le 23 décembre 2026 |
 | Taille | S |
-| **Validé** | en attente |
+| **Validé** | par le coordinateur le 23 décembre 2026 à 14 h 44 (correctif de test S, sans code de l'application) : réponses 1 à 4 selon les propositions, avec les précisions V1 à V3 du § 12 |
 
 Aucun code de l'application. Le parcours `frontend/tests/parcours/publication.spec.cjs` décrit encore la règle du 21 octobre. L'étape 9 (#626) applique la décision B du 7 décembre : une création sur un mois publié est publiée aussitôt. Le test échoue, le code fait ce qui est décidé.
 
@@ -153,3 +153,9 @@ Retour arrière : restaurer les deux fichiers de test depuis `main`.
 ## 11. Hors périmètre
 
 Le studio, la génération, l'import, la copie, les textes de `PublicationMois.jsx`, le code de publication d'E9.
+
+## 12. Précisions du visa (coordinateur, 23 décembre 2026)
+
+- **V1. Les autres parcours.** La séance préparée est en base dès le départ, donc pour tous les parcours qui passent avant `publication.spec.cjs`. Avant de coder, relire ceux qui lisent janvier 2027 ou l'EDT du mois (`affectations`, `annees`, `iiia`, `report`, `reservations`, et tout autre que la recherche fera apparaître) : un comptage de séances, une alerte « Changements non publiés » attendue absente, une salle, un enseignant ou un créneau du lundi 25 janvier pris. Dire dans la fiche, pour chacun, s'il est touché. Si l'un l'est, choisir une autre date ou un autre créneau libres pour la séance préparée (dans le test 2, la création ponctuelle garde le 25 janvier), et le noter.
+- **V2. Nettoyage.** La suppression de fin du test 1 et du test 2 a lieu même quand une vérification échoue (`try`/`finally`), pour que `report.spec.cjs` trouve le 25 janvier libre.
+- **V3. Réponse 3.** L'absence de l'alerte après la création ponctuelle se vérifie quand la page est chargée, par exemple une fois « Les étudiants voient la version à jour. » affiché, et non dès l'ouverture.
