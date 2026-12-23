@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB, applications de l'enseignant |
 | Dossier de travail | `..\travaux-planner\mob-23-l1` |
-| Dernier commit | `9f17b21d` |
+| Dernier commit | `d5d73a57` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Ajouter la zone de silence de 4 modules autour du QR du direct, demandée par la
 ## Fait
 
 - `9f17b21d` : le SVG blanc du QR laisse 4 modules de marge ; test de régression dans `__tests__/direct-qr-marge.test.js`.
+- `d5d73a57` : fiche de session.
 
 ## Vérifié
 
