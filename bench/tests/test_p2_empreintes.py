@@ -1,6 +1,10 @@
 """Tests de l'outil d'empreintes de P2 : stratégies, jeu de cas et compilation à une révision."""
 
+import json
+from pathlib import Path
 import re
+
+import pytest
 
 from bench.kernel import SOURCES
 from bench.kernel.mesure_calendrier import DATES
@@ -26,3 +30,22 @@ def test_compile_le_noyau_a_une_revision(tmp_path):
     assert (classes / "ma/hestim/solver/noyau/NoyauBanc.class").is_file()
     assert (classes / "ma/hestim/solver/noyau/Voisinages.class").is_file()
     assert sorted(p.name for p in (tmp_path / "sources").iterdir()) == sorted(p.name for p in SOURCES.glob("*.java"))
+
+
+FIXTURES = Path(__file__).resolve().parents[1] / "reel" / "fixtures"
+
+
+def test_reel_compare_les_semaines_fictives_du_depot(tmp_path):
+    sortie = tmp_path / "sortie"
+    assert p2.main(["--reel", str(FIXTURES), "--sortie", str(sortie), "--avant", "HEAD", "--coups", "2000"]) == 0
+    bilan = json.loads((sortie / "bilan.json").read_text(encoding="utf-8"))
+    assert bilan["jeu"] == "reel" and bilan["differences"] == 0
+    assert bilan["executions"] == 2 * len(p2.STRATEGIES)
+    journal = [json.loads(l) for l in (sortie / "empreintes.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert {l["cas"] for l in journal} == {"reel-w01", "reel-w02"}
+    assert set(journal[0]["avant"]) == {"empreinte", "coups", "evaluations", "cout"}
+
+
+def test_reel_refuse_un_dossier_sans_semaine(tmp_path):
+    with pytest.raises(SystemExit):
+        p2.main(["--reel", str(tmp_path), "--sortie", str(tmp_path / "sortie"), "--avant", "HEAD"])

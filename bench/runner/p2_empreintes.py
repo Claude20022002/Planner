@@ -6,9 +6,15 @@ les évaluations, les coûts, les placements et les compteurs (horodatages exclu
 Aucune durée n'est mesurée : l'outil peut tourner sur un poste partagé.
 
     python -m bench.runner.p2_empreintes --sortie DOSSIER [--avant 71a07faf] [--coups 500000] [--profil-prive PROFIL]
+    python -m bench.runner.p2_empreintes --reel SEMAINES --sortie DOSSIER [--avant 71a07faf] [--coups 500000]
 
 Sans `--profil-prive`, le supérieur privé est généré avec le profil supposé (hypothèses du banc, sans donnée
 terrain) : l'identité avant/après ne dépend pas du réalisme des instances.
+
+`--reel` remplace le jeu fictif par les semaines d'une école (`instance-wNN.json`, format du cas réel de CX-33),
+lues hors du dépôt et validées par `bench.reel.charger`, exportées en profil `full` et sans départ, comme en
+production. Réservé au chef, sur ses données : le journal ne garde que des empreintes, des comptes et des coûts,
+jamais un libellé ni un placement. Sortie à écrire hors du dépôt.
 """
 
 from argparse import ArgumentParser
@@ -20,6 +26,7 @@ from tempfile import TemporaryDirectory
 from bench.kernel import OUTILS, SOURCES, commande, compiler
 from bench.kernel.export import exporter
 from bench.kernel.mesure_calendrier import DATES, VOEUX, empreinte, preparer
+from bench.reel.charger import charger_instance
 from bench.runner.e6 import instance_de
 from bench.runner.m0_profil import charger_profil, instance_privee
 
@@ -46,6 +53,18 @@ def entrees(dossier, profil):
         for variante, (chemin_date, index) in preparer(instance, dossier, nom).items():
             if variante in (*DATES, VOEUX):
                 cas.append((f"{nom}-date-{variante}", chemin_date, index))
+    return cas
+
+
+def entrees_reelles(semaines, dossier):
+    """Exports N1 des semaines réelles, sans départ ; refuse un dossier sans semaine."""
+    cas = []
+    for source in sorted(semaines.glob("instance-w*.json")):
+        nom = source.stem.replace("instance-", "reel-")
+        chemin = dossier / f"{nom}.n1"
+        cas.append((nom, chemin, exporter(charger_instance(source), chemin, "full")))
+    if not cas:
+        raise SystemExit(f"Aucune semaine instance-wNN.json dans {semaines}.")
     return cas
 
 
@@ -82,13 +101,16 @@ def main(argv=None):
     parser.add_argument("--avant", default=AVANT)
     parser.add_argument("--coups", type=int, default=500_000)
     parser.add_argument("--profil-prive", type=Path, help="profil préparé du supérieur privé, hors du dépôt")
+    parser.add_argument("--reel", type=Path, help="semaines réelles d'une école (instance-wNN.json), hors du dépôt")
     args = parser.parse_args(argv)
     args.sortie.mkdir(parents=True)
     differences = total = 0
     with TemporaryDirectory(prefix="p2-") as temporaire, \
             (args.sortie / "empreintes.jsonl").open("x", encoding="utf-8") as journal:
         avant, apres = classes_a(args.avant, Path(temporaire)), Path(compiler().name)
-        for nom, chemin, _ in entrees(Path(temporaire), charger_profil(args.profil_prive)):
+        cas = entrees_reelles(args.reel, Path(temporaire)) if args.reel else \
+            entrees(Path(temporaire), charger_profil(args.profil_prive))
+        for nom, chemin, _ in cas:
             for strategie in STRATEGIES:
                 a, b = jouer(chemin, strategie, args.coups, avant), jouer(chemin, strategie, args.coups, apres)
                 identique = a == b
@@ -98,7 +120,8 @@ def main(argv=None):
                 journal.flush()
                 print(nom, strategie, "identique" if identique else "DIFFÉRENTE", a["evaluations"], flush=True)
     bilan = dict(avant=args.avant, coups=args.coups, executions=total, differences=differences,
-                 profil_prive="suppose" if args.profil_prive is None else "fourni")
+                 jeu="reel" if args.reel else "fictif",
+                 profil_prive=None if args.reel else "suppose" if args.profil_prive is None else "fourni")
     (args.sortie / "bilan.json").write_text(json.dumps(bilan, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(bilan), flush=True)
     return 1 if differences else 0

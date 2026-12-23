@@ -26,6 +26,24 @@ Les deux bras utilisent la même commande mono-fil (`NoyauBanc`), la même grain
 - Aucune durée n'est mesurée, donc l'outil peut tourner sur un poste partagé.
 - Sans `--profil-prive`, le supérieur privé est généré avec le profil supposé (les hypothèses du banc, sans donnée terrain).
 
+### 1 bis. Les semaines réelles d'une école (HESTIM) : lancé par le chef seulement
+
+Le chef l'a demandé le 23 déc. (« oui, ajoute l'option --reel »). Le jeu fictif ne prouve pas qu'une combinaison réelle de paramètres donne le même résultat, d'où ce contrôle sur les semaines de l'école.
+
+- **Les semaines** : `instance-wNN.json`, au format du cas réel de CX-33. Elles sont validées par `bench.reel.charger` (schéma et empreinte du problème), puis exportées en profil `full` et sans départ, comme en production.
+- **Le contrôle** : les 7 stratégies, 500 000 coups, avant/après. Critère : **toutes identiques**.
+- **Ce que l'outil garde** : le journal ne contient que des empreintes, des comptes de coups et d'évaluations, et des coûts. Il ne garde ni libellé ni placement.
+- **Données** : la sortie s'écrit hors du dépôt, et rien n'est copié dans le dépôt.
+- **Limites** :
+  - Ce sont des semaines sans calendrier. Le chemin daté du code modifié est couvert par les 10 variantes datées fictives du point 1.
+  - Si l'export du banc refuse une semaine, l'outil s'arrête sur l'erreur : c'est un écart d'export à signaler, pas un verdict sur P2.
+
+```powershell
+& ..\bench-venv\Scripts\python.exe -m bench.runner.p2_empreintes --reel "<dossier des semaines, hors du dépôt>" --sortie "<dossier de sortie, hors du dépôt>"
+```
+
+L'option a été vérifiée sur les deux semaines fictives du dépôt (`bench/reel/fixtures`) : 14 identiques sur 14.
+
 ## 2. Débit : sur le serveur seulement, lancé par le chef ou le coordinateur
 
 Le protocole est celui de CX-17 § 1 septies :
