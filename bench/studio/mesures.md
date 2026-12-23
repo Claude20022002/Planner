@@ -47,6 +47,29 @@ Lecture :
 - **Les maxima isolés (15 à 33 ms) viennent d'une seule pose** que le ramasse-miettes interrompt : une pose ne se coupe pas. Au profil lent, ce cas rare dépasserait 50 ms ; la page le verra à la mesure dans Chrome (E2, réponse 12 du coordinateur), où le ramasse-miettes n'est pas celui de Node.
 - **Poids du jeu inchangé sur l'école fictive** : elle n'a que les enseignements de ses séances. Sur une vraie école, le jeu porte désormais aussi les enseignements des périodes de la semaine (point 1 de #589) ; leur poids se mesure avec la lecture en base de `jeuDeLaSemaine`, sur la base de test MySQL, à E2.
 
+## Série du 23 décembre 2026 · E2, au navigateur (pas 7)
+
+Mesure : `STUDIO_MESURES=1` (avec `STUDIO_CPU` pour le ralentissement), test « mesures au profil lent » de `frontend/tests/parcours/studio-e2.spec.cjs`, outil `studio-e2-mesures.cjs`. Il n'y a pas de seuil dans la CI (décision du chef du 23 déc.). Chrome de Playwright, **build de production** servi par `vite preview`, sur le poste de développement sous Windows, **chargé** (un émulateur Android et quatre bases MySQL tournaient). Les données sont celles du parcours (`donneesStudio.mjs`) : un groupe, 2 séances et 6 créneaux. Chaque série compte 30 tours, temps en millisecondes. Une séance est choisie par Entrée, puis on mesure le temps jusqu'au verdict de la case atteinte et jusqu'à celui de toutes les cases. Le déplacement est mesuré une fois la grille calculée : une flèche, puis l'annonce dans la barre d'état.
+
+| Rendu | CPU | Case atteinte p50 / p95 | Grille complète p50 / p95 | Déplacement p50 / p95 | Plus longue tâche |
+|---|---|---|---|---|---|
+| serveur de développement de Vite | ×6 | 7 301 / 13 457 | 7 308 / 13 457 | 5 136 / 6 182 | 10 409 |
+| build, page qui porte l'état au-dessus de `DashboardLayout` | ×6 | 1 805 / 2 685 | 1 806 / 2 685 | 497 / 1 235 | 2 951 |
+| build, état dans `ContenuStudio` (`cd319e7f`) | ×6 | 931 / 1 145 | 932 / 1 146 | 244 / **345** | 834 |
+| build, état dans `ContenuStudio` | ×1 | 50 / 78 | 50 / 78 | 18 / 24 | 61 |
+
+Le jeu de la semaine (vue d'un groupe) pèse 13,8 Kio brut, soit 1,7 Kio en gzip. Sa lecture en Slow 3G par `fetch` prend 2 340 ms, presque toute de latence.
+
+Le premier chargement de la page du studio, sur le build, compte 10 fichiers JS et CSS : 1 624,7 Kio brut, soit **497,5 Kio en gzip**. Le socle de l'application en fait l'essentiel : `index` 218,2, `mui-core` 127,7, `react-core` 72,7, `navigation` 39,8, `mui-icons` 12,8. Le morceau du studio pèse **12,7 Kio**.
+
+Lecture :
+
+- **Le verdict de la case atteinte tient RI-51** au profil lent : 345 ms au 95ᵉ centile pour un déplacement. Il a fallu sortir l'état de la page de `DashboardLayout`, qui se rendait à chaque geste.
+- **Le choix d'une séance ne tient pas encore** les 400 ms ni les tâches de 50 ms au profil lent : 1 145 ms au 95ᵉ centile, avec une tâche de 834 ms. Le calcul du verdict n'y est pour rien, il reste découpé en tranches (séries ci-dessus). C'est le **rendu React** du passage aux cases : toutes les cases se rendent, chacune avec sa bulle MUI, et le focus est repris. Au poste sans ralentissement, il prend 61 ms. Sur une vraie semaine (30 cases, plusieurs séances par case), il grandira. Pistes : `memo` sur `CaseGrille` avec des propriétés stables, et une seule bulle pour toute la grille. **À traiter avant la PR d'E2** (critère 3 du § 1 du plan de travail).
+- **Rapport ×1 / ×6 de 15, et non de 6** : le ralentissement de CDP s'ajoute à la charge du poste. Il faut refaire la mesure sur un poste au repos avant de conclure.
+- **EP-19 (200 Ko au premier chargement)** n'est tenu par aucune page de l'application : le socle commun pèse déjà environ 470 Kio en gzip. Le studio y ajoute 12,7 Kio. C'est un sujet de l'application, pas d'E2, à signaler au coordinateur.
+- **Le poids du jeu reste loin du seuil** de 100 Kio. Les séries de Node (37 Kio à 12 000 étudiants) restent la référence pour une grande école.
+
 ## Seuils proposés (à valider au rendez-vous R-B1)
 
 | Mesure | Seuil proposé | Pourquoi |
