@@ -48,7 +48,10 @@ test('sans élément courant : le premier dans l’ordre de lecture ; autre touc
 
 test('les séances du modèle deviennent des éléments repérés par jour, bande et rang', async () => {
   const { elementsDe } = await import('./navigationGrille.js');
-  const cases = new Map([['2035-01-08|A', { seances: [{ id_affectation: 1 }, { id_affectation: 2 }] }], ['2035-01-10|B', { seances: [{ id_affectation: 3 }] }]]);
+  const cases = new Map([
+    ['2035-01-08|A', { seances: [{ id_affectation: 1 }, { id_affectation: 2 }] }],
+    ['2035-01-10|B', { seances: [{ id_affectation: 3 }] }],
+  ]);
   const modele = { colonnes: [{ date: '2035-01-08' }, { date: '2035-01-10' }], lignes: [{ cle: 'A' }, { cle: 'B' }], cases };
   assert.deepEqual(elementsDe(modele).map(({ cle, colonne, ligne, rang }) => [cle, colonne, ligne, rang]),
     [['s1', 0, 0, 0], ['s2', 0, 0, 1], ['s3', 1, 1, 0]]);
