@@ -17,7 +17,7 @@ import { STATUTS_ACTIFS, aujourdhui } from "../services/planning/affectationRule
 import { pick } from "../utils/validationHelper.js";
 import { repondreErreurPlanning } from "../utils/erreursPlanning.js";
 import { seancesDeLEnseignant, versionsPourEnseignant } from "../services/planning/seancesDeLEnseignant.js";
-import { publierNouvelleSeance } from "../services/calendrier/envoiEdt.js";
+import { publierNouvelleSeance } from "../services/calendrier/publicationCreation.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
 import { etudiantAppartientAuGroupe } from "../middleware/accessMiddleware.js";
 
@@ -112,15 +112,12 @@ export const createAffectation = asyncHandler(async (req, res) => {
     }
 
     const affectationComplete = await Affectation.findByPk(resultat.affectation.id_affectation, { include: INCLUDES_AFFECTATION });
-    try {
-        await publierNouvelleSeance(affectationComplete);
-    } catch (error) {
-        console.error("Publication ou notification de la nouvelle séance impossible :", error.message);
-    }
+    const publication = await publierNouvelleSeance(affectationComplete, resultat.affectation.id_affectation);
 
     res.status(201).json({
         message: resultat.force ? "Affectation enregistrée malgré les règles (forçage)" : "Affectation créée avec succès",
         affectation: affectationComplete,
+        publication,
         force: resultat.force,
         violations: resultat.violations,
     });

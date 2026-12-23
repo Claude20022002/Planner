@@ -3,7 +3,7 @@ import { jest } from "@jest/globals";
 import { Op } from "sequelize";
 import { etablissementParDefaut } from "../../contexte/etablissement.js";
 import {
-    Affectation, Appartenir, AppelSeance, AuthSession, Cours, Creneau, EnseignementEnseignant, EnvoiEdt, Evenement, Groupe, Notification, Presence, Salle, SessionExamenGroupe, Users,
+    Affectation, AnneeUniversitaire, Appartenir, AppelSeance, AuthSession, Cours, Creneau, EnseignementEnseignant, EnvoiEdt, Evenement, Groupe, Notification, Presence, Salle, SessionExamenGroupe, Users,
 } from "../../models/index.js";
 import { getAffectationById, getAffectationsByEnseignant } from "../../controllers/affectationController.js";
 import { getEmploiDuTempsEnseignant } from "../../controllers/emploiDuTempsController.js";
@@ -53,6 +53,27 @@ const repond = (controleur, user, params, query = {}) => new Promise((resolve, r
         json(corps) { resolve({ code, corps: JSON.parse(JSON.stringify(corps)) }); },
     };
     controleur({ user, params, query }, res, reject);
+});
+
+const lecturesSansPeriode = [
+    ["affectations", getAffectationsByEnseignant, { id_enseignant: "11" }],
+    ["emploi du temps", getEmploiDuTempsEnseignant, { id: "11" }],
+];
+
+test.each(lecturesSansPeriode)("%s sans dates : charge les séances et les envois de l'année en cours", async (_, lire, params) => {
+    const debut = "2026-09-01", fin = "2027-08-31";
+    const annee = jest.spyOn(AnneeUniversitaire, "findOne").mockResolvedValue({ date_debut: debut, date_fin: fin });
+    expect((await repond(lire, ancien, params)).code).toBe(200);
+    expect(annee).toHaveBeenCalledWith(expect.objectContaining({ where: { active: true } }));
+    expect(Affectation.findAll.mock.calls[0][0].where.date_seance).toEqual({ [Op.gte]: debut, [Op.lte]: fin });
+    expect(EnvoiEdt.findAll.mock.calls[0][0].where).toEqual({ mois: { [Op.gte]: "2026-09", [Op.lte]: "2027-08" } });
+});
+
+test("sans dates ni année en cours, aucune séance ni aucun envoi n'est lu", async () => {
+    jest.spyOn(AnneeUniversitaire, "findOne").mockResolvedValue(null);
+    expect(await seancesDeLEnseignant({ idUser: ancien.id_user })).toEqual([]);
+    expect(Affectation.findAll).not.toHaveBeenCalled();
+    expect(EnvoiEdt.findAll).not.toHaveBeenCalled();
 });
 
 beforeEach(() => {
@@ -116,7 +137,8 @@ test("un mois publié sans ligne masque la séance même si seule une sous-class
 });
 
 test("liste web : l'enseignant voit la date publiée, l'administration la date de travail", async () => {
-    expect((await repond(getAffectationsByEnseignant, ancien, { id_enseignant: "11" })).corps.data)
+    const requete = { date_from: jour, date_to: dateTravail };
+    expect((await repond(getAffectationsByEnseignant, ancien, { id_enseignant: "11" }, requete)).corps.data)
         .toEqual([expect.objectContaining({ date_seance: jour })]);
     expect((await repond(getAffectationsByEnseignant, admin, { id_enseignant: "12" })).corps.data)
         .toEqual([expect.objectContaining({ date_seance: dateTravail })]);

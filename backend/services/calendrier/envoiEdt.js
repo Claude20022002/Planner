@@ -6,12 +6,11 @@ import { passage } from "../taches/periodiques.js";
 import { Affectation, Appartenir, EnseignementGroupe, EnvoiEdt, Filiere, Groupe, Notification, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { ancetres } from "../planning/groupes.js";
-import { classesDeLaSeance } from "../planning/seancesDeLEnseignant.js";
 import { appliquerRamadan } from "../planning/ramadan.js";
 import { filieresDuResponsable } from "../planning/droits.js";
 import { sendEmail } from "../../utils/sendEmail.js";
 import { creerNotificationsMultiples, notifierAdministrateurs, notifierNouvelleAffectation } from "../../utils/notificationHelper.js";
-import { INCLUDES_LIGNE, ligneDe, lignesPubliees, publierSeance } from "./versionPubliee.js";
+import { INCLUDES_LIGNE, ligneDe, lignesPubliees } from "./versionPubliee.js";
 import { accorder } from "../../../shared/accords.js";
 
 // Les annulations et les reports sans date figurent aussi dans l'instantané.
@@ -103,17 +102,8 @@ const etudiantsDe = async (idsGroupes, transaction) => {
     }) : [];
 };
 
-/** Une création hors studio est publiée aussitôt si le mois a déjà une version. */
-export const publierNouvelleSeance = async (seance) => {
-    const groupes = await classesDeLaSeance(seance);
-    const mois = String(seance.date_seance).slice(0, 7);
-    const where = { id_groupe: groupes, mois };
-    const envois = groupes.length ? await EnvoiEdt.findAll({ where, attributes: ["id_groupe"] }) : [];
-    let classes = [];
-    if (envois.length) {
-        classes = await publierSeance(seance.id_affectation);
-        if (!classes.length) throw new Error("La séance ne figure dans aucune des versions publiées du mois.");
-    }
+/** Prévient l'enseignant et, si la séance a été publiée, les étudiants des classes publiées. */
+export const prevenirCreation = async (seance, classes) => {
     await notifierNouvelleAffectation({ id_user_enseignant: seance.id_user_enseignant, affectation: seance });
     if (!classes.length) return;
     const etudiants = await etudiantsDe(classes);

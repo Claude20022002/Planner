@@ -1,6 +1,7 @@
 // Rôle : choisir la version de chaque séance avant de vérifier l'enseignant et la période.
 import { Op, col, fn, where as condition } from "sequelize";
 import { Affectation, Campus, Creneau, EnseignementEnseignant, EnseignementGroupe, EnvoiEdt, Groupe, Salle, Users } from "../../models/index.js";
+import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
 import { ancetres, avecDescendants } from "./groupes.js";
 import { appliquerRamadan } from "./ramadan.js";
@@ -148,15 +149,21 @@ const chargerServices = async (idUser, coEnseignement) => {
 
 /** Les dates et le principal sont filtrés après la résolution. Les statuts restent au choix de l'appelant. */
 export const seancesDeLEnseignant = async ({ idUser, du, au, include, coEnseignement }) => {
+    if (!du && !au) {
+        const annee = await anneeCourante();
+        if (!annee) return [];
+        du = annee.date_debut;
+        au = annee.date_fin;
+    }
     const services = await chargerServices(idUser, coEnseignement);
     const propriete = [{ id_user_enseignant: idUser }, ...(services.length ? [{ id_enseignement: services }] : [])];
     const where = {
         ...(idUser != null && { [Op.or]: propriete }),
-        ...((du || au) && { date_seance: dansLeChamp(du, au) }),
+        date_seance: dansLeChamp(du, au),
     };
     const [travail, envoisDansLaPlage] = await Promise.all([
         Affectation.findAll({ where, include }),
-        EnvoiEdt.findAll({ where: du || au ? { mois: dansLeChamp(du && moisDe(du), au && moisDe(au)) } : {} }),
+        EnvoiEdt.findAll({ where: { mois: dansLeChamp(du && moisDe(du), au && moisDe(au)) } }),
     ]);
     const idsTravail = new Set(travail.map((s) => s.id_affectation));
     const lignesDansLaPlage = [...lignesPubliees(envoisDansLaPlage).values()]
@@ -169,7 +176,7 @@ export const seancesDeLEnseignant = async ({ idUser, du, au, include, coEnseigne
         }) },
         include,
     }) : [];
-    const autresEnvois = du || au ? await envoisDesSeances([...idsTravail, ...publie.map((s) => s.id_affectation)]) : [];
+    const autresEnvois = await envoisDesSeances([...idsTravail, ...publie.map((s) => s.id_affectation)]);
     const envois = new Map([...envoisDansLaPlage, ...autresEnvois].map((e) => [e.id_envoi, e]));
     const service = new Set(services);
     return (await versionsPourEnseignant([...travail, ...publie], { envois: [...envois.values()] }))

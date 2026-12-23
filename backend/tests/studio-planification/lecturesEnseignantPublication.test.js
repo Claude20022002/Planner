@@ -113,7 +113,7 @@ test("création sur un mois publié : une seule écriture par cible et un messag
     const parent = version(groupe.id_groupe, []);
     const mutualise = version(groupeMutualise.id_groupe, []);
     Appartenir.findAll.mockResolvedValue([{ id_user_etudiant: 71 }, { id_user_etudiant: 71 }, { id_user_etudiant: 72 }]);
-    expect((await creer()).code).toBe(201);
+    expect(await creer()).toMatchObject({ code: 201, corps: { publication: "faite" } });
     expect(parent.update).toHaveBeenCalledTimes(1);
     expect(mutualise.update).toHaveBeenCalledTimes(1);
     expect(Appartenir.findAll).toHaveBeenCalledWith(expect.objectContaining({ where: { id_groupe: [1, 3] } }));
@@ -121,7 +121,7 @@ test("création sur un mois publié : une seule écriture par cible et un messag
 });
 
 test("création sur un mois jamais publié : prévient uniquement l'enseignant", async () => {
-    expect((await creer()).code).toBe(201);
+    expect(await creer()).toMatchObject({ code: 201, corps: { publication: "sans_objet" } });
     expect(Affectation.findByPk).toHaveBeenCalledTimes(1);
     expect(Notification.create.mock.calls.map(([n]) => n.id_user)).toEqual([nouveau]);
     expect(Notification.bulkCreate).not.toHaveBeenCalled();
@@ -131,11 +131,20 @@ test("un échec de publication laisse la séance enregistrée et n'envoie aucune
     const envoi = version(groupe.id_groupe, []);
     envoi.update.mockRejectedValue(new Error("Écriture du snapshot impossible"));
     const journal = jest.spyOn(console, "error").mockImplementation(() => {});
-    expect((await creer()).code).toBe(201);
+    expect(await creer()).toMatchObject({ code: 201, corps: { publication: "echec" } });
     expect(enregistrerSeance).toHaveBeenCalledTimes(1);
-    expect(journal).toHaveBeenCalled();
+    expect(journal).toHaveBeenCalledWith("Publication de la nouvelle séance impossible", { id_affectation: 1 });
     expect(Notification.create).not.toHaveBeenCalled();
     expect(Notification.bulkCreate).not.toHaveBeenCalled();
+});
+
+test("un échec de notification après publication conserve le statut de la publication", async () => {
+    const envoi = version(groupe.id_groupe, []);
+    Notification.create.mockRejectedValue(new Error("Écriture de la notification impossible"));
+    const journal = jest.spyOn(console, "error").mockImplementation(() => {});
+    expect(await creer()).toMatchObject({ code: 201, corps: { publication: "faite" } });
+    expect(envoi.seances).toContainEqual(expect.objectContaining({ id: 1 }));
+    expect(journal).toHaveBeenCalledWith("Notification de la nouvelle séance impossible", { id_affectation: 1 });
 });
 
 test("la publication ponctuelle renvoie les classes effectivement écrites", async () => {
