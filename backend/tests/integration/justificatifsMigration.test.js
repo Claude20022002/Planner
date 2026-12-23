@@ -1,3 +1,4 @@
+// Montée et retour arrière de la migration des justificatifs.
 import { jest } from "@jest/globals";
 import sequelize from "../../config/db.js";
 import { closeDatabase, createUser, resetDatabase } from "./helpers/testApp.js";
@@ -14,7 +15,7 @@ jest.setTimeout(400000);
 const interface_ = () => sequelize.getQueryInterface();
 const contexte = () => ({ queryInterface: interface_() });
 
-beforeAll(resetDatabase);
+beforeAll(() => resetDatabase({ reconstruire: true }));
 afterAll(closeDatabase);
 
 test("elle crée deux tables sans nom de fichier, et se rejoue sans erreur", async () => {

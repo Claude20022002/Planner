@@ -1,9 +1,9 @@
-// Rôle : vérifier les lectures d'une séance déplacée et réattribuée dans le travail.
+// Rôle : vérifier les lectures des séances de l'enseignant et leur budget de requêtes.
 import { jest } from "@jest/globals";
 import { Op } from "sequelize";
 import { etablissementParDefaut } from "../../contexte/etablissement.js";
 import {
-    Affectation, AnneeUniversitaire, Appartenir, AppelSeance, AuthSession, Cours, Creneau, EnseignementEnseignant, EnvoiEdt, Evenement, Groupe, Notification, Presence, Salle, SessionExamenGroupe, Users,
+    Affectation, AnneeUniversitaire, Appartenir, AppelSeance, AuthSession, Cours, Creneau, EnseignementEnseignant, EnseignementGroupe, EnvoiEdt, Evenement, Groupe, Notification, Presence, Salle, SessionExamenGroupe, Users,
 } from "../../models/index.js";
 import { getAffectationById, getAffectationsByEnseignant } from "../../controllers/affectationController.js";
 import { getEmploiDuTempsEnseignant } from "../../controllers/emploiDuTempsController.js";
@@ -89,11 +89,17 @@ beforeEach(() => {
         return dateAdmise && (principal == null || principal === nouveau.id_user) ? [fabrique()] : [];
     });
     jest.spyOn(Affectation, "findAndCountAll").mockImplementation(async () => ({ count: 1, rows: [fabrique()] }));
-    jest.spyOn(EnvoiEdt, "findAll").mockImplementation(async ({ where } = {}) => {
+    jest.spyOn(EnvoiEdt, "findAll").mockImplementation(async ({ where, bind } = {}) => {
+        const moisAdmis = (date, mois) => (!mois[Op.gte] || date >= mois[Op.gte]) && (!mois[Op.lte] || date <= mois[Op.lte]);
+        if (bind?.ids) {
+            const ids = new Set(JSON.parse(bind.ids));
+            const moisDejaLus = where[Op.not]?.mois;
+            return envois.filter((e) => (!moisDejaLus || !moisAdmis(e.mois, moisDejaLus)) && e.seances.some((l) => ids.has(l.id)));
+        }
         const mois = where?.mois;
         if (Array.isArray(mois)) return envois.filter((e) => mois.includes(e.mois));
         if (!mois) return envois;
-        return envois.filter((e) => (!mois[Op.gte] || e.mois >= mois[Op.gte]) && (!mois[Op.lte] || e.mois <= mois[Op.lte]));
+        return envois.filter((e) => moisAdmis(e.mois, mois));
     });
     jest.spyOn(EnseignementEnseignant, "findAll").mockResolvedValue([]);
     jest.spyOn(Users, "findAll").mockResolvedValue([{ ...ancien, prenom: "Camille", nom: "Essai" }]);
@@ -118,7 +124,41 @@ test("la ligne publiée prime même hors du mois de travail et garde ses horaire
     expect(seance.getDataValue("source")).toBe("publie");
     expect(seance.creneau.heure_debut).toBe("09:00:00");
     expect(await seancesDeLEnseignant({ idUser: nouveau.id_user, du: dateTravail, au: dateTravail })).toEqual([]);
+
+    envois.push({
+        ...envoi, id_envoi: 62, mois: "2027-04", envoye_le: new Date(dateTravail),
+        seances: [{ ...ligne, date: dateTravail, id_user_enseignant: nouveau.id_user }],
+    });
+    expect(await seancesDeLEnseignant({ idUser: ancien.id_user, du: jour, au: jour })).toEqual([]);
 });
+
+test.each([[1, [jour]], [101, [jour]], [1, [jour, dateTravail]], [101, [jour, dateTravail]]])(
+    "lot de %i sur les dates %j : sept lectures, même pour des groupes mutualisés",
+    async (nombre, dates) => {
+        const sousClasse = { ...groupe, id_groupe: 22, id_groupe_parent: groupe.id_groupe };
+        const autreGroupe = { ...groupe, id_groupe: 23 };
+        Groupe.findAll.mockResolvedValue([groupe, sousClasse, autreGroupe]);
+        jest.spyOn(EnseignementGroupe, "findAll").mockResolvedValue([{ id_enseignement: 81, id_groupe: groupe.id_groupe }]);
+        jest.spyOn(Salle, "findAll").mockResolvedValue([]);
+        envois = dates.map((date, i) => ({
+            ...envoi, id_envoi: envoi.id_envoi + i, id_groupe: sousClasse.id_groupe,
+            mois: date.slice(0, 7), seances: [],
+        }));
+        Affectation.findAll.mockResolvedValue(Array.from({ length: nombre }, (_, i) => fabrique({
+            id_affectation: i + 1, date_seance: dates[i % dates.length],
+            id_groupe: autreGroupe.id_groupe, id_enseignement: i + 1 === nombre ? 82 : 81,
+        })));
+
+        const seances = await seancesDeLEnseignant({ idUser: nouveau.id_user, du: dates[0], au: dates.at(-1) });
+
+        expect(seances.map((s) => s.id_affectation)).toEqual([nombre]);
+        expect(seances[0].creneau.heure_debut).toBe("14:00:00");
+        const lectures = [Affectation, EnvoiEdt, EnseignementEnseignant, EnseignementGroupe, Groupe, Creneau, Salle, Users, Evenement];
+        expect(lectures.reduce((total, modele) => total + modele.findAll.mock.calls.length, 0)).toBe(7);
+        expect(EnvoiEdt.findAll).toHaveBeenCalledTimes(2);
+        expect(JSON.parse(EnvoiEdt.findAll.mock.calls[1][0].bind.ids)).toEqual(Array.from({ length: nombre }, (_, i) => i + 1));
+    },
+);
 
 test("une ligne historique incomplète retombe sur le travail", async () => {
     envois = [{ ...envoi, seances: [{ id: ligne.id, date: jour }] }];
