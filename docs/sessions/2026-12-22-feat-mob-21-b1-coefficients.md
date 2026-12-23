@@ -19,6 +19,8 @@ Permettre à l’administration de choisir les crédits ou les coefficients pour
 - Le site affiche le coefficient et la moyenne de chaque module et matière quand le détail indique ce mode. Le formulaire et ses états de refus sont en français et en anglais. La fiche du module des évaluations est à jour.
 - Le coordinateur prend en charge les commits. Les fichiers du lot sont dans le dossier de travail.
 
+Dans la PR #602, le test d’intégration « chaque école lit sa propre identité » devient un test ordinaire. Depuis que B1 range le cache de l’identité par école, le test réussit et Jest signale cette réussite comme une erreur tant qu’il porte `test.failing`. La preuve I-3 de l’audit consigne cette correction.
+
 ## Vérifié
 
 - Serveur hors MySQL, 120 suites et 1 569 tests réussis. Les 8 suites ciblées sur les évaluations et le lot passent, soit 77 tests. La suite propre au lot couvre 10 cas, dont la migration avec une interface SQL simulée, l’écriture protégée, les valeurs refusées, les deux écoles, les deux formats de publication et l’absence de rang.
