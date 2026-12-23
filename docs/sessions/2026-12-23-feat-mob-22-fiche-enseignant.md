@@ -59,3 +59,25 @@ rapprochement de lecture.js avec MOB-21 B2. Rejoue 0128 sur MySQL 8.4.13 dans
 une base jetable et lance les suites ficheEnseignant et desactivation.
 Le coordinateur prend en charge les commits. Le chef seul pousse et ouvre la PR.
 ```
+
+## Avenant du 23 décembre
+
+Le coordinateur a confirmé le contrat des routes, dont C4, et le numéro T-25. Il a aussi signalé que `espaceCoursNatifDeuxEcoles` passe trois fois sur trois avec MOB-22 sur une base MySQL 8.4.13 neuve (92 s, 101 s et 154 s).
+
+Le [plan MOB-22](../conception/application/mob-22-fiche-enseignant-et-cours.md) intègre le CV privé et la règle de la photo décidée à 0 h 52. Le stockage MinIO des supports fournit le dépôt, la lecture côté serveur et la suppression par école. La colonne `cv_cle` reprend la longueur de 500 caractères du modèle des supports. Le plan décrit l'ordre d'effacement et la reprise si l'anonymisation échoue.
+
+État pour le suivi du coordinateur. Avenant en cours, plan rédigé sur la tête `51f3e629`, commit du plan attendu avant le code. Aucun nouveau test applicatif exécuté à cette étape. La fiche et le plan sont à commiter séparément par le coordinateur.
+
+### Prompt de reprise de l'avenant
+
+```text
+Reprends MOB-22 sur feat/mob-22-fiche-enseignant dans
+..\travaux-planner\mob-22-serveur. Lis AGENTS.md, le plan MOB-22 et cette fiche.
+Pars du commit du plan d'avenant fait par le coordinateur. Vérifie sa décision
+sur la reprise après un échec SQL au remplacement d'un CV, décrite au § 10.
+Implémente la migration 0128, le contrat CV et photo, l'anonymisation et T-25.
+Ajoute les tests du § 8 et vérifie qu'ils échouent sans les changements.
+Le coordinateur rejoue l'intégration MySQL. Fais le lint ciblé, le contrôle
+du diff et verifier-sensible, puis complète la fiche et dépose le contrat
+vérifié pour Cursor dans la boîte de sortie. Le coordinateur commite le travail.
+```
