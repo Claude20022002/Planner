@@ -8,8 +8,9 @@
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-23 |
 | Taille | M : un écran, un petit ajout côté serveur, sans migration |
 | **Validé** | **par Claude20022002 le 2026-12-23** (outil de questions, « Je valide tel quel ») |
-| Corrigé | 23 déc., avant le code : textes dans `attenteGeneration.{fr,en,ar}.js` (il n'y a pas de `ar.js`) ; défilement du chiffre sans la bibliothèque `motion`, qu'aucun écran n'importe (§ 4.3, § 4.6, § 5). Le comportement visé est inchangé ; à confirmer par le chef |
-| Corrigé en codant | 23 déc. : (1) **Timefold**, le moteur de la production, ne rend pas `nombreNonPlacees` pendant le calcul : le chiffre se lit alors dans ses leçons placées, **seulement quand la solution courante est sans conflit dur** (`dur = 0`), moins les leçons déjà fixées ; sinon « Recherche d'une première solution. » (§ 4.1) ; (2) `config.suivi` porte aussi `secondes`, pour une durée restante exacte ; (3) la pastille de l'étape en cours ne se remplit plus : elle tourne (« en cours »), et la seule barre porte l'avancée, sinon les deux disaient la même chose ; (4) le mouvement réduit se vérifie dans le même parcours (`emulateMedia`) et non dans un second, qui aurait lancé une deuxième génération réelle. À confirmer par le chef |
+| Corrigé | 23 déc., avant le code : textes dans `attenteGeneration.{fr,en,ar}.js` (il n'y a pas de `ar.js`) ; défilement du chiffre sans la bibliothèque `motion`, qu'aucun écran n'importe (§ 4.3, § 4.6, § 5). Le comportement visé est inchangé ; **confirmé par le chef le 23 déc.** |
+| Corrigé en codant | 23 déc. : (1) **Timefold**, le moteur de la production, ne rend pas `nombreNonPlacees` pendant le calcul : le chiffre se lit alors dans ses leçons placées, **seulement quand la solution courante est sans conflit dur** (`dur = 0`), moins les leçons déjà fixées ; sinon « Recherche d'une première solution. » (§ 4.1) ; (2) `config.suivi` porte aussi `secondes`, pour une durée restante exacte ; (3) la pastille de l'étape en cours ne se remplit plus : elle tourne (« en cours »), et la seule barre porte l'avancée, sinon les deux disaient la même chose ; (4) le mouvement réduit se vérifie dans le même parcours (`emulateMedia`) et non dans un second, qui aurait lancé une deuxième génération réelle. **Confirmé par le chef le 23 déc.** |
+| Corrigé à la relecture | 23 déc., **retenu par le chef** : les unités des durées (« s », « min ») étaient écrites en dur, et l'arabe lisait « بدأ منذ 3 min 55 s ». Elles passent par deux clés de texte par langue, `seconds` et `minutes` (§ 4.6) ; `duree(secondes, t)` reçoit la traduction ; un test de plus (§ 8) |
 
 Ce plan ne touche ni au solveur, ni au rapport, ni au lancement. Il refait l'écran affiché **pendant** une génération. Le plan [EDT-GEN](generation-vue-utilisateur.md) (« Prêt à générer ? », résultat lisible, résultat en lot) reste un plan à part, toujours à viser par le chef ; ses étapes suivront sous leur propre numéro.
 
@@ -140,6 +141,7 @@ Une seule région `role="status"` : l'étape en cours (sa phrase), l'arrêt dema
 | `placed_one` · `placed_other` | {{count}} séance placée sur {{total}} · {{count}} séances placées sur {{total}} |
 | `searching` | Recherche d'une première solution. |
 | `kept` | Solution retenue : {{placees}} séances sur {{total}}. |
+| `seconds` · `minutes` | {{s}} s · {{m}} min {{s}} s (arabe : {{s}} ث · {{m}} د {{s}} ث) |
 | `since` | Lancée il y a {{duree}} |
 | `limit` | Le calcul s'arrête au plus tard dans {{duree}}. |
 | `stop` | Arrêter et garder cette solution |
@@ -208,7 +210,7 @@ Public : le supérieur d'abord (une génération par semestre et par filière) ;
 ## 8. Tests
 
 - **Serveur** (`suiviGeneration.test.js`) : `nombreNonPlacees` à 30 sur 412 à placer donne `{ placees: 382, a_placer: 412 }` ; un état sans ce champ donne `null` ; une valeur hors bornes est ramenée entre 0 et le total.
-- **Écran, fonctions pures** (`attente.test.js`) : l'état de chaque étape (terminée, en cours, à venir) pour chaque `config.etape`, et le repli sur `progress` d'une session d'avant R-4 ; l'avancée de l'étape (calcul : temps écoulé sur durée maximale, plafonnée à 100 % ; placement : pourcentage du serveur) ; la durée restante, jamais négative ; le format « 42 s », « 1 min 05 s ».
+- **Écran, fonctions pures** (`attente.test.js`) : l'état de chaque étape (terminée, en cours, à venir) pour chaque `config.etape`, et le repli sur `progress` d'une session d'avant R-4 ; l'avancée de l'étape (calcul : temps écoulé sur durée maximale, plafonnée à 100 % ; placement : pourcentage du serveur) ; la durée restante, jamais négative ; le format « 42 s », « 1 min 05 s », et en arabe « 42 ث », « 1 د 05 ث ».
 - **Parcours** (`generation.spec.cjs`, vrai moteur) : la zone « Génération en cours » s'affiche sans le formulaire ; les trois étapes se lisent ; « séances placées sur » apparaît pendant le calcul ; « Arrêter et garder cette solution » disparaît au placement ; axe-core sans violation sur la zone pendant le calcul. Un second test, en `reducedMotion: 'reduce'`, vérifie qu'aucune animation ne tourne (`document.getAnimations()` vide sur la zone).
 - **Grille du § 9** jouée sur capture : 390 et 1 440 px, 200 %, `dir="rtl"`, clair et sombre, clavier seul.
 
