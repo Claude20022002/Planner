@@ -6,6 +6,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 23 décembre 2026, 15 h 20 (coordinateur)
+
+**CI de `main` rouge** (`1bdc83d6`) pour trois causes, toutes en cours de correction : (1) remise à zéro de la base de test trop lente → **QUA-20, PR #639** (recette verte, médiane de 40,5 s à 11,3 s) ; (2) `publication.spec.cjs` périmé depuis E9 (décision B du 7 déc.) → **PR #638** (Cursor) ; (3) banc des requêtes SQL, route de l'enseignant à 6 requêtes pour un budget de 3 → `fix/edt-09-banc-enseignant` (Codex, plan validé, code en cours). **Ordre de fusion** : #639, #638, puis le banc ; ensuite les autres PR, chacune remise à jour sur main, toute la CI verte (B1, B2, B3 de MOB-21 compris, sans `--admin`). **QUA-19** : correctif mobile (failles n° 1 et 2, avis privé) **PR #635**, relu, essai sur téléphone Android à faire avant la fusion ; correctifs du serveur, lots 1a, 1b, 2 et 4 relus et commités en local (`fix/qua-19-durcissement-serveur`, non poussé), lots 3 et 5 en attente des seuils du chef ; lots A et D pas commencés. **#612 fermée** (son contenu était déjà sur main). **E9, écran** : #634 prête (rouge seulement à cause de main).
+
 ## État au 23 décembre 2026, 12 h 18 (coordinateur)
 
 **MOT-14 P3** (LNS par fenêtres F2 et F4) : code fait (PR brouillon #622, base `feat/mot-14-portefeuille`), `SOLVER_LNS=non` par défaut ; le solveur compte 169 tests sur 169. **CX-36** (banc de P3, `etude/mot-14-p3-mesure`) : relu, **prêt**, critère de famille compris ; précision 10 visée ; protocole de calibrage validé par le chef. **Au chef** : le calibrage sur le serveur. **M0 (CX-34, #607) n'est toujours pas lancé.** **QUA-20** (Codex, `test/qua-20-reset-base`) : plan validé ; Codex en limite d'usage jusqu'à 12 h 28, à relancer. **Écran d'E9** (Cursor, `feat/edt-09-e9-publication-ecran`, au-dessus de #626) : plan validé, code en cours.
