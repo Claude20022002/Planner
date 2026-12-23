@@ -158,6 +158,16 @@ Un refus n'écrit rien : le lot est refusé en bloc.
 - `volume_prevu` est le nombre de séances prévues sur la période, d'après `suiviModules`.
 - Le navigateur calcule les quatre chiffres à partir du jeu, du lot et de cette réponse.
 
+
+**Précisions du coordinateur (23 déc., 23 h 58, après R-E3a-1 et R-E3b-1)** :
+
+- **Version d'une séance.** `updatedAt` est à la seconde. Dans la transaction, le serveur lit chaque séance du lot sous verrou (`SELECT … FOR UPDATE`) et compare `maj` **et** les quatre valeurs de `seance.avant` (`date_seance`, `id_creneau`, `id_salle`, `id_user_enseignant`). La limite est acceptée : un autre champ changé dans la même seconde n'est pas vu. La revalidation de l'état final le rattrape pour tout ce qui compte dans le verdict. Il n'y a pas de colonne de révision, qui demanderait une migration.
+- **`modifiee_par` peut valoir `null`** quand aucune entrée de `HistoriqueAffectation` n'attribue la modification (suivi automatique, réorganisation des enseignements). L'écran dit alors « modifiée par un autre traitement ».
+- **Plafond du corps.** `backend/app.js` ne change pas, et son lecteur global de 10 Mo reste (le lot 5 de QUA-19 le reprendra). La route refuse en 413 `lot_trop_grand` un `Content-Length` au-delà de 256 Kio, et un lot de plus de 200 cartes.
+- **Justification du forçage** (§ 8 du plan d'EDT-09) : une carte `"forcer": true` porte `"justification"`, un texte de 3 à 500 caractères après suppression des espaces aux bouts. Sans elle, la réponse est 400 `lot_invalide` avec `champ: "justification"`. Elle est gardée dans `nouveaux_donnees.justification` de l'historique. À l'écran, « Poser quand même » demande ce texte avant d'ajouter la carte au lot.
+- **Unité de « Séances placées » : au chef** (question posée le 23 déc. à 23 h 58). E3a code d'abord `lots.js` et `POST /lots`, puis `GET /indicateurs` quand le chef aura répondu.
+- **Réponses aux questions d'E3b (R-E3b-1) : toutes acceptées.** La carte se bâtit sur la séance du jeu d'origine ; un retour à la place d'origine retire la carte ; la clé `sessionStorage` contient la semaine et l'école ; l'historique Annuler et Refaire ne survit pas au rechargement ; une carte marquée reste dans le lot.
+
 ## 5. Les fichiers et leurs propriétaires pendant E3
 
 | Fichier | Créé ou modifié | Propriétaire |
