@@ -32,7 +32,14 @@ Reprendre la liste « Reste à faire » de la fiche précédente : le blocage de
   - Correctif court fait par Cursor : `fix/exp-audit-axios-es-toolkit`, PR #614.
   - Le verrou corrigé a été repris dans les PR #602, #605, #606, #610, #611, #599, #604, #612 et #613.
 - **PR ouvertes par le coordinateur** : #611 (A4), #612 (plan de MOB-23), #613 (plans 7a et 7b), #614 (audit).
-- Décisions inscrites dans `decisions.md` à 1 h 33, 1 h 56, 2 h 02 et 2 h 12. Migration 0129 réservée dans `suivi.md`.
+- **MOB-22, suite du matin** :
+  - avenant serveur de Codex relu et commité (`fdef8293`, `983fd3d9`) ; 0128 recettée sur une base neuve (montée, descente, remontée, second `up` sans effet) ; intégration `ficheEnseignant` 8 sur 8, `desactivation` 14 sur 14, `espaceCoursNatifDeuxEcoles` 3 sur 3 ;
+  - adresse de contact piégée refusée par le téléphone (`fbc52955`) et par le serveur (`e026ae6a`, Cursor) ; les deux tests mordent (3 et 8 échecs sur l'ancien code) ;
+  - écrans du CV (`c6be2934`, Cursor) : site 8 sur 8, téléphone 15 sur 15 ; dépôt aussi sur le téléphone (`expo-document-picker` déjà présent) ;
+  - **PR #615** (serveur) et **PR #616** (écrans, empilée sur #615).
+- **Lot P du studio** : déjà fait par la session d'E2 (`d5a5a5c3`, 1 h 59) ; relu, **prêt** ; **PR #617**, après #604.
+- **MOB-23 7a** : tableau des questions mis à jour avec les réponses du chef (`101e6c4f`) ; serveur chez Codex (question sur le test DOC-03 tranchée à 7 h 12) ; écrans chez Cursor en parallèle (dossier `mob-23-l7a-ecrans`).
+- Décisions inscrites dans `decisions.md` à 1 h 33, 1 h 56, 2 h 02, 2 h 12, 7 h 13 et 7 h 23. Migration 0129 réservée dans `suivi.md`.
 
 ## Vérifié
 
@@ -49,30 +56,27 @@ Reprendre la liste « Reste à faire » de la fiche précédente : le blocage de
 
 | Agent | Où | État |
 |---|---|---|
-| Codex | `mob-22-serveur`, `feat/mob-22-fiche-enseignant` | code de l'avenant (CV, T-25, photo de 40 Ko) lancé à 6 h 42 |
-| Cursor | `mob-22-ecrans`, `feat/mob-22-ecrans` | correction de l'adresse de contact lancée à 6 h 45 |
+| Codex | `mob-23-l7a`, `feat/mob-23-l7a-documents-enseignant` | serveur de 7a (0129, droits, parcours, anonymisation, tests, contrat), relancé à 7 h 12 ; rien de commité encore (brouillon dans le dossier) |
+| Cursor | `mob-23-l7a-ecrans`, `feat/mob-23-l7a-ecrans` | écrans de 7a (site et téléphone), lancés à 7 h 23 |
+| Conteneur | `planner_jetable_mob22c` (port 3307) | en marche, à garder pour la recette de 7a |
 
 ## Reste à faire, dans l'ordre
 
-1. Relire la correction de Cursor : règle d'adresse commune avec B3, pas de bouton « Écrire » pour une adresse refusée, test qui mord. Pousser ensuite `feat/mob-22-ecrans` et ouvrir sa PR.
-2. Relire le code de Codex :
-   - jouer 0128 (down, up, double up) et l'intégration sur une base jetable avec `--testTimeout=400000` ;
-   - commiter pour lui ;
-   - lui demander de refuser côté serveur les adresses de contact qui contiennent `? & # % , ; < > " ' \ /` ;
-   - envoyer le contrat du CV à Cursor.
-3. File de Codex : le code de 7a (migration 0129), puis E9 d'EDT-09.
-4. Lot P du studio (report de #604 dans l'avenant de nOS et le module EDT) : prompt à donner au chef pour une session Claude.
-5. #609 (MOT-14 P2) : à relire quand elle sortira du brouillon. Restent aussi l'essai Android de #579, le plan de MOB-19, et les travaux d'Alexis (MOB-16, #372, #446, #269).
+1. **7a, serveur** (Codex) : relire, commiter pour lui, jouer 0129 (base neuve et base peuplée DOC-03 ; down, up, double up) et l'intégration (`documentsDemandes`, `demandesCatalogue`, `documentsDeuxEcoles`, plus ses nouveaux tests) avec `--testTimeout=400000`.
+2. **7a, écrans** (Cursor) : relire, puis réunir les deux branches (écrans au-dessus du serveur, comme MOB-22) et ouvrir les deux PR.
+3. File de Codex ensuite : E9 d'EDT-09 (`feat/edt-09-e9-lectures-enseignant`).
+4. #609 (MOT-14 P2) à relire quand elle sort du brouillon ; essai Android de #579 ; plan de MOB-19 (au chef : comptes, clés, légal) ; travaux d'Alexis (MOB-16, #372, #446, #269).
 
 ## Ordre des fusions proposé au chef
 
-1. #614, l'audit : il débloque la CI de toutes les autres.
-2. #599 (D1), puis #608 (E2). E2 contient D1. Après le squash de #599, mettre E2 à jour depuis `main` avant de la fusionner (voir la note sur les PR empilées).
-3. #602, #605, #606 (B1 à B3 et leurs écrans).
-4. #610 (lot 1 de MOB-23), #611 (A4).
-5. #612, #613 (plans), #604 (études), #557 (coordination). Garder toutes les lignes de `decisions.md`.
+1. **#614** (audit) : elle débloque la CI de toutes les autres.
+2. **#599** (D1), puis **#608** (E2), qui contient D1. Après le squash de #599, mettre E2 à jour depuis `main` : cela corrige aussi son Build Frontend rouge (l'ancien verrou).
+3. **#602, #605, #606** (B1 à B3 et leurs écrans).
+4. **#615** (MOB-22, serveur, migration 0128), puis **#616** (écrans) : après le squash de #615, mettre #616 à jour depuis `main` et passer sa base à `main`. La CI ne la contrôle qu'à ce moment-là.
+5. **#610** (lot 1 de MOB-23), **#611** (A4).
+6. **#612, #613** (plans), **#604** (études), puis **#617** (lot P), puis **#557** (coordination). Garder toutes les lignes de `decisions.md`.
 
-Chaque PR se fusionne seulement si ses sept contrôles sont verts.
+Chaque PR se fusionne seulement si ses sept contrôles sont verts. À 6 h 45, ils l'étaient sur #614, #602, #605 et #611. Sur les autres, Test Backend et Parcours attendaient un exécuteur.
 
 ## Commandes pour le chef de projet
 
@@ -86,5 +90,5 @@ Puis, une PR à la fois, dans l'ordre ci-dessus : `& $gh pr checks <numéro>`, p
 ## Prompt de reprise
 
 ```text
-Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-2.md (cette fiche) et la fin de docs/plan/decisions.md (23 déc.). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git ni réseau : tu commites pour lui. Jamais de push sur main ni de fusion ; commandes au chef avec des chemins complets. Lis l'heure avant de l'écrire. Reprends « Reste à faire » dans l'ordre : relire la correction d'adresse de Cursor (mob-22-ecrans), relire et recetter le code de l'avenant de MOB-22 chez Codex (mob-22-serveur, 0128 sur base jetable), puis 7a et E9 chez Codex, et le lot P du studio.
+Tu es le coordinateur de Planner (skills coordination, relecture-branche, equipe ; fin-de-session à la clôture). Branche doc/coordination-2026-12-14-soir (PR #557), dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir. Lis AGENTS.md, puis docs/sessions/2026-12-23-doc-coordination-2026-12-14-soir-2.md (cette fiche) et la fin de docs/plan/decisions.md (23 déc.). Écris au chef en français. Lance envoyer.ps1 avec pwsh, -Etat avant chaque envoi, un envoi par appel, en arrière-plan ; Codex n'a ni git ni réseau : tu commites pour lui. Jamais de push sur main ni de fusion ; commandes au chef avec des chemins complets. Lis l'heure avant de l'écrire. Reprends « Reste à faire » dans l'ordre : relire et recetter le serveur de 7a chez Codex (mob-23-l7a, 0129 sur base jetable), relire les écrans de 7a chez Cursor (mob-23-l7a-ecrans) et réunir les deux branches, puis E9 chez Codex.
 ```
