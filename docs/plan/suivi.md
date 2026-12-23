@@ -6,7 +6,11 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 23 décembre 2026, 1 h 10 (coordinateur)
+## État au 23 décembre 2026, 2 h 08 (coordinateur)
+
+**CI de toutes les PR rouge** depuis la nuit (audit du site : axios 1.20.0 et es-toolkit 1.41.0) : correctif court `fix/exp-audit-axios-es-toolkit` chez l'agent de Cursor (chef, 1 h 33). **MOB-21** : écrans du téléphone de B1 à B3 prêts ; #602 corrigée (I-3 fermé, `ea208ea1`). **MOB-22** : le blocage d'`espaceCoursNatifDeuxEcoles` venait de l'ancien conteneur (3 sur 3 sur base neuve) ; avenant serveur (CV, T-25, photo) envoyé à Codex à sa reprise (2 h 28). **MOB-23** : lot 1 **prêt** (QR de `qrcode` 1.5.4 avec zone de silence, `9f17b21d`) ; lot 7 coupé (chef) : **7a visé** (2 h 02, migration **0129**, `3ad026f4`), 7b après la présentation. **EDT-09** : #604 visée (1 h 33) ; **D1 (#599) prête** ; E2 en cours dans la session d'E2 (`feat/edt-09-e2-lecture`, au-dessus de D1, PR après la fusion de D1) ; vague 3 dans la fiche d'équipe (§ 10).
+
+### Avant (1 h 10)
 
 **MOB-21** : A1, A2-A3, A5, B1, B2, B3 et le correctif du mot de passe poussés (PR #600 à #602, #605, #606 ; écrans du téléphone de B1 à B3 faits) ; **A4** prêt, branche à pousser ; **0127 libéré** (B3 sans migration). **MOB-22** : serveur livré par Codex et commité (`feat/mob-22-fiche-enseignant`, 0128), recette MySQL à finir ; avenant CV et T-25 à venir. **MOB-23** (applications de l'enseignant) : plan visé (`etude/mob-23-applications-enseignant`, `1626d12e`) ; lot 1 en correction chez Cursor (QR) ; plan du lot 7 rendu par Codex, à relire. **MOT-14** : étude d'optimisation du noyau visée (#603). **EDT-09** : options de nOS et banc de scénarios de l'assistant rendus (#604) ; le studio sera codé par l'équipe du coordinateur après leur visa. Fiche : [2026-12-23-doc-coordination-2026-12-14-soir.md](../sessions/2026-12-23-doc-coordination-2026-12-14-soir.md).
 
