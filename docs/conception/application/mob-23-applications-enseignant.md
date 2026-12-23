@@ -6,7 +6,7 @@
 | Branches | une par lot : `feat/mob-23-l1-classe-direct`, puis `feat/mob-23-l2-service`, etc. (§ 9) |
 | Rédigé par | le coordinateur (session Claude), le 23 déc. 2026, après l'essai du chef sur son iPhone avec le compte enseignant de la démo |
 | Migration | aucune pour le lot 1 ; l'avenant de MOB-22 (CV) entre dans 0128 ; le lot 7 (documents) dira la sienne |
-| **Validé** | *à viser par le chef* |
+| **Validé** | par le chef, le 23 déc. 2026 à 0 h 14 (outil de questions), avec Q11 à Q13 et l'avenant du CV dans 0128 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -53,15 +53,15 @@ Côté téléphone : `mobile/src/navigation/barre.js` (`ONGLETS_ENSEIGNANT`), `m
 | Q2 | Où les ranger ? | Un onglet Applications, comme pour l'étudiant (chef, 23 déc.). |
 | Q3 | Lire ou agir ? | Agir : déposer les supports de cours, de TP et de TD ; créer des projets, des devoirs et des quiz ; écrire à une classe ; lancer un quiz ou un jeu avec un code d'accès (chef, 23 déc.). |
 | Q4 | Quels documents ? | Attestation de travail, attestation de service, et une demande libre (chef, 23 déc.). |
-| Q5 | Le CV ? | Un PDF de 5 Mo au plus, lu par les étudiants de ses groupes seulement, comme sa fiche ; il le retire quand il veut ; effacé à l'anonymisation. Il entre dans la migration 0128 de MOB-22 (chef, 23 déc.). |
+| Q5 | Le CV ? | Un PDF de 5 Mo au plus, lu par les étudiants de ses groupes seulement, comme sa fiche ; il le retire quand il veut ; effacé à l'anonymisation. Il entre dans la migration 0128 de MOB-22. On ne garde que l'utile : ni le nom du fichier ni son poids (chef, 23 déc., 0 h 14). |
 | Q6 | La partie Carrière ? | C'est là qu'il met son CV et les coordonnées que ses étudiants peuvent voir (chef, 23 déc.). La fiche de MOB-22 y est rangée. |
 | Q7 | Les quiz ? | Lancer et donner en devoir sur le téléphone. Créer un quiz ou un QCM avec l'IA depuis un support, à la main, ou en corrigeant ce que l'IA propose. L'enseignant pourra utiliser sa propre clé d'IA (chef, 23 déc.). |
 | Q8 | Les formulaires ? | Un formulaire à la façon de Google Forms, envoyé à un groupe, avec un titre, et un panneau de statistiques sur les réponses (chef, 23 déc.). Les sondages EC-9 en sont la base. |
 | Q9 | Les rendus ? | Pour un devoir, un TP, un TD ou un projet : voir qui a rendu, fixer la date limite, commenter (chef, 23 déc.). |
 | Q10 | L'ordre ? | La classe et le direct d'abord, pour la présentation de cette semaine (chef, 23 déc.). |
-| Q11 | Cours, TP et TD : un champ nouveau ou les sections ? | Proposition : les **sections** de l'espace de cours, qui existent déjà. À la première ouverture d'une classe vide, le téléphone propose les trois sections « Cours », « TP » et « TD ». Aucune migration. |
-| Q12 | Écrire une annonce depuis le téléphone ? | COU-12 (5 déc.) dit « lecture seule sur mobile ». Proposition : le chef lève ce point pour l'enseignant. Les règles de COU-12 restent : ses groupes de cours seulement, 20 annonces avec courriel par jour. |
-| Q13 | Les devoirs sont éteints. On les allume ? | Proposition : oui, au lot 4, avec l'essai complet de COU-02 sur le site et sur le téléphone. Les deux interrupteurs basculent ensemble. |
+| Q11 | Cours, TP et TD : un champ nouveau ou les sections ? | Les **sections** de l'espace de cours, qui existent déjà. À la première ouverture d'une classe vide, le téléphone propose les trois sections « Cours », « TP » et « TD ». Aucune migration. **Retenu par le chef le 23 déc.** |
+| Q12 | Écrire une annonce depuis le téléphone ? | COU-12 (5 déc.) dit « lecture seule sur mobile ». Le chef lève ce point pour l'enseignant. Les règles de COU-12 restent : ses groupes de cours seulement, 20 annonces avec courriel par jour. **Retenu par le chef le 23 déc.** |
+| Q13 | Les devoirs sont éteints. On les allume ? | Oui, au lot 4, avec l'essai complet de COU-02 sur le site et sur le téléphone. Les deux interrupteurs basculent ensemble. **Retenu par le chef le 23 déc.** |
 | Q14 | La clé d'IA de l'enseignant ? | Proposition : un plan à part, au lot 8. Une clé stockée est un **secret** : chiffrée sur le serveur, jamais renvoyée au téléphone ni écrite dans un journal, révocable. C'est un choix de sécurité, qui revient au chef. |
 
 ## 4. Solution
@@ -119,7 +119,7 @@ Chaque fichier reste sous 300 lignes, et commence par son commentaire de rôle.
 ## 6. Données et migration
 
 - **Lot 1 : aucune migration.** Cours, TP et TD sont des sections (Q11). Aucun droit nouveau : le serveur contrôle déjà chaque route (`espace_cours.ecrire`, `devoirs.ecrire`, droits des annonces et du direct).
-- **CV (avenant de MOB-22, Q5).** Dans 0128, `FicheEnseignant` gagne `cv_cle` VARCHAR(300) (clé de l'objet dans le stockage, nul permis), `cv_nom` VARCHAR(200) et `cv_taille` INTEGER. Le fichier va dans le stockage des fichiers de l'école (MinIO), comme les devoirs fichier. PDF seulement, 5 Mo au plus. Routes : `PUT` et `DELETE /api/moi/fiche-enseignant/cv` ; lecture par `GET /api/etudiant/cours/:idCours/enseignants/:idEnseignant/cv`, avec le même contrôle de groupe que la fiche (403 sinon). L'anonymisation efface l'objet et la ligne. Codex code 0128 en ce moment : l'avenant lui est envoyé dès que le chef le vise, avant toute fusion.
+- **CV (avenant de MOB-22, Q5).** Dans 0128, `FicheEnseignant` gagne seulement `cv_cle` VARCHAR(300) (clé de l'objet dans le stockage, nul permis) et `cv_depose_le` DATETIME (nul permis), pour « CV mis à jour le … ». Ni nom de fichier ni poids ne sont gardés : le poids est contrôlé au dépôt, puis oublié. L'étudiant voit « Voir le CV » et la date. Le fichier va dans le stockage des fichiers de l'école (MinIO), comme les devoirs fichier. PDF seulement, 5 Mo au plus. Routes : `PUT` et `DELETE /api/moi/fiche-enseignant/cv` ; lecture par `GET /api/etudiant/cours/:idCours/enseignants/:idEnseignant/cv`, avec le même contrôle de groupe que la fiche (403 sinon). L'anonymisation efface l'objet et la ligne. Codex code 0128 en ce moment : l'avenant lui est envoyé dès que le chef le vise, avant toute fusion.
 - **Lot 7** : à établir dans son plan.
 
 ## 7. Sécurité et protection des données
