@@ -31,6 +31,7 @@ Afficher sur le téléphone la signature de service d'une annonce de l'école, s
 - Ce que couvre le test de sécurité : le texte affiché est en lecture, `selectable` vaut vrai, aucun `onPress`, et `ouvrirAdresse` n'est pas appelé ; un texte qui ressemble à un lien (`<b>` ou `[lien](https://…)`) reste du texte.
 - Jest du mobile, `--ci --maxWorkers=4 --forceExit` : **158 suites, 1 235 tests, tous réussis**. Au premier passage, `mise-en-page.test.js` a dépassé son délai de 30 s sous la charge de trois suites simultanées ; relancé seul : 13 sur 13. Ce lot ne touche pas l'écran Alertes.
 - `npx eslint src` : 0 erreur, 3 avertissements qui existaient déjà (`src/i18n.js`). Fichiers sous 300 lignes, commentaire de rôle en tête.
+- **Migration 0126 rejouée sur MySQL 8.4.13** (23 déc., base jetable, `migrator` de la branche) : base neuve migrée jusqu'à 0124, puis 0126 ; table `SignaturesAnnonces` en InnoDB avec l'index unique `signature_service`, colonne `Annonces.signature` ; `up` relancé à la main sans erreur ; `down` refusé tant qu'une signature existe (« 0126 : retour arrière refusé, des signatures sont encore présentes. »), schéma intact après le refus ; une fois la signature retirée, `down` puis 0126 réappliquée ; aucune migration en attente. 20 contrôles sur 20. Pas essayé : le refus par une annonce déjà signée (`Annonces.signature` non nulle), seule la branche du catalogue l'a été.
 - Pas vérifié : aucun essai sur un téléphone ni dans un émulateur (320 px et 200 % non mesurés ; le bloc est du texte qui passe à la ligne, sans cible nouvelle).
 
 ## Questions
