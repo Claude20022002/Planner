@@ -7,7 +7,7 @@
 | Demande | chef, 23 déc. 2026 : « le studio doit offrir les mêmes options que nOS, dans le style de Planner » ; rien ne se copie de nOS |
 | Rédigé par | session Claude Code, le 23 déc. 2026 |
 | Plans qu'il complète | [vision](studio-planification.md), [EDT-09](edt-09-studio-planification.md) et son [avenant d'après nOS](edt-09-avenant-nos.md), tous visés le 21 déc. ; [plan de travail d'E2](edt-09-e2-plan-travail.md) |
-| État | **étude, à relire par le coordinateur, puis au visa du chef.** Aucun code. Aucune branche de code touchée (E2, E9, I2, contributions de RLufwa) |
+| État | **étude visée par le chef le 23 déc. 2026 à 1 h 33, avec toutes ses propositions (Q1 à Q15)**, après la relecture du coordinateur. Aucun code. Aucune branche de code touchée (E2, E9, I2, contributions de RLufwa) |
 
 **Règle du dépôt public.** Ce document décrit les options de nOS **avec nos mots** : ce qu'un planificateur peut y faire, jamais comment c'est écrit ou dessiné. Il ne contient ni capture, ni vidéo, ni image, ni phrase, ni libellé d'écran de nOS. Le relevé détaillé, avec ses renvois aux pages et aux minutes, reste **hors du dépôt** (`travaux-planner\etudes-hors-depot\nos-studio\releve-nos-studio.md`). Les dessins ci-dessous suivent la charte de Planner (`shared/charte/`, [DESIGN.md](../../../DESIGN.md)) et les [règles d'interface](../../plan/regles-interface.md).
 

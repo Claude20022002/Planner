@@ -6,7 +6,7 @@
 | Branche | `etude/edt-09-options-nos`, depuis `origin/main` (`71a07faf`) |
 | Demande | chef, 23 déc. 2026 : quand l'interface sera finie, il posera une clé d'API ; on testera alors la gestion et le suivi du planning par l'assistant **dans le plus grand nombre possible de scénarios**, pour voir **ce qu'il améliore vraiment** |
 | Rédigé par | session Claude Code, le 23 déc. 2026 |
-| État | **étude, à relire par le coordinateur, puis au visa du chef.** Aucun code. Le banc se code après le visa, dans une branche à lui (question B8) |
+| État | **étude visée par le chef le 23 déc. 2026 à 1 h 33, avec toutes ses propositions (B1 à B11)**, après la relecture du coordinateur ; les seuils de B3 et le plafond de coût de B4 se fixent avant le premier passage avec un vrai modèle. Aucun code. Le banc se code dans une branche à lui (question B8) |
 
 ## 0. En bref
 
