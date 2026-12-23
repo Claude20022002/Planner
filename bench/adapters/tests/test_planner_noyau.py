@@ -136,3 +136,14 @@ def test_image_sans_identite_interrompt_la_campagne(serveur):
     compte, _, trace = calculer(serveur, changes=lambda etat: etat.pop("moteur"))
     assert compte["status"] == "feasible" and trace["verdict"] == "invalide"
     assert anomalie(dict(compte, campaign="e6"), trace, "noyau", compte["image_digest"]) == "moteur absent de la réponse"
+
+
+def test_recherches_transmises_au_service(serveur):
+    reponse, _, options = serveur
+    instance = generate(dict(normalize("S1-easy"), rule_profile="full"), seed=201)
+    reponse.update(statut="NOT_SOLVING", score="0hard/0medium/0soft", dur=0, moyen=0, souple=0,
+                   moteur=dict(demande="noyau", utilise="noyau"), fautesHeritees=dict(dur=0, violations=[]),
+                   lecons=[dict(id=a["lesson_id"], creneauId=a["slot_id"], salleId=a["room_id"])
+                           for a in instance["planted"]["assignments"]])
+    planner_noyau.solve(instance, 9, 1, 201, "full", image="image-p1", poll=0, limites="vps", recherches=2)
+    assert options == dict(SOLVER_MOTEUR="noyau", SOLVER_RECHERCHES="2", limites="vps", image="image-p1")
