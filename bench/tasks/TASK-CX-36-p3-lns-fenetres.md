@@ -27,6 +27,7 @@ Numéro proposé par la session de P3 ; le coordinateur le confirme ou le change
    - la médiane appariée de $(C_{après}+1)/(C_{avant}+1)$ est ≤ 0,95 ;
    - le test de Wilcoxon apparié donne p < 0,01 ;
    - aucune perte de faisabilité : chaque instance résolue par le bras « avant » l'est aussi par le bras « après » ;
+   - aucune famille au-dessus de 1,02 : la médiane appariée de chaque famille d'instances (synthétiques, supérieur privé, réelles ITC-2007, au sens de `bench.analysis.starts.family`) est ≤ 1,02. Ce critère figure dans la question 8 visée le 23 déc. ; il avait été omis du § 9.4 et de la première version de l'outil, et a été ajouté avant toute mesure ;
    - les sept critères d'E6 tiennent en non-infériorité contre le bras « avant » : complétude, planning utilisable, fautes nouvelles, relais, mémoire, PAR10, et niveau moyen avec le ratio $(C+1)/(C'+1)$.
 
    **Une faute nouvelle, ou un résultat invalide annoncé faisable, arrête la campagne** (« NON FIABLE ») : la piste est refusée, sans nouvel essai sur les mêmes critères.

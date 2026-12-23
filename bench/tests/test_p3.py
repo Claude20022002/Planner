@@ -64,12 +64,25 @@ def test_verdict_et_perte_de_faisabilite():
     lignes = [ligne(c, bras, cout) for c in cas for bras, cout in (("avant", 100), ("apres", 90))]
     favorable = p3_rapport.rapport(lignes, env)
     assert favorable["verdict"] == "FAVORABLE"
-    assert len(favorable["criteres"]) == 10 and all(favorable["criteres"].values())
+    assert len(favorable["criteres"]) == 11 and all(favorable["criteres"].values())
+    assert set(favorable["familles"]) == {"synthétiques", "supérieur privé", "réelles ITC-2007"}
     lignes[1]["verdict"] = "timeout"
     refus = p3_rapport.rapport(lignes, env)
     assert refus["verdict"] == "NON FAVORABLE"
     assert refus["pertes"] == [cas[0]]
     assert not refus["criteres"]["aucune_perte_faisabilite"]
+
+
+def test_une_famille_au_dessus_de_1_02_refuse():
+    """Question 8 : un gain global ne couvre pas une famille dégradée (privé à 107/101)."""
+    cas = p3.grille(p3.DEVELOPPEMENT)
+    env = dict(jeu=p3.DEVELOPPEMENT, cas=cas, recette=False, hote="hote", revision="revision", image="sha256:image")
+    lignes = [ligne(c, bras, 106 if bras == "apres" and c[0].startswith("private") else cout)
+              for c in cas for bras, cout in (("avant", 100), ("apres", 50))]
+    refus = p3_rapport.rapport(lignes, env)
+    assert refus["verdict"] == "NON FAVORABLE" and refus["mediane"] <= 0.95
+    assert [k for k, v in refus["criteres"].items() if not v] == ["familles"]
+    assert refus["familles"]["supérieur privé"] == pytest.approx(107 / 101)
 
 
 def test_wilcoxon_cas_exact():

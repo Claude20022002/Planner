@@ -8,7 +8,10 @@ from pathlib import Path
 from statistics import median
 
 from bench.adapters.records import read_json, write_json
+from bench.analysis.starts import family
 from bench.runner.e6_rapport import evaluer
+
+PIRE_FAMILLE = Fraction(102, 100)  # question 8 de MOT-14, visée le 23 déc. : aucune famille au-dessus
 
 
 def non_fiable(ligne):
@@ -89,6 +92,14 @@ def ratio(apres, avant):
     return None
 
 
+def familles(resolues, ratios):
+    """Médiane appariée par famille d'instances (synthétiques, supérieur privé, ITC-2007)."""
+    groupes = defaultdict(list)
+    for (apres, _), r in zip(resolues, ratios):
+        groupes[family(apres["cas"][0])].append(r)
+    return {nom: median(valeurs) for nom, valeurs in sorted(groupes.items())}
+
+
 def calibrer(groupes, recette):
     from bench.runner.p3 import REGLES
 
@@ -135,10 +146,13 @@ def rapport(lignes, env):
     ratios = [ratio(a, b) for a, b in resolues]
     med = median(ratios) if ratios else None
     p = wilcoxon([a["run_record"]["objective"] - b["run_record"]["objective"] for a, b in resolues])
+    par_famille = familles(resolues, ratios)
     criteres.update(mediane=med is not None and med <= Fraction(95, 100),
-                    wilcoxon=p < 0.01, aucune_perte_faisabilite=not pertes)
+                    wilcoxon=p < 0.01, aucune_perte_faisabilite=not pertes,
+                    familles=all(m <= PIRE_FAMILLE for m in par_famille.values()))
     return dict(verdict="FAVORABLE" if all(criteres.values()) and not env["recette"] else "NON FAVORABLE",
                 criteres=criteres, mediane=float(med) if med is not None else None, p_wilcoxon=p,
+                familles={nom: float(m) for nom, m in par_famille.items()},
                 pertes=pertes, e6=dict(avant=details["timefold"], apres=details["noyau"],
                                        niveaux_ok=details["niveaux_ok"],
                                        ratio_meme_niveau=details["ratio_cout_median"]))
