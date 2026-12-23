@@ -186,3 +186,13 @@ Ce qui change dans ce plan :
 - Au pas 6, le sens de droite à gauche vient des propriétés logiques et de `dir`, et non de l'option `direction` de FullCalendar.
 - Pour le glisser d'E3 : les événements natifs du pointeur et du clavier, sans `@fullcalendar/interaction`, que le studio n'importe plus. Aucune dépendance n'est ajoutée ni retirée.
 - Les pages actuelles qui utilisent FullCalendar ne changent pas.
+
+## 13. Pas 6 : la semaine sous 700 px (chef, 23 déc.)
+
+La vision (§ 3.14) parle d'une « vue jour avec défilement entre les jours ». L'avenant nOS (§ 4.5.1) et ce plan (pas 6) parlent de « la liste des créneaux d'une ressource ». Le chef a tranché les trois points suivants le 23 déc., par l'outil de questions :
+
+1. **Toute la semaine en une liste**, rangée par jour : un titre par jour, puis une ligne par créneau (heures, séances, verdict). Aucun contrôle de plus ; rien ne se perd (RI-39).
+2. **Tous les créneaux**, ceux sans séance compris, avant comme après le choix d'une séance : la liste garde les cases de la grille, sa forme ne change pas au choix et le focus ne saute pas. Un jour sans ce créneau (case « Pas de créneau » de la grille) n'a pas de ligne : ce n'est pas un créneau.
+3. **La largeur de la zone de la grille** décide, et non celle de l'écran (guides `size-aware-styling` et `responsive-table` : requête de conteneur). Le changement de composant se fait en JavaScript (`ResizeObserver`), parce qu'une requête de conteneur ne change pas les rôles. La liste garde les rôles `grid`, `row`, `rowheader` et `gridcell`, en **une colonne**. Elle reprend `CaseGrille` et la navigation : un seul arrêt de tabulation ; les flèches haut et bas suivent l'ordre de la liste, jour après jour ; gauche et droite n'ont pas de voisin.
+
+Fichiers : `useZoneEtroite.js` (mesure de la zone), `ListeSemaine.jsx` (la liste), `VueSemaine.jsx` (aide, mesure, navigation et détail, communs aux deux formes) ; `GrilleSemaine.jsx` ne garde que la grille large ; `navigationGrille.js` gagne `enListe` (pur, testé) et `modeleGrille.js` gagne `joursDeLaListe` (pur, testé).
