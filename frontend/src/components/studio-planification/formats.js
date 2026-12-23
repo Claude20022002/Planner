@@ -2,8 +2,17 @@
  * Dates et noms du studio (EDT-09 E2), purs. Les dates du jeu sont des jours de l'école : on les formate en UTC
  * pour qu'aucun fuseau du poste ne décale le jour. Les noms viennent du bloc `libelles` de la route.
  */
+// Construire un Intl.DateTimeFormat coûte cher (le premier poste du profil du choix d'une séance, 23 déc.) :
+// un seul par langue et par jeu d'options, gardé pour la session
+const formateurs = new Map();
+const formateur = (langue, options) => {
+  const cle = `${langue}|${JSON.stringify(options)}`;
+  if (!formateurs.has(cle)) formateurs.set(cle, new Intl.DateTimeFormat(langue, { ...options, timeZone: 'UTC' }));
+  return formateurs.get(cle);
+};
+
 export const formaterDate = (date, langue, options = { day: 'numeric', month: 'long', year: 'numeric' }) =>
-  new Intl.DateTimeFormat(langue, { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  formateur(langue, options).format(new Date(`${date}T00:00:00Z`));
 
 export const nomDuJour = (date, langue) => formaterDate(date, langue, { weekday: 'long' });
 
