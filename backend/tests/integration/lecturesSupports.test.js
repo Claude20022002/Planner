@@ -11,7 +11,6 @@ import { enregistrerOuverture, lecteursDuSupport, purgerLecturesSupports } from 
 import { definirClientStudyLib } from "../../services/cours/studylib.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
 import { anonymous, closeDatabase, createPlanningFixture, createUser, loginAs, PASSWORD, resetDatabase } from "./helpers/testApp.js";
-
 jest.setTimeout(120000);
 
 const lien = "https://exemple.test/support";
@@ -43,7 +42,7 @@ const affecter = async (cours, groupe, titulaires) => {
 };
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     admin = await createUser("admin");
     principal = await createUser("enseignant");
     coenseignant = await createUser("enseignant");

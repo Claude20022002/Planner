@@ -39,7 +39,7 @@ const creer = async (ajouts, session = sessions.resp) => (await session.send("po
 const publier = (p, session = sessions.resp) => session.send("patch", chemin(p), { etat: "publie" }).expect(200);
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     classe = await creerClasseCours();
     annee = await AnneeUniversitaire.create({ libelle: "2030-2031", date_debut: "2030-09-01", date_fin: "2031-08-31" });
     ancienne = await AnneeUniversitaire.create({ libelle: "2029-2030", date_debut: "2029-09-01", date_fin: "2030-08-31" });

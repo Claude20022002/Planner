@@ -1,4 +1,5 @@
 import { Affectation, Cours, Creneau } from "../../models/index.js";
+import { versionsPourEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aujourdhui } from "../planning/affectationRules.js";
 import { appelerClassQuiz } from "./clientClassQuiz.js";
@@ -25,9 +26,10 @@ const CHEMIN_SOCKET = "/socket.io/";
  */
 const seanceDeLaPartie = async (user, idAffectation) => {
     if (idAffectation === null || idAffectation === undefined || idAffectation === "") return seanceEnCours(user.id_user);
-    const seance = await Affectation.findByPk(Number(idAffectation) || 0, {
+    const travail = await Affectation.findByPk(Number(idAffectation) || 0, {
         include: [{ model: Creneau, as: "creneau" }, { model: Cours, as: "cours", attributes: ["code_cours", "nom_cours"] }],
     });
+    const [seance] = travail ? await versionsPourEnseignant([travail]) : [];
     if (!seance || seance.id_user_enseignant !== user.id_user) throw new ErreurMetier("Séance introuvable", 404);
     // Les étudiants sont prévenus « quiz en cours » : la séance doit être celle du jour, et tenue
     if (String(seance.date_seance).slice(0, 10) !== aujourdhui() || !STATUTS_TENUS.includes(seance.statut)) {
