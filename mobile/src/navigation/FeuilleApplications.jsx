@@ -22,6 +22,8 @@ import DecorFond from './DecorFond';
 import Nuages from './Nuages';
 import { logoDe } from './logosModules';
 import { RUBRIQUES_RESSOURCES, rubriquesEtudesVisibles } from './rubriques';
+import { GROUPES_ENSEIGNANT } from './rubriquesEnseignant';
+import { roleDuCompte } from '../api/donnees';
 import { ECHELLE_MIN_TITRE, PLAFOND_TITRE, TAILLE_TITRE_TUILE } from './titresTuiles';
 
 /** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, Projets (lot 13m), et le repli d'une rubrique future */
@@ -99,6 +101,7 @@ function Groupe({ titre, rubriques, ouvrir, nombres }) {
 export default function FeuilleApplications() {
   const router = useRouter();
   const { t } = useTranslation();
+  const enseignant = roleDuCompte() === 'enseignant';
   const ouverte = useSyncExternalStore(suivreApplications, applicationsOuvertes);
   const [absencesVisibles, setAbsencesVisibles] = useState(true);
   const [projetsVisibles, setProjetsVisibles] = useState(true);
@@ -109,11 +112,12 @@ export default function FeuilleApplications() {
     if (!ouverte) return undefined;
     // Le lecteur d'écran dit ce qui vient de s'ouvrir ; la fenêtre de la feuille prend son focus
     annoncer(titre);
+    if (enseignant) return undefined;
     let vivant = true;
     sonderAbsences().then((ouvertes) => { if (vivant) setAbsencesVisibles(ouvertes); }).catch(() => {});
     sonderProjets().then((ouverts) => { if (vivant) setProjetsVisibles(ouverts); }).catch(() => {});
     return () => { vivant = false; };
-  }, [ouverte, titre]);
+  }, [ouverte, titre, enseignant]);
 
   // L'écran d'abord, puis la feuille se ferme : fermée d'abord, la fenêtre de la feuille avalait la navigation (13 déc.)
   const ouvrir = (chemin) => {
@@ -127,8 +131,16 @@ export default function FeuilleApplications() {
       <View style={{ flexShrink: 1 }}>
       <Nuages />
       <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
-        <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles, projetsVisibles)} ouvrir={ouvrir} nombres={nombres} />
-        <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} nombres={nombres} />
+        {enseignant
+          ? GROUPES_ENSEIGNANT.map((groupe) => (
+            <Groupe key={groupe.cle} titre={t(`app.applications.groupes.${groupe.cle}`)} rubriques={groupe.rubriques} ouvrir={ouvrir} nombres={nombres} />
+          ))
+          : (
+            <>
+              <Groupe titre={t('app.applications.groupes.etudes')} rubriques={rubriquesEtudesVisibles(absencesVisibles, projetsVisibles)} ouvrir={ouvrir} nombres={nombres} />
+              <Groupe titre={t('app.applications.groupes.ressources')} rubriques={RUBRIQUES_RESSOURCES} ouvrir={ouvrir} nombres={nombres} />
+            </>
+          )}
         <DecorFond />
       </ScrollView>
       </View>
