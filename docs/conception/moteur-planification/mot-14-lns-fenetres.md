@@ -6,7 +6,7 @@
 | Branche | `feat/mot-14-lns-fenetres` (depuis `origin/feat/mot-14-portefeuille`, `edbe9ff4`) |
 | Rédigé par | session Claude Code (Claude Opus 5.5), le 23 déc. 2026 |
 | Taille | M, sans migration ; réglage à `non` par défaut, donc aucun changement en production avant l'activation par le chef |
-| **Validé** | piste visée avec l'étude par Claude20022002 le 2026-12-23 (questions 1, 5, 8 et 10) ; questions A à D de cette fiche tranchées par le chef le 23 déc. ; précisions 1 à 9 **visées par le chef le 23 déc.** (« Visée, coder ») |
+| **Validé** | piste visée avec l'étude par Claude20022002 le 2026-12-23 (questions 1, 5, 8 et 10) ; questions A à D de cette fiche tranchées par le chef le 23 déc. ; précisions 1 à 9 **visées par le chef le 23 déc.** (« Visée, coder ») ; précision 10 **visée par le coordinateur le 23 déc. à 12 h 22** (`decisions.md`, `bd33ce20`) |
 
 Cette fiche renvoie à l'étude [`mot-14-optimisation-noyau.md`](mot-14-optimisation-noyau.md) (branche `etude/mot-14-optimisation-noyau`), § 4.2, 5, 7, 8, 9.4 et 10, et à [`PLAN-LNS.md`](../../recherche/PLAN-LNS.md) (branche `etude/mot-14-recherche`), étapes E4 à E6 réduites à F2 et F4 (question 10). La méthode est celle de R5 § 2. La fiche ne reprend que ce qui guide le code, et les précisions de mise en œuvre.
 
@@ -16,7 +16,7 @@ Cette fiche renvoie à l'étude [`mot-14-optimisation-noyau.md`](mot-14-optimisa
 |---|---|---|
 | A | Base de la branche | `origin/feat/mot-14-portefeuille` (P1) : P1 et P3 touchent `Calcul` et `MoteurNoyau`. La LNS tourne dans chaque recherche du portefeuille. La PR de P3 se fusionne après #618. |
 | B | Quand tourne la LNS | **phases alternées** : après 2 cycles du recuit global sans gain, une phase LNS d'autant de coups qu'un cycle, puis retour au recuit global, jusqu'au budget ou à l'arrêt sans progrès de 20 s |
-| C | Budget d'une fenêtre | **en coups seulement** : $\max(50k,\ 20\,000)$ coups ($20\,000 \approx 20$ ms à 1 M coups/s), rejouable à graine égale ; recalibré au § 9.4 (1) |
+| C | Budget d'une fenêtre | **en coups seulement** : $\max(50k,\ 20\,000)$ coups ($20\,000 \approx 20$ ms à 1 M coups/s), rejouable à graine égale ; recalibré au § 9.4 (1) : **5 000 coups** depuis le calibrage du 23 déc. (`calibrage.json`, `3ad84f5a` ; retouche au visa du coordinateur) |
 | D | Avec un calendrier du supérieur | **chemin d'aujourd'hui** : `SOLVER_LNS` est ignoré quand le problème porte un calendrier |
 
 ## Ce qui change
@@ -42,7 +42,7 @@ Cette fiche renvoie à l'étude [`mot-14-optimisation-noyau.md`](mot-14-optimisa
 7. **Alternance** (réponse B). Le recuit global s'arrête au bout du cycle où il a compté 2 cycles de suite sans améliorer le meilleur global, juste après sa reprise du meilleur : la LNS part donc du meilleur témoin. Une phase LNS dure un cycle de coups ($\max(5\,000,\ 250\,n)$), fenêtres entières (la dernière fenêtre est tronquée à ce qui reste). Le même objet `Recuit` global reprend ensuite, température remise à l'initiale.
 8. **Réglage.** `SOLVER_LNS` vaut `oui` ou `non` (casse ignorée) ; toute autre valeur fait échouer le démarrage du solveur avec un message clair, comme `SOLVER_RECHERCHES=0`. Le journal du calcul dit « LNS : oui » ou « non ».
 9. **Test déterministe.** Les tests passent par la surcharge interne à budget de coups (P1, précision 6). À coups et graine égaux, deux lancements avec LNS rendent le même témoin.
-10. **Réglage interne pour le banc** (ajoutée pendant le code, **visa du coordinateur attendu** : choix réversible à l'intérieur du module). Le calibrage et les ablations du § 9.4 (F2 seul, F4 seul ; taille de départ ; budget minimal d'une fenêtre) demandent de faire varier ces valeurs sans les exposer au produit. `Lns.Reglage` (types permis, taille de départ de 8 à 64, budget minimal en coups) est un record interne au paquet ; `Lns.alterner(execution)` prend `Reglage.DEFAUT` (F2 et F4, 16, 20 000), seul chemin que connaît le produit. Le banc (`NoyauBanc`, même paquet) l'appelle avec un autre réglage. En F4 seul, une leçon de départ sans salle donne une fenêtre F2 (précision 2).
+10. **Réglage interne pour le banc** (ajoutée pendant le code ; choix réversible à l'intérieur du module, **visée par le coordinateur le 23 déc.**). Le calibrage et les ablations du § 9.4 (F2 seul, F4 seul ; taille de départ ; budget minimal d'une fenêtre) demandent de faire varier ces valeurs sans les exposer au produit. `Lns.Reglage` (types permis, taille de départ de 8 à 64, budget minimal en coups) est un record interne au paquet ; `Lns.alterner(execution)` prend `Reglage.DEFAUT` (F2 et F4, 16, 5 000 depuis le calibrage ; 20 000 avant), seul chemin que connaît le produit. Le banc (`NoyauBanc`, même paquet) l'appelle avec un autre réglage. En F4 seul, une leçon de départ sans salle donne une fenêtre F2 (précision 2).
 
 ## Tests (étude § 8, `PLAN-LNS.md` E4 et E6)
 

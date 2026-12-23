@@ -163,8 +163,10 @@ class LnsTest {
 
     @Test
     void leBudgetDUneFenetreEstEnCoups() {
-        assertThat(Lns.budget(8, Lns.COUPS_MIN_FENETRE)).isEqualTo(20_000);
-        assertThat(Lns.budget(64, Lns.COUPS_MIN_FENETRE)).isEqualTo(20_000);
+        assertThat(Lns.COUPS_MIN_FENETRE).isEqualTo(5_000);
+        assertThat(Lns.budget(8, Lns.COUPS_MIN_FENETRE)).isEqualTo(5_000);
+        assertThat(Lns.budget(64, Lns.COUPS_MIN_FENETRE)).isEqualTo(5_000);
+        assertThat(Lns.budget(120, Lns.COUPS_MIN_FENETRE)).isEqualTo(6_000);
         assertThat(Lns.budget(64, 1_000)).isEqualTo(3_200);
     }
 
