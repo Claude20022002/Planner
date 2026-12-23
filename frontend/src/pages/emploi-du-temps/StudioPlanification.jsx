@@ -2,7 +2,7 @@
  * Studio de planification, écrans en lecture (EDT-09 E2). La page assemble : la vue, l'entité et la semaine vivent
  * dans l'adresse (`?vue=groupe&id=12&semaine=2035-01-08`), la lecture dans `useSemaineStudio`, le reste dans les
  * composants de `components/studio-planification`. Rien ne s'écrit depuis cette page. Le `main` et le menu sont ceux de
- * `DashboardLayout`.
+ * `DashboardLayout`, hors du contenu : choisir une séance ou bouger le focus ne rend que le studio, pas toute la page.
  */
 import { useMemo, useState } from 'react';
 import { Stack, Typography } from '@mui/material';
@@ -23,7 +23,7 @@ import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-plani
 
 const TYPES = ['groupe', 'enseignant', 'salle'];
 
-export default function StudioPlanification() {
+function ContenuStudio() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
   const [params, setParams] = useSearchParams();
   const type = TYPES.includes(params.get('vue')) ? params.get('vue') : 'groupe';
@@ -47,29 +47,31 @@ export default function StudioPlanification() {
   });
 
   return (
-    <DashboardLayout>
-      <Stack spacing={2}>
-        <Typography component="h1" variant="h5">{t('titre')}</Typography>
-        <ZonesStudio
-          occupe={lecture.etat === 'chargement'}
-          message={message}
-          bandeau={(idTitre) => (
-            <BandeauStudio
-              idTitre={idTitre} type={type} id={id} semaine={semaine} libelles={lecture.donnees?.libelles} groupes={groupes}
-              onChoisir={(v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine })}
-              onSemaine={(jours) => aller({ semaine: dateDuJour(semaine, jours) })}
-            />
-          )}
-          grille={(idTitre) => (montrerGrille
-            ? <VueSemaine
-              modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
-              choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
-              onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}
-              onAnnonce={(laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase }))}
-            />
-            : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
-        />
-      </Stack>
-    </DashboardLayout>
+    <Stack spacing={2}>
+      <Typography component="h1" variant="h5">{t('titre')}</Typography>
+      <ZonesStudio
+        occupe={lecture.etat === 'chargement'}
+        message={message}
+        bandeau={(idTitre) => (
+          <BandeauStudio
+            idTitre={idTitre} type={type} id={id} semaine={semaine} libelles={lecture.donnees?.libelles} groupes={groupes}
+            onChoisir={(v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine })}
+            onSemaine={(jours) => aller({ semaine: dateDuJour(semaine, jours) })}
+          />
+        )}
+        grille={(idTitre) => (montrerGrille
+          ? <VueSemaine
+            modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
+            choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
+            onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}
+            onAnnonce={(laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase }))}
+          />
+          : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
+      />
+    </Stack>
   );
+}
+
+export default function StudioPlanification() {
+  return <DashboardLayout><ContenuStudio /></DashboardLayout>;
 }

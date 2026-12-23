@@ -11,6 +11,8 @@
 const zlib = require("node:zlib");
 
 const TOURS = 30;
+// Ralentissement du processeur : 6 pour le profil lent ; STUDIO_CPU=1 donne la mesure de référence du poste
+const RALENTI = Number(process.env.STUDIO_CPU || 6);
 // Profil « Slow 3G » de Chrome : 400 ms × 5 de latence, 500 kbit/s × 0,8 dans chaque sens
 const SLOW_3G = { offline: false, latency: 2000, downloadThroughput: 50_000, uploadThroughput: 50_000 };
 
@@ -62,22 +64,30 @@ const boucle = async (tours) => {
   return { atteinte, complete, deplacement, longues };
 };
 
-/** Mesure au profil lent ; rend p50, p95 et maximum de chaque série, et le poids du jeu. */
-const mesurerStudio = async (page, { adresse, route }) => {
+/**
+ * Mesure au profil lent, la page déjà ouverte (le serveur de développement de Vite sert des centaines de modules :
+ * son chargement en Slow 3G ne dit rien du site construit, dont le poids se lit dans le build). Réseau : la lecture
+ * du jeu de la semaine en Slow 3G, par fetch depuis la page. Processeur : la boucle du verdict à ×6.
+ */
+const mesurerStudio = async (page, { api }) => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
-  await cdp.send("Network.emulateNetworkConditions", SLOW_3G);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   try {
-    const depart = Date.now();
-    const [reponse] = await Promise.all([page.waitForResponse(route, { timeout: 120_000 }), page.goto(adresse, { timeout: 300_000 })]);
-    await page.getByRole("grid").waitFor({ timeout: 300_000 });
-    const ouverture = Date.now() - depart;
-    const corps = await reponse.body();
+    await cdp.send("Network.emulateNetworkConditions", SLOW_3G);
+    const lecture = await page.evaluate(async (url) => {
+      const depart = performance.now();
+      const reponse = await fetch(url, { credentials: "include", cache: "no-store" });
+      const texte = await reponse.text();
+      return { statut: reponse.status, duree: performance.now() - depart, texte };
+    }, api);
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    const corps = Buffer.from(lecture.texte);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: RALENTI });
     const series = await page.evaluate(boucle, TOURS);
     return {
-      profil: "Chrome, CPU ×6, Slow 3G",
-      ouvertureMs: ouverture,
+      profil: `Chrome, CPU ×${RALENTI} (verdict) ; Slow 3G (lecture du jeu)`,
+      lectureDuJeuSlow3gMs: Math.round(lecture.duree),
+      statut: lecture.statut,
       jeu: { brutKio: Number((corps.length / 1024).toFixed(1)), gzipKio: Number((zlib.gzipSync(corps).length / 1024).toFixed(1)) },
       verdictCaseAtteinteMs: resume(series.atteinte),
       grilleCompleteMs: resume(series.complete),

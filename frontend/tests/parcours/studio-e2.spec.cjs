@@ -171,7 +171,8 @@ test("mesures au profil lent (STUDIO_MESURES=1)", async ({ page }, testInfo) => 
   test.setTimeout(600_000);
   const studio = await ouvrir(page);
   await expect(grille(page)).toBeVisible({ timeout: 60_000 });
-  const mesures = await mesurerStudio(page, { studio, adresse: adresse({ id: studio.groupe.id, semaine: studio.lundi }), route: ROUTE });
+  const api = `/api/studio-planification/semaine?vue=groupe&id=${studio.groupe.id}&semaine=${studio.lundi}`;
+  const mesures = await mesurerStudio(page, { api });
   await testInfo.attach("mesures-studio", { body: JSON.stringify(mesures, null, 2), contentType: "application/json" });
   console.log(`Mesures du studio : ${JSON.stringify(mesures)}`);
 });
