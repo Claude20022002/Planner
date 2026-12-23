@@ -36,14 +36,14 @@ Relever les rapports de Codex et de l'agent de Cursor sur MOB-21, MOB-22 et MOB-
 
 | Agent | Où | État |
 |---|---|---|
-| Cursor | `mob-23-l1`, `feat/mob-23-l1-classe-direct` | corrections de relecture en cours (QR, brouillon, Photo) |
+| Cursor | `mob-23-l1`, `feat/mob-23-l1-classe-direct` | corrections rendues à 1 h 17 (`1826d832`, fiche `58735c91`) : QR tiré de `qrcode` 1.5.4 (`src/direct/modulesQr.js`, dépendance inscrite), brouillon signalé, Photo retiré ; **à relire** (suite du mobile, essai d'un vrai lecteur de QR) ; libre ensuite |
 | Codex | — | libre ; suite prévue : avenant CV (`cv_cle`, `cv_depose_le`) et T-25 dans `feat/mob-22-fiche-enseignant`, réduction de la photo au dépôt (site) |
 | Conteneur | `planner_jetable_mob22` | arrêté |
 
 ## Reste à faire, dans l'ordre
 
 1. Envoyer à Codex, sur `feat/mob-22-fiche-enseignant` : **d'abord** le blocage de `espaceCoursNatifDeuxEcoles` (passe sans MOB-22, bloquée avec), puis l'avenant : CV dans 0128 (`cv_cle`, `cv_depose_le`, PDF de 5 Mo, routes `PUT`/`DELETE /api/moi/fiche-enseignant/cv`, lecture par les étudiants du groupe seulement), T-25 au registre et corriger le plan, photo réduite au dépôt (Q9, chef 0 h 52).
-2. Relire les corrections du lot 1 de MOB-23 (Cursor), refaire la comparaison du QR (`scratchpad\qr-compare.mjs`), suite du mobile.
+2. Relire les corrections du lot 1 de MOB-23 (`1826d832`) : suite du mobile, lint, QR lu par un vrai téléphone, puis commandes de push au chef.
 3. Relire les écrans du téléphone de B1, B2 et B3 (#602, #605, #606), le plan du lot 7 (`51034dc5`) et les deux études du studio (#604).
 4. Studio : le chef veut le coder dans l'équipe dès le visa de #604 (RLufwa silencieux). Puis E9 d'EDT-09 (Codex), en attente.
 5. Anciennes tâches : fusions de #557 et #598, essai Android de #579, PR de l'image de lancement, plan de MOB-19, D1 du studio ; Alexis (MOB-16, #372, #446, #269).
