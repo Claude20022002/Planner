@@ -5,7 +5,7 @@
 | Fait par | Cursor |
 | Chantier | MOB, lot écrans |
 | Dossier de travail | `..\travaux-planner\mob-22-ecrans` |
-| Dernier commit | `52a065a3` |
+| Dernier commit | `cca70f9e` |
 
 ## Objectif de la session
 
@@ -19,6 +19,7 @@ Consigne du coordinateur du 23 déc. 2026 à 7 h 02. Contrat : `PUT` et `DELETE 
 
 - `c6be2934` : rubrique CV du site, action CV de l'étudiant, état et dépôt du CV sur le Compte, tests.
 - `52a065a3` : fichier du module et cette fiche.
+- `cca70f9e` : la fiche cite les commits.
 
 ## Vérifié
 
