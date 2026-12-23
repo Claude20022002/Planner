@@ -10,6 +10,7 @@
 - **Écrans** :
   - onglets `index` (Aujourd’hui), `semaine` (Planning), `scan`, `etudes`, `ressources` ; `compte`, `bibliotheque` et les activités (`jeux`) sont des pages de la pile, la dernière joignable par une notification de quiz (un onglet caché n’est plus joignable en expo-router 58) ;
   - écrans `connexion` (avec le code de double authentification), `changer-mot-de-passe`, `mot-de-passe-oublie`, `reinitialiser-mot-de-passe` (MOB-11), `alertes`, `annonce`, `cours`, `devoir`, `document`, `idee`, `module`, `partie`, `quiz`, `quiz-direct`, `jeu-direct`, `resultats`, `scanner`, `telephone`, `terminal`, `stage/partager`, `stage/moi`, `stage/anciens`.
+  - enseignant, lot 7a de MOB-23 (`feat/mob-23-l7a-ecrans`) : onglet Applications, tuile Mes documents, dépôt d’une attestation de travail ou d’une demande libre, suivi, retrait, lecture de l’attestation prête, impression par la page du site, cache limité à l’état et à la frise. Le site porte le dépôt, la file de la direction et la page `/documents/:id/imprimer`.
   - la fiche `document` lit aussi un document de la Bibliothèque de Planner quand l'adresse porte `bibliotheque=<uid>` : le poids vient de la vue, le lien de `…/telechargement`, puis la reprise déjà en place (N3).
   - l'écran Absences montre le taux de présence, les absences par cours et par semaine, chacun avec son chiffre en texte. La route ne donne pas le statut justifié.
   - le temps jusqu'au campus suivant est masqué (`TRAJET_ACTIF` faux dans `etudes/trajet.js`) : la ligne ne s'affiche pas et n'appelle pas le réseau.
@@ -52,6 +53,7 @@
 | MOB-10 | Rôle de la scolarité et de la direction sur le téléphone : valider un report, voir les absences du jour, prévenir une classe | — | 6 | M | MOB-02, COM-01 | à faire |
 | MOB-11 | Premier accès (mot de passe provisoire) et mot de passe oublié depuis le téléphone seul | — (décision rouverte 28 nov.) | 3 | M | — | codé, PR à ouvrir (`feat/mob-11-ecrans`) |
 | MOB-15b | Charte du téléphone : pas de 4 et 12 px (`espace-0-5`, `espace-1-5`, hors du site), texte courant à 17 px, couleurs de la scène des jeux et leurs paires de contraste dans `shared/charte/jetons.json` (version 7) ; les lots 2 et 12 de Cursor les appliquent ([plan](../../conception/application/mob-15b-charte-telephone.md)) | — (réponses 2 et 9 du chef à l'audit MOB-15, 11 déc.) | 3 | S | MOB-15 | codée sur `feat/mob-15b-charte-telephone`, PR à ouvrir |
+| MOB-23 | Applications de l'enseignant sur le téléphone, par lots ([plan](../../conception/application/mob-23-applications-enseignant.md)) | — | 3 | L | MOB-02 | lot 7a écrans codés sur `feat/mob-23-l7a-ecrans` ([plan](../../conception/application/mob-23-l7a-documents-enseignant.md)) ; serveur chez Codex ; réunion des branches ensuite |
 
 ## Critères de « terminé »
 
@@ -62,6 +64,7 @@
 - **MOB-08** : en mode avion, l'enseignant fait l'appel de sa séance ; au retour du réseau, les présences arrivent au serveur avec l'heure de la saisie, sans doublon ni perte, et un conflit avec un appel fait entre-temps sur le site est montré, pas écrasé.
 - **MOB-09** : un PDF s'ouvre sur Android en mode avion ; aucune adresse externe dans `Lecteur.jsx` ; la liste des envois sortants est à jour.
 - **MOB-11** : un étudiant change un mot de passe provisoire et termine un oubli (avec e-mail) **dans l'application**, sans passer par le site ; un compte sans e-mail obtient un provisoire via l'administration puis le change dans l'app.
+- **MOB-23, lot 7a** : l’enseignant dépose une attestation de travail ou une demande libre, suit et retire ; la direction traite et délivre ; l’attestation s’imprime en FR et EN depuis `/documents/:id/imprimer` tant qu’elle n’est pas révoquée.
 - **Toute publication dans un magasin** (App Store, Google Play) : les fiches « confidentialité » décrivent ce que l'application collecte vraiment, et sont relues avant l'envoi (décision du 15 nov.).
 
 ## Exigences produit
