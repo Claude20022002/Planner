@@ -31,6 +31,10 @@ import { contexteDe } from "../services/journalSecurite.js";
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use((_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+});
 
 const idDe = (req) => {
     const id = Number(req.params.id);
@@ -71,7 +75,7 @@ router.get("/:id", planification(async (req, res) => {
     res.json(await detailDocument(req.user, idDe(req)));
 }));
 
-// Révocation (DOC-02, Q4) : l'administration seule, avec un motif qui va au journal de sécurité
+// Révocation DOC-02 : le registre choisit le droit selon le type de document.
 router.post("/:id/revocation", planification(async (req, res) => {
     res.json(await revoquerDocument(req.user, idDe(req), req.body ?? {}, contexteDe(req)));
 }));
@@ -92,7 +96,6 @@ router.get("/:id/archive", planification(async (req, res) => {
     res.set("Content-Disposition", `attachment; filename="document-${idDe(req)}.html"`);
     res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
     res.set("X-Content-Type-Options", "nosniff");
-    res.set("Cache-Control", "no-store");
     res.send(html);
 }));
 
