@@ -45,10 +45,10 @@ export default function AttenteGeneration({ session, portee, arretDemande, erreu
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'flex-end' }} justifyContent="space-between" sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                 <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                    <Typography variant="body2">{t('attenteGeneration.since', { duree: duree((maintenant - new Date(session.createdAt).getTime()) / 1000) })}</Typography>
+                    <Typography variant="body2">{t('attenteGeneration.since', { duree: duree((maintenant - new Date(session.createdAt).getTime()) / 1000, t) })}</Typography>
                     {reste !== null && !arretDemande && (
                         <Typography variant="body2" color="text.secondary">
-                            {t('attenteGeneration.limit', { duree: duree(reste) })}
+                            {t('attenteGeneration.limit', { duree: duree(reste, t) })}
                         </Typography>
                     )}
                 </Box>

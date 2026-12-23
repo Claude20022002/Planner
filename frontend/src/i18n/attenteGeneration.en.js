@@ -14,6 +14,8 @@ export default {
   placed_other: '{{count}} sessions placed out of {{total}}',
   searching: 'Looking for a first solution.',
   kept: 'Solution kept: {{placees}} sessions out of {{total}}.',
+  seconds: '{{s}} s',
+  minutes: '{{m}} min {{s}} s',
   since: 'Started {{duree}} ago',
   limit: 'The calculation stops in {{duree}} at the latest.',
   stop: 'Stop and keep this solution',

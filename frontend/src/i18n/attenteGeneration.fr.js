@@ -14,6 +14,8 @@ export default {
   placed_other: '{{count}} séances placées sur {{total}}',
   searching: 'Recherche d’une première solution.',
   kept: 'Solution retenue : {{placees}} séances sur {{total}}.',
+  seconds: '{{s}} s',
+  minutes: '{{m}} min {{s}} s',
   since: 'Lancée il y a {{duree}}',
   limit: 'Le calcul s’arrête au plus tard dans {{duree}}.',
   stop: 'Arrêter et garder cette solution',

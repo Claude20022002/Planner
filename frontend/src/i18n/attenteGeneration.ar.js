@@ -19,6 +19,8 @@ export default {
   placed_other: "{{count}} حصة موزعة من أصل {{total}}",
   searching: "البحث عن حل أول.",
   kept: "الحل المعتمد: {{placees}} حصة من أصل {{total}}.",
+  seconds: "{{s}} ث",
+  minutes: "{{m}} د {{s}} ث",
   since: "بدأ منذ {{duree}}",
   limit: "يتوقف الحساب بعد {{duree}} على الأكثر.",
   stop: "إيقاف والاحتفاظ بهذا الحل",

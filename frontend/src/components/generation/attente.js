@@ -47,8 +47,10 @@ export const solutionDe = (session) => {
     return Number.isFinite(suivi?.placees) && suivi?.a_placer > 0 ? { placees: suivi.placees, total: suivi.a_placer } : null;
 };
 
-/** « 42 s », « 1 min 05 s ». */
-export const duree = (secondes) => {
+/** « 42 s », « 1 min 05 s » ; les unités viennent des textes de la langue (`t` de react-i18next). */
+export const duree = (secondes, t) => {
     const s = Math.max(0, Math.floor(secondes));
-    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+    return s < 60
+        ? t('attenteGeneration.seconds', { s })
+        : t('attenteGeneration.minutes', { m: Math.floor(s / 60), s: String(s % 60).padStart(2, '0') });
 };

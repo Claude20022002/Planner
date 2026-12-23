@@ -5,6 +5,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avanceeEtape, duree, etapeDe, etatsDesEtapes, resteCalcul, solutionDe } from './attente.js';
+import textesFr from '../../i18n/attenteGeneration.fr.js';
+import textesAr from '../../i18n/attenteGeneration.ar.js';
+
+// Un `t` réduit à l'interpolation de react-i18next, sur les textes réels d'une langue
+const traduction = (textes) => (cle, valeurs) =>
+    textes[cle.replace('attenteGeneration.', '')].replace(/\{\{(\w+)\}\}/g, (_, nom) => valeurs[nom]);
 
 const enCalcul = (suivi) => ({ progress: 30, config: { etape: 'calcul', suivi } });
 
@@ -48,7 +54,14 @@ test("la solution n'apparaît que quand le moteur en a une", () => {
 });
 
 test('la durée se lit en secondes, puis en minutes et secondes', () => {
-    assert.equal(duree(42.9), '42 s');
-    assert.equal(duree(65), '1 min 05 s');
-    assert.equal(duree(-3), '0 s');
+    const t = traduction(textesFr);
+    assert.equal(duree(42.9, t), '42 s');
+    assert.equal(duree(65, t), '1 min 05 s');
+    assert.equal(duree(-3, t), '0 s');
+});
+
+test("les unités de la durée suivent la langue : pas de « min » ni de « s » en arabe", () => {
+    const t = traduction(textesAr);
+    assert.equal(duree(42, t), '42 ث');
+    assert.equal(duree(235, t), '3 د 55 ث');
 });
