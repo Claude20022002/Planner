@@ -1,13 +1,16 @@
 /**
  * Clavier de la grille du studio (EDT-09 E2, question 7). Un seul arrêt de tabulation (tabindex itinérant). Avant le
  * choix : flèches entre séances, Entrée ou Espace choisit la séance. Après : flèches entre cases (leur verdict
- * s'annonce), Échap rend le focus à la séance. Sans voisin, aucun `preventDefault()` : le défilement natif continue.
+ * s'annonce), Échap rend le focus à la séance.
+ * Sous 700 px (`enUneColonne`), les mêmes éléments en liste : haut et bas suivent les jours l'un après l'autre (§ 13).
+ * Sans voisin, aucun `preventDefault()` : le défilement natif continue.
  */
 import { useEffect, useRef, useState } from 'react';
-import { TOUCHES_DE_NAVIGATION, cleDeLaCaseDe, elementsCasesDe, elementsDe, voisin } from './navigationGrille.js';
+import { TOUCHES_DE_NAVIGATION, cleDeLaCaseDe, elementsCasesDe, elementsDe, enListe, voisin } from './navigationGrille.js';
 
-export default function useNavigationGrille({ modele, choisie, onChoisir }) {
-  const elements = choisie ? elementsCasesDe(modele) : elementsDe(modele);
+export default function useNavigationGrille({ modele, choisie, onChoisir, enUneColonne = false }) {
+  const tous = choisie ? elementsCasesDe(modele) : elementsDe(modele);
+  const elements = enUneColonne ? enListe(tous, modele.lignes.length) : tous;
   const [actif, setActif] = useState(null);
   const refs = useRef(new Map());
   const refocaliser = useRef(false);

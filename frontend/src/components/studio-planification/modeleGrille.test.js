@@ -72,3 +72,12 @@ test('entrée de menu : planificateur, direction, observateur avec planning.lire
   assert.equal(voitLEntreeStudio(compte(['direction'], [])), false);
   assert.equal(voitLEntreeStudio(null), false);
 });
+
+test('la semaine en liste : jour après jour, cases dans l’ordre des bandes, sans ligne pour une bande absente du jour', async () => {
+  const { joursDeLaListe } = await import('./modeleGrille.js');
+  const jours = joursDeLaListe(modeleGrille(jeu(), { type: 'groupe', id: 2 }));
+  assert.deepEqual(jours.map((j) => j.jour), ['lundi', 'mardi']);
+  assert.deepEqual(jours[0].cases.map((c) => c.ligne), ['08:30-10:15', '10:30-12:15']);
+  assert.deepEqual(jours[1].cases.map((c) => c.ligne), ['08:30-10:15'], 'le mardi n’a pas la bande de 10 h 30');
+  assert.equal(jours[1].cases[0].heure_debut, '08:00', 'heures de la date sous un autre régime');
+});

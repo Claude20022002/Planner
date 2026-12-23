@@ -65,3 +65,15 @@ test('après le choix : une clé par case existante, et la case de la séance', 
   assert.equal(cleDeLaCaseDe(modele, { id_affectation: 4 }), 'c2035-01-08|A');
   assert.equal(cleDeLaCaseDe(modele, { id_affectation: 5 }), null);
 });
+
+test('en liste (sous 700 px) : haut et bas suivent les jours l’un après l’autre, gauche et droite ne bougent pas', async () => {
+  const { enListe } = await import('./navigationGrille.js');
+  const liste = enListe(grille, 4);
+  assert.equal(voisin(liste, 'b2', 'ArrowDown'), 'c', 'fin du lundi, puis le mercredi');
+  assert.equal(voisin(liste, 'c', 'ArrowDown'), 'd');
+  assert.equal(voisin(liste, 'c', 'ArrowUp'), 'b2');
+  assert.equal(voisin(liste, 'd', 'ArrowDown'), null, 'bas de la liste : défilement natif');
+  assert.equal(voisin(liste, 'c', 'ArrowRight'), null);
+  assert.equal(voisin(liste, 'c', 'ArrowLeft', { rtl: true }), null);
+  assert.equal(voisin(liste, 'd', 'Home', { ctrl: true }), 'a');
+});

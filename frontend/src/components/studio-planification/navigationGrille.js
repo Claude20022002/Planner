@@ -55,5 +55,11 @@ export const cleDeLaCaseDe = ({ cases }, seance) => {
   return ici ? `c${ici.date}|${ici.ligne}` : null;
 };
 
+/**
+ * Mêmes éléments, en une colonne (sous 700 px, plan de travail § 13) : la liste range les cases jour après jour, donc
+ * la ligne devient le rang de la case dans la liste. Haut et bas suivent la liste ; gauche et droite n'ont plus de voisin.
+ */
+export const enListe = (elements, nombreDeLignes) => elements.map((e) => ({ ...e, colonne: 0, ligne: e.colonne * nombreDeLignes + e.ligne }));
+
 /** Touches que la grille traite ; les autres (Tab, lettres, Échap) passent. */
 export const TOUCHES_DE_NAVIGATION = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];

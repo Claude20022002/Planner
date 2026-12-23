@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import ZonesStudio from '../../components/studio-planification/ZonesStudio.jsx';
 import BandeauStudio from '../../components/studio-planification/BandeauStudio.jsx';
 import EtatSemaine from '../../components/studio-planification/EtatSemaine.jsx';
-import GrilleSemaine from '../../components/studio-planification/GrilleSemaine.jsx';
+import VueSemaine from '../../components/studio-planification/VueSemaine.jsx';
 import useSemaineStudio from '../../components/studio-planification/useSemaineStudio.js';
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
 import useVerdictsGrille from '../../components/studio-planification/useVerdictsGrille.js';
@@ -58,7 +58,7 @@ export default function StudioPlanification() {
           />
         )}
         grille={(idTitre) => (montrerGrille
-          ? <GrilleSemaine
+          ? <VueSemaine
             modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
             choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
             onChoisir={(seance) => setChoix({ pour: donnees, seance, caseAtteinte: null })}

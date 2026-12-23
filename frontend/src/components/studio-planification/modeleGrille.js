@@ -76,3 +76,11 @@ export const modeleGrille = (jeu, vue) => {
   }
   return { colonnes, lignes: bandes, cases };
 };
+
+/**
+ * La semaine en liste (sous 700 px, plan de travail § 13) : jour après jour, les cases du jour dans l'ordre des bandes.
+ * Une bande sans créneau ce jour-là n'a pas de ligne ; un jour garde son titre même s'il n'a aucune séance.
+ */
+export const joursDeLaListe = ({ colonnes, lignes, cases }) => colonnes.map((c) => ({
+  ...c, cases: lignes.map((l) => cases.get(`${c.date}|${l.cle}`)).filter(Boolean),
+}));
