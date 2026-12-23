@@ -11,7 +11,8 @@ export default function CodeAcces({ code, lien }) {
   const { t } = useTranslation();
   const matrice = lien ? matriceQr(lien) : null;
   const n = matrice?.length ?? 0;
-  const module = n ? TAILLE_QR / n : 0;
+  const module = n ? TAILLE_QR / (n + 8) : 0;
+  const marge = 4 * module;
   return (
     <View className="items-center gap-4 px-4 py-4">
       <Text className="font-demi text-sm text-lettre-attenuee">{t('app.pilotage.code')}</Text>
@@ -27,7 +28,7 @@ export default function CodeAcces({ code, lien }) {
         <View accessible accessibilityLabel={t('app.pilotage.qr')} className="bg-cellule p-3">
           <Svg width={TAILLE_QR} height={TAILLE_QR}>
             <Rect x={0} y={0} width={TAILLE_QR} height={TAILLE_QR} fill="#FFFFFF" />
-            {matrice.flatMap((ligne, y) => ligne.map((noir, x) => (noir ? <Rect key={`${x}-${y}`} x={x * module} y={y * module} width={module} height={module} fill="#000000" /> : null)))}
+            {matrice.flatMap((ligne, y) => ligne.map((noir, x) => (noir ? <Rect key={`${x}-${y}`} x={marge + x * module} y={marge + y * module} width={module} height={module} fill="#000000" /> : null)))}
           </Svg>
         </View>
       ) : null}
