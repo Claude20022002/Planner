@@ -66,6 +66,18 @@ test('les actions n\'ouvrent que mailto et https', () => {
   expect(boutons(rendu).find((b) => b.props.accessibilityLabel === 'Écrire')).toBeTruthy();
 });
 
+test('une adresse piégée ne donne pas de mailto et reste lisible, sans bouton Écrire', () => {
+  const piege = 'ada@example.test?cc=autre&body=piege';
+  expect(lienCourriel(piege)).toBeNull();
+  expect(lienCourriel('a@b.fr?cc=x@y.fr&body=bonjour')).toBeNull();
+  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', email_contact: piege });
+  const actions = boutons(rendu).map((b) => b.props.accessibilityLabel);
+  expect(actions).not.toContain('Écrire');
+  const adresse = rendu.root.findAllByType(Text).find((n) => [].concat(n.props.children).join('') === piege);
+  expect(adresse).toBeTruthy();
+  expect(adresse.props.selectable).toBe(true);
+});
+
 test('la carte sans fiche garde le nom et le message prévu', () => {
   expect(tx.sansFiche.replace('{{nom}}', 'Ada Martin')).toBe('Ada Martin n’a pas encore rempli sa fiche.');
   expect(textesCours('fr').parties.aPropos).toBe('À propos');

@@ -27,6 +27,8 @@ function Action({ icone, libelle, onPress }) {
 export default function CarteEnseignant({ enseignant, seances, tx, langue }) {
   const nom = nomDe(enseignant);
   const courriel = lienCourriel(enseignant.email_contact);
+  const brut = typeof enseignant.email_contact === 'string' ? enseignant.email_contact : '';
+  const adresseRefusee = brut && !courriel ? brut : null;
   const linkedin = lienHttps(enseignant.lien_linkedin) ? enseignant.lien_linkedin : null;
   const site = lienHttps(enseignant.lien_site) ? enseignant.lien_site : null;
   return (
@@ -41,6 +43,7 @@ export default function CarteEnseignant({ enseignant, seances, tx, langue }) {
         </View>
       </View>
       {!ficheRemplie(enseignant) ? <Text className="font-texte text-sm text-lettre-attenuee">{tx.sansFiche.replace('{{nom}}', nom)}</Text> : null}
+      {adresseRefusee ? <Text className="font-texte text-sm text-lettre" selectable>{adresseRefusee}</Text> : null}
       {courriel || linkedin || site ? (
         <View className="flex-row flex-wrap gap-2">
           {courriel ? <Action icone={Mail} libelle={tx.ecrire} onPress={() => Linking.openURL(courriel).catch(() => {})} /> : null}

@@ -1,4 +1,6 @@
 // Rôle : règles pures de la fiche enseignant et de l'en-tête du cours (MOB-22) : noms, champs remplis, liens, séances.
+import { courrielSur } from '../ui/courriel';
+
 export const CHAMPS_FICHE = ['email_contact', 'lien_linkedin', 'lien_site', 'presentation', 'bureau', 'horaires_reception'];
 
 export const nomDe = (personne) => [personne?.prenom, personne?.nom].filter(Boolean).join(' ').trim();
@@ -9,7 +11,10 @@ export const ficheRemplie = (fiche) => CHAMPS_FICHE.some((champ) => Boolean(fich
 
 export const lienHttps = (valeur) => typeof valeur === 'string' && /^https:\/\/[^/\\]/i.test(valeur);
 
-export const lienCourriel = (valeur) => (typeof valeur === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur) ? `mailto:${valeur}` : null);
+export const lienCourriel = (valeur) => {
+  const email = courrielSur(valeur);
+  return email ? `mailto:${email}` : null;
+};
 
 const instant = (seance) => {
   const date = seance?.date;
