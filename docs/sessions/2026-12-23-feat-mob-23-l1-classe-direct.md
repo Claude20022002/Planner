@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | MOB, applications de l'enseignant |
 | Dossier de travail | `..\travaux-planner\mob-23-l1` |
-| Dernier commit | `6a23247e` |
+| Dernier commit | `faa32197` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@ Livrer le lot 1 du plan MOB-23 : navigation de l'enseignant, Mes classes, lancem
 ## Fait
 
 - `6a23247e` : onglet Applications pour l'enseignant, Mes classes, dépôt, annonces, lancement et pilotage du direct.
+- `faa32197` : fichier du module et fiche de session.
 
 ## Vérifié
 
