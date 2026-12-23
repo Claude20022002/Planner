@@ -169,6 +169,12 @@ Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`
 
 Le solveur diagnostique par défaut les leçons incomplètes des problèmes de 300 leçons au plus. Le budget par résultat est de 200 essais, 1,5 s et 384 Kio de JSON ajouté. Pour le couper, définir `SOLVER_DIAGNOSTIC=non` dans l'environnement du solveur (`.env.docker` sous Compose). Toute autre valeur le laisse actif. Avec Compose, recréer le conteneur du solveur avec la même image pour appliquer cette variable.
 
+### Recherches en parallèle du noyau
+
+Avec `SOLVER_MOTEUR=noyau`, `SOLVER_RECHERCHES` fixe le nombre de recherches lancées en parallèle (graines 1, 2…) quand un calcul est seul ; un calcul qui démarre pendant qu'un autre tourne n'en lance qu'une. Le défaut est `1`, le comportement d'avant MOT-14 P1. Passer à `2` est une décision du chef, après la mesure de P1. Avec Compose, recréer le conteneur du solveur avec la même image pour appliquer cette variable ; remettre `1` pour revenir en arrière.
+
+`SOLVER_LNS` (`oui` ou `non`, `non` par défaut) fait alterner au noyau le recuit global et la LNS par fenêtres F2 (cours) et F4 (classe de salles × demi-journée), MOT-14 P3. Elle est sans effet quand le problème porte un calendrier. Toute autre valeur empêche le solveur de démarrer. Passer à `oui` est une décision du chef, après la mesure de P3 ; remettre `non` et recréer le conteneur du solveur pour revenir en arrière.
+
 ### Mettre en ligne par la commande (lot ME-0b)
 
 Conception et diagrammes : `docs/conception/exploitation/conception-me0b-deploiement.md`. Après chaque fusion sur `main`, la CI publie, une fois tous les contrôles verts, les images du serveur, du site, du solveur et des scripts d'exploitation sur `ghcr.io/claude20022002`, au nom du commit. Il n'y a rien à construire sur le PC.
