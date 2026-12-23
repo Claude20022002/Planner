@@ -89,7 +89,6 @@ import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 // Import des middlewares
 import {
     logger,
-    errorLogger,
     securityHeaders,
     customSecurityHeaders,
     apiRateLimiter,
@@ -298,11 +297,8 @@ app.get("/health", (req, res) => {
 // Route non trouvée (404)
 app.use(notFound);
 
-// Logger d'erreurs
+// Gestion des erreurs
 app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
-app.use(errorLogger);
-
-// Gestionnaire d'erreurs global
 app.use(errorHandler);
 
 export default app;
