@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, étape 9 |
 | Dossier de travail | `..\travaux-planner\edt-09-e9-ecrans` |
-| Dernier commit | `7b378264` |
+| Dernier commit | `aa1f41c5` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@
 ## Fait
 
 - `7b378264` : plan court. Un seul écran du site crée une séance : `Affectations.jsx:132`. Phrases, alerte d'`echec`, tests. Questions 1 à 10, propositions comprises.
+- `aa1f41c5` : cette fiche.
 
 Aucun fichier de `backend/`, `shared/` ni `docs/plan/suivi.md`. Pas de push.
 
