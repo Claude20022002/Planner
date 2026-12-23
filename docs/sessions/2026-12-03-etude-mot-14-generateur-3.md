@@ -36,7 +36,7 @@ Les cinq variantes de la mission sont greffées sur les emplois du temps `S1-med
 
 CP-SAT a rendu `INFEASIBLE` sur les 60 instances. Le temps de recherche va de 0,201 à 35,502 s, pour un total de 2,858 à 66,504 s. Sur les 60 essais initiaux, le noyau a rendu 59 fois `unknown` et une fois `timeout` sur `clique` S4, graine 402, après 10,381 s. La reprise à budget identique a rendu `unknown` en 9,451 s. Le statut initial figure au tableau.
 
-Les trois valeurs de chaque cellule suivent l’ordre 401, 402, 403. Le temps de preuve est le temps de recherche CP-SAT et le total inclut la construction du modèle. Mesures séquentielles au profil `core`, un fil, limite de 120 s pour CP-SAT 9.15.6755 et de 10 s pour le noyau CX-10 sur Java 17.0.20.1. Les 120 relevés initiaux et les reprises sont dans `..\mot-14-codex-local\cx11\mesures-cx11.jsonl` et `reprises-cx11.jsonl`.
+Les trois valeurs de chaque cellule suivent l’ordre 401, 402, 403. Le temps de preuve est le temps de recherche CP-SAT et le total inclut la construction du modèle. Mesures séquentielles au profil `core`, un fil, limite de 120 s pour CP-SAT 9.15.6755 et de 10 s pour le noyau CX-10 sur Java 17.0.20 (build 1). Les 120 relevés initiaux et les reprises sont dans `..\mot-14-codex-local\cx11\mesures-cx11.jsonl` et `reprises-cx11.jsonl`.
 
 | Variante | Taille | CP-SAT, preuve (s) | CP-SAT, total maximal (s) | Noyau, statut |
 |---|---:|---:|---:|---|
