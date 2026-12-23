@@ -5,6 +5,7 @@ import java.util.Arrays;
 final class Etat {
     final Donnees d;
     final int[] creneau, salle, position, occupation;
+    private final long[] occupants;  // Leçons posées par position, en bits : d.mots mots par position.
     final Journee[] journees;
     final DeltaDeclare declare;
     final EtatCalendrier calendrier;
@@ -31,6 +32,7 @@ final class Etat {
         score[Score.ABSENTE] = n;
         for (Donnees.Lecon l : d.lecons) if (l.fixe) score[Score.REFERENCE]++;
         largeur = d.grille.positions.length;
+        occupants = new long[largeur * d.mots];
         calendrier = d.calendrier == null ? null : new EtatCalendrier(this);
         occupation = calendrier == null ? new int[(d.ressources + d.salles.length) * largeur] : null;
         journees = calendrier == null ? new Journee[d.ressources * 6] : null;
@@ -44,6 +46,7 @@ final class Etat {
         creneau[l] = c;
         salle[l] = s;
         position[l] = 2 * c + d.lecons[l].longueur;
+        occupants[position[l] * d.mots + (l >>> 6)] |= 1L << l;
         if (poidsGuide != null) poidsGuide[l] = prixUnitaire(l, c, s);
         if (epinglees != null && d.lecons[l].fixe) epinglees.poser(l, c, s);
         modifier(l, 1);
@@ -54,7 +57,14 @@ final class Etat {
         if (epinglees != null && d.lecons[l].fixe) epinglees.retirer(l);
         modifier(l, -1);
         if (poidsGuide != null) poidsGuide[l] = 0;
+        occupants[position[l] * d.mots + (l >>> 6)] &= ~(1L << l);
         creneau[l] = salle[l] = position[l] = -1;
+    }
+
+    /** Mot {@code w} des leçons posées au créneau {@code c}, en séance simple ou double ; bit {@code l % 64} pour la leçon {@code l}. */
+    long auCreneau(int c, int w) {
+        int simple = 2 * c * d.mots + w;
+        return occupants[simple] | occupants[simple + d.mots];
     }
 
     Journee journee(int u, int jour) {
