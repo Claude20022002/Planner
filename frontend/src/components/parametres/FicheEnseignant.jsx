@@ -4,6 +4,7 @@ import { Alert, Box, Button, Checkbox, FormControlLabel, Paper, TextField, Typog
 import { useTranslation } from 'react-i18next';
 import { ecrireMaFiche, lireMaFiche } from '../../services/ficheEnseignantApi';
 import ApercuFiche from './ApercuFiche';
+import CvFiche from './CvFiche';
 import { LIMITES, cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from './ficheEnseignant';
 
 const champSx = { minHeight: 44 };
@@ -11,6 +12,7 @@ const champSx = { minHeight: 44 };
 export default function FicheEnseignant({ user }) {
   const { t } = useTranslation();
   const [valeurs, setValeurs] = useState(ficheVide);
+  const [cv, setCv] = useState(null);
   const [etat, setEtat] = useState('chargement');
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState('');
@@ -20,7 +22,7 @@ export default function FicheEnseignant({ user }) {
     setEtat('chargement');
     setErreur('');
     lireMaFiche().then(
-      (fiche) => { setValeurs(depuisServeur(fiche)); setEtat('pret'); },
+      (fiche) => { setValeurs(depuisServeur(fiche)); setCv(fiche?.cv ?? null); setEtat('pret'); },
       () => { setEtat('echec'); setErreur(t('ficheEnseignant.erreurs.lecture')); },
     );
   };
@@ -28,7 +30,7 @@ export default function FicheEnseignant({ user }) {
   useEffect(() => {
     let vivant = true;
     lireMaFiche().then(
-      (fiche) => { if (vivant) { setValeurs(depuisServeur(fiche)); setEtat('pret'); } },
+      (fiche) => { if (vivant) { setValeurs(depuisServeur(fiche)); setCv(fiche?.cv ?? null); setEtat('pret'); } },
       () => { if (vivant) { setEtat('echec'); setErreur(t('ficheEnseignant.erreurs.lecture')); } },
     );
     return () => { vivant = false; };
@@ -48,6 +50,7 @@ export default function FicheEnseignant({ user }) {
     try {
       const fiche = await ecrireMaFiche(corpsEnvoi(valeurs));
       setValeurs(depuisServeur(fiche));
+      setCv(fiche?.cv ?? null);
       setSucces(t('ficheEnseignant.succes'));
     } catch (e) {
       setErreur(t(`ficheEnseignant.erreurs.${cleErreurFiche(e)}`));
@@ -78,6 +81,7 @@ export default function FicheEnseignant({ user }) {
           <TextField label={t('ficheEnseignant.bureau')} value={valeurs.bureau} onChange={changer('bureau')} inputProps={{ maxLength: LIMITES.bureau }} sx={champSx} />
           <TextField label={t('ficheEnseignant.horaires')} value={valeurs.horaires_reception} onChange={changer('horaires_reception')} inputProps={{ maxLength: LIMITES.horaires_reception }} sx={champSx} />
           <FormControlLabel control={<Checkbox checked={valeurs.photo_visible} onChange={changer('photo_visible')} />} label={t('ficheEnseignant.photo')} />
+          <CvFiche cv={cv} onCv={setCv} />
           <ApercuFiche valeurs={valeurs} prenom={user?.prenom} nom={user?.nom} avatar={user?.avatar_url} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Button type="submit" variant="contained" disabled={envoi}>{t('ficheEnseignant.enregistrer')}</Button>

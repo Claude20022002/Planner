@@ -108,7 +108,7 @@ export default function EspaceDuCours() {
           <PartieSupports espaces={espaces} documents={documents} couleur={couleur} tx={tx} onOuvrirSupport={ouvrirLeSupport} onOuvrirDocument={(d) => ouvrirDocumentBibliotheque(router, d, code)} />
         ) : null}
         {cours && active === 'questions' ? <PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrirQuestions} /> : null}
-        {cours && active === 'aPropos' ? <PartieAPropos enseignants={enseignants} seances={donnees?.seances} tx={tx} langue={i18n.language} chargement={etat.chargement && !donnees} /> : null}
+        {cours && active === 'aPropos' ? <PartieAPropos enseignants={enseignants} seances={donnees?.seances} tx={tx} langue={i18n.language} chargement={etat.chargement && !donnees} idCours={cours.id_cours} horsLigne={etat.horsLigne} /> : null}
       </ScrollView>
     </Ecran>
   );

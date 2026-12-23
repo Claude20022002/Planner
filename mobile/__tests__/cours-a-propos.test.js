@@ -7,21 +7,23 @@ import { cleErreurFiche, depuisServeur, ficheVide } from '../src/compte/ficheEns
 import { textesCours } from '../src/cours/textes';
 
 jest.mock('../src/theme', () => ({ useTheme: () => ({ couleurs: { accent: 'a', lettre: 'l', lettreAttenuee: 'la', filet: 'f' } }) }));
+jest.mock('../src/api/ficheCours', () => ({ telechargerCvCours: jest.fn() }));
 jest.mock('../src/ui/Appui', () => {
   const { View: Vue } = require('react-native');
   return ({ children, className, exterieur, haptique, ...props }) => <Vue {...props}>{children}</Vue>;
 });
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('../src/compte/photo', () => ({ initialesDe: (prenom, nom) => `${(prenom || '')[0] || ''}${(nom || '')[0] || ''}`.toUpperCase() }));
-for (const icone of ['globe', 'link', 'mail', 'map-pin']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+for (const icone of ['file-text', 'globe', 'link', 'mail', 'map-pin']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const CarteEnseignant = require('../src/cours/CarteEnseignant').default;
+const { telechargerCvCours } = require('../src/api/ficheCours');
 const tx = textesCours('fr').aPropos;
-const monter = (enseignant, seances = []) => {
+const monter = (enseignant, seances = [], extra = {}) => {
   let rendu;
   act(() => {
-    rendu = create(<CarteEnseignant enseignant={enseignant} seances={seances} tx={tx} langue="fr" />);
+    rendu = create(<CarteEnseignant enseignant={enseignant} seances={seances} tx={tx} langue="fr" idCours={2} {...extra} />);
   });
   renduCourant = rendu;
   return rendu;
@@ -97,6 +99,31 @@ test('trois prochaines séances du cours, copie hors ligne comprise dans le regr
   expect(troisProchaines(seances, 2, 'MOD-B', maintenant).map((s) => s.id)).toEqual([1, 2, 4]);
   const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin' }, seances.slice(0, 2));
   expect(textes(rendu).join(' ')).toMatch(/10\s*h/);
+});
+
+test('l\'action CV n\'apparaît que si cv: true', () => {
+  const sans = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin' });
+  expect(boutons(sans).map((b) => b.props.accessibilityLabel)).not.toContain('CV');
+  act(() => sans.unmount());
+  const avec = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', cv: true });
+  expect(boutons(avec).map((b) => b.props.accessibilityLabel)).toContain('CV');
+});
+
+test('hors ligne, l\'action CV est grisée et dit pourquoi', () => {
+  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', cv: true }, [], { horsLigne: true });
+  const cv = boutons(rendu).find((b) => b.props.accessibilityLabel === 'CV');
+  expect(cv.props.accessibilityState.disabled).toBe(true);
+  expect(textes(rendu).join(' ')).toMatch(/hors ligne/);
+  expect(cv.props.accessibilityHint).toBe(tx.cvHorsLigne);
+});
+
+test('un 404 du CV dit que le CV n\'est plus disponible', async () => {
+  telechargerCvCours.mockRejectedValue({ statut: 404 });
+  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', cv: true });
+  const cv = boutons(rendu).find((b) => b.props.accessibilityLabel === 'CV');
+  await act(async () => { await cv.props.onPress(); });
+  expect(telechargerCvCours).toHaveBeenCalledWith(2, 8);
+  expect(textes(rendu).join(' ')).toMatch(/Ce CV n’est plus disponible/);
 });
 
 test('la fiche du compte part vide, case photo décochée', () => {

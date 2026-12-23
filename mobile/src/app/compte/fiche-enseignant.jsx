@@ -8,6 +8,8 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
 import { Champ, Bouton } from '../../auth/Formulaire';
 import { ecrireMaFiche, lireMaFiche } from '../../api/ficheCours';
+import CvCompte from '../../compte/CvCompte';
+import { cvDepuisServeur } from '../../compte/cvFiche';
 import { cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from '../../compte/ficheEnseignant';
 import { textesFiche } from '../../compte/ficheTextes';
 import { useTheme } from '../../theme';
@@ -21,6 +23,7 @@ export default function FicheEnseignantCompte() {
   const margeBas = useSafeAreaInsets().bottom;
   const tx = textesFiche(i18n.language);
   const [valeurs, setValeurs] = useState(ficheVide);
+  const [cv, setCv] = useState(null);
   const [etat, setEtat] = useState('chargement');
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState('');
@@ -28,7 +31,7 @@ export default function FicheEnseignantCompte() {
 
   const charger = useCallback(() => {
     lireMaFiche().then(
-      (fiche) => { setValeurs(depuisServeur(fiche)); setErreur(''); setEtat('pret'); },
+      (fiche) => { setValeurs(depuisServeur(fiche)); setCv(cvDepuisServeur(fiche)); setErreur(''); setEtat('pret'); },
       () => { setEtat('echec'); setErreur(tx.erreurs.lecture); },
     );
   }, [tx.erreurs.lecture]);
@@ -48,7 +51,9 @@ export default function FicheEnseignantCompte() {
     setErreur('');
     setSucces('');
     try {
-      setValeurs(depuisServeur(await ecrireMaFiche(corpsEnvoi(valeurs))));
+      const fiche = await ecrireMaFiche(corpsEnvoi(valeurs));
+      setValeurs(depuisServeur(fiche));
+      setCv(cvDepuisServeur(fiche));
       setSucces(tx.succes);
     } catch (e) {
       setErreur(tx.erreurs[cleErreurFiche(e)] ?? tx.erreurs.echec);
@@ -82,6 +87,7 @@ export default function FicheEnseignantCompte() {
               <Text className="flex-1 font-texte text-base text-lettre">{tx.photo}</Text>
               <Switch value={valeurs.photo_visible} onValueChange={changer('photo_visible')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={tx.photo} />
             </View>
+            <CvCompte cv={cv} langue={i18n.language} tx={tx} onCv={setCv} />
             {erreur ? <ErreurAnnoncee classe="mt-2">{erreur}</ErreurAnnoncee> : null}
             {succes ? <Text className="mt-2 font-texte text-base text-lettre">{succes}</Text> : null}
             <Bouton titre={tx.enregistrer} onPress={enregistrer} envoi={envoi} />
