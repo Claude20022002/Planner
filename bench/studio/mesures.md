@@ -112,7 +112,7 @@ Ce que montrent ces séries :
   - une seule bulle pour toute la grille ;
   - ou une mesure sur un poste au repos, avant de décider.
 
-  **Décision du chef** : la PR attend-elle ces pistes, ou les laisse-t-elle à une étape suivante ?
+  **Décision du chef (23 déc.)** : la PR d'E2 reste telle quelle ; ces pistes sont reprises à l'étape 3.
 
 ## Seuils proposés (à valider au rendez-vous R-B1)
 

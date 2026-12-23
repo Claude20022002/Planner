@@ -50,7 +50,7 @@ La bulle unique pour toute la grille n'est **pas faite**. Elle toucherait RI-38 
 | 7 | Le menu « Enseignant » se remplit avec les libellés de la semaine | suffisant pour E2 | pour le coordinateur |
 | 21 | Optimiser le choix d'une séance avant la PR | fait en partie (ci-dessus) | répondu par le chef, 23 déc. |
 | 22 | Reporter l'ordre du § 6 de l'étude de #604 dans `edt-09-studio-planification.md` | le faire dans la session suivante (documentation seulement) | pour le coordinateur |
-| 23 | Le choix d'une séance reste au-dessus de 400 ms à ×6. La PR #608 attend-elle d'autres pistes (cases sans `sx`, une seule bulle, mesure sur un poste au repos), ou les laisse-t-elle à une étape suivante ? | la laisser telle quelle, car ×1 tient largement ; noter le sujet pour l'étape 3, qui refait la grille pour le glisser | **pour le chef** |
+| 23 | Le choix d'une séance reste au-dessus de 400 ms à ×6. La PR #608 attend-elle d'autres pistes (cases sans `sx`, une seule bulle, mesure sur un poste au repos), ou les laisse-t-elle à une étape suivante ? | la laisser telle quelle ; le sujet passe à l'étape 3 | **répondu par le chef, 23 déc. : PR gardée telle quelle, le reste à l'étape 3** |
 
 ## État laissé
 
@@ -59,7 +59,7 @@ La bulle unique pour toute la grille n'est **pas faite**. Elle toucherait RI-38 
 
 ## Reste à faire, dans l'ordre
 
-1. Question 23 : selon la réponse du chef, rien de plus, ou les pistes restantes, puis une nouvelle mesure.
+1. Étape 3 (pas dans E2) : reprendre le coût du choix au profil lent (cases sans `sx`, une seule bulle, mesure sur un poste au repos).
 2. Question 22 : reporter l'ordre du § 6 de l'étude de #604 dans le plan EDT-09.
 3. Si D1 (#599) est fusionnée : fusionner `origin/main` dans la branche et relancer les tests. Compléter la description de #608 avec :
    - la grille du § 9 de `regles-interface.md` ;
@@ -89,7 +89,7 @@ Fait : pas 0 à 7, test d'isolement de deux écoles, plan EDT-09 corrigé. Optim
 de date gardé, cases et bandeau sous memo, rappels stables. À ×1, le p95 est de 77 ms. À ×6, le choix reste au-dessus
 de 400 ms : il reste le rendu MUI.
 
-Reste : (1) la question 23, pour le chef : d'autres pistes avant la fusion, ou non. (2) La question 22 : report de
+Reste : (1) rien de plus sur la vitesse dans E2 (chef, 23 déc. : PR gardée telle quelle, le reste à l'étape 3). (2) La question 22 : report de
 l'ordre du § 6 de l'étude de #604 dans le plan EDT-09. (3) Après la fusion de D1 (#599) : fusionner origin/main,
 relancer les tests, compléter la description de #608.
 
@@ -99,7 +99,7 @@ Pour lancer les parcours en local :
 - une configuration Playwright hors dépôt, sans webServer, avec PARCOURS_PORT_SITE ;
 - pour les mesures : un build servi par vite preview, STUDIO_MESURES=1, et STUDIO_CPU au besoin.
 
-Questions en attente, pour le coordinateur : 6, 7 et 22. Pour le chef : 23.
+Questions en attente, pour le coordinateur : 6, 7 et 22.
 
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; aucune donnée réelle ; fichiers courts
 découpés en composants ; git add fichier par fichier ; aucune ligne de co-auteur ; fiche de session à jour en fin de
