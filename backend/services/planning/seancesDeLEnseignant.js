@@ -1,5 +1,5 @@
 // Rôle : choisir la version de chaque séance avant de vérifier l'enseignant et la période.
-import { Op, col, fn, where as condition } from "sequelize";
+import { Op, literal } from "sequelize";
 import { Affectation, Campus, Creneau, EnseignementEnseignant, EnseignementGroupe, EnvoiEdt, Groupe, Salle, Users } from "../../models/index.js";
 import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
@@ -36,15 +36,16 @@ export const classesDeLaSeance = async (seance, transaction) =>
     avecDescendants(racines(seance, await groupesMutualises([seance], transaction)), transaction);
 
 /** Recherche aussi dans les mois précédents ou suivants, où une séance déplacée peut figurer. */
-const envoisDesSeances = async (ids, transaction) => {
-    const envois = new Map();
-    for (let debut = 0; debut < ids.length; debut += 100) {
-        const lot = ids.slice(debut, debut + 100);
-        const correspondances = lot.map((id) => condition(fn("JSON_CONTAINS", col("seances"), JSON.stringify({ id })), 1));
-        const trouves = await EnvoiEdt.findAll({ where: { [Op.or]: correspondances }, transaction });
-        for (const envoi of trouves) envois.set(envoi.id_envoi, envoi);
-    }
-    return [...envois.values()];
+const envoisDesSeances = async (ids, transaction, moisDejaLus) => {
+    if (!ids.length) return [];
+    return EnvoiEdt.findAll({
+        where: {
+            [Op.and]: [literal("JSON_OVERLAPS(JSON_EXTRACT(seances, '$[*].id'), $ids) = 1")],
+            ...(moisDejaLus && { [Op.not]: { mois: moisDejaLus } }),
+        },
+        bind: { ids: JSON.stringify([...new Set(ids)]) },
+        transaction,
+    });
 };
 
 const ligneComplete = (ligne) => ligne?.id_user_enseignant != null && ligne.id_creneau != null && Object.hasOwn(ligne, "id_salle");
@@ -91,10 +92,11 @@ const appliquerLignes = async (couples, transaction) => {
     }
 };
 
-const visiblesAuTravail = async (seances, transaction) => {
+const visiblesAuTravail = async (seances, transaction, envoisDansLaPlage) => {
     if (!seances.length) return [];
-    const mois = [...new Set(seances.map((s) => moisDe(s.date_seance)))];
-    const publications = await EnvoiEdt.findAll({ where: { mois }, attributes: ["id_groupe", "mois"], transaction });
+    const mois = new Set(seances.map((s) => moisDe(s.date_seance)));
+    const publications = envoisDansLaPlage?.filter((e) => mois.has(e.mois))
+        ?? await EnvoiEdt.findAll({ where: { mois: [...mois] }, attributes: ["id_groupe", "mois"], transaction });
     if (!publications.length) return seances;
     const reunis = await groupesMutualises(seances, transaction);
     const racinesDistinctes = [...new Set(seances.flatMap((s) => racines(s, reunis)))];
@@ -124,12 +126,12 @@ const avecAncetresParClasse = async (publications, racinesDistinctes, transactio
 };
 
 /** Résout le publié pour des séances déjà chargées, par exemple avant le contrôle d'un appel. */
-export const versionsPourEnseignant = async (seances, { transaction, envois } = {}) => {
+export const versionsPourEnseignant = async (seances, { transaction, envois, envoisDansLaPlage } = {}) => {
     if (!seances.length) return [];
     const lignes = lignesPubliees(envois ?? await envoisDesSeances(seances.map((s) => s.id_affectation), transaction));
     const couples = seances.filter((s) => ligneComplete(lignes.get(s.id_affectation))).map((s) => [s, lignes.get(s.id_affectation)]);
     const travail = seances.filter((s) => lignes.has(s.id_affectation) && !ligneComplete(lignes.get(s.id_affectation)));
-    travail.push(...await visiblesAuTravail(seances.filter((s) => !lignes.has(s.id_affectation)), transaction));
+    travail.push(...await visiblesAuTravail(seances.filter((s) => !lignes.has(s.id_affectation)), transaction, envoisDansLaPlage));
     await Promise.all([appliquerLignes(couples, transaction), appliquerRamadan(travail, { transaction })]);
     for (const s of travail) {
         s.source = "travail";
@@ -161,9 +163,10 @@ export const seancesDeLEnseignant = async ({ idUser, du, au, include, coEnseigne
         ...(idUser != null && { [Op.or]: propriete }),
         date_seance: dansLeChamp(du, au),
     };
+    const plageMois = dansLeChamp(du && moisDe(du), au && moisDe(au));
     const [travail, envoisDansLaPlage] = await Promise.all([
         Affectation.findAll({ where, include }),
-        EnvoiEdt.findAll({ where: { mois: dansLeChamp(du && moisDe(du), au && moisDe(au)) } }),
+        EnvoiEdt.findAll({ where: { mois: plageMois } }),
     ]);
     const idsTravail = new Set(travail.map((s) => s.id_affectation));
     const lignesDansLaPlage = [...lignesPubliees(envoisDansLaPlage).values()]
@@ -176,10 +179,10 @@ export const seancesDeLEnseignant = async ({ idUser, du, au, include, coEnseigne
         }) },
         include,
     }) : [];
-    const autresEnvois = await envoisDesSeances([...idsTravail, ...publie.map((s) => s.id_affectation)]);
-    const envois = new Map([...envoisDansLaPlage, ...autresEnvois].map((e) => [e.id_envoi, e]));
+    const autresEnvois = await envoisDesSeances([...idsTravail, ...publie.map((s) => s.id_affectation)], undefined, plageMois);
+    const envois = [...envoisDansLaPlage, ...autresEnvois];
     const service = new Set(services);
-    return (await versionsPourEnseignant([...travail, ...publie], { envois: [...envois.values()] }))
+    return (await versionsPourEnseignant([...travail, ...publie], { envois, envoisDansLaPlage }))
         .filter((s) => dansLaPlage(dateDe(s), du, au) && (idUser == null || s.id_user_enseignant === idUser || service.has(s.id_enseignement)))
         .sort((a, b) => dateDe(a).localeCompare(dateDe(b))
             || String(a.creneau?.heure_debut ?? "").localeCompare(String(b.creneau?.heure_debut ?? ""))
