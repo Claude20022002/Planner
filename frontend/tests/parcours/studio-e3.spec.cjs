@@ -55,6 +55,11 @@ test("planificateur : choisir puis cliquer un créneau libre pose une carte ; Ap
   const libre = grille(page).locator('[data-verdict="possible"]').first();
   await libre.click();
   await expect(page.getByText("Changements en attente : 1")).toBeVisible();
+  // La carte dit le jour et les heures, jamais la date ISO ni le numéro du créneau (correctif du 24 déc.)
+  const lisible = /^(Avant|Après) : \p{L}+ \d{1,2} \p{L}+, de \d{2}:\d{2} à \d{2}:\d{2}$/u;
+  await expect(page.getByText(/^Avant : /)).toHaveText(lisible);
+  await expect(page.getByText(/^Après : /)).toHaveText(lisible);
+  await expect(page.getByText(/créneau \d|\d{4}-\d{2}-\d{2}/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Appliquer les changements/ })).toBeVisible();
   await page.getByRole("button", { name: /Appliquer les changements/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Séances déplacées" })).toBeVisible({ timeout: 15_000 });
