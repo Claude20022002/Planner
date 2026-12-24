@@ -9,7 +9,7 @@ Fonction QUA-18 ([plan visé le 19 déc. 2026](../conception/qualite/qua-18-cahi
 | `00-revisions.md` | version courante et tableau des révisions |
 | `01-contexte.md` à `14-glossaire.md`, `A-annexes.md` | les quatorze parties et les annexes |
 | `etat-modules.md` | état des fonctions par module, **produit** par `etat-modules.mjs` à partir de `docs/plan/suivi.md` |
-| `routes-api.md` | annexe D, routes de l'API par fichier, **produite** par `routes-api.mjs` à partir de `backend/routes/` |
+| `routes-api.md` | annexe E, routes de l'API par fichier, **produite** par `routes-api.mjs` à partir de `backend/routes/` |
 | `generer.ps1` | la chaîne complète, jusqu'au PDF |
 | `verifier.mjs` | contrôles : liens, neutralité, somme des limites mémoire, provenance des chiffres |
 | `figures.mjs`, `gabarit/` | extraction des diagrammes, filtre pandoc, préambule LaTeX |
@@ -21,6 +21,8 @@ Prérequis du poste : Docker, Node 22 et MiKTeX (`xelatex`). Rien d'autre n'est 
 ```powershell
 powershell -File docs\cahier-des-charges\generer.ps1
 # sortie : docs\cahier-des-charges\build\cahier-des-charges-V<version>.pdf
+# état des modules tiré d'un autre suivi.md (celui de la branche de coordination) :
+# powershell -File docs\cahier-des-charges\generer.ps1 -Suivi ..\coordination-2026-12-14-soir\docs\plan\suivi.md
 ```
 
 La première génération télécharge les deux images (environ 1,5 Go) et peut demander à MiKTeX d'installer des paquets LaTeX. Les figures déjà rendues ne sont pas refaites (un rendu par empreinte du texte du diagramme).
