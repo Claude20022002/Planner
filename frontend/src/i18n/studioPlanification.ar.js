@@ -70,7 +70,7 @@ export default {
     seance: 'الحصة {{id}}',
     avant: 'قبل: {{valeur}}',
     apres: 'بعد: {{valeur}}',
-    creneau: 'الحصة الزمنية {{id}}',
+    sansSalle: 'دون قاعة',
     retirer: 'إزالة هذا التغيير',
     force: 'وُضعت رغم تعارض، مع تبرير',
     verdict: { possible: 'شاغر', possible_mais: 'ممكن، ولكن', impossible: 'غير ممكن', actuel: 'الحصة الزمنية الحالية' },
