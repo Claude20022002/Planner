@@ -1,7 +1,7 @@
 /**
  * Outils communs aux parcours de démonstration (lot B-8) : comptes créés par la préparation de la
- * base (serveur.mjs), connexion par le formulaire du site, et scan d'un QR d'appel simulé comme
- * l'application mobile (le scan n'existe que dans l'application).
+ * base (serveur.mjs), connexion par le formulaire du site, scan d'un QR d'appel simulé comme
+ * l'application mobile (le scan n'existe que dans l'application), et audit axe-core de `main`.
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -122,4 +122,22 @@ const jourEcole = async () => {
 /** Veille civile du jour de l'école, au moment de l'appel. */
 const hierEcole = async () => plusJours(await jourEcole(), -1);
 
-module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse, plusJours, jourEcole, hierEcole };
+/**
+ * Audit axe-core de `selecteur` (WCAG 2.0 et 2.1, niveaux A et AA). Même appel que
+ * monStage.spec.cjs : addScriptTag d'axe-core, puis expect.poll sur window.axe.run.
+ */
+const verifierAxe = async (page, selecteur = "main") => {
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await expect
+    .poll(() =>
+      page.evaluate(async (cible) => {
+        const { violations } = await window.axe.run(cible, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        });
+        return violations.map(({ id }) => id);
+      }, selecteur),
+    )
+    .toEqual([]);
+};
+
+module.exports = { lireDonnees, seConnecter, scannerCommeMobile, publierMois, supprimerModule, enTeteCsrf, ouvrirClasse, plusJours, jourEcole, hierEcole, verifierAxe };
