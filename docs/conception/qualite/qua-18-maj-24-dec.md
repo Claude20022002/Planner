@@ -110,3 +110,14 @@ Les deux tableaux produits sont refaits (`etat-modules.mjs --suivi`, `routes-api
 **Étape 3, le PDF.** `generer.ps1`, puis relecture des pages de tableaux, de schémas Mermaid et de captures. Le PDF reste hors du dépôt ; la marque `doc-cdc-V1.4` est au chef.
 
 **Ce qui ne change pas.** Pas de capture du téléphone dans cette version : l'écart de la 1.3 reste ouvert. Aucune mesure nouvelle. `suivi.md` n'est pas modifié.
+
+### Réponses du chef du 24 déc., vers 23 h 35 (outil de questions de la session du cahier)
+
+Le skill « humanizer » est la copie du dépôt (`.claude/skills/humanizer/`, version 4.0.0) ; accord du chef vers 23 h 25. La passe de style et de forme est faite (un commit par partie). Pendant cette passe, quatre points sont sortis du plan ; le chef les a tranchés :
+
+| Question | Réponse |
+|---|---|
+| Faits fusionnés après 22 h 40 (#670, #665, #667, #642, de 23 h 16 à 23 h 26) | intégrés : `main` à `aeb497e1` fusionnée dans la branche ; parties 6, 7, 11 et 12 (R16) ; pour la sécurité (#665, #642), le titre public seulement |
+| Deux défauts de fait trouvés pendant la passe | corrigés : R7 (partie 12) suit la partie 9 (P1, P2, P3 non retenues, M0 mesurée) ; le prénom de l'annexe E est remplacé par « un membre de l'équipe » |
+| Le tableau des routes tombe après l'annexe E dans le PDF (depuis la 1.3) | les lettres s'échangent : les décisions deviennent l'annexe D, les routes l'annexe E, en dernier ; les lignes d'historique 1.1 à 1.3 gardent leur texte |
+| `generer.ps1` refait l'état des modules depuis le `suivi.md` de `main` | un paramètre `-Suivi <chemin>`, transmis à `etat-modules.mjs --suivi`, sans effet quand il manque. C'est le second changement de la chaîne, après les listes |
