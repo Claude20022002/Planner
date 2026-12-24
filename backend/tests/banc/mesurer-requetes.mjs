@@ -10,7 +10,8 @@
  * (une boucle N+1 introduite fait grandir le nombre de requêtes avec les données). Après une
  * optimisation, abaisser le budget de la route pour verrouiller le gain.
  * Les migrations sont appliquées au départ. Le POST du studio se mesure avec --filtre=lots sur
- * 50 séances temporaires. Le banc nettoie ses séances et ses sessions après la mesure.
+ * 50 séances temporaires, avec un budget SQL à fixer après la première mesure réussie.
+ * Le banc nettoie ses séances et ses sessions après la mesure.
  */
 import "./env.mjs";
 import crypto from "crypto";
@@ -155,11 +156,13 @@ for (const [role, url, budget] of ROUTES) {
 
 if (args.filtre === "lots") {
     const url = "/api/studio-planification/lots";
-    const { Affectation, HistoriqueAffectation } = await import("../../models/index.js");
+    const { Affectation, Campus, HistoriqueAffectation } = await import("../../models/index.js");
     const { decalerJour, prochainLundi } = await import("../integration/helpers/calendrierEssai.js");
     const prefixe = crypto.randomUUID();
     const comptes = [];
     const jeux = [];
+    // Le jeu d'intégration rattache les salles au campus N, absent de certaines bases du banc.
+    const [campus, campusCree] = await Campus.findOrCreate({ where: { code: "N" }, defaults: { nom: "Campus Nord" } });
     try {
         const date = prochainLundi();
         for (let i = 0; i < 50; i++) {
@@ -189,6 +192,7 @@ if (args.filtre === "lots") {
         for (const j of jeux) {
             for (const modele of [j.creneau, j.salle, j.cours, j.autreGroupe, j.groupe, j.filiere]) await modele.destroy();
         }
+        if (campusCree) await campus.destroy();
         for (const compte of comptes) await compte.destroy();
     }
 }
