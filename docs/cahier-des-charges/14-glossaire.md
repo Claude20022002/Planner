@@ -1,5 +1,7 @@
 # Glossaire
 
+Le glossaire donne le sens des sigles et des termes propres à Planner, tels que ce cahier les emploie.
+
 | Terme | Sens dans ce document |
 |---|---|
 | ADM-01 | conception des douze rôles et de leurs droits |
@@ -35,3 +37,5 @@
 | Timefold | bibliothèque libre de résolution de contraintes utilisée par le solveur |
 | Verdict | réponse du studio pour une case de la grille : « Libre », « Possible, mais » (une règle souple en pâtit) ou « Impossible » (une règle dure l'interdit) ; le même calcul sert au site et au serveur |
 | Visa | accord du chef de projet sur un plan |
+
+Table: Les termes du cahier.
