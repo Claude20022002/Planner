@@ -1,4 +1,4 @@
-// Rôle : Mes documents. Demandes en cours, documents prêts, puis le bouton pour en demander un, fixe en bas (en tête quand la liste est vide).
+// Rôle : Mes documents. Documents prêts, puis demandes en cours, puis terminées, avec l’étape en pastilles (A5).
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -13,6 +13,8 @@ import {
 } from '../../documents/demandes';
 import { listerDemandes } from '../../documents/demandesApi';
 import Appui from '../../ui/Appui';
+import FriseDemande from '../../ui/FriseDemande';
+import { etapeDite, pastillesDe } from '../../ui/etapesDemande';
 import { revenirVersApplications } from '../../navigation/applications';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
@@ -24,14 +26,17 @@ import ListeEnseignant from './listeEnseignant';
 function Carte({ demande, tx, langue, empile, onPress }) {
   const motif = motifDe(langue, demande.etat, demande);
   const titre = titreDemande(demande, langue, tx.titre);
-  const pastille = (
-    <Text className={`font-demi text-sm ${classeEtat(demande.etat)}`}>{tx.etats[demande.etat] || demande.etat}</Text>
-  );
+  const pastilles = pastillesDe(demande.etat);
+  const dite = etapeDite(langue, demande.etat);
+  const nom = [titre, dite, motif ? [motif.libelle, motif.texte].filter(Boolean).join(', ') : ''].filter(Boolean).join('. ');
+  const etatMontre = pastilles.length
+    ? <FriseDemande etat={demande.etat} tx={tx} langue={langue} />
+    : <Text className={`font-demi text-sm ${classeEtat(demande.etat)}`}>{tx.etats[demande.etat] || demande.etat}</Text>;
   return (
-    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={`${titre}. ${tx.etats[demande.etat] || ''}`} className="mx-4 rounded-petit bg-cellule px-4 py-3">
+    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={nom} className="mx-4 rounded-petit bg-cellule px-4 py-3">
       <View className={empile ? 'gap-1' : 'flex-row items-center gap-3'}>
         <Text className="flex-1 font-demi text-base text-lettre">{titre}</Text>
-        {pastille}
+        {etatMontre}
       </View>
       <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{dateCourte(demande.cree_le, langue)}</Text>
       {motif ? <Text className="mt-1 font-texte text-sm text-lettre">{[motif.libelle, motif.texte].filter(Boolean).join(', ')}</Text> : null}
@@ -108,8 +113,8 @@ function MesDocumentsEtudiant() {
         {etat.chargement ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
         {etat.erreur ? <EtatLecture etat="echec" phrase={tx.erreur} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
         {vide ? <EtatLecture etat="vide" phrase={tx.vide} /> : null}
-        <Rubrique titre={tx.cours} demandes={rang.cours} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.prets} demandes={rang.prets} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
+        <Rubrique titre={tx.cours} demandes={rang.cours} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         <Rubrique titre={tx.terminees} demandes={rang.terminees} tx={tx} langue={i18n.language} empile={empile} onOuvrir={(id) => router.push(`/demandes/${id}`)} />
         {vide ? <BoutonEnvoi titre={tx.demander} onPress={demander} raison={raison} classe="px-4 pt-2" /> : null}
       </ScrollView>

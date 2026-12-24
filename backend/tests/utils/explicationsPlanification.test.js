@@ -65,8 +65,11 @@ test("chaque code bloquant que peut émettre validerAffectation est dans le cata
         }),
     };
     const linter = new Linter();
-    for (const module of ["planning/affectationRules.js", "planning/violationsAffectation.js", "moteur/contraintes/plagesDeLaSeance.js"]) {
-        const source = readFileSync(new URL(`../../services/${module}`, import.meta.url), "utf8");
+    // Depuis EDT-09 (lot D1), les règles de validerAffectation sont dans le verdict partagé
+    const verdict = ["calendrier", "salle", "conflits", "charges", "regles"].map((f) => `../../../shared/planning/verdict/${f}.js`);
+    const services = ["planning/affectationRules.js", "planning/violationsAffectation.js", "moteur/contraintes/plagesDeLaSeance.js"].map((m) => `../../services/${m}`);
+    for (const module of [...services, ...verdict]) {
+        const source = readFileSync(new URL(module, import.meta.url), "utf8");
         expect(linter.verify(source, { plugins: { edt: { rules: { relever } } }, rules: { "edt/relever": "error" } })).toEqual([]);
     }
     const creneau = { heure_debut: "09:00", heure_fin: "10:00" };

@@ -29,6 +29,24 @@ Les colonnes :
 - **Le temps croît avec le nombre de séances du jour** (le verdict les parcourt) : il double à peu près quand l'école double. Aucune optimisation n'est utile à cette étape.
 - **Ce que la série ne mesure pas encore** : les autres codes de `validerAffectation` (ils viennent avec la suite de l'étape 1, et la série se refait alors) ; la lecture en base de `jeuDeLaSemaine` (à mesurer sur la base de test MySQL) ; le profil lent d'EP-18 dans un vrai navigateur, qui se mesure à l'étape 2, quand la page existe ; l'application d'un lot (étape 3).
 
+## Série du 22 décembre 2026 · lot D1 (refonte, grille par tranches)
+
+Même poste, même Node (v22.23.4), **poste chargé** : les temps d'un créneau et de la grille sont environ trois fois ceux du 21 décembre, d'une série à l'autre aussi (deux passages ci-dessous). Le verdict mesuré reste celui des conflits (`evaluer`) : la refonte n'a rien changé à ce chemin, et les autres règles demandent des données que le jeu de la semaine ne porte pas encore (plages, disponibilités, événements, capacité : à E2, avec le jeu). Nouvelle colonne : la grille calculée par `evaluerGrille` avec un budget de **50 ms ÷ 6 = 8,3 ms** par tranche, pour représenter ici les 50 ms du profil lent (processeur six fois plus lent).
+
+| Promotions · étudiants · séances | Jeu (Kio, gzip) | Un créneau p50 / p95 / max | Grille complète p50 / p95 | Par tranches de 8,3 ms : tranches au plus, plus longue p95 / max |
+|---|---|---|---|---|
+| 4 · 480 · 84 | 26.5 (2.0) | 0.065 / 0.123 / 1.8 | 2.0 / 2.8 | 1 · 2.5 / 3.4 |
+| 8 · 960 · 168 | 50.0 (3.4) | 0.109 / 0.188 / 1.2 | 3.6 / 4.3 | 2 · 4.4 / 5.2 |
+| 40 · 4800 · 840 | 239.1 (14.6) | 0.600 / 0.902 / 3.3 | 17.8 / 20.5 | 7 · 7.6 / 9.4 |
+| 100 · 12000 · 2100 | 596.6 (37.0) | 1.5 / 2.2 / 6.7 | 43.8 / 49.0 | 18 · 8.5 / 32.8 |
+| 100 (second passage) | 596.6 (37.0) | 1.5 / 2.3 / 7.7 | 44.7 / 50.4 | 13 · 7.1 / 15.8 |
+
+Lecture :
+
+- **La plus longue tranche tient le budget au 95ᵉ centile** (7,1 à 8,5 ms pour 8,3 ms). Une tranche n'ajoute une pose que s'il reste deux fois la plus longue pose déjà faite : sans cette marge, le 95ᵉ centile passait à 10 ms (1,2 fois le budget).
+- **Les maxima isolés (15 à 33 ms) viennent d'une seule pose** que le ramasse-miettes interrompt : une pose ne se coupe pas. Au profil lent, ce cas rare dépasserait 50 ms ; la page le verra à la mesure dans Chrome (E2, réponse 12 du coordinateur), où le ramasse-miettes n'est pas celui de Node.
+- **Poids du jeu inchangé sur l'école fictive** : elle n'a que les enseignements de ses séances. Sur une vraie école, le jeu porte désormais aussi les enseignements des périodes de la semaine (point 1 de #589) ; leur poids se mesure avec la lecture en base de `jeuDeLaSemaine`, sur la base de test MySQL, à E2.
+
 ## Seuils proposés (à valider au rendez-vous R-B1)
 
 | Mesure | Seuil proposé | Pourquoi |
