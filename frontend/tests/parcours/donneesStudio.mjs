@@ -6,7 +6,8 @@
  *
  * Une fois la séance du lundi au 1ᵉʳ créneau choisie : mardi au 1ᵉʳ créneau est « Impossible » (le groupe, la salle
  * et l'enseignante y ont déjà la séance du mardi) ; mercredi au 1ᵉʳ créneau est « Possible, mais » (vœu « à éviter »
- * de l'enseignante) ; les autres créneaux sont « Libres ». Deux comptes : planification (portée école) et direction.
+ * de l'enseignante) ; les autres créneaux sont « Libres ». Trois comptes : planification (portée école, qui peut forcer),
+ * planification de la filière (sans forçage) et direction.
  * Tous les noms sont fictifs.
  */
 
@@ -75,9 +76,15 @@ export const preparerStudio = async ({ serveur, createUser, admin }) => {
     cours: cours.nom_cours,
     salle: salle.nom_salle,
     seances: { aChoisir: aChoisir.id_affectation, occupe: occupe.id_affectation },
+    // Créneaux par jour, dans l'ordre des heures : les parcours d'E3 remettent la séance à sa place par l'API
+    creneaux: Object.fromEntries(JOURS.map((jour) => [jour, grille[jour].map((c) => c.id_creneau)])),
     planificateur: await compteAvecRole("resp_planification", "Samir", "planif.studio.parcours@exemple.hestim.test", [
       { role: "resp_planification", type: "ecole" },
     ]),
     direction: await compteAvecRole("direction", "Houda", "direction.studio.parcours@exemple.hestim.test"),
+    // Planificateur d'une filière : il écrit dans sa portée, sans planning.forcer (réservé à la portée école)
+    planificateurFiliere: await compteAvecRole("resp_planification", "Nadia", "planif.filiere.studio.parcours@exemple.hestim.test", [
+      { role: "resp_planification", type: "filiere", id_filiere: filiere.id_filiere },
+    ]),
   };
 };
