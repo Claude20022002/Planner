@@ -15,7 +15,7 @@ Le chef a fixé l'ordre du travail du 9 au 24 décembre (annexe E) :
 2. **Le studio de planification ensuite.** C'est « le même studio que nOS, dans le style de Planner » (12 déc.), précisé par un avenant visé le 21 déc. Le bloc C est rouvert par exception jusqu'à la fin de l'étape E3 (24 déc.).
 3. **La planification avec l'IA.** L'assistant (IAG-02) propose, l'utilisateur garde la main : la proposition passe par le lot du studio, et l'utilisateur l'applique lui-même (partie 8).
 
-Pendant ce temps, la sécurité (QUA-19) et le solveur (MOT-14 : P2, M0, puis P1) continuent à part, sans prendre la place du mobile.
+Pendant ce temps, la sécurité (QUA-19) continue à part, sans prendre la place du mobile. Le solveur a mesuré trois pistes d'optimisation le 24 déc. (MOT-14 : P1, P2, P3), aucune n'est retenue (partie 9).
 
 ## Hors du produit (décisions en vigueur)
 
