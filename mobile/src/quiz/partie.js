@@ -40,7 +40,8 @@ export const lireLienPartie = (url, origine) => {
 export const texteSimple = (html) =>
   String(html ?? '')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
+    // Linéaire, comme shared/texte/sansBalises.js : chaque recherche s'arrête au chevron suivant
+    .replace(/<[^<>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')

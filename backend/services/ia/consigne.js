@@ -6,6 +6,7 @@
  *    brouillon que l'enseignant relit avant toute création, comme pour un support.
  * Dans les deux cas, ce que l'enseignant fournit est une donnée, jamais une consigne.
  */
+import { sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 export const SUJET_MAX = 200;
 
@@ -83,7 +84,8 @@ export const messageUtilisateur = ({ cours, nombre, supportTexte = null, sujet =
  */
 export const lireSujet = (brut) => {
     if (brut === undefined || brut === null) return null;
-    const sujet = String(brut).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (tropLongPourNettoyer(brut, SUJET_MAX)) throw new RangeError(`Sujet : ${SUJET_MAX} caractères au plus`);
+    const sujet = sansBalises(brut).replace(/\s+/g, " ").trim();
     if (!sujet) return null;
     if (sujet.length > SUJET_MAX) throw new RangeError(`Sujet : ${SUJET_MAX} caractères au plus`);
     return sujet;
