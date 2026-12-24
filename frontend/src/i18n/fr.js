@@ -1565,6 +1565,8 @@ const fr = {
     aucune: 'Aucune notification pour le moment',
     ouvrir: 'Ouvrir l’élément concerné',
     marquerLu: 'Marquer comme lu',
+    ouvrirTitre: 'Ouvrir : {{titre}}',
+    marquerLuTitre: 'Marquer comme lu : {{titre}}',
     erreurChargement: 'Vos notifications n’ont pas pu s’afficher. Réessayez dans un instant.',
     erreurMaj: 'La modification n’a pas été enregistrée. Réessayez.',
     types: { success: 'Succès', warning: 'Avertissement', error: 'Erreur', info: 'Info' },
