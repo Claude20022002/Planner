@@ -10,6 +10,7 @@ import {
   lotVide, marquerSelonJeu, peutAnnuler, peutRefaire, refaire, retirerCarte, revalider, serialiser, vider,
 } from './lotStudio.js';
 import { calculerIndicateurs } from './indicateurs.js';
+import { issueDAppliquer, marquerSeancesChangees } from './messagesAppliquer.js';
 
 const lireStockage = (cle) => {
   try { return deserialiser(sessionStorage.getItem(cle) ?? ''); } catch { return lotVide(); }
@@ -91,7 +92,7 @@ export default function useGlisser({
     return true;
   }, [forcage, poser]);
 
-  const appliquer = useCallback(async (t) => {
+  const appliquer = useCallback(async (t, langue) => {
     if (!peutEcrire || !lot.cartes.length) return;
     if (lotTropGrand(lot)) { setMessage(t('appliquer.tropGrand')); return; }
     try {
@@ -105,21 +106,13 @@ export default function useGlisser({
       setLot(lotVide());
       onRecharger?.();
     } catch (erreur) {
-      const data = erreur.response?.data ?? {};
-      if (erreur.status === 413 || data.code === 'lot_trop_grand') setMessage(t('appliquer.tropGrand'));
-      else if (erreur.status === 403 || data.code === 'DROIT_REQUIS') setMessage(t('appliquer.droit'));
-      else if (erreur.status === 404 || data.code === 'hors_portee') setMessage(t('appliquer.horsPortee'));
-      else if (erreur.status === 409) {
-        const seances = data.seances ?? [];
-        const detail = seances.map((s) => (s.modifiee_par
-          ? t('appliquer.par', { nom: s.modifiee_par })
-          : t('appliquer.autreTraitement'))).join(' ');
-        setMessage(`${t('appliquer.conflit', { count: seances.length })} ${detail} ${t('appliquer.recharger')}`);
-      } else if (erreur.status === 422) {
-        setMessage(t('appliquer.refuse', { carte: data.carte ?? '', seance: data.seance ?? '' }));
-      } else setMessage(t('appliquer.echec'));
+      const issue = issueDAppliquer(erreur, {
+        t, langue, jeu: jeuLot ?? donnees?.jeu, libelles: donnees?.libelles,
+      });
+      setMessage(issue.message);
+      if (issue.idsAMarquer.length) setLot((l) => marquerSeancesChangees(l, issue.idsAMarquer));
     }
-  }, [peutEcrire, lot, onRecharger]);
+  }, [peutEcrire, lot, onRecharger, jeuLot, donnees]);
 
   useEffect(() => {
     if (!peutEcrire) return undefined;

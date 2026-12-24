@@ -104,7 +104,7 @@ function ContenuStudio() {
       {peutEcrire && (
         <BarreSuivi
           nombre={studio.lot.cartes.length} peutAnnuler={studio.peutAnnuler}
-          onAnnuler={studio.annuler} onVider={studio.vider} onAppliquer={() => studio.appliquer(t)}
+          onAnnuler={studio.annuler} onVider={studio.vider} onAppliquer={() => studio.appliquer(t, i18n.language)}
         />
       )}
     </Stack>
