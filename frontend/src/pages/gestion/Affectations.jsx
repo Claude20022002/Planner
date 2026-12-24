@@ -20,6 +20,8 @@ import StatusBadge from '../../design-system/components/StatusBadge';
 import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
 import ListeSeances from '../../components/affectations/ListeSeances';
 import SeanceDialog from '../../components/affectations/SeanceDialog';
+import AlertePublicationEchec from '../../components/affectations/AlertePublicationEchec';
+import { demandeAlerteEchec, adresseMois } from '../../components/affectations/publicationCreation';
 import { valeursVides, validationSchema } from '../../components/affectations/formulaire';
 import { succesSeance } from '../../components/configuration/margeAffichage';
 import OngletsEmploisDuTemps from '../../components/gestion/OngletsEmploisDuTemps';
@@ -41,6 +43,7 @@ export default function Affectations() {
     const [editing, setEditing] = useState(null);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [alertePublication, setAlertePublication] = useState(null);
     const [violations, setViolations] = useState(null);
     const [aDeplacer, setADeplacer] = useState(null);
     const [options, setOptions] = useState({
@@ -104,7 +107,6 @@ export default function Affectations() {
             try {
                 setError('');
                 setSuccess('');
-                
                 // Validation manuelle des champs requis
                 if (!values.id_cours || !values.id_groupe || !values.id_user_enseignant || 
                     !values.id_salle || !values.id_creneau || !values.date_seance) {
@@ -112,7 +114,6 @@ export default function Affectations() {
                     setSubmitting(false);
                     return;
                 }
-                
                 // Convertir les valeurs string en nombres pour les IDs
                 const dataToSend = {
                     date_seance: values.date_seance,
@@ -131,8 +132,10 @@ export default function Affectations() {
                 const envoyer = (extra = {}) =>
                     editing ? affectationAPI.update(editing.id_affectation, { ...dataToSend, ...extra }) : affectationAPI.create({ ...dataToSend, ...extra });
                 const apresEnregistrement = async (reponse) => {
+                    const creation = !editing;
                     const base = reponse.force ? t('rules.forced') : editing ? 'Séance modifiée avec succès' : 'Séance planifiée avec succès';
                     setSuccess(succesSeance(base, reponse.violations));
+                    if (creation) setAlertePublication(demandeAlerteEchec(reponse.publication) ? adresseMois(dataToSend.date_seance, dataToSend.id_groupe) : null);
                     setViolations(null);
                     formik.resetForm();
                     setOpen(false);
@@ -160,7 +163,6 @@ export default function Affectations() {
                 }
             } catch (error) {
                 console.error('Erreur lors de la sauvegarde:', error);
-                
                 // Extraire le message d'erreur de manière plus robuste
                 let errorMessage = 'Erreur lors de la sauvegarde de l\'affectation';
                 
@@ -175,9 +177,6 @@ export default function Affectations() {
                 }
                 
                 setError(errorMessage);
-                
-                // Ne pas rediriger automatiquement - laisser l'utilisateur voir l'erreur
-                // Le dialog reste ouvert pour qu'il puisse corriger les erreurs
             } finally {
                 setSubmitting(false);
             }
@@ -268,11 +267,11 @@ export default function Affectations() {
                     onClose={() => setSuccess('')}
                     anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                 >
-                    <Alert onClose={() => setSuccess('')} severity="success" sx={{ width: '100%' }}>
+                    <Alert onClose={() => setSuccess('')} severity="success" role="status" sx={{ width: '100%' }}>
                         {success}
                     </Alert>
                 </Snackbar>
-
+                <AlertePublicationEchec adresse={alertePublication} onFermer={() => setAlertePublication(null)} />
                 <Paper sx={{ p: { xs: 1.5, md: 2 }, border: '1px solid', borderColor: 'divider' }}>
                     <DataToolbar search={search} onSearchChange={setSearch} onExport={handleExport}>
                         <Button variant="contained" startIcon={<Add />} onClick={handleOpenNewDialog}>

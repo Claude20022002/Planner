@@ -1,3 +1,5 @@
+// Vérifie le registre DOC, la publication et le cloisonnement entre écoles.
+import { randomUUID } from "node:crypto";
 import { jest } from "@jest/globals";
 import { Sequelize } from "sequelize";
 import sequelize from "../../config/db.js";
@@ -6,11 +8,13 @@ import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { migrateurPour } from "../../migrations/migrator.js";
 import { dansEtablissement, etablissementParDefaut } from "../../contexte/etablissement.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { DocumentDelivre, JournalSecurite, ModeleDocument, Users } from "../../models/index.js";
+import { DemandeDocument, DocumentDelivre, JournalSecurite, ModeleDocument, Users } from "../../models/index.js";
 import { emettreDocument } from "../../services/documents/delivrance.js";
 import { verifierParCode } from "../../services/documents/verification.js";
 import { definirEnvoiArchiveS3 } from "../../services/documents/stockageArchive.js";
 import { assurerModelesDeDepart } from "../../services/documents/modelesDeDepart.js";
+import { detailDemande } from "../../services/documents/demandes.js";
+import { avecRoles } from "../../services/habilitations/roles.js";
 
 /**
  * Documents vérifiables (plan DOC-01 § 8 ; DOC-02 § 8) : délivrance par l'administration, droits,
@@ -120,6 +124,44 @@ beforeEach(async () => {
 });
 
 const delivrer = (client, corps) => client.send("post", "/api/documents", { id_modele: modeles.A.id_modele, ...corps });
+
+test("7a : deux écoles avec la même demande numérique, code isolé et archive reprise après panne", async () => {
+    const activation = jest.replaceProperty(process, "env", { ...process.env, DEMANDES_DOCUMENTS_ENSEIGNANTS_ACTIVES: "true" });
+    let demandeB;
+    try {
+        const enseignant = await loginAs(comptes.A.enseignant);
+        const direction = await loginAs(comptes.A.admin);
+        const base = "/api/demandes-documents";
+        const periode = { periode_debut: "2023-09-01", periode_fin: "2024-06-30" };
+        const corps = { code_catalogue: "attestation_travail", ...periode, reference_creation: randomUUID() };
+        const { body: { id } } = await enseignant.send("post", base, corps).expect(201);
+        const autrePeriode = { periode_debut: "2022-09-01", periode_fin: "2023-06-30" };
+        demandeB = await dansB(() => DemandeDocument.create({
+            ...corps, ...autrePeriode, id_demande: id, id_user: comptes.B.enseignant.id_user,
+            profil_demandeur: "enseignant", etat: "envoyee",
+        }));
+        expect((await enseignant.get(`${base}/${id}`).expect(200)).body).toMatchObject(periode);
+        const detailB = await dansB(async () => detailDemande(await avecRoles(comptes.B.enseignant), id));
+        expect(detailB).toMatchObject(autrePeriode);
+        await direction.send("post", `${base}/${id}/prendre`).expect(200);
+        fauxArchives.enPanne = true;
+        const { body } = await direction.send("post", `${base}/${id}/delivrer`, {
+            mode: "genere", langue: "fr", periode_confirmee: true,
+        }).expect(200);
+        const ligne = await dansA(() => DocumentDelivre.findByPk(body.id_document));
+        expect(ligne.cle_archive).toBeNull();
+        expect(await dansB(() => verifierParCode(ligne.code_verification))).toEqual({ statut: "invalide" });
+        fauxArchives.enPanne = false;
+        const route = `/api/documents/${ligne.id_document}/archive`;
+        await direction.send("post", route).expect(200);
+        await direction.get(route).expect(200).expect("Content-Disposition", /attachment/);
+        expect(fauxArchives.appels.at(-1).cle).toBe(cleAttendue("defaut", ligne.id_document));
+    } finally {
+        activation.restore();
+        // Les frises et les fichiers suivent la demande. DOC-02 fait ensuite descendre la base B.
+        await dansB(() => demandeB?.destroy());
+    }
+});
 
 describe("délivrance", () => {
     test("l'administration délivre un certificat : code, contenu figé, sceau et champs imprimés", async () => {

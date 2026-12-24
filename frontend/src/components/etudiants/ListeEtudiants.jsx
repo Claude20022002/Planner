@@ -16,7 +16,7 @@ export default function ListeEtudiants({ modele: m }) {
     <ListePersonnes lignes={m.filteredEtudiants}
       colonnes={champs.map(([cle, afficher]) => ({ cle, afficher, libelle: t('etudiants.colonnes.' + cle) }))}
       titre={(e) => (e.user?.prenom || '') + ' ' + (e.user?.nom || '')}
-      chargement={m.loading} erreur={m.erreurChargement} recharger={m.loadEtudiants} vide={!m.etudiants.length}
+      chargement={m.loading} erreur={m.erreurChargement} recharger={m.loadEtudiants} vide={!m.etudiants.length && !m.rechercheActive}
       actions={(e) => <>
         <IconButton onClick={() => m.handleEdit(e)} aria-label={t('etudiants.modifier') + ' ' + (e.user?.prenom || '') + ' ' + (e.user?.nom || '')}><Edit /></IconButton>
         <IconButton color="error" onClick={() => m.handleDelete(e.id_user)} aria-label={t('common.delete') + ' ' + (e.user?.prenom || '') + ' ' + (e.user?.nom || '')}><Delete /></IconButton>

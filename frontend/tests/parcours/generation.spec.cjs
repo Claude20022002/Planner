@@ -14,6 +14,16 @@ const { lireDonnees, seConnecter } = require("./outils.cjs");
 // Calcul de 30 secondes (la durée choisie par le serveur pour un petit problème), puis déploiement sur douze semaines
 test.setTimeout(240_000);
 
+/** axe-core (WCAG A et AA) sur une partie de la page */
+const verifierAccessibilite = async (page, selecteur) => {
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  const violations = await page.evaluate(async (cible) => {
+    const { violations } = await window.axe.run(cible, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
+    return violations.map(({ id, nodes }) => ({ id, cibles: nodes.map(({ target }) => target) }));
+  }, selecteur);
+  expect(violations, "Violations WCAG A/AA sur l'attente de la génération").toEqual([]);
+};
+
 /** Valeur d'un chiffre du rapport, d'après son libellé */
 const chiffre = (page, libelle) => page.getByText(libelle, { exact: true }).locator("xpath=preceding-sibling::*[1]");
 
@@ -34,12 +44,23 @@ test("génération puis publication : le solveur respecte toutes les règles", a
   await page.getByRole("combobox", { name: "Période" }).click();
   await page.getByRole("option", { name: g.periode.libelle }).click();
   await page.getByRole("button", { name: "Lancer la génération" }).click();
-  // L'écran d'attente dit l'étape en cours ; le rapport affiché avant la fin est celui de la
-  // génération précédente : attendre la fin du calcul
-  await expect(page.getByRole("status").filter({ hasText: /^(Préparation|Calcul|Placement)/ })).toBeVisible();
-  const arreter = page.getByRole("button", { name: "Arrêter et garder" });
-  await expect(arreter).toBeVisible();
+  // EDT-11 : pendant le calcul, la zone d'attente seule (plus de formulaire), ses trois étapes,
+  // la meilleure solution trouvée et « Arrêter » ; axe-core sans violation sur la zone
+  const attente = page.getByRole("region", { name: "Génération en cours" });
+  await expect(attente).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lancer la génération" })).toHaveCount(0);
+  await expect(attente.getByRole("listitem")).toHaveText([/^Préparation/, /^Calcul de la semaine type/, /^Placement sur les semaines/]);
+  const arreter = attente.getByRole("button", { name: "Arrêter et garder cette solution" });
+  await expect(arreter).toBeVisible({ timeout: 60_000 });
+  await expect(attente.getByText(/séances? placées? sur \d+$|^Recherche d’une première solution\.$/)).toBeVisible();
+  await verifierAccessibilite(page, "section[aria-labelledby]");
+  // Mouvement réduit : plus rien ne bouge dans la zone (RI-22)
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => attente.evaluate((zone) => zone.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: null });
+  // Le rapport affiché à la fin remplace la zone ; « Arrêter » disparaît dès le placement
   await expect(arreter).toBeHidden({ timeout: 180_000 });
+  await expect(page.getByRole("status").filter({ hasText: "Génération terminée." })).toHaveCount(1, { timeout: 180_000 });
 
   // Rapport : des séances créées, aucun conflit, le module sans enseignant écarté, avec le lien qui le corrige
   await expect(chiffre(page, "séances créées")).toHaveText(/^[1-9]\d*$/, { timeout: 180_000 });
