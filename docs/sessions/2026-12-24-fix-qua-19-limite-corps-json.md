@@ -53,15 +53,16 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Mesure du plan JSON, avatar : borne calculée au lieu d'une image encodée | borne calculée, écrite à côté du résultat | attend le chef |
-| 2 | Mesure du plan JSON : champs sans longueur maximale dans le code (équipements d'une salle, textes d'une question de quiz, champs d'un projet de filière) | prendre la longueur de la colonne en base quand elle existe (`VARCHAR(255)` par défaut) ; pour une liste ou un `TEXT` sans borne, une valeur haute écrite dans le script et affichée avec le résultat : 20 équipements de 255 caractères ; énoncé et explication de 5 000 caractères, 8 choix de 1 000 | attend le chef |
+| 1 | Mesure du plan JSON, avatar : borne calculée au lieu d'une image encodée | borne calculée, écrite à côté du résultat | **acceptée** (chef, 24 déc. soir) |
+| 3 | Avenant A1 à A4 du plan JSON (§ 9) : 1 Mo général, 10 Mo pour les cinq imports, 2 Mo pour les projets, plafond de 1 000 lignes pour l'import de comptes | celle du § 9 | attend le chef |
+| 2 | Mesure du plan JSON : champs sans longueur maximale dans le code (équipements d'une salle, textes d'une question de quiz, champs d'un projet de filière) | prendre la longueur de la colonne en base quand elle existe (`VARCHAR(255)` par défaut) ; pour une liste ou un `TEXT` sans borne, une valeur haute écrite dans le script et affichée avec le résultat : 20 équipements de 255 caractères ; énoncé et explication de 5 000 caractères, 8 choix de 1 000 | **acceptée** (chef, 24 déc. soir) |
 
 ## État laissé
 
 - État des fonctions, pour `suivi.md` (le prochain coordinateur le reporte) :
   - QUA-19, durcissement du serveur : **#642 fusionnée** (lots 1a à 5) ; mise en production à faire (production à `61fde397`), puis recette du lot 3 et vérification du profil SMTP (lot 1b) ;
   - QUA-19, correctifs courts : **#663, #664, #665 fusionnées** ; alerte des cookies fermée ;
-  - QUA-19, limite des corps JSON : plan visé (23 h 28), mesure du § 5 à écrire, puis chiffres au chef, puis code ;
+  - QUA-19, limite des corps JSON : plan visé (23 h 28) ; mesure du § 5 faite (`a742c8ee`, `bench/qua-19/mesurer-corps.mjs`) ; **avenant A1 à A4 (§ 9) au visa du chef** ; aucun code ;
   - EXP-08 : plan complet (plafond de Strix fixé) ; attend E3.
 - Sur GitHub : `doc/exp-08-plan-intrusion` (`a9e28c75`) et l'avenant `0f51545b` sont poussés ; `fix/qua-19-limite-corps-json` ne l'est pas.
 - Dossiers QUA-19 encore présents et non touchés ce soir : `fix-qua-19-nettoyage-textes` (#658 fusionnée), `qua-19-audit-securite`, `qua-19-codeql-faux-positifs` (#657 fusionnée), `qua-19-garde-mobile`, `qua-19-lot-b`, `qua-19-lot-c`, `qua-19-lots-3-5`. Leur ménage reste à proposer au chef, jonctions d'abord.
@@ -69,7 +70,7 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 ## Reste à faire, dans l'ordre
 
 1. Relire la CI de `main` sur `aeb497e1` ; en cas de rouge, trouver si la combinaison des PR en est la cause.
-2. Plan JSON : avec les réponses aux questions 1 et 2, écrire `bench/qua-19/mesurer-corps.mjs` (données fictives), le faire lancer, porter le tableau des tailles au chef pour la question 1 du plan, puis coder (test d'abord).
+2. Plan JSON : avenant A1 à A4 du § 9 au visa du chef, puis le code, test d'abord (§ 6, plus le test du plafond de l'import de comptes si A4 est accepté).
 3. Après la mise en production (par le chef) : recette du lot 3 « deux adresses, deux compteurs » sur le serveur, en lecture seule et avec l'accord du chef dans la session.
 4. EXP-08, quand E3 est fusionnée.
 5. Plan de durcissement du serveur (relais intermédiaire, Traefik) : sur consigne.
@@ -92,8 +93,8 @@ travaux-planner\boites\securite\2026-12-24-2233-decisions-chef-soir.md.
 Fait : #663, #664, #665 et #642 fusionnées (exception --admin du chef, 24 déc.) ; alerte CodeQL
 des cookies fermée ; plan de la limite des corps JSON visé à 23 h 28 ; plafond de Strix fixé (10 $).
 D'abord : relire la CI de main sur aeb497e1.
-Ensuite : avec les réponses du chef aux questions 1 et 2 de la fiche, écrire la mesure du § 5
-(bench/qua-19/mesurer-corps.mjs, données fictives), puis les chiffres au chef, puis le code.
+Ensuite : mesure du § 5 faite ; faire viser l'avenant A1 à A4 du § 9 du plan, puis coder,
+test d'abord.
 Ne prends rien d'autre sans consigne du coordinateur.
 Règles : pas de code hors du plan visé ; aucun détail d'une faille ouverte hors de
 travaux-planner\boites\securite\ ; serveur en lecture seule, après accord du chef dans ta
