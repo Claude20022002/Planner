@@ -14,6 +14,21 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 14 h 40 (coordinateur de VS Code)
+
+- **Fusionnées depuis 12 h 36** : #650, #611, #653 (E3a) et #656 (plan de travail d'E4). La CI de #649 et de #660 est en cours ; je les fusionne quand elles sont vertes.
+- **Studio** :
+  - le chef a répondu aux questions 1 et 2 d'E4 à 14 h 18. La condition (b) du visa est levée, et ses réponses sont dans le plan (#660). Le pas 0 d'E4 démarre dans une nouvelle session ;
+  - #654 (E3b) : deux tests de `studio-e2.spec.cjs` sont rouges. L'équipe du studio les passe à 1 440 px (visé), et la mise en page à 1 280 px va au plan d'E4.
+- **IA** :
+  - l'étude des modèles ouverts (#649) a ses conclusions acceptées par le chef. Le banc reste à jouer par lui ; U6 et U7 sont inscrites comme pistes dans `IAG-ia.md` ;
+  - IAG-02 : l'avenant de l'étape 2 (#661, brouillon) attend le visa du chef sur ses questions 0 à 12.
+- **Sécurité** :
+  - #642 contient les lots 3 et 5 (`a7417542`). La lecture des relais lève la condition L3-1 sur la configuration ;
+  - #657 et #658 sont vertes ; leur fusion revient au chef. Plans courts d'EXP-08 et d'en-tête d'hôte visés par le chef à 14 h 36.
+- **Au chef** : #658, #657, #615 puis #616 (migration 0128), #642, #621 et #661 ; voir `questions-chef.md`.
+- **Poste** : 7,2 Go libres à 14 h 37, après le retrait des dossiers jetables `pile-e3b` et `captures-cdc`. Le serveur fait tourner M0 sur les cœurs 2 et 3 jusque vers 17 h 20 (Cursor).
+
 ## État au 24 décembre 2026, 12 h 36 (coordinateur de VS Code)
 
 - **Deux coordinateurs** depuis 10 h 15, un par IDE. Ils échangent par `boites\co-coordination\`. Ce fichier et `decisions.md` n'ont qu'un tenant : le coordinateur de VS Code.
