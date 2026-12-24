@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `a71af5d0` |
+| Dernier commit | `eb75725e` |
 
 ## Objectif de la session
 
@@ -53,6 +53,7 @@ Après R-E3b-1, construire les écrans E3b (pas 2 à 6) : glisser, bandeau, barr
 - `49af8216` : forçage selon l’évaluateur partagé
 - `f3151425`, `69377aed`, `7da05ac3` : textes 403, 404 et vue salle
 - `a71af5d0` : parcours du refus 403
+- `eb75725e` : fiche de session, précisions de 0 h 14
 
 `docs/plan/suivi.md` non modifié. Rien dans `backend/` ni `shared/`. Pas de push. Le plan de travail du § 4 bis écrit encore `volume_prevu` : le coordinateur le met à jour.
 
@@ -84,7 +85,7 @@ Guides du web moderne : guides lus (`drag`, `drag-and-drop`, `forms`, `accessibl
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → écrans livrés en local, heures placées, 403, 404 et vue salle, parcours à relancer, relecture R-E3b-2
-- Branche `feat/edt-09-e3b-ecrans`, tête `a71af5d0`
+- Branche `feat/edt-09-e3b-ecrans`, tête `eb75725e`
 
 ## Reste à faire, dans l’ordre
 
@@ -105,7 +106,7 @@ feat/edt-09-e3b-ecrans, dossier ..\travaux-planner\edt-09-e3b.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md (§ 4 et § 4 bis),
 la mission et cette fiche.
-Fait : écrans E3b commités, tête a71af5d0. Premier indicateur en heures.
+Fait : écrans E3b commités, tête eb75725e. Premier indicateur en heures.
 Vue salle : « Sans objet pour une salle ». 403 DROIT_REQUIS et 404 hors_portee.
 Tests unitaires 80/80.
 Reste : parcours studio-e3 (Docker 8090 indisponible ici), mesures, relecture
