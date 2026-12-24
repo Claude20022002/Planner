@@ -6,7 +6,7 @@
 | Branche | `doc/qua-18-maj-24-dec` (depuis `origin/main`, `f00c7987`) |
 | Rédigé par | le coordinateur (Claude, VS Code), le 2026-12-24 |
 | Taille | M |
-| **Validé** | à viser par le chef |
+| **Validé** | par le chef le 2026-12-24 à 9 h 57 (outil de questions) |
 
 ## 1. Objet et critère de « terminé »
 
