@@ -36,14 +36,18 @@ Avec l'accord du chef (« lance la recette courte puis la mesure de P1 ») : rec
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Sort de P1 | Non retenue ; `SOLVER_RECHERCHES` reste à 1 ; `feat/mot-14-portefeuille` gardée en brouillon, comme P2 | au chef |
-| 2 | Ligne du module | « P1 mesurée, non retenue » dans `MOT-moteur.md`, une fois la décision prise | après la décision |
-| 3 | Dossiers du serveur | Garder `~/planner-bench/mesure-p1` et `etat/p1` jusqu'à la décision, puis retirer le dossier de travail | au chef |
+| 1 | Sort de P1 | Non retenue ; `SOLVER_RECHERCHES` reste à 1 ; `feat/mot-14-portefeuille` gardée en brouillon, comme P2 | **tranchée** par le chef (24 déc., vers 21 h 25) : non retenue, `SOLVER_RECHERCHES` reste à 1, #618 en brouillon |
+| 2 | Ligne du module | « P1 mesurée, non retenue » dans `MOT-moteur.md`, une fois la décision prise | **faite** (commit qui suit cette fiche) |
+| 3 | Dossiers du serveur | Garder `~/planner-bench/mesure-p1` et `etat/p1` jusqu'à la décision, puis retirer le dossier de travail | **tranchée** : « Coordination Cursor » a retiré `mesure-p1` et l'image `planner-solver:p1` ; `etat/p1` reste comme trace |
+
+## Piste pour le prochain banc
+
+Le critère de Wilcoxon de `p1_rapport` est bilatéral : il a marqué « tenu » un écart significatif **dans le mauvais sens** (p 0,0091, 28 paires perdues pour 11 gagnées). C'est un défaut de l'outil. Pour le prochain banc, proposer un test unilatéral (amélioration seulement) dans la tâche, sans toucher au code de P1 : son verdict reste rejouable tel quel.
 
 ## Reste à faire
 
-1. Pousser `etude/mot-14-p1-mesure` (`89aa5608`, `26ee719f`, `65e0acda`, cette fiche).
-2. Décision du chef sur P1. Avec P2 et P3 non retenues, les trois pistes de MOT-14 sont closes : la suite du chantier revient au chef.
+1. Pousser `etude/mot-14-p1-mesure` (`d2575b1c` déjà poussé ; la ligne du module et cette fiche à jour).
+2. P1, P2 et P3 sont non retenues : les trois pistes de MOT-14 sont closes. La suite du chantier revient au chef.
 
 ## Commandes pour le chef de projet
 
@@ -60,8 +64,9 @@ docs/conception/moteur-planification/mot-14-p1-mesure.md et docs/sessions/2026-1
 État : P1 mesurée le 24 déc. (89aa5608) : développement NON FAVORABLE (médiane 1,000 pour 0,97, première
 solution 1,23 ×, Wilcoxon p 0,009 dans le mauvais sens), charge tenue (pic cumulé 279,9 Mio). Compte rendu
 65e0acda. P2 et P3 non retenues. Sorties dans travaux-planner\resultats-bench\p1\.
-Suite : décision du chef sur P1 (proposé : non retenue, SOLVER_RECHERCHES=1, branche gardée en brouillon),
-puis la ligne du module MOT-moteur.md. Pas de confirmation 501-503.
+Décision du chef (24 déc., vers 21 h 25) : P1 non retenue, SOLVER_RECHERCHES reste à 1, #618 en brouillon ;
+ligne écrite dans MOT-moteur.md. P1, P2 et P3 toutes non retenues : la suite de MOT-14 revient au chef.
+Piste : test de Wilcoxon unilatéral pour le prochain banc (celui de p1_rapport est bilatéral).
 Règles : aucun seuil changé après une mesure ; rien de réel dans le dépôt ; serveur en ssh -o BatchMode=yes
 depuis PowerShell, lecture seule sauf délégation ; git add <fichiers> ; pas de push ; pas de co-auteur ;
 suivi.md non modifié.
