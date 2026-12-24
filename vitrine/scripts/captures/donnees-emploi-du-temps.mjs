@@ -30,9 +30,9 @@ export function creerDemo(langue) {
   };
   const termine = { id_generation_session: 1, createdAt: dateReference, status: 'completed', progress: 100,
     config: { moteur: 'timefold', rapport } };
-  // Attente d'EDT-11 : lancée 50 s avant l'horloge figée, barre à 25 %, meilleure solution à 38 séances sur 52.
+  // Attente d'EDT-11 : S2 et NUM comme dans la scène, lancée 50 s avant l'horloge figée, barre à 25 %, 38 séances sur 52.
   const enCours = { ...termine, createdAt: new Date(Date.parse(dateReference) - 50_000).toISOString(), status: 'running',
-    progress: 42, config: { moteur: 'timefold', etape: 'calcul', suivi: { secondes: 50, duree_max_s: 200, placees: 38, a_placer: 52 } } };
+    progress: 42, config: { moteur: 'timefold', etape: 'calcul', id_periode: 2, id_filieres: [1], suivi: { secondes: 50, duree_max_s: 200, placees: 38, a_placer: 52 } } };
   const entete = { annee_universitaire: '2026–2027', intitule_classe: groupe.nom_groupe, code_classe: 'NUM-A' };
   const jours = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15'].map((date, index) => ({
     date, libelle: new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', { weekday: 'long' }).format(new Date(date)),
