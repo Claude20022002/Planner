@@ -1,9 +1,10 @@
-// Rôle : routes du studio de planification (/api/studio-planification, EDT-09) : lecture de la semaine (E2).
+// Rôle : routes du studio de planification (/api/studio-planification, EDT-09).
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { exigerDroit, exigerPortee } from "../middleware/habilitationMiddleware.js";
-import { lireSemaine, validerVueSemaine } from "../controllers/studioPlanificationController.js";
+import { appliquerLotStudio, lireIndicateurs, lireSemaine, validerVueSemaine } from "../controllers/studioPlanificationController.js";
+import { DROIT_ECRITURE } from "../services/planning/studio/lots.js";
 import { DROIT_LECTURE, couplesDeLaVue } from "../services/planning/studio/porteeVue.js";
 
 const router = express.Router();
@@ -16,5 +17,7 @@ const exigerPorteeDeLaVue = (req, res, next) =>
     req.vueStudio.type === "salle" ? next() : exigerPortee(DROIT_LECTURE, couplesDeLaVue)(req, res, next);
 
 router.get("/semaine", exigerDroit(DROIT_LECTURE), validerVueSemaine, exigerPorteeDeLaVue, asyncHandler(lireSemaine));
+router.post("/lots", exigerDroit(DROIT_ECRITURE), asyncHandler(appliquerLotStudio));
+router.get("/indicateurs", exigerDroit(DROIT_LECTURE), asyncHandler(lireIndicateurs));
 
 export default router;
