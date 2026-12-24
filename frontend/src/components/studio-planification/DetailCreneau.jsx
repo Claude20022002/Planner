@@ -8,6 +8,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, List, ListIt
 import { Block, InfoOutlined } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { avecRessource } from './raisons.js';
+import { couleurVerdict } from './couleursVerdict.js';
 
 export default function DetailCreneau({ ouvert, titre, raisons, formater, onFermer }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.detail' });
@@ -19,7 +20,7 @@ export default function DetailCreneau({ ouvert, titre, raisons, formater, onFerm
         <List dense>
           {raisons.map((r) => (
             <ListItem key={r.code} alignItems="flex-start">
-              <ListItemIcon sx={{ minInlineSize: 36, marginBlockStart: 0.5, color: r.bloquant ? 'error.main' : 'warning.dark' }}>
+              <ListItemIcon sx={{ minInlineSize: 36, marginBlockStart: 0.5, color: couleurVerdict(r.bloquant ? 'impossible' : 'possible_mais') }}>
                 {r.bloquant ? <Block aria-hidden="true" /> : <InfoOutlined aria-hidden="true" />}
               </ListItemIcon>
               <ListItemText

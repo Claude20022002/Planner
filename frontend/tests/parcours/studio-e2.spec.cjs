@@ -36,8 +36,10 @@ const barre = (page) => page.getByRole("status");
 const grille = (page) => page.getByRole("grid");
 const focus = (page) => page.locator(":focus");
 
-test("planificateur, au clavier : un seul arrêt, verdict de chaque case, raison sans souris (1 280 px)", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+// 1 440 px : à 1 280 px, avec le menu et le volet Changements d'E3b, la zone de la grille fait moins de 700 px
+// (seuil de la vision, § 3.14) et la semaine passe en liste. Limite connue d'E3b, reprise par la mise en page d'E4.
+test("planificateur, au clavier : un seul arrêt, verdict de chaque case, raison sans souris (1 440 px)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   const studio = await ouvrir(page);
   await expect(barre(page)).toContainText("séances : 2", { timeout: 20_000 });
   await expect(page.locator("[data-forme]")).toHaveAttribute("data-forme", "grille");
@@ -114,8 +116,9 @@ test.describe("téléphone (390 px, toucher)", () => {
   });
 });
 
+// 1 440 px, pour la même raison : en liste, la flèche gauche ne change pas de jour
 test("arabe : page de droite à gauche, la flèche gauche va au jour suivant", async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("hp.lang", "ar"));
   const studio = await ouvrir(page);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
