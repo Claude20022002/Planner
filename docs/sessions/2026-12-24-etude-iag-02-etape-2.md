@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Claude Opus 5.5), équipe « études et IA » de VS Code, mission du coordinateur de VS Code (#557) |
 | Chantier | IAG (avec EDT, bloc C) |
 | Dossier de travail | `travaux-planner\iag-02-etape-2` (depuis `origin/main`, `5dc6e475`) |
-| Dernier commit | celui de cette fiche ; le plan est en `63dd234c` |
+| Dernier commit | celui de cette fiche ; plan `63dd234c`, visa `b901f52d`, plan parent `dfd635a3` |
 
 ## Objectif de la session
 
@@ -18,6 +18,10 @@
 ## Fait
 
 - `63dd234c` : plan de l'étape 2 (avenant), **à viser par le chef**. Serveur seul, taille M, sans migration : `POST /api/assistant-planification/apercu` (texte exact et empreinte, aucun appel au fournisseur) et `/message` (envoi hors transaction sur le client simulé, intentions `deplacer_seance`, `changer_salle`, `changer_enseignant` devenues propositions au format des cartes du lot, verdict en mémoire par `evaluerPose`) ; séances désignées par repère `SEA-n` ; route éteinte par défaut (`ASSISTANT_PLANIFICATION_ACTIF=non`) ; « Appliquer » reste la route du lot d'E3a, inchangée.
+
+- `a9fe54d0` : première version de cette fiche.
+- `b901f52d` : **visa du chef** (24 déc., vers 15 h 07, « je valide tes propositions ») inscrit dans l'avenant : questions 0 à 12 comme proposé.
+- `dfd635a3` : plan parent corrigé : ligne « Avenant du 24 déc. » dans l'en-tête, question 6 (carte de séance non signée), § 9 renuméroté (2 propositions par le lot, 3 cache, … 11 propositions avec réajustement et verrou).
 
 ## Écart avec la consigne et le plan parent
 
@@ -34,34 +38,34 @@
 
 ## Questions
 
-Questions du § 3 du plan, **toutes au chef** pour le visa (0, 1, 2, 7 et 8 touchent l'envoi ou l'allumage) :
+Questions du § 3 du plan : **toutes visées par le chef le 24 déc. vers 15 h 07, comme proposé**.
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 0 | Ordre du plan parent | nouvelle étape 2 ; cache en 3, report et panneau minimal en 4, … ; propositions avec réajustement et verrou en 11 | chef (principe dit oui, numérotation à confirmer) |
-| 1 | Désigner une séance | séances choisies dans le studio (5 au plus), repères `SEA-n`, rien d'autre de la séance ne part | chef |
-| 2 | Semaine de « jeudi » | envoyer la semaine affichée (deux dates ISO), champ nouveau déclaré | chef |
-| 3 | Nombre et ordre des propositions | 3 au plus ; même salle, puis écart d'heure ; `changer_enseignant` seulement avec un repère cité | chef |
-| 4 | Signature des cartes de séance | aucune (le lot revalide tout) ; gardée pour disponibilités et effectifs | chef |
-| 5 | Matin et après-midi | règle `APRES_MIDI` existante (12 h 30), importée | chef |
-| 6 | Origine « assistant » dans l'historique | pas dans cette étape ; avenant d'EDT-09 plus tard | chef |
-| 7 | Interrupteur sans QJE-16 | `ASSISTANT_PLANIFICATION_ACTIF=non` par défaut, 403 éteint, 503 sans fournisseur | chef |
-| 8 | Essai DeepSeek | aucun dans cette étape ; à l'étape 4, données fictives, après relecture de l'équipe 6 | chef |
-| 9 | Droit | `planning.ecrire` et portée par séance ; 404 hors portée | chef |
-| 10 | Quota | nature `assistant`, `IA_ASSISTANT_PAR_JOUR=20`, `/apercu` gratuit | chef |
-| 11 | Aperçu puis envoi | empreinte recalculée, 409 si elle diffère ; aucun état gardé | chef |
-| 12 | Position qui dérange | écartée ; raisons comptées par code d'EDT-03 | chef |
+| 0 | Ordre du plan parent | nouvelle étape 2 ; cache en 3, report et panneau minimal en 4, … ; propositions avec réajustement et verrou en 11 | visé |
+| 1 | Désigner une séance | séances choisies dans le studio (5 au plus), repères `SEA-n`, rien d'autre de la séance ne part | visé |
+| 2 | Semaine de « jeudi » | envoyer la semaine affichée (deux dates ISO), champ nouveau déclaré | visé |
+| 3 | Nombre et ordre des propositions | 3 au plus ; même salle, puis écart d'heure ; `changer_enseignant` seulement avec un repère cité | visé |
+| 4 | Signature des cartes de séance | aucune (le lot revalide tout) ; gardée pour disponibilités et effectifs | visé |
+| 5 | Matin et après-midi | règle `APRES_MIDI` existante (12 h 30), importée | visé |
+| 6 | Origine « assistant » dans l'historique | pas dans cette étape ; avenant d'EDT-09 plus tard | visé |
+| 7 | Interrupteur sans QJE-16 | `ASSISTANT_PLANIFICATION_ACTIF=non` par défaut, 403 éteint, 503 sans fournisseur | visé |
+| 8 | Essai DeepSeek | aucun dans cette étape ; à l'étape 4, données fictives, après relecture de l'équipe 6 | visé |
+| 9 | Droit | `planning.ecrire` et portée par séance ; 404 hors portée | visé |
+| 10 | Quota | nature `assistant`, `IA_ASSISTANT_PAR_JOUR=20`, `/apercu` gratuit | visé |
+| 11 | Aperçu puis envoi | empreinte recalculée, 409 si elle diffère ; aucun état gardé | visé |
+| 12 | Position qui dérange | écartée ; raisons comptées par code d'EDT-03 | visé |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : IAG-02 → étape 1 sur `main` (#590) ; **étape 2 (avenant) : plan à viser**, `etude/iag-02-etape-2` (`63dd234c`), non poussé, aucune PR.
-- Le coordinateur porte les questions dans `questions-chef.md` une fois cette fiche commitée (sa consigne du 24 déc., 14 h 32).
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : IAG-02 → étape 1 sur `main` (#590) ; **étape 2 (avenant) : plan visé le 24 déc.**, `etude/iag-02-etape-2`, non poussé, aucune PR ; code pas commencé.
+- **Clé d'API** (chef, 24 déc., vers 15 h 10) : quand le studio sera prêt, le chef fournira la clé pour essayer la gestion avec un modèle. Elle va dans les variables du serveur du poste d'essai (`IA_CLE`, avec `IA_FOURNISSEUR`, `IA_URL`, `IA_MODELE`), jamais dans le dépôt, une fiche ou un message ; essai sur l'école de démonstration fictive seule (décision du 21 déc.), à l'étape 4 de l'ordre visé.
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef vise l'avenant (questions 0 à 12), ou le corrige.
-2. Après le visa : inscrire le visa dans l'avenant ; corriger le § 9 et la q. 6 du plan parent (commit à part) ; ligne IAG-02 de `docs/plan/modules/IAG-ia.md`.
-3. Code sur `feat/iag-02-i2-propositions-lot`, depuis `main`, en trois commits (§ 9 du plan) ; relecture de l'équipe 6 avant la PR.
+1. Code sur `feat/iag-02-i2-propositions-lot`, depuis `main`, en trois commits (§ 9 de l'avenant) ; relecture de l'équipe 6 avant la PR.
+2. Ligne IAG-02 de `docs/plan/modules/IAG-ia.md`, avec la PR de code (§ 5 de l'avenant).
+3. Essai avec un vrai modèle : à l'étape 4, avec la clé que le chef fournira.
 
 ## Commandes pour le chef de projet
 
@@ -69,7 +73,7 @@ Le coordinateur de VS Code pousse lui-même les branches de son équipe (sa cons
 
 ```powershell
 git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-02-etape-2" push -u origin etude/iag-02-etape-2
-gh pr create --base main --head etude/iag-02-etape-2 --title "IAG-02 étape 2 (avenant) : propositions de séance par le lot, plan à viser" --fill
+gh pr create --base main --head etude/iag-02-etape-2 --title "IAG-02 étape 2 (avenant) : propositions de séance par le lot, plan visé" --fill
 ```
 
 ## Prompt de reprise
@@ -83,13 +87,13 @@ docs/conception/ia/iag-02-assistant-planification.md (§ 4, § 9), l'avenant
 docs/conception/ia/iag-02-etape-2-propositions-lot.md et cette fiche
 (docs/sessions/2026-12-24-etude-iag-02-etape-2.md) ; les décisions récentes sont sur la branche du
 coordinateur (git show origin/doc/coordination-2026-12-14-soir:docs/plan/decisions.md).
-Fait : l'avenant (63dd234c). Le chef a retenu une nouvelle étape 2 (24 déc., vers 14 h 33) ; le
-coordinateur avait proposé le cache, qui devient l'étape 3.
-Reste : visa du chef sur les questions 0 à 12 de l'avenant ; ensuite seulement, inscrire le visa,
-corriger le § 9 et la q. 6 du plan parent, puis coder sur feat/iag-02-i2-propositions-lot (serveur seul).
-Questions en attente : 0 à 12 du § 3 de l'avenant, au chef ; le coordinateur de VS Code les porte dans
-questions-chef.md.
-Règles : pas de code avant le visa ; aucun fournisseur réel (client simulé seul) ; aucun fichier du
+Fait : l'avenant (63dd234c), visé par le chef le 24 déc. vers 15 h 07 (b901f52d, questions 0 à 12
+comme proposé) ; plan parent corrigé (dfd635a3 : § 9 renuméroté, le cache devient l'étape 3).
+Reste : coder l'étape 2 sur une branche neuve feat/iag-02-i2-propositions-lot depuis origin/main
+(serveur seul, trois commits du § 9 de l'avenant), relecture de l'équipe 6 avant la PR.
+Questions en attente : aucune. Clé d'API : le chef la fournira quand le studio sera prêt ; elle va
+dans les variables du poste d'essai, jamais dans le dépôt ; essai sur données fictives, à l'étape 4.
+Règles : rien hors du plan visé ; aucun fournisseur réel (client simulé seul) ; aucun fichier du
 studio modifié ; un commit par fichier, git add <fichier>, aucun co-auteur, aucune donnée réelle ;
 suivi.md non modifié ; jamais de git push (le coordinateur pousse) ; questions au coordinateur
 de VS Code par SendMessage.
