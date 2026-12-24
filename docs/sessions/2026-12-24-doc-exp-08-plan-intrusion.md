@@ -142,6 +142,11 @@ Tu reprends l'équipe 6, Sécurité, de Planner (QUA-19 et EXP-08).
   intégrer : avance rapide faite en local jusqu'à a7417542, pas poussée. Relais du serveur lus :
   la configuration convient ; la recette sur le site réel suit la mise en production du lot 3.
 
+Visés par le chef le 24 déc. à 14 h 36, à coder test d'abord, une branche chacun :
+- fix/qua-19-portees-ecole et fix/qua-19-lecture-cookies (plans sur doc/exp-08-plan-intrusion) ;
+- fix/qua-19-en-tete-hote (51c0568f ; la ligne de visa est à commiter dans
+  travaux-planner\qua-19-en-tete-hote).
+
 Ce qui attend le chef :
 - Faille n° 1 : voir la boîte de la sécurité ;
 - le plan de la limite du corps JSON ;
