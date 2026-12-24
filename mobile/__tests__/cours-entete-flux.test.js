@@ -36,7 +36,7 @@ test('le Flux mêle les annonces aux supports, par date, et l\'annonce porte sa 
   expect(flux.map((e) => e.cle)).toEqual(['a-9', 's-1']);
   expect(flux[0].genre).toBe('annonce');
   const t = (cle) => (cle === 'app.signature.roles.enseignant' ? 'Enseignant' : cle);
-  expect(signatureDe(annonces[0].auteur, t)).toEqual({ nom: 'Ada Martin', role: 'Enseignant' });
+  expect(signatureDe(annonces[0].auteur, t)).toEqual({ nom: 'Ada Martin', role: 'Enseignant', texte: null });
 });
 
 test('le texte vide de Mes cours parle de l\'emploi du temps publié', () => {

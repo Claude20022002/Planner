@@ -1,6 +1,6 @@
-// Rôle : publier et lire les annonces ciblées de l'école.
-import { Op, fn, col, literal } from "sequelize";
-import sequelize from "../../config/db.js";
+// Rôle : préparer, publier et gérer les annonces ciblées de l’école.
+import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
 import {
     Annonce,
     AnnonceDestinataire,
@@ -17,15 +17,15 @@ import {
 } from "../../models/index.js";
 import { PORTEES_EVENEMENT } from "../../config/referentiel.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { groupesANotifier } from "../planning/seances.js";
-import { filieresDuResponsable } from "../planning/droits.js";
 import { groupesDeLaCible, groupesParentsInclus } from "./cibles.js";
 import { LIBELLE_TYPES_IMAGES_PDF, TYPES_IMAGES_PDF, verifierFichier } from "../../utils/fichiers.js";
 import { MESSAGE_CLASSES_FERMEES, annoncesEnseignantsActives } from "./interrupteur.js";
 import { envoyerCourriels, refuserSiQuotaEmail } from "./quotaEmail.js";
-import { annonceVisible, ATTRIBUTS_AUTEUR, ATTRIBUTS_PIECE, libellesCibles, lienAnnonce, pieceVue } from "./lecture.js";
+import { annonceVisible, lienAnnonce, pieceVue } from "./lecture.js";
+import { droitsDe } from "./droits.js";
+import { copierSignature, signaturesActives } from "./signatures.js";
 
-export { annoncesRecues, detailAnnonce, marquerLue } from "./lecture.js";
+export { annoncesEnvoyees, annoncesRecues, detailAnnonce, marquerLue } from "./lecture.js";
 
 /**
  * Annonces ciblées (phase R1, remplace les e-mails d'information de l'école).
@@ -46,25 +46,6 @@ export const TYPES_PIECE = TYPES_IMAGES_PDF;
 const unique = (valeurs) => [...new Set(valeurs.filter((v) => v !== null && v !== undefined))];
 
 // ── Droits ───────────────────────────────────────────────────────────────
-
-/** Groupes où l'enseignant fait cours, avec leurs sous-groupes (TD et TP d'une promotion). */
-const groupesDeLEnseignant = async (idUser) => {
-    const services = await EnseignementEnseignant.findAll({ where: { id_user: idUser, statut_service: { [Op.ne]: "refuse" } }, attributes: ["id_enseignement"] });
-    if (!services.length) return [];
-    const liens = await EnseignementGroupe.findAll({ where: { id_enseignement: unique(services.map((s) => s.id_enseignement)) }, attributes: ["id_groupe"] });
-    return groupesANotifier(unique(liens.map((l) => l.id_groupe)));
-};
-
-/**
- * Ce que l'utilisateur peut viser. Administration : tout (`tout: true`). Enseignant : les filières
- * dont il est responsable (tous publics) et les groupes où il fait cours (étudiants seulement).
- */
-const droitsDe = async (user) => {
-    if (user.role === "admin") return { tout: true };
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé à l'administration et aux enseignants", 403);
-    const [filieres, groupesCours] = await Promise.all([filieresDuResponsable(user.id_user), groupesDeLEnseignant(user.id_user)]);
-    return { tout: false, filieres: new Set(filieres), groupesCours: new Set(groupesCours) };
-};
 
 /** Vérifie la cible et le droit de l'auteur ; renvoie la cible normalisée. */
 const verifierCible = async (user, { portee, id_cible, niveau, public: publicVise }) => {
@@ -143,7 +124,7 @@ const apercu = (texte) => (texte.length > 200 ? `${texte.slice(0, 197)}…` : te
 export const ciblesPossibles = async (user) => {
     const droits = await droitsDe(user);
     // Envoi aux classes fermé (lot EC-5) : ses groupes de cours ne sont plus proposés, seulement ceux de ses filières
-    const groupesDeCours = annoncesEnseignantsActives() ? [...droits.groupesCours] : [];
+    const groupesDeCours = !droits.tout && annoncesEnseignantsActives() ? [...droits.groupesCours] : [];
     const groupesVisibles = droits.tout
         ? await Groupe.findAll({ attributes: ["id_groupe", "nom_groupe", "niveau", "id_filiere", "type_groupe"], order: [["nom_groupe", "ASC"]] })
         : await Groupe.findAll({
@@ -163,13 +144,15 @@ export const ciblesPossibles = async (user) => {
         niveauxParFiliere.get(g.id_filiere).add(g.niveau);
     }
     const responsable = droits.tout || droits.filieres.size > 0;
+    const portees = droits.tout ? PORTEES_EVENEMENT : responsable ? ["filiere", "niveau", "groupe"] : annoncesEnseignantsActives() ? ["groupe"] : [];
     return {
         // Aucune portée : cet enseignant ne peut pas écrire (le site masque alors « Nouvelle annonce »)
-        portees: droits.tout ? PORTEES_EVENEMENT : responsable ? ["filiere", "niveau", "groupe"] : annoncesEnseignantsActives() ? ["groupe"] : [],
+        portees,
         publics: responsable ? PUBLICS : annoncesEnseignantsActives() ? ["etudiants"] : [],
         campus: droits.tout ? (await Campus.findAll({ where: { actif: true }, attributes: ["id_campus", "nom"] })).map((c) => ({ id: c.id_campus, nom: c.nom })) : [],
         filieres: filieres.map((f) => ({ id: f.id_filiere, code: f.code_filiere, nom: f.nom_filiere, niveaux: [...(niveauxParFiliere.get(f.id_filiere) ?? [])].sort() })),
         groupes: groupesVisibles.map((g) => ({ id: g.id_groupe, nom: g.nom_groupe, niveau: g.niveau, id_filiere: g.id_filiere, type: g.type_groupe })),
+        signatures: responsable || groupesVisibles.length ? await signaturesActives() : [],
     };
 };
 
@@ -184,9 +167,10 @@ export const publierAnnonce = async (user, donnees) => {
     if (!destinataires.length) throw new ErreurMetier("Personne n'est concerné par cette cible", 422);
     const avecEmail = donnees.envoyer_email === true;
 
-    const annonce = await sequelize.transaction(async (transaction) => {
+    const annonce = await enTransaction(async (transaction) => {
         await refuserSiQuotaEmail(user, avecEmail, transaction);
-        const creee = await Annonce.create({ titre, corps, ...cible, envoyer_email: avecEmail, id_user_auteur: user.id_user }, { transaction });
+        const signature = await copierSignature(donnees.id_signature, transaction);
+        const creee = await Annonce.create({ titre, corps, signature, ...cible, envoyer_email: avecEmail, id_user_auteur: user.id_user }, { transaction });
         await AnnonceDestinataire.bulkCreate(destinataires.map((d) => ({ id_annonce: creee.id_annonce, id_user: d.id_user })), { transaction });
         await Notification.bulkCreate(
             destinataires.map((d) => ({ id_user: d.id_user, titre: `Annonce : ${titre}`, message: apercu(corps), type_notification: "info", lue: false, lien: lienAnnonce(creee.id_annonce) })),
@@ -198,41 +182,7 @@ export const publierAnnonce = async (user, donnees) => {
     return { id: annonce.id_annonce, destinataires: destinataires.length };
 };
 
-// ── Suivi par l'auteur ───────────────────────────────────────────────────
-
-/** Annonces envoyées (toutes pour l'administration), avec le nombre de lus. */
-export const annoncesEnvoyees = async (user) => {
-    await droitsDe(user);
-    const annonces = await Annonce.findAll({
-        where: user.role === "admin" ? {} : { id_user_auteur: user.id_user },
-        include: [{ model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR }, { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE }],
-        order: [["createdAt", "DESC"]],
-        limit: 200,
-    });
-    if (!annonces.length) return [];
-    const stats = await AnnonceDestinataire.findAll({
-        where: { id_annonce: annonces.map((a) => a.id_annonce) },
-        attributes: ["id_annonce", [fn("COUNT", col("id_user")), "total"], [fn("SUM", literal("lu_le IS NOT NULL")), "lus"]],
-        group: ["id_annonce"],
-        raw: true,
-    });
-    const parAnnonce = new Map(stats.map((s) => [s.id_annonce, { total: Number(s.total), lus: Number(s.lus) }]));
-    const libelle = await libellesCibles(annonces);
-    return annonces.map((a) => ({
-        id: a.id_annonce,
-        titre: a.titre,
-        corps: a.corps,
-        cible: libelle(a),
-        public: a.public,
-        envoyer_email: a.envoyer_email,
-        auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
-        date: a.createdAt,
-        relancee_le: a.relancee_le,
-        piece_jointe: pieceVue(a.pieceJointe),
-        destinataires: parAnnonce.get(a.id_annonce)?.total ?? 0,
-        lus: parAnnonce.get(a.id_annonce)?.lus ?? 0,
-    }));
-};
+// ── Lecture ──────────────────────────────────────────────────────────────
 
 const annonceDeLAuteur = async (user, id) => {
     const annonce = await Annonce.findByPk(id);
@@ -259,7 +209,7 @@ export const relancer = async (user, id) => {
     }
     const nonLus = await AnnonceDestinataire.findAll({ where: { id_annonce: id, lu_le: null }, attributes: ["id_user"] });
     if (!nonLus.length) return { relances: 0 };
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await Notification.bulkCreate(
             nonLus.map((d) => ({ id_user: d.id_user, titre: `Rappel : ${annonce.titre}`, message: apercu(annonce.corps), type_notification: "warning", lue: false, lien: lienAnnonce(id) })),
             { transaction, individualHooks: true }
@@ -271,7 +221,7 @@ export const relancer = async (user, id) => {
 
 export const supprimerAnnonce = async (user, id) => {
     const annonce = await annonceDeLAuteur(user, id);
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await Notification.destroy({ where: { lien: lienAnnonce(id) }, transaction });
         await annonce.destroy({ transaction });
     });

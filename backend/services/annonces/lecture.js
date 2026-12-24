@@ -1,12 +1,16 @@
-// Rôle : lire les annonces, leurs pièces et leurs accusés de lecture.
+// Rôle : lire les annonces visibles, leurs pièces et leurs accusés de lecture.
+import { fn, col, literal } from "sequelize";
 import { Annonce, AnnonceDestinataire, AnnoncePieceJointe, Campus, Filiere, Groupe, Notification, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { droitsDe } from "./droits.js";
 
 const unique = (valeurs) => [...new Set(valeurs.filter((v) => v !== null && v !== undefined))];
+
+/** Lien utilisé dans les notifications et les accusés de lecture. */
 export const lienAnnonce = (id) => `/annonces/${id}`;
 
 /** Libellé lisible de la cible : « Tout l'établissement », « IIIA · 4A », « Groupe TD1 »… */
-export const libellesCibles = async (annonces) => {
+const libellesCibles = async (annonces) => {
     const ids = (portee) => unique(annonces.filter((a) => a.portee === portee || (portee === "filiere" && a.portee === "niveau")).map((a) => a.id_cible));
     const [campus, filieres, groupes] = await Promise.all([
         Campus.findAll({ where: { id_campus: ids("campus") }, attributes: ["id_campus", "nom"] }),
@@ -25,8 +29,10 @@ export const libellesCibles = async (annonces) => {
     };
 };
 
-export const ATTRIBUTS_AUTEUR = ["id_user", "prenom", "nom", "role"];
-export const ATTRIBUTS_PIECE = ["nom", "type_mime", "taille"];
+const ATTRIBUTS_AUTEUR = ["id_user", "prenom", "nom", "role"];
+const ATTRIBUTS_PIECE = ["nom", "type_mime", "taille"];
+/** Métadonnées de la pièce jointe pour l’API. */
+export const pieceVue = (p) => (p ? { nom: p.nom, type: p.type_mime, taille: p.taille } : null);
 
 const chargerAnnoncesRecues = async (idUser, { limite = 50, filtreAnnonce } = {}) => {
     const annonceIncluse = { model: Annonce, as: "annonce", required: true, where: filtreAnnonce };
@@ -49,10 +55,6 @@ const chargerAnnoncesRecues = async (idUser, { limite = 50, filtreAnnonce } = {}
     return { liens, nonLues };
 };
 
-// ── Lecture ──────────────────────────────────────────────────────────────
-
-export const pieceVue = (p) => (p ? { nom: p.nom, type: p.type_mime, taille: p.taille } : null);
-
 /** Annonces reçues, de la plus récente à la plus ancienne, avec le nombre de non-lues. */
 export const annoncesRecues = async (user, options = {}) => {
     const { liens, nonLues } = await chargerAnnoncesRecues(user.id_user, options);
@@ -63,6 +65,7 @@ export const annoncesRecues = async (user, options = {}) => {
             id: a.id_annonce,
             titre: a.titre,
             corps: a.corps,
+            signature: a.signature,
             cible: libelle(a),
             auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
             date: a.createdAt,
@@ -72,7 +75,7 @@ export const annoncesRecues = async (user, options = {}) => {
     };
 };
 
-/** L'annonce si l'utilisateur en est destinataire, auteur ou administrateur ; sinon 404. */
+/** Résout une annonce dans la base courante et vérifie son droit de lecture. */
 export const annonceVisible = async (user, id) => {
     const annonce = await Annonce.findByPk(id, { include: [{ model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR }, { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE }] });
     if (!annonce) throw new ErreurMetier("Annonce introuvable", 404);
@@ -89,6 +92,7 @@ export const detailAnnonce = async (user, id) => {
         id: a.id_annonce,
         titre: a.titre,
         corps: a.corps,
+        signature: a.signature,
         cible: libelle(a),
         public: a.public,
         auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
@@ -106,4 +110,41 @@ export const marquerLue = async (user, id) => {
     if (!lien.lu_le) await lien.update({ lu_le: new Date() });
     await Notification.update({ lue: true }, { where: { id_user: user.id_user, lien: lienAnnonce(id), lue: false } });
     return { lu_le: lien.lu_le };
+};
+
+// ── Suivi par l'auteur ───────────────────────────────────────────────────
+
+/** Annonces envoyées (toutes pour l'administration), avec le nombre de lus. */
+export const annoncesEnvoyees = async (user) => {
+    await droitsDe(user);
+    const annonces = await Annonce.findAll({
+        where: user.role === "admin" ? {} : { id_user_auteur: user.id_user },
+        include: [{ model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR }, { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE }],
+        order: [["createdAt", "DESC"]],
+        limit: 200,
+    });
+    if (!annonces.length) return [];
+    const stats = await AnnonceDestinataire.findAll({
+        where: { id_annonce: annonces.map((a) => a.id_annonce) },
+        attributes: ["id_annonce", [fn("COUNT", col("id_user")), "total"], [fn("SUM", literal("lu_le IS NOT NULL")), "lus"]],
+        group: ["id_annonce"],
+        raw: true,
+    });
+    const parAnnonce = new Map(stats.map((s) => [s.id_annonce, { total: Number(s.total), lus: Number(s.lus) }]));
+    const libelle = await libellesCibles(annonces);
+    return annonces.map((a) => ({
+        id: a.id_annonce,
+        titre: a.titre,
+        corps: a.corps,
+        signature: a.signature,
+        cible: libelle(a),
+        public: a.public,
+        envoyer_email: a.envoyer_email,
+        auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
+        date: a.createdAt,
+        relancee_le: a.relancee_le,
+        piece_jointe: pieceVue(a.pieceJointe),
+        destinataires: parAnnonce.get(a.id_annonce)?.total ?? 0,
+        lus: parAnnonce.get(a.id_annonce)?.lus ?? 0,
+    }));
 };

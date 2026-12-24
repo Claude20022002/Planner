@@ -5,6 +5,7 @@ import { authenticateToken } from "../middleware/index.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
+import { creerSignature, modifierSignature, signaturesDeLEcole } from "../services/annonces/signatures.js";
 import { enregistrerLogo, identiteComplete, identitePublique, lireLogo, modifierIdentite, retirerLogo, TAILLE_LOGO_MAX, TYPES_LOGO } from "../services/etablissement/identite.js";
 
 /**
@@ -36,6 +37,22 @@ router.get("/etablissement/logo", planification(async (req, res) => {
 
 router.get("/etablissement/configuration", ...lecture, planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json(await identiteComplete());
+}));
+
+router.get("/etablissement/signatures", ...lecture, planification(async (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ data: await signaturesDeLEcole() });
+}));
+
+router.post("/etablissement/signatures", ...ecriture, planification(async (req, res) => {
+    const signature = await creerSignature(req.body ?? {});
+    await journaliser(contexteDe(req), { evenement: "identite_ecole_modifiee", acteur: req.user, id_user: req.user.id_user, details: { champs: ["signatures"], action: "creation" } });
+    res.status(201).json(signature);
+}));
+
+router.put("/etablissement/signatures/:id", ...ecriture, planification(async (req, res) => {
+    const signature = await modifierSignature(Number(req.params.id), req.body ?? {});
+    await journaliser(contexteDe(req), { evenement: "identite_ecole_modifiee", acteur: req.user, id_user: req.user.id_user, details: { champs: ["signatures"], action: "modification" } });
+    res.json(signature);
 }));
 
 router.put("/etablissement", ...ecriture, planification(async (req, res) => {
