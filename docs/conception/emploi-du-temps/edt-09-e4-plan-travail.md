@@ -7,7 +7,7 @@
 | Branche | `doc/edt-09-e4-plan-travail`, depuis `origin/main` (`48cc5213`, #608 fusionnée) ; dossier `travaux-planner\edt-09-e4-plan` |
 | Rédigé par | l'équipe du studio (session Claude de VS Code), le 24 déc. 2026 vers 11 h 30, à la demande du coordinateur |
 | Taille | M en deux PR (E4a, puis E4b au-dessus), sans migration, sans route nouvelle |
-| État | **à viser** par le coordinateur (fonction M sans migration). Les questions 1 et 2 du § 7 sont des choix de produit : elles vont au chef |
+| État | **Validé : coordinateur, 24 déc., 12 h 18 (heure du poste), conditions a et b** (fonction M sans migration). **(a)** Pas 0 : la variable de build du nom du cookie CSRF a pour valeur par défaut le nom actuel (`__Host-csrf_token`), et seul le projet Playwright de mesure la change ; tout changement d'`api.js` ou de la logique CSRF passe en relecture par l'équipe 6 avant la PR ; jamais `NODE_ENV=production` avec des secrets réels. **(b)** Tant que le chef n'a pas répondu à la question 2, le clic sur une case occupée garde son comportement actuel ; le reste d'E4a se code d'abord. Question 1 posée au chef par le coordinateur ; en attendant, le code suit le classement du § 3.15 de la vision (réversible). Questions 3 à 7 tranchées comme proposé (§ 7) |
 
 Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, quels fichiers elle touche, comment elle se mesure et ce qu'il reste à trancher. Si ce document et les plans visés se contredisent, les plans visés l'emportent, puis `regles-interface.md`, puis `DESIGN.md`.
 
