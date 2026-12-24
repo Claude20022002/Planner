@@ -21,7 +21,9 @@ Cette fiche renvoie à l'étude [`mot-14-optimisation-noyau.md`](mot-14-optimisa
 - **Configuration** : `application.properties`, `docker-compose.yml`, `.env.docker.example`, `DEPLOIEMENT.md` et la liste des variables (annexe A).
 - **Ce qui ne change pas** : G1 (relecture du témoin et `Controle`, faite dans chaque recherche comme aujourd'hui), G2 (`ControleNoyau.verifierDur`), le budget, l'arrêt sans progrès de 20 s et le relais.
 
-## Précisions de mise en œuvre (au coordinateur)
+## Précisions de mise en œuvre (visées par le coordinateur le 24 déc. à 1 h 29)
+
+Visa du coordinateur de nuit, le 24 déc. à 1 h 29, reporté dans `decisions.md` à 1 h 45. Les six précisions sont réversibles et restent dans le module. `SOLVER_RECHERCHES` reste à 1 par défaut, et son passage à 2 revient au chef.
 
 1. **Fils.** La recherche 1 tourne sur le fil du calcul, les autres sur des fils créés pour l'occasion et attendus à la fin. L'arrêt est commun : la demande du moteur (annulation, échec du contrôle) s'applique à toutes, et l'interruption du fil du calcul aussi.
 2. **Fin.** Chaque recherche garde son propre arrêt sans progrès. Le calcul finit quand toutes ont fini, soit au plus tard 20 s après la dernière amélioration d'une recherche, dans le budget d'aujourd'hui.
