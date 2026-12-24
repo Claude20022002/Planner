@@ -28,6 +28,7 @@ export default {
   statut: 'حالة التصريح',
   missions: 'المهام',
   tuteur: 'المشرف في المؤسسة: {{nom}}',
+  referentEcole: 'المشرف من المدرسة:',
   tuteurAbsent: 'المشرف غير مذكور',
   etudiant: 'الطالب: {{nom}}',
   suiviChargement: 'جارٍ تحميل المتابعة…',
