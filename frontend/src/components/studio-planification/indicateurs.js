@@ -1,6 +1,6 @@
 /**
  * Quatre indicateurs du studio (EDT-09 E3b, avenant § 4.4), calcul pur sur le jeu, le lot et `GET /indicateurs`.
- * « Séances placées » : un seul point d'entrée (`seancesPlacees`) ; l'unité attend le chef.
+ * Premier indicateur : heures placées (chef, 24 déc. 00 h 06), point d'entrée `seancesPlacees`.
  * En E3, « Changements non publiés » compte les cartes du lot seulement.
  */
 import { evaluerPose, indexerJeu } from '../../../../shared/planning/verdict/index.js';
@@ -9,15 +9,22 @@ import { appliquerAuJeu } from './lotStudio.js';
 
 const jeuDuLot = (jeu, lot) => appliquerAuJeu(jeu, lot ?? { cartes: [] });
 
+const heuresDe = (seances) => seances.reduce((n, s) => n + (s.heure_debut && s.heure_fin ? duree(s) : 0), 0) / 60;
+
 /**
- * Point d'entrée unique de « Séances placées ». L'unité (séances, heures) est au chef :
- * le coordinateur dira comment remplir `affiche`. `volume_prevu` vient de `GET /indicateurs`.
+ * Point d'entrée unique du premier indicateur. Heures placées : durée des séances du jeu plus le lot
+ * sans bloquant. `heures_prevues` vient de `GET /indicateurs` (`suiviModules`).
  */
-export const seancesPlacees = (_jeu, _lot, indicateurs) => ({
-  pret: false,
-  volume_prevu: indicateurs?.volume_prevu ?? null,
-  affiche: null,
-});
+export const seancesPlacees = (jeu, lot, indicateurs, evaluer = evaluerPose) => {
+  const jeuLot = jeuDuLot(jeu, lot);
+  const index = indexerJeu(jeuLot);
+  const sansBloquant = jeuLot.seances.filter((s) => evaluer(index, s).verdict !== 'impossible');
+  return {
+    pret: true,
+    heures_placees: heuresDe(sansBloquant),
+    heures_prevues: indicateurs?.heures_prevues ?? null,
+  };
+};
 
 /** Séances du jeu plus lot avec au moins un bloquant. */
 export const conflits = (jeu, lot, evaluer = evaluerPose) => {
@@ -25,8 +32,6 @@ export const conflits = (jeu, lot, evaluer = evaluerPose) => {
   const index = indexerJeu(jeuLot);
   return jeuLot.seances.filter((s) => evaluer(index, s).verdict === 'impossible').length;
 };
-
-const heuresDe = (seances) => seances.reduce((n, s) => n + (s.heure_debut && s.heure_fin ? duree(s) : 0), 0) / 60;
 
 /** Enseignants sous leur plafond de semaine et de jour (« 31 sur 32 »). */
 export const enseignantsDansLeurCharge = (jeu, lot, indicateurs) => {
@@ -52,7 +57,7 @@ export const enseignantsDansLeurCharge = (jeu, lot, indicateurs) => {
 export const changementsNonPublies = (_jeu, lot) => lot?.cartes?.length ?? 0;
 
 export const calculerIndicateurs = (jeu, lot, indicateurs, evaluer) => ({
-  seancesPlacees: seancesPlacees(jeu, lot, indicateurs),
+  seancesPlacees: seancesPlacees(jeu, lot, indicateurs, evaluer),
   conflits: conflits(jeu, lot, evaluer),
   charge: enseignantsDansLeurCharge(jeu, lot, indicateurs),
   changements: changementsNonPublies(jeu, lot),
