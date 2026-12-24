@@ -8,7 +8,7 @@ import { dansEtablissement, etablissementParDefaut } from "../../contexte/etabli
 import { enregistrerEtablissement, oublierEtablissements } from "../../middleware/etablissementMiddleware.js";
 import { migrateurPour } from "../../migrations/migrator.js";
 import {
-    ContexteEvaluation, EpreuvePublieeEvaluation, MaquetteEvaluation, InscriptionEvaluation,
+    ConfigurationEtablissement, ContexteEvaluation, EpreuvePublieeEvaluation, InscriptionEvaluation, MaquetteEvaluation,
     PublicationEvaluation, ResultatEvaluation, TypeEpreuveEvaluation,
 } from "../../models/index.js";
 import { API_EVALUATIONS, compteEvaluation, referentielEvaluation } from "./helpers/evaluations.js";
@@ -175,6 +175,37 @@ test("une recherche identique ne donne que les candidats de l'école courante", 
         await request(serveur).get(chemin).set("Host", hote).set("Authorization", "Bearer " + jeton).expect(200, {
             candidats: [{ id_user: jeu.enseignant.id_user, prenom: "Camille", nom: jeu.enseignant.nom, enseigne_dans_le_semestre: false }],
             total: 1, page: 1, limite: 20,
+        });
+    }
+});
+
+test("la liste des semestres suit le mode d'affichage de chaque école", async () => {
+    const alpha = await preparer(ecoleA, "11.00", "-MODE");
+    const beta = await preparer(ecoleB, "17.00", "-MODE");
+    expect(alpha.id_contexte).toBe(beta.id_contexte);
+    expect(alpha.etudiant.id_user).toBe(beta.etudiant.id_user);
+    const jetonAlpha = await jetonMobile(HOTE_A, alpha.etudiant);
+    const jetonBeta = await jetonMobile(HOTE_B, beta.etudiant);
+    const lister = (hote, jeton) => request(serveur).get(API_EVALUATIONS + "/mes-publications")
+        .set("Host", hote).set("Authorization", `Bearer ${jeton}`);
+
+    await dansEtablissement(ecoleA, () => ConfigurationEtablissement.update(
+        { mode_affichage_resultats: "coefficients" }, { where: { id: 1 } },
+    ));
+    await lister(HOTE_B, jetonAlpha).expect(401);
+    for (const [hote, jeton, jeu, mode, moyenne] of [
+        [HOTE_A, jetonAlpha, alpha, "coefficients", "11.00"],
+        [HOTE_B, jetonBeta, beta, "credits", "17.00"],
+    ]) {
+        const { body } = await lister(hote, jeton).expect(200);
+        expect(body.mode_affichage_resultats).toBe(mode);
+        expect(body).toEqual({
+            mode_affichage_resultats: mode, total: 1, page: 1, limite: 20,
+            publications: [{
+                ...jeu.coordonnees, id_contexte: jeu.id_contexte, publie_le: expect.any(String),
+                moyenne_semestre: moyenne, credits_acquis: "3.000000", decision: "valide",
+                lignes_modules: [{ id_module: 1, libelle: "Module fictif", moyenne, etat: "valide", credits_acquis: "3" }],
+            }],
         });
     }
 });

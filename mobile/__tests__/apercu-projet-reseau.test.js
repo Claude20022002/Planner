@@ -6,7 +6,15 @@ const parametres = {};
 const mockReseau = { mode: 'auto' };
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 jest.doMock('../src/apercu/reseau', () => ({ useModeTelechargement: () => mockReseau.mode }));
-jest.doMock('expo-file-system', () => ({ File: class { constructor(uri) { this.uri = uri; this.exists = false; } } }));
+jest.doMock('../src/auth/AuthContext', () => ({ useAuth: () => ({ etat: 'connecte', utilisateur: { id_user: 7 } }) }));
+jest.doMock('expo-file-system', () => ({
+  File: class {
+    constructor(uri) { this.uri = uri; this.exists = false; }
+    slice() { return { arrayBuffer: async () => new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]).buffer }; }
+  },
+  Paths: { document: { uri: 'file:///documents' }, cache: { uri: 'file:///cache' } },
+}));
+jest.doMock('../src/apercu/dossier', () => ({ titulaireCourant: () => '7', empreinte: () => 'abcd1234', dossierApercu: () => ({ uri: 'file:///cache/apercu/abcd1234/7' }) }));
 jest.doMock('../src/documents/Lecteur', () => ({ __esModule: true, default: () => 'lecteur' }));
 jest.doMock('../src/documents/fichiers', () => ({ ouvrirAvec: jest.fn(async () => {}) }));
 jest.doMock('../src/evenement/fichiers', () => ({ copieFichierEvenement: jest.fn(() => null), telechargerFichierEvenement: jest.fn() }));
