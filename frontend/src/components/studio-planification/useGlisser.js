@@ -50,7 +50,7 @@ export default function useGlisser({
     const controle = new AbortController();
     studioPlanificationAPI.indicateurs({ debut: lundi, fin: dimanche, portee: `${type}:${id}` }, controle.signal)
       .then(setIndicateursApi)
-      .catch(() => setIndicateursApi({ volume_prevu: null, plafonds: [] }));
+      .catch(() => setIndicateursApi({ heures_prevues: null, plafonds: [] }));
     return () => controle.abort();
   }, [donnees, type, id]);
 
