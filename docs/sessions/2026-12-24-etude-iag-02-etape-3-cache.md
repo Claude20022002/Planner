@@ -41,6 +41,11 @@
 
 **`8f830ce2`** : réponses du chef aux questions 1, 2, 4 et 8.
 
+**Commit suivant** : réponses du coordinateur (18 h 58), et sa remarque sur la q. 12, intégrée.
+- « Hors contexte, rien en cache » doit passer par un accesseur sans repli (`stockage.getStore()`), et non par `contexteCourant()`, qui retombe sur l'école par défaut quand le mode strict est éteint. Vérifié dans `backend/contexte/etablissement.js`.
+- `contexte/etablissement.js` est donc ajouté aux fichiers modifiés (+ 4 lignes).
+- Un test hors contexte, mode strict éteint, est ajouté, avec une mutation qui le fait mordre.
+
 **Hors du dépôt** : rapport déposé dans `boites\coordinateur\entree\2026-12-24-1849-iag-02-etape-3-plan-et-codeql-666.md`. La session du coordinateur n'était plus dans la liste des sessions.
 
 ## Vérifié
@@ -70,22 +75,23 @@ Chacun est tranché par le chef à 18 h 47, comme proposé.
 | N° | Question | De qui | État |
 |---|---|---|---|
 | 1, 2, 4, 8 | clé, invalidation, sources sans date, base réelle | chef | **réglées** (18 h 47, comme proposé) |
-| 3, 5, 7, 9 à 12 | questions de structure du plan | coordinateur | en attente (rapport dans sa boîte) |
+| 3, 5, 7, 9, 10, 11 | questions de structure du plan | coordinateur | **réglées** (18 h 58, comme proposé) |
+| 12 | isolation entre écoles (`WeakMap` sur le contexte, accesseur sans repli) | coordinateur : avis favorable, remarque intégrée ; **chef** avec le visa ; relecture de l'isolation par l'équipe 6 | en attente |
 | 6 | chiffre de la borne de mémoire | chef, après la mesure de (a) | plus tard |
 | — | visa du plan entier (il touche l'isolation entre écoles, EP-12) | chef | en attente |
-| — | écarter l'alerte CodeQL 287 de #666 (faux positif) | coordinateur ou chef | en attente |
+| — | alerte CodeQL 287 de #666 (faux positif, vérifié par le coordinateur) | chef : le coordinateur propose de fusionner #657 (exclusion de la règle) avant #666 | en attente |
 
 ## État laissé
 
 - **IAG-02 étape 2** : #666 ouverte, CI verte sauf l'alerte CodeQL (faux positif), en attente de revue et de fusion.
-- **IAG-02 étape 3** : plan sur `etude/iag-02-etape-3-cache`, non poussé. Questions du chef réglées, questions de structure au coordinateur, visa à donner.
+- **IAG-02 étape 3** : plan sur `etude/iag-02-etape-3-cache`, PR #668. Questions du chef et du coordinateur réglées, sauf la q. 12 (au chef) ; visa du plan à donner.
 - `suivi.md` n'est pas modifié ; c'est le coordinateur qui le reporte.
 
 ## Reste à faire, dans l'ordre
 
-1. Le coordinateur répond aux questions de structure, écarte l'alerte CodeQL de #666 et pousse le plan.
-2. Le chef vise le plan entier.
-3. Fusion de #666.
+1. Le coordinateur pousse le plan (#668).
+2. Le chef vise le plan entier, q. 12 comprise ; l'équipe 6 relit l'isolation.
+3. Fusion de #657 (exclusion de la règle CodeQL), puis de #666.
 4. Code de l'étape 3, sur `feat/iag-02-i3-cache` depuis `main` :
    - (a) sources, cohérence et mesure ; le chiffre de la borne va au chef ;
    - (b) le cache ;
@@ -112,8 +118,9 @@ docs/conception/ia/iag-02-assistant-planification.md, l'avenant docs/conception/
 et cette fiche (docs/sessions/2026-12-24-etude-iag-02-etape-3-cache.md).
 Fait : plan 265785d6, réponses du chef 8f830ce2 (questions 1, 2, 4, 8 comme proposé, 24 déc. 18 h 47).
 L'étape 2 est la PR #666 (ouverte ; alerte CodeQL 287 = faux positif, limiteur global app.js:172).
-En attente : questions 3, 5, 7, 9 à 12 au coordinateur (rapport dans boites\coordinateur\entree) ;
-visa du plan entier par le chef ; fusion de #666 avant tout code (le code modifie tour.js).
+PR du plan : #668. Questions 3, 5, 7, 9, 10, 11 visées par le coordinateur (18 h 58) ; q. 12 au chef.
+En attente : visa du plan entier par le chef (q. 12 comprise, relecture de l'isolation par l'équipe 6) ;
+fusion de #657 puis de #666 avant tout code (le code modifie tour.js).
 Ensuite : code sur feat/iag-02-i3-cache depuis main, sous-étapes (a), (b), (c) du § 9 de l'avenant ;
 le chiffre de la borne (q. 6) va au chef après la mesure de (a), avant (b).
 Règles : pas de code avant le visa ; client simulé seulement, ASSISTANT_PLANIFICATION_ACTIF=non partout,

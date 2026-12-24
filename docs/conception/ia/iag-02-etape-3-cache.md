@@ -7,7 +7,7 @@
 | Branche | `etude/iag-02-etape-3-cache` (plan) ; code sur `feat/iag-02-i3-cache` après le visa **et** après la fusion de #666 (étape 2), dont il modifie `tour.js` |
 | Rédigé par | Claude Code, équipe « études et IA » de VS Code, le 2026-12-24 vers 18 h 45 |
 | Taille | M (serveur seul, aucune migration) |
-| **Validé** | *à viser*. **Questions 1, 2, 4 et 8 tranchées par le chef le 24 déc. vers 18 h 47** (outil de questions), comme proposé. Restent : les questions de structure (3, 5, 7, 9 à 12) au coordinateur, le chiffre de la borne (q. 6) après la mesure de (a), puis le visa du plan entier par le chef, qui touche l'isolation entre écoles (EP-12) |
+| **Validé** | *à viser*. **Questions 1, 2, 4 et 8 tranchées par le chef le 24 déc. vers 18 h 47** (outil de questions), comme proposé. **Questions 3, 5, 7, 9, 10 et 11 visées par le coordinateur le 24 déc. vers 18 h 58**, comme proposé ; **q. 12** : avis favorable du coordinateur, avec une remarque intégrée (accesseur sans repli), et elle part au chef avec le visa du plan entier, puisqu'elle touche l'isolation entre écoles (EP-12) ; l'équipe 6 relira l'isolation. Restent : le visa du chef et le chiffre de la borne (q. 6), après la mesure de (a) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -67,16 +67,16 @@ Propositions de l'auteur. Les questions 1, 2, 4, 6 et 8 changent le plan visé o
 |---|---|---|---|---|
 | 1 | **Clé d'une entrée** : (école, filière, semaine), comme le dit le plan parent ? | **(école, semaine)**, avec le jeu complet de l'école. Les ressources partagées (enseignants, salles hors filière) y sont déjà, et le verdict en a besoin : couper par filière ferait relire ces ressources pour chaque filière. La filière reste un filtre de la demande, appliqué après le cache | chef, 24 déc. vers 18 h 47 : comme proposé | (b) |
 | 2 | **Invalidation à chaque écriture** (plan parent, « Invalidation immédiate ») ? | **non : la version vérifiée à chaque usage suffit.** Une écriture change un `updatedAt` ou la liste des identifiants, et l'usage suivant relit ce qui a bougé. On ne touche ni au lot du studio, ni à `enregistrerSeance`, ni aux contrôleurs. Le redémarrage vide toujours le cache. Une invalidation explicite pourra s'ajouter si la mesure montre des requêtes de version trop lourdes | chef, 24 déc. vers 18 h 47 : comme proposé | (b) |
-| 3 | **Comment lire sans toucher au studio** ? | le cache refait les **mêmes requêtes** que `jeuDeLaSemaine`, `lireReglesDeLaSemaine` et `lirePersonnesDeLaSemaine`, source par source (`sourcesJeu.js`), puis assemble par `construireJeu` et `completerJeu`, réutilisés tels quels. Un **test de cohérence** compare, après chaque scénario, le jeu du cache à `jeuCompletDeLaSemaine` : si le studio change une lecture, ce test échoue | | (a) |
+| 3 | **Comment lire sans toucher au studio** ? | le cache refait les **mêmes requêtes** que `jeuDeLaSemaine`, `lireReglesDeLaSemaine` et `lirePersonnesDeLaSemaine`, source par source (`sourcesJeu.js`), puis assemble par `construireJeu` et `completerJeu`, réutilisés tels quels. Un **test de cohérence** compare, après chaque scénario, le jeu du cache à `jeuCompletDeLaSemaine` : si le studio change une lecture, ce test échoue | coordinateur, 24 déc. vers 18 h 58 : comme proposé | (a) |
 | 4 | **Sources sans `updatedAt`** (contraintes déclarées ; paramètres d'heures et marges de capacité, qui viennent de `ValeurParametre`) : colonne de plus ? | **non, aucune migration** : ces sources sont **relues à chaque usage** et comptées à part. Elles sont petites (la mesure le dira). Chaque source déclare sa règle (`version` ou `relireToujours`) ; un test lit les modèles et refuse une source à `version` dont le modèle n'a pas d'horodatage | chef, 24 déc. vers 18 h 47 : comme proposé | (a) |
-| 5 | **Deux écritures dans la même seconde** | une ligne dont `updatedAt` tombe dans les **2 secondes** avant la lecture est marquée « à revoir » et relue à l'usage suivant. Coût : quelques lignes relues en plus juste après une écriture. Le test écrit deux fois dans la même seconde | | (b) |
+| 5 | **Deux écritures dans la même seconde** | une ligne dont `updatedAt` tombe dans les **2 secondes** avant la lecture est marquée « à revoir » et relue à l'usage suivant. Coût : quelques lignes relues en plus juste après une écriture. Le test écrit deux fois dans la même seconde | coordinateur, 24 déc. vers 18 h 58 : comme proposé | (b) |
 | 6 | **Borne de mémoire** : quel chiffre ? | un **nombre d'entrées**, réglable (`IA_ASSISTANT_CACHE_ENTREES`). Aucun chiffre n'est supposé : la sous-étape (a) **mesure** le poids d'une entrée sur le jeu fictif, et le chiffre proposé est **remis au chef avant (b)** | | (b) |
-| 7 | **Durée sans usage** | **10 minutes**, comme le plan parent, réglable (`IA_ASSISTANT_CACHE_MINUTES`). La durée ne sert qu'à libérer la mémoire, l'exactitude vient de la version | | (b) |
+| 7 | **Durée sans usage** | **10 minutes**, comme le plan parent, réglable (`IA_ASSISTANT_CACHE_MINUTES`). La durée ne sert qu'à libérer la mémoire, l'exactitude vient de la version | coordinateur, 24 déc. vers 18 h 58 : comme proposé | (b) |
 | 8 | **« `updatedAt` confirmé sur une base réelle »** (plan parent, étape 3) | confirmé **dans le dépôt** (schéma de base, migrations, modèles) et sur la base de test (`DB_PORT=3313`, montée par les migrations). **Sur le serveur**, une seule requête en lecture sur `information_schema` (colonnes `updatedAt` des neuf tables), **lancée par le chef** s'il le veut : la commande est donnée dans la PR, et rien ne se lance sans lui | chef, 24 déc. vers 18 h 47 : comme proposé | (c) |
-| 9 | **`perimetre.js`** (plan parent, étape 3) | **reporté** à l'étape qui traite plusieurs filières dans une seule demande : le jeu est déjà celui de toute l'école, et l'étape 2 borne la demande par la portée du compte (`contexteSeances.js`) | | — |
-| 10 | **Où mesurer** | sur le poste, avec le jeu fictif des tests et la base de test ; **aucune donnée réelle**. Une mesure sur une vraie école viendra avec l'essai de l'étape 4, si le chef le demande | | (a) |
-| 11 | **Le studio utilise-t-il ce cache ?** | **non** dans cette étape. Le cache sert l'assistant seul ; le studio pourra s'en servir plus tard, par un plan court de son propriétaire | | — |
-| 12 | **Isolation entre écoles** | une `WeakMap` dont la clé est **l'objet contexte de l'école** (celui d'`AsyncLocalStorage`), puis la semaine. Une école n'a aucun moyen de nommer l'entrée d'une autre. Hors contexte, rien n'est mis en cache (`HorsContexteError`) | | (b) |
+| 9 | **`perimetre.js`** (plan parent, étape 3) | **reporté** à l'étape qui traite plusieurs filières dans une seule demande : le jeu est déjà celui de toute l'école, et l'étape 2 borne la demande par la portée du compte (`contexteSeances.js`) | coordinateur, 24 déc. vers 18 h 58 : comme proposé | — |
+| 10 | **Où mesurer** | sur le poste, avec le jeu fictif des tests et la base de test ; **aucune donnée réelle**. Une mesure sur une vraie école viendra avec l'essai de l'étape 4, si le chef le demande | coordinateur, 24 déc. vers 18 h 58 : comme proposé | (a) |
+| 11 | **Le studio utilise-t-il ce cache ?** | **non** dans cette étape. Le cache sert l'assistant seul ; le studio pourra s'en servir plus tard, par un plan court de son propriétaire | coordinateur, 24 déc. vers 18 h 58 : comme proposé | — |
+| 12 | **Isolation entre écoles** | une `WeakMap` dont la clé est **l'objet contexte de l'école** (celui d'`AsyncLocalStorage`), puis la semaine. Une école n'a aucun moyen de nommer l'entrée d'une autre. L'objet contexte est stable par école : il est enregistré une fois par hôte (`etablissementMiddleware.js:9`, `:11`), et les entrées se retrouvent donc d'une requête à l'autre. **Hors contexte, rien n'est mis en cache** : le cache lit le contexte par un **accesseur sans repli** (`stockage.getStore()`, exporté par `contexte/etablissement.js`), jamais par `contexteCourant()`, qui retombe sur l'école par défaut quand le mode strict est éteint (remarque du coordinateur, 24 déc.). Hors contexte, le jeu est lu directement, sans entrée | coordinateur, 24 déc. vers 18 h 58 : avis favorable, remarque intégrée (accesseur sans repli) ; **au chef** avec le visa du plan, et relecture de l'isolation par l'équipe 6 | (b) |
 
 ## 4. Solution
 
@@ -129,6 +129,7 @@ flowchart LR
 | `backend/services/assistantPlanification/sourcesJeu.js` | créé | sources du jeu, requêtes légères et lectures | ≤ 250 |
 | `backend/services/assistantPlanification/cache.js` | créé | le cache (§ 4) | ≤ 200 |
 | `backend/services/assistantPlanification/tour.js` | modifié | lecture par le cache | ± 10 |
+| `backend/contexte/etablissement.js` | modifié | accesseur sans repli du contexte courant (`contexteDeLaRequete()`, `stockage.getStore()` seul), pour la q. 12 ; rien d'autre ne change dans ce fichier partagé | + 4 |
 | `backend/tests/assistantPlanification/cache.test.js` | créé | cache sur des sources simulées : versions, « à revoir », borne, durée, promesse partagée, deux écoles | — |
 | `backend/tests/assistantPlanification/sourcesJeu.test.js` | créé | règle de chaque source contre les modèles (q. 4) | — |
 | `backend/tests/integration/assistantPlanificationCache.test.js` | créé | base de test : scénarios 1 à 10 du § 1 et cohérence avec `jeuCompletDeLaSemaine` | — |
@@ -137,7 +138,7 @@ flowchart LR
 | `docs/envois-sortants.md` | modifié | une phrase : le cache reste sur le serveur, rien n'en part | + 2 |
 | `docs/plan/modules/IAG-ia.md` | modifié | ligne IAG-02 | — |
 
-**Aucun fichier du studio** (`services/planning/studio/*`, `lots.js`, les écrans) n'est modifié.
+**Aucun fichier du studio** (`services/planning/studio/*`, `lots.js`, les écrans) n'est modifié. Le seul fichier partagé hors du module est `contexte/etablissement.js`, avec un accesseur ajouté.
 
 ## 6. Données et migration
 
@@ -145,7 +146,7 @@ flowchart LR
 
 ## 7. Sécurité, isolation et exigences produit
 
-- **Isolation (EP-12)** : la clé est l'objet contexte de l'école (q. 12). Test : deux écoles dans le même processus, chacune avec sa semaine, sans aucune lecture croisée.
+- **Isolation (EP-12)** : la clé est l'objet contexte de l'école (q. 12). Tests : deux écoles dans le même processus, chacune avec sa semaine, sans aucune lecture croisée ; hors contexte, **mode strict éteint**, aucune entrée n'est créée, pas même sous l'école par défaut. Relecture de l'isolation par l'équipe 6.
 - **Contenu** : les attributs du studio, plus `updatedAt`. Ni nom, ni courriel, ni téléphone, ni titre d'événement, ni motif d'indisponibilité, ni phrase de plage. Un test parcourt une entrée.
 - **Fournisseur** : le cache n'est jamais passé à `preparerEnvoi`. Test : l'envoi enregistré par le client simulé est identique avec et sans cache.
 - **Exactitude** : la version est vérifiée à chaque usage, et une donnée périmée ne sert jamais à une écriture, puisque « Appliquer » relit sous verrou. Le pire cas d'un défaut du cache est une **proposition fausse**, que la route du lot refuse (409 `version_changee` ou 422).
@@ -162,7 +163,8 @@ flowchart LR
 - une lecture qui échoue : la promesse ne reste pas dans le cache ;
 - borne atteinte : la moins récemment utilisée sort ;
 - durée dépassée (horloge simulée) : l'entrée sort ;
-- deux contextes d'école : aucune entrée partagée.
+- deux contextes d'école : aucune entrée partagée ;
+- hors contexte, mode strict éteint (`CONTEXTE_STRICT` absent) : aucune entrée créée, et le jeu est lu directement.
 
 **Règles des sources** (`sourcesJeu.test.js`) : chaque source à `version` a un modèle horodaté ; chaque source sans horodatage est en `relireToujours`.
 
@@ -182,6 +184,7 @@ flowchart LR
 - sans la marque « à revoir » ;
 - avec une source sans horodatage passée en `version` ;
 - avec une clé sans l'école ;
+- avec `contexteCourant()` à la place de l'accesseur sans repli ;
 - sans la promesse partagée.
 
 **Mesure** (écrite dans la PR) : sur le jeu fictif et sur le jeu de la démonstration, le poids d'une entrée (JSON et estimation en mémoire), la durée d'une lecture complète, d'un usage sans modification et d'un usage après une modification, et le nombre de lignes de version.
