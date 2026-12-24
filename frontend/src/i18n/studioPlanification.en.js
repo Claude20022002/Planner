@@ -70,7 +70,7 @@ export default {
     seance: 'Session {{id}}',
     avant: 'Before: {{valeur}}',
     apres: 'After: {{valeur}}',
-    creneau: 'slot {{id}}',
+    sansSalle: 'no room',
     retirer: 'Remove this change',
     force: 'Placed despite a conflict, with a justification',
     verdict: { possible: 'Free', possible_mais: 'Possible, but', impossible: 'Not possible', actuel: 'Current slot' },
