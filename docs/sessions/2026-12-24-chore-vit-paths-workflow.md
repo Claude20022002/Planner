@@ -21,8 +21,9 @@ Le 24 déc., main était rouge sur la vitrine depuis EDT-11 (#636), et personne 
 |---|---|
 | `65ae02c5`, `7bc5c732` | le plan, puis son visa |
 | `fcc1eeae` | `.github/workflows/vitrine.yml` : la ligne `paths` est retirée sous `pull_request`, avec un commentaire d'une ligne qui dit pourquoi ; le `push` garde son filtre |
+| `74d7e3c3` | le plan (§ 4 et § 5) décrit le commentaire d'une ligne au-dessus de `pull_request:`, à la demande du chef |
 
-Écart au plan : le § 4 prévoyait de réécrire le commentaire de tête. Le coordinateur a demandé un commentaire d'une ligne au-dessus de `pull_request`, et le commentaire de tête (« Le job de publication est réservé aux push sur main ») reste juste. Il n'est donc pas modifié.
+Écart au plan, résolu par `74d7e3c3` : le § 4 prévoyait de réécrire le commentaire de tête. Le coordinateur a demandé un commentaire d'une ligne au-dessus de `pull_request`, et le commentaire de tête (« Le job de publication est réservé aux push sur main ») reste juste. Le plan dit maintenant ce que fait le code.
 
 ## Vérifié
 
@@ -43,15 +44,17 @@ Reste à la CI : le job « Construire le site vitrine » doit tourner sur la PR 
 
 ## État laissé
 
-- Tâche prête à relire, rien n'est poussé.
+- Branche poussée par le coordinateur, PR #670, à fusionner après #669. Une fusion d'origin/main (`d5caa374`) a été poussée depuis.
+- `74d7e3c3` (plan) et le commit de cette fiche sont en local, non poussés.
 - `docs/plan/suivi.md` n'est pas modifié.
 
 ## Commandes pour le coordinateur
 
 ```powershell
 git -C "..\travaux-planner\vit-paths-workflow" push origin chore/vit-paths-workflow
-gh pr create --base main --head chore/vit-paths-workflow --title "VIT : le job de la vitrine tourne sur toute PR vers main" --fill
 ```
+
+La PR #670 existe déjà : le push la met à jour.
 
 ## Prompt de reprise
 
@@ -59,7 +62,8 @@ gh pr create --base main --head chore/vit-paths-workflow --title "VIT : le job d
 Tu reprends la tâche « le job de la vitrine tourne sur toute PR » (VIT), sur la branche chore/vit-paths-workflow,
 dans le dossier ..\travaux-planner\vit-paths-workflow. Lis d'abord AGENTS.md, le plan
 docs/conception/vitrine/chore-vit-paths-workflow.md (visé par le coordinateur de Cursor, 7bc5c732) et cette fiche.
-Fait : fcc1eeae (paths retiré sous pull_request, push inchangé). Reste : relecture et PR par le coordinateur,
-CI verte sur la PR, puis vérifier que le job tourne sur une PR qui ne touche pas vitrine/.
+Fait : fcc1eeae (paths retiré sous pull_request, push inchangé), 74d7e3c3 (plan aligné sur le commentaire
+d'une ligne). PR #670 ouverte, à fusionner après #669. Reste : push des deux derniers commits par le
+coordinateur, CI verte, fusion par le chef, puis vérifier que le job tourne sur une PR qui ne touche pas vitrine/.
 Règles : aucun code hors du plan visé ; suivi.md non modifié ; jamais de git push.
 ```
