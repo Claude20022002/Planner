@@ -1,8 +1,8 @@
 // Modèles DOC, registre scellé, demandes, frise et PDF privés.
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
-import { ETATS_DEMANDE, STATUTS_DOCUMENT, TYPES_DOCUMENT } from "../../shared/documents.js";
-import { CODES_CATALOGUE, LIBELLE_DEMANDE_MAX, MODES_DELIVRANCE, MOTIFS_DEMANDE } from "../../shared/catalogueDemandes.js";
+import { ETATS_DEMANDE, PROFILS_DEMANDE, STATUTS_DOCUMENT, TYPE_ATTESTATION_TRAVAIL, TYPES_DOCUMENT } from "../../shared/documents.js";
+import { CODES_CATALOGUE, CODES_CATALOGUE_ENSEIGNANT, LIBELLE_DEMANDE_MAX, MODES_DELIVRANCE, MOTIFS_DEMANDE } from "../../shared/catalogueDemandes.js";
 
 /**
  * Documents vérifiables (migration 0094, DOC-01 ; docs/conception/documents/doc-01-certificats.md, § 4.3 ;
@@ -23,7 +23,8 @@ export const ModeleDocument = sequelize.define(
     "ModeleDocument",
     {
         id_modele: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-        code_type: { type: DataTypes.STRING(30), allowNull: false, validate: { isIn: [TYPES_DOCUMENT] } },
+        code_type: { type: DataTypes.STRING(30), allowNull: false, validate: { isIn: [[...TYPES_DOCUMENT, TYPE_ATTESTATION_TRAVAIL]] } },
+        code_catalogue_enseignant: { type: DataTypes.STRING(30), unique: true, validate: { isIn: [[TYPE_ATTESTATION_TRAVAIL]] } },
         titre: { type: DataTypes.STRING(150), allowNull: false, validate: { notEmpty: true, len: [3, 150] } },
         corps_modele: { type: DataTypes.TEXT, allowNull: false, validate: { notEmpty: true } },
         demandable: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
@@ -64,14 +65,18 @@ export const DocumentDelivre = sequelize.define(
     options("DocumentsDelivres")
 );
 
-/** Une demande de document par un étudiant, ou pour lui au guichet (DOC-03). */
+/** Une demande de document d'un étudiant ou d'un enseignant. */
 export const DemandeDocument = sequelize.define(
     "DemandeDocument",
     {
         id_demande: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
         id_user: { type: DataTypes.INTEGER, allowNull: false },
         id_modele: { type: DataTypes.INTEGER, allowNull: true },
-        code_catalogue: { type: DataTypes.STRING(30), validate: { isIn: [CODES_CATALOGUE] } },
+        profil_demandeur: { type: DataTypes.STRING(12), allowNull: false, defaultValue: "etudiant", validate: { isIn: [PROFILS_DEMANDE] } },
+        code_catalogue: { type: DataTypes.STRING(30), validate: { isIn: [[...CODES_CATALOGUE, ...CODES_CATALOGUE_ENSEIGNANT]] } },
+        periode_debut: { type: DataTypes.DATEONLY },
+        periode_fin: { type: DataTypes.DATEONLY },
+        reference_creation: { type: DataTypes.CHAR(36), validate: { isUUID: 4 } },
         libelle_libre: { type: DataTypes.STRING(LIBELLE_DEMANDE_MAX) },
         mode_delivrance: { type: DataTypes.STRING(12), validate: { isIn: [MODES_DELIVRANCE] } },
         pret_guichet_le: { type: DataTypes.DATE },
@@ -83,7 +88,25 @@ export const DemandeDocument = sequelize.define(
         id_document: { type: DataTypes.INTEGER, allowNull: true },
         creee_par: { type: DataTypes.INTEGER, allowNull: true },
     },
-    options("DemandesDocuments")
+    options("DemandesDocuments", {
+        indexes: [{ name: "demande_document_reference_creation", unique: true, fields: ["id_user", "profil_demandeur", "reference_creation"] }],
+        validate: {
+            ancrageParProfil() {
+                if (this.profil_demandeur === "etudiant") {
+                    if (this.reference_creation != null || this.periode_debut != null || this.periode_fin != null
+                        || CODES_CATALOGUE_ENSEIGNANT.includes(this.code_catalogue)) throw new Error("Ancrage étudiant invalide.");
+                    return;
+                }
+                const travail = this.code_catalogue === TYPE_ATTESTATION_TRAVAIL;
+                if (!CODES_CATALOGUE_ENSEIGNANT.includes(this.code_catalogue) || !this.reference_creation
+                    || this.id_modele != null || this.libelle_libre != null
+                    || (travail && (!this.periode_debut || !this.periode_fin || this.periode_debut > this.periode_fin || this.usage != null))
+                    || (!travail && (this.periode_debut != null || this.periode_fin != null || !this.usage))) {
+                    throw new Error("Ancrage enseignant invalide.");
+                }
+            },
+        },
+    })
 );
 
 /** Une étape de la frise d'une demande : l'état atteint, son motif, qui et quand. */
