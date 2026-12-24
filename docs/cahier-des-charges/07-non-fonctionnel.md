@@ -34,7 +34,7 @@ Les points qui comptent le plus avant la première donnée de mineur : les droit
 
 ### Audit de sécurité QUA-19 (depuis le 22 déc.)
 
-C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 26 :
+C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 35 :
 
 | Ce qui est en place | Où | Provenance |
 |---|---|---|
@@ -50,7 +50,7 @@ C'est une lecture du code et des réglages, lot par lot ; le détail d'un consta
 | lecture des cookies : objet sans prototype | `main`, #665 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
 | alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | `main`, #667 (24 déc.) | lu, `main` |
 
-Table: Audit QUA-19 : ce qui est en place au 24 décembre, 23 h 26.
+Table: Audit QUA-19 : ce qui est en place au 24 décembre, 23 h 35.
 
 Un constat ouvert est corrigé avant d'être décrit ; son avis de sécurité est publié après la mise en ligne du correctif.
 
