@@ -19,6 +19,8 @@ export const construireTheme = (mode, langue, identite = {}) => {
     const clair = mode !== 'dark';
     const j = jetonsInterface(clair ? 'light' : 'dark', identite);
     const b = ds.boardBrut;
+    // Puces et boutons d'état : le texte MUI par défaut est blanc, sous 4,5:1 sur les lampes du sombre
+    const surEtat = clair ? ds.white : b.ground;
     return createTheme(
         {
             // L'arabe écrit la page de droite à gauche : MUI inverse placements et ornements (RI-42)
@@ -27,12 +29,12 @@ export const construireTheme = (mode, langue, identite = {}) => {
                 mode: clair ? 'light' : 'dark',
                 primary: { main: j.action, dark: j.action, contrastText: j.surAction },
                 secondary: { main: ds.brand.orange, contrastText: texteSur(ds.brand.orange) },
-                success: { main: clair ? ds.colors.success.text : b.live },
-                warning: { main: clair ? ds.colors.warning.text : b.delayed },
-                error: { main: clair ? ds.colors.danger.text : b.cancelled },
-                info: { main: clair ? ds.colors.info.text : j.focus },
+                success: { main: clair ? ds.colors.success.text : b.live, contrastText: surEtat },
+                warning: { main: clair ? ds.colors.warning.text : b.delayed, contrastText: surEtat },
+                error: { main: clair ? ds.colors.danger.text : b.cancelled, contrastText: surEtat },
+                info: { main: clair ? ds.colors.info.text : j.focus, contrastText: surEtat },
                 background: { default: j.fond, paper: j.papier },
-                text: { primary: j.texte, secondary: j.secondaire },
+                text: { primary: j.texte, secondary: j.secondaire, disabled: j.secondaire },
                 divider: j.filet,
                 action: { hover: j.entete, selected: j.selection },
             },

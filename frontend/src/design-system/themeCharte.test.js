@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { construireTheme, stylesGlobaux } from './themeCharte.js';
 import { ds } from './tokens.js';
+import { contraste } from '../../../shared/couleurs.js';
 
 const lire = (chemin) => fs.readFileSync(new URL(chemin, import.meta.url), 'utf8');
 
@@ -36,6 +37,21 @@ test('thème : MuiInputBase à 44 px sous (pointer: coarse) seulement', () => {
   const racine = construireTheme('light', 'fr').components.MuiInputBase.styleOverrides.root;
   assert.equal(racine['@media (pointer: coarse)'].minHeight, 44);
   assert.equal(racine.minHeight, undefined);
+});
+
+// Régression UIX-03 : le texte des puces d'état et le texte désactivé tiennent 4,5:1
+test('thème : contraste des puces d\'état et du texte désactivé, clair et sombre', () => {
+  for (const mode of ['light', 'dark']) {
+    const { palette } = construireTheme(mode, 'fr');
+    for (const nom of ['success', 'warning', 'error', 'info']) {
+      assert.ok(
+        contraste(palette[nom].contrastText, palette[nom].main) >= 4.5,
+        nom + ' en ' + mode,
+      );
+    }
+    assert.ok(contraste(palette.text.disabled, palette.background.paper) >= 4.5, 'désactivé sur papier ' + mode);
+    assert.ok(contraste(palette.text.disabled, palette.background.default) >= 4.5, 'désactivé sur fond ' + mode);
+  }
 });
 
 test('thème : surfaces de la charte, couleur de l\'école en action, sombre sur « ecran »', () => {
