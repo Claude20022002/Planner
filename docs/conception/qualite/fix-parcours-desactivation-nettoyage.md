@@ -6,7 +6,7 @@
 | Branche | `fix/parcours-desactivation-nettoyage` |
 | Rédigé par | session Claude (mission des conflits mobiles), le 2026-12-24, relevé sur `origin/main` à `9a646b43` |
 | Demandé par | coordinateur, consigne du 23 déc. à 23 h 54 (décision du chef vers 23 h 55) |
-| **Validé** | en attente du visa du coordinateur (correctif S, test seul, sans migration) |
+| **Validé** | **oui, par le coordinateur, le 24 déc. à 0 h 55**, tel qu'écrit (identifiant unique par essai et `finally` gardé) |
 
 ## 1. Défaut et critère de « terminé »
 
@@ -61,3 +61,7 @@ Le ménage se vérifie dans la même passe : après les deux essais, `GET /api/u
 ## 6. Après le correctif de la recherche des comptes
 
 **Oui, le contournement de `f303b838` sera à retirer** quand `fix/adm-comptes-recherche` et #608 seront sur `main`. La boucle « page suivante » deviendra : taper l'adresse de l'enseignante dans la recherche, attendre la réponse de `GET /api/users?…recherche=…`, puis trouver sa ligne. Ce sera un petit correctif de test à part, après les deux fusions. Je ne le fais pas ici.
+
+## 7. Écart de forme à l'écriture du code
+
+Entourer « le reste du premier test » d'un `try` réindenterait les lignes de l'enseignante (87 à 91), celles que #608 change : il y aurait conflit, contrairement au § 2. Le corps du `try` n'est donc **pas réindenté**, et un commentaire le dit. La réindentation viendra avec le petit correctif du § 6, après la fusion de #608. Le comportement reste celui du plan. Vérifié : `git merge-tree` avec `origin/feat/edt-09-e2-lecture` ne donne aucun conflit.
