@@ -48,3 +48,11 @@ test('sans heures prévues, les heures placées seules ; hors des pas, rien', ()
   assert.equal(messageDuPas(tDe(fr), 'fr', 'autre', chiffres, 'groupe'), '');
   assert.equal(resumeIndicateurs(tDe(fr), 'fr', null, 'groupe'), '');
 });
+
+// Correctif du 24 déc. (capture du chef) : avec 0 heure prévue, l'écran disait « 3 h sur 0 h »
+test('aucune heure prévue : le texte le dit, sans « sur 0 h »', () => {
+  const aucunPrevu = { ...chiffres, conflits: 0, seancesPlacees: { heures_placees: 3, heures_prevues: 0 } };
+  assert.equal(valeurPlacees(tDe(fr), 'fr', aucunPrevu, 'groupe'), '3 h, aucune heure prévue');
+  assert.equal(resumeIndicateurs(tDe(fr), 'fr', aucunPrevu, 'groupe'), 'Heures placées : 3 h, aucune heure prévue. Conflits : 0.');
+  assert.ok(!valeurPlacees(tDe(ar), 'ar', aucunPrevu, 'groupe').includes('من 0'));
+});
