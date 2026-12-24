@@ -6,6 +6,8 @@ jest.mock('../src/documents/demandesApi', () => ({
   envoyerDemande: jest.fn(), listerDemandes: jest.fn(), lireDemande: jest.fn(),
   listerModelesDemandables: jest.fn(async () => ({ data: [{ id: 1, titre: 'Bulletin' }] })),
   lireDocumentDelivre: jest.fn(), telechargerPdfDemande: jest.fn(),
+  lireCatalogueEnseignant: jest.fn(async () => ({ data: [], creation_active: true })),
+  envoyerDemandeEnseignant: jest.fn(),
 }));
 
 const routeur = {};

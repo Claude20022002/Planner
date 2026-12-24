@@ -23,7 +23,7 @@ export const prorataHeuresPrevues = (heures, periode, { debut, fin }) => {
 const avecFiliere = { model: Filiere, as: "filiere", attributes: ["cycle"], required: false };
 const attributsGroupe = ["id_groupe", "id_filiere", "niveau"];
 const couple = (g) => ({ id_filiere: g.id_filiere, niveau: g.niveau, cycle: g.filiere?.cycle ?? null });
-const dansPortee = (user, g) => g && objetDansPortee(user, [couple(g)], DROIT_LECTURE);
+const dansPortee = (user, g) => g && (droitSansPortee(user, DROIT_LECTURE) || objetDansPortee(user, [couple(g)], DROIT_LECTURE));
 const avecPeriode = ({ debut, fin }) => ({
     model: Periode, as: "periode", attributes: ["date_debut", "date_fin"], required: true,
     where: { date_debut: { [Op.lte]: fin }, date_fin: { [Op.gte]: debut } },

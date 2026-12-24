@@ -76,7 +76,7 @@ export const lireIndicateurs = async (req, res) => {
             code: "PERIODE_TROP_LONGUE",
         });
     }
-    const resultat = await lireIndicateursStudio(req.user, { type: vue[1], id }, { debut, fin });
+    const resultat = await lireIndicateursStudio(req.lecteurStudio, { type: vue[1], id }, { debut, fin });
     if (!resultat) return res.status(404).json({ message: "Ressource introuvable", error: "Ressource introuvable" });
     return res.json(resultat);
 };
