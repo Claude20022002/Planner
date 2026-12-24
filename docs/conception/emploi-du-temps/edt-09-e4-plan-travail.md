@@ -64,6 +64,8 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, q
 
 **Point de relecture d'écran pour E4** (relevé le 24 déc. avec les correctifs d'E3b, sans changement avant E4, coordinateur) : une carte du volet Changements dont le cours n'a pas de libellé affiche encore « Séance {{id}} » (`lot.seance`), donc un identifiant. La relecture d'E4 (grille du § 9 des règles, point 10) dit ce qui le remplace.
 
+**Mise en page à 1 280 px, à reprendre dans E4a** (relevé le 24 déc. par la CI de #654) : avec le menu de l'application et le volet Changements, la zone de la grille fait moins de 700 px à 1 280 px, et la semaine passe en liste (`useZoneEtroite`, seuil de la vision, § 3.14). C'est la limite connue de la PR d'E3b ; en attendant, les parcours d'E2 et d'E3 ouvrent la grille à 1 440 px. E4a propose au coordinateur une mise en page où la grille tient à 1 280 px (volet repliable ou plus étroit, par exemple), sans changer le seuil, puis remet un parcours de la grille à 1 280 px.
+
 ## 4. Les pas, dans l'ordre
 
 **Pas 0. Connexion du parcours à un build** (S, avant tout code d'écran ; peut commencer avant la fusion d'E3b). La nuit du 24 déc., le build servi par `vite preview` refusait la connexion du parcours (`TOKEN_MISSING`), même avec le nom du cookie CSRF du développement. E2 avait pourtant mesuré sur un build le 23 déc. (`bench/studio/mesures.md`). Deux causes à vérifier, dans l'ordre :
