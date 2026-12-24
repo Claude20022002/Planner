@@ -8,7 +8,7 @@ import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
 import { useAuth } from '../auth/AuthContext';
 import ActionsSeance from '../enseignant/seance/ActionsSeance';
-import { textesSeance } from '../enseignant/seance/textes';
+import { textesSeance, titreSeance } from '../enseignant/seance/textes';
 import { deA, heure } from '../quand';
 import useMaintenant from '../hooks/useMaintenant';
 import { CIBLE_TACTILE, couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
@@ -81,7 +81,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
         <Appui
           onPress={() => setActions(true)}
           accessibilityRole="button"
-          accessibilityLabel={tx.actions}
+          accessibilityLabel={`${tx.actions}, ${titreSeance(s)}`}
           style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }}
           className="items-center justify-center rounded-pilule"
           exterieur="mr-1"

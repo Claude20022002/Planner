@@ -1,6 +1,6 @@
 // Rôle : accessibilité de la carte de séance de l'enseignant (MOB-16, lot 1b ; revue d'accessibilité de la nuit
 // du 24 déc.). M1 : le bouton « Actions de la séance » est hors de la zone touchable de la carte, donc atteint
-// par le lecteur d'écran (WCAG 4.1.2 et 2.1.1).
+// par le lecteur d'écran (WCAG 4.1.2 et 2.1.1). M2 : chaque bouton nomme sa séance.
 import { aujourdhui } from '../../shared/dates.js';
 
 let session = null;
@@ -49,4 +49,9 @@ test('M1 : un étudiant n’a toujours qu’une zone, la carte', async () => {
   const rendu = await monter(CarteSeance, { seance: seance(), onPress: jest.fn() });
   expect(zonesBouton(rendu)).toHaveLength(1);
   expect(zonesBouton(rendu).filter(estActions)).toHaveLength(0);
+});
+
+test('M2 : chaque bouton des actions nomme sa séance', async () => {
+  const rendu = await monter(CarteSeance, { seance: seance({ course: 'Cours B', group: 'Groupe TD2' }), onPress: jest.fn() });
+  expect(zonesBouton(rendu).filter(estActions).map((n) => n.props.accessibilityLabel)).toEqual([`${TX.actions}, Cours B, Groupe TD2`]);
 });

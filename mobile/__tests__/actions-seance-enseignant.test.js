@@ -50,6 +50,8 @@ const seanceFuture = (extra = {}) => {
   return seanceDuJour({ date, start: parJour(date, 9, 0), end: parJour(date, 10, 0), peutAppeler: false, ...extra });
 };
 const etiquetteCarte = (s) => `${deA(s.startLabel, s.endLabel, 'fr', { majuscule: true })}, ${s.course}, ${s.courseType}, ${s.room}, ${s.teacher}`;
+/** Nom du bouton des actions d'une carte : il nomme sa séance (revue d'accessibilité, M2) */
+const nomActions = (s, tx = TX) => `${tx.actions}, ${titreSeance(s)}`;
 /** Appui qui porte exactement cette étiquette, le plus profond : jamais la carte qui l'englobe */
 const bouton = (rendu, libelle) => {
   const trouves = rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityLabel === libelle);
@@ -79,7 +81,7 @@ const serveur = () => {
 const monterCarte = (seance, props = {}) => monter(CarteSeance, { seance, onPress: jest.fn(), ...props });
 const ouvrir = async (seance, props) => {
   const rendu = await monterCarte(seance, props);
-  await act(async () => bouton(rendu, TX.actions).props.onPress());
+  await act(async () => bouton(rendu, nomActions(seance)).props.onPress());
   await act(async () => {});
   return rendu;
 };
@@ -115,12 +117,12 @@ describe('carte de séance', () => {
     const seance = seanceDuJour();
     const onPress = jest.fn();
     const rendu = await monterCarte(seance, { onPress });
-    expect(parEtiquette(rendu, TX.actions)).toHaveLength(1);
+    expect(parEtiquette(rendu, nomActions(seance))).toHaveLength(1);
     await act(async () => bouton(rendu, etiquetteCarte(seance)).props.onPress());
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(texteEcrit(rendu)).not.toContain(TX.declarerAbsence);
     expect(client.planner).not.toHaveBeenCalled();
-    await act(async () => bouton(rendu, TX.actions).props.onPress());
+    await act(async () => bouton(rendu, nomActions(seance)).props.onPress());
     await act(async () => {});
     expect(texteEcrit(rendu)).toContain(titreSeance(seance));
     expect(texteEcrit(rendu)).toContain(rappelSeance(seance, 'fr'));
@@ -135,7 +137,7 @@ describe('carte de séance', () => {
     const onPress = jest.fn();
     const seance = seanceDuJour({ peutAppeler: false, teacherId: null });
     const rendu = await monterCarte(seance, { onPress });
-    expect(bouton(rendu, TX.actions)).toBeUndefined();
+    expect(bouton(rendu, nomActions(seance))).toBeUndefined();
     expect(texteEcrit(rendu)).not.toContain(TX.actions);
     await act(async () => bouton(rendu, etiquetteCarte(seance)).props.onPress());
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -144,8 +146,9 @@ describe('carte de séance', () => {
 
   test('sans session connue : pas de bouton d’actions', async () => {
     session = null;
-    const rendu = await monterCarte(seanceDuJour());
-    expect(bouton(rendu, TX.actions)).toBeUndefined();
+    const seance = seanceDuJour();
+    const rendu = await monterCarte(seance);
+    expect(bouton(rendu, nomActions(seance))).toBeUndefined();
   });
 
   test('co-enseignant : l’appel et l’absence, jamais le report ni la lecture de ses demandes', async () => {
@@ -188,7 +191,7 @@ describe('carte de séance', () => {
     );
     const rendu = await monter(DeuxCartes);
     const cartes = rendu.root.findAllByType(CarteSeance);
-    const actions = cartes[1].findAll((n) => typeof n.type !== 'string' && typeof n.props.onPress === 'function' && n.props.accessibilityLabel === TX.actions)[0];
+    const actions = cartes[1].findAll((n) => typeof n.type !== 'string' && typeof n.props.onPress === 'function' && n.props.accessibilityLabel === nomActions(seconde))[0];
     await act(async () => actions.props.onPress());
     await act(async () => {});
     expect(client.planner).toHaveBeenCalledWith('/demandes-report/enseignant/7');
@@ -443,7 +446,7 @@ describe('en anglais', () => {
       return Promise.resolve([]);
     });
     const rendu = await monterCarte(seance);
-    await act(async () => bouton(rendu, TX_EN.actions).props.onPress());
+    await act(async () => bouton(rendu, nomActions(seance, TX_EN)).props.onPress());
     await act(async () => {});
     expect(bouton(rendu, APPEL_EN)).toBeUndefined();
     expect(bouton(rendu, TX_EN.demanderReport)).toBeDefined();
