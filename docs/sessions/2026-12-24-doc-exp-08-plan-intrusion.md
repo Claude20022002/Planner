@@ -24,6 +24,7 @@ Pas de code cette nuit : trois plans écrits et commités, tous **au visa du che
 - `d234e939` : plan d'EXP-08.
 - `8274df37` : plan court de la lecture des cookies.
 - Poussée par le coordinateur à 1 h 33 (`8274df37`).
+- Branche à part `fix/qua-19-en-tete-hote` (dossier `travaux-planner\qua-19-en-tete-hote`, depuis `origin/main` 9a646b43), consigne du coordinateur à 1 h 42 : `51c0568f`, plan court de l'en-tête d'hôte fixé par le relais du site ([fix-qua-19-en-tete-hote.md](../conception/exploitation/fix-qua-19-en-tete-hote.md)), au visa du chef. Pas de code.
 - Hors du dépôt (`travaux-planner\boites\securite\`, règle de QUA-19) : relevés d'E3a, d'E3b et de #615 ; état de QUA-19 ; tri du stock CodeQL de `main` (273 alertes) ; relevé et brouillon d'avis de la **faille n° 1, gravité haute, avis privé** (en tête du bilan du matin).
 
 ## Vérifié
@@ -51,6 +52,7 @@ Pas de code cette nuit : trois plans écrits et commités, tous **au visa du che
 | 3 | Droits de lecture du studio par rôle (relevé privé d'E3a) | celle du relevé | au chef (bilan du matin) |
 | 4 | Plans courts des portées et des cookies | les viser | au chef |
 | 5 | EXP-08, questions 1 à 7 (cible, outils, modèle et budget de Strix, k6, machine louée, seuils, charge cible) | celles du plan | au chef |
+| 7 | Plan court de l'en-tête d'hôte (`fix/qua-19-en-tete-hote`, `51c0568f`) | le viser ; corriger aussi l'ancien relais d'entrée (question 1 du plan) | au chef |
 | 6 | Exclure `js/missing-rate-limiting` de CodeQL ; puis CodeQL et gitleaks requis ; motifs génériques des secrets | oui | au chef |
 
 ## État laissé
