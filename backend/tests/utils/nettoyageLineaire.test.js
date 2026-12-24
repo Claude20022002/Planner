@@ -14,7 +14,7 @@ import { planDImport } from "../../services/studio/natureQuestionnaire.js";
 import { lireDescription, lireEtiquettes, lireTitre } from "../../services/studio/reglages.js";
 import { modifierIdentite } from "../../services/etablissement/identite.js";
 
-// 50 000 caractères : plusieurs secondes avec une expression quadratique, quelques millisecondes sinon.
+// 50 000 caractères : chaque appel doit rester sous la borne de durée.
 const N = 50_000;
 const CHEVRONS = "<".repeat(N);
 const DUREE_MAX_MS = 200;
@@ -137,10 +137,10 @@ describe("Chaque appel reste rapide sur un texte piégé", () => {
     });
 });
 
-describe("Aucune expression de nettoyage quadratique dans le code", () => {
+describe("Le nettoyage des balises passe par l'utilitaire partagé", () => {
     const racine = join(dirname(fileURLToPath(import.meta.url)), "../../..");
     const dossiers = ["backend/services", "backend/utils", "backend/controllers", "backend/routes", "shared", "mobile/src", "frontend/src"];
-    const QUADRATIQUE = "<[^>]*>";
+    const ANCIEN_MOTIF = "<[^>]*>";
 
     const fichiers = (dossier) => readdirSync(dossier).flatMap((nom) => {
         const chemin = join(dossier, nom);
@@ -151,7 +151,7 @@ describe("Aucune expression de nettoyage quadratique dans le code", () => {
 
     test("le motif « <[^>]*> » n'apparaît plus (studio, médias, sections, génération par l'IA compris)", () => {
         const trouves = dossiers.flatMap((d) => fichiers(join(racine, d)))
-            .filter((f) => readFileSync(f, "utf8").includes(QUADRATIQUE))
+            .filter((f) => readFileSync(f, "utf8").includes(ANCIEN_MOTIF))
             .map((f) => relative(racine, f));
         expect(trouves).toEqual([]);
     });
