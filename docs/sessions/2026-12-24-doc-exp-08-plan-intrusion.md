@@ -52,8 +52,8 @@ Pas de code cette nuit : trois plans écrits et commités, tous **au visa du che
 | 3 | Droits de lecture du studio par rôle (relevé privé d'E3a) | celle du relevé | au chef (bilan du matin) |
 | 4 | Plans courts des portées et des cookies | les viser | au chef |
 | 5 | EXP-08, questions 1 à 7 (cible, outils, modèle et budget de Strix, k6, machine louée, seuils, charge cible) | celles du plan | au chef |
-| 7 | Plan court de l'en-tête d'hôte (`fix/qua-19-en-tete-hote`, `51c0568f`) | le viser ; corriger aussi l'ancien relais d'entrée (question 1 du plan) | au chef |
 | 6 | Exclure `js/missing-rate-limiting` de CodeQL ; puis CodeQL et gitleaks requis ; motifs génériques des secrets | oui | au chef |
+| 7 | Plan court de l'en-tête d'hôte (`fix/qua-19-en-tete-hote`, `51c0568f`) | le viser ; corriger aussi l'ancien relais d'entrée (question 1 du plan) | au chef |
 
 ## État laissé
 
