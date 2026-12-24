@@ -1,3 +1,4 @@
+// Questionnaires du studio et migration de leur nature.
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { ConfigurationEtablissement, QuestionQuiz, SessionQuiz } from "../../models/index.js";
@@ -26,7 +27,7 @@ const jourDe = (valeur) => {
 };
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     prof = await createUser("enseignant");
     collegue = await createUser("enseignant");
     [p, c] = await Promise.all([loginAs(prof), loginAs(collegue)]);

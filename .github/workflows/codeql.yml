@@ -1,0 +1,59 @@
+name: CodeQL
+
+# Rôle : analyse du code par CodeQL (QUA-19, D2, plan validé le 23 déc. 2026) : JavaScript et
+# TypeScript (serveur, site, mobile, vitrine, scripts), Java (solveur) et les workflows eux-mêmes.
+# Requêtes « security-extended » (plus strictes que celles par défaut). Les alertes vont dans l'onglet
+# Security, privé pour ce qui n'est pas corrigé. Le chef rend ces contrôles requis après un premier
+# passage vert et le traitement des alertes hautes (question 11).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1" # chaque lundi : de nouvelles requêtes peuvent trouver du code ancien
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyser:
+    name: CodeQL (${{ matrix.langage }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        langage: [javascript-typescript, java-kotlin, actions]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Sans compilation (build-mode none) : le solveur n'a pas à être construit pour être lu
+      - name: Préparer CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.langage }}
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - docs/**
+              - kit-video-planner/**
+              - research_notes/**
+              - reports/**
+              - "**/target/**"
+              - "**/dist/**"
+
+      - name: Analyser
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /langage:${{ matrix.langage }}
