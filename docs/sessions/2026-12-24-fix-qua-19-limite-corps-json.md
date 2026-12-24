@@ -29,6 +29,7 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 | 22 h 33 | Alerte CodeQL n° 286 de #665 rejetée comme faux positif (plan des cookies, § 12). |
 | avant 22 h 39 | **Exception** à « sans `--admin` » pour #663, #664, #665 et #642 : une à une, CI verte. |
 | 23 h 28 | Visa du plan de la limite des corps JSON ; retrait des quatre dossiers de travail. |
+| 23 h 52 | Visa de l'avenant A1 à A4 du plan des corps JSON (§ 9) : 1 Mo général, 10 Mo pour les cinq imports, 2 Mo pour les projets, plafond de 1 000 lignes pour l'import de comptes. |
 
 ## Fait
 
@@ -36,6 +37,8 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 - Avant la première fusion, simulation des quatre squash dans l'ordre (`git merge-tree`) : aucun conflit. Avant #642, nouvelle simulation sur le `main` du moment (#667 et #670 entrés) : aucun conflit, et les deux relais Nginx combinés gardent l'en-tête de #663 et les libellés de #642.
 - `fix/qua-19-limite-corps-json` : `e7de5a1e` (plan), `1efef5cc` (visa, repères sur `main`), puis cette fiche ; branche replacée sur `aeb497e1` (jamais poussée).
 - Relecture de l'isolation de `feat/iag-02-i3-cache` (`37141e54`, puis `88157580`) : **prête**, rendue à la session de l'étape 3. Le test des lignes gelées que j'avais proposé est fait par elle (`88157580`), et elle a réduit les salles à leurs champs.
+- Relecture de sécurité de #671 (ADM-01 lot d, `7aa8a94f`), confiée par le coordinateur à 23 h 50 : **conforme**, avec une recommandation (R1 : refuser par un test toute règle vide de `DROITS_PAGES`). Verdict dans `boites\securite\2026-12-24-2353-verdict-671-adm-01d.md`.
+- Mesure du § 5 : `bench/qua-19/mesurer-corps.mjs` (`a742c8ee`), lancée hors ligne ; résultat et avenant au § 9 du plan.
 - Dossiers retirés : `qua-19-en-tete-hote`, `qua-19-portees-ecole`, `qua-19-lecture-cookies`, `qua-19-durcissement-serveur`. Leurs jonctions `backend\node_modules` ont été ôtées d'abord ; leur cible `mob-presentation\backend\node_modules` est intacte (438 entrées avant et après).
 
 ## Vérifié
@@ -54,7 +57,7 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 | N° | Question | Proposition | État |
 |---|---|---|---|
 | 1 | Mesure du plan JSON, avatar : borne calculée au lieu d'une image encodée | borne calculée, écrite à côté du résultat | **acceptée** (chef, 24 déc. soir) |
-| 3 | Avenant A1 à A4 du plan JSON (§ 9) : 1 Mo général, 10 Mo pour les cinq imports, 2 Mo pour les projets, plafond de 1 000 lignes pour l'import de comptes | celle du § 9 | attend le chef |
+| 3 | Avenant A1 à A4 du plan JSON (§ 9) : 1 Mo général, 10 Mo pour les cinq imports, 2 Mo pour les projets, plafond de 1 000 lignes pour l'import de comptes | celle du § 9 | **visé** (chef, 23 h 52) |
 | 2 | Mesure du plan JSON : champs sans longueur maximale dans le code (équipements d'une salle, textes d'une question de quiz, champs d'un projet de filière) | prendre la longueur de la colonne en base quand elle existe (`VARCHAR(255)` par défaut) ; pour une liste ou un `TEXT` sans borne, une valeur haute écrite dans le script et affichée avec le résultat : 20 équipements de 255 caractères ; énoncé et explication de 5 000 caractères, 8 choix de 1 000 | **acceptée** (chef, 24 déc. soir) |
 
 ## État laissé
@@ -62,7 +65,7 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 - État des fonctions, pour `suivi.md` (le prochain coordinateur le reporte) :
   - QUA-19, durcissement du serveur : **#642 fusionnée** (lots 1a à 5) ; mise en production à faire (production à `61fde397`), puis recette du lot 3 et vérification du profil SMTP (lot 1b) ;
   - QUA-19, correctifs courts : **#663, #664, #665 fusionnées** ; alerte des cookies fermée ;
-  - QUA-19, limite des corps JSON : plan visé (23 h 28) ; mesure du § 5 faite (`a742c8ee`, `bench/qua-19/mesurer-corps.mjs`) ; **avenant A1 à A4 (§ 9) au visa du chef** ; aucun code ;
+  - QUA-19, limite des corps JSON : plan visé (23 h 28) ; mesure du § 5 faite (`a742c8ee`, `bench/qua-19/mesurer-corps.mjs`) ; avenant A1 à A4 (§ 9) **visé à 23 h 52** ; code à faire, test d'abord ;
   - EXP-08 : plan complet (plafond de Strix fixé) ; attend E3.
 - Sur GitHub : `doc/exp-08-plan-intrusion` (`a9e28c75`) et l'avenant `0f51545b` sont poussés ; `fix/qua-19-limite-corps-json` ne l'est pas.
 - Dossiers QUA-19 encore présents et non touchés ce soir : `fix-qua-19-nettoyage-textes` (#658 fusionnée), `qua-19-audit-securite`, `qua-19-codeql-faux-positifs` (#657 fusionnée), `qua-19-garde-mobile`, `qua-19-lot-b`, `qua-19-lot-c`, `qua-19-lots-3-5`. Leur ménage reste à proposer au chef, jonctions d'abord.
@@ -70,10 +73,11 @@ Faire le point des PR de sécurité, faire trancher les questions en attente, fu
 ## Reste à faire, dans l'ordre
 
 1. Relire la CI de `main` sur `aeb497e1` ; en cas de rouge, trouver si la combinaison des PR en est la cause.
-2. Plan JSON : avenant A1 à A4 du § 9 au visa du chef, puis le code, test d'abord (§ 6, plus le test du plafond de l'import de comptes si A4 est accepté).
-3. Après la mise en production (par le chef) : recette du lot 3 « deux adresses, deux compteurs » sur le serveur, en lecture seule et avec l'accord du chef dans la session.
-4. EXP-08, quand E3 est fusionnée.
-5. Plan de durcissement du serveur (relais intermédiaire, Traefik) : sur consigne.
+2. Plan JSON, code (plan visé, avenant A1 à A4 compris) : d'abord les tests rouges (§ 6, et le plafond de 1 000 lignes de l'import de comptes), puis `backend/middleware/lecteursCorps.js` (1 Mo, 100 Ko pour les formulaires, 10 Mo pour les cinq imports montés avant le lecteur général, 2 Mo pour les projets), le 413 en français et le validateur de l'avatar. `app.js` ne grossit pas.
+3. Mission suivante de l'équipe 6 : `routes.declarees` d'ADM-01, dans une session neuve (accord du coordinateur, question au chef).
+4. Après la mise en production (par le chef) : recette du lot 3 « deux adresses, deux compteurs » sur le serveur, en lecture seule et avec l'accord du chef dans la session.
+5. EXP-08, quand E3 est fusionnée.
+6. Plan de durcissement du serveur (relais intermédiaire, Traefik) : sur consigne.
 
 ## Commandes pour le chef de projet
 
@@ -91,10 +95,11 @@ dossier travaux-planner\qua-19-limite-corps-json) et le plan visé
 docs/conception/qualite/fix-qua-19-limite-corps-json.md ; puis la note
 travaux-planner\boites\securite\2026-12-24-2233-decisions-chef-soir.md.
 Fait : #663, #664, #665 et #642 fusionnées (exception --admin du chef, 24 déc.) ; alerte CodeQL
-des cookies fermée ; plan de la limite des corps JSON visé à 23 h 28 ; plafond de Strix fixé (10 $).
+des cookies fermée ; plan de la limite des corps JSON visé (23 h 28, avenant 23 h 52) ; plafond de
+Strix fixé (10 $) ; #671 relue, conforme.
 D'abord : relire la CI de main sur aeb497e1.
-Ensuite : mesure du § 5 faite ; faire viser l'avenant A1 à A4 du § 9 du plan, puis coder,
-test d'abord.
+Ensuite : le plan et son avenant A1 à A4 (§ 9) sont visés ; coder, tests rouges d'abord.
+main est gelé jusqu'à la publication des images : ne rien demander à pousser sur main.
 Ne prends rien d'autre sans consigne du coordinateur.
 Règles : pas de code hors du plan visé ; aucun détail d'une faille ouverte hors de
 travaux-planner\boites\securite\ ; serveur en lecture seule, après accord du chef dans ta
