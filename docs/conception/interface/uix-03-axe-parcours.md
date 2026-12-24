@@ -147,7 +147,9 @@ Un parcours vert aujourd'hui peut devenir rouge dès qu'axe-core regarde la page
 
 ## 11. Hors périmètre
 
-Recette de la version C (après le lot 13e). Tout fichier de `mobile/`. Connexion et `frontend/src/components/auth/`. Dépendance, couleur hors charte, WCAG 2.2, refactor d'une fonction d'audit commune, rallumage du drapeau des devoirs fichier, `suivi.md`.
+Recette de la version C (après le lot 13e). Tout fichier de `mobile/`. Connexion et `frontend/src/components/auth/`. Dépendance, couleur hors charte, WCAG 2.2, rallumage du drapeau des devoirs fichier, `suivi.md`.
+
+**Écart accepté (relecture du coordinateur, 24 déc. au matin).** La fonction commune `verifierAxe(page, selecteur = "main")` de `frontend/tests/parcours/outils.cjs` (#633) reste : elle charge axe-core 4.10.3, lance les étiquettes `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` et attend que la liste des violations soit vide (`expect.poll`). Les parcours qui restent l'appellent au lieu de recopier l'appel. Ce qui reste hors périmètre : en changer la signature ou les étiquettes sans relire tous les parcours qui l'appellent.
 
 ## 12. Relevé repris le 24 déc. (équipe 7, nuit)
 
