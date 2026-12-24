@@ -7,7 +7,7 @@
 | Branche | `fix/recherche-comptes`, dossier `..\travaux-planner\recherche-comptes`, depuis `origin/main` (`fa50a4e4`) |
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-24 |
 | Taille | M : deux routes de liste, deux écrans, sans migration |
-| **Validé** | à viser par **le chef** : la recherche des étudiants passe par le filtre de portée (sécurité) |
+| **Validé** | **par Claude20022002 le 2026-12-24** (outil de questions, « Je valide tel quel ») ; visé par le chef, car la recherche des étudiants passe par le filtre de portée (sécurité) |
 
 ## 1. Le défaut
 
