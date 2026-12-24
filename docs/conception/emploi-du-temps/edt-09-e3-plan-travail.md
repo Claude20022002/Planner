@@ -65,6 +65,8 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E3 se code, q
 | Lot inverse (« Annuler ce lot »), historique, écart au publié, publication | E6 |
 | Changer la salle ou l'enseignant depuis l'écran | E4 et N-b (le serveur l'accepte dès E3, question 4) |
 
+**Point ouvert pour E4** (relevé par le parcours de l'équipe 4, 24 déc.) : en mode clic, une fois une séance choisie, un clic sur une case qui contient déjà une séance choisit cette autre séance au lieu d'y déposer la première, parce que la carte arrête l'événement. C'est le geste de choix d'E2, et il reste tel quel en E3 ; au glisser, le dépôt se fait bien sur toute la case. E4 (« Déplacer vers… », clavier) dira si un compte qui écrit, une séance déjà choisie, dépose plutôt sur la case de la carte cliquée.
+
 ## 4. Les pas, dans l'ordre
 
 Deux PR de taille M, la seconde au-dessus de la première (question 12).
