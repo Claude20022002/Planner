@@ -1,6 +1,8 @@
-// Rôle : vérifier le contrat des cartes et la revalidation pure de l'état final d'un lot.
+// Rôle : vérifier le contrat des cartes, les droits de forçage et la revalidation d'un lot.
 import { evaluer, indexerJeu } from "../../../shared/planning/verdict/index.js";
-import { estForcable, jeuFinal, validerCartes, versionChangee } from "../../services/planning/studio/lots.js";
+import { dansEtablissement } from "../../contexte/etablissement.js";
+import { appliquerLot, estForcable, jeuFinal, validerCartes, versionChangee } from "../../services/planning/studio/lots.js";
+import { compte } from "../habilitations/compte.js";
 
 const date = "2027-01-11";
 const maj = "2026-12-20T10:00:00.000Z";
@@ -61,4 +63,19 @@ test("le studio applique la forçabilité du verdict et exclut toute référence
     expect(estForcable({ code: "conflit_salle" })).toBe(true);
     expect(estForcable({ code: "salle_requise", forceable: false })).toBe(false);
     expect(estForcable({ code: "introuvable" })).toBe(false);
+});
+
+test("un planificateur limité à une filière reçoit 403 s'il force une séance de sa filière", async () => {
+    const planificateur = compte(["resp_planification"], [{ role: "resp_planification", type: "filiere", id_filiere: 9 }]);
+    const seance = { ...avant, updatedAt: new Date(maj), id_affectation: carte.seance.id, id_groupe: 8 };
+    const contexte = {
+        sequelize: { transaction: async (_options, executer) => executer({ LOCK: { UPDATE: "UPDATE" } }) },
+        modeles: {
+            Affectation: { primaryKeyAttribute: "id_affectation", findAll: async () => [seance] },
+            Groupe: { findAll: async () => [{ get: () => ({ id_groupe: 8, id_filiere: 9 }) }] },
+        },
+    };
+    const cartes = validerCartes({ cartes: [{ ...carte, forcer: true, justification: "Exception temporaire" }] });
+    await expect(dansEtablissement(contexte, () => appliquerLot(cartes, planificateur)))
+        .rejects.toMatchObject({ status: 403, code: "DROIT_REQUIS" });
 });
