@@ -5,7 +5,7 @@
 | Module | [UIX](../../plan/modules/UIX-interface.md) · fonction en partie |
 | Branche | `test/uix-03-axe-parcours` |
 | Rédigé par | agent de Cursor, le 2026-12-14 |
-| **Validé** | en attente du coordinateur |
+| **Validé** | par le coordinateur de nuit le 24 déc. 2026 à 1 h 29 (taille S/M, sans migration ni sécurité ni choix de produit) ; questions 1 à 3 selon les propositions ; en plus du § 12 : une violation dont le correctif tombe dans un fichier d'une autre équipe passe en `test.fixme` avec un constat au coordinateur |
 
 Relevé sur `origin/main` (`d3d6f65f`). Aucun code tant que la ligne « Validé » est vide. La recette de la version C reste après le lot 13e.
 
