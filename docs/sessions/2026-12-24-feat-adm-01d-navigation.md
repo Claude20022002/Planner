@@ -10,11 +10,11 @@
 
 ## Objectif de la session
 
-Le lot d d'ADM-01 : le site lit les droits nommés au lieu de l'ancienne valeur `role`. Il range ses rubriques dans les douze applications par rôle et garde chaque page par un droit. D'abord le plan de travail, au visa du chef parce qu'il touche les droits. En attendant le visa, l'inventaire des écrans par rôle, avec l'équipe 7. Aucun code.
+Le lot d d'ADM-01 : le site lit les droits nommés au lieu de l'ancienne valeur `role`. Il range ses rubriques dans les douze applications par rôle et garde chaque page par un droit. D'abord le plan de travail, au visa du chef parce qu'il touche les droits. En attendant le visa, l'inventaire des écrans par rôle, avec l'équipe 7. Après le visa (24 déc., 10 h 03), le code, étape par étape.
 
 ## Plan
 
-[adm-01d-navigation.md](../conception/administration/adm-01d-navigation.md) : **écrit, commité seul, en attente du visa du chef**. Il s'appuie sur le plan d'ADM-01 (§ 4.5, visé le 6 déc.) et sur UIX-14 (visé le 20 déc.).
+[adm-01d-navigation.md](../conception/administration/adm-01d-navigation.md) : **visé par le chef le 24 déc. à 10 h 03** (Q1 à Q12 selon les propositions ; Q-U1 acceptée aussi) ; C1 à C3 tranchés comme proposé par le coordinateur de Cursor. Il s'appuie sur le plan d'ADM-01 (§ 4.5, visé le 6 déc.) et sur UIX-14 (visé le 20 déc.).
 
 ## Fait
 
@@ -22,6 +22,9 @@ Le lot d d'ADM-01 : le site lit les droits nommés au lieu de l'ancienne valeur 
 - `0f95a86d` : deux chiffres recomptés dans le plan. Le menu de l'administration a 29 entrées (30 avec les surveillances). Un compte administrateur système seul voit tout ce menu.
 - `7f5cc45b` : [inventaire des écrans par rôle](../conception/administration/adm-01d/inventaire-ecrans.md). Il dit ce que chaque rôle seul voit aujourd'hui. Il donne la matrice page × rôle après le lot d, calculée depuis `matrice.js` par un script de mon dossier temporaire, hors du dépôt. Il donne aussi la tâche la plus fréquente de chaque rôle et ce qui lui manque.
 - `66e73ec1` : plan, **Q11** (porte d'une rubrique « Corrections d'appel » dans Vie scolaire, si le chef accepte Q-U1 d'UIX-14) et **Q12** (la direction lit groupes et cours par `enseignants.fiche`) ; UIX-14 noté sur `main` (#577).
+- `9b468f1d` : le visa du chef inscrit dans le plan, seul.
+- `1995b56e` : le plan reçoit C1 à C3 et trois précisions de d1 (les jeux d'un seul côté gardés par le rôle, les fichiers de routes, les aides de préparation renvoyées en d2).
+- `c1eb0f22` : **d1, la garde par droit**. `droitsPages.js` (table page → droits), `PrivateRoute` qui la lit, `AccesRefuse` (Q4, trois langues), `App.jsx` passé de 569 à 68 lignes avec les routes rangées par application dans `routes/`. Plus aucune garde ne lit `user.role`. Tests : `droits.test.js` et Jest `droitsDuSite.test.js` ; `fiches.test.js` et `lignesDuVolet.test.js` lisent aussi les routes de `routes/`.
 - `fca48133` : inventaire, § 5 : croisement avec la colonne de l'équipe 7 (`15111a01`, `doc/uix-14-inventaire-roles`). Les points 1 et 2 sont déjà tranchés par UIX-14 (Q8, Q16) ; le point 3 devient Q11 ; aucun des écarts E1 à E6 des maquettes ne touche la porte.
 
 ## Constat principal
@@ -32,34 +35,35 @@ Aujourd'hui, seuls l'enseignant, l'étudiant et le compte `admin` repris peuvent
 
 - `node scripts/verifier-neutre.mjs` et le contrôle des données sensibles avant chaque commit : ils passent.
 - Les chiffres du plan ont été recomptés dans le code : 47 gardes par rôle dans `App.jsx` et 5 dans `routes/`, 6 gardes par droit, 104 droits dans la matrice, 29 entrées dans le menu de l'administration.
-- Aucun test lancé : rien que des documents. Le verrou des tests n'a pas été pris. Aucune base jetable : `planner_jetable_adm01d` (port 3316) n'a pas été créée, car il n'y a pas de code avant le visa.
+- d1 : tests unitaires du site, 419 tests, verts après correction de deux tests qui lisaient `App.jsx` comme texte (9 échecs avant, 0 après) ; Jest `droitsDuSite` et `tests/habilitations` (80 tests, verts) ; ESLint sans erreur sur les fichiers touchés ; `vite build` réussi (fichier `index` de 219,38 Ko compressés, à comparer en d3 avec `main`) ; les 100 adresses de routes d'avant et d'après sont les mêmes.
+- Aucun parcours lancé, verrou non pris. `planner_jetable_adm01d` pas encore créée (utile en d3).
 
 ## Écarts avec le plan
 
-Aucun : pas de code.
+Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un seul côté restent gardées par le rôle ; `routes/enveloppes.jsx` et `routes/gardes.jsx` créés en plus ; `estResponsable`, `peutPreparer` et `filieresGerables` passent aux droits en d2, avec le menu qui s'en sert.
 
 ## Questions
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| Q1 à Q12 | voir le plan, § 3 | chacune avec sa proposition | **au chef** (visa du plan) |
+| Q1 à Q12 | voir le plan, § 3 | chacune avec sa proposition | **acceptées** (visa du 24 déc.) |
 | I-1 | Observateur et supports de cours : aucune page | une rubrique dans Observation, avec UIX-14b | au chef, par le coordinateur |
-| I-2 | La direction ne lit ni les groupes ni les cours | repris en Q12 du plan | au chef, avec le visa |
+| I-2 | La direction ne lit ni les groupes ni les cours | repris en Q12 du plan | acceptée (Q12), codée en d1 |
 | I-3 | Fonctions de l'école (T2) : aucun écran | un lot d'ADM à part | au chef, par le coordinateur |
-| C1 à C3 | ordre avec #269 ; `routes/arrivee.js` ; `components/comptes/` | le lot d d'abord ; ces deux fichiers ne sont pas touchés | au coordinateur |
+| C1 à C3 | ordre avec #269 ; `routes/arrivee.js` ; `components/comptes/` | le lot d d'abord ; ces deux fichiers ne sont pas touchés | **tranchées ainsi** par le coordinateur de Cursor |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan de travail écrit (`d6292f93`), au visa du chef ; inventaire des écrans fait (`7f5cc45b`) ; aucun code.**
-- Branche locale, **non poussée**. Rien n'est à fusionner tant que le plan n'est pas visé. La pousser seule rendrait le plan lisible par le chef sur GitHub.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan visé (24 déc.) ; d1, la garde par droit, fait (`c1eb0f22`) ; d2 et d3 à faire.**
+- Branche poussée par le coordinateur jusqu'à `d13b68b1` ; les commits depuis sont locaux. Rien à fusionner avant d3.
 - Le coordinateur n'avait pas de session ouverte entre 1 h 09 et 1 h 20 : les rapports R0 et R1 sont dans `boites\coordinateur\entree\`, fichiers `…-0116-equipe5-r0-r1.md` et `…-0120-equipe5-r1-inventaire.md`.
 - Équipe 7 : les deux colonnes sont croisées (inventaire, § 5).
 - `fix/recherche-comptes` (PR #645) : CI relancée sur `faa7b229`, encore en cours à la rédaction de cette fiche. Son résultat va dans la fiche de ce correctif, pas ici.
 
 ## Reste à faire, dans l'ordre
 
-1. Le coordinateur relit le plan. Le chef le vise ou le corrige (Q1 à Q12).
-2. Après le visa : créer `planner_jetable_adm01d` (port 3316) ; coder d1, puis d2, puis d3, chacun dans son commit, les tests un à la fois sous le verrou du poste ; mesurer le poids avant et après.
+1. d2 : `catalogue.js` (douze applications, propriétaire d'abord), `layouts/navigation/` (menu de l'application ouverte, `navigation.jsx` retiré), `DashboardLayout.jsx`, aides de préparation aux droits, entrée « Corrections d'appel » si sa page existe (Q11), traductions.
+2. d3 : créer `planner_jetable_adm01d` (port 3316) ; parcours `navigationRoles.spec.cjs` et parcours existants sous le verrou du poste ; poids avant et après (Q8) ; ligne du module ADM.
 3. Avant la remise : `node scripts/verifier-neutre.mjs`, puis chercher l'adresse du serveur à la main.
 
 ## Commandes pour le chef de projet
@@ -79,10 +83,10 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le plan
 docs/conception/administration/adm-01d-navigation.md, son annexe adm-01d/inventaire-ecrans.md,
 et la fiche docs/sessions/2026-12-24-feat-adm-01d-navigation.md ; puis le plan d'ADM-01 (§ 4.5),
 UIX-14 (docs/conception/interface/uix-14-ecrans-roles.md, § 4.2 à 4.6) et backend/services/habilitations/matrice.js.
-Fait : plan (d6292f93, 0f95a86d, 66e73ec1 : Q1 à Q12), inventaire croisé avec l'équipe 7 (7f5cc45b, fca48133). Aucun code.
-Reste : vérifier que le plan est visé par le chef (ligne « Validé ») et lire ses réponses à Q1-Q12 ;
-puis coder d1 (garde par droit), d2 (catalogue et navigation), d3 (parcours navigationRoles.spec.cjs, poids).
+Fait : plan visé le 24 déc. (Q1 à Q12 comme proposé, C1 à C3 tranchés), inventaire croisé avec l'équipe 7,
+d1, la garde par droit (c1eb0f22 : droitsPages.js, PrivateRoute, AccesRefuse, routes/ par application).
+Reste : d2 (catalogue et navigation), puis d3 (parcours navigationRoles.spec.cjs, poids).
 Base jetable : planner_jetable_adm01d, port 3316. Tests lourds un à la fois, sous le verrou du poste.
-Règles : pas de code avant le visa ; questions avant toute supposition ; aucune donnée réelle ;
+Règles : code selon le plan visé ; questions avant toute supposition ; aucune donnée réelle ;
 git add fichier par fichier ; aucune ligne de co-auteur ; suivi.md non modifié ; jamais de git push.
 ```
