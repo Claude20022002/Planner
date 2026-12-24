@@ -26,7 +26,9 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
   const { enseignante, etudiants, motDePasse } = lireDonnees();
   await seConnecter(page, { email: enseignante.email, motDePasse, role: "enseignant" });
   await page.getByRole("link", { name: "Toutes les applications", exact: true }).last().click();
-  await page.getByRole("navigation", { name: "Applications disponibles" }).getByRole("heading", { name: "Quiz et jeux", exact: true }).getByRole("link").click();
+  // ADM-01 lot d : les quiz sont une rubrique de l'Espace enseignant
+  await page.getByRole("navigation", { name: "Applications disponibles" }).getByRole("heading", { name: "Espace enseignant", exact: true }).getByRole("link").click();
+  await page.getByRole("navigation", { name: "Menu", exact: true }).getByText("Mes quiz", { exact: true }).click();
   await expect(page).toHaveURL(/\/studio-quiz$/);
 
   await page.getByRole("button", { name: "Créer un quiz" }).first().click();
