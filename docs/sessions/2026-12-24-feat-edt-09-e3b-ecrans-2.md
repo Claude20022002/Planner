@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `646829fd` |
+| Dernier commit | `4b2cdb01` |
 
 ## Objectif de la session
 
@@ -22,6 +22,7 @@ Corriger les deux points de la relecture R-E3b-2 : le refus 422 nomme la raison 
 - `a9554b5a` : `useGlisser.js` et `StudioPlanification.jsx`, langue de l’écran
 - `ceec1c82`, `ea095503`, `ade45347` : textes français, anglais, arabe
 - `646829fd` : parcours 409, 422 `lot_refuse` et 422 `type_pas_encore_pris_en_charge`
+- `4b2cdb01` : fiche de session
 
 `docs/plan/suivi.md` non modifié. Rien dans `backend/` ni `shared/`. Pas de push.
 
@@ -51,7 +52,7 @@ Guides du web moderne : le changement porte sur le texte d’un refus déjà ann
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → corrections R-E3b-2 faites en local, parcours à relancer, relecture à refaire
-- Branche `feat/edt-09-e3b-ecrans`, tête `646829fd`
+- Branche `feat/edt-09-e3b-ecrans`, tête `4b2cdb01`
 
 ## Reste à faire, dans l’ordre
 
@@ -71,7 +72,7 @@ feat/edt-09-e3b-ecrans, dossier ..\travaux-planner\edt-09-e3b.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md (§ 4 et § 4 bis),
 la mission et cette fiche.
-Fait : corrections R-E3b-2, tête 646829fd. 422 : solution du serveur et séance
+Fait : corrections R-E3b-2, tête 4b2cdb01. 422 : solution du serveur et séance
 nommée (cours, jour, heure). 409 : chaque séance nommée, auteur ou autre
 traitement, carte marquée seance_changee. Tests unitaires 85/85.
 Reste : parcours studio-e3 (Docker 8090 indisponible ici), mesures, relecture.
