@@ -7,7 +7,7 @@
 | Branche | `doc/edt-09-e4-plan-travail`, depuis `origin/main` (`48cc5213`, #608 fusionnée) ; dossier `travaux-planner\edt-09-e4-plan` |
 | Rédigé par | l'équipe du studio (session Claude de VS Code), le 24 déc. 2026 vers 11 h 30, à la demande du coordinateur |
 | Taille | M en deux PR (E4a, puis E4b au-dessus), sans migration, sans route nouvelle |
-| État | **Validé : coordinateur, 24 déc., 12 h 18 (heure du poste), conditions a et b** (fonction M sans migration). **(a)** Pas 0 : la variable de build du nom du cookie CSRF a pour valeur par défaut le nom actuel (`__Host-csrf_token`), et seul le projet Playwright de mesure la change ; tout changement d'`api.js` ou de la logique CSRF passe en relecture par l'équipe 6 avant la PR ; jamais `NODE_ENV=production` avec des secrets réels. **(b)** Tant que le chef n'a pas répondu à la question 2, le clic sur une case occupée garde son comportement actuel ; le reste d'E4a se code d'abord. Question 1 posée au chef par le coordinateur ; en attendant, le code suit le classement du § 3.15 de la vision (réversible). Questions 3 à 7 tranchées comme proposé (§ 7) |
+| État | **Validé : coordinateur, 24 déc., 12 h 18 (heure du poste), conditions a et b** (fonction M sans migration). **(a)** Pas 0 : la variable de build du nom du cookie CSRF a pour valeur par défaut le nom actuel (`__Host-csrf_token`), et seul le projet Playwright de mesure la change ; tout changement d'`api.js` ou de la logique CSRF passe en relecture par l'équipe 6 avant la PR ; jamais `NODE_ENV=production` avec des secrets réels. **(b)** Tant que le chef n'a pas répondu à la question 2, le clic sur une case occupée garde son comportement actuel ; le reste d'E4a se code d'abord. **Levée le 24 déc. à 14 h 18 : le chef a dit oui aux questions 1 et 2** (§ 7). Question 1 posée au chef par le coordinateur ; en attendant, le code suit le classement du § 3.15 de la vision (réversible). Questions 3 à 7 tranchées comme proposé (§ 7) |
 
 Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, quels fichiers elle touche, comment elle se mesure et ce qu'il reste à trancher. Si ce document et les plans visés se contredisent, les plans visés l'emportent, puis `regles-interface.md`, puis `DESIGN.md`.
 
@@ -60,7 +60,7 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, q
 | Onglets du contenu (Tableau, Problèmes, Séance, Règles) | N-a, N-b, N-c |
 | S-2 et S-3 (studio fermé en 403 à l'intervenant et à la vie scolaire ; `dansPortee` d'`indicateurs.js`) | Codex, côté serveur, sur E3a |
 
-**Le clic sur une case occupée** (point ouvert d'E3, § 3) : voir le § 7, question 2.
+**Le clic sur une case occupée** (point ouvert d'E3, § 3) : tranché par le chef le 24 déc. (§ 7, question 2) ; il se code dans E4a (pas 1).
 
 **Point de relecture d'écran pour E4** (relevé le 24 déc. avec les correctifs d'E3b, sans changement avant E4, coordinateur) : une carte du volet Changements dont le cours n'a pas de libellé affiche encore « Séance {{id}} » (`lot.seance`), donc un identifiant. La relecture d'E4 (grille du § 9 des règles, point 10) dit ce qui le remplace.
 
@@ -75,7 +75,7 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, q
 
 **E4a, déplacer sans glisser** (M) :
 
-1. **Pose au clavier** : dans `useNavigationGrille`, Entrée sur une case, une séance étant choisie, appelle le même dépôt que le clic (`deposerClic` de `VueSemaine`) ; le détail de la case passe à Maj+F10 (question 4). Échap rend la main, comme aujourd'hui ;
+1. **Pose au clavier, et clic sur une case occupée** (réponse du chef à la question 2) : pour un compte qui écrit, une séance étant choisie, le clic sur une case qui contient une autre séance dépose la séance choisie ; pour un compte qui lit seulement, rien ne change. dans `useNavigationGrille`, Entrée sur une case, une séance étant choisie, appelle le même dépôt que le clic (`deposerClic` de `VueSemaine`) ; le détail de la case passe à Maj+F10 (question 4). Échap rend la main, comme aujourd'hui ;
 2. **Pages et zones** : Page précédente et suivante (semaine, lot gardé) ; F6 et Maj+F6 entre les régions nommées, focus rendu (`useZonesStudio.js`, nouveau) ;
 3. **Menu de la séance** (`MenuSeance.jsx`, nouveau) : Maj+F10, la touche Menu, le clic droit ; « Déplacer vers… » et « Changer de salle » ;
 4. **« Déplacer vers… »** (`DeplacerVers.jsx` et `choixDeplacer.js`, nouveaux) : liste des cases de la semaine triées par verdict (possible, possible mais, impossible), puis par jour et heure ; salles triées de même. Le calcul est pur, sur le jeu plus le lot, par l'évaluateur partagé déjà chargé (`useVerdictsGrille`) ; aucun appel au serveur ;
@@ -119,8 +119,8 @@ Pour repère : en E3, au serveur de développement, le verdict pendant le geste 
 
 ## 7. Questions (chacune avec sa proposition)
 
-1. **Les cinq commandes visibles et le test de cinq planificateurs (question 21 du plan, au chef).** Le plan veut ce test « avant le code d'E4 ». Il n'a pas eu lieu, et le studio n'est pas en service. **Proposition** : coder E4 avec le classement du § 3.15 de la vision (Vue, Annuler et Refaire, Appliquer, Publier quand E6 l'apporte, « À placer » quand E5 l'apporte ; le reste dans « Plus », le clic droit et la palette) ; faire le test pendant l'essai (N-f), puis déplacer une commande si le test le demande. Ce n'est qu'un ordre de boutons, sans effet sur les données.
-2. **Le clic sur une case occupée, une séance étant choisie (au chef, c'est le geste).** Aujourd'hui il choisit l'autre séance. **Proposition** : pour un compte qui écrit, une séance étant choisie, le clic sur la case dépose la séance choisie, même sur la carte d'une autre ; pour choisir l'autre, Échap puis clic. Pour un compte qui lit seulement, rien ne change.
+1. **Les cinq commandes visibles et le test de cinq planificateurs (question 21 du plan, au chef).** Le plan veut ce test « avant le code d'E4 ». Il n'a pas eu lieu, et le studio n'est pas en service. **Proposition** : coder E4 avec le classement du § 3.15 de la vision (Vue, Annuler et Refaire, Appliquer, Publier quand E6 l'apporte, « À placer » quand E5 l'apporte ; le reste dans « Plus », le clic droit et la palette) ; faire le test pendant l'essai (N-f), puis déplacer une commande si le test le demande. Ce n'est qu'un ordre de boutons, sans effet sur les données. **Réponse du chef (24 déc., 14 h 18) : oui.** E4 se code avec le classement du § 3.15 ; le test de cinq planificateurs se fait pendant l'essai (N-f), et une commande ne bouge que si le test le demande.
+2. **Le clic sur une case occupée, une séance étant choisie (au chef, c'est le geste).** Aujourd'hui il choisit l'autre séance. **Proposition** : pour un compte qui écrit, une séance étant choisie, le clic sur la case dépose la séance choisie, même sur la carte d'une autre ; pour choisir l'autre, Échap puis clic. Pour un compte qui lit seulement, rien ne change. **Réponse du chef (24 déc., 14 h 18) : oui.** Pour un compte qui écrit, une séance étant choisie, le clic sur une case occupée dépose la séance choisie ; pour choisir l'autre séance : Échap, puis clic ; pour un compte qui lit seulement, rien ne change.
 3. **« Échanger avec… » en E4 ?** Le serveur valide l'état final (question 5 d'E3) : deux cartes `deplacer` qui échangent leurs places passent. **Proposition** : oui, en E4b, comme deux cartes d'un même pas du lot (un seul Annuler) ; si le lot ne sait pas encore porter deux cartes en un pas, « Échanger avec… » passe à E7, qui apporte les groupes.
 4. **Entrée sur une case occupée.** Entrée ouvre aujourd'hui le détail de la case (E2). **Proposition** : sans séance choisie, Entrée garde ce rôle ; une séance étant choisie, Entrée pose, et le détail reste à Maj+F10.
 5. **Salles dans « Déplacer vers… ».** **Proposition** : les salles de la semaine que le jeu connaît (`libelles.salles`), libres en tête ; une carte qui change d'heure et de salle reste **une** carte `deplacer` avec `id_salle` (question 4 d'E3).
@@ -131,7 +131,7 @@ Pour repère : en E3, au serveur de développement, le verdict pendant le geste 
 
 | Point du § 1 | Test |
 |---|---|
-| 1 | unitaires de la touche Entrée (case possible, impossible, forçable) ; parcours réel : pose au clavier puis « Appliquer », même lot qu'au glisser |
+| 1 | unitaires de la touche Entrée (case possible, impossible, forçable) ; parcours réel : pose au clavier puis « Appliquer », même lot qu'au glisser ; parcours : une séance choisie, clic sur la carte d'une autre séance, la carte entre dans le lot (compte qui écrit) ; Échap puis clic choisit l'autre ; compte qui lit : le clic choisit, comme avant |
 | 2 | parcours : Page suivante puis précédente, le lot gardé ; F6 fait le tour des zones et rend le focus |
 | 3, 4 | unitaires de `choixDeplacer.js` (tri, case libérée par le lot, salle occupée) ; parcours : menu par Maj+F10 et par clic droit, choix d'une case et d'une salle |
 | 5 | parcours à 390 px avec `hasTouch` : toucher, toucher, carte dans le lot |
