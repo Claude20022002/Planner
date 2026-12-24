@@ -26,12 +26,12 @@ import Icone from '../../ui/Icone';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 
-function Carte({ publication, tx, langue, onPress }) {
+function Carte({ publication, modeAffichage, tx, langue, onPress }) {
   const { couleurs } = useTheme();
   const titre = titrePublication(publication, tx);
   const date = datePublication(publication.publie_le, tx, langue);
   const moyenne = moyennePublication(publication.moyenne_semestre, tx, langue);
-  const credits = creditsPublication(publication.credits_acquis, tx, langue);
+  const credits = modeAffichage === 'coefficients' ? '' : creditsPublication(publication.credits_acquis, tx, langue);
   const decision = decisionPublication(publication.decision, tx);
   return (
     <Appui
@@ -161,6 +161,7 @@ function Corps({ tx, filtre, langue }) {
         <Carte
           key={publication.id_contexte}
           publication={publication}
+          modeAffichage={meta.mode_affichage_resultats}
           tx={tx}
           langue={langue}
           onPress={() => ouvrir(publication.id_contexte)}

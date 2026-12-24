@@ -1,3 +1,4 @@
+// Rôle : modèle des annonces publiées dans la base de l'école.
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 import { PORTEES_EVENEMENT } from "../config/referentiel.js";
@@ -9,6 +10,7 @@ const Annonce = sequelize.define(
         id_annonce: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
         titre: { type: DataTypes.STRING(200), allowNull: false },
         corps: { type: DataTypes.TEXT, allowNull: false },
+        signature: DataTypes.TEXT,
         portee: { type: DataTypes.ENUM(...PORTEES_EVENEMENT), allowNull: false, defaultValue: "etablissement" },
         // id du campus, de la filière ou du groupe selon la portée (filière pour la portée « niveau »)
         id_cible: DataTypes.INTEGER,
