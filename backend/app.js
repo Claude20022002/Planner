@@ -97,6 +97,7 @@ import {
     optionalAuth,
 } from "./middleware/index.js";
 import { choisirEtablissement } from "./middleware/etablissementMiddleware.js";
+import { creerQuotaLecture } from "./middleware/quotaLecture.js";
 import { authenticateToken } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -137,7 +138,7 @@ app.use(
     })
 );
 
-// Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
+app.use(creerQuotaLecture());
 app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
 
@@ -147,7 +148,6 @@ app.use(OIDC_MONTAGE, apiRateLimiter, oidcRoutes);
 // Webhook signé de ClassQuiz (« partie démarrée ») : corps brut pour vérifier la signature HMAC
 app.use("/api/quiz/webhook", apiRateLimiter, webhookQuiz);
 
-// Body parser - Augmenter la limite pour permettre l'upload d'images en base64
 const lireCorpsStructure = express.Router().use(
     express.json({ limit: "10mb" }),
     express.urlencoded({ extended: true, limit: "10mb" }),
