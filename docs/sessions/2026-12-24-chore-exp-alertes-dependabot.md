@@ -116,7 +116,7 @@ Les 7 autres alertes du lot doivent se fermer d'elles-mêmes après la fusion, p
 
 1. Relecture du second coordinateur, puis de l'équipe de sécurité (diff des verrous du backend et de la vitrine).
 2. Push et PR par le coordinateur de jour ; CI verte ; fusion par le chef.
-3. Après l'accord du chef, fermeture des 12 alertes de la liste ; retrait de l'exception de plist par l'équipe 6.
+3. Fermeture des 12 alertes de la liste (accord du chef du 24 déc., 15 h 03), par le chef ou le coordinateur de jour ; retrait de l'exception de plist par l'équipe 6.
 4. `docs/plan/modules/EXP-exploitation.md` : une ligne dans « Ce qui existe », après la fusion.
 
 ## Commandes pour le chef de projet
@@ -141,8 +141,9 @@ AVANT tout push ; puis push et PR par le coordinateur de jour, CI verte, fusion 
 l'accord du chef, fermeture des 12 alertes de la liste comme risque toléré (18, 20-24, 27-32).
 Réponses du chef (24 déc., 15 h 03, toutes « oui » aux propositions) : 1) fermer ces 12 alertes, chacune avec sa raison, par le chef ou le coordinateur de jour ;
 2) retirer l'exception sans objet de plist de deploy/audit-exceptions.json (équipe 6) ;
-3) reprendre plus tard P2c avec une retouche de transformIgnorePatterns dans la configuration Jest
-du mobile (nouveau plan, suite complète, essai du chef sur son téléphone).
+3) P2c reste retiré : il attend une version de react-native-svg qui accepte css-select 7 (alors
+nouveau plan court, suite complète et essai du chef sur son téléphone) ; pas de retouche de
+transformIgnorePatterns maintenant.
 Les node_modules du mobile ont été retirés (npm ci les refait depuis le verrou de main) ; ceux du
 backend et de la vitrine restent pour la relecture.
 Règles : pas de code hors du plan validé ; aucune alerte fermée par l'agent ; verrou de tests avant une
