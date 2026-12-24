@@ -1,63 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, LinearProgress, Stack, Step, StepLabel, Stepper, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { Stop } from '@mui/icons-material';
-
-// Étapes d'une génération, dans l'ordre où le serveur les traverse (config.etape, R-4)
-const ETAPES = ['preparation', 'calcul', 'placement'];
-
-/** Étape en cours : celle du serveur, sinon déduite de l'avancement (génération lancée avant R-4). */
-const etapeDe = (session) => {
-    if (ETAPES.includes(session.config?.etape)) return session.config.etape;
-    const progres = session.progress || 0;
-    return progres < 10 ? 'preparation' : progres < 75 ? 'calcul' : 'placement';
-};
-
-/** « 1 min 05 s », « 42 s » : le temps écoulé depuis le lancement. */
-const duree = (secondes) => {
-    const s = Math.max(0, Math.floor(secondes));
-    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
-};
+import EtapesGeneration from './EtapesGeneration';
+import SolutionEnCours from './SolutionEnCours';
+import { avanceeEtape, duree, etapeDe, resteCalcul, solutionDe } from './attente';
 
 /**
- * Écran d'attente d'une génération (R-4) : où elle en est (préparation, calcul de la semaine type,
- * placement sur les dates), depuis combien de temps, et le bouton pour l'arrêter en gardant la
- * meilleure solution trouvée (`onArreter`).
+ * Écran d'attente d'une génération (EDT-11) : une seule zone, en trois groupes. Où on en est (la
+ * période, les trois étapes, ce que fait l'étape en cours) ; ce que le calcul a trouvé ; le temps et
+ * l'action. « Arrêter et garder cette solution » n'existe que pendant le calcul et ne demande pas de
+ * confirmation (RI-07) : le moteur garde sa meilleure solution, qui est ensuite placée.
+ * `portee` : la période et les filières ; `arretDemande` et `erreurArret` viennent de
+ * useSuiviGeneration. Les annonces au lecteur d'écran sont dans LancementGeneration.
  */
-export default function AttenteGeneration({ session, onArreter }) {
+export default function AttenteGeneration({ session, portee, arretDemande, erreurArret, onArreter }) {
     const { t } = useTranslation();
+    const idTitre = useId();
     const [maintenant, setMaintenant] = useState(() => Date.now());
     const etape = etapeDe(session);
+    const reste = etape === 'calcul' ? resteCalcul(session) : null;
 
     useEffect(() => {
         const id = setInterval(() => setMaintenant(Date.now()), 1000);
         return () => clearInterval(id);
     }, []);
 
+    const phrase = arretDemande && etape !== 'preparation' ? t('attenteGeneration.stopped') : t(`attenteGeneration.now.${etape}`);
+
     return (
-        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: { xs: 1.5, md: 2.5 } }}>
-            <Stepper activeStep={ETAPES.indexOf(etape)} alternativeLabel sx={{ mb: 2 }}>
-                {ETAPES.map((e) => (
-                    <Step key={e}>
-                        <StepLabel>{t(`gen.wait.steps.${e}`)}</StepLabel>
-                    </Step>
-                ))}
-            </Stepper>
-            <LinearProgress variant="determinate" value={session.progress || 0} aria-label={t('gen.wait.progress')} sx={{ height: 6, borderRadius: 1, mb: 1.5, bgcolor: 'divider' }} />
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} justifyContent="space-between">
-                {/* Lu par le lecteur d'écran à chaque changement d'étape */}
-                <Box role="status" aria-live="polite">
-                    <Typography variant="subtitle2">{t(`gen.wait.now.${etape}`)}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        {t('gen.wait.since', { duree: duree((maintenant - new Date(session.createdAt).getTime()) / 1000) })}
-                    </Typography>
+        <Box component="section" aria-labelledby={idTitre} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: { xs: 2, md: 3 } }}>
+            <Typography id={idTitre} component="h2" variant="h6" sx={{ fontWeight: 600 }}>
+                {t('attenteGeneration.title')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                {portee}
+            </Typography>
+
+            <EtapesGeneration etape={etape} avancee={avanceeEtape(session, etape)} phrase={phrase} />
+
+            <Box sx={{ mt: 3 }}>
+                <SolutionEnCours etape={etape} solution={solutionDe(session)} />
+            </Box>
+
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'flex-end' }} justifyContent="space-between" sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                    <Typography variant="body2">{t('attenteGeneration.since', { duree: duree((maintenant - new Date(session.createdAt).getTime()) / 1000, t) })}</Typography>
+                    {reste !== null && !arretDemande && (
+                        <Typography variant="body2" color="text.secondary">
+                            {t('attenteGeneration.limit', { duree: duree(reste, t) })}
+                        </Typography>
+                    )}
                 </Box>
-                <Button variant="outlined" color="inherit" startIcon={<Stop />} onClick={onArreter}>
-                    {t('gen.stop')}
-                </Button>
+                {etape === 'calcul' && (
+                    <Box sx={{ flexShrink: 0 }}>
+                        <Button variant="outlined" color="inherit" startIcon={<Stop />} onClick={onArreter} disabled={arretDemande} sx={{ minBlockSize: 44 }}>
+                            {t(arretDemande ? 'attenteGeneration.stopping' : 'attenteGeneration.stop')}
+                        </Button>
+                        {erreurArret && (
+                            <Typography variant="body2" color="error" sx={{ mt: 0.75 }}>
+                                {erreurArret}
+                            </Typography>
+                        )}
+                    </Box>
+                )}
+                {etape === 'placement' && (
+                    <Typography variant="body2" color="text.secondary">
+                        {t('attenteGeneration.almostDone')}
+                    </Typography>
+                )}
             </Stack>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-                {t('gen.wait.help')}
+
+            <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
+                {t('attenteGeneration.help')}
             </Typography>
         </Box>
     );

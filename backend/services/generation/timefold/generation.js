@@ -9,6 +9,7 @@ import { lirePoidsDuSolveur } from "../../moteur/valeurs/poidsDuSolveur.js";
 import { construireProbleme, pourLeSolveur } from "./probleme.js";
 import { arreterCalcul, attendreSolution, lancerCalcul } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
+import { solutionEnCours } from "./suivi.js";
 import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
 import { accorder } from "../../../../shared/accords.js";
 import { contexteCourant } from "../../../contexte/etablissement.js";
@@ -61,7 +62,13 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
         enCours.get(session.id_generation_session).calcul = id;
         const etat = await attendreSolution(id, {
             dureeSecondes: duree,
-            surProgression: (e) => majSession(session, { progress: Math.min(70, 10 + Math.round((60 * (e.secondes || 0)) / duree)), last_message: "Calcul de la semaine type" }),
+            // Avec la meilleure solution courante et la durée maximale, lues par l'écran d'attente (EDT-11)
+            surProgression: (e) =>
+                majSession(session, {
+                    progress: Math.min(70, 10 + Math.round((60 * (e.secondes || 0)) / duree)),
+                    last_message: "Calcul de la semaine type",
+                    config: { ...(session.config || {}), suivi: { ...solutionEnCours(e, { aPlacer, epinglees: probleme.lecons.length - aPlacer }), secondes: e.secondes ?? 0, duree_max_s: duree } },
+                }),
         });
 
         await etape(session, "placement", { progress: 75, last_message: "Placement des séances sur les semaines du semestre" });
