@@ -37,8 +37,21 @@ describe("Utilitaire de nettoyage", () => {
         expect(sansBalises(42)).toBe("42");
     });
 
-    test("une balise mal fermée garde son premier chevron, sans balise restante", () => {
-        expect(sansBalises("<a<b>y")).toBe("<ay");
+    test("une balise coupée en deux ne se recompose pas", () => {
+        expect(sansBalises("<a<b>y")).toBe("y");
+        for (const entree of ["<scr<b>ipt>alert(1)</scr<i>ipt>", "<img<b> src=x onerror=alert(1)>"]) {
+            expect(sansBalises(entree)).not.toMatch(/<script|<img/);
+        }
+    });
+
+    test("même résultat que l'ancienne expression sur 5 000 chaînes tirées au hasard", () => {
+        let graine = 20261224;
+        const hasard = (n) => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine % n; };
+        const ancienne = new RegExp("<[^>" + "]*>", "g"); // motif scindé : le garde statique plus bas le cherche
+        for (let k = 0; k < 5000; k += 1) {
+            const x = Array.from({ length: hasard(41) }, () => "<> a/"[hasard(5)]).join("");
+            expect(sansBalises(x)).toBe(x.replace(ancienne, ""));
+        }
     });
 
     test("un million de chevrons est traité en temps linéaire", async () => {

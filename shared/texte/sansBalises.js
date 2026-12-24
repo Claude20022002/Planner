@@ -7,10 +7,24 @@
 export const MARGE_BALISES = 4;
 
 /**
- * Texte sans balise. `[^<>]` arrête chaque recherche au chevron suivant : une balise mal fermée
- * (« <a<b>y ») garde son premier chevron (« <ay »), et le résultat reste du texte brut.
+ * Texte sans balise, au même résultat que l'ancienne expression des balises, en un seul passage :
+ * de chaque « < » au « > » suivant, tout est retiré (« <scr<b>ipt> » disparaît en entier, aucune
+ * balise ne se recompose). Sans « > » plus loin, aucun « < » restant ne peut se fermer : le reste
+ * est gardé tel quel. C'est ce cas que l'expression rendait quadratique.
  */
-export const sansBalises = (texte) => String(texte ?? "").replace(/<[^<>]*>/g, "");
+export const sansBalises = (texte) => {
+    const s = String(texte ?? "");
+    let sortie = "";
+    let i = 0;
+    while (i < s.length) {
+        const debut = s.indexOf("<", i);
+        const fin = debut === -1 ? -1 : s.indexOf(">", debut + 1);
+        if (fin === -1) return sortie + s.slice(i);
+        sortie += s.slice(i, debut);
+        i = fin + 1;
+    }
+    return sortie;
+};
 
 /** Vrai si le texte reçu dépasse la marge du champ : le refuser avant de le nettoyer. */
 export const tropLongPourNettoyer = (texte, max) => String(texte ?? "").length > MARGE_BALISES * max;

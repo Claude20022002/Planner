@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { addScreenshotListener } from 'expo-screen-capture';
 import { io } from 'socket.io-client';
+import { sansBalises } from '../../../shared/texte/sansBalises.js';
 
 /**
  * Partie ClassQuiz jouée nativement dans l'application (lot anti-triche 4) : l'application parle
@@ -38,10 +39,7 @@ export const lireLienPartie = (url, origine) => {
 
 /** Texte d'une question sans mise en forme HTML (ClassQuiz en autorise un peu). */
 export const texteSimple = (html) =>
-  String(html ?? '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    // Linéaire, comme shared/texte/sansBalises.js : chaque recherche s'arrête au chevron suivant
-    .replace(/<[^<>]*>/g, '')
+  sansBalises(String(html ?? '').replace(/<br\s*\/?>/gi, '\n'))
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
