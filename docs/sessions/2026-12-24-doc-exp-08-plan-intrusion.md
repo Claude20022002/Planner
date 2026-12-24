@@ -36,6 +36,7 @@ Pas de code cette nuit : trois plans écrits et commités, tous **au visa du che
 | #615, CodeQL rouge | `a8912314` | 8 critiques déjà sur `main`, faux positifs ; 7 hautes de limite de débit, dont une à corriger dans la PR (relevé privé) |
 | #630 (koa) | `0fcbd08d` | passe ; #621 passe avec une réserve (publication non essayée par la PR) ; #627 à #629 à rebaser (fait par le coordinateur) |
 | #645 (recherche des comptes) | `faa7b229` | passe |
+| Lots 3 et 5 de QUA-19, `fix/qua-19-lots-3-5` (Codex, lecture seule) | `9764a30b` | prêts pour l'intégration dans #642 ; aucun constat haut ; la mise en service du lot 3 attend la lecture du nombre de relais de confiance sur le serveur ; deux basses et trois infos (relevé privé) |
 | Stock CodeQL de `main` | `9a646b43` | 1 faille haute (avis privé), 3 constats bas ou info, 1 déjà connu (lot C), le reste en faux positifs (dont 196 limites de débit) |
 
 - Aucun test lourd lancé (aucun verrou de tests pris) ; mesures d'expressions régulières en Node seul, sur des chaînes fictives, dans le dossier temporaire de la session.
@@ -62,7 +63,7 @@ Pas de code cette nuit : trois plans écrits et commités, tous **au visa du che
 
 ## Reste à faire, dans l'ordre
 
-1. Relire `fix/qua-19-lots-3-5` (Codex) à sa remise ; puis lire `TRUST_PROXY_HOPS` effectif sur le serveur, lecture seule, une fois que le code du lot 3 dit ce qu'il en attend.
+1. Sur l'accord du chef : lire sur le serveur, en lecture seule, `TRUST_PROXY_HOPS` effectif et la configuration des relais (Traefik, Caddy), puis la recette « deux adresses, deux compteurs » avant la mise en service du lot 3.
 2. Après le visa du chef : `fix/qua-19-nettoyage-textes` (faille n° 1), puis `fix/qua-19-portees-ecole` et `fix/qua-19-lecture-cookies`, chacun test d'abord.
 3. QUA-19 lot A : finir la lecture (OIDC, journal de sécurité, I-1 à I-16).
 4. EXP-08 après le visa et après la fusion de #642, des lots 3 et 5 et d'E3.
@@ -84,9 +85,9 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, cette fiche
 (docs/sessions/2026-12-24-doc-exp-08-plan-intrusion.md), puis les relevés de
 travaux-planner\boites\securite\ (hors du dépôt : ne jamais en recopier le détail dans le dépôt).
 Fait : trois plans au visa du chef (portées réservées à l'école, EXP-08, lecture des cookies) ;
-relectures d'E3a, E3b, #615, #630, #645 ; tri du stock CodeQL ; faille n° 1, gravité haute,
-avis privé (brouillon prêt dans la boîte).
-Reste : relire fix/qua-19-lots-3-5 ; après le visa du chef, le correctif de la faille n° 1,
+relectures d'E3a, E3b, #615, #630, #645 et des lots 3 et 5 (9764a30b) ; tri du stock CodeQL ;
+faille n° 1, gravité haute, avis privé (brouillon prêt dans la boîte).
+Reste : sur l'accord du chef, lire les relais du serveur pour le lot 3 ; après le visa du chef, le correctif de la faille n° 1,
 puis les deux plans courts, test d'abord ; finir le lot A de QUA-19.
 Questions en attente : celles du tableau « Questions » de cette fiche.
 Règles : pas de code hors d'un plan validé ; aucun détail d'une faille ouverte dans le dépôt,
