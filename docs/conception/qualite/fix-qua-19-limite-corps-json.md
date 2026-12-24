@@ -82,7 +82,7 @@ Aucune migration. Un client qui enverrait plus que la limite reçoit un 413 lisi
 
 Les limites des relais Nginx (25 Mo, pour les fichiers), les lecteurs bruts des fichiers, le quota de lecture du lot 3 et le contrat du solveur du lot 5.
 
-## 9. Résultat de la mesure (24 déc. 2026, 23 h 50) et avenant proposé, à valider
+## 9. Résultat de la mesure (24 déc. 2026, 23 h 38) et avenant proposé, à valider
 
 Script `bench/qua-19/mesurer-corps.mjs`, lancé hors ligne sur le poste (aucune base, aucun réseau). Chaque champ est rempli à la borne de sa colonne ou de son validateur, en lettres accentuées (deux octets). Hypothèses visées par le chef pour les champs sans borne (réponses 1 et 2 de la fiche du 24 déc. soir).
 
