@@ -8,6 +8,7 @@ import {
 import { evaluerPose, indexerJeu, jourDe } from "../../../../shared/planning/verdict/index.js";
 import { CATALOGUE_MOTIFS } from "../../generation/timefold/explications.js";
 import { lignesPubliees } from "../../calendrier/versionPubliee.js";
+import { aDroit } from "../../habilitations/matrice.js";
 import { objetDansPortee } from "../../habilitations/portee.js";
 import { ErreurMetier } from "../enseignements.js";
 import { creneauEffectif } from "../ramadan.js";
@@ -198,7 +199,9 @@ export const appliquerLot = async (cartes, user) => enTransaction({ isolationLev
     const enseignements = parId(await chargerEnseignements(seances, transaction), "id_enseignement");
     const portees = seances.map((s) => groupesDe(s, enseignements.get(s.id_enseignement)).map((id) => couples.get(id)).filter(Boolean));
     if (portees.some((p) => !objetDansPortee(user, p, DROIT_ECRITURE))) throw horsPortee();
-    if (cartes.some((c, i) => c.forcer && !objetDansPortee(user, portees[i], DROIT_FORCAGE))) throw droitManquant();
+    if (cartes.some((c, i) => c.forcer && (!aDroit(user, DROIT_FORCAGE) || !objetDansPortee(user, portees[i], DROIT_FORCAGE)))) {
+        throw droitManquant();
+    }
     const changees = seances.filter((s, i) => versionChangee(cartes[i].seance.avant, s));
     if (changees.length) await refuserVersions(changees, transaction);
     if (cartes.some((c, i) => Object.entries(c.apres).every(([cle, v]) => seances[i][cle] === v))) throw invalide("apres");
