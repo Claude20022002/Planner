@@ -10,7 +10,7 @@ export const MARGE_BALISES = 4;
  * Texte sans balise, au même résultat que l'ancienne expression des balises, en un seul passage :
  * de chaque « < » au « > » suivant, tout est retiré (« <scr<b>ipt> » disparaît en entier, aucune
  * balise ne se recompose). Sans « > » plus loin, aucun « < » restant ne peut se fermer : le reste
- * est gardé tel quel. C'est ce cas que l'expression rendait quadratique.
+ * est gardé tel quel.
  */
 export const sansBalises = (texte) => {
     const s = String(texte ?? "");
