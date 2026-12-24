@@ -1,6 +1,6 @@
 // Rôle : détail d'une offre. Postuler ouvre le lien https, sinon le courriel. Les deux adresses restent lisibles. Une offre fermée se lit comme absente.
 import { useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,9 +13,8 @@ import { chargerAvisStage, chargerOffreStage } from '../../../api/donnees';
 import { lireCache } from '../../../cache';
 import CarteStage from '../../../bibliotheque/CarteStage';
 import { avisDeLEntreprise } from '../../../stage/avisEntreprise';
-import { ouvrirAdresse } from '../../../espaces/ouvrir';
-import { cleCacheOffres, lienCandidature, periodeOffre, postuler, prixOffre } from '../../../stage/offres';
-import { useOffresGardees } from '../../../stage/offresGardees';
+import { cleCacheOffres, periodeOffre } from '../../../stage/offres';
+import { actionPostuler, effacerOffresGardees, lienHttps, ouvrirPostulation } from '../../../stage/postuler';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
@@ -34,7 +33,10 @@ export default function OffreDeStage() {
   const [essai, setEssai] = useState(0);
   const [horsLigne, setHorsLigne] = useState(null);
   const [retours, setRetours] = useState([]);
-  const { estGardee, basculer } = useOffresGardees();
+
+  useEffect(() => {
+    effacerOffresGardees();
+  }, []);
 
   useEffect(() => {
     let actif = true;
@@ -78,9 +80,8 @@ export default function OffreDeStage() {
       : periode.type === 'fin'
         ? t('app.stages.jusquAu', { fin: periode.fin })
         : null;
-  const prix = offre ? prixOffre(offre) : null;
-  const lien = offre ? lienCandidature(offre) : null;
-  const action = offre ? postuler(offre) : null;
+  const lien = offre ? lienHttps(offre) : null;
+  const action = offre ? actionPostuler(offre) : null;
   const retoursOffre = offre ? avisDeLEntreprise(retours, offre.entreprise) : [];
   const heureCache = typeof horsLigne === 'string'
     ? heure(horsLigne, i18n.language)
@@ -107,31 +108,24 @@ export default function OffreDeStage() {
           ) : null}
           <View className="gap-2 px-4 pt-4">
             <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{offre.titre}</Text>
-            <Appui
-              onPress={() => basculer(offre.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: estGardee(offre.id) }}
-              accessibilityLabel={estGardee(offre.id) ? t('app.stages.retirerGardee') : t('app.stages.garder')}
-              exterieur="self-start"
-              className="min-h-12 justify-center"
-            >
-              <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
-            </Appui>
             {lignes.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
-            {prix ? <Text className="font-demi text-lg text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
             <Text className="mt-1 font-texte text-base leading-6 text-lettre" selectable>{offre.description}</Text>
             {lien ? <Text className="font-texte text-base text-lettre" selectable>{lien}</Text> : null}
             {offre.contact_email ? <Text className="font-texte text-base text-lettre" selectable>{offre.contact_email}</Text> : null}
             {action ? (
               <Appui
-                onPress={() => (action.type === 'lien' ? ouvrirAdresse(action.valeur, couleurs) : Linking.openURL(`mailto:${action.valeur}`).catch(() => {}))}
+                onPress={() => ouvrirPostulation(offre)}
+                haptique
                 accessibilityRole="link"
+                accessibilityLabel={t('app.stages.postuler')}
                 className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
               >
                 <Icone de={action.type === 'lien' ? ExternalLink : Mail} taille={20} couleur={couleurs.surAccent} />
                 <Text className="font-demi text-base text-sur-accent">{t('app.stages.postuler')}</Text>
               </Appui>
-            ) : null}
+            ) : (
+              <Text className="mt-2 font-texte text-base leading-6 text-lettre">{t('app.stages.sansCandidature')}</Text>
+            )}
           </View>
           {retoursOffre.length > 0 ? (
             <View className="gap-3 px-4 pt-6">
