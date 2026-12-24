@@ -15,6 +15,13 @@ const copieCartes = (cartes) => cartes.map((c) => ({
   violations: [...(c.violations ?? [])],
 }));
 
+/** Texte du forçage : espaces des bouts ôtés, 3 à 500 caractères (§ 4 bis). */
+export const justificationPropre = (texte) => String(texte ?? '').trim();
+export const justificationOk = (texte) => {
+  const n = justificationPropre(texte).length;
+  return n >= 3 && n <= 500;
+};
+
 const empiler = (lot) => ({ ...lot, passe: [...lot.passe, copieCartes(lot.cartes)], futur: [] });
 
 const horaireDe = (jeu, idCreneau, date) => jeu.horaires?.[`${idCreneau}|${date}`]
@@ -49,6 +56,7 @@ export const carteDepuisPose = (seance, voulu, extra = {}) => {
     id: extra.id ?? null, objet: 'seance', type: typeDe(apres), origine: extra.origine ?? 'main',
     forcer: Boolean(extra.forcer), seance: { id: seance.id_affectation, avant }, apres,
     verdict: extra.verdict ?? null, violations: extra.violations ?? [],
+    ...(extra.forcer ? { justification: justificationPropre(extra.justification) } : {}),
   };
 };
 
@@ -60,12 +68,14 @@ const fusionner = (existante, nouvelle) => {
     ...existante, type: typeDe(apres), origine: nouvelle.origine ?? existante.origine,
     forcer: Boolean(nouvelle.forcer), apres, verdict: nouvelle.verdict ?? existante.verdict,
     violations: nouvelle.violations ?? existante.violations, marque: nouvelle.marque ?? existante.marque,
+    ...(nouvelle.forcer ? { justification: justificationPropre(nouvelle.justification) } : { justification: undefined }),
   };
 };
 
 /** Ajoute une carte, ou fusionne avec celle de la même séance. Un retour à l'état d'origine retire la carte. */
 export const ajouterCarte = (lot, carte) => {
   if (!carte?.seance?.id) return lot;
+  if (carte.forcer && !justificationOk(carte.justification)) return lot;
   const i = lot.cartes.findIndex((c) => c.seance.id === carte.seance.id);
   const vide = !carte.apres || !Object.keys(carte.apres).length;
   if (vide && i < 0) return lot;
@@ -120,11 +130,19 @@ export const appliquerAuJeu = (jeu, lot) => {
   };
 };
 
-/** Cartes du corps de `POST /lots` : champs du contrat seulement. */
+/** Cartes du corps de `POST /lots` : champs du contrat seulement. `justification` seulement si `forcer`. */
 export const cartesPourEnvoi = (lot) => lot.cartes.map((c) => ({
   id: c.id, objet: c.objet, type: c.type, origine: c.origine, forcer: Boolean(c.forcer),
   seance: { id: c.seance.id, avant: { ...c.seance.avant } }, apres: { ...c.apres },
+  ...(c.forcer ? { justification: justificationPropre(c.justification) } : {}),
 }));
+
+/** 200 cartes ou 256 Kio : le serveur répond 413, l'écran garde le lot. */
+export const lotTropGrand = (lot) => {
+  if ((lot?.cartes?.length ?? 0) > 200) return true;
+  const octets = new TextEncoder().encode(JSON.stringify({ cartes: cartesPourEnvoi(lot ?? lotVide()) })).length;
+  return octets > 256 * 1024;
+};
 
 export const cleDuLot = ({ ecole, compte, vue, id, semaine }) =>
   `planner.studio.lot.${ecole}.${compte}.${vue}.${id}.${semaine}`;
