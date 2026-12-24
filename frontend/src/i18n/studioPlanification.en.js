@@ -80,6 +80,7 @@ export default {
     placees: 'Hours placed',
     placeesValeur: '{{placees}} h of {{prevues}} h',
     placeesSansPrevu: '{{placees}} h',
+    placeesSalle: 'Not applicable for a room',
     placeesAide: 'Duration of this week’s sessions without a blocking conflict, against the planned hours of the period.',
     conflits: 'Conflicts',
     conflitsAide: 'Sessions with at least one blocking conflict.',
@@ -111,6 +112,8 @@ export default {
     autreTraitement: 'Changed by another process.',
     recharger: 'Reload the week.',
     refuse: 'The batch was refused. Card {{carte}}, session {{seance}}. The changes are kept.',
+    droit: 'You cannot apply these changes. They are kept.',
+    horsPortee: 'A session in the batch is outside your scope. The changes are kept.',
     echec: 'The changes could not be applied. They are kept. Try again.',
   },
   grille: {
