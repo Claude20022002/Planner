@@ -17,6 +17,10 @@ final class TemoinFenetre {
         return moyen;
     }
 
+    long cout() {
+        return cout;
+    }
+
     void conserver() {
         long niveau = etat.moyen(), candidat = etat.cout();
         if (niveau > moyen || niveau == moyen && candidat >= cout) return;

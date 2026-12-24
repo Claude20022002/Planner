@@ -75,6 +75,12 @@ final class Voisinages {
     }
 
     private long penalite(int l) {
+        return penalite(etat, l);
+    }
+
+    /** Pénalité locale d'une leçon posée : vœux, trous de ses feuilles, surplus et taille de sa salle. */
+    static long penalite(Etat etat, int l) {
+        Donnees d = etat.d;
         Donnees.Lecon lecon = d.lecons[l];
         int c = etat.creneau[l], s = etat.salle[l];
         long prix = (long)lecon.voeux[1][c] * d.poids[4] - (long)lecon.voeux[2][c] * d.poids[5];

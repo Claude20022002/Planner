@@ -115,7 +115,7 @@ class PortefeuilleTest {
     void leProgresPublieNeReculeJamaisApresUnTemoinComplet() throws IOException {
         Donnees d = lire("college-fictif");
         List<Integer> publies = new ArrayList<>();
-        var p = new Portefeuille(d, 2, COUPS, SANS, SANS, 0, () -> false, a -> publies.add(a.creneau(0)));
+        var p = new Portefeuille(d, 2, COUPS, SANS, SANS, 0, () -> false, a -> publies.add(a.creneau(0)), false);
         p.publier(2, execution(d, null, 0, 0), affectation(d, 20));       // graine 2 sans témoin : ignoré
         p.publier(1, execution(d, null, 0, 0), affectation(d, 10));       // graine 1 sans témoin : montré
         p.publier(2, execution(d, 5, 10), affectation(d, 21));            // premier témoin complet

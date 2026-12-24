@@ -31,6 +31,7 @@ public class MoteurNoyau implements Moteur {
     private final MoteurTimefold timefold;
     private final ExecutorService fils;
     private final int recherches;
+    private final boolean lns;
     private final AtomicInteger actifs = new AtomicInteger();
 
     public MoteurNoyau(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions, MoteurTimefold timefold,
@@ -38,16 +39,36 @@ public class MoteurNoyau implements Moteur {
         this(solutions, timefold, maximum, 1);
     }
 
-    /** {@code recherches} : graines lancées en parallèle par un calcul seul (P1) ; 1 dès qu'un autre calcul tourne. */
+    public MoteurNoyau(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions, MoteurTimefold timefold,
+            int maximum, int recherches) {
+        this(solutions, timefold, maximum, recherches, "non");
+    }
+
+    /** {@code recherches} : graines lancées en parallèle par un calcul seul (P1) ; 1 dès qu'un autre calcul tourne.
+     *  {@code lns} : « oui » alterne le recuit et la LNS par fenêtres (P3), hors calendrier ; « non » par défaut. */
     @Autowired
     public MoteurNoyau(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions, MoteurTimefold timefold,
             @Value("${solver.calculs-simultanes-max:2}") int maximum,
-            @Value("${solver.noyau.recherches:1}") int recherches) {
+            @Value("${solver.noyau.recherches:1}") int recherches,
+            @Value("${solver.noyau.lns:non}") String lns) {
         if (recherches < 1) throw new IllegalArgumentException("SOLVER_RECHERCHES doit valoir au moins 1.");
         this.solutions = solutions;
         this.timefold = timefold;
         this.recherches = recherches;
+        this.lns = lireLns(lns);
         fils = Executors.newFixedThreadPool(maximum, Thread.ofPlatform().name("solveur-noyau-", 1).factory());
+    }
+
+    /** « oui » ou « non », casse et espaces ignorés ; toute autre valeur arrête le démarrage. */
+    static boolean lireLns(String valeur) {
+        String texte = valeur == null ? "" : valeur.strip().toLowerCase(java.util.Locale.ROOT);
+        if (texte.equals("oui")) return true;
+        if (texte.equals("non")) return false;
+        throw new IllegalArgumentException("SOLVER_LNS doit valoir « oui » ou « non » (reçu : « " + valeur + " »).");
+    }
+
+    boolean lns() {
+        return lns;
     }
 
     /** Recherches d'un calcul qui démarre alors que {@code simultanes} calculs du noyau tournent, lui compris. */
@@ -65,13 +86,13 @@ public class MoteurNoyau implements Moteur {
     private void calculer(String id, EmploiDuTemps probleme, Duree duree, Travail travail) {
         long debut = System.nanoTime();
         int nombre = recherchesPour(actifs.incrementAndGet());
-        JOURNAL.info("Calcul noyau {} : {} recherche(s)", id, nombre);
+        JOURNAL.info("Calcul noyau {} : {} recherche(s), LNS : {}", id, nombre, lns ? "oui" : "non");
         try {
             var traduction = Traduction.traduire(probleme);
             var donnees = traduction.donnees();
             travail.controle = new ControleNoyau(solutions, probleme, traduction);
             Resultat temoin = ma.hestim.solver.noyau.Calcul.lancer(donnees, duree.totale().toSeconds(),
-                    duree.sansProgres().toSeconds(), debut, travail::interrompu, p -> travail.progres = p, nombre);
+                    duree.sansProgres().toSeconds(), debut, travail::interrompu, p -> travail.progres = p, nombre, lns);
             travail.conclure(temoin);
         } catch (IOException | RuntimeException erreur) {
             JOURNAL.warn("Calcul noyau {} refusé ou en échec", id, erreur);

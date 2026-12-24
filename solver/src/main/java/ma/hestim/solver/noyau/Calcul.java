@@ -42,22 +42,38 @@ public final class Calcul {
     /** Une recherche de graine 1 (chemin d'avant P1), ou un portefeuille des graines 1 à {@code recherches}. */
     public static Resultat lancer(Donnees donnees, double secondes, double sansProgres, long debut,
             BooleanSupplier arret, Consumer<Affectations> publier, int recherches) {
-        return lancer(donnees, Long.MAX_VALUE, secondes, sansProgres, debut, arret, publier, recherches);
+        return lancer(donnees, secondes, sansProgres, debut, arret, publier, recherches, false);
+    }
+
+    /** Idem ; {@code lns} alterne le recuit global et la LNS par fenêtres (P3), hors calendrier. */
+    public static Resultat lancer(Donnees donnees, double secondes, double sansProgres, long debut,
+            BooleanSupplier arret, Consumer<Affectations> publier, int recherches, boolean lns) {
+        return lancer(donnees, Long.MAX_VALUE, secondes, sansProgres, debut, arret, publier, recherches, lns);
     }
 
     /** Même chemin, avec un budget de coups par recherche (tests déterministes). */
     static Resultat lancer(Donnees donnees, long coups, double secondes, double sansProgres, long debut,
             BooleanSupplier arret, Consumer<Affectations> publier, int recherches) {
+        return lancer(donnees, coups, secondes, sansProgres, debut, arret, publier, recherches, false);
+    }
+
+    static Resultat lancer(Donnees donnees, long coups, double secondes, double sansProgres, long debut,
+            BooleanSupplier arret, Consumer<Affectations> publier, int recherches, boolean lns) {
         if (recherches <= 1) {
             return rechercher(donnees, 1, coups, secondes, sansProgres, debut, arret,
-                    (graine, e, a) -> publier.accept(a)).resultat();
+                    (graine, e, a) -> publier.accept(a), lns).resultat();
         }
-        return new Portefeuille(donnees, recherches, coups, secondes, sansProgres, debut, arret, publier).lancer();
+        return new Portefeuille(donnees, recherches, coups, secondes, sansProgres, debut, arret, publier, lns).lancer();
+    }
+
+    static Recherche rechercher(Donnees donnees, long graine, long coups, double secondes, double sansProgres,
+            long debut, BooleanSupplier arret, Publication publication) {
+        return rechercher(donnees, graine, coups, secondes, sansProgres, debut, arret, publication, false);
     }
 
     /** Une recherche complète, puis la relecture de son témoin sur un état neuf (G1). */
     static Recherche rechercher(Donnees donnees, long graine, long coups, double secondes, double sansProgres,
-            long debut, BooleanSupplier arret, Publication publication) {
+            long debut, BooleanSupplier arret, Publication publication, boolean lns) {
         Etat etat = new Etat(donnees);
         MeilleurPartiel partiel = new MeilleurPartiel(donnees);
         Execution execution = new Execution(etat, graine, coups, 0, secondes, debut, false, null,
@@ -67,7 +83,8 @@ public final class Calcul {
                 });
         if (new Construction(execution).construire()) {
             execution.conserver();
-            if (donnees.lecons.length > 0) new Recuit(execution, Strategie.FILTRE).ameliorer();
+            if (donnees.lecons.length > 0 && lns && donnees.calendrier == null) Lns.alterner(execution);
+            else if (donnees.lecons.length > 0) new Recuit(execution, Strategie.FILTRE).ameliorer();
             if (!execution.arretDemande()) new Marge(execution).retirerEvitables();
         }
         Affectations temoin = new Affectations(execution.meilleursC, execution.meilleuresS);

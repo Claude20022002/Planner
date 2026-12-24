@@ -25,12 +25,13 @@ final class Portefeuille {
     private final double secondes, sansProgres;
     private final BooleanSupplier arret;
     private final Consumer<Affectations> publier;
+    private final boolean lns;
     private volatile boolean interrompu;
     private boolean completPublie;
     private long moyenPublie, coutPublie, grainePubliee;
 
     Portefeuille(Donnees donnees, int recherches, long coups, double secondes, double sansProgres, long debut,
-            BooleanSupplier arret, Consumer<Affectations> publier) {
+            BooleanSupplier arret, Consumer<Affectations> publier, boolean lns) {
         if (recherches < 2) throw new IllegalArgumentException("Un portefeuille compte au moins deux recherches.");
         this.donnees = donnees;
         this.recherches = recherches;
@@ -40,6 +41,7 @@ final class Portefeuille {
         this.debut = debut;
         this.arret = arret;
         this.publier = publier;
+        this.lns = lns;
     }
 
     Resultat lancer() {
@@ -68,7 +70,7 @@ final class Portefeuille {
     private void executer(int rang, BooleanSupplier commun, Recherche[] trouvees, Throwable[] echecs) {
         try {
             trouvees[rang] = Calcul.rechercher(donnees, rang + 1, coups, secondes, sansProgres, debut, commun,
-                    this::publier);
+                    this::publier, lns);
         } catch (RuntimeException | Error erreur) {
             echecs[rang] = erreur;
         }

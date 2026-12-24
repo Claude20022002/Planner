@@ -30,11 +30,19 @@ final class Recuit {
     }
 
     void ameliorer() {
+        ameliorer(Long.MAX_VALUE, 0);
+    }
+
+    /** Au plus {@code limite} coups ; rend la main après {@code cyclesSansGain} cycles de suite sans meilleur
+     *  global, juste après la reprise du meilleur (0 : jamais). Sans limite, le chemin d'avant P3. */
+    void ameliorer(long limite, int cyclesSansGain) {
         if (fenetre != null) temoin = new TemoinFenetre(etat, fenetre);
-        long courant = etat.cout(), moyen = etat.moyen(), age = 0;
+        long courant = etat.cout(), moyen = etat.moyen(), age = 0, joues = 0;
+        long moyenCycle = execution.moyen, coutCycle = execution.cout;
+        int sansGain = 0;
         double refroidissement = Math.pow(0.025, 1.0 / longueurCycle);
         double temperature = initiale;
-        while (execution.continuer()) {
+        while (joues++ < limite && execution.continuer()) {
             if (!descente && strategie == Strategie.DESCENTE && execution.dernieresSecondes(10)) {
                 descente = true;
                 reprendreMeilleur();
@@ -69,6 +77,13 @@ final class Recuit {
                 courant = etat.cout();
                 moyen = etat.moyen();
                 temperature = initiale;
+                if (cyclesSansGain > 0) {
+                    boolean gain = execution.moyen < moyenCycle || execution.moyen == moyenCycle && execution.cout < coutCycle;
+                    sansGain = gain ? 0 : sansGain + 1;
+                    moyenCycle = execution.moyen;
+                    coutCycle = execution.cout;
+                    if (sansGain >= cyclesSansGain) return;
+                }
             }
         }
     }
@@ -106,6 +121,15 @@ final class Recuit {
         coup.vider();
         coup.restaurer();
         return courant;
+    }
+
+    long longueurCycle() {
+        return longueurCycle;
+    }
+
+    /** Témoin de la dernière fenêtre parcourue (null hors fenêtre). */
+    TemoinFenetre temoin() {
+        return temoin;
     }
 
     long refusGeles() {
