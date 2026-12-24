@@ -1,34 +1,17 @@
 /**
  * Parcours du studio : glisser, lot, « Appliquer » (EDT-09 E3b). Données : donneesStudio.mjs.
- * Le serveur E3a n'est pas sur cette branche : `POST /lots` et `GET /indicateurs` sont simulés selon le § 4 bis.
+ * Ici, `POST /lots` et `GET /indicateurs` sont simulés selon le § 4 bis, pour les réponses rares (403, 409, 413, 422) ;
+ * les mêmes gestes contre le vrai serveur d'E3a sont dans studio-e3-reel.spec.cjs.
  * Profil lent (processeur divisé par six, Slow 3G), axe-core à 1 280 et 390 px, réduction des animations, arabe.
  */
 const { test, expect } = require("@playwright/test");
 const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { adresse, grille, ralentir, verifierAccessibilite } = require("./outilsStudio.cjs");
 
 test.describe.configure({ timeout: 180_000 });
 
-const adresse = ({ id, semaine }) => `/planification/studio?vue=groupe${id ? `&id=${id}` : ""}&semaine=${semaine}`;
 const LOTS = "**/api/studio-planification/lots";
 const INDICATEURS = "**/api/studio-planification/indicateurs**";
-
-const verifierAccessibilite = async (page, contexte) => {
-  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-  const violations = await page.evaluate(async () => {
-    const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-    const { violations } = await window.axe.run("main", { runOnly: { type: "tag", values: tags } });
-    return violations.map(({ id, nodes }) => ({ id, cibles: nodes.map(({ target }) => target) }));
-  });
-  expect(violations, `Violations WCAG A/AA : ${contexte}`).toEqual([]);
-};
-
-const ralentir = async (page) => {
-  const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-  await session.send("Network.emulateNetworkConditions", {
-    offline: false, latency: 2000, downloadThroughput: 50_000, uploadThroughput: 50_000,
-  });
-};
 
 const simulerRoutes = async (page, { lots } = {}) => {
   await page.route(INDICATEURS, (route) => route.fulfill({
@@ -57,14 +40,14 @@ const ouvrir = async (page, compte) => {
   return studio;
 };
 
-const grille = (page) => page.getByRole("grid");
 const barre = (page) => page.locator('[role="status"]').first();
 
 test("planificateur : choisir puis cliquer un créneau libre pose une carte ; Appliquer vide le lot", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await ralentir(page);
   const studio = await ouvrir(page);
   await expect(grille(page)).toBeVisible({ timeout: 30_000 });
+  // Profil lent après le chargement : en « Slow 3G », le site de développement (un module par requête) ne se charge pas
+  await ralentir(page);
   await expect(page.getByText("Heures placées")).toBeVisible();
   await expect(page.getByText(/h sur 420 h/)).toBeVisible();
   await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
@@ -79,13 +62,15 @@ test("planificateur : choisir puis cliquer un créneau libre pose une carte ; Ap
   await verifierAccessibilite(page, "après appliquer, 1 280 px");
 });
 
-test("dépôt impossible : la séance revient, la raison s'annonce", async ({ page }) => {
+test("dépôt impossible sans droit de forcer : la séance revient, la raison s'annonce", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const studio = await ouvrir(page);
+  // Le planificateur de l'école peut forcer un conflit : le refus se voit avec celui de la filière
+  const studio = await ouvrir(page, lireDonnees().studio.planificateurFiliere);
   await expect(grille(page)).toBeVisible({ timeout: 30_000 });
   await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
   await expect(grille(page).locator('[data-verdict="impossible"]')).toBeVisible({ timeout: 15_000 });
-  await grille(page).locator('[data-verdict="impossible"]').click();
+  // Sur la pastille du verdict : un clic sur la carte de la case choisirait l'autre séance
+  await grille(page).locator('[data-verdict="impossible"]').getByText("Impossible").click();
   await expect(page.getByRole("status").filter({ hasText: "revenue à sa place" })).toBeVisible();
   await expect(page.getByText("Changements en attente")).toHaveCount(0);
 });
@@ -230,16 +215,4 @@ test("arabe et réduction des animations", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(grille(page)).toBeVisible({ timeout: 30_000 });
   await verifierAccessibilite(page, "arabe");
-});
-
-test("mesures du verdict pendant le geste (STUDIO_MESURES=1)", async ({ page }) => {
-  test.skip(process.env.STUDIO_MESURES !== "1", "mesures locales seulement");
-  await ralentir(page);
-  const studio = await ouvrir(page);
-  await expect(grille(page)).toBeVisible({ timeout: 60_000 });
-  const t0 = Date.now();
-  await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
-  await expect(grille(page).locator("[data-verdict]").first()).toBeVisible({ timeout: 30_000 });
-  const ms = Date.now() - t0;
-  console.log(`Verdict après choix (profil lent) : ${ms} ms`);
 });
