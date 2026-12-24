@@ -1,5 +1,5 @@
 /**
- * Indicateurs du studio (EDT-09 E3b) : conflits, charge, changements du lot ; « Séances placées » reste au point d'entrée.
+ * Indicateurs du studio (EDT-09 E3b) : heures placées, conflits, charge, changements du lot.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,11 +31,18 @@ const jeu = () => ({
   seances: [seance(10), seance(11, { id_creneau: 2, heure_debut: '10:30', heure_fin: '12:15', id_user_enseignant: 8 })],
 });
 
-test('séances placées : le point d’entrée rend volume_prevu, sans inventer l’unité', () => {
-  const r = seancesPlacees(jeu(), lotVide(), { volume_prevu: 420 });
-  assert.equal(r.pret, false);
-  assert.equal(r.volume_prevu, 420);
-  assert.equal(r.affiche, null);
+test('heures placées : durée des séances sans bloquant, sur heures_prevues', () => {
+  const r = seancesPlacees(jeu(), lotVide(), { heures_prevues: 420 });
+  assert.equal(r.pret, true);
+  assert.equal(r.heures_placees, 3.5);
+  assert.equal(r.heures_prevues, 420);
+});
+
+test('heures placées : une séance avec bloquant ne compte pas', () => {
+  const g = jeu();
+  const lot = ajouterCarte(lotVide(), carteDepuisPose(g.seances[0], { id_creneau: 2 }));
+  const r = seancesPlacees(g, lot, { heures_prevues: 420 });
+  assert.ok(r.heures_placees < 3.5);
 });
 
 test('conflits : le vrai évaluateur compte la séance posée sur l’autre', () => {
@@ -69,7 +76,8 @@ test('changements non publiés : cartes du lot seulement', () => {
   assert.equal(changementsNonPublies(g, lotVide()), 0);
   const lot = ajouterCarte(lotVide(), carteDepuisPose(g.seances[0], { id_creneau: 2 }));
   assert.equal(changementsNonPublies(g, lot), 1);
-  const tous = calculerIndicateurs(g, lot, { volume_prevu: 10, plafonds: [] });
+  const tous = calculerIndicateurs(g, lot, { heures_prevues: 10, plafonds: [] });
   assert.equal(tous.changements, 1);
-  assert.equal(tous.seancesPlacees.pret, false);
+  assert.equal(tous.seancesPlacees.pret, true);
+  assert.equal(tous.seancesPlacees.heures_prevues, 10);
 });
