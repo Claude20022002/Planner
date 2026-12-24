@@ -15,9 +15,12 @@ const etudiant = { role: 'etudiant', roles: ['etudiant'], droits: ['justificatif
 const admin = { role: 'admin', droits: [] };
 
 test('chaque page de la table s\'ouvre avec sa règle et se ferme sans elle', () => {
-  for (const [page, regle] of Object.entries(DROITS_PAGES)) {
-    const avec = { droits: regle.droits ? [regle.droits[0]] : [], roles: regle.roles ? [regle.roles[0]] : [] };
-    assert.equal(pageOuverte(avec, page), true, `${page} : ouverte par sa règle`);
+  for (const [page, regles] of Object.entries(DROITS_PAGES)) {
+    // Une liste de règles : chacune ouvre la page à elle seule
+    for (const regle of [].concat(regles)) {
+      const avec = { droits: regle.droits ? [regle.droits[0]] : [], roles: regle.roles ? [regle.roles[0]] : [] };
+      assert.equal(pageOuverte(avec, page), true, `${page} : ouverte par sa règle`);
+    }
     assert.equal(pageOuverte({ role: 'admin', droits: [], roles: [] }, page), false, `${page} : fermée sans droit ni rôle`);
     assert.equal(pageOuverte(null, page), false, `${page} : fermée sans compte`);
   }
@@ -34,6 +37,18 @@ test('droits et rôle donnés ensemble : les deux sont exigés (planning de gest
   assert.equal(regleSatisfaite({ roles: ['intervenant'], droits: ['planning.lire'] }, regle), false);
   assert.equal(regleSatisfaite({ roles: ['resp_planification'], droits: ['planning.lire'] }, regle), true);
   assert.equal(regleSatisfaite({ roles: ['resp_planification'], droits: [] }, regle), false);
+});
+
+test('le portail des documents : un rôle ou un droit, plus la valeur `role` ni requiredDroit (régression du lot d)', () => {
+  const ouvre = (user) => pageOuverte(user, '/documents');
+  assert.equal(ouvre(etudiant), true);
+  assert.equal(ouvre({ roles: ['enseignant'], droits: [] }), true);
+  assert.equal(ouvre({ roles: ['scolarite'], droits: ['documents.demandes.delivrer'] }), true);
+  assert.equal(ouvre({ roles: ['direction'], droits: ['documents.enseignants.demandes.lire'] }), true);
+  assert.equal(ouvre({ roles: ['direction'], droits: ['documents.enseignants.demandes.traiter'] }), true);
+  assert.equal(ouvre({ roles: ['intervenant'], droits: [] }), false);
+  assert.equal(ouvre({ roles: ['resp_salles'], droits: ['salles.ecrire'] }), false);
+  assert.equal(ouvre({ role: 'admin', roles: [], droits: [] }), false);
 });
 
 test('une page « soi » s\'ouvre par le rôle métier de user.roles (Q3)', () => {
@@ -58,14 +73,24 @@ const fichiersDeRoutes = () => {
   return fichiers.map((chemin) => [chemin.split(/[\\/]/).pop(), readFileSync(chemin, 'utf8')]);
 };
 
-test('aucune route ne garde plus par rôle d\'ancien modèle', () => {
-  for (const [nom, source] of fichiersDeRoutes()) {
+/** Pages qui se gardent elles-mêmes (Documents.jsx…) : leur PrivateRoute suit la même table que les routes. */
+const pagesGardees = () => {
+  const dossier = fileURLToPath(new URL('../pages/', import.meta.url));
+  return readdirSync(dossier, { recursive: true })
+    .filter((f) => /\.jsx$/.test(f))
+    .map((f) => [String(f), readFileSync(dossier + f, 'utf8')])
+    .filter(([, source]) => source.includes('<PrivateRoute'));
+};
+
+test('aucune route ni page ne garde plus par rôle d\'ancien modèle ni par requiredDroit', () => {
+  assert.ok(pagesGardees().some(([nom]) => nom === 'Documents.jsx'), 'Documents.jsx se garde lui-même');
+  for (const [nom, source] of [...fichiersDeRoutes(), ...pagesGardees()]) {
     assert.doesNotMatch(source, /requiredRole|allowResponsable|requiredDroit/, nom);
   }
 });
 
 test('chaque page nommée par une garde est dans la table (une faute de frappe fermerait la page)', () => {
-  for (const [nom, source] of fichiersDeRoutes()) {
+  for (const [nom, source] of [...fichiersDeRoutes(), ...pagesGardees()]) {
     const motifs = [/page="([^"]+)"/g, /(?:ecran|garde)\('([^']+)'/g];
     // Les fichiers par application ne déclarent que des routes gardées : chaque adresse de leurs listes compte
     if (['gestion.jsx', 'enseignant.jsx', 'etudiant.jsx'].includes(nom)) motifs.push(/\['(\/[^']*)'/g);

@@ -15,7 +15,8 @@ const seul = (role, portee = true) => vuParLeSite([role], portee && ["resp_pedag
 const ouvertes = (user) => Object.keys(DROITS_PAGES).filter((page) => pageOuverte(user, page));
 
 test("chaque droit cité par le site existe dans la matrice, chaque rôle cité existe", () => {
-    for (const [page, regle] of Object.entries(DROITS_PAGES)) {
+    // Une page peut avoir une liste de règles (« un rôle ou un droit » : /documents)
+    for (const [page, regle] of Object.entries(DROITS_PAGES).flatMap(([p, r]) => [].concat(r).map((une) => [p, une]))) {
         expect(regle.droits || regle.roles).toBeTruthy();
         for (const droit of regle.droits ?? []) expect([page, Object.hasOwn(DROITS, droit)]).toEqual([page, true]);
         for (const role of regle.roles ?? []) expect([page, CODES_ROLES.includes(role)]).toEqual([page, true]);
@@ -77,6 +78,11 @@ test("un compte « admin » repris (les huit rôles du personnel) garde toutes l
         "/securite", "/statistiques", "/reservations", "/gestion/examens", "/gestion/imprevus", "/gestion/suivi", "/gestion/preparation",
         "/gestion/signalements-presence", "/gestion/journal-securite", "/dashboard/admin", "/appel/:id", "/mes-classes/:idCours/:idGroupe", "/appel/:id/projection"];
     expect(avant.filter((page) => !pageOuverte(admin, page))).toEqual([]);
+});
+
+test("le portail des documents s'ouvre à l'étudiant, à l'enseignant et aux rôles qui ont un droit de documents", () => {
+    for (const role of ["etudiant", "enseignant", "scolarite", "direction"]) expect([role, pageOuverte(seul(role), "/documents")]).toEqual([role, true]);
+    for (const role of ["intervenant", "resp_salles", "comptabilite", "observateur", "admin_systeme"]) expect([role, pageOuverte(seul(role), "/documents")]).toEqual([role, false]);
 });
 
 test("une page nommée mais absente de la table reste fermée", () => {

@@ -3,7 +3,8 @@
  * Données seules, sans JSX : la garde (PrivateRoute), le menu et le test du serveur lisent la même table.
  *
  * Une règle : `droits` (un parmi, noms de la matrice du serveur) et `roles` (un parmi, codes d'ADM-01 lus
- * dans user.roles, pour les pages « soi » : Q3). Donnés ensemble, les deux sont exigés. Une adresse
+ * dans user.roles, pour les pages « soi » : Q3). Donnés ensemble, les deux sont exigés. Une liste de
+ * règles s'ouvre par l'une d'elles (« un rôle ou un droit »). Une adresse
  * absente de la table s'ouvre à tout compte connecté, sauf si la garde la nomme (elle reste alors fermée).
  * Le site masque, le serveur décide (exigerDroit, exigerPortee) : la portée n'est pas lue ici.
  */
@@ -103,6 +104,9 @@ export const DROITS_PAGES = Object.freeze({
   '/quiz/code/:code': roles(ETUDIANT),
   '/quiz/direct/:id': roles(ETUDIANT),
   '/quiz/tentative/:id': roles(ETUDIANT, ENSEIGNANTS),
+  // Portail des documents (DOC-01, MOB-23 7a) : l'étudiant et l'enseignant pour leurs demandes, ou qui délivre
+  // ou lit les demandes des enseignants. Avant, Documents.jsx gardait par user.role et requiredDroit
+  '/documents': [roles(ETUDIANT, 'enseignant'), droits('documents.demandes.delivrer', 'documents.enseignants.demandes.lire', 'documents.enseignants.demandes.traiter')],
   '/mes-examens': roles(ETUDIANT, SURVEILLANCES_ACTIVES ? ROLES_PERSONNEL : []),
   // La double authentification : tout compte sauf l'étudiant
   '/securite': roles(ROLES_PERSONNEL, ENSEIGNANTS, 'observateur'),

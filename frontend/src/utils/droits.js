@@ -34,10 +34,12 @@ export const aRole = (user, code) => Array.isArray(user?.roles) && user.roles.in
 
 /**
  * Une règle de DROITS_PAGES s'applique-t-elle à ce compte ? `droits` : un parmi ; `roles` : un parmi ;
- * donnés ensemble, les deux sont exigés. Sans règle, tout compte connecté passe.
+ * donnés ensemble, les deux sont exigés. Une liste de règles : une parmi (un rôle ou un droit). Sans règle,
+ * tout compte connecté passe.
  */
 export const regleSatisfaite = (user, regle) => {
   if (!regle) return true;
+  if (Array.isArray(regle)) return regle.some((une) => regleSatisfaite(user, une));
   const parDroit = !regle.droits || regle.droits.some((d) => aDroit(user, d));
   const parRole = !regle.roles || regle.roles.some((r) => aRole(user, r));
   return parDroit && parRole;
