@@ -6,7 +6,7 @@
 | Chantier | IAG (étude seule, hors chantier : les études sont permises cette nuit, fiche d'équipe § 1) |
 | Dossier de travail | `travaux-planner\iag-modeles-ouverts` |
 | Départ | `origin/main` à `9a646b43` |
-| Dernier commit | voir `git log -1` (commit de cette fiche) ; étude à `c2bfa095` |
+| Dernier commit | voir `git log -1` (commit de cette fiche) ; étude à `c2bfa095`, puis réponses du chef (reprise de l'après-midi) |
 
 ## Objectif de la session
 
@@ -34,6 +34,12 @@ Le § 0 de l'étude [modeles-ia-ouverts-2026-12.md](../etude-marche/modeles-ia-o
   - **cours de l'euro** : celui de Bank Al-Maghrib du 23 déc. (10,9962 MAD), page lue le 24 déc. Tous les montants en MAD ont été recalculés, et le dollar reste à 10 MAD (13-offre).
 - Cette fiche, mise à jour.
 
+**Reprise du 24 déc. après-midi (14 h 27 à 14 h 40)** :
+- état relu : branche à `98148343`, identique à `origin` ; **PR #649 ouverte**, CI entièrement verte, aucune relecture ni aucun commentaire ; aucune réponse aux questions dans `decisions.md` de la coordination (`7a681fe2`, 14 h 18) ;
+- **les dix questions du § 12 posées au chef** par l'outil de questions, entre 14 h 27 et 14 h 32 : **toutes acceptées comme proposé** ;
+- réponses reportées dans l'étude (§ 12, colonne « Réponse du chef » ; ligne « Validation ») et dans la ligne du README des études ;
+- réponses transmises au coordinateur de VS Code, qui les inscrit dans `decisions.md`.
+
 Les trois précisions du coordinateur (1 h 20) sont reprises :
 - données de mineurs : § 8.1 et question 9 ;
 - version exacte et date de chaque modèle : § 6 et § 7.1 ;
@@ -54,20 +60,22 @@ Les trois précisions du coordinateur (1 h 20) sont reprises :
 
 ## Questions
 
-Elles sont toutes dans l'étude, § 12, pour le **chef**, chacune avec sa proposition :
+Les dix du § 12 de l'étude, **toutes répondues par le chef le 24 déc., entre 14 h 27 et 14 h 32, comme proposé** :
 
-| N° | Question | Proposition | État |
-|---|---|---|---|
-| 1 | Reste-t-on sur Haiku 5.5 (scénario 1) ? | oui | en attente du chef |
-| 2 | Ajouter les modèles ouverts du § 11 et 9 demandes au banc de l'étude 21 ? | oui, joués par le chef chez Scaleway et Hetzner (plafond de 1 €), données fictives | en attente |
-| 3 | Les modèles chinois sont-ils permis ? | par leurs poids seulement (Apache 2.0 ou MIT) ; leurs API sont exclues | en attente |
-| 4 | Règle de licence (Apache 2.0 ou MIT sans clause, version figée) ? | oui, comme décision | en attente |
-| 5 | Offres gratuites interdites en production ? | oui | en attente |
-| 6 | Le scénario 3 reste-t-il soumis aux déclencheurs de l'étude 21 ? | oui | en attente |
-| 7 | Vérifier un hébergeur au Maroc ? | pas maintenant | en attente |
-| 8 | U6 et U7 entrent-ils au module IAG ? | comme pistes sans numéro, avec le blocage des noms d'élèves | en attente |
-| 9 | Rouvrir l'aide aux élèves (U4) ? | non | en attente |
-| 10 | Si Qwen4 chez Hetzner réussit le banc en français, préférer le scénario 2 (≈ 14 MAD) au scénario 1 (≈ 24 MAD) ? | à décider après le banc et l'avis du juriste | en attente |
+| N° | Question | Réponse du chef |
+|---|---|---|
+| 1 | Reste-t-on sur Haiku 5.5 (scénario 1) ? | oui |
+| 2 | Ajouter les modèles ouverts du § 11 et 9 demandes au banc de l'étude 21 ? | oui, joués par le chef chez Scaleway et Hetzner (plafond de 1 €), données fictives |
+| 3 | Les modèles chinois sont-ils permis ? | par leurs poids seulement (Apache 2.0 ou MIT) ; leurs API sont exclues |
+| 4 | Règle de licence (Apache 2.0 ou MIT sans clause, version figée) ? | oui, c'est une décision |
+| 5 | Offres gratuites interdites en production ? | oui : le banc seulement, données fictives |
+| 6 | Le scénario 3 reste-t-il soumis aux déclencheurs de l'étude 21 ? | oui : aucune location |
+| 7 | Vérifier un hébergeur au Maroc ? | pas maintenant (déclencheur A ou C seulement) |
+| 8 | U6 et U7 entrent-ils au module IAG ? | comme pistes sans numéro, avec le blocage des noms d'élèves |
+| 9 | Rouvrir l'aide aux élèves (U4) ? | non : reste conditionnelle |
+| 10 | Si Qwen4 chez Hetzner réussit le banc en français, préférer le scénario 2 (≈ 14 MAD) au scénario 1 (≈ 24 MAD) ? | à décider après le banc et l'avis du juriste (C-1) |
+
+Plus aucune question en attente.
 
 ## Pour plus tard (IAG), sans correction
 
@@ -78,42 +86,42 @@ Deux constats faits dans le code en écrivant le § 7.1 bis, à la demande du co
 
 ## État laissé
 
-- État pour `suivi.md` (le coordinateur le reporte) : étude des modèles d'IA ouverts → **relue et poussée par le coordinateur, aux dix questions du chef** ; branche `etude/iag-modeles-ouverts` poussée à `26b7b2c1` (vérifié le 24 déc. à 10 h 28), pas encore dans `main`, pas de PR.
-- Vérification demandée le 24 déc. à 10 h 25 par le coordinateur « Coordination Planner, PR #557 », faite à 10 h 28 : sections 0 à 14 présentes, dix questions au § 12 avec chacune sa proposition, `git status` vide.
-- L'étape 2 d'IAG-02, que ce coordinateur demandait aussi, **n'a pas été commencée ici** (AGENTS.md, point 13 : conversation déjà résumée, autre fonction). Le coordinateur garde le prompt de départ que je lui ai envoyé, pour une nouvelle session que le chef ouvrira.
-- Le fichier du module IAG n'a pas changé : l'étude ne modifie rien de ce qui existe.
+- État pour `suivi.md` (le coordinateur le reporte) : étude des modèles d'IA ouverts → **conclusions acceptées par le chef (24 déc., 14 h 32), banc à jouer par le chef** ; PR #649 ouverte, CI verte sur `98148343` ; le commit des réponses est local, à pousser.
+- Pour `decisions.md` (le coordinateur l'inscrit) : les dix réponses ci-dessus.
+- Vérification de 10 h 28 (coordinateur « Coordination Planner, PR #557 ») : sections 0 à 14 présentes, dix questions au § 12.
+- L'étape 2 d'IAG-02 **n'a pas été commencée ici** (AGENTS.md, point 13 : autre fonction). Le coordinateur garde son prompt de départ pour une nouvelle session.
+- Le fichier du module IAG n'a pas changé ici : l'inscription de U6 et U7 comme pistes revient au coordinateur (réponse 8).
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture faite et branche poussée par le coordinateur (1 h 33, puis `26b7b2c1`). Reste à pousser ce dernier commit de la fiche, puis la PR, que le chef ouvre s'il le veut.
-2. Réponses du chef aux dix questions du § 12. Le coordinateur les reporte dans `decisions.md`.
-3. Si la question 2 est acceptée : le chef joue le banc (étude 21, annexe A, plus le § 11 de cette étude) et remplit les résultats.
-4. Si la question 8 est acceptée : le coordinateur inscrit U6 et U7 comme pistes dans `IAG-ia.md`.
+1. Pousser le commit des réponses sur la PR #649 (le chef, ou le coordinateur de VS Code sur sa délégation), relecture du coordinateur, puis fusion.
+2. Le coordinateur reporte les dix réponses dans `decisions.md` et inscrit U6 et U7 comme pistes sans numéro dans `IAG-ia.md`.
+3. Le chef joue le banc (étude 21, annexe A, plus le § 11 de cette étude), avec des données fictives, un jeton Hetzner plafonné à 1 € et le million de jetons gratuit de Scaleway, puis remplit les résultats.
+4. Après le banc et l'avis du juriste (C-1) : le chef tranche entre scénario 1 et scénario 2 (réponse 10). Le scénario 2 demanderait un plan court dans QJE-07 (deux fournisseurs à la fois).
 
 ## Commandes pour le chef de projet
 
 ```powershell
 git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-modeles-ouverts" push origin etude/iag-modeles-ouverts
-gh pr create --repo Claude20022002/Planner --base main --head etude/iag-modeles-ouverts --title "IAG : étude des modèles d'IA ouverts et gratuits (décembre 2026)" --fill
+& "C:\Users\clusa\AppData\Local\Microsoft\WinGet\Packages\GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe\bin\gh.exe" pr checks 649 --repo Claude20022002/Planner --watch
 ```
 
 ## Prompt de reprise
 
 ```text
 Tu reprends l'étude des modèles d'IA ouverts (module IAG, suite de l'étude 21), sur la branche
-etude/iag-modeles-ouverts, dans le dossier travaux-planner\iag-modeles-ouverts.
+etude/iag-modeles-ouverts, dans le dossier travaux-planner\iag-modeles-ouverts (PR #649).
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/plan/modules/IAG-ia.md,
 docs/etude-marche/21-modele-ia-gestion.md, l'étude docs/etude-marche/modeles-ia-ouverts-2026-12.md
 et cette fiche (docs/sessions/2026-12-24-etude-iag-modeles-ouverts.md).
-Fait : plan visé par le coordinateur (24 déc., 1 h 20) ; étude complète en d2487cc8 (modèles chinois
-et ouverts avec version et date, offres gratuites, coûts en euros et en MAD rapportés à 5,40 MAD
-par compte, risques et données d'élèves, trois scénarios, recommandation : scénario 1 avec un modèle
-ouvert de réserve choisi au banc, banc proposé, neuf questions au chef) ; en c2bfa095, l'API
-d'inférence de Hetzner (§ 7.1 bis, Qwen4 à ≈ 12 MAD par école), la demande 29 (caractères chinois),
-la question 10 et les MAD au cours de Bank Al-Maghrib du 23 déc.
-Reste : relecture du coordinateur, push et PR par le chef, réponses du chef aux questions du § 12,
-puis le banc joué par le chef (rien n'est lancé sans lui).
-Questions en attente : les dix du § 12, toutes pour le chef.
+Fait : étude complète (d2487cc8, puis Hetzner et Bank Al-Maghrib en c2bfa095) ; PR #649 ouverte, CI verte ;
+le 24 déc. entre 14 h 27 et 14 h 32, le chef a accepté les dix réponses du § 12 comme proposé
+(Haiku 5.5 reste ; banc élargi joué par le chef ; poids chinois seuls ; Apache 2.0 ou MIT ; pas d'offre
+gratuite en production ; aucune location ; Maroc plus tard ; U6 et U7 en pistes ; U4 reste conditionnelle ;
+scénario 2 tranché après le banc et le juriste). Réponses reportées au § 12 et transmises au coordinateur.
+Reste : push du commit des réponses et fusion de #649 ; decisions.md et les pistes U6/U7 par le coordinateur ;
+puis le banc, joué par le chef seul. Si le chef apporte ses résultats, les reporter dans l'étude
+(un tableau par modèle, la grille de l'étude 21) et rédiger la recommandation finale entre les scénarios 1 et 2.
 Règles : aucun code (étude seule) ; aucun chiffre supposé, chaque chiffre a sa source datée ;
 aucune donnée d'élève envoyée à l'IA ; questions avant toute supposition ; fiche de session à jour
 en fin de session ; suivi.md non modifié ; jamais de git push ; aucun co-auteur dans les commits.

@@ -6,7 +6,7 @@
 | Branche | `etude/iag-modeles-ouverts`, depuis `origin/main` (`9a646b43`) |
 | Demande | le chef, 24 déc. 2026, 0 h 44 ; cahier des charges : [fiche d'équipe de la nuit](../plan/missions/equipe-nuit-2026-12-24.md), § 8 (équipe 8) |
 | Écrite par | Claude (Opus 5.5), session de l'équipe 8, nuit du 24 déc. |
-| Validation | plan de l'étude : le coordinateur (étude, sans code, sans migration) ; conclusions : **le chef** (pile, légal, coût) |
+| Validation | plan de l'étude : le coordinateur (étude, sans code, sans migration) ; conclusions : **le chef** (pile, légal, coût), qui a répondu aux dix questions du § 12 le 24 déc., toutes comme proposé |
 | Dépôt public | aucune adresse, aucune donnée d'école, aucune clé. Les demandes du banc sont fictives |
 
 ## 0. Plan de l'étude
@@ -375,18 +375,20 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 
 ## 12. Questions au chef
 
-| N° | Question | Proposition |
-|---|---|---|
-| 1 | Confirmez-vous qu'on reste sur Haiku 5.5 (scénario 1), les modèles ouverts n'étant qu'une réserve ? | **Oui.** Rien ne change dans la pile ; l'étude 21 et celle-ci concluent de même |
-| 2 | Ajoutez-vous au banc de l'étude 21 les modèles ouverts du § 11 (Qwen4-35B-A3B chez Hetzner ; Gemma 4 26B-A4B et gpt-oss-120b chez Scaleway) et les 9 demandes de plus ? | **Oui**, joués par vous avec des données fictives : le million de jetons gratuit de Scaleway, et quelques centimes chez Hetzner sous un plafond de 1 € |
-| 3 | Les modèles chinois sont-ils permis ? | **Oui, par leurs poids** (Qwen sous Apache 2.0, GLM-4.7-Flash sous MIT), servis en Europe ou chez nous, après la demande 27 du banc ; **leurs API sont exclues** |
-| 4 | La règle de licence du § 10, point 3, devient-elle une décision ? | **Oui** : Apache 2.0 ou MIT sans clause ajoutée, version figée, licence gardée avec elle ; toute autre licence vous revient |
-| 5 | Les offres d'API gratuites sont-elles interdites en production ? | **Oui.** Le banc seulement, avec des données fictives |
-| 6 | Le scénario 3 reste-t-il soumis aux déclencheurs de l'étude 21, sachant que le GEX45 (214 €) dépasse déjà votre plafond de 200 € pour 10 écoles ? | **Oui.** Aucune location tant qu'aucun déclencheur ne joue |
-| 7 | Faut-il vérifier un hébergeur au Maroc (AfriCloud Labs, la région d'Oracle à Casablanca) ? | **Pas maintenant** ; seulement si le déclencheur A ou C de l'étude 21 joue, par un contact direct (contrat, accord de traitement, capacité) |
-| 8 | Les deux usages nouveaux, l'aide aux annonces (U6) et la traduction (U7), entrent-ils au module IAG ? | **Oui, comme pistes sans numéro** dans `IAG-ia.md`, à numéroter après le banc, **avec le blocage de tout texte qui nomme un élève** (§ 8.1) ; le coordinateur les inscrit si vous le dites |
-| 9 | L'aide aux élèves (U4, QJE-13) enverrait des questions d'élèves, ce que la règle interdit. Faut-il la rouvrir ? | **Non.** Elle reste conditionnelle (avis de la CNDP et du juriste). Si un jour vous la voulez, seulement en propre, rien ne sortant du serveur, et par une décision à part |
-| 10 | Si Qwen4-35B-A3B chez Hetzner réussit le banc en français, préférez-vous le scénario 2 (≈ 14 MAD par école, en Europe, sans conservation) au scénario 1 (≈ 24 MAD, aux États-Unis) ? | **À décider après le banc et l'avis du juriste (C-1)**, pas avant. Le passer demande un code (deux fournisseurs à la fois, plan court dans QJE-07) |
+**Réponses du chef : le 24 déc. 2026, entre 14 h 27 et 14 h 32, par l'outil de questions. Les dix sont acceptées comme proposé.** Le coordinateur les reporte dans `decisions.md`.
+
+| N° | Question | Proposition | Réponse du chef (24 déc.) |
+|---|---|---|---|
+| 1 | Confirmez-vous qu'on reste sur Haiku 5.5 (scénario 1), les modèles ouverts n'étant qu'une réserve ? | **Oui.** Rien ne change dans la pile ; l'étude 21 et celle-ci concluent de même | **oui, Haiku 5.5** |
+| 2 | Ajoutez-vous au banc de l'étude 21 les modèles ouverts du § 11 (Qwen4-35B-A3B chez Hetzner ; Gemma 4 26B-A4B et gpt-oss-120b chez Scaleway) et les 9 demandes de plus ? | **Oui**, joués par vous avec des données fictives : le million de jetons gratuit de Scaleway, et quelques centimes chez Hetzner sous un plafond de 1 € | **oui, comme proposé ; le chef joue le banc** |
+| 3 | Les modèles chinois sont-ils permis ? | **Oui, par leurs poids** (Qwen sous Apache 2.0, GLM-4.7-Flash sous MIT), servis en Europe ou chez nous, après la demande 27 du banc ; **leurs API sont exclues** | **poids seuls, API exclues** |
+| 4 | La règle de licence du § 10, point 3, devient-elle une décision ? | **Oui** : Apache 2.0 ou MIT sans clause ajoutée, version figée, licence gardée avec elle ; toute autre licence vous revient | **oui, c'est une décision** |
+| 5 | Les offres d'API gratuites sont-elles interdites en production ? | **Oui.** Le banc seulement, avec des données fictives | **oui : le banc seulement** |
+| 6 | Le scénario 3 reste-t-il soumis aux déclencheurs de l'étude 21, sachant que le GEX45 (214 €) dépasse déjà votre plafond de 200 € pour 10 écoles ? | **Oui.** Aucune location tant qu'aucun déclencheur ne joue | **oui : aucune location** |
+| 7 | Faut-il vérifier un hébergeur au Maroc (AfriCloud Labs, la région d'Oracle à Casablanca) ? | **Pas maintenant** ; seulement si le déclencheur A ou C de l'étude 21 joue, par un contact direct (contrat, accord de traitement, capacité) | **pas maintenant** |
+| 8 | Les deux usages nouveaux, l'aide aux annonces (U6) et la traduction (U7), entrent-ils au module IAG ? | **Oui, comme pistes sans numéro** dans `IAG-ia.md`, à numéroter après le banc, **avec le blocage de tout texte qui nomme un élève** (§ 8.1) ; le coordinateur les inscrit si vous le dites | **pistes sans numéro, avec le blocage** |
+| 9 | L'aide aux élèves (U4, QJE-13) enverrait des questions d'élèves, ce que la règle interdit. Faut-il la rouvrir ? | **Non.** Elle reste conditionnelle (avis de la CNDP et du juriste). Si un jour vous la voulez, seulement en propre, rien ne sortant du serveur, et par une décision à part | **non : reste conditionnelle** |
+| 10 | Si Qwen4-35B-A3B chez Hetzner réussit le banc en français, préférez-vous le scénario 2 (≈ 14 MAD par école, en Europe, sans conservation) au scénario 1 (≈ 24 MAD, aux États-Unis) ? | **À décider après le banc et l'avis du juriste (C-1)**, pas avant. Le passer demande un code (deux fournisseurs à la fois, plan court dans QJE-07) | **après le banc et l'avis du juriste** |
 
 ## 13. Ce que l'étude ne dit pas
 
