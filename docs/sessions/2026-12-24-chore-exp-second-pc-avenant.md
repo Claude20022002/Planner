@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir ») |
+| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir »), puis par une autre de 22 h 56 à 23 h 35 (§ « Diagnostic de la lenteur ») |
 | Chantier | EXP (bloc A, « Héberger une école seule ») |
 | Dossier de travail | `..\travaux-planner\exp-second-pc-avenant` |
 | Dernier commit | celui de cette fiche |
@@ -96,6 +96,44 @@ Pas lancés :
 
 Aucun code n'a été changé : le délai du client sort du plan validé.
 
+## Diagnostic de la lenteur (22 h 56 à 23 h 35, heure du portable)
+
+**Lecture du code** : le solveur n'a presque rien à faire avant de répondre à `POST /timetables`. `EmploiDuTempsController` vérifie le problème, le confie à Timefold (`solveBuilder().run()`, calcul en tâche de fond), puis répond 202. Une attente de 80 s ne vient donc pas du calcul : c'est tout le processus Java qui est ralenti.
+
+**Réponses du chef** (outil de questions, vers 23 h 02) :
+- question 5 : **diagnostiquer d'abord**, sans code ; le plan court du délai ne s'écrit que si la cause ne se corrige pas sur le PC ;
+- question 6 : **Whissy est d'accord** (rapporté par le chef) pour une lecture seule, pendant un essai, de la charge totale du processeur, de l'alimentation et du mode d'énergie, sans lister ses processus ;
+- liste validée, sans rien changer sur le PC : tunnel 18080, journal du solveur (sous `C:\calculs\resultats\solveur\`), un lancement chronométré, relance de la génération du S1.
+
+Vers 23 h 22, après l'échec de la première lecture, le chef a validé **une seconde lecture**, pendant un seul nouveau lancement chronométré.
+
+| Essai (heure du portable) | Problème | Résultat |
+|---|---|---|
+| Lancement chronométré 1, 23 h 05 | collège fictif du dépôt (`solver/src/test/resources/college-fictif.json`, 38 Ko, durée ramenée à 5 s), par le tunnel, puis arrêt | réponse 202 en **75,5 s**. Le compteur `secondes` du solveur montre environ 36 s avant l'entrée dans `admettre`, puis environ 39 s dedans. Le fil de calcul ne démarre qu'à la fin, 1 s avant l'ordre d'arrêt. |
+| Génération du S1, session 3, 23 h 09 | démonstration, 265 séances, 120 s | **échec**, même cause : « Service de génération injoignable » au bout des 15 s du client. Le solveur a pris le problème environ 30 s après l'envoi : l'heure exacte de l'envoi n'est pas notée. Il l'a ensuite résolu seul, pour rien : 109 pas de construction en 121 s, −120 dur / −43 souple. |
+| Lancement chronométré 2, 23 h 23 | même collège fictif | réponse 202 en **4,05 s** |
+
+**Ce que dit le journal du solveur** :
+
+| Mesure | Valeurs relevées le 24 déc. |
+|---|---|
+| Vitesse d'évaluation | 232, 84 puis 198 coups par seconde selon l'essai, sur 16 processeurs logiques |
+| Démarrage du solveur | de 17 s à 285 s selon le lancement |
+| Priorité | `BelowNormal` : `start /belownormal` dans `lancer.cmd`, en plus de la priorité 5 de la tâche |
+
+**Lecture de la charge** :
+
+| Élément | Résultat |
+|---|---|
+| Alimentation | **sur secteur**, batterie à 98 % |
+| Plan d'alimentation | « Utilisation normale » |
+| Mode d'énergie sur secteur | `ded574b5-…`, sans doute « Meilleures performances » (à confirmer par Whissy) |
+| Charge totale | **pas lue** : WMI refuse l'accès au compte standard joint par SSH (`Accès refusé`, 0x80041003) |
+| Première lecture | restée bloquée 11 min sans rien rendre, puis arrêtée ; sans doute pour la même raison |
+| Part du solveur pendant le lancement de 4 s | 5 % d'un cœur au plus, sur 5 s |
+
+**Constat** : la lenteur va et vient (75,5 s, environ 30 s, puis 4 s pour le même petit problème). Elle ne vient ni de la batterie ni du mode d'énergie. Le solveur à priorité basse ne reçoit le processeur que quand rien d'autre ne le demande. L'explication la plus probable est donc une autre charge sur le PC à ces moments-là, mais elle n'est pas démontrée, puisque la charge totale n'a pas été lue. Rien n'a été changé sur le PC. Aucun code n'a été écrit.
+
 ## Écarts avec le plan
 
 - **Propriétaire** : le PC est celui de Whissy, pas du chef. Son accord est rapporté par le chef et noté dans l'avenant.
@@ -116,17 +154,21 @@ Aucun code n'a été changé : le délai du client sort du plan validé.
 | 2 | Combien de cœurs donner aux bancs ? Le PC a 16 processeurs logiques. | Jusqu'à 12 fils de calcul pour les bancs, en gardant 4 cœurs pour Whissy ; plusieurs calculs en parallèle plutôt que plus de fils par calcul (P1 est sortie NON FAVORABLE ce soir) | au chef et à l'équipe 3 « Solveur » |
 | 3 | Les mesures de MOT-14 passent-elles du serveur de production à ce PC ? | Oui, plus aucun banc long sur la production (proposition 4 du plan d'origine) | au chef |
 | 4 | Le commit `a45613cd` contient le nom du compte standard (corrigé dans cette fiche). Faut-il réécrire l'historique avant le push ? | Non : c'est un nom générique, sans adresse ni secret. La branche est d'ailleurs déjà sur GitHub. | au chef |
-| 5 | Le solveur du PC met environ 80 s à accepter un problème, alors que le client du backend abandonne au bout de 15 s. Que faire ? | Un plan court à part : un délai propre au lancement d'un calcul (`POST /timetables`), réglable par une variable d'environnement et plus long que 15 s par défaut, avec son test de régression. Les autres appels gardent 15 s. | au chef |
-| 6 | Peut-on regarder sur le PC, hors de `C:\calculs\`, la charge du processeur et l'alimentation (secteur ou batterie, mode d'énergie) pendant un calcul ? C'est pour comprendre la lenteur : 80 s d'acceptation, construction deux fois plus lente qu'au premier essai. | Oui, en lecture seule, pendant un seul essai et sans lister les processus de Whissy. Il faut l'accord de Whissy, rapporté par le chef. | au chef |
+| 5 | Le solveur du PC met environ 80 s à accepter un problème, alors que le client du backend abandonne au bout de 15 s. Que faire ? | Un plan court à part : un délai propre au lancement d'un calcul (`POST /timetables`), réglable par une variable d'environnement et plus long que 15 s par défaut, avec son test de régression. Les autres appels gardent 15 s. | **tranchée** (chef, vers 23 h 02) : diagnostiquer d'abord, pas de code ; le plan court seulement si la cause ne se corrige pas sur le PC |
+| 6 | Peut-on regarder sur le PC, hors de `C:\calculs\`, la charge du processeur et l'alimentation (secteur ou batterie, mode d'énergie) pendant un calcul ? C'est pour comprendre la lenteur : 80 s d'acceptation, construction deux fois plus lente qu'au premier essai. | Oui, en lecture seule, pendant un seul essai et sans lister les processus de Whissy. Il faut l'accord de Whissy, rapporté par le chef. | **tranchée** (chef, vers 23 h 02) : Whissy est d'accord ; une seconde lecture validée vers 23 h 22. Faite : la charge totale n'a pas pu être lue (§ « Diagnostic de la lenteur ») |
+| 7 | La lenteur va et vient (75,5 s, environ 30 s, 4 s) et la charge totale ne se lit pas par SSH. Comment trouver la cause ? | Whissy regarde lui-même le Gestionnaire des tâches pendant un essai, et dit ce qui prend le processeur : ainsi aucune session ne voit ses processus. Puis, avec son accord, **un essai à priorité normale** : on retire `/belownormal` de `lancer.cmd` le temps d'un lancement, puis on remet la priorité basse. Si le lancement passe sous 15 s, la cause est trouvée. | au chef et à Whissy |
+| 8 | Si la cause ne se corrige pas sur le PC (par exemple, si Whissy se sert de son PC pendant les calculs), écrit-on le plan court du délai de lancement ? | Oui : une variable `SOLVER_DELAI_LANCEMENT_MS` pour le seul `POST /timetables`, **15 s par défaut** (la production ne change pas), 180 s dans le `.env` de l'essai seulement, avec son test de régression ; plan visé avant tout code | au chef, après la question 7 |
 
 ## État laissé
 
-- Pour `suivi.md` (le coordinateur le reporte) : second PC de calcul → **installé** (accès, outils, solveur au démarrage, tunnel et jeton vérifiés) ; la génération d'essai échoue encore, parce que le solveur met environ 80 s à accepter le problème et le client n'attend que 15 s (questions 5 et 6). Restent ensuite l'intégration et les parcours sur le PC, puis le premier banc.
+- Pour `suivi.md` (le coordinateur le reporte) : second PC de calcul → **installé** (accès, outils, solveur au démarrage, tunnel et jeton vérifiés) ; la génération d'essai échoue encore. Le solveur met de 4 s à 80 s à accepter un problème, selon le moment, alors que le client n'attend que 15 s. La cause probable est une autre charge sur le PC, mais elle n'est pas démontrée (question 7). Restent ensuite l'intégration et les parcours sur le PC, puis le premier banc.
 - **Le coordinateur doit inscrire dans `decisions.md`** :
   - le visa de l'avenant 1 (24 déc., 18 h 47) ;
   - l'accord du propriétaire du PC ;
   - le choix « cette session continue » après la session en double (chef, 24 déc.), puis de nouveau vers 22 h 37 pour la session de reprise ;
-  - la réponse à la question 1 : Docker Desktop reste dans la session du compte standard (A1).
+  - la réponse à la question 1 : Docker Desktop reste dans la session du compte standard (A1) ;
+  - les réponses aux questions 5 et 6 (chef, vers 23 h 02) : diagnostiquer d'abord, sans code ; lecture seule de la charge acceptée par Whissy, pour un essai, puis une seconde lecture validée vers 23 h 22.
+- **Base jetable de l'essai** : la session de génération 3 est en échec, comme la 2.
 - **Sur le portable**, ces processus tournent encore et s'arrêtent avec cette session :
   - le serveur de l'essai (port 5000) ;
   - le tunnel SSH 18080.
@@ -134,7 +176,7 @@ Aucun code n'a été changé : le délai du client sort du plan validé.
 
 ## Reste à faire, dans l'ordre
 
-1. ~~Rouvrir le tunnel, relancer le serveur de l'essai iPhone, puis relancer la génération de la démonstration.~~ Fait à la reprise du soir : la génération échoue toujours, parce que le solveur met environ 80 s à accepter le problème. Ensuite, selon les réponses aux questions 5 et 6 : écrire le plan court du délai de lancement, puis le faire viser ; regarder la lenteur du PC si Whissy l'accepte ; relancer enfin la génération.
+1. ~~Rouvrir le tunnel, relancer le serveur de l'essai iPhone, puis relancer la génération de la démonstration.~~ Fait à la reprise du soir : la génération échoue toujours, parce que le solveur met environ 80 s à accepter le problème. Diagnostic fait ensuite (questions 5 et 6) : la lenteur va et vient, et la charge totale ne se lit pas par SSH. Reste, selon la question 7 : Whissy regarde son Gestionnaire des tâches pendant un essai, puis un essai à priorité normale. Si la cause ne se corrige pas, le plan court du délai (question 8) est à viser. Relancer enfin la génération du S1.
 2. Essai iPhone du chef : ouvrir le pare-feu du portable (Wi-Fi en Privé, règle sur les ports 5000 et 8081), lancer Expo, se connecter avec un compte étudiant de démonstration.
 3. Sur le PC : une suite d'intégration (base MySQL jetable sur `127.0.0.1`), puis les parcours ; comparer au portable sur le même commit (vérifications 9 et 10).
 4. Premier banc court (EDT-03 à 960 étudiants), puis répondre aux questions 2 et 3 avec l'équipe 3 « Solveur ».
@@ -164,22 +206,27 @@ par powershell -EncodedCommand. Son adresse, ses comptes et son jeton restent ho
 dépôt.
 Fait : accès par clé seule sur Tailscale ; outils ; clone ; solveur lancé par la tâche
 Planner-solveur au démarrage, sur 127.0.0.1:8080, démarrage en 17 s ; tunnel 18080 et
-jeton vérifiés. Reprise du soir : la génération du S1 de la démonstration échoue encore.
-Le solveur met environ 80 s à accepter le problème, alors que le client du backend
-(DELAI_MS, services/generation/timefold/solveurClient.js) n'attend que 15 s.
+jeton vérifiés. La génération du S1 de la démonstration échoue encore : le solveur met de
+4 s à 80 s à accepter un problème selon le moment (même le petit collège fictif du dépôt),
+alors que le client du backend (DELAI_MS, services/generation/timefold/solveurClient.js)
+n'attend que 15 s. Diagnostic du 24 déc. au soir (§ « Diagnostic de la lenteur ») :
+sur secteur, solveur en BelowNormal (start /belownormal dans lancer.cmd), 84 à 232 coups
+par seconde ; la charge totale ne se lit pas par SSH (WMI refuse le compte standard).
+Questions 5 et 6 tranchées : diagnostiquer d'abord, pas de code.
 Docker Desktop reste dans la session du compte standard (A1, chef).
 Pièges : un processus lancé par SSH meurt à la déconnexion ; une tâche interactive reste
 figée ; le PC ne lance la tâche que sur secteur ; le PC affiche l'heure du Maroc, le
-portable UTC ; ne rien lire hors de C:\calculs\ sur le PC.
-Reste : selon les questions 5 et 6 de la fiche, écrire le plan court du délai de
-lancement d'un calcul et le faire viser, puis regarder la lenteur du PC si Whissy
-l'accepte. Pour l'essai : tunnel (ssh -N -L 18080:127.0.0.1:8080 pc-calcul), backend de
+portable UTC ; ne rien lire hors de C:\calculs\ sur le PC (l'accord de Whissy pour la
+charge ne valait que pour deux essais du 24 déc.) ; WMI refusé par SSH.
+Reste : question 7 (Whissy regarde son Gestionnaire des tâches pendant un essai, puis un
+essai à priorité normale, avec son accord), puis, si la cause ne se corrige pas, le plan
+court du délai de lancement (question 8) à faire viser. Pour l'essai : tunnel (ssh -N -L 18080:127.0.0.1:8080 pc-calcul), backend de
 l'essai (..\travaux-planner\essai-iphone\backend, node server.js, base jetable sur le port
-3390, admin fictif du seed, en-tête X-Client: mobile), puis relancer la génération du S1
+3390, admin fictif du seed, en-tête X-Client: mobile, jeton dans access_token), puis relancer la génération du S1
 (id_periode 1). Ensuite l'intégration et les parcours sur le PC, le banc court d'EDT-03
 et la vérification depuis un autre réseau.
 Questions en attente : cœurs donnés aux bancs, mesures MOT-14 sur ce PC plutôt que sur la
-production, historique de a45613cd, délai de lancement (5), lecture de la charge du PC (6).
+production, historique de a45613cd, cause de la lenteur (7), plan court du délai (8).
 Règles : rien sur le PC sans l'accord du chef ; pas de code hors du plan validé ;
 questions avant toute supposition ; fiche de session à jour en fin de session ;
 suivi.md non modifié ; jamais de git push ; pas de co-auteur.
