@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  calculerIndicateurs, changementsNonPublies, conflits, enseignantsDansLeurCharge, seancesPlacees,
+  calculerIndicateurs, changementsNonPublies, conflits, enseignantsDansLeurCharge, placeesSansObjet, seancesPlacees,
 } from './indicateurs.js';
 import { ajouterCarte, carteDepuisPose, lotVide } from './lotStudio.js';
 
@@ -36,6 +36,12 @@ test('heures placées : durée des séances sans bloquant, sur heures_prevues', 
   assert.equal(r.pret, true);
   assert.equal(r.heures_placees, 3.5);
   assert.equal(r.heures_prevues, 420);
+});
+
+test('vue salle : les heures prévues n’ont pas d’objet', () => {
+  assert.equal(placeesSansObjet('salle'), true);
+  assert.equal(placeesSansObjet('groupe'), false);
+  assert.equal(placeesSansObjet('enseignant'), false);
 });
 
 test('heures placées : une séance avec bloquant ne compte pas', () => {
