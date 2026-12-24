@@ -53,22 +53,24 @@ Un, écrit dans le plan (ligne « Corrigé en codant ») et **accepté par le ch
 
 ## État laissé
 
-- Le correctif est **terminé, à pousser** (`fix/recherche-comptes`, non poussée). La fiche de mission est sur `doc/mission-fix-recherche-comptes`, non poussée.
-- EDT-11 : PR #636, CI verte, en attente de la relecture du coordinateur.
+- Le correctif est **terminé, PR #645 ouverte** (`fix/recherche-comptes`, poussée à `a6fdf880`). La fiche de mission est dans la **PR #644** (`doc/mission-fix-recherche-comptes`, `dfb2c169`).
+- **CI de #645 en cours** à la clôture (24 déc.) : les 11 contrôles venaient de démarrer, aucun résultat. Le nouveau parcours `rechercheComptes.spec.cjs` y est joué pour la première fois. CI de #644 : en cours, 1 contrôle réussi.
+- Cette fiche est commitée après `a6fdf880` : son commit est à pousser sur `fix/recherche-comptes`, ce qui relance la CI de #645.
+- EDT-11 : PR #636, CI verte sur `11b13977`, en attente de la relecture du coordinateur. Sa fiche (`2026-12-23-feat-edt-11-attente-generation-2.md`) dit encore « le chef pousse la correction » : c'est fait, et la CI est verte ; non corrigée pour ne pas relancer la CI.
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse `doc/mission-fix-recherche-comptes` et `fix/recherche-comptes`, puis ouvre les PR.
-2. La CI joue le parcours `rechercheComptes.spec.cjs` ; corriger s'il échoue.
-3. Le coordinateur relit, puis met à jour `suivi.md` après la fusion.
+1. Le chef pousse le commit de cette fiche sur `fix/recherche-comptes`.
+2. Lire la CI de #645 (`gh pr checks 645`). Si `rechercheComptes.spec.cjs` échoue, lire le journal (`gh run view --job <id> --log-failed`) et corriger dans le seul parcours si c'est le test qui est en cause ; si c'est le code, rester dans le plan, ou s'arrêter et demander.
+3. Relecture du coordinateur pour #645 et #644, puis fusion en squash ; `suivi.md` est mis à jour par le coordinateur.
+
+`gh` est installé mais hors du PATH des sessions de l'agent : `$LOCALAPPDATA/Microsoft/WinGet/Packages/GitHub.cli_Microsoft.Winget.Source_8wekyb3d8bbwe/bin/gh.exe`.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\mission-recherche-comptes" push -u origin doc/mission-fix-recherche-comptes
-gh pr create --base main --head doc/mission-fix-recherche-comptes --title "Mission fix-recherche-comptes" --body "Fiche de mission du correctif de la recherche des comptes et des étudiants."
-git -C "..\travaux-planner\recherche-comptes" push -u origin fix/recherche-comptes
-gh pr create --base main --head fix/recherche-comptes --title "Correctif : la recherche des comptes et des étudiants porte sur toute la liste" --body "Plan visé par le chef : docs/conception/administration/fix-recherche-comptes.md. Fiche : docs/sessions/2026-12-24-fix-recherche-comptes.md."
+git -C "..\travaux-planner\recherche-comptes" push origin fix/recherche-comptes
+gh pr checks 645 --repo Claude20022002/Planner --watch
 ```
 
 ## Prompt de reprise
@@ -80,8 +82,10 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le plan
 docs/conception/administration/fix-recherche-comptes.md (visé par le chef le 24 déc., une ligne
 « Corrigé en codant » acceptée) et la fiche docs/sessions/2026-12-24-fix-recherche-comptes.md.
 Fait : serveur (recherche, tri, portée gardée, tests d'intégration 41/41), site (recherche différée,
-page 1, total, « Aucun résultat »), parcours écrit mais pas encore joué.
-Reste : le chef pousse et ouvre la PR ; la CI joue le parcours ; relecture du coordinateur ; corriger.
+page 1, total, « Aucun résultat »), parcours rechercheComptes.spec.cjs. PR #645 ouverte (correctif),
+PR #644 (fiche de mission). La CI de #645 tournait à la clôture : son résultat n'est pas connu.
+Reste : lire la CI de #645 (gh pr checks 645 ; gh est hors du PATH, chemin complet dans la fiche) ;
+si le parcours échoue, lire le journal et corriger ; puis relecture du coordinateur.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; aucune donnée réelle ;
 git add fichier par fichier ; aucune ligne de co-auteur ; fiche de session à jour, suivi.md non
