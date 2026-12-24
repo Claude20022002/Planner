@@ -36,6 +36,9 @@ afterEach(() => jest.restoreAllMocks());
 const signal = new AbortController().signal;
 const doc = { id: 1 };
 const json = (corps, statut = 200) => Response.json(corps, { status: statut });
+const calcul = { id: "calcul-1", dureeSecondes: 60 };
+const etat = { id: calcul.id, statut: "SOLVING_ACTIVE", secondes: 0, lecons: [] };
+const arret = { id: calcul.id, statut: "ARRET_DEMANDE" };
 const demande = { systeme: "Consigne", utilisateur: "Question" };
 const urlDocument = "https://fichiers.exemple.test/document";
 const cas = [
@@ -56,9 +59,9 @@ const cas = [
     ["image du Studio", () => medias.genererImage({ prompt: "Un chat" }), () => json({ data: [{ b64_json: "YWJj" }] }), expect.objectContaining({ type: "image/png" }), 502],
     ["voix du Studio", () => medias.genererVoix({ texte: "Bonjour" }), () => new Response("abc"), expect.objectContaining({ type: "audio/mpeg" }), 502],
     ["transcription du Studio", () => medias.transcrire({ contenu: "abc", type: "audio/mpeg" }), () => json({ text: "bonjour" }), expect.objectContaining({ texte: "bonjour" }), 502],
-    ["lancement du solveur", () => solveur.lancerCalcul({ lecons: [] }), () => json(doc), doc, 503],
-    ["état du solveur", () => solveur.etatCalcul(1), () => json(doc), doc, 503],
-    ["arrêt du solveur", () => solveur.arreterCalcul(1), () => json(doc), doc, 503],
+    ["lancement du solveur", () => solveur.lancerCalcul({ lecons: [], creneaux: [], salles: [] }), () => json(calcul), calcul, 503],
+    ["état du solveur", () => solveur.etatCalcul(calcul.id), () => json(etat), etat, 503],
+    ["arrêt du solveur", () => solveur.arreterCalcul(calcul.id), () => json(arret), arret, 503],
 ];
 
 test.each(cas)("%s impose la politique Fetch et conserve son résultat", async (_nom, appeler, reponse, resultat, statut, options = {}) => {
