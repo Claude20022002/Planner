@@ -27,7 +27,7 @@ La première génération télécharge les deux images (environ 1,5 Go) et peut 
 
 ## Corriger le cahier
 
-1. Modifier le fichier de la partie. Les diagrammes sont des blocs ` ```mermaid ` suivis d'une ligne `*Figure N.M — légende.*` ; GitHub les affiche tels quels.
+1. Modifier le fichier de la partie. Les diagrammes sont des blocs ` ```mermaid ` suivis d'une ligne `*Figure N.M — légende.*` ; GitHub les affiche tels quels. Un tableau porte sa légende sur la ligne qui le suit, `Table: légende.` : sans elle, il n'entre pas dans la liste des tableaux du PDF.
 2. Mettre à jour les deux tableaux produits : `node docs/cahier-des-charges/etat-modules.mjs` et `node docs/cahier-des-charges/routes-api.mjs` (`generer.ps1` les lance aussi).
 3. `node docs/cahier-des-charges/verifier.mjs`. Il refuse une adresse IP, un nom d'école, un lien cassé, une somme de mémoire qui ne suit pas `deploy/vps/docker-compose.vps.yml`, une cellule « Provenance » vide.
 4. Ajouter une ligne au tableau de `00-revisions.md`. Pour une version publiée : nouveau numéro dans « Version courante », puis le chef pose la marque `doc-cdc-V<numéro>` et joint le PDF.
