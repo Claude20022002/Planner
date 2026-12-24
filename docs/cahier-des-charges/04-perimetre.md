@@ -7,6 +7,16 @@
 - **Les canaux** : le site web de l'application, l'application mobile (Expo), le site vitrine public (Astro).
 - **L'exploitation** : déploiement par conteneurs, sauvegarde nocturne chiffrée, supervision, mise à jour avec retour arrière.
 
+## Le cap en vigueur (24 déc. 2026)
+
+Le chef a fixé l'ordre du travail du 9 au 24 décembre (annexe E) :
+
+1. **L'application mobile d'abord.** La version C est l'application mobile (12 déc.). Elle sert l'étudiant, puis l'enseignant (MOB-16, MOB-23). La version B est en pause, et la version A s'arrête là où elle en est.
+2. **Le studio de planification ensuite.** C'est « le même studio que nOS, dans le style de Planner » (12 déc.), précisé par un avenant visé le 21 déc. Le bloc C est rouvert par exception jusqu'à la fin de l'étape E3 (24 déc.).
+3. **La planification avec l'IA.** L'assistant (IAG-02) propose, l'utilisateur garde la main : la proposition passe par le lot du studio, et l'utilisateur l'applique lui-même (partie 8).
+
+Pendant ce temps, la sécurité (QUA-19) et le solveur (MOT-14 : P2, M0, puis P1) continuent à part, sans prendre la place du mobile.
+
 ## Hors du produit (décisions en vigueur)
 
 | Sujet | Décision | Source |
@@ -27,6 +37,8 @@ Aucune donnée réelle de mineur n'est confiée à Planner avant :
 3. le test d'intrusion (fonction EXP-08).
 
 Au 11 décembre, **aucune des trois n'était faite** (`docs/plan/conformite.md`, § 9). Le pilote travaille donc sur des données fictives ou sur des données de personnes adultes consentantes, selon ce que le juriste du chef confirmera.
+
+Au 24 décembre, le suivi de la coordination indique encore « à faire » pour EXP-08 (test d'intrusion et de charge) et « gelé » pour VEN-05 (contrats). La condition reste en vigueur. Planner est en production depuis le 18 décembre (partie 10), et cette installation y est soumise comme toute autre.
 
 ## Ce que ce document ne contient pas
 
