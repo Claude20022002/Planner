@@ -14,6 +14,15 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 23 h 48 (coordinateur de VS Code)
+
+- **Fusionnées par le chef de 23 h 16 à 23 h 35** : #670, #665, #667, #642 et #615 (migration 0128). Main est à `32700bd0`, **gelé** jusqu'à la publication de ses images.
+- **Production** : `61fde397`, lue par le chef à 23 h 03. La mise en production vise `32700bd`, avec les migrations 0125, 0126, 0128 et 0129, en deux étapes (essai, puis mise en ligne).
+- **IA** : #673 (code de l'étape 3) relue, prête une fois sa CI verte ; fusion par le chef, #668 puis #673. L'avenant de l'étape 4 est écrit (`etude/iag-02-etape-4-report`, `123ea0bf`, local) ; questions 1, 11 et 12 tranchées par le chef à 23 h 38.
+- **Sécurité** : `routes.declarees` confié à l'équipe 6 (plan court d'abord ; l'équipe propose une session neuve, au choix du chef). Limite des corps JSON : plan visé par le chef (23 h 28), l'avenant A1 à A4 attend son visa, aucun code (`fix/qua-19-limite-corps-json`, `e6ab9603`, local). #671 (ADM-01d) : la demande de relecture est dans `boites\securite\` depuis 22 h 46, et aucune session de l'équipe 6 ne l'a encore prise.
+- **Cursor** : l'agent de Cursor fait les quatre correctifs rtl d'UIX-03 (`fix/uix-03-secondaryaction-rtl`, quatre commits locaux) ; la session dédiée met à jour le cahier des charges (#655).
+- **Au chef, après la mise en ligne** : #668 puis #673, #616, #672, #621, #671 après l'équipe 6.
+
 ## État au 24 décembre 2026, 22 h 53 (coordinateur de VS Code)
 
 - **Fusionnées par le chef à 22 h 39 et 22 h 40** : #663 (en-tête d'hôte) et #664 (portées réservées à l'école). Main est à `d4ee86f0`, et sa CI tourne. La CI de `f5e94ef6` a été annulée : la mise en production vise `d4ee86f`, une fois sa CI verte avec `publier-images`.
