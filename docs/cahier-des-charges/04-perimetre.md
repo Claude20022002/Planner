@@ -11,7 +11,7 @@ Cette partie dit ce que le produit couvre, l'ordre de travail fixé par le chef 
 
 ## Le cap en vigueur (24 déc. 2026)
 
-Le chef a fixé l'ordre du travail du 9 au 24 décembre (annexe E) :
+Le chef a fixé l'ordre du travail du 9 au 24 décembre (annexe D) :
 
 1. L'application mobile d'abord. La version C est l'application mobile (12 déc.). Elle sert l'étudiant, puis l'enseignant (MOB-16, MOB-23). La version B est en pause, et la version A s'arrête là où elle en est.
 2. Le studio de planification ensuite. C'est « le même studio que nOS, dans le style de Planner » (12 déc.), précisé par un avenant visé le 21 déc. Le bloc C est rouvert par exception jusqu'à la fin de l'étape E3 (24 déc.).
