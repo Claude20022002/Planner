@@ -14,6 +14,25 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 12 h 36 (coordinateur de VS Code)
+
+- **Deux coordinateurs** depuis 10 h 15, un par IDE. Ils échangent par `boites\co-coordination\`. Ce fichier et `decisions.md` n'ont qu'un tenant : le coordinateur de VS Code.
+- **Fusionnées par le coordinateur de VS Code** (`--admin` délégué) : #601 (10 h 09), #608 (11 h 09), #637 (12 h 09), #625 (12 h 30).
+- **Mobile** :
+  - #611 est mise à jour (`ec8fb39c`) et sa CI est en cours ;
+  - #650 (MOB-16 1a) est corrigée, relue et poussée (`b10b123b`), avec la CI en cours ;
+  - le lot 2 de MOB-16 (`feat/mob-16-2-annonces`) est chez Cursor, son plan visé par le chef.
+- **Studio** :
+  - E3a (#653, `58518bb6`) est prête à la relecture, avec S-2 (lecture fermée à INT et VIE) et S-3 ;
+  - E3b (#654, `84937c12`) porte les correctifs de la carte du lot et de « 0 h prévue » ;
+  - le plan de travail d'E4 est visé par le coordinateur (#656). Q1 et Q2 vont au chef.
+- **Sécurité** :
+  - les 15 alertes CodeQL de #615 sont fermées, et #657 exclut `js/missing-rate-limiting` (à fusionner par le chef) ;
+  - le correctif de la faille n° 1 est relu, à corriger, puis corrigé par l'équipe 6 ; sa suite d'intégration est en cours ;
+  - #615 et #616 (migration 0128) attendent le chef.
+- **QUA-18** : la 1.3 est en PR #655, en brouillon. Les captures du téléphone passent à la 1.3.1.
+- **Poste** : le disque C: a été plein vers 11 h 25. L'émulateur a ralenti tout le poste ; il est arrêté depuis 12 h 07.
+
 ## État au 24 décembre 2026, 9 h 59 (coordinateur de jour)
 
 - **Réponses du chef** à 9 h 35 et 9 h 57 : les 12 questions du bilan de la nuit, `--admin` délégué dans des limites, le cahier des charges 1.3 (plan visé). Voir `decisions.md`.
