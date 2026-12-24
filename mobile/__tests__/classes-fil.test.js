@@ -92,7 +92,8 @@ const ilYa = (jours) => new Date(MAINTENANT.getTime() - jours * 86_400_000).toIS
 const support = (id, titre, jours, visible = true) => ({ id_support: id, titre, type: 'fichier', createdAt: ilYa(jours), visible });
 const espaceDe = (nom, supports = []) => ({
   classe: { nom_cours: 'Algèbre', nom_groupe: nom, code_cours: 'ALG' },
-  sections: [{ id_section: 1, titre: 'Cours', supports }],
+  // Comme la réponse du serveur (lireEspace) : une section porte toujours son interrupteur
+  sections: [{ id_section: 1, titre: 'Cours', visible: true, supports }],
 });
 const textes = (rendu) => rendu.root.findAllByType(Text).map((n) => [].concat(n.props.children).join(''));
 const refus = (statut) => Object.assign(new Error('refus'), { statut });
@@ -149,6 +150,39 @@ describe('PartieFil', () => {
     const ligne = rendu.root.findAll((n) => n.props.accessibilityRole === 'button' && String(n.props.accessibilityLabel).startsWith('Chapitre 1'))[0];
     await act(async () => { await ligne.props.onPress(); });
     expect(ouvrirSupport).toHaveBeenCalledWith(mockRouter, expect.objectContaining({ id_support: 2 }), 'ALG');
+  });
+
+  // Le Fil ne montre que ce que voient les étudiants (coordinateur, 24 déc., 11 h 22) : la règle d'estOuvert du serveur
+  const ouverts = async (sections) => {
+    const espace = { classe: { nom_cours: 'Algèbre', nom_groupe: 'G1', code_cours: 'ALG' }, sections };
+    const rendu = await monter(<PartieFil espace={espace} maintenant={MAINTENANT} />);
+    return textes(rendu).filter((x) => /^(Ouvert|Fermé|Caché)/.test(x));
+  };
+
+  test('un support dont l’ouverture est à venir n’est pas dans le Fil', async () => {
+    const vus = await ouverts([{ id_section: 1, visible: true, supports: [
+      { ...support(1, 'Ouvert depuis hier', 3), visible_du: '2026-12-19' },
+      { ...support(2, 'Caché jusqu’au 25', 2), visible_du: '2026-12-25' },
+    ] }]);
+    expect(vus).toEqual(['Ouvert depuis hier']);
+  });
+
+  test('un support dont la fermeture est passée n’est pas dans le Fil', async () => {
+    const vus = await ouverts([{ id_section: 1, visible: true, supports: [
+      { ...support(1, 'Ouvert jusqu’à ce soir', 3), visible_jusqu_au: '2026-12-20' },
+      { ...support(2, 'Fermé le 10', 12), visible_jusqu_au: '2026-12-10' },
+    ] }]);
+    expect(vus).toEqual(['Ouvert jusqu’à ce soir']);
+  });
+
+  test('une section masquée ou fermée cache ses supports, quelles que soient leurs dates', async () => {
+    const vus = await ouverts([
+      { id_section: 1, visible: true, supports: [support(1, 'Ouvert, section ouverte', 1)] },
+      { id_section: 2, visible: false, supports: [support(2, 'Caché, section masquée', 2)] },
+      { id_section: 3, visible: true, visible_du: '2026-12-28', supports: [support(3, 'Caché, section pas encore ouverte', 3)] },
+      { id_section: 4, visible: true, visible_jusqu_au: '2026-12-15', supports: [support(4, 'Fermé, section fermée', 4)] },
+    ]);
+    expect(vus).toEqual(['Ouvert, section ouverte']);
   });
 
   test('sans nouveauté, le Fil le dit', async () => {
