@@ -5,7 +5,7 @@
 | Branche | `doc/coordination-2026-12-14-soir` (PR #557) |
 | Dossier | `travaux-planner\coordination-2026-12-14-soir` |
 | Agent | Claude (Opus 5.5), coordinateur de VS Code |
-| Début et fin | 24 déc., 9 h 26 ; en cours (fiche écrite à 12 h 25, après un résumé de la conversation) |
+| Début et fin | 24 déc., 9 h 26 ; 13 h 40 (fiche écrite à 12 h 25 après un résumé, complétée à 13 h 40) |
 
 ## Fait
 
@@ -58,13 +58,17 @@ Dans `boites\co-coordination\questions-chef.md` :
 
 ## Reste à faire, dans l'ordre
 
-1. Lancer les tests d'intégration d'E3a sous le verrou (base `planner_edt09_s2_s3_test`, port 3313).
-2. Reformuler le titre de S-2 en termes neutres, puis pousser E3a. Mettre à jour la description de #653 (fichier `pr653.md` dans le scratchpad du coordinateur) et sortir la PR du brouillon.
-3. Fusionner E3a dans `feat/edt-09-e3b-suite`, puis pousser cette branche sur `feat/edt-09-e3b-ecrans` (#654).
-4. Fusionner #611 et #625 dès que leur CI est verte, puis #653 et #654 par la marche.
-5. Faille n° 1 : attendre la correction de l'équipe 6, la relire, puis pousser la branche neutre. La fusion revient au chef.
-6. Captures du téléphone pour la version 1.3.1 du cahier, quand le poste est calme : `app-debug.apk` est dans `C:\pb\mobile\android\app\build\outputs\apk\debug\`, et Metro tourne sur un port libre, avec `adb reverse` vers 8081.
-7. Ménage proposé au chef : `C:\cz` et les intermédiaires de `C:\pb\mobile\android\app\build` (environ 2,3 Go). La vérification de sécurité refuse de les supprimer à ma place.
+Fait depuis la première version de cette fiche :
+- fusions de #625 (12 h 30), #650 (13 h 01), #611 (13 h 33) et #653 (13 h 34) ;
+- E3b poussée à `4f970080`, après la marche ;
+- #657 (CodeQL) et #658 (faille n° 1, au titre neutre) ouvertes : leur fusion revient au chef.
+
+1. **#654 (E3b)** : deux tests de `studio-e2.spec.cjs` sont rouges. À 1 280 px, la semaine s'affiche en liste au lieu de la grille. Le correctif est chez l'équipe du studio ; il faut le relire, le pousser, puis fusionner #654 quand elle est verte.
+2. **#658** : suivre la CI. Si une suite du studio, du quiz, de l'IA, des devoirs ou de l'identité échoue, l'équipe 6 la relance seule. La fusion revient au chef, et l'avis privé sera publié après.
+3. **#656** (plan d'E4) : fusionnable dès qu'elle est verte, c'est un document visé. Le pas 0 d'E4 démarre dans une nouvelle session, avec le prompt de la fiche `2026-12-24-doc-edt-09-e4-plan-travail.md`.
+4. **#615, #616 (migration 0128), #657, #658, #642 et #621** : au chef.
+5. Captures du téléphone pour la version 1.3.1 du cahier, quand le poste est calme : `app-debug.apk` est dans `C:\pb\mobile\android\app\build\outputs\apk\debug\`, et Metro tourne sur un port libre, avec `adb reverse` vers 8081.
+6. Ménage proposé au chef : `C:\cz` et les intermédiaires de `C:\pb\mobile\android\app\build` (environ 2,3 Go). Il faut aussi retirer les dossiers jetables `pile-e3b` et `captures-cdc`, en retirant d'abord leurs jonctions.
 
 ## Prompt de reprise
 
