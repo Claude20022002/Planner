@@ -81,7 +81,8 @@ export const lireReponseSolveur = async (reponse) => {
 
 /** Vérifie qu'un identifiant reçu respecte le format du solveur. */
 export const identifiantValide = (id) => typeof id === "string" && /^[\w-]+$/.test(id);
-const idNumerique = (id) => id === null || Number.isSafeInteger(id);
+// Une leçon pas encore placée a un créneau et une salle nuls, ou absents (le solveur omet les nuls).
+const idNumerique = (id) => id == null || Number.isSafeInteger(id);
 const placementValide = (placement) => typeof placement?.id === "string" && placement.id.length > 0
     && idNumerique(placement.creneauId) && idNumerique(placement.salleId);
 
