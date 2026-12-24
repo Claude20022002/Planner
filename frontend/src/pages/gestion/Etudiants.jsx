@@ -20,7 +20,7 @@ export default function Etudiants() {
       <Button variant="outlined" startIcon={<Download />} onClick={m.handleExport}>{t('etudiants.exporter')}</Button>
       <Button variant="contained" startIcon={<Add />} onClick={() => { m.setEditing(null); m.setError(''); m.setSuccess(''); m.formik.resetForm(); m.setOpen(true); }}>{t('etudiants.ajouter')}</Button>
     </EntetePersonnes>
-    <RecherchePersonnes valeur={m.search} changer={m.setSearch} libelle={t('etudiants.rechercher')} nombre={m.filteredEtudiants.length} pageCourante>
+    <RecherchePersonnes valeur={m.search} changer={m.setSearch} libelle={t('etudiants.rechercher')} nombre={m.total}>
       <SelecteurAnnee annees={m.annees} valeur={m.valeurAnnee} onChange={m.choisirAnnee} />
     </RecherchePersonnes>
     <ListeEtudiants modele={m} />

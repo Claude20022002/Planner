@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · suite du [bilan du 22 déc.](../mobile/bilan-mob-2026-12.md) (PR #598) |
 | Branche | `etude/mob-presentation` (plan) ; une branche par lot ensuite (§ 9) |
 | Rédigé par | le coordinateur (session Claude), le 22 déc. 2026, après l'essai du chef sur son iPhone (Expo Go, base de démo locale, identité HESTIM) |
-| **Validé** | réponses du chef le 22 déc. (outil de questions, vers 21 h), § 3 ; **tranche A visée par le coordinateur** le 22 déc. à 21 h 16 (S et M sans migration ni enjeu de sécurité, choix de produit tranchés par le chef) ; **tranche B validée par le chef** le 22 déc. à 21 h 20, avec ses trois migrations (0125, 0126, 0127) |
+| **Validé** | réponses du chef le 22 déc. (outil de questions, vers 21 h), § 3 ; **tranche A visée par le coordinateur** le 22 déc. à 21 h 16 (S et M sans migration ni enjeu de sécurité, choix de produit tranchés par le chef) ; **tranche B validée par le chef** le 22 déc. à 21 h 20, avec ses trois migrations (0125, 0126, 0127) ; **B3 sans migration**, décision du chef le 22 déc. à 23 h 21 : 0127 est libéré |
 
 ## 1. Objet et critère de « terminé »
 
@@ -85,10 +85,10 @@ Relevé sur `origin/main` `71a07faf`.
   - L'annonce garde une copie de la signature au moment de la publication : la modifier ensuite ne change pas les annonces passées.
   - Le téléphone l'affiche sous le texte, à la place du rôle. Sans signature choisie, on garde l'affichage actuel (nom et rôle).
 - **B3 · Encadrant de l'école** (R7, question 5).
-  - Un champ encadrant par stage (un enseignant de l'école), posé par l'administration.
-  - L'étudiant le voit dans « Mon stage » (nom, e-mail de l'école).
-  - L'encadrant voit sur le site les stages qu'il encadre : jalons, présence, convention.
-  - Les droits de lecture de l'encadrant suivent ceux du suivi de stage existant (STA).
+  - **L'encadrant existe déjà** (constat du coordinateur, 22 déc.) : c'est le référent enseignant de la convention, `ConventionStage.referent_id_user` (STA-02, lot 2). L'administration le pose par `POST /api/conventions-stage/:id/referent`, et il lit déjà sur le site les stages qu'il encadre (vue `referent`, jalons, remises). **Aucune migration** (chef, 22 déc. à 23 h 21).
+  - Ce qui manque : l'étudiant ne reçoit pas son référent. La réponse de sa convention gagne `referent: { nom, email } | null`, l'e-mail étant celui du compte de l'école.
+  - L'étudiant le voit dans « Mon stage » (nom, e-mail de l'école, bouton pour écrire).
+  - Les droits de lecture de l'encadrant restent ceux du suivi de stage existant (STA) : rien ne change.
 
 ## 5. Fichiers créés ou modifiés (prévus)
 
@@ -101,17 +101,17 @@ Relevé sur `origin/main` `71a07faf`.
 | A5 | `mobile/src/app/documents/index.jsx`, `mobile/src/accueil/` (carte), tests | Cursor |
 | B1 | migration (numéro à réserver), `backend/models/ConfigurationEtablissement.js`, `backend/services/etablissement/identite.js`, réponse des résultats, écran de l'identité sur le site, puis `mobile/src/etudes/` | Codex (serveur et site), Cursor (téléphone) |
 | B2 | migration, modèle et routes des signatures, rédaction d'annonce sur le site, `mobile/src/annonces/signature.js` | Codex, puis Cursor |
-| B3 | migration, modèle `stages.js`, routes et écran du site, `mobile/src/stage/convention.js` et `mobile/src/app/stage/moi/` | Codex, puis Cursor |
+| B3 | `backend/services/stages/conventions.js` (réponse de l'étudiant), l'association du référent si elle manque, tests ; puis `mobile/src/stage/convention.js` et `mobile/src/app/stage/moi/` | Codex, puis Cursor |
 
 Chaque fichier reste sous 300 lignes, et commence par son commentaire de rôle.
 
 ## 6. Données et migration
 
 - **Tranche A** : aucune migration, aucun droit nouveau. Les routes existantes suffisent : rendu des livrables, offres, demandes, supports.
-- **Tranche B** : trois migrations, une par lot, réservées le 22 déc. et validées par le chef : **0125** (B1), **0126** (B2), **0127** (B3). Valeurs par défaut :
+- **Tranche B** : deux migrations, **0125** (B1) et **0126** (B2), validées par le chef le 22 déc. B3 n'en a pas : 0127, réservé d'abord, est libéré (chef, 22 déc. à 23 h 21). Valeurs par défaut :
   - B1 : `credits` ;
   - B2 : aucune signature ;
-  - B3 : encadrant vide.
+  - B3 : sans référent posé, `referent` vaut `null` et « Mon stage » ne montre rien de plus.
 
   Aucune école ne change de comportement sans son réglage.
 
@@ -155,7 +155,7 @@ Chaque fichier reste sous 300 lignes, et commence par son commentaire de rôle.
 | 2 | A5 | Cursor | `feat/mob-21-a5-suivi-demandes` |
 | 3 | A1 | Cursor | `feat/mob-21-a1-livrables` |
 | 4 | A4 | Cursor, ou Claude si Cursor est pris | `feat/mob-21-a4-apercu-wifi` |
-| 5 | B1 (0125), puis B2 (0126), puis B3 (0127) : serveur, migration et site ; le schéma exact est écrit en tête de la PR | Codex | `feat/mob-21-b1-coefficients`, `feat/mob-21-b2-signatures`, `feat/mob-21-b3-encadrant` |
+| 5 | B1 (0125), puis B2 (0126), puis B3 (sans migration) : serveur, migration et site ; le schéma exact est écrit en tête de la PR | Codex | `feat/mob-21-b1-coefficients`, `feat/mob-21-b2-signatures`, `feat/mob-21-b3-encadrant` |
 | 6 | Écrans du téléphone de B1, B2 et B3 | Cursor | une branche par lot, après chaque lot de Codex |
 
 Les lots A touchent des fichiers distincts. Seul `mobile/src/i18n.js` est commun, et c'est le coordinateur qui l'intègre s'il y a conflit.

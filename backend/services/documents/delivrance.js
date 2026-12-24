@@ -1,5 +1,6 @@
 // Délivre et présente les documents scellés de l'école.
 import { DocumentDelivre, ModeleDocument } from "../../models/index.js";
+import { Op } from "sequelize";
 import { aDroit } from "../habilitations/matrice.js";
 import { DROIT_TRAITER_DEMANDES } from "../habilitations/droitsDocuments.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -7,6 +8,7 @@ import { LIMITES_DOCUMENT, champsImprimes, verifierModele } from "../../../share
 import { documentIntrouvable, exigerAdmin, presenterDocument } from "./commun.js";
 import { creerDocumentScelle } from "./emission.js";
 import { assurerModelesDeDepart } from "./modelesDeDepart.js";
+import { conditionTypeDocument, porteeRegistre, verifierAccesRegistre } from "./porteeRegistre.js";
 
 /**
  * Délivrance et registre des documents (DOC-01, docs/conception/documents/doc-01-certificats.md ;
@@ -64,7 +66,7 @@ const listeBlanche = (valeur, corps) => (Array.isArray(valeur) ? valeur.map(Stri
 export const listeModeles = async (user) => {
     exigerAdmin(user);
     await assurerModelesDeDepart();
-    const modeles = await ModeleDocument.findAll({ order: [["code_type", "ASC"], ["titre", "ASC"]] });
+    const modeles = await ModeleDocument.findAll({ where: { code_catalogue_enseignant: null }, order: [["code_type", "ASC"], ["titre", "ASC"]] });
     return modeles.map(presenterModele);
 };
 
@@ -91,7 +93,7 @@ export const creerModele = async (user, donnees = {}) => {
 export const modifierModele = async (user, id, donnees = {}) => {
     exigerAdmin(user);
     const modele = await ModeleDocument.findByPk(id);
-    if (!modele) throw new ErreurMetier("Modèle introuvable", 404);
+    if (!modele || modele.code_catalogue_enseignant) throw new ErreurMetier("Modèle introuvable", 404);
     const champs = {};
     for (const cle of ["code_type", "titre", "corps_modele", "validite_jours", "delai_jours", "demandable", "actif", "champs_publics"]) {
         if (cle in donnees) champs[cle] = donnees[cle];
@@ -127,27 +129,22 @@ export const modifierModele = async (user, id, donnees = {}) => {
  * documents. Filtres facultatifs : id_user, statut, type, code.
  */
 export const listeDocuments = async (user, filtres = {}) => {
-    if (!["admin", "etudiant"].includes(user?.role)) throw new ErreurMetier("Réservé à l'administration et aux étudiants", 403);
-    const where = {};
-    if (user.role === "admin") {
-        if (filtres.id_user) where.id_user = Number(filtres.id_user);
-    } else {
-        where.id_user = user.id_user;
-    }
+    const portee = porteeRegistre(user);
+    if (!portee.length) throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    const where = { [Op.or]: portee };
+    if (filtres.id_user && user.role !== "etudiant") where.id_user = Number(filtres.id_user) || -1;
     if (filtres.statut) where.statut = String(filtres.statut);
     if (filtres.code) where.code_verification = String(filtres.code).toUpperCase();
-    const documents = await DocumentDelivre.findAll({ where, order: [["delivre_le", "DESC"], ["id_document", "DESC"]], limit: 200 });
-    const vus = filtres.type ? documents.filter((document) => document.contenu_fige?.type === filtres.type) : documents;
+    if (filtres.type) where[Op.and] = [conditionTypeDocument(Op.eq, String(filtres.type))];
+    const documents = await DocumentDelivre.findAll({ where, order: [["delivre_le", "DESC"], ["id_document", "DESC"]], limit: 200, logging: false });
     // Le motif de révocation et l'archive ne sortent que vers l'administration (DOC-02, Q4)
-    return vus.map((document) => presenterDocument(document, { admin: user.role === "admin" }));
+    return documents.map((document) => presenterDocument(document, { admin: verifierAccesRegistre(user, document) }));
 };
 
 /** Un document du registre : l'administration, ou la personne à qui il a été délivré. */
 export const detailDocument = async (user, id) => {
     const document = await DocumentDelivre.findByPk(id);
-    if (!document) throw documentIntrouvable();
-    if (user?.role !== "admin" && document.id_user !== user?.id_user) throw documentIntrouvable();
-    return presenterDocument(document, { admin: user?.role === "admin" });
+    return presenterDocument(document, { admin: verifierAccesRegistre(user, document) });
 };
 
 // ── Délivrance ───────────────────────────────────────────────────────────
@@ -164,7 +161,7 @@ export const detailDocument = async (user, id) => {
 const emettre = async (user, donnees, transaction) => {
     const dans = transaction ? { transaction } : {};
     const modele = await ModeleDocument.findByPk(Number(donnees.id_modele), dans);
-    if (!modele || !modele.actif) throw new ErreurMetier("Modèle introuvable ou désactivé", 404);
+    if (!modele || !modele.actif || modele.code_catalogue_enseignant) throw documentIntrouvable("Modèle");
 
     return presenterDocument(await creerDocumentScelle(user, modele, donnees, { transaction }), { admin: true });
 };

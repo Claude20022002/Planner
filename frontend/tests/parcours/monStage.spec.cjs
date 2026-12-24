@@ -45,6 +45,7 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
   const fiche = etu.getByRole("dialog");
   await expect(fiche.getByRole("heading", { name: "Mon stage", exact: true })).toBeVisible();
   await expect(fiche.getByText("Le suivi, les échanges et les dépôts s’ouvrent une fois la convention signée.")).toBeVisible();
+  await expect(fiche.getByText("Référent de l’école :", { exact: false })).toHaveCount(0);
   await fiche.getByRole("button", { name: "Fermer", exact: true }).click();
 
   expect((await etu.request.post(`/api/conventions-stage/${id}/depot`, { headers: await enTeteCsrf(etu) })).ok()).toBeTruthy();
@@ -60,6 +61,9 @@ test("l'étudiant dépose le rapport, relit le reçu, écrit au référent, et l
 
   await etu.reload();
   await carte(etu).getByRole("link", { name: "Ouvrir Mon stage", exact: true }).click();
+  await expect(fiche.getByText("Référent de l’école :", { exact: false })).toBeVisible();
+  await expect(fiche.getByRole("link", { name: enseignante.email, exact: true })).toHaveAttribute("href", `mailto:${enseignante.email}`);
+  await verifierAxe(etu);
   await fiche.getByRole("tab", { name: "Dépôts", exact: true }).click();
   const rapport = emplacement(fiche, "Rapport");
   await expect(rapport.getByText("Rapport", { exact: true })).toBeVisible();

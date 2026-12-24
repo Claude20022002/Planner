@@ -1,0 +1,1711 @@
+{
+  "regles": {
+    "base_valide": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "creneau_introuvable": {
+      "sans": {
+        "violations": [
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Créneau introuvable"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Créneau introuvable",
+            "preuve": {
+              "reference": {
+                "type": "creneau",
+                "id": 1
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "tout_introuvable": {
+      "sans": {
+        "violations": [
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Créneau introuvable"
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Groupe introuvable"
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Salle introuvable"
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Module introuvable"
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Enseignement introuvable"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Créneau introuvable",
+            "preuve": {
+              "reference": {
+                "type": "creneau",
+                "id": 1
+              }
+            }
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Groupe introuvable",
+            "preuve": {
+              "reference": {
+                "type": "groupe",
+                "id": 2
+              }
+            }
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Salle introuvable",
+            "preuve": {
+              "reference": {
+                "type": "salle",
+                "id": 3
+              }
+            }
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Module introuvable",
+            "preuve": {
+              "reference": {
+                "type": "cours",
+                "id": 4
+              }
+            }
+          },
+          {
+            "code": "introuvable",
+            "bloquant": true,
+            "message": "Enseignement introuvable",
+            "preuve": {
+              "reference": {
+                "type": "enseignement",
+                "id": 40
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "date_passee": {
+      "sans": {
+        "violations": [
+          {
+            "code": "date_passee",
+            "bloquant": true,
+            "message": "La date 2020-01-06 est passée"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "date_passee",
+            "bloquant": true,
+            "message": "La date 2020-01-06 est passée"
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "jour_creneau": {
+      "sans": {
+        "violations": [
+          {
+            "code": "jour_creneau",
+            "bloquant": true,
+            "message": "Le 2035-01-02 est un mardi, le créneau choisi est celui du lundi"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "jour_creneau",
+            "bloquant": true,
+            "message": "Le 2035-01-02 est un mardi, le créneau choisi est celui du lundi",
+            "preuve": {
+              "jour": "mardi",
+              "jourCreneau": "lundi"
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "grille_regime": {
+      "sans": {
+        "violations": [
+          {
+            "code": "grille_regime",
+            "bloquant": true,
+            "message": "Ce créneau appartient à la grille « alternance », la filière suit la grille « initiale »"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "grille_regime",
+            "bloquant": true,
+            "message": "Ce créneau appartient à la grille « alternance », la filière suit la grille « initiale »",
+            "preuve": {
+              "regime": "initiale",
+              "regimeCreneau": "alternance"
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "plage_interdite": {
+      "sans": {
+        "violations": [
+          {
+            "code": "plage_interdite",
+            "bloquant": true,
+            "message": "Cette séance tombe sur une plage interdite par l'école : « Pas de cours pour toute l'école le lundi, de 8 h à 12 h ».",
+            "id_contrainte": 61
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "plage_interdite",
+            "bloquant": true,
+            "message": "Cette séance tombe sur une plage interdite par l'école : « Pas de cours pour toute l'école le lundi, de 8 h à 12 h ».",
+            "id_contrainte": 61
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "plage_a_eviter": {
+      "sans": {
+        "violations": [
+          {
+            "code": "plage_a_eviter",
+            "bloquant": false,
+            "message": "Cette séance tombe sur une plage que l'école préfère éviter : « Éviter les cours pour toute l'école le lundi, de 8 h à 12 h ». C'est un avertissement : vous pouvez la garder.",
+            "id_contrainte": 62
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "plage_a_eviter",
+            "bloquant": false,
+            "message": "Cette séance tombe sur une plage que l'école préfère éviter : « Éviter les cours pour toute l'école le lundi, de 8 h à 12 h ». C'est un avertissement : vous pouvez la garder.",
+            "id_contrainte": 62
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "plage_un_autre_jour": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "plage_apres_la_seance": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "plage_d_une_autre_salle": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "salle_indisponible": {
+      "sans": {
+        "violations": [
+          {
+            "code": "salle_indisponible",
+            "bloquant": true,
+            "message": "La salle Salle B3 est hors service"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "salle_indisponible",
+            "bloquant": true,
+            "message": "La salle Salle B3 est hors service",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ]
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "capacite": {
+      "sans": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "50 étudiants pour 40 places en Salle B3"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "50 étudiants pour 40 places en Salle B3",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "effectif": 50,
+              "limite": 40
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "capacite_au_dela_du_maximum": {
+      "sans": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "50 étudiants pour 40 places en Salle B3",
+            "forceable": false
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "50 étudiants pour 40 places en Salle B3",
+            "forceable": false,
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "effectif": 50,
+              "limite": 40
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "capacite_juste": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "marge_capacite": {
+      "sans": {
+        "violations": [
+          {
+            "code": "marge_capacite",
+            "bloquant": false,
+            "message": "Salle B3 : 2 places de trop (5 %).",
+            "id_salle": 3,
+            "nom_salle": "Salle B3",
+            "exces": 2,
+            "exces_pct": 5
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "marge_capacite",
+            "bloquant": false,
+            "message": "Salle B3 : 2 places de trop (5 %).",
+            "id_salle": 3,
+            "nom_salle": "Salle B3",
+            "exces": 2,
+            "exces_pct": 5
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "marge_capacite_inactive": {
+      "sans": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "42 étudiants pour 40 places en Salle B3"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "capacite",
+            "bloquant": true,
+            "message": "42 étudiants pour 40 places en Salle B3",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "effectif": 42,
+              "limite": 40
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "type_salle_et_equipements": {
+      "sans": {
+        "violations": [
+          {
+            "code": "type_salle",
+            "bloquant": true,
+            "message": "Ce TP demande une salle « labo », Salle B3 est « cours »"
+          },
+          {
+            "code": "equipements",
+            "bloquant": true,
+            "message": "Équipements absents de Salle B3 : projecteur"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "type_salle",
+            "bloquant": true,
+            "message": "Ce TP demande une salle « labo », Salle B3 est « cours »",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "typeRequis": "labo",
+              "typeSalle": "cours"
+            }
+          },
+          {
+            "code": "equipements",
+            "bloquant": true,
+            "message": "Équipements absents de Salle B3 : projecteur",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "equipementsManquants": [
+                "projecteur"
+              ]
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "type_salle_conforme": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "salle_distanciel": {
+      "sans": {
+        "violations": [
+          {
+            "code": "salle_distanciel",
+            "bloquant": false,
+            "message": "Cette composante est en distanciel : une salle n'est pas nécessaire"
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "salle_distanciel",
+            "bloquant": false,
+            "message": "Cette composante est en distanciel : une salle n'est pas nécessaire"
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "distanciel_sans_salle": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "salle_requise": {
+      "sans": {
+        "violations": [
+          {
+            "code": "salle_requise",
+            "bloquant": true,
+            "message": "Une séance en présentiel a besoin d'une salle"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "salle_requise",
+            "bloquant": true,
+            "message": "Une séance en présentiel a besoin d'une salle"
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "trajet_campus": {
+      "sans": {
+        "violations": [
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "0 min pour changer de campus avant Module 201 (10:00-11:00) (30 min nécessaires)",
+            "id_affectation": 201
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "0 min pour changer de campus avant Module 201 (10:00-11:00) (30 min nécessaires)",
+            "id_affectation": 201,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 201,
+                "creneauId": 2,
+                "debut": "10:00",
+                "fin": "11:00"
+              },
+              "ecart": 0,
+              "necessaire": 30,
+              "campus": [
+                1,
+                2
+              ],
+              "cibles": [
+                {
+                  "type": "enseignant",
+                  "id": 5
+                }
+              ]
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "trajet_campus_du_groupe_avant": {
+      "sans": {
+        "violations": [
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "15 min pour changer de campus après Module 202 (08:00-08:45) (30 min nécessaires)",
+            "id_affectation": 202
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "15 min pour changer de campus après Module 202 (08:00-08:45) (30 min nécessaires)",
+            "id_affectation": 202,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 202,
+                "creneauId": 2,
+                "debut": "08:00",
+                "fin": "08:45"
+              },
+              "ecart": 15,
+              "necessaire": 30,
+              "campus": [
+                1,
+                2
+              ],
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 1
+                }
+              ]
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "trajet_suffisant": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "trajet_meme_campus": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "max_heures_groupe": {
+      "sans": {
+        "violations": [
+          {
+            "code": "max_heures_groupe",
+            "bloquant": true,
+            "message": "Le groupe aurait 2.0 h de cours ce jour-là (maximum 1 h)"
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "max_heures_groupe",
+            "bloquant": true,
+            "message": "Le groupe aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "preuve": {
+              "minutes": 120,
+              "limiteMinutes": 60
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "max_heures_groupe_voisin": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "max_heures_enseignant": {
+      "sans": {
+        "violations": [
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 5,
+            "preuve": {
+              "minutes": 120,
+              "limiteMinutes": 60
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "max_heures_enseignant_juste": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "evenement_etablissement": {
+      "sans": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 71 (date à confirmer)",
+            "id_evenement": 71
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 71 (date à confirmer)",
+            "id_evenement": 71
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "evenement_autre_heure": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "evenement_campus": {
+      "sans": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 73",
+            "id_evenement": 73
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 73",
+            "id_evenement": 73
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "evenement_filiere": {
+      "sans": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 75",
+            "id_evenement": 75
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 75",
+            "id_evenement": 75
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "evenement_niveau": {
+      "sans": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 77",
+            "id_evenement": 77
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 77",
+            "id_evenement": 77
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "evenement_groupe": {
+      "sans": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 79",
+            "id_evenement": 79
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 79",
+            "id_evenement": 79
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "enseignant_indisponible": {
+      "sans": {
+        "violations": [
+          {
+            "code": "enseignant_indisponible",
+            "bloquant": true,
+            "message": "Ens Cinq : Formation fictive",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "enseignant_indisponible",
+            "bloquant": true,
+            "message": "Ens Cinq : Formation fictive",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "vacataire_sans_disponibilite": {
+      "sans": {
+        "violations": [
+          {
+            "code": "enseignant_indisponible",
+            "bloquant": true,
+            "message": "Ens Cinq : Vacataire : aucune disponibilité déclarée sur ce créneau",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "enseignant_indisponible",
+            "bloquant": true,
+            "message": "Ens Cinq : Vacataire : aucune disponibilité déclarée sur ce créneau",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "vacataire_disponible": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "voeu_eviter": {
+      "sans": {
+        "violations": [
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Cinq préfère éviter ce créneau",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Cinq préfère éviter ce créneau",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "voeu_eviter_autre_creneau": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "max_heures_semaine": {
+      "sans": {
+        "violations": [
+          {
+            "code": "max_heures_semaine",
+            "bloquant": false,
+            "message": "Ens Cinq dépasserait son plafond de 2 h cette semaine (3.0 h)",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "max_heures_semaine",
+            "bloquant": false,
+            "message": "Ens Cinq dépasserait son plafond de 2 h cette semaine (3.0 h)",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "max_heures_semaine_juste": {
+      "sans": {
+        "violations": [],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "hors_equipe": {
+      "sans": {
+        "violations": [
+          {
+            "code": "hors_equipe",
+            "bloquant": false,
+            "message": "Cet enseignant n'est pas dans l'équipe pédagogique de l'enseignement",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "hors_equipe",
+            "bloquant": false,
+            "message": "Cet enseignant n'est pas dans l'équipe pédagogique de l'enseignement",
+            "id_user": 5
+          }
+        ],
+        "bloquant": false
+      }
+    },
+    "ordre_des_regles": {
+      "sans": {
+        "violations": [
+          {
+            "code": "grille_regime",
+            "bloquant": true,
+            "message": "Ce créneau appartient à la grille « alternance », la filière suit la grille « initiale »"
+          },
+          {
+            "code": "plage_a_eviter",
+            "bloquant": false,
+            "message": "Cette séance tombe sur une plage que l'école préfère éviter : « Éviter les cours pour toute l'école le lundi, de 8 h à 12 h ». C'est un avertissement : vous pouvez la garder.",
+            "id_contrainte": 66
+          },
+          {
+            "code": "plage_interdite",
+            "bloquant": true,
+            "message": "Cette séance tombe sur une plage interdite par l'école : « Pas de cours pour toute l'école le lundi, de 8 h à 12 h ».",
+            "id_contrainte": 67
+          },
+          {
+            "code": "salle_indisponible",
+            "bloquant": true,
+            "message": "La salle Salle B3 est hors service"
+          },
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 210 (09:00-10:00)",
+            "id_affectation": 210,
+            "type_conflit": "salle"
+          },
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "0 min pour changer de campus avant Module 211 (10:00-11:00) (30 min nécessaires)",
+            "id_affectation": 211
+          },
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 5
+          },
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 81",
+            "id_evenement": 81
+          },
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Cinq préfère éviter ce créneau",
+            "id_user": 5
+          },
+          {
+            "code": "max_heures_semaine",
+            "bloquant": false,
+            "message": "Ens Cinq dépasserait son plafond de 1 h cette semaine (2.0 h)",
+            "id_user": 5
+          },
+          {
+            "code": "hors_equipe",
+            "bloquant": false,
+            "message": "Cet enseignant n'est pas dans l'équipe pédagogique de l'enseignement",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "grille_regime",
+            "bloquant": true,
+            "message": "Ce créneau appartient à la grille « alternance », la filière suit la grille « initiale »",
+            "preuve": {
+              "regime": "initiale",
+              "regimeCreneau": "alternance"
+            }
+          },
+          {
+            "code": "plage_a_eviter",
+            "bloquant": false,
+            "message": "Cette séance tombe sur une plage que l'école préfère éviter : « Éviter les cours pour toute l'école le lundi, de 8 h à 12 h ». C'est un avertissement : vous pouvez la garder.",
+            "id_contrainte": 66
+          },
+          {
+            "code": "plage_interdite",
+            "bloquant": true,
+            "message": "Cette séance tombe sur une plage interdite par l'école : « Pas de cours pour toute l'école le lundi, de 8 h à 12 h ».",
+            "id_contrainte": 67
+          },
+          {
+            "code": "salle_indisponible",
+            "bloquant": true,
+            "message": "La salle Salle B3 est hors service",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ]
+            }
+          },
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 210 (09:00-10:00)",
+            "id_affectation": 210,
+            "type_conflit": "salle",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 210,
+                "creneauId": 2,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          },
+          {
+            "code": "trajet_campus",
+            "bloquant": true,
+            "message": "0 min pour changer de campus avant Module 211 (10:00-11:00) (30 min nécessaires)",
+            "id_affectation": 211,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 211,
+                "creneauId": 2,
+                "debut": "10:00",
+                "fin": "11:00"
+              },
+              "ecart": 0,
+              "necessaire": 30,
+              "campus": [
+                1,
+                2
+              ],
+              "cibles": [
+                {
+                  "type": "enseignant",
+                  "id": 5
+                }
+              ]
+            }
+          },
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 5,
+            "preuve": {
+              "minutes": 120,
+              "limiteMinutes": 60
+            }
+          },
+          {
+            "code": "evenement",
+            "bloquant": true,
+            "message": "Événement 81",
+            "id_evenement": 81
+          },
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Cinq préfère éviter ce créneau",
+            "id_user": 5
+          },
+          {
+            "code": "max_heures_semaine",
+            "bloquant": false,
+            "message": "Ens Cinq dépasserait son plafond de 1 h cette semaine (2.0 h)",
+            "id_user": 5
+          },
+          {
+            "code": "hors_equipe",
+            "bloquant": false,
+            "message": "Cet enseignant n'est pas dans l'équipe pédagogique de l'enseignement",
+            "id_user": 5
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "co_enseignant_tout_compte": {
+      "sans": {
+        "violations": [
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Onze aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 11
+          },
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Onze préfère éviter ce créneau",
+            "id_user": 11
+          }
+        ],
+        "bloquant": true
+      },
+      "avec": {
+        "violations": [
+          {
+            "code": "max_heures_enseignant",
+            "bloquant": true,
+            "message": "Ens Onze aurait 2.0 h de cours ce jour-là (maximum 1 h)",
+            "id_user": 11,
+            "preuve": {
+              "minutes": 120,
+              "limiteMinutes": 60
+            }
+          },
+          {
+            "code": "voeu_eviter",
+            "bloquant": false,
+            "message": "Ens Onze préfère éviter ce créneau",
+            "id_user": 11
+          }
+        ],
+        "bloquant": true
+      }
+    }
+  },
+  "conflits": {
+    "salle_occupee": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 101 (09:00-10:00)",
+            "id_affectation": 101,
+            "type_conflit": "salle",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 101,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "salle_libre_a_la_suite": {
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "salle_reservee": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est réservée : Réunion fictive",
+            "source": "reservation",
+            "id_occupation": 501,
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "reservation",
+                "id": 501,
+                "debut": "09:30",
+                "fin": "11:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "enseignant_pris": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq a déjà cours : Module 102 (09:00-10:00)",
+            "id_affectation": 102,
+            "type_conflit": "enseignant",
+            "id_user": 5,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 102,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "enseignant_libre_avant": {
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "co_enseignant_pris": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq a déjà cours : Module 103 (09:00-10:00)",
+            "id_affectation": 103,
+            "type_conflit": "enseignant",
+            "id_user": 5,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 103,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "enseignant_pris_hors_cours": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq est pris : Surveillance fictive",
+            "source": "examen",
+            "id_occupation": 502,
+            "id_user": 5,
+            "preuve": {
+              "occupation": {
+                "source": "examen",
+                "id": 502,
+                "debut": "08:00",
+                "fin": "09:30"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "candidat_co_enseigne": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Onze a déjà cours : Module 104 (09:00-10:00)",
+            "id_affectation": 104,
+            "type_conflit": "enseignant",
+            "id_user": 11,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 104,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "groupe_pris": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_groupe",
+            "bloquant": true,
+            "message": "Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : Module 105 (09:00-10:00)",
+            "id_affectation": 105,
+            "type_conflit": "groupe",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 2
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 105,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "promotion_prise": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_groupe",
+            "bloquant": true,
+            "message": "Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : Module 106 (09:00-10:00)",
+            "id_affectation": 106,
+            "type_conflit": "groupe",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 1
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 106,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "tp_pris": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_groupe",
+            "bloquant": true,
+            "message": "Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : Module 107 (09:00-10:00)",
+            "id_affectation": 107,
+            "type_conflit": "groupe",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 21
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 107,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "td_voisin_libre": {
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "groupe_mutualise_pris": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_groupe",
+            "bloquant": true,
+            "message": "Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : Module 109 (09:00-10:00)",
+            "id_affectation": 109,
+            "type_conflit": "groupe",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 7
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 109,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "deux_seances_deux_violations": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 110 (09:00-10:00)",
+            "id_affectation": 110,
+            "type_conflit": "salle",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 110,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          },
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq a déjà cours : Module 111 (09:30-10:30)",
+            "id_affectation": 111,
+            "type_conflit": "enseignant",
+            "id_user": 5,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 111,
+                "debut": "09:30",
+                "fin": "10:30"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "une_seance_trois_violations": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 112 (09:00-10:00)",
+            "id_affectation": 112,
+            "type_conflit": "salle",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 112,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          },
+          {
+            "code": "conflit_enseignant",
+            "bloquant": true,
+            "message": "Ens Cinq a déjà cours : Module 112 (09:00-10:00)",
+            "id_affectation": 112,
+            "type_conflit": "enseignant",
+            "id_user": 5,
+            "preuve": {
+              "occupation": {
+                "source": "seance",
+                "id": 112,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          },
+          {
+            "code": "conflit_groupe",
+            "bloquant": true,
+            "message": "Le groupe (ou un groupe qui le contient ou qu'il contient) a déjà cours : Module 112 (09:00-10:00)",
+            "id_affectation": 112,
+            "type_conflit": "groupe",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "groupe",
+                  "id": 2
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 112,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    },
+    "elle_meme_ignoree": {
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "seance_annulee_ignoree": {
+      "avec": {
+        "violations": [],
+        "bloquant": false
+      }
+    },
+    "seance_reportee_compte": {
+      "avec": {
+        "violations": [
+          {
+            "code": "conflit_salle",
+            "bloquant": true,
+            "message": "Salle B3 est déjà occupée : Module 115 (09:00-10:00)",
+            "id_affectation": 115,
+            "type_conflit": "salle",
+            "preuve": {
+              "cibles": [
+                {
+                  "type": "salle",
+                  "id": 3,
+                  "libelle": "Salle B3"
+                }
+              ],
+              "occupation": {
+                "source": "seance",
+                "id": 115,
+                "debut": "09:00",
+                "fin": "10:00"
+              }
+            }
+          }
+        ],
+        "bloquant": true
+      }
+    }
+  }
+}
