@@ -76,7 +76,7 @@ export default {
     seance: 'Séance {{id}}',
     avant: 'Avant : {{valeur}}',
     apres: 'Après : {{valeur}}',
-    creneau: 'créneau {{id}}',
+    sansSalle: 'sans salle',
     retirer: 'Retirer ce changement',
     force: 'Posée malgré un conflit, avec justification',
     verdict: { possible: 'Libre', possible_mais: 'Possible, mais', impossible: 'Impossible', actuel: 'Créneau actuel' },
