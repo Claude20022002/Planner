@@ -90,7 +90,7 @@
 | `v5.0.0-2.3.2` | Limites métier appliquées | couvert | quotas (idées de projet : 3 par jour ; questions : 5 toutes les 10 min) | — |
 | `v5.0.0-2.3.3` | Transactions : tout ou rien | couvert | `enTransaction` (`models/acces.js`) | — |
 | `v5.0.0-2.3.4` | Verrous contre la double réservation | couvert | `SELECT … FOR UPDATE` et verrous nommés (`taches/periodiques.js`) | pas de test de concurrence partout |
-| `v5.0.0-2.4.1` | Limiter les appels automatisés | couvert | limiteur global de l'API (`rateLimiterMiddleware.js:84`) | — |
+| `v5.0.0-2.4.1` | Limiter les appels automatisés | couvert | limiteur global de l'API (`rateLimiterMiddleware.js:84`), monté sur toute l'API sauf le quiz en direct et les sessions de jeu (`app.js`) ; limiteurs propres aux dépôts (30 par heure et par compte, `espaceCoursRoutes.js`). CodeQL `js/missing-rate-limiting` ne voit pas ces limiteurs : ses alertes sont des faux positifs (les 7 de #615, fermées comme telles sur décision du chef du 24 déc. 2026) et la requête est exclue (`.github/workflows/codeql.yml`) | — |
 
 ### V3 · Sécurité du site dans le navigateur (Web Frontend Security)
 
@@ -345,7 +345,7 @@
 | `v5.0.0-15.3.2` | Pas de redirection suivie vers l'extérieur | en partie | `redirect: "manual"` (`cours/poidsSupport.js:47`) | pas pour tous les appels |
 | `v5.0.0-15.3.3` | Protection contre l'affectation de masse | en partie | listes de champs admis (`pick`) dans les routes montées | contrôleurs non montés qui recopient le corps |
 | `v5.0.0-15.3.4` | Adresse IP d'origine transmise de façon sûre | couvert | `trust proxy` borné (`app.js:110`) | — |
-| `v5.0.0-15.3.5` | Types et égalités strictes | en partie | validations des services | pas de vérification systématique |
+| `v5.0.0-15.3.5` | Types et égalités strictes | en partie | validations des services ; fichiers déposés : le corps est un `Buffer` non vide avant toute lecture (`utils/depotFichier.js`, puis `Buffer.isBuffer` dans `utils/fichiers.js`, `verifierFichier` et `detecterType`). Les 8 alertes CodeQL `js/type-confusion-through-parameter-tampering` de #615 (`fichiers.js`, `oleOffice.js`, `zipOffice.js`) sont des faux positifs, fermées comme tels sur décision du chef du 24 déc. 2026 | pas de vérification systématique |
 | `v5.0.0-15.3.6` | Pas de pollution de prototype | en partie | aucune fusion profonde de l'entrée trouvée | non vérifié partout |
 | `v5.0.0-15.3.7` | Pas de pollution des paramètres HTTP | en partie | validation par service | paramètres répétés non refusés partout |
 

@@ -9,7 +9,7 @@ import { consigneSysteme } from "../../services/assistantPlanification/consigne.
 import { TEXTE_MAX } from "../../services/assistantPlanification/pseudonymiser.js";
 import { ANNUAIRE, CONTEXTE } from "./annuaire-fictif.js";
 
-const connus = new Set(["ENS-1", "GRP-1", "FIL-1"]);
+const connus = new Set(["ENS-1", "GRP-1", "FIL-1", "SEA-1", "SEA-2", "SEA-3", "SEA-4", "SEA-5", "SEA-6"]);
 const QUESTION_PAR_DEFAUT = [{ type: "question", texte: null }];
 
 describe("le schéma fermé", () => {
@@ -23,11 +23,13 @@ describe("le schéma fermé", () => {
         ["type inconnu", { type: "supprimer_enseignant", enseignant: "ENS-1" }],
         ["repère inventé", { type: "effectif_groupe", groupe: "GRP-9", effectif: 30 }],
         ["nom à la place d'un repère", { type: "effectif_groupe", groupe: "L2 Info TD1", effectif: 30 }],
-        ["date impossible", { type: "reporter_seance", seance: 4, date: "2035-02-30" }],
+        ["date impossible", { type: "reporter_seance", seance: "SEA-1", date: "2035-02-30" }],
+        ["séance par son identifiant (étape 2 : un repère seulement)", { type: "deplacer_seance", seance: 4217 }],
+        ["repère de séance inventé", { type: "changer_salle", seance: "SEA-9" }],
         ["période à l'envers", { type: "indisponibilite_enseignant", enseignant: "ENS-1", du: "2035-03-01", au: "2035-01-01" }],
         ["effectif négatif", { type: "effectif_groupe", groupe: "GRP-1", effectif: -3 }],
         ["champ obligatoire absent", { type: "changer_salle" }],
-        ["« et si » sur une intention qui n'en est pas une", { type: "et_si", intention: { type: "deplacer_seance", seance: 4 } }],
+        ["« et si » sur une intention qui n'en est pas une", { type: "et_si", intention: { type: "deplacer_seance", seance: "SEA-1" } }],
     ])("%s : rejetée, et la personne reçoit une question", (_, brute) => {
         expect(lireIntentions({ intentions: [brute] }, connus)).toEqual({ intentions: QUESTION_PAR_DEFAUT, rejetees: 1 });
     });
@@ -38,7 +40,7 @@ describe("le schéma fermé", () => {
     });
 
     test(`au plus ${MAX_INTENTIONS} intentions ; une réponse qui n'en a pas donne une question`, () => {
-        const six = Array.from({ length: 6 }, (_, i) => ({ type: "changer_salle", seance: i + 1 }));
+        const six = Array.from({ length: 6 }, (_, i) => ({ type: "changer_salle", seance: `SEA-${i + 1}` }));
         expect(lireIntentions({ intentions: six }, connus)).toMatchObject({ rejetees: 1 });
         expect(lireIntentions({ intentions: six }, connus).intentions).toHaveLength(MAX_INTENTIONS);
         expect(lireIntentions({ reponse: "voici" }, connus).intentions).toEqual(QUESTION_PAR_DEFAUT);

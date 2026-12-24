@@ -16,6 +16,9 @@ jest.mock('../src/theme', () => ({
 }));
 jest.mock('lucide-react-native/icons/map-pin', () => () => null);
 jest.mock('lucide-react-native/icons/user-round', () => () => null);
+jest.mock('lucide-react-native/icons/ellipsis-vertical', () => () => null);
+jest.mock('../src/auth/AuthContext', () => ({ useAuth: () => null }));
+jest.mock('../src/enseignant/seance/ActionsSeance', () => () => null);
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (cle) => cle, i18n: { language: 'fr' } }) }));
 global.IS_REACT_ACT_ENVIRONMENT = true;

@@ -30,6 +30,12 @@ import avisStageAr from './avisStage.ar.js';
 import convocationsFr from './convocations.fr.js';
 import convocationsEn from './convocations.en.js';
 import convocationsAr from './convocations.ar.js';
+import studioPlanificationFr from './studioPlanification.fr.js';
+import studioPlanificationEn from './studioPlanification.en.js';
+import studioPlanificationAr from './studioPlanification.ar.js';
+import explicationsFr from './planification/explications.fr.js';
+import explicationsEn from './planification/explications.en.js';
+import explicationsAr from './planification/explications.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -93,6 +99,7 @@ import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
 import documentsAr from './documents.ar.js';
+import notifsAr from './notifs.ar.js';
 import rolesFr from './ressources/roles.fr.js';
 import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
@@ -156,6 +163,8 @@ i18n.use(initReactI18next).init({
             questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
             convocations: convocationsFr,
+            studioPlanification: studioPlanificationFr,
+            planification: { explications: explicationsFr },
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
@@ -203,6 +212,8 @@ i18n.use(initReactI18next).init({
             questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
             convocations: convocationsEn,
+            studioPlanification: studioPlanificationEn,
+            planification: { explications: explicationsEn },
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
@@ -230,6 +241,8 @@ i18n.use(initReactI18next).init({
             publicationSeance: publicationSeanceAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
+            studioPlanification: studioPlanificationAr,
+            planification: { explications: explicationsAr },
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
@@ -237,6 +250,7 @@ i18n.use(initReactI18next).init({
             attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
             studio: studioAr,
+            notifs: notifsAr,
         },
     },
   },

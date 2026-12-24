@@ -4,6 +4,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
 import { groupesDansPortee } from "../services/etudiants/portee.js";
 import { filtreEtudiants } from "../services/recherche/listes.js";
@@ -306,19 +307,16 @@ export const deleteEtudiant = asyncHandler(async (req, res) => {
 export const importEtudiants = asyncHandler(async (req, res) => {
     const { etudiants } = req.body;
 
-    if (!Array.isArray(etudiants) || etudiants.length === 0) {
-        return res.status(400).json({
-            message: "Données invalides",
-            error: "Un tableau d'étudiants est requis",
-        });
-    }
-
     const results = {
         success: [],
         errors: [],
     };
 
     for (const etudiantData of etudiants) {
+        if (!formeLigneImportPersonne(etudiantData, "etudiant")) {
+            results.errors.push({ identifiant: libelleCelluleImport(etudiantData?.identifiant ?? etudiantData?.email), error: "Ligne d'import invalide" });
+            continue;
+        }
         let identifiant = "";
         try {
             // L'identifiant est la clé de connexion (VSC-03) ; l'adresse est facultative. À défaut

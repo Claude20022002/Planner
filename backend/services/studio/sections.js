@@ -9,6 +9,7 @@ import { lireDescription } from "./reglages.js";
 import { questionnaireDe } from "./questionnaires.js";
 import { enRegle, exigerOuvertSiQuestionnaire } from "./natureQuestionnaire.js";
 import { verifierSauts, verifierSuite } from "../../../shared/quiz/studio/sections.js";
+import { sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 const vue = (s) => ({
     id_section: s.id_section,
@@ -20,7 +21,8 @@ const vue = (s) => ({
 });
 
 const titreDe = (brut) => {
-    const titre = String(brut ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (tropLongPourNettoyer(brut, 200)) throw new ErreurMetier("Titre de section : 200 caractères au plus", 400);
+    const titre = sansBalises(brut).replace(/\s+/g, " ").trim();
     if (!titre) throw new ErreurMetier("Donnez un titre à la section", 400);
     if (titre.length > 200) throw new ErreurMetier("Titre de section : 200 caractères au plus", 400);
     return titre;

@@ -99,7 +99,8 @@ export const modifierIdentite = async (donnees = {}) => {
     if ("expediteur_nom" in donnees) champs.expediteur_nom = donnees.expediteur_nom ? texte(donnees.expediteur_nom, { max: 100, champ: "Nom de l'expéditeur" }) : null;
     if ("adresse_reponse" in donnees) {
         const adresse = String(donnees.adresse_reponse ?? "").trim();
-        if (adresse && !COURRIEL.test(adresse)) throw new ErreurMetier("Adresse de réponse invalide", 400);
+        // 254 caractères au plus (RFC 5321), vérifiés avant l'expression
+        if (adresse && (adresse.length > 254 || !COURRIEL.test(adresse))) throw new ErreurMetier("Adresse de réponse invalide", 400);
         champs.adresse_reponse = adresse || null;
     }
     if ("modele_edt" in donnees) {

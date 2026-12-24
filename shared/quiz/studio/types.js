@@ -7,6 +7,7 @@
  * et `donnees` dépend du type (décrit dans TYPES ci-dessous). Les identifiants des options
  * (« o1 », « p2 »…) sont stables : les réponses des étudiants et le mélange s'y réfèrent.
  */
+import { sansBalises, tropLongPourNettoyer } from "../../texte/sansBalises.js";
 
 export const LIMITES = {
     enonce: 1500,
@@ -52,8 +53,8 @@ const estTexte = (v) => typeof v === "string";
 
 /** Texte brut sur une ligne (ou plusieurs si `lignes`), sans balise ; null s'il est vide ou trop long. */
 export const texteBrut = (valeur, max, { lignes = false } = {}) => {
-    if (!estTexte(valeur)) return null;
-    let texte = valeur.replace(/<[^>]*>/g, "");
+    if (!estTexte(valeur) || tropLongPourNettoyer(valeur, max)) return null;
+    let texte = sansBalises(valeur);
     texte = lignes ? texte.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() : texte.replace(/\s+/g, " ").trim();
     return texte && texte.length <= max ? texte : null;
 };

@@ -209,17 +209,21 @@ export const droitSansPortee = (user, droit) =>
 
 /**
  * Portées qui comptent pour ce droit (§ 4.3 : « chaque rôle a ses propres portées ») : celles des
- * rôles en cours du compte qui donnent le droit, que l'entrée soit nue (`resp_planification`) ou
- * réservée à la portée école (`resp_planification:ecole`). Un compte responsable pédagogique d'une
- * filière et responsable de planification d'une autre n'agit sur les séances que de la seconde,
- * alors que la lecture réunit les portées des deux.
+ * rôles en cours du compte qui donnent le droit. Une entrée nue (`resp_planification`) compte toutes
+ * les portées du rôle ; une entrée réservée à la portée école (`resp_planification:ecole`) ne compte
+ * que ses portées école. Un compte responsable pédagogique d'une filière et responsable de
+ * planification d'une autre n'agit sur les séances que de la seconde, alors que la lecture réunit
+ * les portées des deux.
  */
 export const porteesDuDroit = (user, droit) => {
     const roles = codesRoles(user);
-    const portants = definition(droit).roles
-        .map((entree) => roleDeLEntree(entree))
-        .filter((role, position, liste) => ROLES_A_PORTEE.includes(role) && roles.includes(role) && liste.indexOf(role) === position);
-    return portants.flatMap((role) => porteesDe(user, role));
+    const entrees = definition(droit).roles;
+    return [...new Set(entrees.map(roleDeLEntree))]
+        .filter((role) => ROLES_A_PORTEE.includes(role) && roles.includes(role))
+        .flatMap((role) => {
+            const nue = entrees.includes(role);
+            return porteesDe(user, role).filter((p) => nue || p.type === "ecole");
+        });
 };
 
 /** Liste des droits du compte (pour /api/auth/me : affichage seul, le serveur revérifie). */

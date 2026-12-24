@@ -32,6 +32,19 @@ const ligneIa = (nom, { cle, url, modele }, variables, extra = []) => {
     return { texte: `${nom} : ${hote(url)} (modèle ${modele})`, avertissements: [] };
 };
 
+// L'assistant de planification (IAG-02) : une ligne seulement s'il est allumé ; il part par l'IA de texte
+const ligneAssistant = (ia) => {
+    const valeur = process.env.ASSISTANT_PLANIFICATION_ACTIF;
+    const nom = "assistant de planification";
+    if (valeur === undefined || valeur === "" || valeur === "non") return null;
+    if (valeur !== "oui") return { avertissements: [`${nom} : ASSISTANT_PLANIFICATION_ACTIF « ${valeur} » inconnu (oui ou non) : éteint`] };
+    if (!(ia.connu && ia.cle && ia.url && ia.modele)) {
+        return { texte: `${nom} : allumé, mais rien ne part (IA, texte désactivée)`,
+            avertissements: [`${nom} : ASSISTANT_PLANIFICATION_ACTIF vaut oui, mais l'IA de texte n'est pas réglée : chaque demande répond 503`] };
+    }
+    return { texte: `${nom} : allumé, demandes pseudonymisées vers ${hote(ia.url)} (modèle ${ia.modele})`, avertissements: [] };
+};
+
 /** Les lignes du résumé, lues dans process.env : { lignes, avertissements }. */
 export const lignesEnvois = () => {
     const ia = configurationIa();
@@ -53,7 +66,10 @@ export const lignesEnvois = () => {
         avertissements: valeurPush && !["complet", "generique"].includes(valeurPush) ? [`push : PUSH_CONTENU « ${valeurPush} » inconnu (complet ou generique) : texte générique`] : [],
     });
 
-    return { lignes: parties.map((p) => p.texte), avertissements: parties.flatMap((p) => p.avertissements) };
+    const assistant = ligneAssistant(ia);
+    if (assistant) parties.push(assistant);
+
+    return { lignes: parties.map((p) => p.texte).filter(Boolean), avertissements: parties.flatMap((p) => p.avertissements) };
 };
 
 /** Écrit le résumé dans le journal du serveur. */

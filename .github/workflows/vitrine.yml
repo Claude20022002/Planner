@@ -5,9 +5,9 @@ on:
   push:
     branches: [main]
     paths: ["vitrine/**", "shared/charte/**", "scripts/verifier-neutre.mjs", ".github/workflows/vitrine.yml", "docker-compose.yml", "deploy/vps/docker-compose.vps.yml", ".env.docker.example"]
+  # Sans paths : les tests lisent aussi frontend, backend, mobile, shared et docs (188 fichiers, relevé du 24 déc.).
   pull_request:
     branches: [main]
-    paths: ["vitrine/**", "shared/charte/**", "scripts/verifier-neutre.mjs", ".github/workflows/vitrine.yml", "docker-compose.yml", "deploy/vps/docker-compose.vps.yml", ".env.docker.example"]
 
 concurrency:
   group: vitrine-${{ github.ref }}

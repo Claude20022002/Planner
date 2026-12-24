@@ -8,7 +8,7 @@ const VARIABLES = [
     ...["IA_FOURNISSEUR", "IA_URL", "IA_CLE", "IA_MODELE"],
     ...["IMAGE", "VOIX", "TRANSCRIPTION"].flatMap((n) => ["URL", "CLE", "MODELE"].map((s) => `IA_${n}_${s}`)),
     ...["EMAIL_SERVICE", "EMAIL_USER", "EMAIL_PASSWORD", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"],
-    ...["PUSH_DISABLED", "PUSH_CONTENU"],
+    ...["PUSH_DISABLED", "PUSH_CONTENU", "ASSISTANT_PLANIFICATION_ACTIF"],
 ];
 let sauvegarde;
 
@@ -73,4 +73,39 @@ test("resumerEnvois écrit une ligne de résumé et un avertissement par réglag
     expect(ecrit.log[0]).toMatch(/Envois sortants[\s\S]*push : Expo, texte générique/);
     expect(ecrit.warn).toHaveLength(1);
     expect(ecrit.warn[0]).toMatch(/SMTP_HOST manque/);
+});
+
+describe("assistant de planification (IAG-02, étape 2, question 7) : une ligne seulement s'il est allumé", () => {
+    const IA = { IA_CLE: "cle-secrete", IA_URL: "https://ia.exemple.test/v1", IA_MODELE: "un-modele" };
+    const ligne = (lignes) => lignes.filter((l) => l.startsWith("assistant de planification"));
+
+    test.each([[undefined], ["non"]])("ASSISTANT_PLANIFICATION_ACTIF=%s : aucune ligne, aucun avertissement", (valeur) => {
+        Object.assign(process.env, IA);
+        if (valeur) process.env.ASSISTANT_PLANIFICATION_ACTIF = valeur;
+        const { lignes, avertissements } = lignesEnvois();
+        expect(ligne(lignes)).toEqual([]);
+        expect(avertissements).toEqual([]);
+    });
+
+    test("à oui, avec le fournisseur : l'hôte et le modèle, jamais la clé", () => {
+        Object.assign(process.env, IA, { ASSISTANT_PLANIFICATION_ACTIF: "oui" });
+        const { lignes, avertissements } = lignesEnvois();
+        expect(ligne(lignes)).toEqual(["assistant de planification : allumé, demandes pseudonymisées vers ia.exemple.test (modèle un-modele)"]);
+        expect(avertissements).toEqual([]);
+        expect(JSON.stringify(lignes)).not.toContain("cle-secrete");
+    });
+
+    test("à oui sans fournisseur : allumé, rien ne part, et un avertissement", () => {
+        process.env.ASSISTANT_PLANIFICATION_ACTIF = "oui";
+        const { lignes, avertissements } = lignesEnvois();
+        expect(ligne(lignes)).toEqual(["assistant de planification : allumé, mais rien ne part (IA, texte désactivée)"]);
+        expect(avertissements).toEqual(["assistant de planification : ASSISTANT_PLANIFICATION_ACTIF vaut oui, mais l'IA de texte n'est pas réglée : chaque demande répond 503"]);
+    });
+
+    test("une valeur inconnue : éteint, et un avertissement", () => {
+        Object.assign(process.env, IA, { ASSISTANT_PLANIFICATION_ACTIF: "Oui" });
+        const { lignes, avertissements } = lignesEnvois();
+        expect(ligne(lignes)).toEqual([]);
+        expect(avertissements).toEqual(["assistant de planification : ASSISTANT_PLANIFICATION_ACTIF « Oui » inconnu (oui ou non) : éteint"]);
+    });
 });

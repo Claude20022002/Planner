@@ -23,6 +23,7 @@ import {
     handleValidationErrors,
 } from "../middleware/index.js";
 import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
+import { plafondImportPersonnes } from "../middleware/plafondImportPersonnes.js";
 import { mesClasses } from "../services/planning/mesClasses.js";
 
 /**
@@ -92,6 +93,7 @@ router.post(
     "/import",
     authenticateToken,
     exigerDroit("enseignants.ecrire"),
+    plafondImportPersonnes("enseignants"),
     asyncHandler(importEnseignants)
 );
 

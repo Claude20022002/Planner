@@ -2,7 +2,7 @@
 const React = require('react');
 const { View } = require('react-native');
 
-module.exports = function Feuille({ visible, children }) {
+module.exports = function Feuille({ visible = true, children }) {
   if (!visible) return null;
   return React.createElement(View, null, children);
 };

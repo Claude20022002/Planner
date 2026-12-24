@@ -2,6 +2,7 @@
 import {
   CATALOGUE_DEMANDES, CODES_CATALOGUE, LIBELLE_DEMANDE_MAX, MESSAGES_DELIVRANCE, MOTIF_FRAIS, TEXTE_FRAIS,
 } from '../../../shared/catalogueDemandes.js';
+import { ETATS_DEMANDE } from '../../../shared/documents.js';
 
 export { LIBELLE_DEMANDE_MAX };
 export const AUTRE_DOCUMENT = 'autre';
@@ -72,6 +73,8 @@ export const ETATS = ['envoyee', 'en_cours', 'bloquee', 'prete', 'refusee', 'ret
 const OUVERTES = new Set(['envoyee', 'en_cours', 'bloquee']);
 const MOTIF = new Set(['bloquee', 'refusee']);
 const RETRAIT = new Set(['envoyee', 'bloquee']);
+/** Parcours DOC-03, tiré des états communs : envoyée, en cours, prête. */
+export const PARCOURS_DEMANDE = ETATS_DEMANDE.filter((etat) => etat === 'envoyee' || etat === 'en_cours' || etat === 'prete');
 
 export const CLE_LISTE = 'demandes-documents';
 export const cleDemande = (id) => `demande-document-${id}`;
@@ -141,6 +144,8 @@ const TEXTES = {
     },
     delivre: (date) => `Délivré le ${date}`,
     copieA: (heure) => `Pas de connexion. Dernière lecture à ${heure}.`,
+    carte: 'Demande en cours',
+    etapeSur: (n, total, libelle) => `Étape ${n} sur ${total} : ${libelle}`,
   },
   en: {
     scolarite: 'Registrar’s office',
@@ -192,6 +197,8 @@ const TEXTES = {
     },
     delivre: (date) => `Issued on ${date}`,
     copieA: (heure) => `No connection. Last copy at ${heure}.`,
+    carte: 'Request in progress',
+    etapeSur: (n, total, libelle) => `Step ${n} of ${total}: ${libelle}`,
   },
 };
 

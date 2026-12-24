@@ -8,6 +8,7 @@ import { consigneSysteme, difficulteConnue, langueConnue, lireSujet, messageUtil
 import { extraireSupport } from "./extraction.js";
 import { creerQuizClassQuiz } from "../quiz/devoirs.js";
 import { nomProduit } from "../etablissement/identite.js";
+import { sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Quiz générés par l'IA (docs/archives/plans/quiz-ia.md, lot IA-3). L'enseignant dépose un support pour
@@ -48,9 +49,8 @@ export const lireReglages = (brut = {}) => {
 // ── Validation ────────────────────────────────────────────────────────────
 
 const texteBrut = (valeur, max) => {
-    if (typeof valeur !== "string") return null;
-    const texte = valeur
-        .replace(/<[^>]*>/g, "")
+    if (typeof valeur !== "string" || tropLongPourNettoyer(valeur, max)) return null;
+    const texte = sansBalises(valeur)
         .replace(/\s+/g, " ")
         .trim();
     return texte && texte.length <= max ? texte : null;
