@@ -25,7 +25,7 @@ Le contenu de chaque étape est dans la partie 3 et dans `docs/plan/README.md`, 
 
 Décision du 7 décembre : **une seule école du supérieur, sur sa propre installation**. Plusieurs écoles sur une installation viennent après le pilote, sauf la base neuve (PLA-03). La feuille de route (`docs/plan/feuille-de-route.md`) le découpe en blocs courts, qui comptent comme des chantiers : au plus trois ouverts, un bloc se ferme avant qu'un autre s'ouvre à sa place.
 
-| Bloc | Contenu | État à la date de la feuille (11 déc.) | État au 24 déc., 23 h 40 (`decisions.md`) |
+| Bloc | Contenu | État à la date de la feuille (11 déc.) | État au 24 déc., 22 h 40 (`decisions.md`) |
 |---|---|---|---|
 | D. Application mobile | l'étudiant et l'enseignant, complets, sur un vrai téléphone | ouvert, priorité 1 | ouvert, priorité 1 ; MOB-21, MOB-23 lots 1 et 7a, MOB-16 lots 1a, 1b et 2 fusionnés ; MOB-22 en PR (migration 0128, fusion au chef) |
 | B. L'école se configure seule | mise en route sans consultant | ouvert, priorité 2 | ouvert ; lot d d'ADM-01 (navigation par application) en PR (#671), en relecture de sécurité, ADM-03 et ADM-04 sans plan (bilan des modules, 24 déc.) |
@@ -34,7 +34,7 @@ Décision du 7 décembre : **une seule école du supérieur, sur sa propre insta
 | A. Héberger une école seule | installation dédiée | ouvert, en attente | EXP-02 et EXP-03 faits : **production à côté de n8n depuis le 18 déc.** ; reste 4 fonctions (EXP-04 en cours, EXP-05, PLA-03b, EXP-08) |
 | F. Inscriptions, heures et frais du supérieur | RHP-01 et INS-01, puis INS-03, FIN-01, INS-02, FIN-02, FIN-04 | — | décidé le 24 déc. : s'ouvre à la fermeture de D |
 
-**Ordre de travail au 24 déc., 23 h 40** : le mobile d'abord (bloc D) ; la sécurité (QUA-19 et le test d'intrusion EXP-08) en continu ; l'assistant de planification (IAG-02, étape 3, le cache) ; E4 du studio a son plan de travail et les réponses du chef, et attend la décision sur le bloc C. Les trois pistes mesurées du solveur (P1, P2, P3) ne sont pas retenues : la suite de MOT-14 revient au chef. Aucune date n'est promise.
+**Ordre de travail au 24 déc., 22 h 40** : le mobile d'abord (bloc D) ; la sécurité (QUA-19 et le test d'intrusion EXP-08) en continu ; l'assistant de planification (IAG-02, étape 3, le cache) ; E4 du studio a son plan de travail et les réponses du chef, et attend la décision sur le bloc C. Les trois pistes mesurées du solveur (P1, P2, P3) ne sont pas retenues : la suite de MOT-14 revient au chef. Aucune date n'est promise.
 
 ## Organisation du travail
 

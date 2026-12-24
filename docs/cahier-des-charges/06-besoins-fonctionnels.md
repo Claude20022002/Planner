@@ -75,7 +75,7 @@ Fusionné sur `main` depuis la version 1.2. Chaque ligne renvoie à sa PR ; le f
 
 ### Le 24 décembre, après 10 h
 
-Fusionné sur `main` le 24 déc., entre 10 h et 23 h 40 (`main` à `d4ee86f0`).
+Fusionné sur `main` le 24 déc., entre 10 h et 22 h 40 (`main` à `d4ee86f0`).
 
 | Module | Ce qui est fait | PR |
 |---|---|---|
@@ -86,7 +86,7 @@ Fusionné sur `main` le 24 déc., entre 10 h et 23 h 40 (`main` à `d4ee86f0`).
 | VIT, vitrine | les boucles « Emploi du temps » montrent l'attente de la génération d'EDT-11 (VIT-25) | #669 |
 | QUA et EXP | nettoyage des textes en un passage (utilitaire commun) ; deux correctifs de sécurité (partie 7) | #658, #657, #663, #664 |
 
-En PR, **pas encore sur `main`**, au 24 déc. à 23 h 40 : la fiche de l'enseignant (MOB-22, #615 et #616, avec la migration 0128), la navigation par application du site (ADM-01 lot d, #671, en relecture de sécurité), les alertes des dépendances indirectes (#667) et le job de la vitrine sur toute PR (#670).
+En PR, **pas encore sur `main`**, au 24 déc. à 22 h 40 : la fiche de l'enseignant (MOB-22, #615 et #616, avec la migration 0128), la navigation par application du site (ADM-01 lot d, #671, en relecture de sécurité), les alertes des dépendances indirectes (#667) et le job de la vitrine sur toute PR (#670).
 
 ### Le site
 

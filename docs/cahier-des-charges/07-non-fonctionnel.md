@@ -22,7 +22,7 @@
 
 Les points qui comptent le plus avant la première donnée de mineur : les droits nommés d'ADM-01 ne sont pas encore branchés sur toutes les routes (chapitre V8) ; les durées de conservation décidées le 11 décembre ne sont pas encore codées (V14) ; onze exigences sont « absentes » (antivirus des dépôts de fichiers, nombre de sessions simultanées, durée maximale d'une session, inventaire cryptographique, TLS entre services internes…). **Le test d'intrusion (EXP-08) confirmera chaque verdict.**
 
-**Audit de sécurité QUA-19 (depuis le 22 déc.).** C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 40 :
+**Audit de sécurité QUA-19 (depuis le 22 déc.).** C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 22 h 40 :
 
 | Ce qui est en place | Où | Provenance |
 |---|---|---|
@@ -35,8 +35,8 @@ Les points qui comptent le plus avant la première donnée de mineur : les droit
 | relais du site : en-tête d'hôte fixé | `main`, #663 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
 | portées des droits réservées à l'école | `main`, #664 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
 | CodeQL : la règle `js/missing-rate-limiting` est exclue (faux positifs : `/api` a un limiteur global), avec sa raison dans la grille ASVS | `main`, #657 (24 déc.) | lu, `main` |
-| un troisième correctif de l'audit | PR ouverte au 24 déc., 23 h 40 | à fusionner ; décrit après sa mise en ligne |
-| alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | PR #667, ouverte au 24 déc., 23 h 40 | à fusionner (chef, après #669) |
+| un troisième correctif de l'audit | PR ouverte au 24 déc., 22 h 40 | à fusionner ; décrit après sa mise en ligne |
+| alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | PR #667, ouverte au 24 déc., 22 h 40 | à fusionner (chef, après #669) |
 
 Un constat ouvert est corrigé avant d'être décrit ; son avis de sécurité est publié après la mise en ligne du correctif.
 
