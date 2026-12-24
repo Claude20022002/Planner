@@ -26,6 +26,7 @@ const Enseignements = lazy(() => import('../pages/gestion/Enseignements'));
 const Preparation = lazy(() => import('../pages/gestion/Preparation'));
 const Suivi = lazy(() => import('../pages/gestion/Suivi'));
 const EmploiDuTempsAdmin = lazy(() => import('../pages/emploi-du-temps/EmploiDuTempsAdmin'));
+const StudioPlanification = lazy(() => import('../pages/emploi-du-temps/StudioPlanification'));
 const Affectations = lazy(() => import('../pages/gestion/Affectations'));
 const Conflits = lazy(() => import('../pages/gestion/Conflits'));
 const GenerationAuto = lazy(() => import('../pages/gestion/GenerationAutomatique'));
@@ -77,6 +78,8 @@ export const routesGestion = () => [
     ['/gestion/examens', Examens],
     ['/gestion/calendrier', Calendrier],
     ['/gestion/creneaux', Creneaux],
+    // Studio de planification, en lecture (EDT-09 E2) : planning.lire ; le serveur tranche la portée
+    ['/planification/studio', StudioPlanification],
   ]),
   // Salles (les enseignants ne réservent pas : c'est l'affaire des salles et de la direction)
   ...gardees([

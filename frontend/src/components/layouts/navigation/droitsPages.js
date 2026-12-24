@@ -61,6 +61,8 @@ export const DROITS_PAGES = Object.freeze({
   '/gestion/examens': droits('examens.consulter'),
   '/gestion/calendrier': CALENDRIER,
   '/gestion/creneaux': CALENDRIER,
+  // Studio de planification (EDT-09 E2) : tout compte qui a planning.lire, comme sur main ; le menu est plus étroit (entreeStudio.js)
+  '/planification/studio': droits('planning.lire'),
   // Salles
   '/gestion/salles': droits('salles.ecrire'),
   '/gestion/campus': droits('salles.ecrire'),
@@ -100,7 +102,6 @@ export const DROITS_PAGES = Object.freeze({
   '/quiz': roles(ETUDIANT),
   '/quiz/code/:code': roles(ETUDIANT),
   '/quiz/direct/:id': roles(ETUDIANT),
-  '/demandes/:id': roles(ETUDIANT),
   '/quiz/tentative/:id': roles(ETUDIANT, ENSEIGNANTS),
   '/mes-examens': roles(ETUDIANT, SURVEILLANCES_ACTIVES ? ROLES_PERSONNEL : []),
   // La double authentification : tout compte sauf l'étudiant

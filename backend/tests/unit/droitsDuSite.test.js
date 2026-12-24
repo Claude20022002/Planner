@@ -65,7 +65,7 @@ test("l'observateur ne lit que des pages de lecture : aucune page qui nomme des 
 
 test("Q3 : l'étudiant ouvre ses pages « soi » par son rôle, et aucune page du personnel", () => {
     const etu = seul("etudiant");
-    for (const page of ["/dashboard/etudiant", "/emploi-du-temps/etudiant", "/mes-cours", "/quiz", "/jeux", "/demandes/:id"]) expect([page, pageOuverte(etu, page)]).toEqual([page, true]);
+    for (const page of ["/dashboard/etudiant", "/emploi-du-temps/etudiant", "/mes-cours", "/quiz", "/jeux"]) expect([page, pageOuverte(etu, page)]).toEqual([page, true]);
     for (const page of ["/securite", "/mes-classes", "/studio-quiz", "/gestion/etudiants", "/jeux/sessions/:id"]) expect([page, pageOuverte(etu, page)]).toEqual([page, false]);
 });
 

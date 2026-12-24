@@ -3,6 +3,7 @@
  * sa rubrique parente. Sorti de navigation.jsx (ADM-01 lot d).
  */
 import { titresEvaluations } from '../../evaluations/navigation';
+import { CHEMIN_STUDIO } from '../../studio-planification/entreeStudio.js';
 
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
 export const RUBRIQUES_PARENTES = ['/demandes', '/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere', ...Object.keys(titresEvaluations)];
@@ -24,6 +25,7 @@ export const TITLE_KEYS = {
   '/gestion/conflits': 'nav.conflicts',
   '/gestion/demandes-report': 'nav.reports',
   '/gestion/generation-automatique': 'nav.generation',
+  [CHEMIN_STUDIO]: 'studioPlanification.titre',
   '/gestion/emplois-du-temps': 'nav.timetables',
   '/gestion/campus': 'nav.campus',
   '/gestion/calendrier': 'nav.calendar',

@@ -7,7 +7,7 @@
  * un caractère de contrôle ou un autre préfixe sont ignorés (pas de redirection ouverte).
  */
 const CONTROLE = /[\u0000-\u001f\u007f]/; // eslint-disable-line no-control-regex
-const AUTORISES = /^\/(biblio(\/|\?|$)|api\/oidc\/interaction\/[A-Za-z0-9_-]+$|presence\?c=[A-Za-z0-9._%-]+$|quiz\/code\/[A-Z0-9]{4,8}$|jeux\/session\/[A-Z0-9]{4,8}$|demandes\/[0-9]+$)/;
+const AUTORISES = /^\/(biblio(\/|\?|$)|api\/oidc\/interaction\/[A-Za-z0-9_-]+$|presence\?c=[A-Za-z0-9._%-]+$|quiz\/code\/[A-Z0-9]{4,8}$|jeux\/session\/[A-Z0-9]{4,8}$|demandes\/[0-9]+$|documents\/[0-9]+\/imprimer$)/;
 
 export const cheminSuivantSur = (valeur) => {
     if (typeof valeur !== 'string') return null;

@@ -7,6 +7,7 @@
  */
 import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../../shared/fonctions.js';
 import { titresEvaluations } from '../../evaluations/navigation.js';
+import { CHEMIN_STUDIO, voitLEntreeStudio } from '../../studio-planification/entreeStudio.js';
 import { DROITS_PAGES, ROLES_PERSONNEL } from './droitsPages.js';
 
 const roles = (...liste) => ({ roles: liste });
@@ -34,7 +35,7 @@ export const RUBRIQUES = [
   { app: 'scolarite', key: 'nav.reports', path: '/gestion/demandes-report', icon: 'EventRepeat' },
   { app: 'scolarite', key: 'nav.incidents', path: '/gestion/imprevus', icon: 'Healing' },
   { app: 'scolarite', key: 'justificatifs.navScolarite', path: '/gestion/justificatifs', aussi: ['/gestion/justificatifs/guichet'], icon: 'FactCheck', si: justificatifsActifs },
-  { app: 'scolarite', key: 'documents.titre', path: '/documents', aussi: ['/demandes'], icon: 'Description', regle: droits('documents.demandes.delivrer') },
+  { app: 'scolarite', key: 'documents.titre', path: '/documents', aussi: ['/demandes'], icon: 'Description', regle: droits('documents.demandes.delivrer', 'documents.enseignants.demandes.lire', 'documents.enseignants.demandes.traiter') },
   { app: 'scolarite', key: 'nav.offerStages', path: '/offres-stage', icon: 'BusinessCenter', regle: GESTION_STAGES },
   { app: 'scolarite', key: 'nav.conventions', path: '/conventions-stage', icon: 'Description', regle: GESTION_STAGES },
   { app: 'scolarite', key: 'nav.announcements', path: '/annonces', icon: 'Campaign', regle: droits('annonces.ecole', 'annonces.toutes', 'annonces.portee') },
@@ -57,6 +58,8 @@ export const RUBRIQUES = [
   { app: 'planification', key: 'nav.exams', path: '/gestion/examens', icon: 'FactCheck' },
   { app: 'planification', key: 'nav.calendar', path: '/gestion/calendrier', icon: 'Event' },
   { app: 'planification', key: 'nav.slots', path: '/gestion/creneaux', icon: 'CalendarMonth' },
+  // Studio de planification (EDT-09 E2) : l'entrée n'est montrée qu'au planificateur, à la direction et à l'observateur (chef, 22 déc.)
+  { app: 'planification', key: 'studioPlanification.menu', path: CHEMIN_STUDIO, icon: 'ViewWeek', si: voitLEntreeStudio },
   { app: 'planification', key: 'nav.monthly', path: '/emploi-du-temps/mensuel', icon: 'Print', regle: DROITS_PAGES['/gestion/emplois-du-temps'] },
   // Salles
   { app: 'salles', key: 'nav.campus', path: '/gestion/campus', icon: 'Apartment' },
@@ -78,6 +81,8 @@ export const RUBRIQUES = [
   // Conventions : le référent suit les stages qui lui sont assignés (STA-05)
   { app: 'enseignant', key: 'nav.conventions', path: '/conventions-stage', icon: 'Description', regle: roles('enseignant') },
   note('enseignant', '/evaluations/saisie'),
+  // Ses demandes de documents (MOB-23, lot 7a)
+  { app: 'enseignant', key: 'documents.titre', path: '/documents', aussi: ['/demandes'], icon: 'Description', regle: roles('enseignant') },
   // Bibliothèque : ses documents (autre application, même origine), puis les liens de l'école (S3)
   { app: 'bibliotheque', key: 'nav.library', path: '/biblio/documents', icon: 'LocalLibrary', regle: roles('enseignant', 'intervenant', 'etudiant', 'resp_pedagogique') },
   { app: 'bibliotheque', key: 'liensEcole.titre', path: '/bibliotheque/liens', icon: 'LocalLibrary', si: bibliothequeOuverte },
@@ -104,6 +109,7 @@ export const RUBRIQUES = [
   { app: 'observation', key: 'nav.teaching', path: '/gestion/enseignements', icon: 'Hub' },
   { app: 'observation', key: 'nav.tracking', path: '/gestion/suivi', icon: 'Timeline' },
   { app: 'observation', key: 'nav.statistics', path: '/statistiques', icon: 'Insights' },
+  { app: 'observation', key: 'studioPlanification.menu', path: CHEMIN_STUDIO, icon: 'ViewWeek', si: voitLEntreeStudio },
 ];
 
 /** Entrées communes, montrées sur une page qui n'est dans aucune application du compte (Q6). */

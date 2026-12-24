@@ -1567,6 +1567,8 @@ const en = {
     aucune: 'No notifications',
     ouvrir: 'Open the related item',
     marquerLu: 'Mark as read',
+    ouvrirTitre: 'Open: {{titre}}',
+    marquerLuTitre: 'Mark as read: {{titre}}',
     erreurChargement: 'Notifications could not be loaded.',
     erreurMaj: 'The update failed.',
     types: { success: 'Success', warning: 'Warning', error: 'Error', info: 'Info' },
