@@ -54,6 +54,12 @@
 5. Visa des plans courts de l'équipe 1 (deux correctifs, puis `feat/mob-16-1a-fil`).
 6. Bilan du matin, à 7 h 30 : `docs/plan/bilan-nuit-2026-12-24.md`.
 
+## Remises reçues après la fiche
+
+- **Équipe 1** (session des PR mobiles, fin de session) : fiche principale `0f55063c` (`docs/sessions/2026-12-24-chore-mob-conflits-main.md` sur `feat/mob-16-1b-actions-seance`, poussée par le coordinateur), prompt de reprise de l'équipe 1 dedans. Fiches courtes sur les branches de plan, non poussées : `e527cc05` (`fix/adm-comptes-recherche`), `0286cfb3` (`fix/parcours-desactivation-nettoyage`), `6d271d13` (`feat/mob-16-1a-fil`). Aucun des trois correctifs n'est codé : la session neuve les code.
+- **Codex** : rapport de 0 h 52 dans `boites\codex\sortie\` (test d'intégration d'E3a), à relire.
+- **Cursor** : rapport de 1 h 18 dans `boites\cursor\sortie\`, branche E3b jusqu'à `bfbb52e1`, à relire.
+
 ## Prompt de reprise
 
 ```text
