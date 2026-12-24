@@ -42,7 +42,7 @@ test("appel par QR : projection, scans, validation", async ({ page, request }) =
   // La classe en cours est en tête de Mes classes, avec l'appel à faire.
   // De 23 h 55 à 23 h 59 le rappel ajoute un second bouton : les deux ouvrent le même appel.
   await page.goto("/mes-classes");
-  await expect(page.getByRole("heading", { name: "Mes classes", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#contenu").getByRole("heading", { name: "Mes classes", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /Algorithmique/, level: 2 }).first()).toBeVisible({ timeout: 20_000 });
   await verifierAxe(page);
   await page.getByRole("button", { name: "Faire l’appel" }).first().click();
