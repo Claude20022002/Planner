@@ -4,6 +4,7 @@
  * `seance.id` de la carte est `id_affectation` du jeu. `apres` ne porte que les champs qui changent (§ 4 bis).
  */
 import { evaluerPose, indexerJeu } from '../../../../shared/planning/verdict/index.js';
+import { PREFIXE_LOT } from './oubliLot.js';
 
 export const CHAMPS_SEANCE = ['date_seance', 'id_creneau', 'id_salle', 'id_user_enseignant'];
 const VERSION = 1;
@@ -145,7 +146,7 @@ export const lotTropGrand = (lot) => {
 };
 
 export const cleDuLot = ({ ecole, compte, vue, id, semaine }) =>
-  `planner.studio.lot.${ecole}.${compte}.${vue}.${id}.${semaine}`;
+  `${PREFIXE_LOT}${ecole}.${compte}.${vue}.${id}.${semaine}`;
 
 export const serialiser = (lot) => JSON.stringify({ version: VERSION, prochainId: lot.prochainId, cartes: lot.cartes });
 
