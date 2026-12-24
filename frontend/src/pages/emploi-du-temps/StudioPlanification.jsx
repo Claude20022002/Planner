@@ -1,11 +1,10 @@
 /**
- * Studio de planification, écrans en lecture (EDT-09 E2). La page assemble : la vue, l'entité et la semaine vivent
- * dans l'adresse (`?vue=groupe&id=12&semaine=2035-01-08`), la lecture dans `useSemaineStudio`, le reste dans les
- * composants de `components/studio-planification`. Rien ne s'écrit depuis cette page. Le `main` et le menu sont ceux de
- * `DashboardLayout`, hors du contenu : choisir une séance ou bouger le focus ne rend que le studio, pas toute la page.
+ * Studio de planification (EDT-09 E2, E3b). La page assemble : vue, entité et semaine dans l'adresse, lecture,
+ * lot local, glisser et « Appliquer ». Rien n'est écrit avant « Appliquer ». Direction et observateur lisent
+ * sans glisser ni commande d'écriture. Le `main` est celui de `DashboardLayout`.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
@@ -13,18 +12,27 @@ import ZonesStudio from '../../components/studio-planification/ZonesStudio.jsx';
 import BandeauStudio from '../../components/studio-planification/BandeauStudio.jsx';
 import EtatSemaine from '../../components/studio-planification/EtatSemaine.jsx';
 import VueSemaine from '../../components/studio-planification/VueSemaine.jsx';
+import BarreSuivi from '../../components/studio-planification/BarreSuivi.jsx';
+import VoletLot from '../../components/studio-planification/VoletLot.jsx';
+import RangeeIndicateurs from '../../components/studio-planification/RangeeIndicateurs.jsx';
 import useSemaineStudio from '../../components/studio-planification/useSemaineStudio.js';
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
 import useVerdictsGrille from '../../components/studio-planification/useVerdictsGrille.js';
 import useRaisons from '../../components/studio-planification/useRaisons.js';
+import useGlisser from '../../components/studio-planification/useGlisser.js';
 import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
 import { aujourdhuiIso, dateValide } from '../../components/studio-planification/formats.js';
 import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-planification/modeleGrille.js';
+import { useAuth } from '../../contexts/AuthContext';
+import { aDroit } from '../../utils/droits.js';
 
 const TYPES = ['groupe', 'enseignant', 'salle'];
 
 function ContenuStudio() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
+  const { user } = useAuth();
+  const peutEcrire = aDroit(user, 'planning.ecrire');
+  const peutForcer = aDroit(user, 'planning.forcer');
   const [params, setParams] = useSearchParams();
   const type = TYPES.includes(params.get('vue')) ? params.get('vue') : 'groupe';
   const id = Number.parseInt(params.get('id'), 10) || null;
@@ -32,45 +40,73 @@ function ContenuStudio() {
   const lecture = useSemaineStudio({ type, id, semaine });
   const groupes = useGroupesStudio();
   const { donnees } = lecture;
-  const modele = useMemo(() => (donnees ? modeleGrille(donnees.jeu, donnees.vue) : null), [donnees]);
-  // Pendant une nouvelle lecture, la semaine affichée reste (la zone porte aria-busy) ; le squelette, seulement au début
+  const studio = useGlisser({
+    donnees, type, id, semaine, user, peutEcrire, peutForcer, onRecharger: lecture.recharger,
+  });
+  const jeuAffiche = studio.jeuLot ?? donnees?.jeu;
+  const modele = useMemo(() => (donnees && jeuAffiche ? modeleGrille(jeuAffiche, donnees.vue) : null), [donnees, jeuAffiche]);
   const montrerGrille = modele && (lecture.etat === 'pret' || (lecture.etat === 'chargement' && lecture.nombre > 0));
-  // Le choix d'une séance et la case atteinte valent pour la semaine lue : une nouvelle lecture les efface
   const [choix, setChoix] = useState({ pour: null, seance: null, caseAtteinte: null });
   const ici = choix.pour === donnees ? choix : { seance: null, caseAtteinte: null };
-  const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie: ici.seance, premiere: null });
-  const raisons = useRaisons({ donnees, choisie: ici.seance });
-  // Rappels stables : les cases de la grille et le bandeau sont mémorisés
+  const choisie = studio.saisie ?? ici.seance;
+  const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie, premiere: null, jeu: jeuAffiche });
+  const raisons = useRaisons({ donnees: donnees && jeuAffiche ? { ...donnees, jeu: jeuAffiche } : donnees, choisie });
   const choisir = useCallback((seance) => setChoix({ pour: donnees, seance, caseAtteinte: null }), [donnees]);
   const annoncer = useCallback((laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase })), []);
   const changerVue = useCallback((v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine }), [setParams, semaine]);
   const changerSemaine = useCallback((jours) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine: dateDuJour(semaine, jours) }), [
     setParams, type, id, semaine]);
 
-  const message = messageDeLaBarre(t, i18n.language, {
-    lecture, semaine, choisie: ici.seance, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
+  const deposer = useCallback((seance, laCase, verdict) => {
+    const origine = donnees?.jeu.seances.find((s) => s.id_affectation === seance.id_affectation) ?? seance;
+    const decision = studio.deposer(origine, laCase, verdict);
+    if (decision.action === 'refuser') {
+      const raison = verdict ? raisons.courte(verdict) : '';
+      studio.setMessage([t('glisser.refuse'), raison].filter(Boolean).join(' '));
+    } else if (decision.action === 'poser') studio.setMessage(t('glisser.pose'));
+    studio.setSaisie(null);
+  }, [donnees, studio, raisons, t]);
+
+  const message = studio.message || messageDeLaBarre(t, i18n.language, {
+    lecture, semaine, choisie, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
   });
 
   return (
     <Stack spacing={2}>
       <Typography component="h1" variant="h5">{t('titre')}</Typography>
+      <RangeeIndicateurs chiffres={montrerGrille ? studio.chiffres : null} />
       <ZonesStudio
         occupe={lecture.etat === 'chargement'}
         message={message}
         bandeau={(idTitre) => (
           <BandeauStudio
             idTitre={idTitre} type={type} id={id} semaine={semaine} libelles={lecture.donnees?.libelles} groupes={groupes}
-            onChoisir={changerVue} onSemaine={changerSemaine}
+            onChoisir={changerVue} onSemaine={changerSemaine} peutEcrire={peutEcrire}
+            peutAnnuler={studio.peutAnnuler} peutRefaire={studio.peutRefaire}
+            onAnnuler={studio.annuler} onRefaire={studio.refaire}
           />
         )}
         grille={(idTitre) => (montrerGrille
-          ? <VueSemaine
-            modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
-            choisie={ici.seance} verdicts={verdicts} lent={lent} raisons={raisons}
-            onChoisir={choisir} onAnnonce={annoncer}
-          />
+          ? (
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(14rem, 18rem)' } }}>
+              <VueSemaine
+                modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
+                choisie={choisie} verdicts={verdicts} lent={lent} raisons={raisons}
+                onChoisir={choisir} onAnnonce={annoncer} peutEcrire={peutEcrire} saisie={studio.saisie}
+                onSaisir={studio.setSaisie} onDeposer={deposer} forcage={studio.forcage}
+                onForcer={studio.confirmerForcage} onRenoncerForcage={() => studio.setForcage(null)}
+              />
+              <VoletLot lot={studio.lot} libelles={donnees.libelles} peutEcrire={peutEcrire} onRetirer={studio.retirer} />
+            </Box>
+          )
           : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
       />
+      {peutEcrire && (
+        <BarreSuivi
+          nombre={studio.lot.cartes.length} peutAnnuler={studio.peutAnnuler}
+          onAnnuler={studio.annuler} onVider={studio.vider} onAppliquer={() => studio.appliquer(t)}
+        />
+      )}
     </Stack>
   );
 }
