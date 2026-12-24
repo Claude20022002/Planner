@@ -1,4 +1,5 @@
 import { ErreurMetier } from "../planning/enseignements.js";
+import { sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Réglages d'un quiz du Studio. Le quiz garde des valeurs par défaut ; chaque passation peut les
@@ -54,14 +55,16 @@ export const lireReglages = (brut = {}, base = REGLAGES_DEFAUT) => {
 export const lireEtiquettes = (brut) => {
     if (brut === undefined || brut === null) return [];
     if (!Array.isArray(brut)) throw new ErreurMetier("Étiquettes : une liste", 400);
-    const propres = [...new Set(brut.map((e) => String(e ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()).filter(Boolean))];
+    if (brut.some((e) => tropLongPourNettoyer(e, 40))) throw new ErreurMetier("Étiquette : 40 caractères au plus", 400);
+    const propres = [...new Set(brut.map((e) => sansBalises(e).replace(/\s+/g, " ").trim()).filter(Boolean))];
     if (propres.length > 8) throw new ErreurMetier("8 étiquettes au plus", 400);
     if (propres.some((e) => e.length > 40)) throw new ErreurMetier("Étiquette : 40 caractères au plus", 400);
     return propres;
 };
 
 export const lireTitre = (brut, { requis = true } = {}) => {
-    const titre = String(brut ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (tropLongPourNettoyer(brut, 200)) throw new ErreurMetier("Titre : 200 caractères au plus", 400);
+    const titre = sansBalises(brut).replace(/\s+/g, " ").trim();
     if (!titre && requis) throw new ErreurMetier("Donnez un titre au quiz", 400);
     if (titre.length > 200) throw new ErreurMetier("Titre : 200 caractères au plus", 400);
     return titre;
@@ -69,7 +72,8 @@ export const lireTitre = (brut, { requis = true } = {}) => {
 
 export const lireDescription = (brut) => {
     if (brut === undefined || brut === null || brut === "") return null;
-    const texte = String(brut).replace(/<[^>]*>/g, "").trim();
+    if (tropLongPourNettoyer(brut, 2000)) throw new ErreurMetier("Description : 2 000 caractères au plus", 400);
+    const texte = sansBalises(brut).trim();
     if (texte.length > 2000) throw new ErreurMetier("Description : 2 000 caractères au plus", 400);
     return texte || null;
 };
