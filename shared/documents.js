@@ -12,6 +12,8 @@
 
 /** Les types délivrés : certificats de DOC-01, puis le diplôme (DOC-02, Q2). */
 export const TYPES_DOCUMENT = ["certificat_scolarite", "attestation", "releve", "diplome"];
+export const TYPE_ATTESTATION_TRAVAIL = "attestation_travail";
+export const PROFILS_DEMANDE = ["etudiant", "enseignant"];
 
 /**
  * États d'un document délivré. `remplace` : un document corrigé a pris sa suite ; l'ancien reste.

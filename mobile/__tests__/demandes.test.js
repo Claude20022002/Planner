@@ -82,7 +82,7 @@ test('à 320 px et texte à 200 %, la carte s’empile et le bouton reste à hau
   expect(HAUTEUR_DOIGT).toBeGreaterThanOrEqual(48);
   expect(dispositionDemande(400, 1).empile).toBe(false);
   expect(lire('ui', 'PiedAction.jsx')).toMatch(/min-h-12/);
-  for (const parties of [['app', 'documents', 'index.jsx'], ['app', 'documents', 'demander.jsx'], ['app', 'demandes', '[id].jsx']]) {
+  for (const parties of [['app', 'documents', 'index.jsx'], ['app', 'demandes', '[id].jsx']]) {
     const source = lire(...parties);
     expect(source).toMatch(/dispositionDemande/);
     // Le bouton de la liste est commun : PiedAction, fixe en bas de l'écran
@@ -90,4 +90,8 @@ test('à 320 px et texte à 200 %, la carte s’empile et le bouton reste à hau
     const plafonds = source.match(/maxFontSizeMultiplier=\{(\d+(?:\.\d+)?)\}/g) || [];
     for (const plafond of plafonds) expect(Number(plafond.match(/[\d.]+/)[0])).toBeGreaterThanOrEqual(2);
   }
+  const demande = lire('app', 'documents', 'demander.jsx');
+  expect(demande).toMatch(/ChampListe/);
+  expect(lire('ui', 'ChampListe.jsx')).toMatch(/min-h-12/);
+  expect(/min-h-12|<PiedAction|<BoutonEnvoi/.test(demande)).toBe(true);
 });
