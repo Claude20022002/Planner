@@ -1,10 +1,7 @@
 /**
- * Une case (jour, bande) de la grille du studio (EDT-09 E2). Avant le choix d'une séance, ses séances portent le
- * focus ; après, la case elle-même le porte et montre son verdict (icône et mot). Sans créneau ce jour-là, la case
- * le dit et ne reçoit jamais le focus. Une case « possible, mais » ou « impossible » montre sa raison dans une bulle,
- * au focus comme au survol (RI-38), et son détail par Entrée ou un clic. `data-verdict` sert au parcours et aux mesures.
- * Case mémorisée : `actif` ne vaut que si l'élément actif est le sien, et ses rappels sont stables ; quand le focus
- * bouge, seules la case quittée et la case atteinte se rendent à nouveau.
+ * Une case (jour, bande) de la grille du studio (EDT-09 E2, E3b). Avant le choix, les séances portent le focus ;
+ * après, la case le porte et montre son verdict. `data-case` sert au glisser. Un dépôt ou un second clic pose la
+ * séance si le compte écrit. Entrée ouvre encore le détail d'une case à raisons (E2). Case mémorisée.
  */
 import { memo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
@@ -14,22 +11,33 @@ import CreneauVerdict from './CreneauVerdict.jsx';
 
 const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: -3 } };
 
-function CaseGrille({ laCase, actif, refDe, surFocus, choisir, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail }) {
+function CaseGrille({
+  laCase, actif, refDe, surFocus, choisir, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail,
+  peutEcrire, saisie, onSaisir, onDeposer,
+}) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const cle = laCase && `c${laCase.date}|${laCase.ligne}`;
+  const cleCase = laCase && `${laCase.date}|${laCase.ligne}`;
   const focusable = Boolean(choisie && laCase);
   const etat = verdict?.verdict ?? (lent ? 'calcul' : null);
   const ici = focusable ? raisons.raisons(verdict) : [];
   const ouvrir = () => ici.length && onDetail(laCase, verdict, ici);
+  const deposerIci = () => {
+    if (peutEcrire && choisie && laCase && onDeposer) onDeposer(laCase, verdict);
+  };
   const caseRendue = (
     <Box
       role="gridcell"
+      data-case={cleCase || undefined}
       data-verdict={choisie && etat ? etat : undefined}
       ref={focusable ? refDe(cle) : undefined}
       tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
       onKeyDown={ici.length ? (e) => e.key === 'Enter' && e.target === e.currentTarget && (e.preventDefault(), ouvrir()) : undefined}
-      onClick={ici.length ? ouvrir : undefined}
+      onClick={() => {
+        if (peutEcrire && choisie && etat && etat !== 'actuel') deposerIci();
+        else if (ici.length) ouvrir();
+      }}
       sx={{ padding: 0.5, display: 'grid', gap: 0.5, alignContent: 'start', minBlockSize: 56, ...focusVisible }}
     >
       {!laCase && <Typography variant="caption" sx={{ color: 'text.disabled', padding: 0.5 }}>{t('pasDeCreneau')}</Typography>}
@@ -39,11 +47,13 @@ function CaseGrille({ laCase, actif, refDe, surFocus, choisir, choisie, verdict,
       )}
       {laCase?.seances.map((s) => (
         <CarteSeance
-          key={s.id_affectation} seance={s} libelles={libelles} vue={vue}
+          key={s.id_affectation} seance={s} libelles={libelles} vue={vue} peutEcrire={peutEcrire}
           actif={!choisie && actif === `s${s.id_affectation}`}
           choisie={choisie?.id_affectation === s.id_affectation}
+          saisie={saisie?.id_affectation === s.id_affectation}
           ref={choisie ? undefined : refDe(`s${s.id_affectation}`)}
           onFocus={() => !choisie && surFocus(`s${s.id_affectation}`)}
+          onPointerDown={(e) => onSaisir?.(e, s)}
           onClick={(e) => {
             e.stopPropagation();
             choisir(s);
@@ -52,7 +62,6 @@ function CaseGrille({ laCase, actif, refDe, surFocus, choisir, choisie, verdict,
       ))}
     </Box>
   );
-  // Toujours la même bulle (titre vide sans raison) : la case ne se remonte pas quand son verdict arrive, le focus reste
   const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t('studioPlanification.detail.ouvrir')}` : '';
   return <Tooltip title={titre} describeChild disableInteractive>{caseRendue}</Tooltip>;
 }
