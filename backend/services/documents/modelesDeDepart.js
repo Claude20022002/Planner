@@ -55,6 +55,7 @@ export const MODELES_DE_DEPART = [
  */
 async function poserModeles(transaction) {
     const existant = await ModeleDocument.findOne({
+        where: { code_catalogue_enseignant: null },
         attributes: ["id_modele"],
         lock: Transaction.LOCK.UPDATE,
         transaction,

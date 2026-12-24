@@ -1,9 +1,8 @@
 // PDF privé d'une demande DOC-03, conservé dans sa base d'école.
 import { DemandeDocument, FichierDemandeDocument } from "../../models/index.js";
-import { aDroit } from "../habilitations/matrice.js";
-import { DROIT_TRAITER_DEMANDES } from "../habilitations/droitsDocuments.js";
 import { preparerPieceJointe } from "../../utils/piecesJointesPrivees.js";
 import { documentIntrouvable } from "./commun.js";
+import { porteeLectureDemandes } from "./porteeDemandes.js";
 
 export const REGLES_PDF_DEMANDE = {
     types: ["application/pdf"],
@@ -26,12 +25,10 @@ export function retirerPdfDemande(id_demande, transaction) {
 }
 
 export async function lirePdfDemande(user, id) {
-    const gestion = aDroit(user, DROIT_TRAITER_DEMANDES);
-    if (!gestion && user?.role !== "etudiant") throw documentIntrouvable("Demande");
     const fichier = await FichierDemandeDocument.findByPk(id, {
         include: [{
             model: DemandeDocument, as: "demande", attributes: [], required: true,
-            where: { etat: "prete", mode_delivrance: "fichier", ...(!gestion && { id_user: user.id_user }) },
+            where: { etat: "prete", mode_delivrance: "fichier", ...porteeLectureDemandes(user) },
         }],
         logging: false,
     });

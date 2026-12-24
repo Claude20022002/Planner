@@ -1,6 +1,6 @@
 /** Régressions réelles du pilote : listes, recherche, formulaires et téléphone. Aucun serveur simulé. */
 const { test, expect } = require('@playwright/test');
-const { lireDonnees, seConnecter } = require('./outils.cjs');
+const { lireDonnees, seConnecter, verifierAxe } = require('./outils.cjs');
 
 for (const mode of ['light', 'dark']) {
   for (const largeur of [390, 1280]) {
@@ -17,6 +17,7 @@ for (const mode of ['light', 'dark']) {
         await page.goto('/gestion/' + chemin);
         await expect(page.getByRole('status', { name: 'Chargement des personnes' })).toHaveCount(0);
         await expect(page.getByRole('button', { name: ajouter, exact: true })).toBeVisible();
+        await verifierAxe(page);
         const recherche = page.getByRole('searchbox');
         expect(await recherche.evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Inter');
         await recherche.fill('aucune-personne-uix');

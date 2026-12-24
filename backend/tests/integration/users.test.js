@@ -169,6 +169,57 @@ describe("Liste des comptes", () => {
     });
 });
 
+// fix-recherche-comptes : la recherche et le tri portent sur toute la liste, pas sur la page affichée
+describe("Recherche et tri des comptes", () => {
+    let zerhouni;
+    let tiret;
+    const ids = (reponse) => reponse.body.data.map((u) => u.id_user);
+
+    beforeAll(async () => {
+        zerhouni = await createUser("enseignant", { nom: "Zerhouni", prenom: "Ilyas", identifiant: "ilyas.zerhouni.rc" });
+        tiret = await createUser("etudiant", { nom: "Ait_Recherche", prenom: "Sara" });
+        // Assez de comptes récents pour que les deux premiers ne soient plus sur la première page
+        for (let i = 0; i < 6; i += 1) await createUser("etudiant");
+    });
+
+    test("trouve un compte absent de la première page, par nom, prénom, identifiant ou e-mail", async () => {
+        expect(ids(await clients.admin.get("/api/users?limit=5"))).not.toContain(zerhouni.id_user);
+        for (const q of ["zerhou", "ILYAS", "ilyas.zerhouni", zerhouni.email.slice(0, 12)]) {
+            const reponse = await clients.admin.get(`/api/users?limit=5&q=${encodeURIComponent(q)}`);
+            expect({ q, ids: ids(reponse) }).toEqual({ q, ids: [zerhouni.id_user] });
+            expect(reponse.body.pagination.total).toBe(1);
+        }
+    });
+
+    test("la recherche s'ajoute au filtre du rôle", async () => {
+        expect(ids(await clients.admin.get("/api/users?q=Zerhouni&role=enseignant"))).toEqual([zerhouni.id_user]);
+        expect(ids(await clients.admin.get("/api/users?q=Zerhouni&role=etudiant"))).toEqual([]);
+    });
+
+    test("%, _ et \\ sont pris littéralement", async () => {
+        expect(ids(await clients.admin.get(`/api/users?limit=100&q=${encodeURIComponent("_")}`))).toEqual([tiret.id_user]);
+        expect(ids(await clients.admin.get(`/api/users?limit=100&q=${encodeURIComponent("%")}`))).toEqual([]);
+        expect(ids(await clients.admin.get(`/api/users?limit=100&q=${encodeURIComponent("\\")}`))).toEqual([]);
+    });
+
+    test("la recherche paginée rend le total trouvé, toutes pages confondues", async () => {
+        const reponse = await clients.admin.get("/api/users?q=Prenom&limit=2&page=2");
+        expect(reponse.body.data).toHaveLength(2);
+        expect(reponse.body.pagination.total).toBeGreaterThan(4);
+    });
+
+    test("le tri range toute la liste ; une colonne hors de la liste est ignorée", async () => {
+        // Sans comparer au classement de JavaScript, qui peut différer de celui de MySQL sur la ponctuation
+        const noms = (await clients.admin.get("/api/users?limit=100&tri=nom&sens=asc")).body.data.map((u) => u.nom);
+        expect(noms.at(-1)).toBe("Zerhouni");
+        expect(noms.indexOf("Ait_Recherche")).toBeLessThan(noms.findIndex((nom) => nom.startsWith("Nom")));
+        const premier = (await clients.admin.get("/api/users?limit=1&tri=nom&sens=desc")).body.data[0];
+        expect(premier.id_user).toBe(zerhouni.id_user);
+        const parDefaut = ids(await clients.admin.get("/api/users?limit=100"));
+        expect(ids(await clients.admin.get("/api/users?limit=100&tri=password_hash&sens=asc"))).toEqual(parDefaut);
+    });
+});
+
 describe("Invitations et mot de passe provisoire (phase B)", () => {
     test("sans mot de passe : fiche créée, lien d'invitation, aucun mot de passe connu", async () => {
         const response = await clients.admin.send("post", "/api/users", {

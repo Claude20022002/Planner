@@ -129,6 +129,23 @@ test("R154 : la liste est filtrée à la portée du responsable pédagogique", a
     expect(tous).toEqual(expect.arrayContaining([etudiantF1.id_user, etudiantF2.id_user]));
 });
 
+// fix-recherche-comptes : la recherche passe par le serveur et ne peut jamais élargir la portée
+test("R154 et recherche : un étudiant hors de la portée reste introuvable, même par son nom", async () => {
+    const donnees = (reponse) => reponse.body.data.map((e) => e.id_user);
+    const nomF2 = encodeURIComponent(etudiantF2.nom);
+    const horsPortee = await clients.pedF1.get(`/api/etudiants?q=${nomF2}`);
+    expect(horsPortee.status).toBe(200);
+    expect(horsPortee.body).toMatchObject({ data: [], pagination: { total: 0 } });
+    // « Nom4 » trouve aussi « Nom40 » : la scolarité, sans limite de portée, le trouve parmi d'autres
+    expect(donnees(await clients.sco.get(`/api/etudiants?q=${nomF2}`))).toContain(etudiantF2.id_user);
+
+    // Dans la portée : par le numéro d'étudiant, par le nom ou le prénom du compte
+    const numeroF1 = (await Etudiant.findByPk(etudiantF1.id_user)).numero_etudiant;
+    for (const q of [numeroF1, etudiantF1.nom, etudiantF1.prenom]) {
+        expect({ q, ids: donnees(await clients.pedF1.get(`/api/etudiants?q=${encodeURIComponent(q)}`)) }).toEqual({ q, ids: [etudiantF1.id_user] });
+    }
+});
+
 test("R155 : hors de sa portée, la fiche répond 404 comme une fiche inexistante", async () => {
     const fiche = await clients.pedF1.get(`/api/etudiants/${etudiantF1.id_user}`);
     expect(fiche.status).toBe(200);

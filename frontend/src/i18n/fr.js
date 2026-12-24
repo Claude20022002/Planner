@@ -305,23 +305,10 @@ const fr = {
     programs: 'Filières',
     programsHelp: 'Aucune sélection : toutes les filières de la période.',
     start: 'Lancer la génération',
-    stop: 'Arrêter et garder',
     emptyTitle: 'Aucune génération',
     emptyBody: 'Choisissez une période, puis lancez la génération.',
     lastRun: 'Génération du {{date}}',
-    done: 'Génération terminée : le résumé est affiché.',
     status: { running: 'En cours', completed: 'Terminée', failed: 'Échouée' },
-    wait: {
-      steps: { preparation: 'Préparation', calcul: 'Calcul de la semaine type', placement: 'Placement sur les dates' },
-      now: {
-        preparation: 'Préparation des enseignements, des salles et des disponibilités…',
-        calcul: 'Calcul de la semaine type : chaque séance cherche son créneau et sa salle…',
-        placement: 'Placement des séances sur les semaines du semestre…',
-      },
-      since: 'Lancée il y a {{duree}}',
-      progress: 'Avancement de la génération',
-      help: 'Le calcul dure de 30 secondes à 4 minutes selon le nombre de séances. Vous pouvez quitter la page : la génération continue, et vous la retrouverez ici.',
-    },
     report: {
       created: 'séances créées',
       complete: 'enseignements complets',

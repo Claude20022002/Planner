@@ -77,6 +77,7 @@ export const EVENEMENTS = [
     "stage_message_envoye",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
+    "document_demande_enseignant",
     // Rôles et portées (ADM-01)
     "roles_repris",
     "roles_avenant",
