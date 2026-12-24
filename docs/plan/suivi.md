@@ -10,6 +10,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **#602 et #605 fusionnées** ; suite de l'ordre de fusion à #606. **QUA-19, serveur** : plan court fait (étapes 0 à 6), constats corrigés, Traefik à part. **P3** : calibrage fini, réglage 16 / 5 000 retenu. Codex (E3a) et l'agent de Cursor (E3b) sont à la session du studio. Lots 3 et 5 de QUA-19 derrière E3a.
 
+## État au 24 décembre 2026, 1 h 23 (coordinateur de nuit)
+
+**EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
+
 ## État au 24 décembre 2026, 0 h 51 (coordinateur)
 
 **Équipe de nuit** (chef, 0 h 40) : onze équipes, fiche [missions/equipe-nuit-2026-12-24.md](missions/equipe-nuit-2026-12-24.md), prompts dans [missions/equipe-nuit-2026-12-24-prompts.md](missions/equipe-nuit-2026-12-24-prompts.md). **#643 (MOB-21 A1) fusionnée** par le chef (9a646b43). **#615, #616 et #637** remises à jour de main et poussées (a8912314, 4c33d7d6, 37d0fd41). **#619** couverte par MOB-23 lot 1 : fermeture recommandée au chef ; le Fil va dans `feat/mob-16-1a-fil`. **EDT-09 E3a** commitée (94922c3e, 5650a807) ; son test d'intégration échoue sur le test lui-même (8 sur 9), renvoyé à Codex ; banc `/indicateurs` dans le budget (5 requêtes). **E3b** relue (R-E3b-2) : deux points à corriger, renvoyés à Cursor.
