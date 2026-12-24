@@ -121,3 +121,5 @@ Le skill « humanizer » est la copie du dépôt (`.claude/skills/humanizer/`, v
 | Deux défauts de fait trouvés pendant la passe | corrigés : R7 (partie 12) suit la partie 9 (P1, P2, P3 non retenues, M0 mesurée) ; le prénom de l'annexe E est remplacé par « un membre de l'équipe » |
 | Le tableau des routes tombe après l'annexe E dans le PDF (depuis la 1.3) | les lettres s'échangent : les décisions deviennent l'annexe D, les routes l'annexe E, en dernier ; les lignes d'historique 1.1 à 1.3 gardent leur texte |
 | `generer.ps1` refait l'état des modules depuis le `suivi.md` de `main` | un paramètre `-Suivi <chemin>`, transmis à `etat-modules.mjs --suivi`, sans effet quand il manque. C'est le second changement de la chaîne, après les listes |
+
+**Point d'arrêt** (chef, 24 déc., vers 23 h 45) : #615 (MOB-22, serveur de la fiche de l'enseignant, migration 0128) a été fusionnée à 23 h 35, après la réponse précédente ; la 1.4 s'arrête à `main` en `32700bd0` (23 h 35). Ce qui est fusionné ensuite va dans la version suivante.
