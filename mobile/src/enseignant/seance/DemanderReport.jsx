@@ -170,7 +170,7 @@ export default function DemanderReport({ seance, onRetour, onEnvoyee }) {
         ) : propositions.length === 0 ? (
           <Text className="font-texte text-base text-lettre-attenuee">{tx.aucunCreneau}</Text>
         ) : (
-          <View accessibilityRole="radiogroup" className="gap-2">
+          <View accessibilityRole="radiogroup" accessibilityLabel={tx.nouveauCreneau} className="gap-2">
             {propositions.map((p) => {
               const actif = choix === p.id_creneau;
               return (

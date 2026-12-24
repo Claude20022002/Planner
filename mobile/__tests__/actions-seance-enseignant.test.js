@@ -292,6 +292,8 @@ describe('demander un report', () => {
     const un = `${formatDayLabel(demain, 'fr')}, ${deA('08:30', '10:00', 'fr')}, Salle A`;
     const deux = `${formatDayLabel(demain, 'fr')}, ${deA('14:00', '15:30', 'fr')}, Salle B`;
     expect(parRole(rendu, 'radio').map((r) => [r.props.accessibilityLabel, r.props.accessibilityState.checked])).toEqual([[un, true], [deux, false]]);
+    // Le groupe des créneaux est nommé pour le lecteur d'écran (revue d'accessibilité, M3)
+    expect(parRole(rendu, 'radiogroup').map((g) => g.props.accessibilityLabel)).toEqual([TX.nouveauCreneau]);
     await act(async () => bouton(rendu, deux).props.onPress());
     expect(parRole(rendu, 'radio').map((r) => r.props.accessibilityState.checked)).toEqual([false, true]);
     await act(async () => bouton(rendu, TX.envoyerDemande).props.onPress());
