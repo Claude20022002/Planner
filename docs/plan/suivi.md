@@ -14,6 +14,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 18 h 35 (coordinateur de VS Code)
+
+- **Fusionnées par le coordinateur de VS Code depuis 14 h 40** : #649 (étude des modèles ouverts), #660 (réponses du chef sur E4), #654 (E3b) et #661 (avenant d'IAG-02). Main est à `660bb6a5`. **E3 est entièrement dans main** : le chantier C, rouvert jusqu'à la fin d'E3, est à refermer par le chef.
+- **Studio** : E4 démarre dans une nouvelle session (pas 0, puis E4a avec la mise en page à 1 280 px).
+- **IA** : le code de l'étape 2 d'IAG-02 est en **PR #666**, relu « prêt » par l'équipe 6. Seule CodeQL est rouge, sur `js/missing-rate-limiting`, que #657 exclut. La fusion revient au chef. L'étape 3 (cache) viendra après.
+- **Sécurité** :
+  - les trois plans courts visés à 14 h 36 sont en PR : #663 (en-tête d'hôte, verte), #664 (portées réservées à l'école) et #665 (lecture des cookies) ;
+  - avec #658, #657 et #642, leur fusion revient au chef ;
+  - **rouges à lire** : #642 (un test de la vitrine, et le parcours de génération), #664 (`integration/habilitations/migration.test.js`) et #665 (CodeQL, `js/remote-property-injection` sur la ligne corrigée).
+- **Mobile** : #615 puis #616 (migration 0128) au chef. La marche de #616 est simulée et prête.
+- **Poste** : le disque de Docker est compacté par le chef, et C: a 64,6 Go libres. Les six conteneurs de test sont relancés. **Second PC** sous Windows, sur le même réseau, pour le solveur et les tâches lourdes : mise en place dans une nouvelle session.
+
 ## État au 24 décembre 2026, 14 h 40 (coordinateur de VS Code)
 
 - **Fusionnées depuis 12 h 36** : #650, #611, #653 (E3a) et #656 (plan de travail d'E4). La CI de #649 et de #660 est en cours ; je les fusionne quand elles sont vertes.
