@@ -148,3 +148,15 @@ Un parcours vert aujourd'hui peut devenir rouge dès qu'axe-core regarde la page
 ## 11. Hors périmètre
 
 Recette de la version C (après le lot 13e). Tout fichier de `mobile/`. Connexion et `frontend/src/components/auth/`. Dépendance, couleur hors charte, WCAG 2.2, refactor d'une fonction d'audit commune, rallumage du drapeau des devoirs fichier, `suivi.md`.
+
+## 12. Relevé repris le 24 déc. (équipe 7, nuit)
+
+Relevé refait sur `origin/main` (`9a646b43`), branche mise à jour par fusion.
+
+- Les douze pages de la vague 1 existent toujours aux chemins attendus.
+- Les six parcours nommés (`edtPdf`, `entreRoles`, `appelHorsLigne`, `appel`, `personnes`, `affectations`) n'appellent toujours pas axe-core.
+- Depuis le 14 déc., cinq parcours appellent axe en plus : `demandes-documents`, `evaluations`, `livrablesProjets`, `monStage`, `questionnaireEditeur`. Ils couvrent des pages de la vague 2, que leur relevé retirera.
+
+**Règle de propriété de la nuit.** Les pages 1 à 3 (`frontend/src/pages/emploi-du-temps/`) appartiennent cette nuit à Codex, à Cursor puis à l'équipe Studio (fiche d'équipe, § 3). Pour elles, l'équipe 7 ajoute l'audit au parcours. Si axe-core y relève une violation, elle n'écrit pas le correctif dans la page : elle marque l'audit `test.fixme` avec la règle en cause et envoie le constat au coordinateur. Le correctif viendra après la remise d'E3. Les pages 4 à 10 suivent le § 4 tel quel.
+
+Réponses proposées aux questions bloquantes 1 à 3 : celles de la colonne « Proposition », sans changement.
