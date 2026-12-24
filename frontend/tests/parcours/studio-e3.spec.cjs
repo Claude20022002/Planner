@@ -109,6 +109,25 @@ test("409 : le lot est gardé, l'auteur absent dit un autre traitement", async (
   await expect(page.getByText("Changements en attente : 1")).toBeVisible();
 });
 
+test("403 : le lot est gardé, le droit manque", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { motDePasse, studio } = lireDonnees();
+  await seConnecter(page, { email: studio.planificateur.email, motDePasse, role: "enseignant" });
+  await simulerRoutes(page, {
+    lots: (route) => route.fulfill({
+      status: 403, contentType: "application/json",
+      body: JSON.stringify({ message: "Accès refusé", error: "droit", code: "DROIT_REQUIS" }),
+    }),
+  });
+  await page.goto(adresse({ id: studio.groupe.id, semaine: studio.lundi }));
+  await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
+  await expect(grille(page).locator('[data-verdict="possible"]').first()).toBeVisible({ timeout: 15_000 });
+  await grille(page).locator('[data-verdict="possible"]').first().click();
+  await page.getByRole("button", { name: /Appliquer/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "pas le droit" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Changements en attente : 1")).toBeVisible();
+});
+
 test("413 : le lot est gardé, appliquer en plusieurs fois", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const { motDePasse, studio } = lireDonnees();
