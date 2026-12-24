@@ -84,5 +84,10 @@ Aucune route, aucune migration, aucune donnée nouvelle : le Fil lit l'espace d�
 
 1. **Ligne du Fil partagée** : la ligne de `cours/PartieFlux.jsx` passe dans `cours/LigneFlux.jsx` (créé), que `PartieFlux` et `PartieFil` importent. Il n'y a pas de copie, et `PartieFil` ne tire pas les sondages de l'élève. Le rendu du Flux de l'élève ne change pas (`cours-ecrans.test.js` et `cours-style.test.js` restent verts). Deux fichiers s'ajoutent au § 5.
 2. **Brouillons écartés du Fil** : l'espace lu par l'enseignant contient ses brouillons (`visible: false`). Le Fil ne garde que les supports publiés, comme le dit le § 1.
+   - **Complété après relecture (coordinateur, 24 déc., 11 h 22)** : « publiés » veut dire « ouverts aux étudiants aujourd'hui ». L'espace de l'enseignant contient aussi ce qui est programmé ou fermé, car le serveur n'applique pas `conditionOuverte` à qui gère la classe.
+   - Le Fil applique donc la règle d'`estOuvert` du serveur (`backend/services/cours/ouverture.js`), au support **et** à sa section : `visible` vrai, puis `visible_du` ≤ jour et `visible_jusqu_au` ≥ jour, ces deux dates étant facultatives.
+   - Le jour est celui de l'école, donné par `aujourdhui` de `shared/dates.js`. Une section masquée ou fermée cache ses supports.
+   - La règle est dans `mobile/src/classes/ouverture.js` (créé), un fichier de plus qu'au § 5.
+   - Montrer au professeur ce qui est programmé serait un choix de produit, à proposer à part.
 3. **Liste, à viser** : le § 4 demande pour `index.jsx` « même classement 403 → accès perdu », mais sans texte, et « Vous n’avez plus accès à cette classe. » ne convient pas à une liste. #619 y montrait un simple échec. Seule la garde de dernière demande est faite : une erreur de la liste reste classée comme aujourd'hui. Question au coordinateur, avec la proposition de garder cet état.
 
