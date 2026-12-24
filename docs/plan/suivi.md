@@ -14,7 +14,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
-## État au 24 décembre 2026, 10 h 00 (coordinateur de jour)
+## État au 24 décembre 2026, 9 h 59 (coordinateur de jour)
 
 - **Réponses du chef** à 9 h 35 et 9 h 57 : les 12 questions du bilan de la nuit, `--admin` délégué dans des limites, le cahier des charges 1.3 (plan visé). Voir `decisions.md`.
 - **Fusionnées ce matin** : #645, #644, #633, #600, #606, #624, #599, #627, #628, #647 et #641.
