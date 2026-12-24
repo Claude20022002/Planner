@@ -2,7 +2,7 @@
 import { Enseignant, Groupe, Salle } from "../models/index.js";
 import { jeuCompletDeLaSemaine } from "../services/planning/studio/jeuComplet.js";
 import { libellesDeLaSemaine } from "../services/planning/studio/libelles.js";
-import { lireIndicateursStudio } from "../services/planning/studio/indicateurs.js";
+import { JOURS_MAX_INDICATEURS, lireIndicateursStudio, periodeTropLongue } from "../services/planning/studio/indicateurs.js";
 import { appliquerLot, dateValide as dateDePeriodeValide, LIMITE_OCTETS_LOT, lotTropGrand, validerCartes } from "../services/planning/studio/lots.js";
 
 const VUES = { groupe: Groupe, enseignant: Enseignant, salle: Salle };
@@ -67,6 +67,13 @@ export const lireIndicateurs = async (req, res) => {
             message: "Paramètres invalides",
             error: "Indiquez la vue, son identifiant et les dates de la période (AAAA-MM-JJ).",
             code: "VUE_INVALIDE",
+        });
+    }
+    if (periodeTropLongue({ debut, fin })) {
+        return res.status(400).json({
+            message: "Paramètres invalides",
+            error: `La période ne peut pas dépasser ${JOURS_MAX_INDICATEURS} jours.`,
+            code: "PERIODE_TROP_LONGUE",
         });
     }
     const resultat = await lireIndicateursStudio(req.user, { type: vue[1], id }, { debut, fin });
