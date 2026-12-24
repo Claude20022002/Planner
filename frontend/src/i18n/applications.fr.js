@@ -20,6 +20,10 @@ export default {
   "effacer": "Effacer la recherche",
   "ouvrir": "Ouvrir {{nom}}",
   "retour": "Toutes les applications",
+  "accesRefuse": {
+    "titre": "Vous n’avez pas accès à cette page",
+    "retour": "Retour aux applications"
+  },
   "navigation": "Applications disponibles",
   "compte": "Votre compte",
   "externe": "Service externe",

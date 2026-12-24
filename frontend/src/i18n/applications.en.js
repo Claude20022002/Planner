@@ -20,6 +20,10 @@ export default {
   "effacer": "Clear search",
   "ouvrir": "Open {{nom}}",
   "retour": "All applications",
+  "accesRefuse": {
+    "titre": "You do not have access to this page",
+    "retour": "Back to applications"
+  },
   "navigation": "Available applications",
   "compte": "Your account",
   "externe": "External service",

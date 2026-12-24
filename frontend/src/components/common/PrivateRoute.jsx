@@ -1,19 +1,17 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { CircularProgress, Box } from '@mui/material';
-import { routeAutorisee } from '../../utils/droits';
+import { pageOuverte } from '../../utils/droits';
 import { cheminSuivantSur } from '../../utils/redirection';
-import { adresseArrivee } from '../../routes/arrivee';
+import AccesRefuse from './AccesRefuse';
 
 /**
- * Route protégée.
- * @param {string|string[]|null} requiredRole - rôle(s) autorisé(s) ; null = tout utilisateur connecté
- * @param {boolean} allowResponsable - ouvre aussi la page aux responsables de filière (préparation)
- * @param {string|null} requiredDroit - droit nommé (ADM-01, user.droits), fourni par le serveur pour ce compte. Seul, il suffit :
- *   un compte de la scolarité n'a pas forcément le rôle d'ancien modèle « admin ». Donné avec `requiredRole` ou
- *   `allowResponsable`, les deux sont exigés. Le serveur applique les mêmes droits.
+ * Route protégée (ADM-01 lot d) : un compte connecté, puis les droits de la page.
+ * @param {string|null} page - motif de la route dans DROITS_PAGES (layouts/navigation/droitsPages.js) ;
+ *   null = tout compte connecté. Fermée : le message et le retour aux applications (Q4), sans monter la page.
+ *   Le serveur applique les mêmes droits.
  */
-export default function PrivateRoute({ children, requiredRole = null, allowResponsable = false, requiredDroit = null }) {
+export default function PrivateRoute({ children, page = null }) {
     const { isAuthenticated, loading, user } = useAuth();
     const location = useLocation();
 
@@ -48,10 +46,8 @@ export default function PrivateRoute({ children, requiredRole = null, allowRespo
         return <Navigate to="/securite" replace />;
     }
 
-    const allowed = routeAutorisee(user, { requiredRole, allowResponsable, requiredDroit });
-    if (!allowed) {
-        // Mauvais rôle : retour à la grille des applications plutôt qu'à la page publique
-        return <Navigate to={adresseArrivee(user?.role)} replace />;
+    if (!pageOuverte(user, page)) {
+        return <AccesRefuse />;
     }
 
     return children;

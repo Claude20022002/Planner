@@ -9,6 +9,6 @@ const MesDemandes = lazy(() => import('../pages/documents/MesDemandes'));
 export const routesDocuments = (Page) => (
   <>
     <Route path="/documents" element={<Page><Documents /></Page>} />
-    <Route path="/demandes/:id" element={<PrivateRoute requiredRole="etudiant"><Page><MesDemandes depuisAlerte /></Page></PrivateRoute>} />
+    <Route path="/demandes/:id" element={<PrivateRoute page="/demandes/:id"><Page><MesDemandes depuisAlerte /></Page></PrivateRoute>} />
   </>
 );

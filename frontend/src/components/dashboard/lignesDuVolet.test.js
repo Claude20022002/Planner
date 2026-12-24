@@ -4,14 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { CHIFFRES, PLAFOND_SEANCES, VOLETS } from './lignesDuVolet.js';
 import fr from '../../i18n/tableauDeBord.fr.js';
 import en from '../../i18n/tableauDeBord.en.js';
 
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
 const sourceApi = lire('../../services/api.js');
-const sourceRoutes = lire('../../App.jsx');
+// Les routes du site : App.jsx et routes/ (ADM-01 lot d les y range par application)
+const sourceRoutes = [lire('../../App.jsx'), ...readdirSync(new URL('../../routes/', import.meta.url)).map((f) => lire(`../../routes/${f}`))].join('\n');
 const sourceSuivi = lire('../../pages/gestion/Suivi.jsx');
 
 /** La fonction `fonction` de l'objet exporté `objet` dans services/api.js. */
@@ -41,7 +42,7 @@ for (const id of CHIFFRES) {
 
   test(`${id} : sa page « Tout voir » existe dans les routes de l’application`, () => {
     const chemin = volet.toutVoir.split('?')[0];
-    assert.match(sourceRoutes, new RegExp(`path="${chemin}"`));
+    assert.match(sourceRoutes, new RegExp(`(?:path="|\\[')${chemin}["']`));
     // Un onglet demandé dans l'adresse doit être lu par Suivi (réponse 9 du chef : l'usage ouvre l'onglet Usage)
     const onglet = new URLSearchParams(volet.toutVoir.split('?')[1]).get('onglet');
     if (onglet) assert.match(sourceSuivi, new RegExp(`ONGLETS_ADRESSE = [{][^}]*[ ,{]${onglet}:`));
