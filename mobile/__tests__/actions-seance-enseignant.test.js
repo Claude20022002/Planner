@@ -13,6 +13,9 @@ const parametres = {};
 jest.mock('../src/verre/Feuille', () => require('../aides-test/feuille'));
 jest.doMock('../src/auth/AuthContext', () => ({ useAuth: () => session }));
 jest.doMock('../src/api/client', () => ({ planner: jest.fn() }));
+// Heure figée à 7 h du jour : sans elle, entre 9 h et 10 h, la séance du jour est « en cours » et l'étiquette de la carte
+// prend « En cours » (CI rouge le 24 déc. à 9 h 38). Lue au rendu, après la définition de parJour.
+jest.doMock('../src/hooks/useMaintenant', () => ({ __esModule: true, default: () => parJour(aujourdhui(), 7, 0) }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const i18n = require('../src/i18n').default;
