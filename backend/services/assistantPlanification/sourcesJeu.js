@@ -35,8 +35,8 @@ export const SEANCES = {
     regle: "lignes",
     modeles: ["Affectation", "Creneau"],
     dependDe: ["creneaux"],
-    version: (dates) => horodatees(Affectation, "seance", ["id_affectation"], filtreSeances(dates)),
-    cleDe: (seance) => `seance|${seance.id_affectation}`,
+    version: async (dates) =>
+        (await horodatees(Affectation, "seance", ["id_affectation"], filtreSeances(dates))).map((v) => ({ ...v, id: Number(v.cle.split("|")[1]) })),
     /** @param {number[]} [ids] les seules séances à relire ; toutes sans liste */
     lire: async (dates, ids) =>
         plats(
