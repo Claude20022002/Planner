@@ -25,6 +25,9 @@ Le lot d d'ADM-01 : le site lit les droits nommés au lieu de l'ancienne valeur 
 - `9b468f1d` : le visa du chef inscrit dans le plan, seul.
 - `1995b56e` : le plan reçoit C1 à C3 et trois précisions de d1 (les jeux d'un seul côté gardés par le rôle, les fichiers de routes, les aides de préparation renvoyées en d2).
 - `c1eb0f22` : **d1, la garde par droit**. `droitsPages.js` (table page → droits), `PrivateRoute` qui la lit, `AccesRefuse` (Q4, trois langues), `App.jsx` passé de 569 à 68 lignes avec les routes rangées par application dans `routes/`. Plus aucune garde ne lit `user.role`. Tests : `droits.test.js` et Jest `droitsDuSite.test.js` ; `fiches.test.js` et `lignesDuVolet.test.js` lisent aussi les routes de `routes/`.
+- `34305d00` : correctif de d1. La page fermée renvoie par `adresseArrivee` : `PrivateRoute` garde cet appel, comme le dit C2, et `arrivee.test.js` repasse.
+- `96979ad3` : le plan reçoit les précisions de d2.
+- `4277ef9a` : **d2, le catalogue et la navigation**. Douze applications, la sienne en tête (l'intervenant avec l'enseignant), une adresse une seule fois dans la grille. `layouts/navigation/` : `rubriques.js` (données lues aussi par le test du serveur), `icones.jsx`, `titres.js`, `index.js` ; `navigation.jsx` retiré. Menu de l'application ouverte (Q6). `DashboardLayout` lit droits et rôles. Les aides de préparation lisent les droits et les portées. Noms des douze applications en trois langues, dessins de `shared/icones`.
 - `fca48133` : inventaire, § 5 : croisement avec la colonne de l'équipe 7 (`15111a01`, `doc/uix-14-inventaire-roles`). Les points 1 et 2 sont déjà tranchés par UIX-14 (Q8, Q16) ; le point 3 devient Q11 ; aucun des écarts E1 à E6 des maquettes ne touche la porte.
 
 ## Constat principal
@@ -35,8 +38,11 @@ Aujourd'hui, seuls l'enseignant, l'étudiant et le compte `admin` repris peuvent
 
 - `node scripts/verifier-neutre.mjs` et le contrôle des données sensibles avant chaque commit : ils passent.
 - Les chiffres du plan ont été recomptés dans le code : 47 gardes par rôle dans `App.jsx` et 5 dans `routes/`, 6 gardes par droit, 104 droits dans la matrice, 29 entrées dans le menu de l'administration.
-- d1 : tests unitaires du site, 419 tests, verts après correction de deux tests qui lisaient `App.jsx` comme texte (9 échecs avant, 0 après) ; Jest `droitsDuSite` et `tests/habilitations` (80 tests, verts) ; ESLint sans erreur sur les fichiers touchés ; `vite build` réussi (fichier `index` de 219,38 Ko compressés, à comparer en d3 avec `main`) ; les 100 adresses de routes d'avant et d'après sont les mêmes.
+- d1 : tests unitaires du site. **Correction** : j'ai écrit « 419 verts » au premier rapport, à tort. Huit échecs venaient de deux tests qui lisaient `App.jsx` comme texte, corrigés dans `c1eb0f22`. Le neuvième, `arrivee.test.js`, n'a été vu qu'en d2 et est corrigé par `34305d00` ; Jest `droitsDuSite` et `tests/habilitations` (80 tests, verts) ; ESLint sans erreur sur les fichiers touchés ; `vite build` réussi (fichier `index` de 219,38 Ko compressés, à comparer en d3 avec `main`) ; les 100 adresses de routes d'avant et d'après sont les mêmes.
+- d2 : les 421 tests unitaires du site passent. Jest `droitsDuSite` passe (14 tests), avec la grille de chaque rôle calculée par la matrice. ESLint ne trouve aucune erreur. Compilation en mémoire par esbuild sans erreur ; pas de `vite build` refait, à la demande du coordinateur (disque à 6,3 Go).
+- Le calcul de la grille par rôle a révélé un défaut, corrigé avant le commit : les entrées des évaluations ne trouvaient pas leur page (routes à paramètres) et s'ouvraient à tout compte. `regleDeLaPage` les relie à leur route, et un test vérifie qu'aucune rubrique ne s'ouvre à tous par oubli.
 - Aucun parcours lancé, verrou non pris. `planner_jetable_adm01d` pas encore créée (utile en d3).
+- Historique : la suppression de `navigation.jsx` était partie par erreur dans le commit du correctif de d1. Ces deux commits locaux ont été refaits (`34305d00`, `96979ad3`, `4277ef9a`), rien n'étant poussé après `d13b68b1`.
 
 ## Écarts avec le plan
 
@@ -54,17 +60,16 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan visé (24 déc.) ; d1, la garde par droit, fait (`c1eb0f22`) ; d2 et d3 à faire.**
-- Branche poussée par le coordinateur jusqu'à `d13b68b1` ; les commits depuis sont locaux. Rien à fusionner avant d3.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan visé (24 déc.) ; d1 fait (`c1eb0f22`, `34305d00`) ; d2 fait (`4277ef9a`) ; d3 à faire (parcours, poids).**
+- Branche poussée par le coordinateur jusqu'à `d13b68b1` ; les commits depuis sont locaux. Le coordinateur de Cursor relit d1 et d2 avant de pousser. Rien à fusionner avant d3.
 - Le coordinateur n'avait pas de session ouverte entre 1 h 09 et 1 h 20 : les rapports R0 et R1 sont dans `boites\coordinateur\entree\`, fichiers `…-0116-equipe5-r0-r1.md` et `…-0120-equipe5-r1-inventaire.md`.
 - Équipe 7 : les deux colonnes sont croisées (inventaire, § 5).
 - `fix/recherche-comptes` (PR #645) : CI relancée sur `faa7b229`, encore en cours à la rédaction de cette fiche. Son résultat va dans la fiche de ce correctif, pas ici.
 
 ## Reste à faire, dans l'ordre
 
-1. d2 : `catalogue.js` (douze applications, propriétaire d'abord), `layouts/navigation/` (menu de l'application ouverte, `navigation.jsx` retiré), `DashboardLayout.jsx`, aides de préparation aux droits, entrée « Corrections d'appel » si sa page existe (Q11), traductions.
-2. d3 : créer `planner_jetable_adm01d` (port 3316) ; parcours `navigationRoles.spec.cjs` et parcours existants sous le verrou du poste ; poids avant et après (Q8) ; ligne du module ADM.
-3. Avant la remise : `node scripts/verifier-neutre.mjs`, puis chercher l'adresse du serveur à la main.
+1. d3 : créer `planner_jetable_adm01d` (port 3316) ; parcours `navigationRoles.spec.cjs` et parcours existants sous le verrou du poste ; poids avant et après (Q8) ; ligne du module ADM.
+2. Avant la remise : `node scripts/verifier-neutre.mjs`, puis chercher l'adresse du serveur à la main.
 
 ## Commandes pour le chef de projet
 
@@ -84,8 +89,8 @@ docs/conception/administration/adm-01d-navigation.md, son annexe adm-01d/inventa
 et la fiche docs/sessions/2026-12-24-feat-adm-01d-navigation.md ; puis le plan d'ADM-01 (§ 4.5),
 UIX-14 (docs/conception/interface/uix-14-ecrans-roles.md, § 4.2 à 4.6) et backend/services/habilitations/matrice.js.
 Fait : plan visé le 24 déc. (Q1 à Q12 comme proposé, C1 à C3 tranchés), inventaire croisé avec l'équipe 7,
-d1, la garde par droit (c1eb0f22 : droitsPages.js, PrivateRoute, AccesRefuse, routes/ par application).
-Reste : d2 (catalogue et navigation), puis d3 (parcours navigationRoles.spec.cjs, poids).
+d1, la garde par droit (c1eb0f22, 34305d00), d2, le catalogue et la navigation (4277ef9a).
+Reste : d3 (parcours navigationRoles.spec.cjs et parcours existants sous le verrou, poids avant et après).
 Base jetable : planner_jetable_adm01d, port 3316. Tests lourds un à la fois, sous le verrou du poste.
 Règles : code selon le plan visé ; questions avant toute supposition ; aucune donnée réelle ;
 git add fichier par fichier ; aucune ligne de co-auteur ; suivi.md non modifié ; jamais de git push.
