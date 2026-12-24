@@ -61,26 +61,25 @@ La branche part de `origin/feat/mob-16-1b-actions-seance` (#637) à `87e028e3`, 
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Portée d'une annonce commune à plusieurs cours du même groupe | posée au chef par le coordinateur Cursor ; hors du lot | en attente (chef) |
-| 2 | Ordre de fusion : #637, puis cette branche ; #650 touche aussi `app/classes/[classe].jsx` | chez le coordinateur de jour | en attente |
+| 2 | Ordre de fusion : #637, puis cette branche ; #650 touche aussi `app/classes/[classe].jsx` | #637 et #650 fusionnées ; cette branche repart de `main` | réglée |
 
 ## État laissé
 
 - **Reprise de #637** : la branche #637 avait repris `main` (`c912b4cc`). Je l'ai fusionnée dans ce lot (`7c3865f6`). Le seul conflit était une ligne de `MOB-application.md`, et les deux lignes sont gardées. Après la fusion, les tests du lot et `actions-seance-enseignant` passent : 39 sur 39.
 - **MOB-16 lot 2** : codé et commité, pas poussé, pas de PR. La branche dépend de #637.
-- **Conflit attendu avec #650** dans `app/classes/[classe].jsx` (paramètres de départ et lecture des cibles, contre le Fil et la garde de dernière demande). Il est petit, et se règle à la seconde fusion.
+- **Reprise de `main` (13 h 19)** : #637 (squash `c1a82abc`) et #650 (squash `bcc2ce20`) sont dans `main`. Le `merge -s ours c1a82abc` demandé effaçait tout ce que `main` avait avant ce squash et que la branche n'avait pas (le studio d'EDT-09, entre autres). L'arbre du commit de fusion est donc refait : `origin/main` plus le seul patch du lot (`c912b4cc..3556641c`). Le conflit de `[classe].jsx` est réglé en gardant les deux côtés, et `fil` est ajouté aux parties qu'on peut ouvrir par l'adresse. `git diff origin/main HEAD` ne montre plus que les 15 fichiers du lot. classes-fil, classes-annonce, actions-seance, carte-seance et les 18 tests du lot passent : 6 suites, 57 tests sur 57.
 - Le dossier de travail est propre. `mobile/node_modules` est une jonction vers `mob-23-l1`, ignorée par git.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par un coordinateur, puis push et PR, avec #637 pour base tant que #637 n'est pas fusionnée.
+1. Relecture par le coordinateur Cursor, puis push et PR sur `main`.
 2. Mesure du poids en Slow 3G et essai sur téléphone, avec un compte enseignant et un compte étudiant du même groupe, à joindre à la PR.
-3. Après la fusion de #637 : rebaser la PR sur `main`. Après la fusion de #650 : reprendre `main` et régler le conflit de `[classe].jsx`.
 
 ## Commandes pour le chef de projet
 
 ```powershell
 git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\mob-16-2-annonces" push -u origin feat/mob-16-2-annonces
-gh pr create --base feat/mob-16-1b-actions-seance --head feat/mob-16-2-annonces --title "MOB-16 lot 2 : annonces du groupe, depuis la classe et depuis la séance" --fill
+gh pr create --base main --head feat/mob-16-2-annonces --title "MOB-16 lot 2 : annonces du groupe, depuis la classe et depuis la séance" --fill
 ```
 
 ## Prompt de reprise
@@ -93,10 +92,8 @@ docs/conception/application/mob-16-2-annonces.md (visé par le chef le 24 déc. 
 fiche (docs/sessions/2026-12-24-feat-mob-16-2-annonces.md).
 État : code commité (f187070f onglet Annonces, 2cc13736 actions de la séance, 46430fe5 module) ;
 suite mobile 1356/1357 (le seul échec, un délai dépassé dans mise-en-page, passe seul) ; rien poussé.
-Reste : relecture du coordinateur, push et PR (base #637), mesure Slow 3G et essai sur téléphone ;
-après la fusion de #637, rebaser sur main ; après celle de #650, régler le conflit de
-mobile/src/app/classes/[classe].jsx (garder les deux : Fil et garde de dernière demande de #650,
-paramètres partie/ecrire et cibles de ce lot).
+main repris (#637 et #650 dedans) : git diff origin/main HEAD ne montre que les 15 fichiers du lot.
+Reste : relecture du coordinateur Cursor, push et PR (base main), mesure Slow 3G et essai sur téléphone.
 Question en attente (chef) : portée d'une annonce commune à plusieurs cours du groupe (hors du lot).
 Règles : pas de code hors du plan visé ; jamais de push ni de fusion ; git add <fichier> ; aucun
 co-auteur ; suivi.md non modifié ; verrou travaux-planner\verrou-tests.txt avant une suite lourde ;
