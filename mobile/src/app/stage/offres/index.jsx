@@ -21,7 +21,7 @@ import {
   offresDepuisCache,
   valeursDistinctes,
 } from '../../../stage/offres';
-import { filtrerGardees, useOffresGardees } from '../../../stage/offresGardees';
+import { effacerOffresGardees, ouvrirPostulation } from '../../../stage/postuler';
 import PanneauFiltres from '../../../stage/PanneauFiltres';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
@@ -37,7 +37,6 @@ export default function OffresDeStage() {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
-  const { ids: gardees, basculer, estGardee } = useOffresGardees();
   const [offres, setOffres] = useState(null);
   const [catalogue, setCatalogue] = useState(null);
   const [erreur, setErreur] = useState(false);
@@ -47,12 +46,14 @@ export default function OffresDeStage() {
   const [niveau, setNiveau] = useState(null);
   const [ville, setVille] = useState(null);
   const [periode, setPeriode] = useState('toutes');
-  const [gratification, setGratification] = useState('toutes');
   const [tri, setTri] = useState('recente');
-  const [seulementGardees, setSeulementGardees] = useState(false);
   const [panneau, setPanneau] = useState(false);
   const [essai, setEssai] = useState(0);
   const quand = toLocalISODate();
+
+  useEffect(() => {
+    effacerOffresGardees();
+  }, []);
 
   useEffect(() => {
     let actif = true;
@@ -98,19 +99,17 @@ export default function OffresDeStage() {
   const sourcePuces = useMemo(() => catalogue ?? offres ?? [], [catalogue, offres]);
   const niveaux = useMemo(() => valeursDistinctes(sourcePuces, 'niveau'), [sourcePuces]);
   const villes = useMemo(() => valeursDistinctes(sourcePuces, 'ville'), [sourcePuces]);
-  const visibles = useMemo(() => {
-    const filtre = filtrerSurLeTelephone(offres ?? [], { recherche, ville, periode, gratification, tri, quand });
-    return filtrerGardees(filtre, gardees, seulementGardees);
-  }, [offres, recherche, ville, periode, gratification, tri, quand, gardees, seulementGardees]);
-  const actifs = nombreFiltresActifs({ ville, niveau, periode, gratification, gardees: seulementGardees });
+  const visibles = useMemo(
+    () => filtrerSurLeTelephone(offres ?? [], { recherche, ville, periode, tri, quand }),
+    [offres, recherche, ville, periode, tri, quand],
+  );
+  const actifs = nombreFiltresActifs({ ville, niveau, periode });
   const libelleFiltres = actifs ? t('app.stages.filtresActifs', { count: actifs }) : t('app.stages.filtres');
   const effacer = () => {
     setVille(null);
     setNiveau(null);
     setPeriode('toutes');
-    setGratification('toutes');
     setTri('recente');
-    setSeulementGardees(false);
   };
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />
@@ -176,9 +175,8 @@ export default function OffresDeStage() {
             key={offre.id}
             offre={offre}
             quand={quand}
-            gardee={estGardee(offre.id)}
             onOuvrir={() => router.push({ pathname: '/stage/offres/[id]', params: { id: offre.id } })}
-            onGarder={() => basculer(offre.id)}
+            onPostuler={() => ouvrirPostulation(offre)}
           />
         ))}
       </ScrollView>
@@ -190,15 +188,11 @@ export default function OffresDeStage() {
         ville={ville}
         niveau={niveau}
         periode={periode}
-        gratification={gratification}
         tri={tri}
-        gardees={seulementGardees}
         onVille={setVille}
         onNiveau={setNiveau}
         onPeriode={setPeriode}
-        onGratification={setGratification}
         onTri={setTri}
-        onGardees={setSeulementGardees}
         onEffacer={effacer}
         nombre={visibles.length}
       />
