@@ -163,7 +163,9 @@ Relevé refait sur `origin/main` (`9a646b43`), branche mise à jour par fusion.
 
 Réponses proposées aux questions bloquantes 1 à 3 : celles de la colonne « Proposition », sans changement.
 
-## 13. Relevé de la vague 2 (24 déc., après-midi), pour visa
+## 13. Relevé de la vague 2 (24 déc., après-midi)
+
+**Visé par le coordinateur de Cursor, le 24 déc. dans l'après-midi** : les pages déjà auditées sortent de la vague, les audits partiels sont complétés, et l'ordre de 1 à 12 est retenu tel que proposé. La vague 2 part sur une branche neuve, après la fusion de celle-ci.
 
 Relevé sur `origin/main` (`bcc2ce20`), branche `test/uix-03-vague-1-fin`. On retire de la liste du § 4 ce qu'un parcours audite déjà sur `main` (`verifierAxe` ou un appel d'axe-core de même étiquettes), et on dit ce qui n'est audité qu'en partie.
 
