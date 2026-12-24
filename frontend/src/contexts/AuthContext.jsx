@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
 import i18n from '../i18n';
 import { stockageAppelsUtilise } from '../services/appelHorsLigneStockage';
+import { oublierLotsDuStudio } from '../components/studio-planification/oubliLot';
 
 const AuthContext = createContext(null);
 
@@ -18,6 +19,13 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const compteAppel = isAuthenticated && user?.role === 'enseignant' ? String(user.id_user) : null;
+
+    // Le lot du studio (sessionStorage) ne survit pas à la déconnexion, d'où qu'elle vienne
+    useEffect(() => {
+        const oublier = () => oublierLotsDuStudio();
+        window.addEventListener('auth:logout', oublier);
+        return () => window.removeEventListener('auth:logout', oublier);
+    }, []);
 
     useEffect(() => {
         if (stockageAppelsUtilise()) import('../services/appelHorsLigne').then(({ appelsDuCompte }) => appelsDuCompte(null)).catch(() => {});

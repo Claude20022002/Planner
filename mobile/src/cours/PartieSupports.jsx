@@ -8,6 +8,7 @@ import { Message } from '../board/Ecran';
 import { dejaTelecharge, formatDe, formatTaille } from '../documents/fichiers';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import Vignette from '../apercu/Vignette';
 import { rangerParType, rangerSupports } from './donneesCours';
 
 function Video(props) {
@@ -84,7 +85,18 @@ export default function PartieSupports({ espaces, documents, couleur, tx, onOuvr
                 <Fragment key={section.id_section}>
                   <Titre petit>{section.titre}</Titre>
                   <ListeSupports elements={section.supports} cle={(s) => s.id_support} rendre={(s) => (
-                    <LigneSupport titre={s.titre} id={`classe-${s.id_support}`} mime={s.type_mime} taille={s.taille} lien={s.type === 'lien'} type={type} couleur={couleur} tx={textes} onPress={() => onOuvrirSupport(s)} />
+                    <Vignette
+                      source="support"
+                      id={String(s.id_support)}
+                      mime={s.type_mime}
+                      taille={s.taille}
+                      titre={s.titre}
+                      poids={s.type === 'lien' ? '' : formatTaille(s.taille)}
+                      icone={ICONES[type]}
+                      onOuvrir={() => onOuvrirSupport(s)}
+                    >
+                      <LigneSupport titre={s.titre} id={`classe-${s.id_support}`} mime={s.type_mime} taille={s.taille} lien={s.type === 'lien'} type={type} couleur={couleur} tx={textes} onPress={() => onOuvrirSupport(s)} />
+                    </Vignette>
                   )} />
                 </Fragment>
               ))}
@@ -97,7 +109,18 @@ export default function PartieSupports({ espaces, documents, couleur, tx, onOuvr
         <Fragment key={groupe.cle}>
           <Titre petit>{textes.types[groupe.cle]}</Titre>
           <ListeSupports elements={groupe.documents} cle={(d) => d.uid} rendre={(d) => (
-            <LigneSupport titre={d.titre} id={`bib-${d.uid}`} mime={d.fichier?.type_mime} taille={d.fichier?.taille} type="documents" couleur={couleur} tx={textes} onPress={() => onOuvrirDocument(d)} />
+            <Vignette
+              source="bibliotheque"
+              id={String(d.uid)}
+              mime={d.fichier?.type_mime}
+              taille={d.fichier?.taille}
+              titre={d.titre}
+              poids={formatTaille(d.fichier?.taille)}
+              icone={FileText}
+              onOuvrir={() => onOuvrirDocument(d)}
+            >
+              <LigneSupport titre={d.titre} id={`bib-${d.uid}`} mime={d.fichier?.type_mime} taille={d.fichier?.taille} type="documents" couleur={couleur} tx={textes} onPress={() => onOuvrirDocument(d)} />
+            </Vignette>
           )} />
         </Fragment>
       ))}

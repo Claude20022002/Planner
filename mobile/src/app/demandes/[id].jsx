@@ -1,6 +1,6 @@
 // Rôle : suivi d'une demande. Frise, motif si elle bloque ou si elle est refusée, retrait seulement tant que c'est permis.
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Linking, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,11 @@ import {
   classeEtat, cleDemande, cleErreur, dispositionDemande, idDemande, motifDe, octetsDocument, reseauCoupe, retraitPermis, textesDemandes, titreDemande,
 } from '../../documents/demandes';
 import { lireDemande, lireDocumentDelivre, retirerDemande, telechargerPdfDemande } from '../../documents/demandesApi';
+import { roleDuCompte } from '../../api/donnees';
+import { origine } from '../../config';
+import {
+  adresseImpression, cacheDossierEnseignant, cleDemandeEnseignant, documentRevoque, textesEnseignant, titreDemandeEnseignant,
+} from '../../documents/demandesEnseignant';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
@@ -132,17 +137,20 @@ function SuiviDemande({ id }) {
         if (!vivant) return;
         setDemande(lue);
         setDocument(pret);
-        ecrireCache(cleDemande(id), { demande: lue, document: pret });
+        if (roleDuCompte?.() === 'enseignant') ecrireCache(cleDemandeEnseignant(id), { demande: cacheDossierEnseignant(lue) });
+        else ecrireCache(cleDemande(id), { demande: lue, document: pret });
         setEtat({ chargement: false, horsLigne: false, erreur: false, introuvable: false, heure: '' });
       },
       async (erreur) => {
         if (!vivant) return;
         const classe = classerLecture(erreur);
-        const cache = classe === 'horsLigne' ? await lireCache(cleDemande(id)) : null;
+        const cache = classe === 'horsLigne'
+          ? await lireCache(roleDuCompte?.() === 'enseignant' ? cleDemandeEnseignant(id) : cleDemande(id))
+          : null;
         if (!vivant) return;
         const copie = cache?.donnees;
         setDemande(copie?.demande ?? null);
-        setDocument(copie?.document ?? null);
+        setDocument(roleDuCompte?.() === 'enseignant' ? null : (copie?.document ?? null));
         setEtat({
           chargement: false,
           horsLigne: classe === 'horsLigne',
@@ -198,14 +206,17 @@ function SuiviDemande({ id }) {
       }
       const suivante = await retirerDemande(id);
       setDemande(suivante);
-      ecrireCache(cleDemande(id), { demande: suivante, document });
+      if (roleDuCompte?.() === 'enseignant') ecrireCache(cleDemandeEnseignant(id), { demande: cacheDossierEnseignant(suivante) });
+      else ecrireCache(cleDemande(id), { demande: suivante, document });
     } catch (erreur) {
       setRetrait(tx[cleErreur(erreur)] || tx.erreur);
     }
   };
 
   // Le retrait est définitif côté serveur : on le confirme, et la question nomme la demande (RI-07)
-  const titre = titreDemande(demande, i18n.language, tx.suivi);
+  const enseignant = roleDuCompte?.() === 'enseignant';
+  const te = textesEnseignant(i18n.language);
+  const titre = enseignant ? titreDemandeEnseignant(demande, i18n.language, tx.suivi) : titreDemande(demande, i18n.language, tx.suivi);
   const demanderRetrait = () => confirmer({
     titre: tx.retirerQuoi(titre),
     message: tx.retirerSuite,
@@ -235,6 +246,15 @@ function SuiviDemande({ id }) {
           </View>
         ) : null}
         {document ? <DocumentPret document={document} tx={tx} langue={i18n.language} ouvert={ouvert} onOuvrir={() => setOuvert(true)} empile={empile} /> : null}
+        {enseignant && documentRevoque(demande) ? <Message>{te.revoque}</Message> : null}
+        {enseignant && demande?.id_document && !documentRevoque(demande) && !documentRevoque(document) ? (
+          <View className="mx-4 mt-2">
+            <BoutonEnvoi titre={te.imprimer} raison={coupe ? te.imprimerHorsLigne : ''} onPress={() => {
+              const adresse = adresseImpression(origine(), demande.id_document);
+              if (adresse) Linking.openURL(adresse).catch(() => {});
+            }} />
+          </View>
+        ) : null}
         <Remise demande={demande} tx={tx} langue={i18n.language} coupe={coupe} progression={progression} erreur={erreurPdf}
           onTelecharger={telecharger} onAnnuler={() => transfert.current?.cours?.annuler()} t={t} />
         {demande?.etat === 'prete' && demande.id_document && !document && !etat.chargement ? <Message>{tx.documentAbsent}</Message> : null}

@@ -17,8 +17,10 @@ import ChampTexte from '../../formulaire/ChampTexte';
 import ChampListe from '../../ui/ChampListe';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../ui/BoutonEntete';
+import { roleDuCompte } from '../../api/donnees';
+import FormulaireEnseignant from './formulaireEnseignant';
 
-export default function Demander() {
+function DemanderEtudiant() {
   const router = useRouter();
   const { i18n, t } = useTranslation();
   const margeBas = useSafeAreaInsets().bottom + 16;
@@ -106,4 +108,8 @@ export default function Demander() {
       />
     </Ecran>
   );
+}
+
+export default function Demander() {
+  return roleDuCompte?.() === 'enseignant' ? <FormulaireEnseignant /> : <DemanderEtudiant />;
 }
