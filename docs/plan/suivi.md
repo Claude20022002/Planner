@@ -14,6 +14,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 10 h 00 (coordinateur de jour)
+
+- **Réponses du chef** à 9 h 35 et 9 h 57 : les 12 questions du bilan de la nuit, `--admin` délégué dans des limites, le cahier des charges 1.3 (plan visé). Voir `decisions.md`.
+- **Fusionnées ce matin** : #645, #644, #633, #600, #606, #624, #599, #627, #628, #647 et #641.
+- **CI en cours** : #601, #611, #608, et le parcours de #615.
+  - #625 : lint `react-refresh` corrigé (`ff33596b`).
+  - #637 : test lié à l'heure corrigé (`87e028e3`).
+- **Sécurité** :
+  - faille n° 1 : le correctif est confié à l'équipe 6 et le brouillon privé de l'avis est ouvert ;
+  - relais : l'équipe 6 les lit en lecture seule.
+- **QUA-18** : la 1.3 est en rédaction (`doc/qua-18-maj-24-dec`) ; captures du site et du studio prises, téléphone en cours sur l'émulateur.
+
 ## État au 24 décembre 2026, 6 h 58 (coordinateur de nuit)
 
 Le bilan de la nuit est dans [bilan-nuit-2026-12-24.md](bilan-nuit-2026-12-24.md) : ordre de fusion et 12 questions au chef.
