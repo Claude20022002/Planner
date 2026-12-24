@@ -79,16 +79,16 @@ export const lireReponseSolveur = async (reponse) => {
     }
 };
 
-const identifiantValide = (id) => typeof id === "string" && /^[\w-]+$/.test(id);
+/** Vérifie qu'un identifiant reçu respecte le format du solveur. */
+export const identifiantValide = (id) => typeof id === "string" && /^[\w-]+$/.test(id);
 const idNumerique = (id) => id === null || Number.isSafeInteger(id);
 const placementValide = (placement) => typeof placement?.id === "string" && placement.id.length > 0
     && idNumerique(placement.creneauId) && idNumerique(placement.salleId);
 
 /** Vérifie le calcul créé et la durée confirmée avant le suivi. */
-export const verifierLancement = (corps) => {
+export const lancementValide = (corps) => {
     const duree = corps?.dureeSecondes;
-    if (!identifiantValide(corps?.id) || !Number.isInteger(duree) || duree < 5 || duree > 600) throw reponseInvalide();
-    return corps;
+    return identifiantValide(corps?.id) && Number.isInteger(duree) && duree >= 5 && duree <= 600;
 };
 
 /** Vérifie les champs utilisés pour suivre le calcul et placer les leçons. */

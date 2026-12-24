@@ -1,5 +1,5 @@
 // Appelle le solveur interne avec SOLVER_URL et SOLVER_TOKEN.
-import { annulerReponse, lireReponseSolveur, reponseInvalide, serialiserProbleme, SolveurIndisponible, verifierArret, verifierEtat, verifierLancement } from "./budgetSolveur.js";
+import { annulerReponse, identifiantValide, lancementValide, lireReponseSolveur, reponseInvalide, serialiserProbleme, SolveurIndisponible, verifierArret, verifierEtat } from "./budgetSolveur.js";
 export { SolveurIndisponible };
 
 const base = () => (process.env.SOLVER_URL || "http://localhost:8080").replace(/\/$/, "");
@@ -33,8 +33,12 @@ const appeler = async (chemin, options = {}) => {
 };
 
 /** Lance un calcul ; renvoie { id, dureeSecondes }. */
-export const lancerCalcul = async (probleme) =>
-    verifierLancement(await appeler("/timetables", { method: "POST", body: serialiserProbleme(probleme) }));
+export const lancerCalcul = async (probleme) => {
+    const corps = await appeler("/timetables", { method: "POST", body: serialiserProbleme(probleme) });
+    if (lancementValide(corps)) return corps;
+    if (identifiantValide(corps?.id)) await arreterCalcul(corps.id).catch(() => {});
+    throw reponseInvalide();
+};
 
 /** État du calcul : statut (SOLVING_ACTIVE, NOT_SOLVING, ECHEC…), score, leçons placées, violations. */
 export const etatCalcul = async (id) => verifierEtat(await appeler(`/timetables/${encodeURIComponent(id)}`), id);

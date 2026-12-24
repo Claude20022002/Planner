@@ -44,6 +44,7 @@ afterEach(() => {
 test("un lancement refusé termine la session avec un code stable et rend le verrou", async () => {
     const transport = jest.spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(Response.json({ id: "calcul-1" }))
+        .mockResolvedValueOnce(Response.json({ id: "calcul-1", statut: "ARRET_DEMANDE" }))
         .mockRejectedValue(new Error("Transport de test indisponible"));
     jest.spyOn(console, "error").mockImplementation(() => {});
 
@@ -52,7 +53,8 @@ test("un lancement refusé termine la session avec un code stable et rend le ver
 
     expect(generationsEnCours()).toBe(0);
     expect(liberer).toHaveBeenCalledTimes(1);
-    expect(transport).toHaveBeenCalledTimes(1);
+    expect(transport).toHaveBeenCalledTimes(2);
+    expect(transport).toHaveBeenNthCalledWith(2, expect.stringMatching(/\/timetables\/calcul-1$/), expect.objectContaining({ method: "DELETE" }));
     expect(deployerSemaineType).not.toHaveBeenCalled();
     expect(session.update).toHaveBeenLastCalledWith(expect.objectContaining({
         status: "failed",

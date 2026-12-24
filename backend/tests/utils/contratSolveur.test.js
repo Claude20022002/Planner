@@ -74,6 +74,30 @@ test.each([
     await expect(lancerCalcul(probleme)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
 });
 
+test("le client demande l'arrêt d'un calcul identifié si sa durée confirmée dépasse la borne", async () => {
+    transport.mockResolvedValueOnce(Response.json({ ...lancement, dureeSecondes: 900 }))
+        .mockResolvedValueOnce(Response.json(arret));
+
+    await expect(lancerCalcul(probleme)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
+    expect(transport).toHaveBeenCalledTimes(2);
+    expect(transport).toHaveBeenNthCalledWith(2, expect.stringMatching(/\/timetables\/calcul-1$/), expect.objectContaining({ method: "DELETE" }));
+});
+
+test("le client ne demande aucun arrêt quand l'identifiant reçu est invalide", async () => {
+    transport.mockResolvedValueOnce(Response.json({ ...lancement, id: "calcul invalide" }));
+
+    await expect(lancerCalcul(probleme)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
+    expect(transport).toHaveBeenCalledTimes(1);
+});
+
+test("un échec de la demande d'arrêt conserve le refus de lancement", async () => {
+    transport.mockResolvedValueOnce(Response.json({ ...lancement, dureeSecondes: 900 }))
+        .mockRejectedValueOnce(new Error("Transport indisponible"));
+
+    await expect(lancerCalcul(probleme)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
+    expect(transport).toHaveBeenCalledTimes(2);
+});
+
 test("l'état et l'arrêt identifient le calcul et l'état final contient les placements", async () => {
     transport.mockResolvedValueOnce(Response.json(etat)).mockResolvedValueOnce(Response.json(arret));
     await expect(etatCalcul(lancement.id)).resolves.toEqual(etat);
