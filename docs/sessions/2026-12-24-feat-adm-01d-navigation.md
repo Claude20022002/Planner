@@ -133,20 +133,21 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : d1, d2 et d3 faits ; `origin/main` fusionnée (`dea88581`) ; parcours verts ; poids +1,60 Ko par rapport à main. Prêt pour la relecture du coordinateur de Cursor, puis celle de l'équipe 6 (gardes d'accès), avant la PR.**
-- Tous les commits depuis `ce6cddd8` sont locaux, rien n'est poussé.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : d1, d2 et d3 faits ; `origin/main` fusionnée (`dea88581`) ; parcours verts ; poids +1,60 Ko par rapport à main. Relu conforme par le coordinateur de Cursor ; PR #671 ouverte (tête `37bad4fe`), en attente de la relecture de sécurité de l'équipe 6 (VS Code), sans fusion avant son verdict.**
+- Branche poussée par le coordinateur de Cursor jusqu'à `37bad4fe` (PR #671). Le seul commit au-dessus est la mise à jour de cette fiche, locale : le coordinateur la pousse.
+- Le coordinateur a signalé à l'équipe 6 la règle vide `{}` (page ouverte à tout compte connecté) : voulue (« sans règle »), à regarder.
 - Base `planner_jetable_adm01d` (port 3316) gardée pour une relance. Verrou de tests rendu.
 - Q-F4 est tranchée par le chef (24 déc., vers 21 h 25) : le responsable de filière reste hors de Filières, comme codé.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du coordinateur de Cursor, puis de l'équipe 6 (paragraphe ci-dessus). Le coordinateur pousse la branche et ouvre la PR.
+1. Relecture de sécurité de l'équipe 6 sur #671 (paragraphe ci-dessus) ; traiter ses retours dans une nouvelle session, un commit par retour, sous le plan visé.
 2. Après le lot d : les onglets du portail des documents (module DOC) ; UIX-14a ; le lot e (comptes réels par rôle) remplacera les comptes fictifs de `navigationRoles`.
 3. Supprimer la base 3316 quand la PR est fusionnée (`docker rm -f planner_jetable_adm01d`).
 
 ## Commandes pour le chef de projet
 
-Aucune : le coordinateur de Cursor relit, pousse la branche et ouvre la PR, que l'équipe 6 relit avant toute fusion.
+Aucune pour l'instant : la PR #671 est ouverte par le coordinateur de Cursor ; il pousse le commit de cette fiche. La fusion attend le verdict de l'équipe 6.
 
 ## Prompt de reprise
 
@@ -158,7 +159,10 @@ docs/conception/administration/adm-01d-navigation.md et la fiche docs/sessions/2
 (sections « Écarts », « Questions » Q-F1 à Q-F4 et « Pour la relecture de sécurité »).
 Fait : d1, d2, d3, la fusion d'origin/main (dea88581), Documents.jsx gardé par la table (2a3a8718),
 Filières fermée au responsable de filière (01bbbfe0). Parcours verts. Poids : +1,60 Ko par rapport à main.
-Reste : les retours de relecture du coordinateur de Cursor et de l'équipe 6, s'il y en a.
+PR #671 ouverte (relue conforme par le coordinateur de Cursor). Q-F4 tranchée par le chef : le responsable
+de filière reste hors de Filières. Reste : les retours de la relecture de sécurité de l'équipe 6 (VS Code),
+s'il y en a ; lis-les sur #671 (gh pr view 671 --comments) ou dans ta boîte, puis un commit par retour.
+Aucune fusion avant leur verdict.
 Base jetable : planner_jetable_adm01d, port 3316. Parcours un à la fois, sous le verrou du poste
 (ajouter sa ligne au fichier, le supprimer en le rendant, laisser passer qui attend).
 Règles : code selon le plan visé ; questions avant toute supposition ; aucune donnée réelle ;
