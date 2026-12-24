@@ -36,7 +36,7 @@ export default function EmptyState({
             {description && (
                 <Typography
                     variant="body2"
-                    color="text.disabled"
+                    color="text.secondary"
                     align="center"
                     sx={{ maxWidth: 380, mb: actionLabel ? 3 : 0 }}
                 >

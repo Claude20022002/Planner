@@ -1,6 +1,6 @@
 /** Recette MOB-08. Coupure avant la première coche et après le commit précédent le reçu. */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, jourEcole } = require("./outils.cjs");
+const { lireDonnees, seConnecter, jourEcole, verifierAxe } = require("./outils.cjs");
 
 const mesurer = async (reponse) => {
   const requete = reponse.request();
@@ -47,6 +47,8 @@ test("un brouillon chiffré reprend après rechargement et renvoie le même lot 
   await seConnecter(page, { email, motDePasse, role: "enseignant" });
   await page.goto(`/appel/${id}?hors-ligne=1`);
   await reconnecter();
+  await expect(page.getByRole("button", { name: "Préparer sur cet appareil" })).toBeVisible();
+  await verifierAxe(page);
   await page.getByRole("checkbox", { name: /appareil de confiance/ }).check();
   const preparer = page.waitForResponse((r) => r.url().endsWith("/hors-ligne/preparer"));
   await page.getByRole("button", { name: "Préparer sur cet appareil" }).click();

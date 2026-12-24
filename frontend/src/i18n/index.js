@@ -42,6 +42,9 @@ import suiviStageAr from './suiviStage.ar.js';
 import monStageFr from './monStage.fr.js';
 import monStageEn from './monStage.en.js';
 import monStageAr from './monStage.ar.js';
+import attenteGenerationFr from './attenteGeneration.fr.js';
+import attenteGenerationEn from './attenteGeneration.en.js';
+import attenteGenerationAr from './attenteGeneration.ar.js';
 import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
 import { fr as signaturesFr, en as signaturesEn, ar as signaturesAr } from './signaturesAnnonce.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
@@ -79,6 +82,9 @@ import devoirsFichierEn from './devoirsFichier.en.js';
 import justificatifsFr from './justificatifs.fr.js';
 import justificatifsEn from './justificatifs.en.js';
 import justificatifsAr from './justificatifs.ar.js';
+import publicationSeanceFr from './publicationSeance.fr.js';
+import publicationSeanceEn from './publicationSeance.en.js';
+import publicationSeanceAr from './publicationSeance.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
@@ -139,6 +145,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
             justificatifs: justificatifsFr,
+            publicationSeance: publicationSeanceFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
@@ -150,6 +157,7 @@ i18n.use(initReactI18next).init({
             documents: documentsFr,
             suiviStage: suiviStageFr,
             monStage: monStageFr,
+            attenteGeneration: attenteGenerationFr,
             // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
             roles: { ...fr.roles, ...rolesFr },
         },
@@ -183,6 +191,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
             justificatifs: justificatifsEn,
+            publicationSeance: publicationSeanceEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
@@ -194,6 +203,7 @@ i18n.use(initReactI18next).init({
             documents: documentsEn,
             suiviStage: suiviStageEn,
             monStage: monStageEn,
+            attenteGeneration: attenteGenerationEn,
             roles: { ...en.roles, ...rolesEn },
         },
     },
@@ -211,12 +221,14 @@ i18n.use(initReactI18next).init({
             evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
+            publicationSeance: publicationSeanceAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
             monStage: monStageAr,
+            attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
             studio: studioAr,
         },
