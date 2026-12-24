@@ -1,5 +1,6 @@
-// Permet à l'administration de régler l'identité et la présentation des résultats de l'école.
+// Rôle : modifier l'identité et les réglages de l'école, dont la présentation des résultats.
 import { useEffect, useId, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
@@ -10,6 +11,8 @@ import ChoixLogo from '../../components/etablissement/ChoixLogo';
 import { adresseLogo, etablissementAPI, IDENTITE_PLANNER, memoriserIdentite } from '../../services/etablissement';
 import { verifierCouleur } from '../../../../shared/couleurs.js';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { aDroit } from '../../utils/droits';
 
 // Modèle de l'EDT du mois (EDT-04) : « planner » neutre ou « hestim » au format du supérieur
 const CHAMPS = ['nom', 'nom_court', 'couleur_principale', 'couleur_accent', 'expediteur_nom', 'adresse_reponse', 'modele_edt'];
@@ -46,6 +49,7 @@ function Rubrique({ titre, children }) {
 export default function IdentiteEcole() {
   const { t } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
   const idModeResultats = useId();
   const [config, setConfig] = useState(null);
   const [saisie, setSaisie] = useState(null);
@@ -121,6 +125,11 @@ export default function IdentiteEcole() {
 
   return (
     <DashboardLayout>
+      {aDroit(user, 'etablissement.ecrire') && (
+        <Button component={RouterLink} to="/gestion/signatures" sx={{ minHeight: 44, mb: 1 }}>
+          {t('signaturesAnnonce.titre')}
+        </Button>
+      )}
       <Paper sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="body2" color="text.secondary" sx={{ px: { xs: 1.5, md: 2 }, py: 1.5, maxWidth: 820 }}>
           {t('etablissement.intro')}
