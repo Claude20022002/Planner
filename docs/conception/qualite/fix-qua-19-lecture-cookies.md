@@ -17,7 +17,7 @@
 1. `req.cookies` est créé par `Object.create(null)` ;
 2. une valeur qui ne se décode pas reste la valeur brute, sans exception ;
 3. les noms et les valeurs des cookies de Planner (`__Host-…`, `__Secure-…`) se lisent comme avant ;
-4. le test de régression mord (rouge avant, vert après), et l'alerte CodeQL se ferme au passage suivant ;
+4. le test de régression mord (rouge avant, vert après) ; l'alerte CodeQL de la PR est rejetée par le chef comme faux positif, avec sa raison (avenant du 24 déc., § 12), et celle de `main` se ferme à la fusion ;
 5. le fichier porte son commentaire de rôle (règle de code du dépôt, absent aujourd'hui).
 
 ## 2. Ce qui existe
@@ -96,3 +96,7 @@ Un code qui appellerait `req.cookies.hasOwnProperty(…)` casserait (objet sans 
 ## 11. Hors périmètre
 
 Les autres alertes vraies du tri (journaux, objet local du studio) : avec B-1 de QUA-19 et en hygiène.
+
+## 12. Avenant du 24 décembre 2026, 18 h 56 (décision du chef)
+
+CodeQL (`js/remote-property-injection`) ne reconnaît pas `Object.create(null)` comme une garde : l'alerte de `main` sur ce lecteur reparaît à la ligne de l'affectation, comme une alerte nouvelle de la PR, au lieu de se fermer. Le code reste celui du § 1 : objet sans prototype, et tous les lecteurs lisent un nom fixe (§ 2). Le chef a choisi de **rejeter l'alerte de la PR comme faux positif**, avec cette raison, plutôt que de changer le code (liste de noms connus ou `Map`, écartées). Le critère 4 est récrit en conséquence ; l'alerte de `main` se ferme quand la PR est fusionnée.

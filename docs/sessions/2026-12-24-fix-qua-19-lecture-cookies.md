@@ -31,7 +31,7 @@ Coder le plan court [fix-qua-19-lecture-cookies.md](../conception/qualite/fix-qu
 - Intégration `tests/integration/auth.test.js` (base jetable du port 3317, verrou pris puis rendu) : 20 sur 20.
 - Aucun lecteur ne parcourt `req.cookies` ni n'appelle une méthode de `Object.prototype` dessus (risque du § 10, relu sur la branche).
 - `node scripts/verifier-neutre.mjs` passe ; aucune adresse IP ajoutée.
-- Reste à la CI : la suite complète. Le passage suivant de CodeQL dira si l'alerte du lecteur se ferme.
+- CI de la PR : tout vert sauf CodeQL, qui voit encore l'affectation comme une injection de propriété (il ne reconnaît pas `Object.create(null)`). Avenant du plan (§ 12) : le chef rejette l'alerte de la PR comme faux positif.
 
 ## Écarts avec le plan
 
@@ -52,7 +52,7 @@ Aucun.
 ## Reste à faire, dans l'ordre
 
 1. Relecture du coordinateur, push, PR au titre neutre « Lecture des cookies : objet sans prototype ».
-2. Fusion par le chef, sans `--admin`. Après la fusion, vérifier dans CodeQL que l'alerte du lecteur est fermée.
+2. Le chef rejette l'alerte CodeQL de la PR comme faux positif (raison : plan, § 12), puis fusionne sans `--admin`. Après la fusion, vérifier que l'alerte de `main` sur ce lecteur est fermée.
 3. Retirer la jonction (`cmd /c rmdir`) avant de supprimer le dossier.
 
 ## Commandes pour le chef de projet
@@ -69,7 +69,7 @@ Tu reprends l'équipe 6, Sécurité, de Planner : fix/qua-19-lecture-cookies est
 Dossier : travaux-planner\qua-19-lecture-cookies.
 À lire : AGENTS.md, puis docs/sessions/2026-12-24-fix-qua-19-lecture-cookies.md.
 À faire : répondre à la relecture du coordinateur s'il en demande une ; après la fusion, vérifier
-que l'alerte CodeQL du lecteur est fermée.
+que l'alerte CodeQL de main sur le lecteur est fermée (celle de la PR est rejetée, plan § 12).
 Règles :
 - jamais de push ni de fusion, aucun co-auteur ;
 - suivi.md n'est pas modifié ;
