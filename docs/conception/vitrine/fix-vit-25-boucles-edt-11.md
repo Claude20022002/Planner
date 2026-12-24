@@ -7,7 +7,7 @@
 | Dossier | `..\travaux-planner\vit-25-boucles-edt-11`, avec ses propres `node_modules` (`frontend/`, `vitrine/`, `docs/presentation/video/`) : **aucune jonction** |
 | Rédigé par | session Claude de Cursor (Opus 5.5), à la demande du coordinateur de Cursor, le 24 décembre 2026 |
 | Taille | S, sans migration, sans enjeu de sécurité |
-| **Validé** | en attente (visa du coordinateur de Cursor) |
+| **Validé** | coordinateur de Cursor, 24 déc. 2026, 19 h 18 (plan `09d8e537`, les quatre propositions retenues) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -32,10 +32,10 @@ Le test `vitrine/tests/presentation-emploi.test.js`, « les médias Emploi du te
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Quelles valeurs fictives pour `config.suivi` de la session « en cours » ? | `secondes: 50`, `duree_max_s: 200` (barre à 25 %), `placees: 38`, `a_placer: 52` (« 38 séances placées sur 52 »). `createdAt` de cette session reculé de 50 s par rapport à `dateReference`, pour que « Lancée il y a 50 s » soit cohérent avec l'horloge figée de la capture. Valeurs vraisemblables pour une filière fictive, sans lien avec une école réelle | | oui |
-| 2 | L'empreinte doit-elle aussi lire `frontend/src/i18n/attenteGeneration.fr.js` et `.en.js` ? | **Oui** : deux lignes de plus dans `sources` de `empreinte-boucles-emploi.mjs`. Sinon, le prochain changement des textes de l'attente ne serait pas vu, et la capture redeviendrait périmée sans alerte. Reste vrai que le rouge n'apparaît que sur une PR qui touche `vitrine/**` : élargir le filtre `paths` de `vitrine.yml` n'est pas dans ce plan (voir § 9) | | oui |
-| 3 | Refaire toutes les captures, ou seulement celles de la scène `calcul` ? | **Toutes** (32, fr et en), comme `417ed255` : l'empreinte les hache toutes, et le frontend a pu bouger ailleurs depuis le 7 déc. Puis les quatre boucles, leurs images d'attente et les quatre images du guide. Ne garder un fichier refait que s'il diffère à l'œil ou si la scène `calcul` l'exige, pour un diff lisible | | non |
-| 4 | Faut-il que le chef revoie la nouvelle boucle `calcul` ? | Les textes visés de E-A1 ne changent pas (« laisser visible l'écran d'attente »), mais l'image, si. Proposition : le coordinateur relit les captures `calcul-attente` fr et en et les deux boucles `calcul`. Le chef les voit avant la fusion, sans nouveau visa de texte | | non |
+| 1 | Quelles valeurs fictives pour `config.suivi` de la session « en cours » ? | `secondes: 50`, `duree_max_s: 200` (barre à 25 %), `placees: 38`, `a_placer: 52` (« 38 séances placées sur 52 »). `createdAt` de cette session reculé de 50 s par rapport à `dateReference`, pour que « Lancée il y a 50 s » soit cohérent avec l'horloge figée de la capture. Valeurs vraisemblables pour une filière fictive, sans lien avec une école réelle | **Oui**, coordinateur de Cursor, 24 déc. | oui |
+| 2 | L'empreinte doit-elle aussi lire `frontend/src/i18n/attenteGeneration.fr.js` et `.en.js` ? | **Oui** : deux lignes de plus dans `sources` de `empreinte-boucles-emploi.mjs`. Sinon, le prochain changement des textes de l'attente ne serait pas vu, et la capture redeviendrait périmée sans alerte. Reste vrai que le rouge n'apparaît que sur une PR qui touche `vitrine/**` : élargir le filtre `paths` de `vitrine.yml` n'est pas dans ce plan (voir § 9) | **Oui**, coordinateur de Cursor, 24 déc. | oui |
+| 3 | Refaire toutes les captures, ou seulement celles de la scène `calcul` ? | **Toutes** (32, fr et en), comme `417ed255` : l'empreinte les hache toutes, et le frontend a pu bouger ailleurs depuis le 7 déc. Puis les quatre boucles, leurs images d'attente et les quatre images du guide. Ne garder un fichier refait que s'il diffère à l'œil ou si la scène `calcul` l'exige, pour un diff lisible | **Oui**, coordinateur de Cursor, 24 déc. : ne garder que les fichiers qui diffèrent à l’œil ou que la scène `calcul` exige | non |
+| 4 | Faut-il que le chef revoie la nouvelle boucle `calcul` ? | Les textes visés de E-A1 ne changent pas (« laisser visible l'écran d'attente »), mais l'image, si. Proposition : le coordinateur relit les captures `calcul-attente` fr et en et les deux boucles `calcul`. Le chef les voit avant la fusion, sans nouveau visa de texte | **Oui**, coordinateur de Cursor, 24 déc. : il relit les deux captures et les deux boucles `calcul` ; le chef les voit avant la fusion | non |
 
 ## 4. Solution
 
@@ -87,6 +87,6 @@ Le test de régression existe déjà : `presentation-emploi.test.js`, qui échou
 
 ## 9. Hors périmètre
 
-- Élargir le filtre `paths` de `.github/workflows/vitrine.yml` aux fichiers que l'empreinte lit (`frontend/src/i18n/**`, `docs/presentation/video/**`), pour que main voie ce rouge le jour où il naît. C'est la vraie cause de la surprise. Proposition au coordinateur : un correctif `chore/` à part, de quelques lignes.
+- Élargir le filtre `paths` de `.github/workflows/vitrine.yml` aux fichiers que l'empreinte lit (`frontend/src/i18n/**`, `docs/presentation/video/**`), pour que main voie ce rouge le jour où il naît. C'est la vraie cause de la surprise. Accepté en principe par le coordinateur de Cursor (24 déc.) : un `chore/` à part, avec son plan court, **après** ce correctif.
 - Les autres démonstrations de la vitrine (Présences, autres modules) et les MP4 de la fiche de séance.
 - Les textes visés de VIT-25 et de VIT-30.
