@@ -1,5 +1,7 @@
 # Annexes
 
+Les annexes donnent les sources du cahier (A), les variables d'environnement qui structurent une installation (B), la façon de relire le cahier (C), les routes de l'API (D) et les décisions du chef du 9 au 24 décembre (E).
+
 ## Annexe A. Sources du cahier
 
 | Sujet | Fichier |
@@ -21,6 +23,8 @@
 | Sauvegardes et supervision | `docs/recette/essais-restauration.md`, `docs/recette/essais-supervision.md` |
 | Études de marché | `docs/etude-marche/` |
 
+Table: Les sources du cahier, par sujet.
+
 ## Annexe B. Variables d'environnement structurantes (sans valeurs)
 
 | Variable | Rôle |
@@ -35,6 +39,8 @@
 | `SUPERVISION_TOKEN`, `SUPERVISION_SEUIL_ERREURS` | accès aux mesures, seuil d'alerte |
 | `SUPPORTS_COURS_STOCKAGE` | où se rangent les supports de cours |
 
+Table: Les variables d'environnement structurantes.
+
 ## Annexe C. Comment relire ce cahier
 
 1. Chaque partie cite ses sources ; vérifier la date de la source.
@@ -43,11 +49,11 @@
 
 ## Annexe D. Routes de l'API, par fichier
 
-Le tableau suivant est **produit** par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
+Le tableau suivant est produit par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
 
-- le **préfixe**, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
-- le **nombre de routes par verbe** HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
-- le **rôle**, recopié du commentaire de tête du fichier, suivi du nom du fichier.
+- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
+- le nombre de routes par verbe HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
+- le rôle, recopié du commentaire de tête du fichier, suivi du nom du fichier.
 
 Un fichier qu'aucun autre ne charge est marqué « non monté » : ses routes ne sont pas servies et ne comptent pas dans le total. Le détail d'une route (droits, paramètres) se lit dans son fichier. Les gardes communes (session, protection CSRF, limite de débit, choix de l'établissement) sont posées dans `backend/app.js`, avant les routeurs.
 
@@ -106,3 +112,5 @@ Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordina
 | 24 déc. | Vitrine | Le rouge de la vitrine se corrige en refaisant la capture de l'attente et les boucles (vers 19 h 15). | 6 |
 | 24 déc. | Sécurité | Plans courts de QUA-19 et d'EXP-08 visés (14 h 30 à 14 h 36), détail hors du dépôt. Deux correctifs fusionnés (22 h 39, 22 h 40). | 7 |
 | 24 déc. | Ce cahier | Version 1.4 (vers 23 h 10) : tous les travaux du jour, puis une passe de style et de forme, puis le PDF. | toutes |
+
+Table: Les décisions du chef de projet, du 9 au 24 décembre 2026, par thème.
