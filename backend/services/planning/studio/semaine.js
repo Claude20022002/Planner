@@ -2,7 +2,8 @@
  * Jeu de données d'une semaine pour le studio de planification (EDT-09, étape 1) : ce que lit le
  * verdict partagé (`shared/planning/verdict`), et rien d'autre. Ni nom, ni coordonnée, ni texte
  * libre : des identifiants, des horaires et des statuts. Le jeu porte un numéro de version
- * (empreinte des séances et des occupations) qui servira au contrôle de concurrence d'« Appliquer ».
+ * (empreinte des séances, des occupations et des enseignements : groupes réunis et co-enseignants)
+ * qui servira au contrôle de concurrence d'« Appliquer ».
  *
  * Toute l'école pour la semaine : un déplacement peut viser n'importe quelle salle, et un
  * enseignant ou un groupe peut avoir cours ailleurs. Le poids est mesuré par le banc
@@ -10,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { Op } from "sequelize";
-import { Affectation, Creneau, Enseignement, EnseignementEnseignant, Groupe } from "../../../models/index.js";
+import { Affectation, Creneau, Enseignement, EnseignementEnseignant, Groupe, Periode } from "../../../models/index.js";
 import { STATUTS_ACTIFS } from "../../../../shared/planning/verdict/index.js";
 import { horairesSurPlage } from "../ramadan.js";
 import { occupationsDuJour } from "../occupations.js";
@@ -27,11 +28,17 @@ export const datesDeLaSemaine = (date) => {
 };
 const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 
-/** Empreinte du jeu : change dès qu'une séance ou une occupation de la semaine change. */
-const versionDe = (seances, occupations) => {
+const trie = (ids) => [...ids].sort((a, b) => a - b).join(",");
+
+/**
+ * Empreinte du jeu : change dès qu'une séance, une occupation ou un enseignement de la semaine
+ * change (un co-enseignant ou un groupe réuni ajouté ou retiré ne touche pas la séance).
+ */
+const versionDe = (seances, occupations, enseignements) => {
     const lignes = [
         ...seances.map((s) => `s|${s.id_affectation}|${s.statut}|${s.maj ?? ""}`),
         ...occupations.map((o) => `o|${o.source}|${o.id}|${o.date}|${o.heure_debut}|${o.heure_fin}`),
+        ...enseignements.map((e) => `e|${e.id_enseignement}|${trie(e.groupes)}|${trie(e.co_enseignants)}`),
     ].sort();
     return createHash("sha256").update(lignes.join("\n")).digest("hex").slice(0, 16);
 };
@@ -79,8 +86,13 @@ export const construireJeu = ({ dates, seances, creneaux, groupes, enseignements
             groupes: o.groupes,
         }))
     );
+    const lignesEnseignements = enseignements.map((e) => ({
+        id_enseignement: e.id_enseignement,
+        groupes: (e.groupes ?? []).map((g) => g.id_groupe),
+        co_enseignants: (e.services ?? []).map((s) => s.id_user),
+    }));
     return {
-        version: versionDe(lignesSeances, lignesOccupations),
+        version: versionDe(lignesSeances, lignesOccupations, lignesEnseignements),
         semaine: { lundi: dates[0], dimanche: dates[6] },
         creneaux: creneaux.map((c) => ({
             id_creneau: c.id_creneau,
@@ -91,11 +103,7 @@ export const construireJeu = ({ dates, seances, creneaux, groupes, enseignements
         })),
         horaires,
         groupes: groupes.map((g) => ({ id_groupe: g.id_groupe, id_groupe_parent: g.id_groupe_parent ?? null, id_filiere: g.id_filiere })),
-        enseignements: enseignements.map((e) => ({
-            id_enseignement: e.id_enseignement,
-            groupes: (e.groupes ?? []).map((g) => g.id_groupe),
-            co_enseignants: (e.services ?? []).map((s) => s.id_user),
-        })),
+        enseignements: lignesEnseignements,
         seances: lignesSeances,
         occupations: lignesOccupations,
     };
@@ -104,10 +112,12 @@ export const construireJeu = ({ dates, seances, creneaux, groupes, enseignements
 /**
  * Lit la semaine d'une date et rend son jeu de données : six lectures en bloc, puis deux par jour
  * pour les réservations et les examens (les mêmes que celles de `validerAffectation`).
+ * Enseignements : ceux des séances de la semaine et ceux des périodes qui la chevauchent, pour
+ * qu'une pose d'un enseignement sans séance cette semaine garde ses co-enseignants et ses groupes.
  */
 export const jeuDeLaSemaine = async (date, { transaction } = {}) => {
     const dates = datesDeLaSemaine(date);
-    const [seances, creneaux, groupes, horaireDe, occupations] = await Promise.all([
+    const [seances, creneaux, groupes, horaireDe, occupations, periodes] = await Promise.all([
         Affectation.findAll({
             where: { date_seance: { [Op.between]: [dates[0], dates[6]] }, statut: STATUTS_ACTIFS },
             attributes: [
@@ -122,11 +132,17 @@ export const jeuDeLaSemaine = async (date, { transaction } = {}) => {
         Groupe.findAll({ attributes: ["id_groupe", "id_groupe_parent", "id_filiere"], order: [["id_groupe", "ASC"]], transaction }),
         horairesSurPlage(dates[0], dates[6], { transaction }),
         Promise.all(dates.map(async (d) => ({ date: d, liste: await occupationsDuJour(d, { transaction, sources: ["reservation", "examen"] }) }))),
+        Periode.findAll({ where: { date_debut: { [Op.lte]: dates[6] }, date_fin: { [Op.gte]: dates[0] } }, attributes: ["id_periode"], transaction }),
     ]);
     const idsEnseignements = [...new Set(seances.map((s) => s.id_enseignement).filter(Boolean))];
-    const enseignements = idsEnseignements.length
+    const idsPeriodes = periodes.map((p) => p.id_periode);
+    const portee = [
+        ...(idsEnseignements.length ? [{ id_enseignement: idsEnseignements }] : []),
+        ...(idsPeriodes.length ? [{ id_periode: idsPeriodes }] : []),
+    ];
+    const enseignements = portee.length
         ? await Enseignement.findAll({
-              where: { id_enseignement: idsEnseignements },
+              where: { [Op.or]: portee },
               attributes: ["id_enseignement"],
               include: [
                   { model: Groupe, as: "groupes", attributes: ["id_groupe"], through: { attributes: [] } },
@@ -138,6 +154,7 @@ export const jeuDeLaSemaine = async (date, { transaction } = {}) => {
                       required: false,
                   },
               ],
+              order: [["id_enseignement", "ASC"]],
               transaction,
           })
         : [];
