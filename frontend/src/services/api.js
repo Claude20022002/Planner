@@ -629,6 +629,8 @@ export const statistiquesAPI = {
 export const studioPlanificationAPI = {
     // { vue: 'groupe' | 'enseignant' | 'salle', id, semaine: 'AAAA-MM-JJ' } → { vue, jeu, libelles }
     semaine: (params) => request(`/studio-planification/semaine?${new URLSearchParams(params).toString()}`),
+    appliquerLot: (corps) => request('/studio-planification/lots', { method: 'POST', body: corps }),
+    indicateurs: (params, signal) => request(`/studio-planification/indicateurs?${new URLSearchParams(params).toString()}`, { signal }),
 };
 
 // ==================== GÉNÉRATION AUTOMATIQUE ====================
