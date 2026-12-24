@@ -7,7 +7,7 @@
  *    s'ouvre dans Planner (le dépôt lui-même est vérifié par espaceCours.spec.cjs).
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 // Trois connexions à la suite
 test.setTimeout(120_000);
@@ -56,8 +56,10 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     const etu = await (await browser.newContext()).newPage();
     await seConnecter(etu, { email: etudiants[0].email, motDePasse, role: "etudiant" });
     await etu.goto("/notifications");
+    await expect(etu.getByRole("heading", { name: "Mes notifications", exact: true })).toBeVisible();
     await expect(etu.getByText("Séance modifiée").first()).toBeVisible();
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible();
+    await verifierAxe(etu);
     // La semaine de la séance, pas la semaine en cours : préparée un dimanche avant minuit, la « séance
     // du jour » est la veille du lundi où le test tourne, donc dans la semaine précédente (CI du 6 déc.)
     await etu.goto(`/emploi-du-temps/etudiant?date=${seance.date}`);
