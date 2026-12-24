@@ -89,10 +89,15 @@ export default {
     chargeValeur: '{{dans}} من {{total}}',
     changements: 'تغييرات غير منشورة',
     changementsAide: 'بطاقات الدفعة التي لم تُطبَّق بعد.',
+    resume: 'الساعات الموضوعة: {{placees}}. التعارضات: {{conflits}}.',
+    resumeSalle: 'التعارضات: {{conflits}}.',
   },
   glisser: {
     pose: 'الحصة ضمن التغييرات. لا يُحفظ شيء قبل «تطبيق».',
     refuse: 'عادت الحصة إلى مكانها.',
+    annule: 'أُلغي آخر تغيير.',
+    refait: 'أُعيد التغيير.',
+    retire: 'أُزيل التغيير.',
   },
   forcage: {
     titre: 'وضعها على أي حال',

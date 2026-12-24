@@ -95,10 +95,15 @@ export default {
     chargeValeur: '{{dans}} sur {{total}}',
     changements: 'Changements non publiés',
     changementsAide: 'Cartes du lot pas encore appliquées.',
+    resume: 'Heures placées : {{placees}}. Conflits : {{conflits}}.',
+    resumeSalle: 'Conflits : {{conflits}}.',
   },
   glisser: {
     pose: 'La séance est dans les changements. Rien n’est enregistré avant « Appliquer ».',
     refuse: 'La séance est revenue à sa place.',
+    annule: 'Dernier changement annulé.',
+    refait: 'Changement refait.',
+    retire: 'Changement retiré.',
   },
   forcage: {
     titre: 'Poser quand même',

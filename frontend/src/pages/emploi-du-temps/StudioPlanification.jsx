@@ -21,6 +21,7 @@ import useVerdictsGrille from '../../components/studio-planification/useVerdicts
 import useRaisons from '../../components/studio-planification/useRaisons.js';
 import useGlisser from '../../components/studio-planification/useGlisser.js';
 import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
+import { messageDuPas } from '../../components/studio-planification/resumeIndicateurs.js';
 import { aujourdhuiIso, dateValide } from '../../components/studio-planification/formats.js';
 import { dateDuJour, lundiDe, modeleGrille } from '../../components/studio-planification/modeleGrille.js';
 import { useAuth } from '../../contexts/AuthContext';
@@ -63,11 +64,11 @@ function ContenuStudio() {
     if (decision.action === 'refuser') {
       const raison = verdict ? raisons.courte(verdict) : '';
       studio.setMessage([t('glisser.refuse'), raison].filter(Boolean).join(' '));
-    } else if (decision.action === 'poser') studio.setMessage(t('glisser.pose'));
+    }
     studio.setSaisie(null);
   }, [donnees, studio, raisons, t]);
 
-  const message = studio.message || messageDeLaBarre(t, i18n.language, {
+  const message = studio.message || messageDuPas(t, i18n.language, studio.pas, studio.chiffres, type) || messageDeLaBarre(t, i18n.language, {
     lecture, semaine, choisie, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
   });
 

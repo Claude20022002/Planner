@@ -89,10 +89,15 @@ export default {
     chargeValeur: '{{dans}} of {{total}}',
     changements: 'Unpublished changes',
     changementsAide: 'Lot cards not yet applied.',
+    resume: 'Hours placed: {{placees}}. Conflicts: {{conflits}}.',
+    resumeSalle: 'Conflicts: {{conflits}}.',
   },
   glisser: {
     pose: 'The session is in the changes. Nothing is saved before Apply.',
     refuse: 'The session is back in its place.',
+    annule: 'Last change undone.',
+    refait: 'Change redone.',
+    retire: 'Change removed.',
   },
   forcage: {
     titre: 'Place anyway',

@@ -26,7 +26,11 @@ export default function useGlisser({
   const cle = donnees && user ? cleDuLot({ ecole, compte: user.id_user, vue: type, id, semaine }) : null;
   const [lot, setLot] = useState(lotVide);
   const [indicateursApi, setIndicateursApi] = useState(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessageBrut] = useState('');
+  // Dernier pas du lot (pose, annule, refait, retire) : la page en tire la phrase et le résumé des indicateurs (A2)
+  const [pas, setPas] = useState(null);
+  const setMessage = useCallback((texte) => { setPas(null); setMessageBrut(texte); }, []);
+  const pasFait = useCallback((p) => { setMessageBrut(''); setPas(p); }, []);
   const [forcage, setForcage] = useState(null);
   const [saisie, setSaisie] = useState(null);
   const glisser = useRef(null);
@@ -66,9 +70,10 @@ export default function useGlisser({
     const voulu = { date_seance: laCase.date, id_creneau: laCase.id_creneau };
     const carte = carteDepuisPose(seance, voulu, extra);
     setLot((l) => revalider(ajouterCarte(l, carte), donnees.jeu));
+    pasFait('pose');
     setForcage(null);
     setSaisie(null);
-  }, [peutEcrire, donnees]);
+  }, [peutEcrire, donnees, pasFait]);
 
   const deposer = useCallback((seance, laCase, verdict) => {
     const g = glisser.current;
@@ -112,7 +117,7 @@ export default function useGlisser({
       setMessage(issue.message);
       if (issue.idsAMarquer.length) setLot((l) => marquerSeancesChangees(l, issue.idsAMarquer));
     }
-  }, [peutEcrire, lot, onRecharger, jeuLot, donnees]);
+  }, [peutEcrire, lot, onRecharger, jeuLot, donnees, setMessage]);
 
   useEffect(() => {
     if (!peutEcrire) return undefined;
@@ -120,21 +125,23 @@ export default function useGlisser({
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const champ = e.target?.closest?.('input, textarea, select, [contenteditable="true"]');
       if (champ) return;
-      if (e.key === 'z' && e.shiftKey) { e.preventDefault(); setLot((l) => refaire(l)); }
-      else if (e.key === 'z') { e.preventDefault(); setLot((l) => annuler(l)); }
-      else if (e.key === 'Z') { e.preventDefault(); setLot((l) => refaire(l)); }
+      if ((e.key === 'z' && e.shiftKey) || e.key === 'Z') { e.preventDefault(); setLot((l) => refaire(l)); pasFait('refait'); }
+      else if (e.key === 'z') { e.preventDefault(); setLot((l) => annuler(l)); pasFait('annule'); }
     };
     window.addEventListener('keydown', surTouche);
     return () => window.removeEventListener('keydown', surTouche);
-  }, [peutEcrire]);
+  }, [peutEcrire, pasFait]);
 
   return {
-    lot, jeuLot, chiffres, message, setMessage, forcage, setForcage, saisie, setSaisie, geste,
+    lot, jeuLot, chiffres, message, setMessage, pas, forcage, setForcage, saisie, setSaisie, geste,
     peutAnnuler: peutAnnuler(lot), peutRefaire: peutRefaire(lot),
-    annuler: () => setLot((l) => annuler(l)),
-    refaire: () => setLot((l) => refaire(l)),
+    annuler: () => { setLot((l) => annuler(l)); pasFait('annule'); },
+    refaire: () => { setLot((l) => refaire(l)); pasFait('refait'); },
     vider: () => setLot((l) => vider(l)),
-    retirer: (idCarte) => setLot((l) => (donnees ? revalider(retirerCarte(l, idCarte), donnees.jeu) : retirerCarte(l, idCarte))),
+    retirer: (idCarte) => {
+      setLot((l) => (donnees ? revalider(retirerCarte(l, idCarte), donnees.jeu) : retirerCarte(l, idCarte)));
+      pasFait('retire');
+    },
     deposer, confirmerForcage, appliquer, poser,
   };
 }

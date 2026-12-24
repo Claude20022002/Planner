@@ -1,13 +1,12 @@
 /**
- * Rangée des quatre indicateurs du studio (EDT-09 E3b, avenant § 4.4). Recalculée à chaque pas, annoncée en
- * `role="status"`. Premier chiffre : heures placées sur heures prévues. L'explication reste visible sous chaque
- * chiffre (RI-38) : les indicateurs ne prennent pas le focus, ce ne sont pas des commandes (A3, 24 déc.).
+ * Rangée des quatre indicateurs du studio (EDT-09 E3b, avenant § 4.4). Recalculée à chaque pas ; la barre d'état,
+ * seule zone `role="status"`, en annonce le résumé (A2, resumeIndicateurs.js). Premier chiffre : heures placées
+ * sur heures prévues. L'explication reste visible sous chaque chiffre (RI-38) : les indicateurs ne prennent pas
+ * le focus, ce ne sont pas des commandes (A3, 24 déc.).
  */
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { placeesSansObjet } from './indicateurs.js';
-
-const heuresLues = (n, langue) => (n == null ? '' : new Intl.NumberFormat(langue, { maximumFractionDigits: 2 }).format(n));
+import { valeurPlacees } from './resumeIndicateurs.js';
 
 function Indicateur({ nom, valeur, aide }) {
   return (
@@ -21,17 +20,13 @@ function Indicateur({ nom, valeur, aide }) {
 
 export default function RangeeIndicateurs({ chiffres, vue }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.indicateurs' });
+  const { t: tStudio } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
   if (!chiffres) return null;
-  const p = chiffres.seancesPlacees ?? {};
-  const placees = placeesSansObjet(vue)
-    ? t('placeesSalle')
-    : p.heures_prevues != null
-      ? t('placeesValeur', { placees: heuresLues(p.heures_placees, i18n.language), prevues: heuresLues(p.heures_prevues, i18n.language) })
-      : t('placeesSansPrevu', { placees: heuresLues(p.heures_placees ?? 0, i18n.language) });
+  const placees = valeurPlacees(tStudio, i18n.language, chiffres, vue);
   const charge = t('chargeValeur', { dans: chiffres.charge.dans, total: chiffres.charge.total });
   return (
     <Stack
-      component="section" aria-label={t('region')} role="status"
+      component="section" aria-label={t('region')}
       direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap
       sx={{ flexWrap: 'wrap', paddingBlock: 1 }}
     >

@@ -23,7 +23,7 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E3 se code, q
 2. le verdict se calcule sur **le jeu de la semaine plus le lot** : une séance déjà déplacée dans le lot libère sa case d'origine et occupe la nouvelle ;
 3. Annuler et Refaire (boutons du bandeau, Ctrl+Z et Ctrl+Maj+Z) reprennent le lot pas à pas ; « Tout vider » vide le lot ; le lot tient dans l'onglet si la page se recharge ;
 4. la **barre de suivi** montre le nombre de changements et les commandes Annuler, Tout vider et « Appliquer *n* changements » ; le volet **Lot** liste chaque carte (avant, après, verdict) et permet d'en retirer une ;
-5. la **rangée des quatre indicateurs** (avenant, § 4.4) se recalcule à chaque pas et s'annonce en `role="status"` ;
+5. la **rangée des quatre indicateurs** (avenant, § 4.4) se recalcule à chaque pas et s'annonce par la barre d'état (résumé court des indicateurs ; coordinateur, 24 déc., 1 h 37, revue d'accessibilité A2) ;
 6. « Appliquer » envoie le lot à `POST /api/studio-planification/lots` :
    - le serveur revalide tout dans **une transaction**, écrit **sans `notifierChangementSeance`** et journalise le lot ;
    - en cas de succès : « 4 séances déplacées », plus ce qui touche l'enseignant (question 29 du plan) ;
