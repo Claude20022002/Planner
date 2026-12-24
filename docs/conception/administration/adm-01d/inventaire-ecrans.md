@@ -2,7 +2,7 @@
 
 Annexe du [plan du lot d](../adm-01d-navigation.md). Écrite par l'équipe 5 de la nuit du 24 déc. (Claude Code, Opus 5.5), partagée avec l'équipe 7 (UIX-14).
 
-**Ce que ce document ajoute.** L'[annexe des tâches d'UIX-14](https://github.com/Claude20022002/Planner/blob/doc/uix-14-ecrans-roles/docs/conception/interface/uix-14/taches-par-role.md) (visée le 20 déc.) dit, pour chaque rôle, ses tâches et l'outil de chacune. Elle ne dit pas **si le rôle atteint cet outil**. Ici : écran par écran, ce que le site montre à chaque rôle seul **aujourd'hui** (lu dans le code), ce qu'il montrera **après le lot d** (calculé depuis la matrice du serveur), et, pour la tâche la plus fréquente de chaque rôle, le chemin et ce qui manque.
+**Ce que ce document ajoute.** L'[annexe des tâches d'UIX-14](../../interface/uix-14/taches-par-role.md) (visée le 20 déc., sur `main` depuis #577) dit, pour chaque rôle, ses tâches et l'outil de chacune. Elle ne dit pas **si le rôle atteint cet outil**. Ici : écran par écran, ce que le site montre à chaque rôle seul **aujourd'hui** (lu dans le code), ce qu'il montrera **après le lot d** (calculé depuis la matrice du serveur), et, pour la tâche la plus fréquente de chaque rôle, le chemin et ce qui manque.
 
 **Sources**, sur `main` à `9a646b43` : `frontend/src/components/layouts/navigation.jsx` (menus), `App.jsx` et `routes/*.jsx` (gardes), `backend/services/habilitations/matrice.js` (droits), `roles.js` (valeur de compatibilité). La table « après » est calculée par un script qui lit la matrice, pas recopiée à la main ; elle suit la table page → droit du [plan](../adm-01d-navigation.md), § 4.3, **en attente du visa du chef**.
 
@@ -119,3 +119,12 @@ Tâches de l'annexe d'UIX-14 (fréquence « chaque jour » ou « chaque semaine 
 4. Observateur et supports de cours (A9 dit « espace de cours en lecture ») : aucune page ne le permet. Proposition : une rubrique « Supports des cours » dans Observation, à concevoir avec UIX-14b ; rien dans le lot d.
 5. Direction et groupes, cours : la direction n'a aucune page pour les lire. Proposition : l'ouvrir en lecture par `enseignants.fiche` (DIR, SCO, PED) dans la garde du site, sans droit nouveau ; ou laisser tel quel (la direction lit les statistiques). Je propose la première : la direction « lit tout » selon ADM-01 § 4.2.
 6. Fonctions de l'école (T2) : aucun écran. Proposition : hors du lot d, un lot d'ADM à part.
+
+## 5. Croisement avec la colonne de l'équipe 7 (24 déc.)
+
+Colonne d'UIX-14 : `docs/conception/interface/uix-14/inventaire-ecrans-roles.md` (équipe 7, `15111a01`, branche `doc/uix-14-inventaire-roles`).
+
+- Points 1 et 2 du § 4 (comptabilité en export seul, observateur en lecture avec bandeau) : **déjà tranchés** par UIX-14 (Q8 « tableau du propriétaire filtré, bandeau Lecture seule » ; Q16 bandeau permanent). Ils se codent dans les pages (UIX-14b), sans toucher la navigation.
+- Point 3 (appels à corriger) : question au chef Q-U1 d'UIX-14 (une rubrique « Corrections d'appel » dans Vie scolaire). Sa porte est reprise dans le plan du lot d en **Q11**.
+- Point 5 (direction, groupes et cours) : repris dans le plan en **Q12**.
+- Les six écarts que l'équipe 7 a relevés entre les maquettes de #632 et le plan UIX-14 (E1 à E6) portent sur le contenu des Vues d'ensemble : **aucun** ne touche la porte (garde, catalogue, menu). Rien à reprendre dans le lot d.
