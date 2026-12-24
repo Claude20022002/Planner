@@ -1,4 +1,4 @@
-<!-- Produit par etat-modules.mjs d'après le suivi.md de la branche de coordination (État au 24 décembre 2026, 9 h 59) : ne pas modifier à la main. -->
+<!-- Produit par etat-modules.mjs d'après le suivi.md de la branche de coordination (État au 24 décembre 2026, 22 h 53) : ne pas modifier à la main. -->
 
 | Code | Module | Fonctions | Faites | En cours | À faire | Reportées ou gelées | Autre état |
 |---|---|---:|---:|---:|---:|---:|---:|

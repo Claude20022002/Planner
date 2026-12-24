@@ -73,7 +73,20 @@ Fusionné sur `main` depuis la version 1.2. Chaque ligne renvoie à sa PR ; le f
 | UIX, interface | audits axe-core des pages 4 à 10, avec leurs corrections (UIX-03) ; règle RI-60 sur les textes des interfaces | #633, #585 |
 | QUA et EXP | durcissements de sécurité (lot 0), garde de session et lecteur du mobile (QUA-19) ; remise à zéro rapide de la base d'intégration (QUA-20) ; correctifs d'audit des dépendances | #620, #635, #639, #591, #596, #614 |
 
-En PR ou en branche, **pas encore sur `main`**, au 24 déc. à 10 h : le studio en lecture (E2, #608), les lots et « Appliquer » (E3a et E3b), les actions de la séance de l'enseignant sur le téléphone (MOB-16 1b, #637), la fiche de l'enseignant (MOB-22, #615 et #616), et les écrans des documents de l'enseignant (MOB-23 7a, #625).
+### Le 24 décembre, après 10 h
+
+Fusionné sur `main` le 24 déc., entre 10 h et 23 h 40 (`main` à `d4ee86f0`).
+
+| Module | Ce qui est fait | PR |
+|---|---|---|
+| EDT, studio de planification | le studio en lecture (E2) ; appliquer un lot et lire ses indicateurs, côté serveur (E3a) ; glisser une séance, le lot, « Appliquer » et les quatre indicateurs, côté écrans (E3b) : **l'étape E3 est entière sur `main`** ; plan de travail d'E4 (clavier, « Déplacer vers… », tactile, mesure) et réponses du chef à ses questions 1 et 2 | #608, #653, #654, #656, #660 |
+| MOB, application mobile | enseignant : le Fil de la classe (MOB-16 lot 1a), les actions de la séance (lot 1b), les annonces du groupe, depuis la classe et depuis la séance, dont « Prévenir le groupe d'un retard » (lot 2, sans changement du serveur) ; les écrans des demandes de documents (MOB-23 lot 7a) ; étudiant : aperçu des supports en Wi-Fi (MOB-21 A4), étape d'une demande de document (A5) | #650, #637, #659, #625, #611, #601 |
+| IAG, IA | étude des modèles d'IA ouverts (décembre 2026) ; assistant de planification, étape 2 : propositions de séance par le lot du studio, avec un client simulé (partie 8) | #649, #661, #666 |
+| UIX, interface | Mes notifications suit le sens de lecture en arabe (UIX-03, fin de la vague 1) ; inventaire des écrans par rôle, plan contre maquettes (UIX-14, document seul) | #662, #652 |
+| VIT, vitrine | les boucles « Emploi du temps » montrent l'attente de la génération d'EDT-11 (VIT-25) | #669 |
+| QUA et EXP | nettoyage des textes en un passage (utilitaire commun) ; deux correctifs de sécurité (partie 7) | #658, #657, #663, #664 |
+
+En PR, **pas encore sur `main`**, au 24 déc. à 23 h 40 : la fiche de l'enseignant (MOB-22, #615 et #616, avec la migration 0128), la navigation par application du site (ADM-01 lot d, #671, en relecture de sécurité), les alertes des dépendances indirectes (#667) et le job de la vitrine sur toute PR (#670).
 
 ### Le site
 
@@ -83,9 +96,11 @@ En PR ou en branche, **pas encore sur `main`**, au 24 déc. à 10 h : le studio 
 
 ![Figure 6.3 — Le tableau de bord de la planification : séances à traiter, prochains départs, la semaine et le suivi.](images/site-tableau-de-bord-admin.png){width=100%}
 
-### Le studio de planification (à venir : branche E3b, `318c9797`)
+### Le studio de planification (E3b, fusionnée le 24 déc.)
 
-Ces captures montrent le studio **tel qu'il sera après la fusion d'E2 et d'E3**, et non `main`. Elles reprennent l'organisation de l'[avenant d'après nOS](../conception/emploi-du-temps/edt-09-avenant-nos.md) (visé le 21 déc.) : les quatre indicateurs en tête, la semaine, et les changements en attente jusqu'à « Appliquer ». Le **tableau du jour** par salle, par enseignant ou par groupe (étape N-a), les onglets Problèmes, Séance et Règles, et les quatre temps viennent après.
+Les captures ont été prises le 24 déc. au matin sur la tête de la branche d'E3b (`318c9797`), avant sa fusion (#654, 15 h 43). La version fusionnée ouvre la grille à 1 440 px dans les parcours ; la mise en page à 1 280 px est reprise dans E4a.
+
+Elles reprennent l'organisation de l'[avenant d'après nOS](../conception/emploi-du-temps/edt-09-avenant-nos.md) (visé le 21 déc.) : les quatre indicateurs en tête, la semaine, et les changements en attente jusqu'à « Appliquer ». Le **tableau du jour** par salle, par enseignant ou par groupe (étape N-a), les onglets Problèmes, Séance et Règles, et les quatre temps viennent après.
 
 ![Figure 6.4 — La semaine d'un groupe, avec les quatre indicateurs.](images/studio-semaine.png){width=100%}
 
@@ -106,5 +121,5 @@ Ces captures montrent le studio **tel qu'il sera après la fusion d'E2 et d'E3**
 
 ## État des fonctions par module
 
-Le tableau suivant est **produit** par `etat-modules.mjs`. Pour la version 1.3, il est lu dans le `suivi.md` de la branche de coordination, état du 24 déc. 2026 à 9 h 59 (`--suivi`) : c'est ce fichier qui porte l'état du jour, et `main` le reçoit à la fusion de cette branche. La règle de classement est écrite dans le script : « fait » compte les états qui commencent par « fait » ou « fusionnée » ; « autre » regroupe les états composés.
+Le tableau suivant est **produit** par `etat-modules.mjs`. Pour la version 1.4, il est lu dans le `suivi.md` de la branche de coordination, état du 24 déc. 2026 à 22 h 53 (`--suivi`) : c'est ce fichier qui porte l'état du jour, et `main` le reçoit à la fusion de cette branche. La règle de classement est écrite dans le script : « fait » compte les états qui commencent par « fait » ou « fusionnée » ; « autre » regroupe les états composés.
 
