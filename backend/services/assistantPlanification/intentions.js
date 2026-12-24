@@ -1,12 +1,13 @@
 /**
  * Intentions de l'assistant de planification (IAG-02, étape 1) : la liste fermée de ce que le modèle
  * peut rendre, et le schéma qui lit sa réponse. Le modèle est un interprète : il ne rend que des
- * intentions de cette liste, avec des jetons (ENS-1, GRP-1, FIL-1) à la place des noms. Tout champ
+ * intentions de cette liste, avec des jetons (ENS-1, GRP-1, FIL-1) à la place des noms, et une séance
+ * par le repère d'une séance choisie dans le studio (SEA-1, étape 2, question 1). Tout champ
  * inconnu est ignoré, une intention inconnue ou mal formée devient une question de clarification.
  * Aucun motif (`raison`) n'est jamais accepté : il se saisit dans Planner, jamais par le modèle.
  */
 
-const JETON = /^(ENS|GRP|FIL)-\d{1,4}$/;
+const JETON = /^(ENS|GRP|FIL|SEA)-\d{1,4}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 const PERIODES = ["matin", "apres_midi", "journee"];
@@ -19,7 +20,7 @@ const entier = (min, max) => (v) => Number.isInteger(v) && v >= min && v <= max;
 const parmi = (liste) => (v) => liste.includes(v);
 const listeDe = (test, max = 7) => (v) => Array.isArray(v) && v.length > 0 && v.length <= max && v.every(test);
 const texte = (max) => (v) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-const idSeance = entier(1, 2 ** 31 - 1);
+const idSeance = jeton("SEA");
 
 /** Champs de chaque intention : [validateur, obligatoire]. */
 const CHAMPS_DE_DISPONIBILITE = {
@@ -89,7 +90,7 @@ const lireUne = (brut) => {
  */
 export const lireIntentions = (donnees, jetonsConnus = new Set()) => {
     const brutes = Array.isArray(donnees?.intentions) ? donnees.intentions.slice(0, MAX_INTENTIONS) : [];
-    const jetonsDe = (i) => [i.enseignant, i.groupe, i.filiere, i.intention?.enseignant, i.intention?.groupe].filter(Boolean);
+    const jetonsDe = (i) => [i.enseignant, i.groupe, i.filiere, i.seance, i.intention?.enseignant, i.intention?.groupe].filter(Boolean);
     const lues = brutes.map(lireUne).filter((i) => i && jetonsDe(i).every((j) => jetonsConnus.has(j)));
     const rejetees = brutes.length - lues.length + Math.max(0, (donnees?.intentions?.length ?? 0) - MAX_INTENTIONS);
     if (!lues.length) return { intentions: [{ type: "question", texte: null }], rejetees };
