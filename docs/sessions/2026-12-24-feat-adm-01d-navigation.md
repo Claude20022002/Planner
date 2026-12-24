@@ -60,7 +60,7 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan visé (24 déc.) ; d1 fait (`c1eb0f22`, `34305d00`) ; d2 fait (`4277ef9a`) ; d3 à faire (parcours, poids).**
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : plan visé (24 déc.) ; d1 fait (`c1eb0f22`, `34305d00`) et d2 fait (`4277ef9a`), relus conformes par le coordinateur de Cursor ; d3 (parcours, poids) en attente de place sur le disque et du verrou.**
 - Branche poussée par le coordinateur jusqu'à `d13b68b1` ; les commits depuis sont locaux. Le coordinateur de Cursor relit d1 et d2 avant de pousser. Rien à fusionner avant d3.
 - Le coordinateur n'avait pas de session ouverte entre 1 h 09 et 1 h 20 : les rapports R0 et R1 sont dans `boites\coordinateur\entree\`, fichiers `…-0116-equipe5-r0-r1.md` et `…-0120-equipe5-r1-inventaire.md`.
 - Équipe 7 : les deux colonnes sont croisées (inventaire, § 5).
@@ -68,16 +68,22 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 
 ## Reste à faire, dans l'ordre
 
-1. d3 : créer `planner_jetable_adm01d` (port 3316) ; parcours `navigationRoles.spec.cjs` et parcours existants sous le verrou du poste ; poids avant et après (Q8) ; ligne du module ADM.
-2. Avant la remise : `node scripts/verifier-neutre.mjs`, puis chercher l'adresse du serveur à la main.
+1. **d3, en attente** : le coordinateur de Cursor donne le feu vert quand le disque C: dépasse 8 Go libres (4,4 Go à 14 h) et que le verrou de tests est libre (pris par le studio de VS Code depuis 13 h 26). Le port 3316 est réservé à cette équipe.
+2. d3, dans l'ordre :
+   - créer `planner_jetable_adm01d` (port 3316) ;
+   - **écrire** `frontend/tests/parcours/navigationRoles.spec.cjs` (Q10) : un compte fictif par rôle par `page.route('**/api/auth/me')`, avec ses rôles et les droits de la matrice ; puis le compte `admin` réel ;
+   - **retoucher** `applications.spec.cjs`, `applicationsClavier.spec.cjs`, `entreRoles.spec.cjs` et `identiteApplications.spec.cjs` pour la nouvelle grille, chacun dans son commit. Les anciennes tuiles (« Emploi du temps », « Personnes », « Quiz et jeux », six tuiles pour l'admin) n'existent plus. Le compte `admin` des parcours a les huit rôles du personnel (`rolesDepuisAncien`) : il voit environ huit tuiles (Administration système, Direction, Scolarité, Pédagogie, Planification, Salles, Bibliothèque, Vie scolaire). Le dernier parcours d'`applications.spec.cjs` simule une grille vide en remplaçant `layouts/navigation.jsx`, un fichier qui n'existe plus : il faut viser `layouts/navigation/index.js` ;
+   - repasser au moins une fois `personnes`, `configuration`, `configurationRegles`, `ressources-*`, `referentiel-filieres`, `studioQuiz`, `creerQuiz`, `demandes-documents` et `evaluations`, qui ouvrent des rubriques depuis la grille ou le menu ;
+   - un parcours à la fois, sous le verrou ;
+   - mesurer le poids par `vite build` avant (sur `main`) et après (Q8 : +5 Ko compressés au plus) ;
+   - ajouter la ligne du module ADM ; mettre la fiche à jour.
+   - **Rien n'a encore été écrit pour d3** : la session s'est arrêtée pendant la lecture des parcours.
+3. **Cinq clés arabes** absentes d'`applications.ar.js`, déjà absentes sur `main` (relecture du coordinateur) : `intro`, `description`, `ouvrir`, `externe`, `nombreRubriques_*`. Elles sont courtes ; à ajouter dans un commit à part avant d3, sinon à confier à l'équipe 7 (textes).
+4. Avant la remise : `node scripts/verifier-neutre.mjs`, puis chercher l'adresse du serveur à la main.
 
 ## Commandes pour le chef de projet
 
-```powershell
-git -C "..\travaux-planner\adm-01d-navigation" push -u origin feat/adm-01d-navigation
-```
-
-Pas de PR avant le code. Si le chef veut lire le plan dans une PR, une PR en brouillon suffit.
+Aucune pour l'instant : le coordinateur de Cursor pousse la branche après sa relecture. Pas de PR avant la fin de d3.
 
 ## Prompt de reprise
 
@@ -85,13 +91,23 @@ Pas de PR avant le code. Si le chef veut lire le plan dans une PR, une PR en bro
 Tu reprends ADM-01 lot d (navigation du site par application, catalogue par rôle, garde par droit),
 chantier B, sur la branche feat/adm-01d-navigation, dans le dossier ..\travaux-planner\adm-01d-navigation.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le plan
-docs/conception/administration/adm-01d-navigation.md, son annexe adm-01d/inventaire-ecrans.md,
-et la fiche docs/sessions/2026-12-24-feat-adm-01d-navigation.md ; puis le plan d'ADM-01 (§ 4.5),
-UIX-14 (docs/conception/interface/uix-14-ecrans-roles.md, § 4.2 à 4.6) et backend/services/habilitations/matrice.js.
-Fait : plan visé le 24 déc. (Q1 à Q12 comme proposé, C1 à C3 tranchés), inventaire croisé avec l'équipe 7,
-d1, la garde par droit (c1eb0f22, 34305d00), d2, le catalogue et la navigation (4277ef9a).
-Reste : d3 (parcours navigationRoles.spec.cjs et parcours existants sous le verrou, poids avant et après).
-Base jetable : planner_jetable_adm01d, port 3316. Tests lourds un à la fois, sous le verrou du poste.
+docs/conception/administration/adm-01d-navigation.md (visé par le chef le 24 déc., avec les précisions de d1 et d2),
+son annexe adm-01d/inventaire-ecrans.md et la fiche docs/sessions/2026-12-24-feat-adm-01d-navigation.md.
+Fait, et relu conforme par le coordinateur de Cursor :
+- d1, la garde par droit : c1eb0f22 et 34305d00. La table page → droits est dans
+  frontend/src/components/layouts/navigation/droitsPages.js, PrivateRoute la lit, et AccesRefuse affiche le message de Q4.
+- d2, le catalogue des douze applications et le menu de l'application ouverte : 4277ef9a. Les fichiers sont
+  catalogue.js et layouts/navigation/ (rubriques.js, icones.jsx, titres.js, index.js).
+- Tests : 421 tests unitaires du site, verts ; Jest backend/tests/unit/droitsDuSite.test.js, 14 tests verts.
+Reste d3, qui attend le feu vert du coordinateur de Cursor (plus de 8 Go libres sur C:, et le verrou de tests libre) :
+- créer la base planner_jetable_adm01d (port 3316) ;
+- écrire frontend/tests/parcours/navigationRoles.spec.cjs (Q10) ;
+- retoucher applications.spec.cjs, applicationsClavier.spec.cjs, entreRoles.spec.cjs et identiteApplications.spec.cjs
+  pour la nouvelle grille (rien n'est encore écrit) ;
+- repasser les parcours qui ouvrent des rubriques ;
+- mesurer le poids par vite build, avant et après (Q8) ;
+- ajouter les cinq clés arabes d'applications.ar.js (intro, description, ouvrir, externe, nombreRubriques_*) dans un commit à part.
+Tests lourds un à la fois, sous le verrou du poste ; peu de place sur le disque : ni trace ni build de trop.
 Règles : code selon le plan visé ; questions avant toute supposition ; aucune donnée réelle ;
 git add fichier par fichier ; aucune ligne de co-auteur ; suivi.md non modifié ; jamais de git push.
 ```
