@@ -27,7 +27,7 @@ Sur les pages Utilisateurs et Étudiants, la recherche ne portait que sur la pag
 
 - `rechercheListes.test.js` : **10 sur 10**.
 - Intégration, sur une base MySQL 8.4 jetable à moi (port 3381, arrêtée et supprimée en fin de session) : `users.test.js` et `routes.etudiants.test.js`, **41 sur 41**. Le test de portée : un responsable pédagogique qui cherche le nom d'un étudiant hors de ses filières reçoit une liste vide et un total de 0. Sans le correctif, ce test et ceux de la recherche des comptes échoueraient (`q` ignoré).
-- ESLint ne signale rien sur les fichiers touchés, sauf l'avertissement `max-lines` d'`etudiantController.js` (388 lignes de code, 495 en tout), qui existait avant. `vite build` réussit.
+- ESLint ne signale rien sur les fichiers touchés, sauf l'avertissement `max-lines` d'`etudiantController.js` (388 lignes de code, 496 en tout), qui existait avant. `vite build` réussit.
 - **Non lancé** : le parcours `rechercheComptes.spec.cjs`, qui tourne dans la CI de la PR.
 - Dépendances : `backend/node_modules` installé dans le dossier de travail (`npm ci`), car celles du dépôt principal sont en retard sur `main` (il leur manque `@aws-sdk/client-s3`). `frontend/node_modules` et `node_modules` sont des jonctions vers le dépôt principal : les retirer avant `git worktree remove`.
 
@@ -47,7 +47,7 @@ Un, écrit dans le plan (ligne « Corrigé en codant ») et **accepté par le ch
 
 ## Relevé hors périmètre, pour le coordinateur
 
-- `etudiantController.js` dépasse la limite de longueur (495 lignes) : à découper.
+- `etudiantController.js` dépasse la limite de longueur (496 lignes) : à découper.
 - La clé `personnes.pageCourante` n'est plus utilisée par aucune page.
 - Après la fusion de #608 (EDT-09 E2), le parcours de désactivation pourra chercher l'enseignante au lieu de parcourir les pages.
 
