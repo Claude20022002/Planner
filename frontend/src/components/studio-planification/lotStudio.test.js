@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ajouterCarte, annuler, appliquerAuJeu, cartesPourEnvoi, carteDepuisPose, cleDuLot, deserialiser, lotVide,
-  marquerSelonJeu, nombreDeCartes, peutAnnuler, peutRefaire, refaire, retirerCarte, revalider, serialiser, vider,
+  lotTropGrand, marquerSelonJeu, nombreDeCartes, peutAnnuler, peutRefaire, refaire, retirerCarte, revalider, serialiser, vider,
 } from './lotStudio.js';
 
 const seance = (id, extra = {}) => ({
@@ -180,4 +180,29 @@ test('cartesPourEnvoi ne garde que les champs du contrat POST /lots', () => {
   assert.equal(carte.origine, 'main');
   assert.equal(carte.forcer, false);
   assert.equal(carte.verdict, undefined);
+  assert.equal(carte.justification, undefined);
+});
+
+test('une carte forcée porte sa justification ; cartesPourEnvoi ne l’envoie que si forcer', () => {
+  const s = seance(10);
+  const refusee = ajouterCarte(lotVide(), carteDepuisPose(s, { id_creneau: 2 }, { forcer: true, justification: '  x' }));
+  assert.equal(nombreDeCartes(refusee), 0);
+  const lot = ajouterCarte(lotVide(), carteDepuisPose(s, { id_creneau: 2 }, {
+    forcer: true, justification: '  Salle partagée ce jour  ', verdict: 'impossible',
+  }));
+  assert.equal(lot.cartes[0].forcer, true);
+  assert.equal(lot.cartes[0].justification, 'Salle partagée ce jour');
+  const [envoi] = cartesPourEnvoi(lot);
+  assert.equal(envoi.justification, 'Salle partagée ce jour');
+  assert.deepEqual(Object.keys(envoi).sort(), ['apres', 'forcer', 'id', 'justification', 'objet', 'origine', 'seance', 'type']);
+});
+
+test('lotTropGrand : plus de 200 cartes', () => {
+  const cartes = Array.from({ length: 201 }, (_, i) => ({
+    id: `c-${i + 1}`, objet: 'seance', type: 'deplacer', origine: 'main', forcer: false,
+    seance: { id: i + 1, avant: { date_seance: '2035-01-08', id_creneau: 1, id_salle: 3, id_user_enseignant: 7, maj: null } },
+    apres: { id_creneau: 2 },
+  }));
+  assert.equal(lotTropGrand({ cartes }), true);
+  assert.equal(lotTropGrand({ cartes: cartes.slice(0, 2) }), false);
 });
