@@ -10,6 +10,10 @@ import { DROIT_LECTURE } from "./porteeVue.js";
 const JOUR_MS = 86_400_000;
 const joursInclus = (debut, fin) => (Date.parse(fin) - Date.parse(debut)) / JOUR_MS + 1;
 
+/** Plus longue période lue d'un coup (bornes comprises) : au-delà, la route répond 400. */
+export const JOURS_MAX_INDICATEURS = 400;
+export const periodeTropLongue = ({ debut, fin }) => joursInclus(debut, fin) > JOURS_MAX_INDICATEURS;
+
 export const prorataHeuresPrevues = (heures, periode, { debut, fin }) => {
     const du = debut > periode.date_debut ? debut : periode.date_debut;
     const au = fin < periode.date_fin ? fin : periode.date_fin;

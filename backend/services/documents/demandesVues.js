@@ -1,6 +1,6 @@
 // Champs et textes de la demande, de sa frise et de ses alertes.
 import { LIBELLES_MOTIF_BLOCAGE } from "../../../shared/documents.js";
-import { CATALOGUE_DEMANDES, MESSAGES_DELIVRANCE, MOTIF_FRAIS, TEXTE_FRAIS } from "../../../shared/catalogueDemandes.js";
+import { CATALOGUE_DEMANDES, CATALOGUE_ENSEIGNANT, MESSAGES_DELIVRANCE, MOTIF_FRAIS, TEXTE_FRAIS } from "../../../shared/catalogueDemandes.js";
 
 /**
  * Vues et textes des demandes de documents (DOC-03, docs/conception/documents/doc-03-demandes.md) :
@@ -42,7 +42,7 @@ export const presenterModeleDemandable = (modele) => ({
 });
 
 export const titreDemande = (demande, modele = demande.modele) =>
-    modele?.titre ?? CATALOGUE_DEMANDES[demande.code_catalogue] ?? demande.libelle_libre ?? "Document";
+    modele?.titre ?? CATALOGUE_ENSEIGNANT[demande.code_catalogue] ?? CATALOGUE_DEMANDES[demande.code_catalogue] ?? demande.libelle_libre ?? "Document";
 
 const presenterMotif = ({ motif_code, motif_texte }) => ({
     motif_code: motif_code ?? null,
@@ -67,6 +67,7 @@ const modeDe = (demande) => demande.mode_delivrance ?? (demande.etat === "prete"
  */
 export const presenterDemande = (demande, { admin = false } = {}) => ({
     id: demande.id_demande,
+    profil_demandeur: demande.profil_demandeur ?? "etudiant",
     etat: demande.etat,
     usage: demande.usage ?? null,
     ...presenterMotif(demande),
@@ -93,6 +94,13 @@ export const presenterDemande = (demande, { admin = false } = {}) => ({
               exige_reglement_frais: demande.reglageCatalogue?.exige_reglement_frais === true,
           }
         : {}),
+    ...(demande.profil_demandeur === "enseignant" && {
+        periode_debut: demande.periode_debut ?? null,
+        periode_fin: demande.periode_fin ?? null,
+        texte: demande.usage ?? null,
+        statut_document: demande.document?.statut ?? null,
+        ...(admin && { titulaire: demande.etudiant ? { nom: demande.etudiant.nom, prenom: demande.etudiant.prenom } : null }),
+    }),
 });
 
 const motifEnClair = (demande) => {
@@ -105,6 +113,13 @@ const motifEnClair = (demande) => {
  * null quand l'étudiant n'a pas à être prévenu (il a fait le geste lui-même).
  */
 export const alerteDe = (geste, demande, titreModele, ancienMode) => {
+    if (demande.profil_demandeur === "enseignant") {
+        return {
+            titre: "Suivi de votre demande de document",
+            message: `Votre demande est ${LIBELLES_ETAT[demande.etat]}. Consultez le dossier pour lire la réponse de l'école.`,
+            type_notification: "info",
+        };
+    }
     const titre = `« ${titreModele} »`;
     switch (geste) {
         case "guichet":

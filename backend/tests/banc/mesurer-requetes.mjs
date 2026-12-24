@@ -10,7 +10,7 @@
  * (une boucle N+1 introduite fait grandir le nombre de requêtes avec les données). Après une
  * optimisation, abaisser le budget de la route pour verrouiller le gain.
  * Les migrations sont appliquées au départ. Le POST du studio se mesure avec --filtre=lots sur
- * 50 séances temporaires, avec un budget SQL à fixer après la première mesure réussie.
+ * 50 séances temporaires (jeuLots.mjs), budget de 245 requêtes SQL.
  * Le banc nettoie ses séances et ses sessions après la mesure.
  */
 import "./env.mjs";
@@ -27,7 +27,7 @@ const { default: app } = await import("../../app.js");
 const { AuthSession, Users, Appartenir, Groupe, Periode } = await import("../../models/index.js");
 const { signerJetonAcces } = await import("../../utils/jetons.js");
 const { remplacerRoles } = await import("../../services/habilitations/attribution.js");
-const { createPlanningFixture, createUser } = await import("../integration/helpers/testApp.js");
+const { createUser } = await import("../integration/helpers/testApp.js");
 
 // Journal des requêtes : chaque requête SQL et sa durée (option benchmark de Sequelize)
 let journal = [];
@@ -156,9 +156,12 @@ for (const [role, url, budget] of ROUTES) {
 
 if (args.filtre === "lots") {
     const url = "/api/studio-planification/lots";
-    const { Affectation, Campus, HistoriqueAffectation } = await import("../../models/index.js");
+    const modeles = await import("../../models/index.js");
+    const { Affectation, Campus, HistoriqueAffectation } = modeles;
     const { decalerJour, prochainLundi } = await import("../integration/helpers/calendrierEssai.js");
+    const { creerJeuDuLot } = await import("./jeuLots.mjs");
     const prefixe = crypto.randomUUID();
+    const court = prefixe.slice(0, 8);
     const comptes = [];
     const jeux = [];
     // Le jeu d'intégration rattache les salles au campus N, absent de certaines bases du banc.
@@ -168,10 +171,7 @@ if (args.filtre === "lots") {
         for (let i = 0; i < 50; i++) {
             const prof = await createUser("enseignant", { email: `lots-${prefixe}-${i}@hestim.test` });
             comptes.push(prof);
-            const jeu = await createPlanningFixture({ admin, enseignant: prof });
-            jeux.push(jeu);
-            await jeu.affectation.update({ date_seance: date });
-            await jeu.affectation.reload();
+            jeux.push(await creerJeuDuLot(modeles, { admin, enseignant: prof, campus, date, prefixe: court, i }));
         }
         const cartes = jeux.map(({ affectation: s }) => ({
             id: `c-${s.id_affectation}`, objet: "seance", type: "deplacer", origine: "main",
@@ -182,7 +182,9 @@ if (args.filtre === "lots") {
             },
             apres: { date_seance: decalerJour(date, 7) },
         }));
-        const reponse = await mesurer("planificateur", url, null, () =>
+        // Budget : 203 requêtes mesurées le 24 déc. 2026 (base jetable, 50 cartes), plus 20 %, arrondi.
+        // Environ 4 requêtes par carte : enregistrerSeance et resoudreConflitsObsoletes, séance par séance.
+        const reponse = await mesurer("planificateur", url, 245, () =>
             request(app).post(url).set("Authorization", `Bearer ${jetons.planificateur}`).send({ cartes }));
         if (reponse.status !== 200) console.error("Le lot de 50 séances a été refusé.", reponse.body);
     } finally {

@@ -194,6 +194,9 @@ test("les indicateurs ventilent un service mutualisé une seule fois et la salle
     await indicateurs(client, `salle:${f.salle.id_salle}`, debut).expect(200)
         .expect(({ body }) => expect(body.heures_prevues).toBeNull());
     await indicateurs(client, `salle:${f.salle.id_salle}`, fin, debut).expect(400);
+    await indicateurs(client, `salle:${f.salle.id_salle}`, debut, decalerJour(debut, 399)).expect(200);
+    await indicateurs(client, `salle:${f.salle.id_salle}`, debut, decalerJour(debut, 400)).expect(400)
+        .expect(({ body }) => expect(body.code).toBe("PERIODE_TROP_LONGUE"));
     await indicateurs(await loginAs(enseignant), `salle:${f.salle.id_salle}`, debut).expect(403);
 });
 

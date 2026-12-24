@@ -1,4 +1,4 @@
-# API des documents vérifiables (DOC-01, DOC-02 et DOC-03)
+# API des documents vérifiables (DOC-01, DOC-02, DOC-03 et MOB-23 7a)
 
 Conception : [doc-01-certificats.md](../conception/documents/doc-01-certificats.md) et
 [doc-02-diplomes.md](../conception/documents/doc-02-diplomes.md) (visa du 30 novembre 2026) ;
@@ -446,7 +446,88 @@ Chaque geste de la scolarité crée une alerte pour l'étudiant, avec son push, 
 Le retrait n'envoie pas d'alerte, puisque c'est l'étudiant qui le fait. Aucun courriel n'est envoyé
 (plan, Q11).
 
-## Ce que cette API ne fait pas encore
+## Demandes de documents des enseignants (MOB-23 7a)
+
+Le [plan 7a](../conception/application/mob-23-l7a-documents-enseignant.md) ouvre deux codes
+dans la base `/api/demandes-documents`. Le compte et le profil du titulaire viennent de la
+session. Les lectures privées de la demande et du registre renvoient `Cache-Control: private, no-store`.
+Les écritures du site gardent le jeton CSRF.
+
+### Catalogue et dépôt
+
+`GET /catalogue/enseignant` répond à l'enseignant et à la direction habilitée. La réponse
+`{data:[{code,delai_jours}],creation_active}` contient `attestation_travail` et
+`demande_libre`. Quand aucun délai n'est renseigné, `delai_jours` vaut `null`.
+
+| Corps de `POST /` | Saisie |
+|---|---|
+| `{code_catalogue:"attestation_travail",periode_debut,periode_fin,reference_creation}` | Dates civiles `AAAA-MM-JJ`, jusqu'à la veille dans le fuseau de l'école, sur 366 jours inclus au plus. |
+| `{code_catalogue:"demande_libre",texte,reference_creation}` | Texte de 1 à 300 caractères après normalisation Unicode NFC et resserrement des espaces. |
+
+`reference_creation` est un UUID version 4, tel que `crypto.randomUUID()` le produit.
+Le client garde la même référence quand il renvoie le même dépôt. Le serveur répond `201`
+à la création, `200` à une relance identique ou `409 REFERENCE_CREATION_REUTILISEE` si
+le contenu diffère. Un autre champ ou une valeur invalide répond `400`. L'ancien dépôt par
+`id_modele` répond `403` pour un enseignant. Le compte peut avoir cinq demandes ouvertes
+pour ce profil. Une demande de travail de même période ou une demande libre de même texte
+normalisé déjà ouverte répond `409 DEMANDE_EN_DOUBLE`. Le plafond répond
+`409 DEMANDES_TROP_NOMBREUSES`.
+
+`DEMANDES_DOCUMENTS_ENSEIGNANTS_ACTIVES=true` ouvre les nouveaux dépôts pour cette
+installation. L'option est fermée par défaut. Quand elle est fermée, le catalogue rend
+`creation_active:false` et les nouveaux dépôts répondent `403 FONCTION_INACTIVE`. Les
+relances identiques, les lectures et le traitement restent accessibles. Le chef décide de
+l'ouverture après la recette du serveur, du site et du téléphone.
+
+### Suivi et traitement
+
+- `GET /` rend `{data:[…]}`. L'enseignant sans accès à la file étudiante lit ses dossiers,
+  du plus récent au plus ancien. `GET /?profil=enseignant&etat=ouvertes` sélectionne la file
+  enseignant, de la plus ancienne à la plus récente, avec le droit
+  `documents.enseignants.demandes.lire`. La file étudiante reste le choix par défaut de
+  ses gestionnaires. Un enseignant sans ce droit reçoit `403` sur `?profil=etudiant`.
+- La liste et `GET /:id` donnent `id`, `profil_demandeur`, `code_catalogue`, `titre`,
+  `etat`, `cree_le`, `periode_debut`, `periode_fin`, `texte`, les champs de motif,
+  `mode_delivrance`, `id_document`, `statut_document`, `pret_guichet_le` et
+  `fichier:{nom,type_mime,taille}`. Les valeurs sans objet sont nulles. Le détail ajoute
+  la frise `etapes`. La gestion voit aussi `titulaire:{nom,prenom}` et les auteurs des étapes.
+- `POST /:id/retirer` est réservé au titulaire sur un dossier envoyé ou bloqué.
+  `prendre`, `bloquer`, `debloquer`, `refuser` et `reprendre` sous la même base requièrent
+  `documents.enseignants.demandes.traiter`. Le blocage et le refus reçoivent `{motif,texte}`.
+  Le motif `frais` est réservé au circuit étudiant. La reprise concerne les remises manuelles.
+  Un dossier hors portée répond `404` et un geste incompatible avec son état répond
+  `409 ETAT_INCOMPATIBLE`.
+- `POST /:id/delivrer` requiert le droit de traitement. Pour une attestation, envoyer
+  `{mode:"genere",periode_confirmee:true,langue:"fr"}` ou `"en"`. Pour une demande libre,
+  envoyer `{mode:"guichet"}` ou le PDF brut de 20 Mio au plus (`Content-Type: application/pdf`,
+  `?nom=exemple.pdf`). Le serveur renvoie `200` et le dossier mis à jour. Une répétition
+  sur l'état prêt répond `409 ETAT_INCOMPATIBLE`. En cas de réponse perdue, relire le détail.
+- `GET /:id/fichier` sert le PDF au titulaire ou à la gestion qui peut lire la demande.
+  Le téléchargement autorise `Range` avec `ETag` et répond `200`, `206`, `416` pour
+  une plage hors limites ou `404` pour un fichier absent ou hors portée.
+
+### Registre, archive et vérification
+
+`GET /api/documents` filtre le registre selon le titulaire et les droits de la session.
+`GET /api/documents/:id` donne l'attestation au titulaire enseignant ou à la direction
+qui peut lire la file. La vue inclut `id`, `type`, `titre`, `texte`, `ecole`,
+`periode_debut`, `periode_fin`, `langue`, `code`, `delivre_le`, `statut` et
+`revoque_le`. Le client se fonde sur `statut` pour afficher l'action d'impression.
+
+`POST /api/documents/:id/revocation` prend le `motif` DOC-02 et requiert
+`documents.enseignants.revoquer`. Pour corriger une attestation, révoquer le document et
+instruire une nouvelle demande. `GET` et `POST /api/documents/:id/archive` reprennent
+l'archive privée DOC-02 et requièrent `documents.enseignants.demandes.traiter`. Le dépôt
+automatique suit la validation du registre. En cas de panne, le réarchivage reprend le
+contenu figé avec la clé de l'école.
+
+`GET /api/documents/verification/:code` rend pour l'attestation `statut`, puis
+`champs` avec les seules clés `type`, `ecole.nom` et `delivre_le` lorsque le contenu
+est valide, et `revoque_le` si elle est révoquée. Les mentions du titulaire, la période et
+le motif de révocation restent privés. La vérification conserve les en-têtes `no-store`,
+`noindex` et la limite de débit DOC-02.
+
+## Fonctions à venir
 
 - pas de contrôle automatique des échéances de scolarité avant FIN-01, ni de frais facturés pour
   un document ;
