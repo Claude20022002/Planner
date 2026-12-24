@@ -7,7 +7,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · durcissement de QUA-19 (sécurité, hors chantier) |
 | Branche | `fix/qua-19-limite-corps-json`, replacée sur `main` après la fusion de #642 (`aeb497e1`, 24 déc. 23 h 26) |
 | Rédigé par | Claude Code (Opus 5.5), équipe 6 Sécurité, le 2026-12-24, sur consigne du coordinateur (22 h 47) |
-| **Validé** | **oui, par le chef**, 24 déc. 2026, 23 h 28, dans la session de l'équipe 6 : propositions 1 à 6 acceptées ; la limite de la question 1 reste soumise à la mesure du § 5 |
+| **Validé** | **oui, par le chef**, 24 déc. 2026, 23 h 28, dans la session de l'équipe 6 : propositions 1 à 6 acceptées, la limite de la question 1 soumise à la mesure du § 5 ; **avenant A1 à A4 du § 9 visé à 23 h 52** |
 
 ## 1. Objet et critère de « terminé »
 
@@ -82,7 +82,7 @@ Aucune migration. Un client qui enverrait plus que la limite reçoit un 413 lisi
 
 Les limites des relais Nginx (25 Mo, pour les fichiers), les lecteurs bruts des fichiers, le quota de lecture du lot 3 et le contrat du solveur du lot 5.
 
-## 9. Résultat de la mesure (24 déc. 2026, 23 h 38) et avenant proposé, à valider
+## 9. Résultat de la mesure (24 déc. 2026, 23 h 38) et avenant, visé
 
 Script `bench/qua-19/mesurer-corps.mjs`, lancé hors ligne sur le poste (aucune base, aucun réseau). Chaque champ est rempli à la borne de sa colonne ou de son validateur, en lettres accentuées (deux octets). Hypothèses visées par le chef pour les champs sans borne (réponses 1 et 2 de la fiche du 24 déc. soir).
 
@@ -100,7 +100,7 @@ Script `bench/qua-19/mesurer-corps.mjs`, lancé hors ligne sur le poste (aucune 
 
 **Lecture.** Aux bornes des colonnes, la proposition 1 (1 Mo pour tout) ne tient pas pour les imports, le quiz et les projets. L'import de salles dépasse même les 10 Mo d'aujourd'hui : ces bornes sont des maxima théoriques, pas des fichiers réels. Les autres routes restent loin sous 1 Mo.
 
-**Avenant proposé** (remplace les propositions 1 et 3 ; les propositions 2, 4, 5 et 6 restent) :
+**Avenant visé par le chef le 24 déc. 2026 à 23 h 52** (remplace les propositions 1 et 3 ; les propositions 2, 4, 5 et 6 restent) :
 
 - A1. Le lecteur général passe à **1 Mo**, comme visé.
 - A2. Les cinq routes d'import (enseignants, étudiants, salles, comptes, quiz) reçoivent un lecteur propre, monté avant le lecteur général, **à 10 Mo** : la limite d'aujourd'hui, qui ne change rien pour elles.
