@@ -30,8 +30,9 @@ const carte = (s, apres, options = {}) => ({
     apres, ...options,
 });
 const vers = (s, jours = 7) => ({ date_seance: decalerJour(s.date_seance, jours) });
-const poster = (client, ...cartes) => client.post(URL).send({ cartes });
-const indicateurs = (client, portee, debut, fin = debut) => client.get("/api/studio-planification/indicateurs").query({ portee, debut, fin });
+const poster = (client, ...cartes) => client.send("post", URL, { cartes });
+const indicateurs = (client, portee, debut, fin = debut) =>
+    client.get(`/api/studio-planification/indicateurs?${new URLSearchParams({ portee, debut, fin })}`);
 const attribuer = (admin, compte, portee) => remplacerRoles(admin, compte.id_user, {
     roles: ["resp_planification"], portees: [{ role: "resp_planification", ...portee }],
 });
@@ -72,13 +73,16 @@ const paire = async () => {
 };
 
 test("les droits nommés et les plafonds du corps s'appliquent au POST", async () => {
-    await poster(anonymous()).expect(401);
+    // Sans jeton CSRF, un POST sans en-tête Authorization est rejeté avant l'authentification.
+    await anonymous().post(URL).send({ cartes: [] }).expect(403)
+        .expect(({ body }) => expect(body.code).toBe("CSRF_INVALID"));
+    await anonymous().post(URL).set("Authorization", "Bearer invalide").send({ cartes: [] }).expect(401);
     const f = await fixture();
     await poster(await loginAs(enseignant), carte(f.affectation, vers(f.affectation))).expect(403)
         .expect(({ body }) => expect(body.code).toBe("DROIT_REQUIS"));
-    await client.post(URL).send({ cartes: Array(201).fill({}) }).expect(413)
+    await poster(client, ...Array(201).fill({})).expect(413)
         .expect(({ body }) => expect(body.code).toBe("lot_trop_grand"));
-    await client.post(URL).send({ cartes: [], remplissage: "x".repeat(256 * 1024) }).expect(413);
+    await client.send("post", URL, { cartes: [], remplissage: "x".repeat(256 * 1024) }).expect(413);
 });
 
 test("un échange est journalisé et laisse le publié et les notifications intacts", async () => {
@@ -177,7 +181,7 @@ test("les indicateurs ventilent un service mutualisé une seule fois et la salle
     const f = await fixture(enseignant);
     const debut = f.affectation.date_seance;
     const fin = decalerJour(debut, 9);
-    const annee = await AnneeUniversitaire.create({ libelle: "Année des indicateurs", date_debut: debut, date_fin: fin });
+    const annee = await AnneeUniversitaire.create({ libelle: "Année indicateurs", date_debut: debut, date_fin: fin });
     const periode = await Periode.create({ id_annee: annee.id_annee, code: "S1", date_debut: debut, date_fin: fin, nb_semaines: 2 });
     const composante = await CoursComposante.create({ id_cours: f.cours.id_cours, type: "CM", volume_heures: 50 });
     const e = await Enseignement.create({ id_periode: periode.id_periode, id_composante: composante.id_composante, heures_prevues: 50 });
