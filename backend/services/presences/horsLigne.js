@@ -4,7 +4,7 @@ import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { Op, Transaction } from "sequelize";
 import { AppelSeance, AuthSession, ChoixAppel, PreparationAppel, Presence, RecuAppel, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { etudiantsAttendus, resume, seanceDeLEnseignant, STATUTS_FERMABLES } from "./appel.js";
+import { etudiantsAttendus, marquerSeanceRealisee, resume, seanceDeLEnseignant, STATUTS_FERMABLES } from "./appel.js";
 import { dansLeDelai, plusJours } from "./apresCoup.js";
 import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 import { creerRepere, echeanceDe, empreinteDe, erreurRepere, heuresValides, jourDe, lireLot, lireRepere, MAX_ATTENDUS, MAX_PREPARATIONS, UUID } from "./repereHorsLigne.js";
@@ -109,7 +109,7 @@ const appliquer = async ({ id, user, seance, transaction, maintenant }, lot, app
     }
     if (appel) await appel.update({ ferme_le: maintenant, provenance, hors_ligne_recu_le: maintenant }, { transaction });
     else await AppelSeance.create({ ...where, ouvert_le: maintenant, ferme_le: maintenant, id_user_ouverture: user.id_user, secret: randomBytes(32).toString("base64url"), provenance, hors_ligne_recu_le: maintenant }, { transaction });
-    if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" }, { transaction });
+    await marquerSeanceRealisee(seance, transaction);
     await avancerRevision(id, transaction);
     return { etat: 200, provenance, recu_le: maintenant.toISOString(), termine_declare_le: new Date(lot.fin.declare).toISOString() };
 };

@@ -30,7 +30,7 @@ describe('la pilule d\'onglets', () => {
     expect(routesVisibles([{ name: 'index', key: 'a' }]).map((r) => r.name)).toEqual(['index']);
   });
 
-  test('l’enseignant garde sa journée, sa semaine, Applications et son compte (MOB-23)', () => {
+  test('l’enseignant a Aujourd’hui, Semaine, Applications et Compte (MOB-23) ; le scan reste étudiant', () => {
     const routes = ONGLETS_VISIBLES.map((name) => ({ name, key: `${name}-1` }));
     expect(ongletsDuRole('enseignant')).toEqual(['index', 'semaine', 'applications', 'compte']);
     expect(routesVisibles(routes, 'enseignant').map((r) => r.name)).toEqual(['index', 'semaine', 'applications', 'compte']);

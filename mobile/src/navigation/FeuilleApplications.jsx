@@ -101,12 +101,12 @@ function Groupe({ titre, rubriques, ouvrir, nombres }) {
 export default function FeuilleApplications() {
   const router = useRouter();
   const { t } = useTranslation();
+  const enseignant = roleDuCompte?.() === 'enseignant';
   const ouverte = useSyncExternalStore(suivreApplications, applicationsOuvertes);
   const [absencesVisibles, setAbsencesVisibles] = useState(true);
   const [projetsVisibles, setProjetsVisibles] = useState(true);
   const nombres = nombresParModule(useSyncExternalStore(suivreNonLues, nonLuesCourantes));
   const titre = t('app.applications.titre');
-  const enseignant = roleDuCompte?.() === 'enseignant';
 
   useEffect(() => {
     if (!ouverte) return undefined;

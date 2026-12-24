@@ -1,3 +1,4 @@
+// Dépôt de fichiers de devoirs et garde de la migration associée.
 import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
@@ -32,7 +33,7 @@ beforeAll(async () => {
     drapeauAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
     process.env.DEVOIRS_FICHIER_ACTIFS = "true";
     retirerConfiguration = configurerS3DeTest();
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     const admin = await createUser("admin");
     enseignant = await createUser("enseignant");
     autreEnseignant = await createUser("enseignant");

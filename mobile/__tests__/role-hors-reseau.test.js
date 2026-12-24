@@ -20,6 +20,8 @@ jest.mock('../src/api/client', () => {
   };
 });
 jest.mock('../src/documents/fichiers', () => ({ viderCopiesDocuments: jest.fn() }));
+jest.mock('../src/compte/carriere', () => ({ oublierCarriere: jest.fn(async () => {}) }));
+jest.mock('../src/compte/photo', () => ({ oublierPhotos: jest.fn(async () => {}) }));
 jest.mock('../src/push', () => ({ desinscrireDesNotifications: jest.fn(async () => {}), inscrireSiAutorise: jest.fn(async () => {}) }));
 jest.mock('../src/refus/phrase', () => ({ lireRefus: () => null }));
 jest.mock('../src/etudes/examens', () => ({ chargerExamens: jest.fn(async () => ({ aVenir: [] })) }));

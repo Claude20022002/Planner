@@ -4,6 +4,7 @@ import { AppState, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext';
+import { deciderGarde } from '../../auth/garde';
 import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
@@ -24,8 +25,8 @@ import { prechargerSemaines } from '../../semaine/prechargement';
  * Au changement d'onglet, l'écran se décale légèrement et la pastille glisse (chef, 9 déc. : « une
  * animation fluide »), sauf si le téléphone demande moins de mouvement.
  *
- * L'enseignant garde sa journée, sa semaine, Applications et son compte. Le scan reste étudiant.
- * Les routes demeurent déclarées pour ne pas casser les liens reçus.
+ * L'enseignant (MOB-23) a Aujourd'hui, Semaine, Applications et Compte. Le scan reste un écran
+ * d'étudiant. Les routes demeurent déclarées pour ne pas casser les liens reçus.
  */
 export default function Onglets() {
   const { t } = useTranslation();
@@ -49,11 +50,10 @@ export default function Onglets() {
     return () => abonnement.remove();
   }, [etat]);
 
-  if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
+  const garde = deciderGarde({ etat, chemin: '/', aOrigine: Boolean(origine()) });
+  if (garde.rien) return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
   // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
-  if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
-  // Sans adresse d'école, son écran d'abord (MOB-07)
-  if (etat !== 'connecte') return <Redirect href={origine() ? '/connexion' : '/installation'} />;
+  if (garde.vers) return <Redirect href={garde.vers} />;
 
   return (
     <>
@@ -87,7 +87,7 @@ export default function Onglets() {
         />
         <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
-      {/* Études et Ressources, ou Mes documents pour l’enseignant, par-dessus l’onglet courant */}
+      {/* Feuille Applications, par-dessus l'onglet courant : Études et Ressources, ou les tuiles de l'enseignant */}
       <FeuilleApplications />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />

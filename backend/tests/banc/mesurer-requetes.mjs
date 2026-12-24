@@ -90,7 +90,8 @@ const ROUTES = [
     ["admin", "/api/presences/signalements", 3],
     // S3 : l'interrupteur de la Bibliothèque se lit dans la base de l'école (une requête par clé primaire)
     ["enseignant", "/api/auth/me", 5],
-    ["enseignant", `/api/emplois-du-temps/enseignant/${enseignant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 3],
+    // 5 depuis E9 (#626, 23 déc. 2026) : lecture de la version publiée, une recherche groupée des envois.
+    ["enseignant", `/api/emplois-du-temps/enseignant/${enseignant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
     // ADM-01 (annexe R86) : l'enseignant du banc est aussi responsable pédagogique d'une filière ;
     // ses devoirs comprennent ceux des modules de sa portée, lus une fois (une requête, pas une boucle)
     ["enseignant", "/api/activites", 13],

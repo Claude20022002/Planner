@@ -1,10 +1,25 @@
-// Rôle : tuile Mes documents de l’enseignant (MOB-23, lot 7a). Les autres lots restent hors de cette branche.
+// Rôle : tuiles de la feuille Applications de l'enseignant (MOB-23, lots 1 et 7a) : seulement les lots livrés, sans écran « bientôt ».
 
+/** Lot 1 : Mes classes, Quiz et jeux, Bibliothèque ; lot 7a : Mes documents, dans Mon travail. Les lots suivants n'apparaissent pas. */
 export const GROUPES_ENSEIGNANT = [
+  {
+    cle: 'enseigner',
+    rubriques: [
+      { cle: 'classes', chemin: '/classes' },
+      { cle: 'direct', chemin: '/direct' },
+    ],
+  },
   {
     cle: 'travail',
     rubriques: [{ cle: 'documents', chemin: '/documents' }],
   },
+  {
+    cle: 'ressources',
+    rubriques: [{ cle: 'bibliotheque', chemin: '/bibliotheque' }],
+  },
 ];
 
 export const RUBRIQUES_ENSEIGNANT = GROUPES_ENSEIGNANT.flatMap((g) => g.rubriques);
+
+/** Les tuiles visibles : le lot 1 n'en cache aucune de sa liste. */
+export const rubriquesEnseignantVisibles = () => RUBRIQUES_ENSEIGNANT;

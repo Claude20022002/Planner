@@ -53,7 +53,7 @@ const connecter = async (hote, compte) => {
 
 beforeAll(async () => {
     serveur = app.listen(0);
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     await sequelize.query("CREATE DATABASE IF NOT EXISTS hestim_liens_s3_b_test");
     const { username, password } = sequelize.config;
     connexionB = new Sequelize(BASE_B, username, password, { ...sequelize.options, logging: false });

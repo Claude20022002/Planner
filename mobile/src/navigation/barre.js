@@ -9,8 +9,8 @@ import { DUREE_RAPIDE_MS } from '../ui/mouvement';
 export const ONGLETS_VISIBLES = ['index', 'semaine', 'scan', 'applications', 'compte'];
 
 /**
- * Onglets de l'enseignant : journée, semaine, Applications (Mes documents, lot 7a) et compte.
- * Le scan reste un écran étudiant. Les routes demeurent déclarées, seule la barre se réduit.
+ * Onglets de l'enseignant (MOB-23, lot 1) : Aujourd'hui, Semaine, Applications, Compte.
+ * Le scan reste un écran d'étudiant. Les routes demeurent déclarées, seule la barre se réduit.
  */
 export const ONGLETS_ENSEIGNANT = ['index', 'semaine', 'applications', 'compte'];
 
