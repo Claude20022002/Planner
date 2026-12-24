@@ -76,21 +76,21 @@ Chacun est tranché par le chef à 18 h 47, comme proposé.
 |---|---|---|---|
 | 1, 2, 4, 8 | clé, invalidation, sources sans date, base réelle | chef | **réglées** (18 h 47, comme proposé) |
 | 3, 5, 7, 9, 10, 11 | questions de structure du plan | coordinateur | **réglées** (18 h 58, comme proposé) |
-| 12 | isolation entre écoles (`WeakMap` sur le contexte, accesseur sans repli) | coordinateur : avis favorable, remarque intégrée ; **chef** avec le visa ; relecture de l'isolation par l'équipe 6 | en attente |
+| 12 | isolation entre écoles (`WeakMap` sur le contexte, accesseur sans repli) | coordinateur : avis favorable, remarque intégrée ; **chef : visée** (21 h 29) ; relecture de l'isolation par l'équipe 6 sur la branche du code | **réglée** |
 | 6 | chiffre de la borne de mémoire | chef, après la mesure de (a) | plus tard |
-| — | visa du plan entier (il touche l'isolation entre écoles, EP-12) | chef | en attente |
+| — | visa du plan entier (il touche l'isolation entre écoles, EP-12) | chef | **visé** (24 déc., 21 h 29) |
 | — | alerte CodeQL 287 de #666 (faux positif, vérifié par le coordinateur) | chef : le coordinateur propose de fusionner #657 (exclusion de la règle) avant #666 | en attente |
 
 ## État laissé
 
 - **IAG-02 étape 2** : #666 ouverte, CI verte sauf l'alerte CodeQL (faux positif), en attente de revue et de fusion.
-- **IAG-02 étape 3** : plan sur `etude/iag-02-etape-3-cache`, PR #668. Questions du chef et du coordinateur réglées, sauf la q. 12 (au chef) ; visa du plan à donner.
+- **IAG-02 étape 3** : plan sur `etude/iag-02-etape-3-cache`, PR #668. **Plan visé par le chef le 24 déc. vers 21 h 29, question 12 comprise** (`decisions.md` à reporter par le coordinateur). Reste la q. 6, après la mesure de (a).
 - `suivi.md` n'est pas modifié ; c'est le coordinateur qui le reporte.
 
 ## Reste à faire, dans l'ordre
 
-1. Le coordinateur pousse le plan (#668).
-2. Le chef vise le plan entier, q. 12 comprise ; l'équipe 6 relit l'isolation.
+1. Le chef pousse le visa sur #668 et la fusionne ; le coordinateur reporte le visa dans `decisions.md`.
+2. L'équipe 6 relit l'isolation sur la branche du code, à la fin de (b).
 3. Fusion de #657 (exclusion de la règle CodeQL), puis de #666.
 4. Code de l'étape 3, sur `feat/iag-02-i3-cache` depuis `main` :
    - (a) sources, cohérence et mesure ; le chiffre de la borne va au chef ;
@@ -103,8 +103,8 @@ Chacun est tranché par le chef à 18 h 47, comme proposé.
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-02-etape-3-cache" push -u origin etude/iag-02-etape-3-cache
-gh pr create --base main --head etude/iag-02-etape-3-cache --title "IAG-02 étape 3 (avenant, à viser) : le cache du jeu de données de l'assistant" --fill
+git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-02-etape-3-cache" push origin etude/iag-02-etape-3-cache
+gh pr edit 668 --title "IAG-02 étape 3 (avenant, visé par le chef le 24 déc.) : le cache du jeu de données de l'assistant"
 ```
 
 ## Prompt de reprise
@@ -118,9 +118,9 @@ docs/conception/ia/iag-02-assistant-planification.md, l'avenant docs/conception/
 et cette fiche (docs/sessions/2026-12-24-etude-iag-02-etape-3-cache.md).
 Fait : plan 265785d6, réponses du chef 8f830ce2 (questions 1, 2, 4, 8 comme proposé, 24 déc. 18 h 47).
 L'étape 2 est la PR #666 (ouverte ; alerte CodeQL 287 = faux positif, limiteur global app.js:172).
-PR du plan : #668. Questions 3, 5, 7, 9, 10, 11 visées par le coordinateur (18 h 58) ; q. 12 au chef.
-En attente : visa du plan entier par le chef (q. 12 comprise, relecture de l'isolation par l'équipe 6) ;
-fusion de #657 puis de #666 avant tout code (le code modifie tour.js).
+PR du plan : #668. Questions 3, 5, 7, 9, 10, 11 visées par le coordinateur (18 h 58).
+Plan entier visé par le chef le 24 déc. vers 21 h 29, question 12 comprise ; l'équipe 6 relira l'isolation
+sur la branche du code. En attente : fusion de #657 puis de #666 avant tout code (le code modifie tour.js).
 Ensuite : code sur feat/iag-02-i3-cache depuis main, sous-étapes (a), (b), (c) du § 9 de l'avenant ;
 le chiffre de la borne (q. 6) va au chef après la mesure de (a), avant (b).
 Règles : pas de code avant le visa ; client simulé seulement, ASSISTANT_PLANIFICATION_ACTIF=non partout,
