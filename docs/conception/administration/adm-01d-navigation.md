@@ -6,7 +6,7 @@
 | Fonction | ADM-01, lot d (§ 9, point 5, du [plan d'ADM-01](adm-01-roles-habilitations.md)) · taille **M** |
 | Branche | `feat/adm-01d-navigation` (la fiche de mission disait `feat/adm-01d-site`, agent de Cursor ; le chef l'a donné à l'équipe 5 de la nuit du 24 déc., 0 h 06) |
 | Dossier | `..\travaux-planner\adm-01d-navigation`, parti de `fa50a4e4`, `origin/main` fusionnée (`9a646b43`) |
-| Plans dont il dépend | [ADM-01](adm-01-roles-habilitations.md) (visé le 6 déc., avenant des douze rôles accepté le 7 déc.), § 4.5 ; [UIX-14](../interface/uix-14-ecrans-roles.md) (visé le 20 déc., branche `doc/uix-14-ecrans-roles`, non fusionnée), § 4.2, 4.5, 4.6 et 5 |
+| Plans dont il dépend | [ADM-01](adm-01-roles-habilitations.md) (visé le 6 déc., avenant des douze rôles accepté le 7 déc.), § 4.5 ; [UIX-14](../interface/uix-14-ecrans-roles.md) (visé le 20 déc., fusionné le 21 déc., #577), § 4.2, 4.5, 4.6 et 5 |
 | Rédigé par | Claude Code (Opus 5.5), équipe 5 de la nuit, le 2026-12-24 |
 | **Validé** | en attente : **au visa du chef** (il touche les droits du site) |
 
@@ -60,6 +60,8 @@ Au chef, chacune avec sa proposition. Aucune n'est supposée dans le code : tant
 | Q8 | Seuil de poids du premier chargement | **+5 Ko compressés au plus** ; le catalogue et la navigation sont des données (pas de composant nouveau dans le premier chargement) ; au-delà, chaque application charge son menu à part | | d3 |
 | Q9 | Un interrupteur pour garder l'ancienne navigation pendant la recette ? | **Non** : deux navigations à tenir en même temps doublent les tests ; le compte `admin` repris retrouve toutes ses rubriques (§ 1, point 4) ; le retour arrière est le retrait de la PR (§ 10) | | d2 |
 | Q10 | Les parcours par rôle : comptes réels ou compte fictif ? Le seed n'a pas de compte par rôle (lot e) | **Les deux** : `navigationRoles.spec.cjs` remplace `/api/auth/me` par un compte fictif par rôle (rôles et droits recopiés de la matrice par une aide, sans base), pour la grille, le menu et la garde ; **un** parcours avec le compte `admin` réel du seed (huit rôles) vérifie que rien ne se perd. Les comptes réels par rôle viennent avec le lot e | | d3 |
+| Q11 | Ajoutée le 24 déc., après le croisement avec l'inventaire de l'équipe 7 (`15111a01`, question Q-U1 d'UIX-14). Le responsable pédagogique et la vie scolaire corrigent un appel (`/appel/:id`), mais aucune liste ne les y mène. Si le chef accepte une rubrique « Corrections d'appel », où va son entrée ? | **Dans Vie scolaire seule**, gardée par `presences.corriger` (PED et VIE dans la matrice) : PED voit alors la tuile Vie scolaire, comme le prévoit UIX-14 § 4.2. Pas de doublon dans Pédagogie (une rubrique, une application). Le lot d ne pose l'entrée que si la page existe déjà ; sinon c'est UIX-14b qui l'ajoute au catalogue, avec la page | | — |
+| Q12 | Ajoutée le 24 déc. (inventaire, § 4, point 5). La direction n'a aucune page pour lire les groupes et les cours, alors qu'ADM-01 § 4.2 dit qu'elle « lit tout » | **Les lui ouvrir en lecture** en ajoutant `enseignants.fiche` (DIR, SCO, PED) aux droits de `/gestion/groupes` et `/gestion/cours`, sans droit nouveau ; le serveur lit déjà ces listes pour tout compte connecté et refuse les écritures à la direction | | d1 |
 
 **Pour le coordinateur** (il tranche, réversible dans le module) :
 
@@ -231,7 +233,7 @@ Public servi d'abord : le supérieur. Les noms d'application sont neutres ; le v
 
 Une PR, trois commits relus un par un. Aucun code avant le visa du chef.
 
-1. **Ce plan**, commité seul ; relecture du coordinateur ; visa du chef (Q1 à Q10).
+1. **Ce plan**, commité seul ; relecture du coordinateur ; visa du chef (Q1 à Q12).
 2. **d1, la garde par droit** : `droitsPages.js`, `droits.js`, `PrivateRoute.jsx`, `AccesRefuse.jsx`, `App.jsx` découpé en `routes/*.jsx`. Ce qui change à l'écran : les comptes « personnel » atteignent enfin leurs pages ; le message de Q4. Tests unitaires et Jest.
 3. **d2, le catalogue et la navigation** : `catalogue.js`, `navigation/`, `DashboardLayout.jsx`, traductions. Ce qui change : douze tuiles par rôle, le menu de l'application ouverte.
 4. **d3, parcours et mesure** : `navigationRoles.spec.cjs`, les parcours existants à jour, le poids avant et après, la ligne du module ADM, la fiche de session.
