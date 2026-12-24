@@ -99,3 +99,10 @@ Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordina
 | 24 déc. | Ce cahier | Version 1.3, captures dans le dépôt, mesures existantes reprises, décisions en annexe E. | toutes |
 | 24 déc. | Dépendances | Alertes Dependabot indirectes : trois lots dans trois branches, chacun relu avant d'être poussé. | 7, 12 |
 | 24 déc. | Solveur | P3 non retenue (médiane 0,977, pour un seuil de 0,95). P2, puis M0, lancés par le chef. | 9 |
+| 24 déc. | Mobile, enseignant | MOB-16 lot 2 visé (10 h 14) : annonces du groupe, depuis la classe et depuis la séance. | 6 |
+| 24 déc. | Studio | E4, réponses aux questions 1 et 2 (14 h 18) : le classement des commandes de la vision, le test de cinq planificateurs pendant l'essai ; le clic sur une case occupée dépose la séance choisie, pour un compte qui écrit. | 6 |
+| 24 déc. | Assistant IA | Étude des modèles ouverts, dix réponses (14 h 27 à 14 h 32) : le fournisseur visé ne change pas, un modèle ouvert de réserve se choisit au banc, licence Apache 2.0 ou MIT en production. Avenant de l'étape 2 d'IAG-02 visé (vers 15 h 07) ; plan de l'étape 3 visé (vers 21 h 29, 12 entrées de cache par école). | 8 |
+| 24 déc. | Solveur | P2 non retenue (vers 14 h 35), sa branche est gardée. P1 non retenue (vers 21 h 25) : `SOLVER_RECHERCHES` reste à 1. | 9, 13 |
+| 24 déc. | Vitrine | Le rouge de la vitrine se corrige en refaisant la capture de l'attente et les boucles (vers 19 h 15). | 6 |
+| 24 déc. | Sécurité | Plans courts de QUA-19 et d'EXP-08 visés (14 h 30 à 14 h 36), détail hors du dépôt. Deux correctifs fusionnés (22 h 39, 22 h 40). | 7 |
+| 24 déc. | Ce cahier | Version 1.4 (vers 23 h 10) : tous les travaux du jour, puis une passe de style et de forme, puis le PDF. | toutes |
