@@ -4,13 +4,16 @@
  * Les modèles, le calendrier du Ramadan et les occupations sont simulés : aucune base.
  */
 import { jest } from "@jest/globals";
+import { Op } from "sequelize";
 
 const lignesSeances = [];
 const Affectation = { findAll: jest.fn(async () => lignesSeances) };
 const Creneau = { findAll: jest.fn(async () => [CRENEAU]) };
 const Groupe = { findAll: jest.fn(async () => GROUPES) };
-const Enseignement = { findAll: jest.fn(async () => [{ id_enseignement: 41, groupes: [{ id_groupe: 8 }], services: [{ id_user: 5 }] }]) };
-jest.unstable_mockModule("../../models/index.js", () => ({ Affectation, Creneau, Enseignement, EnseignementEnseignant: {}, Groupe }));
+const lignesEnseignements = [];
+const Enseignement = { findAll: jest.fn(async () => lignesEnseignements) };
+const Periode = { findAll: jest.fn(async () => [{ id_periode: 7 }]) };
+jest.unstable_mockModule("../../models/index.js", () => ({ Affectation, Creneau, Enseignement, EnseignementEnseignant: {}, Groupe, Periode }));
 
 let ramadan = null; // date du Ramadan simulé, ou null
 const CRENEAU_RAMADAN = { id_creneau: 50, heure_debut: "09:00:00", heure_fin: "09:45:00", variante: "ramadan" };
@@ -57,6 +60,13 @@ const { evaluerSurJeu } = await import("../../../shared/planning/verdict/index.j
 beforeEach(() => {
     ramadan = null;
     lignesSeances.splice(0, lignesSeances.length, seance(201), seance(202, { id_enseignement: 41, id_groupe: 8, id_salle: 6 }));
+    // 41 a une séance cette semaine ; 43 (période 7) n'en a pas : groupes 2 et 8, co-enseignant 9
+    lignesEnseignements.splice(
+        0,
+        lignesEnseignements.length,
+        { id_enseignement: 41, groupes: [{ id_groupe: 8 }], services: [{ id_user: 5 }] },
+        { id_enseignement: 43, groupes: [{ id_groupe: 2 }, { id_groupe: 8 }], services: [{ id_user: 9 }] }
+    );
 });
 
 test("la semaine va du lundi au dimanche, quel que soit le jour donné", () => {
@@ -82,7 +92,10 @@ test("le jeu a la forme que lit le module partagé, heures en HH:MM", async () =
         id_cours: 4,
         maj: "2034-12-01T10:00:00.000Z",
     });
-    expect(jeu.enseignements).toEqual([{ id_enseignement: 41, groupes: [8], co_enseignants: [5] }]);
+    expect(jeu.enseignements).toEqual([
+        { id_enseignement: 41, groupes: [8], co_enseignants: [5] },
+        { id_enseignement: 43, groupes: [2, 8], co_enseignants: [9] },
+    ]);
     expect(jeu.occupations).toEqual([
         { source: "reservation", id: 501, date: "2035-01-01", heure_debut: "11:00", heure_fin: "12:00", salles: [3], personnes: [], groupes: [] },
     ]);
@@ -127,6 +140,32 @@ test("le module partagé lit ce jeu : la promotion, le co-enseignant et la salle
         ["conflit_enseignant", 202],
     ]);
     expect(evaluerSurJeu(jeu, { ...pose, id_creneau: 1, date_seance: "2035-01-08" }).violations).toEqual([]);
+});
+
+test("les enseignements lus sont ceux des séances de la semaine et ceux des périodes qui la chevauchent", async () => {
+    await jeuDeLaSemaine("2035-01-03");
+    const periode = Periode.findAll.mock.calls.at(-1)[0].where;
+    expect(periode.date_debut[Op.lte]).toBe("2035-01-07");
+    expect(periode.date_fin[Op.gte]).toBe("2035-01-01");
+    expect(Enseignement.findAll.mock.calls.at(-1)[0].where[Op.or]).toEqual([{ id_enseignement: [41] }, { id_periode: [7] }]);
+});
+
+test("une pose d'un enseignement sans séance cette semaine garde ses co-enseignants et ses groupes", async () => {
+    const jeu = await jeuDeLaSemaine("2035-01-01");
+    // Groupe 7 seul, enseignant 11 : rien ne gêne ; avec l'enseignement 43, le co-enseignant 9 et le groupe 8 sont pris
+    const pose = { date_seance: "2035-01-01", id_creneau: 1, id_salle: 9, id_groupe: 7, id_user_enseignant: 11, id_enseignement: null };
+    expect(evaluerSurJeu(jeu, pose).violations).toEqual([]);
+    const avec = evaluerSurJeu(jeu, { ...pose, id_enseignement: 43 }).violations.map((v) => [v.code, v.id_affectation]);
+    expect(avec).toEqual(expect.arrayContaining([["conflit_enseignant", 201], ["conflit_groupe", 202]]));
+});
+
+test("la version change quand un co-enseignant ou un groupe d'un enseignement change, sans toucher la séance", async () => {
+    const v1 = (await jeuDeLaSemaine("2035-01-01")).version;
+    lignesEnseignements[0] = { ...lignesEnseignements[0], services: [{ id_user: 5 }, { id_user: 11 }] };
+    const v2 = (await jeuDeLaSemaine("2035-01-01")).version;
+    expect(v2).not.toBe(v1);
+    lignesEnseignements[0] = { ...lignesEnseignements[0], groupes: [{ id_groupe: 8 }, { id_groupe: 2 }] };
+    expect((await jeuDeLaSemaine("2035-01-01")).version).not.toBe(v2);
 });
 
 test("construireJeu sans Ramadan ni occupation garde les horaires du créneau", () => {

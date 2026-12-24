@@ -1,14 +1,16 @@
 /**
  * Parité du module partagé `shared/planning/verdict` avec `validerAffectation` (EDT-09, étape 1) :
  * sur les scénarios de la caractérisation, le module rend les mêmes violations de conflit (codes,
- * références, ordre), sans message ; il ne lit aucune base et ne modifie pas le jeu reçu.
+ * références, ordre), sans message ; ses `faits` désignent la séance ou l'occupation en cause ; il
+ * ne lit aucune base et ne modifie pas le jeu reçu.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { STATUTS_ACTIFS as STATUTS_SERVEUR, validerAffectation } from "../../services/planning/affectationRules.js";
 import { ancetres, descendants } from "../../services/planning/groupes.js";
-import { CODES_CONFLIT, STATUTS_ACTIFS, evaluer, evaluerSurJeu, indexerJeu, verdictDe } from "../../../shared/planning/verdict/index.js";
+import { anneeDepuisNiveau } from "../../config/referentiel.js";
+import { anneeDuNiveau, CODES_CONFLIT, STATUTS_ACTIFS, evaluer, evaluerSurJeu, indexerJeu, verdictDe } from "../../../shared/planning/verdict/index.js";
 import { GROUPES, SCENARIOS, cachePour, candidatPour, jeuPour, seancePour } from "./scenarios-conflits.js";
 
 const DOSSIER_MODULE = fileURLToPath(new URL("../../../shared/planning/verdict/", import.meta.url));
@@ -27,7 +29,11 @@ describe("parité avec validerAffectation", () => {
     test.each(Object.keys(SCENARIOS))("scénario %s : mêmes violations de conflit", async (nom) => {
         const scenario = SCENARIOS[nom];
         const { violations } = evaluerSurJeu(jeuPour(scenario), candidatPour(scenario));
-        expect(violations).toEqual(await conflitsServeur(scenario));
+        expect(violations.map(({ faits, ...reste }) => reste)).toEqual(await conflitsServeur(scenario));
+        for (const { faits, id_affectation, id_occupation } of violations) {
+            if (id_affectation !== undefined) expect(faits.seance.id_affectation).toBe(id_affectation);
+            else expect(faits.occupation.id).toBe(id_occupation);
+        }
     });
 
     test("les statuts qui occupent un créneau sont ceux du serveur", () => {
@@ -80,6 +86,12 @@ describe("le module seul", () => {
     test("verdictDe : un avertissement seul donne « possible, mais »", () => {
         expect(verdictDe([{ code: "voeu_eviter", bloquant: false }])).toBe("possible_mais");
         expect(verdictDe([{ code: "voeu_eviter", bloquant: false }, { code: "conflit_salle", bloquant: true }])).toBe("impossible");
+    });
+
+    test("l'année d'un niveau est celle du serveur (événements de portée « niveau »)", () => {
+        for (const niveau of ["L1", "L2", "M1", "3e année", "Licence", "", null, undefined, "S7"]) {
+            expect(anneeDuNiveau(niveau)).toBe(anneeDepuisNiveau(niveau));
+        }
     });
 
     test("aucune lecture de base : le module n'importe que ses propres fichiers", () => {
