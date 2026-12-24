@@ -6,7 +6,7 @@
 | Chantier | QUA (hors chantier : sécurité) et EXP (bloc A) |
 | Dossier de travail | `travaux-planner\exp-08-plan-intrusion` (et trois branches à part, ci-dessous) |
 | Dernier commit | voir `git log` de la branche (ce fichier est le dernier commit) |
-| Fin | 24 déc., 14 h 18, à la demande du chef (prompt de reprise pour la session suivante) |
+| Fin | 24 déc., 14 h 18, à la demande du chef ; reprise de 14 h 27 à 14 h 48 (section « Reprise de l'après-midi ») |
 
 ## Objectif de la session
 
@@ -26,7 +26,7 @@ La nuit, il n'y a pas eu de code : quatre plans ont été écrits et commités, 
 - [fix-qua-19-lecture-cookies.md](../conception/qualite/fix-qua-19-lecture-cookies.md) : lecteur de cookies sans prototype, décodage tolérant.
 - `fix/qua-19-en-tete-hote` (`51c0568f`) : en-tête d'hôte fixé par le relais du site.
 
-Le matin, deux branches de code ont suivi des plans visés par le chef (décision de 9 h 35) : `fix/qua-19-nettoyage-textes` (le plan court est hors du dépôt) et `chore/qua-19-codeql-faux-positifs`.
+Le matin, deux branches de code ont suivi des plans visés par le chef (décision de 9 h 35) : `fix/qua-19-nettoyage-textes` et `chore/qua-19-codeql-faux-positifs`.
 
 ## Fait
 
@@ -50,7 +50,7 @@ Le matin, deux branches de code ont suivi des plans visés par le chef (décisio
 - Hors du dépôt (`travaux-planner\boites\securite\`, règle de QUA-19) :
   - relevés d'E3a, d'E3b, de #615, des lots 3 et 5, et de S-2 et S-3 du studio ;
   - état de QUA-19 et tri du stock CodeQL de `main` ;
-  - relevé, brouillon d'avis et compte rendu de la **faille n° 1, gravité haute, avis privé** ;
+  - les suites de la **faille n° 1** ;
   - la fiche détaillée de cette session (`2026-12-24-1418-fiche-equipe-6.md`).
 
 ## Vérifié
@@ -64,10 +64,10 @@ Le matin, deux branches de code ont suivi des plans visés par le chef (décisio
 | #630 (koa) | `0fcbd08d` | passe ; #621 passe avec une réserve (publication non essayée par la PR) ; #627 à #629 à rebaser (fait par le coordinateur) |
 | #645 (recherche des comptes) | `faa7b229` | passe |
 | Lots 3 et 5 de QUA-19, `fix/qua-19-lots-3-5` (Codex, lecture seule) | `9764a30b` | prêts pour l'intégration dans #642 ; la mise en service du lot 3 attend la lecture du nombre de relais de confiance sur le serveur ; deux basses et trois infos (relevé privé) |
-| Stock CodeQL de `main` | `9a646b43` | 1 faille haute (avis privé), 3 constats bas ou info, 1 déjà connu (lot C), le reste en faux positifs |
+| Stock CodeQL de `main` | `9a646b43` | 1 faille (suite dans la boîte de la sécurité), 3 constats bas ou info, 1 déjà connu (lot C), le reste en faux positifs |
 
 **Tests de `fix/qua-19-nettoyage-textes` (4b7663f1)**
-- Test de régression `backend/tests/utils/nettoyageLineaire.test.js` : 16 sur 16. Il mord : sur le code d'origine, 10 échecs sur 15 ; sur `c70d4063`, 2 échecs sur 16.
+- Test de régression `backend/tests/utils/nettoyageLineaire.test.js` : 16 sur 16. La preuve qu'il mord est dans la boîte de la sécurité.
 - Tout l'unitaire du serveur : 130 suites, 1 812 tests sur 1 812. Mobile, `quiz.test.js` et `jeux.test.js` : 11 sur 11. ESLint : 0 erreur.
 - **Intégration locale** :
   - première passe d'un seul tenant arrêtée au bout de 45 minutes, parce que Node manquait de mémoire, sans aucun échec de test avant l'arrêt ;
@@ -88,28 +88,36 @@ Le matin, deux branches de code ont suivi des plans visés par le chef (décisio
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Faille n° 1 : plan court, code par l'équipe 6, avis privé | — | **tranchée** par le chef à 9 h 35 ; code fait (détail et branche dans la boîte de la sécurité) ; l'avis est à publier après la fusion et la mise en production du correctif (coordinateur) |
+| 1 | Faille n° 1 | — | **tranchée** par le chef à 9 h 35 ; suite dans la boîte de la sécurité |
 | 2 | Limite de corps JSON plus basse que 10 Mo par famille de routes | oui, plan à part | au chef (le coordinateur tient le plan) |
 | 3 | Droits de lecture du studio par rôle | — | **tranchée** à 9 h 35 (point 4) ; faite par l'équipe du studio (S-2), relue |
-| 4 | Plans courts des portées et des cookies | les viser | au chef |
-| 5 | EXP-08, questions 1 à 7 (cible, outils, modèle et budget de Strix, k6, machine louée, seuils, charge cible) | celles du plan | au chef |
+| 4 | Plans courts des portées et des cookies | les viser | **visés** par le chef à 14 h 36, propositions acceptées (dans l'autre session de l'équipe 6) |
+| 5 | EXP-08, questions 1 à 7 (cible, outils, modèle et budget de Strix, k6, machine louée, seuils, charge cible) | celles du plan | **acceptées** par le chef à 14 h 36 ; le plafond de Strix reste à fixer, et Strix ne tourne pas avant |
 | 6 | Exclure `js/missing-rate-limiting` de CodeQL | — | **tranchée** à 9 h 35 (point 5) → #657 ; « CodeQL et gitleaks requis » reste au chef |
-| 7 | Plan court de l'en-tête d'hôte (`fix/qua-19-en-tete-hote`, `51c0568f`) | le viser ; corriger aussi l'ancien relais d'entrée | au chef |
-| 8 | Lire sur le serveur, en lecture seule, `TRUST_PROXY_HOPS` et les relais (Traefik, Caddy) | oui, sans afficher ni secret ni adresse | décision écrite à 9 h 35 (point 2) ; **confirmation du chef attendue dans la session** avant tout `ssh` |
+| 7 | Plan court de l'en-tête d'hôte (`fix/qua-19-en-tete-hote`, `51c0568f`) | le viser ; corriger aussi l'ancien relais d'entrée | **visé** par le chef à 14 h 36, propositions acceptées |
+| 8 | Lire sur le serveur, en lecture seule, `TRUST_PROXY_HOPS` et les relais (Traefik, Caddy) | oui, sans afficher ni secret ni adresse | **faite** : confirmée par le chef dans chacune des deux sessions de l'équipe 6, la lecture a été faite deux fois, en lecture seule (14 h 30 à 14 h 33, puis 14 h 36) ; la configuration servie convient (détail dans la boîte de la sécurité) ; la recette sur le site réel suit la mise en production du lot 3 |
+
+## Reprise de l'après-midi (14 h 27 à 14 h 48)
+
+- **Retouches des lots 3 et 5** (`fix/qua-19-lots-3-5`, Codex, de `9764a30b` à `a7417542`), relues en lecture seule : prêtes pour l'intégration dans #642, que fait le coordinateur. Les tests ciblés passent, 17 sur 17. Ils mordent : 3 échecs sur le code d'avant les retouches, essayé dans une copie à part, retirée ensuite. La fusion simulée dans #642 est sans conflit.
+- **Relais du serveur** (question 8), lus sur la confirmation du chef, deux fois (une par session, chacune avec son accord) : `TRUST_PROXY_HOPS` servi est égal au nombre de relais, et le Caddyfile comme le nginx du frontend sont identiques au dépôt. La condition de mise en service du lot 3 est levée sur la configuration. Aucun secret ni aucune adresse n'ont été affichés.
+- Visas du chef de 14 h 36 (dans l'autre session) : les trois plans courts, et les questions 1 à 7 d'EXP-08. Le plafond de Strix reste à fixer. Ces visas sont inscrits dans les plans par l'autre session.
+- L'autre session a avancé `fix/qua-19-durcissement-serveur` jusqu'à `a7417542`, en local et sans pousser ; l'unitaire passe, 1 659 sur 1 659.
+- Une seconde session « équipe 6 » a démarré vers 14 h 27. Le chef a tranché à 14 h 45 : ses visas valent, et **c'est elle qui continue** (les trois plans courts, à coder). Sur la consigne du coordinateur (14 h 42), cette session-ci commite la fiche et les lignes de visa des plans, écrites par l'autre session et relues ici, puis elle s'arrête.
 
 ## État laissé
 
-- QUA-19 → en cours. #658 (correctif), #657 (CodeQL) et #642 (lots 1a, 1b, 2 et 4) sont ouvertes, avec la CI verte. Elles attendent la revue et la **fusion du chef** (sécurité : pas de `--admin`). `fix/qua-19-lots-3-5` est à intégrer dans #642.
-- EXP-08 → plan écrit, au visa du chef.
+- QUA-19 → en cours. #658 (correctif), #657 (CodeQL) et #642 (lots 1a, 1b, 2 et 4) sont ouvertes, avec la CI verte. Elles attendent la revue et la **fusion du chef** (sécurité : pas de `--admin`). `fix/qua-19-lots-3-5` (`a7417542`, relue) est intégrée en local dans `fix/qua-19-durcissement-serveur` (avance rapide, pas poussée).
+- EXP-08 → plan visé à 14 h 36 (plafond de Strix à fixer).
 
 ## Reste à faire, dans l'ordre
 
-1. Sur la confirmation du chef : lire les relais du serveur (question 8), puis faire la recette « deux adresses, deux compteurs » avant la mise en service du lot 3.
+1. Après la mise en production du lot 3 : faire la recette sur le site réel. Deux adresses doivent donner deux compteurs, et des `X-Forwarded-For` forgés envoyés depuis une même adresse ne doivent pas ouvrir de compteur neuf.
 2. Si la CI de #658 échoue un jour sur un fichier touché (studio, quiz, IA, devoirs, identité de l'école), le relancer seul sur la base 3317, après avoir pris le verrou de tests.
-3. Après la fusion et la mise en production du correctif de la faille n° 1 : l'avis privé est publié par le coordinateur, depuis le brouillon de la boîte.
-4. Après le visa du chef : `fix/qua-19-portees-ecole`, `fix/qua-19-lecture-cookies` et `fix/qua-19-en-tete-hote`, chacun test d'abord.
+3. Faille n° 1 : voir la boîte de la sécurité.
+4. Visés à 14 h 36 : `fix/qua-19-portees-ecole`, `fix/qua-19-lecture-cookies` et `fix/qua-19-en-tete-hote`, chacun test d'abord.
 5. QUA-19 lot A : finir la lecture (OIDC, journal de sécurité, I-1 à I-16).
-6. EXP-08 après le visa et après la fusion de #642, des lots 3 et 5 et d'E3.
+6. EXP-08 (visé ; plafond de Strix à fixer) après la fusion de #642, des lots 3 et 5 et d'E3.
 
 ## Commandes pour le chef de projet
 
@@ -130,14 +138,14 @@ Tu reprends l'équipe 6, Sécurité, de Planner (QUA-19 et EXP-08).
 État de tes PR (CI verte, fusion par le chef, jamais --admin pour la sécurité) :
 - #658 : correctif de nettoyage des textes, fix/qua-19-nettoyage-textes, 4b7663f1 ;
 - #657 : exclusion CodeQL et grille ASVS, chore/qua-19-codeql-faux-positifs, c31ec79b ;
-- #642 : lots 1a, 1b, 2 et 4 ; fix/qua-19-lots-3-5 (Codex, relue : prête) est à y intégrer.
+- #642 : lots 1a, 1b, 2 et 4 ; fix/qua-19-lots-3-5 (Codex, a7417542, relue : prête) est à y
+  intégrer : avance rapide faite en local jusqu'à a7417542, pas poussée. Relais du serveur lus :
+  la configuration convient ; la recette sur le site réel suit la mise en production du lot 3.
 
 Ce qui attend le chef :
-- la lecture des relais du serveur (TRUST_PROXY_HOPS, Traefik, Caddy), en lecture seule ;
-- l'avis privé, à publier après la fusion et la mise en production du correctif (voir la boîte) ;
+- Faille n° 1 : voir la boîte de la sécurité ;
 - le plan de la limite du corps JSON ;
-- les plans courts portees-ecole, lecture-cookies et en-tete-hote ;
-- les questions 1 à 7 d'EXP-08.
+- le plafond de Strix (EXP-08 visé à 14 h 36, questions 1 à 7 acceptées).
 
 Ta base jetable : planner_jetable_qua19, port 3317 (root / test_root, hestim_test, 127.0.0.1).
 Les tests d'intégration se lancent un fichier à la fois, avec DB_PORT=3317, après avoir pris

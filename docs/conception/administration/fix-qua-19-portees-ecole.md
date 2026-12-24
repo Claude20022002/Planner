@@ -8,7 +8,7 @@
 | Module | [ADM](../../plan/modules/ADM-administration.md) · durcissement de QUA-19 (hors chantier : sécurité) |
 | Branche du plan | `doc/exp-08-plan-intrusion` (équipe 6, nuit du 24 déc.) ; code sur `fix/qua-19-portees-ecole` |
 | Rédigé par | Claude Code (Opus 5.5), équipe 6 Sécurité, le 2026-12-24 vers 1 h 30 |
-| **Validé** | en attente : **au chef** (il touche les droits ; le coordinateur ne le vise pas, consigne de 1 h 20) |
+| **Validé** | **oui, par le chef**, 24 déc. 2026, 14 h 36, dans la session de l'équipe 6 (plan visé tel quel, propositions acceptées) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -35,9 +35,9 @@ Aujourd'hui, aucun appel de `main` ne s'en sert sans `exigerDroit` ou `aDroit` d
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Un même droit a-t-il, pour un même rôle, une entrée nue et une entrée `:ecole` ? | Aucun aujourd'hui. Si cela arrive, l'entrée nue l'emporte (toutes les portées) : c'est la plus large, et elle est écrite exprès | | non |
-| 2 | Faut-il aussi un test de la matrice qui interdit un nouvel appel à `objetDansPortee` sans `aDroit` ? | Non : après ce correctif, l'oubli ne donne plus rien de plus que la matrice | | non |
-| 3 | Ordre avec E3a (`lots.js`, qui fait déjà `aDroit` avant la portée) | Indépendant ; le contrôle d'E3a reste (deux verrous valent mieux qu'un) | | non |
+| 1 | Un même droit a-t-il, pour un même rôle, une entrée nue et une entrée `:ecole` ? | Aucun aujourd'hui. Si cela arrive, l'entrée nue l'emporte (toutes les portées) : c'est la plus large, et elle est écrite exprès | proposition acceptée (chef, 24 déc.) | non |
+| 2 | Faut-il aussi un test de la matrice qui interdit un nouvel appel à `objetDansPortee` sans `aDroit` ? | Non : après ce correctif, l'oubli ne donne plus rien de plus que la matrice | proposition acceptée (chef, 24 déc.) | non |
+| 3 | Ordre avec E3a (`lots.js`, qui fait déjà `aDroit` avant la portée) | Indépendant ; le contrôle d'E3a reste (deux verrous valent mieux qu'un) | proposition acceptée (chef, 24 déc.) | non |
 
 ## 4. Solution
 

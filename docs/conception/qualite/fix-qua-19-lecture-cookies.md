@@ -7,7 +7,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · durcissement de QUA-19 (sécurité, hors chantier) |
 | Branche du plan | `doc/exp-08-plan-intrusion` (équipe 6, nuit du 24 déc.) ; code sur `fix/qua-19-lecture-cookies` |
 | Rédigé par | Claude Code (Opus 5.5), équipe 6 Sécurité, le 2026-12-24 |
-| **Validé** | en attente : **au chef** (middleware de sécurité ; consigne du coordinateur, 24 déc.) |
+| **Validé** | **oui, par le chef**, 24 déc. 2026, 14 h 36, dans la session de l'équipe 6 (plan visé tel quel, propositions acceptées) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -30,8 +30,8 @@
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Un même nom présent deux fois : lequel garder ? | Ne rien changer dans ce correctif (le dernier l'emporte aujourd'hui). Les cookies de session portent `__Host-`, qu'un sous-domaine ne peut pas poser | | non |
-| 2 | Remplacer le lecteur par la bibliothèque `cookie` ? | Non : aucune dépendance nouvelle pour 16 lignes | | non |
+| 1 | Un même nom présent deux fois : lequel garder ? | Ne rien changer dans ce correctif (le dernier l'emporte aujourd'hui). Les cookies de session portent `__Host-`, qu'un sous-domaine ne peut pas poser | proposition acceptée (chef, 24 déc.) | non |
+| 2 | Remplacer le lecteur par la bibliothèque `cookie` ? | Non : aucune dépendance nouvelle pour 16 lignes | proposition acceptée (chef, 24 déc.) | non |
 
 ## 4. Solution
 
