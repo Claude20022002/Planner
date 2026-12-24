@@ -1,4 +1,5 @@
 import { TYPES } from "./types.js";
+import { sansPonctuationFinale } from "../../texte/sansBalises.js";
 
 /**
  * Correction d'une réponse (Studio quiz). Fonctions pures, exécutées par le serveur seulement :
@@ -15,11 +16,8 @@ import { TYPES } from "./types.js";
 
 /** Texte comparable : espaces resserrés, ponctuation finale retirée, casse et accents selon les options. */
 export const normaliser = (texte, { casse = false, accents = false } = {}) => {
-    let t = String(texte ?? "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .replace(/[.;:!?]+$/, "")
-        .trim();
+    const resserre = String(texte ?? "").replace(/\s+/g, " ").trim();
+    let t = sansPonctuationFinale(resserre).trim();
     if (!accents) t = t.normalize("NFD").replace(/[̀-ͯ]/g, "");
     if (!casse) t = t.toLowerCase();
     return t;

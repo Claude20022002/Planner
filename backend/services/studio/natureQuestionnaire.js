@@ -6,6 +6,7 @@ import { ConfigurationEtablissement, TentativeQuiz, SessionQuiz } from "../../mo
 import { ErreurMetier } from "../planning/enseignements.js";
 import { RAPPEL_SUJETS_INTERDITS, validerSelonNature, versionDExport } from "../../../shared/quiz/studio/typesQuestionnaire.js";
 import { verifierSauts, verifierSuite } from "../../../shared/quiz/studio/sections.js";
+import { sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 export { RAPPEL_SUJETS_INTERDITS };
 
@@ -211,7 +212,8 @@ export const preparerQuestion = (quiz, brute, sections, { creation = false, idSe
 };
 
 const titreSection = (brut, index) => {
-    const titre = String(brut ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (tropLongPourNettoyer(brut, 200)) throw new ErreurMetier(`Section ${index + 1} : titre manquant ou trop long`, 400);
+    const titre = sansBalises(brut).replace(/\s+/g, " ").trim();
     if (!titre || titre.length > 200) throw new ErreurMetier(`Section ${index + 1} : titre manquant ou trop long`, 400);
     return titre;
 };

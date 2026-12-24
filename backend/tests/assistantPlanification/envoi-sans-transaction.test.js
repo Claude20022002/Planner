@@ -57,9 +57,15 @@ test("une demande bloquée ne peut pas être envoyée", async () => {
     expect(client).not.toHaveBeenCalled();
 });
 
-test("seul l'annuaire lit la base ; aucun autre fichier de l'assistant n'importe la base ou les modèles", () => {
-    for (const fichier of readdirSync(DOSSIER).filter((f) => f.endsWith(".js") && f !== "annuaire.js")) {
+// Étape 2 : le tour et les séances choisies lisent aussi la base, avant l'appel (tour.test.js prouve
+// qu'aucune lecture ni transaction n'a lieu pendant l'appel). Les autres fichiers restent purs.
+const LISENT_LA_BASE = ["annuaire.js", "contexteSeances.js", "tour.js"];
+
+test("seuls l'annuaire, les séances choisies et le tour lisent la base ; les autres fichiers de l'assistant sont purs", () => {
+    const purs = readdirSync(DOSSIER).filter((f) => f.endsWith(".js") && !LISENT_LA_BASE.includes(f));
+    expect(purs.sort()).toEqual(["consigne.js", "envoi.js", "intentions.js", "periode.js", "propositions.js", "pseudonymiser.js"]);
+    for (const fichier of purs) {
         const source = readFileSync(path.join(DOSSIER, fichier), "utf8");
-        expect(source).not.toMatch(/config\/db|models\/|sequelize/i);
+        expect(source).not.toMatch(/config\/db|models\/|sequelize|\.\/(annuaire|contexteSeances|tour)\.js|studio\/jeuComplet/i);
     }
 });

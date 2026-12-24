@@ -3,6 +3,7 @@ import { MediaQuiz, QuestionQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { detecterType, normaliserType, verifierFichier } from "../../utils/fichiers.js";
 import { exigerEnseignant } from "./questionnaires.js";
+import { avantNettoyage, sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Médias des questions (Studio quiz) : images (« Refer to the exhibit » de l'examen Cisco),
@@ -50,7 +51,8 @@ const ATTRIBUTS = { exclude: ["contenu"] };
 
 const lireDescription = (brut) => {
     if (brut === undefined || brut === null) return null;
-    const texte = String(brut).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    if (tropLongPourNettoyer(brut, 500)) throw new ErreurMetier("Description : 500 caractères au plus", 400);
+    const texte = sansBalises(brut).replace(/\s+/g, " ").trim();
     if (texte.length > 500) throw new ErreurMetier("Description : 500 caractères au plus", 400);
     return texte || null;
 };
@@ -114,7 +116,7 @@ export const modifierMedia = async (user, id, { description, duree, transcriptio
     if (description !== undefined) maj.description = lireDescription(description);
     if (duree !== undefined && media.type !== "image") maj.duree = lireDuree(duree);
     if (transcription !== undefined) {
-        const texte = transcription === null ? null : String(transcription.texte ?? transcription).replace(/<[^>]*>/g, "").trim().slice(0, 20000);
+        const texte = transcription === null ? null : sansBalises(avantNettoyage(transcription.texte ?? transcription, 20000)).trim().slice(0, 20000);
         maj.transcription = texte ? { texte, segments: Array.isArray(media.transcription?.segments) ? media.transcription.segments : [] } : null;
     }
     await media.update(maj);

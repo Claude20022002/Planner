@@ -31,10 +31,14 @@ for (const [role, droits, libelle] of [
   });
 }
 
-test('un enseignant sans le droit est redirigé', async ({ page }) => {
+test('un enseignant ouvre Mes documents', async ({ page }) => {
   await preparer(page, 'enseignant');
+  await page.route('**/api/demandes-documents/catalogue/enseignant', (route) => route.fulfill({
+    json: { data: [{ code: 'attestation_travail' }, { code: 'demande_libre' }], creation_active: true },
+  }));
   await page.goto('/documents');
-  await expect(page).toHaveURL(/\/applications$/);
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.getByRole('button', { name: 'Demander un document' })).toBeVisible();
 });
 
 test('une alerte conserve la destination au login et un détail étranger reste inaccessible', async ({ page }) => {
