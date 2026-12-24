@@ -65,8 +65,8 @@ test("chaque code bloquant que peut émettre validerAffectation est dans le cata
         }),
     };
     const linter = new Linter();
-    // Depuis EDT-09 (lot D1), les règles de validerAffectation sont dans le verdict partagé
-    const verdict = ["calendrier", "salle", "conflits", "charges", "regles"].map((f) => `../../../shared/planning/verdict/${f}.js`);
+    // Depuis EDT-09 (lot D1), les règles de validerAffectation sont dans le verdict partagé ; depuis E2, les plages aussi
+    const verdict = ["calendrier", "salle", "conflits", "charges", "regles", "plages"].map((f) => `../../../shared/planning/verdict/${f}.js`);
     const services = ["planning/affectationRules.js", "planning/violationsAffectation.js", "moteur/contraintes/plagesDeLaSeance.js"].map((m) => `../../services/${m}`);
     for (const module of [...services, ...verdict]) {
         const source = readFileSync(new URL(module, import.meta.url), "utf8");
