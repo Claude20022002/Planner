@@ -1,0 +1,102 @@
+# Session du 24 décembre 2026, soir · QUA-19 et EXP-08 · équipe 6 (sécurité)
+
+| | |
+|---|---|
+| Fait par | Claude Code (Opus 5.5), session « QUA-19 et EXP-08, sécurité Planner », VS Code |
+| Chantier | QUA (sécurité, hors chantier) ; EXP-08 (bloc A) |
+| Dossier de travail | `..\travaux-planner\qua-19-limite-corps-json` |
+| Dernier commit | cette fiche, sur `fix/qua-19-limite-corps-json` (au-dessus de `1efef5cc`, base `aeb497e1`) |
+
+Reprise de l'équipe 6 à 22 h 29, avec le prompt de la [fiche de l'après-midi](2026-12-24-fix-qua-19-durcissement-serveur.md). Le chef a dit à 22 h 33 que cette session continue : l'autre session de l'équipe 6 n'était plus ouverte. Le détail des constats reste dans `travaux-planner\boites\securite\` (note `2026-12-24-2233-decisions-chef-soir.md`).
+
+## Objectif de la session
+
+Faire le point des PR de sécurité, faire trancher les questions en attente, fusionner les PR sur l'exception du chef, vérifier la fermeture de l'alerte des cookies ; puis, sur consigne du coordinateur (22 h 47), le plan court de la limite des corps JSON et une relecture d'isolation d'IAG-02 étape 3.
+
+## Plan
+
+- [Plan court de la limite des corps JSON](../conception/qualite/fix-qua-19-limite-corps-json.md), **visé par le chef le 24 déc. à 23 h 28** (propositions 1 à 6 acceptées ; la limite de la question 1 reste soumise à la mesure du § 5).
+- Plan d'EXP-08 (`doc/exp-08-plan-intrusion`) : question 3 complétée par le chef.
+
+## Décisions du chef (24 déc.)
+
+| Heure | Décision |
+|---|---|
+| 22 h 33 | Cette session continue l'équipe 6. |
+| 22 h 33 | Strix : `--max-budget` de 10 $ pour le seul premier passage, revu ensuite d'après sa consommation (`a9e28c75`, poussé). |
+| 22 h 33 | Limite des corps JSON : tâche ouverte, plan court d'abord (confiée par le coordinateur à 22 h 47). |
+| 22 h 33 | Confiance du relais intermédiaire du serveur : à inscrire au plan de durcissement du serveur, avec Traefik, après la recette du lot 3 (détail dans la boîte). |
+| 22 h 33 | Alerte CodeQL n° 286 de #665 rejetée comme faux positif (plan des cookies, § 12). |
+| avant 22 h 39 | **Exception** à « sans `--admin` » pour #663, #664, #665 et #642 : une à une, CI verte. |
+| 23 h 28 | Visa du plan de la limite des corps JSON ; retrait des quatre dossiers de travail. |
+
+## Fait
+
+- Fusions en squash avec `--admin`, tête vérifiée (`--match-head-commit`), contrôles requis verts : #663 (`895c6ff4`, 22 h 39), #664 (`d4ee86f0`, 22 h 40), #665 (`02f343ce`, 23 h 17), #642 (`aeb497e1`, 23 h 26).
+- Avant la première fusion, simulation des quatre squash dans l'ordre (`git merge-tree`) : aucun conflit. Avant #642, nouvelle simulation sur le `main` du moment (#667 et #670 entrés) : aucun conflit, et les deux relais Nginx combinés gardent l'en-tête de #663 et les libellés de #642.
+- `fix/qua-19-limite-corps-json` : `e7de5a1e` (plan), `1efef5cc` (visa, repères sur `main`), puis cette fiche ; branche replacée sur `aeb497e1` (jamais poussée).
+- Relecture de l'isolation de `feat/iag-02-i3-cache` (`37141e54`, puis `88157580`) : **prête**, rendue à la session de l'étape 3. Le test des lignes gelées que j'avais proposé est fait par elle (`88157580`), et elle a réduit les salles à leurs champs.
+- Dossiers retirés : `qua-19-en-tete-hote`, `qua-19-portees-ecole`, `qua-19-lecture-cookies`, `qua-19-durcissement-serveur`. Leurs jonctions `backend\node_modules` ont été ôtées d'abord ; leur cible `mob-presentation\backend\node_modules` est intacte (438 entrées avant et après).
+
+## Vérifié
+
+- #664 : le travail en échec a été relancé à 19 h 19 (2e passage), vert. La question 4 de la fiche de l'après-midi est fermée.
+- **Alerte CodeQL n° 260 (lecteur des cookies, `main`) : `fixed` à 23 h 20**, au passage de CodeQL qui a suivi la fusion de #665.
+- `verifier-neutre` passe sur les commits de la branche.
+- CI de `main` sur `aeb497e1` (combinaison des quatre PR, jamais testée telle quelle) : à 23 h 30, 11 contrôles verts, « Test Backend » et « Parcours de démonstration » en cours. **À relire au début de la session suivante.**
+
+## Écarts avec le plan
+
+- Mesure du § 5 du plan JSON, pour l'avatar : le dépôt n'a pas d'encodeur JPEG, et le plan exclut toute dépendance. Je propose donc une borne calculée (image de 300 × 300 px non compressée, soit 270 000 octets, puis en base64) au lieu d'une vraie image. Un JPEG de cette taille est toujours plus petit. Voir la question 1.
+
+## Questions
+
+| N° | Question | Proposition | État |
+|---|---|---|---|
+| 1 | Mesure du plan JSON, avatar : borne calculée au lieu d'une image encodée | borne calculée, écrite à côté du résultat | attend le chef |
+| 2 | Mesure du plan JSON : champs sans longueur maximale dans le code (équipements d'une salle, textes d'une question de quiz, champs d'un projet de filière) | prendre la longueur de la colonne en base quand elle existe (`VARCHAR(255)` par défaut) ; pour une liste ou un `TEXT` sans borne, une valeur haute écrite dans le script et affichée avec le résultat : 20 équipements de 255 caractères ; énoncé et explication de 5 000 caractères, 8 choix de 1 000 | attend le chef |
+
+## État laissé
+
+- État des fonctions, pour `suivi.md` (le prochain coordinateur le reporte) :
+  - QUA-19, durcissement du serveur : **#642 fusionnée** (lots 1a à 5) ; mise en production à faire (production à `61fde397`), puis recette du lot 3 et vérification du profil SMTP (lot 1b) ;
+  - QUA-19, correctifs courts : **#663, #664, #665 fusionnées** ; alerte des cookies fermée ;
+  - QUA-19, limite des corps JSON : plan visé (23 h 28), mesure du § 5 à écrire, puis chiffres au chef, puis code ;
+  - EXP-08 : plan complet (plafond de Strix fixé) ; attend E3.
+- Sur GitHub : `doc/exp-08-plan-intrusion` (`a9e28c75`) et l'avenant `0f51545b` sont poussés ; `fix/qua-19-limite-corps-json` ne l'est pas.
+- Dossiers QUA-19 encore présents et non touchés ce soir : `fix-qua-19-nettoyage-textes` (#658 fusionnée), `qua-19-audit-securite`, `qua-19-codeql-faux-positifs` (#657 fusionnée), `qua-19-garde-mobile`, `qua-19-lot-b`, `qua-19-lot-c`, `qua-19-lots-3-5`. Leur ménage reste à proposer au chef, jonctions d'abord.
+
+## Reste à faire, dans l'ordre
+
+1. Relire la CI de `main` sur `aeb497e1` ; en cas de rouge, trouver si la combinaison des PR en est la cause.
+2. Plan JSON : avec les réponses aux questions 1 et 2, écrire `bench/qua-19/mesurer-corps.mjs` (données fictives), le faire lancer, porter le tableau des tailles au chef pour la question 1 du plan, puis coder (test d'abord).
+3. Après la mise en production (par le chef) : recette du lot 3 « deux adresses, deux compteurs » sur le serveur, en lecture seule et avec l'accord du chef dans la session.
+4. EXP-08, quand E3 est fusionnée.
+5. Plan de durcissement du serveur (relais intermédiaire, Traefik) : sur consigne.
+
+## Commandes pour le chef de projet
+
+```powershell
+git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\qua-19-limite-corps-json" push -u origin fix/qua-19-limite-corps-json
+```
+
+## Prompt de reprise
+
+```text
+Tu reprends l'équipe 6, sécurité de Planner (QUA-19 et EXP-08).
+Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, puis cette fiche
+(docs/sessions/2026-12-24-fix-qua-19-limite-corps-json.md, sur fix/qua-19-limite-corps-json,
+dossier travaux-planner\qua-19-limite-corps-json) et le plan visé
+docs/conception/qualite/fix-qua-19-limite-corps-json.md ; puis la note
+travaux-planner\boites\securite\2026-12-24-2233-decisions-chef-soir.md.
+Fait : #663, #664, #665 et #642 fusionnées (exception --admin du chef, 24 déc.) ; alerte CodeQL
+des cookies fermée ; plan de la limite des corps JSON visé à 23 h 28 ; plafond de Strix fixé (10 $).
+D'abord : relire la CI de main sur aeb497e1.
+Ensuite : avec les réponses du chef aux questions 1 et 2 de la fiche, écrire la mesure du § 5
+(bench/qua-19/mesurer-corps.mjs, données fictives), puis les chiffres au chef, puis le code.
+Ne prends rien d'autre sans consigne du coordinateur.
+Règles : pas de code hors du plan visé ; aucun détail d'une faille ouverte hors de
+travaux-planner\boites\securite\ ; serveur en lecture seule, après accord du chef dans ta
+session ; Strix jamais contre la production ; suivi.md non modifié ; jamais de git push ;
+aucune fusion sans consigne explicite du chef ; aucun co-auteur dans les commits.
+```
