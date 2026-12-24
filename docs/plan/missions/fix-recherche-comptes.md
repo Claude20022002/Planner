@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| État | ouverte le 2026-12-23 ; Codex la prend après sa mission en cours (EDT-09 E3a, commencée le 23 déc. à 23 h 32) |
-| Agent | Codex (VS Code) |
-| Modèle recommandé | le modèle habituel de Codex : le travail touche le serveur, le site et un filtre de portée, il demande de la rigueur plutôt que de l'invention |
-| Attribuée le | 2026-12-23, à la demande du chef, qui a choisi l'agent, le périmètre (les deux pages) et la forme (correctif sans numéro) |
+| État | ouverte le 2026-12-23 |
+| Agent | Claude Code (Opus 5.5), la session d'EDT-11, à la demande du chef (24 déc.) ; d'abord prévue pour Codex, occupé sur EDT-09 E3a |
+| Modèle recommandé | Opus 5.5 : le travail touche le serveur, le site et un filtre de portée, il demande de la rigueur |
+| Attribuée le | 2026-12-23, à la demande du chef, qui a choisi le périmètre (les deux pages) et la forme (correctif sans numéro) |
 | Module et chantier | [ADM](../modules/ADM-administration.md) · correctif, sans chantier, comme [fix-sondage-minuit](fix-sondage-minuit.md) : un défaut de l'existant, pas une fonction nouvelle |
 | Fonction | la recherche des pages Utilisateurs et Étudiants interroge le serveur sur toute la liste, au lieu de filtrer la seule page chargée · taille M |
 | Branche | `fix/recherche-comptes`, depuis `origin/main` |
@@ -52,7 +52,7 @@ L'agent ne touche pas :
 
 ## Ce qui est déjà décidé
 
-- Correctif sans numéro, sur les deux pages, confié à Codex (chef, 23 déc.).
+- Correctif sans numéro, sur les deux pages, confié d'abord à Codex (chef, 23 déc.), puis à la session Claude d'EDT-11 (chef, 24 déc.).
 - Les parcours tournent dans la CI de la PR : l'agent ne lance pas de serveur pour eux.
 - Aucune migration n'est attendue. Si un index paraît nécessaire pour la recherche, c'est une migration : elle remonte au chef, et son numéro se demande au coordinateur.
 
@@ -82,7 +82,7 @@ Règles : pas de code avant le plan validé ; questions avant toute supposition 
 la portée tient, prouvée par un test d'intégration ; un test de régression ; aucune donnée réelle ;
 git add fichier par fichier ; fiche de session à jour en fin de session, suivi.md non modifié ;
 tout est commité ; jamais de git push.
-Quand tu as fini, dépose ton rapport dans ta boîte de sortie : le coordinateur relit ta branche avant la PR.
+Quand tu as fini, dis-le : le coordinateur relit ta branche avant la PR.
 ```
 
 ## Suivi
@@ -90,3 +90,4 @@ Quand tu as fini, dépose ton rapport dans ta boîte de sortie : le coordinateur
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-23 23 h 56 | fiche écrite à la demande du chef, après la vérification du défaut dans le code | — |
+| 2026-12-24 | le chef confie le code à la session Claude d'EDT-11 ; rien n'est déposé chez Codex | — |
