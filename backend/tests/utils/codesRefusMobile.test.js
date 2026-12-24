@@ -9,7 +9,7 @@ import { rejoindreDirect } from "../../services/studio/directJoueur.js";
 import { planification } from "../../utils/erreursPlanning.js";
 import { hashPassword } from "../../utils/passwordHelper.js";
 
-const etudiant = { role: "etudiant", id_user: 7 };
+const etudiant = { role: "etudiant", id_user: 7, rolesComptes: [{ role: "etudiant" }] };
 
 const reponseDe = (traiter, req = {}) => new Promise((resolve, reject) => {
     const res = {

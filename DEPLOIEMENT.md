@@ -138,7 +138,7 @@ vers l'amont et de lecture de sa réponse. Il transmet le statut et le corps de 
 
 Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`, `code=`, `token=` ou `c=`. En recette, vérifier le masquage dans les deux journaux avec un nom de fichier fictif.
 
-1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.27-alpine`
+1. Vérifier la syntaxe sur une installation de recette avec les versions en service (`nginx:1.30.9-alpine`
    pour le site, version à relever avec `docker exec finadmintech-web-1 nginx -v` pour le VPS).
    Vérifier la configuration effective du trajet, Caddy compris, ainsi que les pages d'erreur
    héritées sur le VPS. Sur la chaîne de test, vérifier l'arrivée des premiers octets à l'amont avant
@@ -164,6 +164,10 @@ Les deux journaux d’accès masquent la chaîne de requête qui contient `nom=`
    ci-dessus, puis remettre l'image précédente avec `bash /opt/hestim/deploy/vps/deployer.sh --retour`.
    L'activation de `SUPPORTS_COURS_STOCKAGE=bibliotheque` sur l'installation du pilote relève du chef
    après validation de la recette.
+
+### Diagnostic du solveur
+
+Le solveur diagnostique par défaut les leçons incomplètes des problèmes de 300 leçons au plus. Le budget par résultat est de 200 essais, 1,5 s et 384 Kio de JSON ajouté. Pour le couper, définir `SOLVER_DIAGNOSTIC=non` dans l'environnement du solveur (`.env.docker` sous Compose). Toute autre valeur le laisse actif. Avec Compose, recréer le conteneur du solveur avec la même image pour appliquer cette variable.
 
 ### Mettre en ligne par la commande (lot ME-0b)
 

@@ -47,6 +47,8 @@
 | T-21 | Prévus, pas encore codés : candidatures, notes, frais, vacataires, familles, santé | — | santé (VSC-14) | à fixer par chaque fonction |
 | T-22 | Projets de filière, équipes et livrables (VSC-15 et VSC-15b) | étudiants ciblés, enseignants, encadrants et gestionnaires habilités | non | dernier jalon + 90 jours, sauf conservation choisie par un gestionnaire habilité |
 | T-23 | Mon stage : remises, reçus et fil (STA-05) | étudiants, référents, scolarité habilitée | non | clôture + 90 jours (visa du 18 déc.) |
+| T-24 | Assistant de planification par IA (IAG-02), **pas encore activé** | personnel de planification, enseignants ; noms d'étudiants lus sur le serveur pour bloquer un envoi | texte libre à risque | demande non conservée ; usage comme T-12 |
+| T-25 | Fiche de contact et CV de l'enseignant (MOB-22) | enseignants | texte libre et CV à risque | fiche masquée à la désactivation et effacée à l'anonymisation ; retrait du CV à tout moment |
 
 ## 2. Le détail
 
@@ -139,17 +141,22 @@
 - **Conservation** : fin de l'année plus 90 jours, sauf un quiz noté versé aux notes (R-8, décidée le 11 déc., pas encore codée).
 
 ### T-14 · Annonces, notifications, push
-- **Données** : annonces (auteur, corps, pièces jointes gardées en base), qui les a lues ; notifications (titre, texte, lien, lue) ; jetons push et plateforme — `Annonce.js`, `AnnonceDestinataire.js`, `AnnoncePieceJointe.js`, `Notification.js`, `PushToken.js`.
+- **Données** : annonces (auteur, corps, pièces jointes gardées en base, copie de la signature choisie), qui les a lues ; signatures de service (service, texte libre, téléphone et e-mail facultatifs, état actif) ; notifications (titre, texte, lien, lue) ; jetons push et plateforme — `Annonce.js`, `AnnonceDestinataire.js`, `AnnoncePieceJointe.js`, `SignatureAnnonce.js`, `Notification.js`, `PushToken.js`.
 - **Base proposée** : b ou d ; RGPD 6-1-b ou 6-1-e.
 - **Hors de l'installation** : courriel (corps de l'annonce, nom de l'auteur) ; push par Expo, puis Google ou Apple : texte générique par défaut, texte complet avec `PUSH_CONTENU=complet`.
-- **Conservation** : notifications 12 mois ; annonces, fin de l'année plus 90 jours (R-10, décidée le 11 déc., pas encore codée).
+- **Conservation** : notifications 12 mois ; annonces et leur copie de signature, fin de l'année plus 90 jours (R-10, décidée le 11 déc., pas encore codée).
 
 ### T-15 · Demandes et documents délivrés
+- **Finalité**. Instruire les demandes de l'étudiant et du personnel, délivrer les documents de l'école et permettre de vérifier les attestations. La finalité pour le personnel est à confirmer par l'école avec son juriste.
 - **Données** : demandes (usage, état, motifs) et leurs étapes ; documents délivrés (contenu figé, empreinte, **code de vérification**, révocation, archive) — `documents.js`.
 - Le PDF privé déposé et la date de disponibilité au guichet font partie de la demande. La confirmation du règlement des frais ajoute l'auteur et l'heure dans la frise.
+- Pour le personnel, la demande enregistre le profil, l'identité du titulaire liée au compte, la référence de dépôt, la période de travail ou le texte libre, la frise et, selon la remise, le PDF privé ou l'attestation nominative figée.
 - **Base proposée** : b ou d, ou a si une loi impose le document ; RGPD 6-1-b, 6-1-c ou 6-1-e.
 - **Destinataires** : la scolarité ; l'étudiant ; un tiers qui vérifie un document avec son code (seulement les champs publics du modèle, `ModeleDocument.champs_publics`).
 - **Conservation** : 5 ans après l'année close, en attendant l'avis du juriste (R-11, décidée le 11 déc., pas encore codée) ; la « validité » d'un document n'est pas sa durée de conservation (R-11). Un compte anonymisé ne reçoit plus de document (`COMPTE_ANONYMISE`).
+- Pour le personnel, la base et la durée sont à confirmer par l'école avec son juriste. La proposition est de compter à partir de la clôture de l'année scolaire du dossier clos ou, pour une attestation, de l'année de délivrance. La direction examine les dossiers sans année de clôture identifiable.
+- L'enseignant lit ses demandes et les documents qui lui sont délivrés. La direction habilitée traite les dossiers et accède aux archives. Le tiers détenteur du code de travail voit le statut, le type, le nom de l'école, la date de délivrance et, s'il y a lieu, la date de révocation.
+- L'anonymisation retire les demandes du compte, leurs frises et leurs PDF. Elle détache les attestations du compte et conserve le contenu scellé et son archive jusqu'à l'échéance de conservation. La purge à échéance et les sauvegardes suivent R-11 et T-20. Les copies exportées relèvent des règles de l'école.
 
 ### T-16 · Stages : offres, conventions, tuteurs, présences
 - **Données** : offres (entreprise, **contact de l'entreprise**) ; conventions (étudiant, entreprise, missions, dates, statut, référent, **jeton de suivi** donné au tuteur) ; **tuteurs** (nom, fonction, courriel, téléphone) ; présences et jalons du stage — `OffreStage.js`, `stages.js`.
@@ -196,6 +203,25 @@ Candidatures (INS-01, plan validé : case « j'ai 18 ans, ou mon représentant l
 - **Destinataires**. L’étudiant de la convention ; le référent assigné et actif ; la scolarité habilitée pour les états et l’attestation papier. Pièces privées dans la base de l’école. Le journal T-02 garde l’action et les identifiants techniques, jamais le texte ni le nom de fichier.
 - **Conservation**. Fichiers, reçus et fil effacés 90 jours après la clôture (visa du chef du 18 déc.). Les échéances restent pour calculer cette clôture. Convention, présences et jalons suivent T-16.
 
+### T-24 · Assistant de planification par IA
+
+État : **prévu, pas encore activé**. Le code de l'étape 1 (IAG-02) prépare l'envoi et le teste sur un client simulé ; l'assistant ne s'active qu'avec le choix du fournisseur (QJE-07) et l'interrupteur de l'école (QJE-16), éteint par défaut. Plan : [IAG-02](../conception/ia/iag-02-assistant-planification.md), questions 3, 11, 19, 21 et 36.
+
+- **Finalité** : comprendre une demande du personnel de planification, écrite en langage naturel (« M. X ne peut plus enseigner le mardi matin »), pour que Planner propose des changements que la personne relit et applique.
+- **Données** : la demande saisie ; l'annuaire de l'école lu sur le serveur (noms d'enseignants, d'étudiants, de groupes et de filières : ni courriel, ni téléphone, ni identifiant d'étudiant), seulement pour poser les repères et bloquer un envoi ; la table repère → identifiants, en mémoire pendant la demande — `backend/services/assistantPlanification/`.
+- **Base proposée** : b (contrat entre l'école et Planner, organisation des cours) ou e (intérêt légitime de l'école à planifier) ; RGPD 6-1-b ou 6-1-f. À confirmer par l'école et son juriste ; pour une école dont des élèves sont mineurs, **avis juridique avant l'activation** (IAG-02, question 4).
+- **Hors de l'installation** : le fournisseur d'IA reçoit la demande **après pseudonymisation** (noms d'enseignants, de groupes et de filières remplacés par des repères ENS-1, GRP-1, FIL-1 ; courriels et téléphones retirés), la date du jour, les bornes de l'année et la liste des repères cités. **Une demande qui contient le nom d'un étudiant est bloquée** : rien ne part. **Ne part jamais** : nom ou identifiant d'étudiant, nom d'enseignant, motif d'une indisponibilité saisi dans Planner, emploi du temps, table des repères, clé. Le reste de la phrase part tel quel : un motif de santé écrit par la personne partirait, ce que l'aperçu montré avant l'envoi lui dit.
+- **Donnée sensible** : texte libre à risque (motif de santé écrit dans la demande), comme T-04 et T-05.
+- **Conservation** : la demande et la conversation **ne sont pas conservées** (IAG-02, question 11) ; l'usage (jetons, durée, modèle) suit T-12 ; un envoi bloqué se journalise **sans son texte** (T-02).
+
+### T-25 · Fiche de contact de l'enseignant
+
+- **Finalité**. Permettre aux étudiants de joindre leur enseignant et de consulter le CV qu'il choisit de partager. [Plan MOB-22](../conception/application/mob-22-fiche-enseignant-et-cours.md)
+- **Données**. E-mail de contact, liens LinkedIn et site, présentation, bureau, heures de réception et choix de montrer la photo du compte. Le CV facultatif est un PDF de 5 Mo au plus dans le stockage privé MinIO de l'école. `FicheEnseignant` conserve la clé du PDF et la date du dernier dépôt. La photo affichée est limitée à 40 Ko après décodage.
+- **Base proposée**. Consentement retirable sans perte, à confirmer par l'école avec son juriste (loi 09-08, art. 4 et RGPD, art. 6-1-a).
+- **Destinataires**. L'enseignant consulte et modifie sa fiche. Les étudiants de ses groupes lisent les champs partagés et téléchargent le CV depuis le cours. L'application peut garder la fiche pour la lecture hors ligne et l'efface à la déconnexion. Le PDF se télécharge à la demande. Le traitement n'envoie aucune donnée à un tiers et ne journalise ni la fiche ni le CV.
+- **Conservation et droits**. L'enseignant peut vider ses champs, masquer la photo et remplacer ou retirer le CV. Le retrait efface le PDF et ses métadonnées. Un compte désactivé cesse d'apparaître aux étudiants. L'anonymisation efface le PDF avant de supprimer la fiche. L'export est prévu avec EP-12.
+
 ## 3. Durées décidées le 11 déc.
 
 Ces durées étaient des propositions ; **le chef les a toutes retenues le 11 déc.** Elles ne sont pas encore codées (fonction à créer : [conformite.md](../plan/conformite.md), § 10). L'école les confirme avec son juriste : les obligations d'archives scolaires peuvent imposer plus long.
@@ -235,7 +261,7 @@ Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js
 | T-11 | `Questionnaire` (studio.js), `QuestionQuiz` (studio.js), `SessionQuiz` (studio.js), `TentativeQuiz` (studio.js), `QuizPartie`, `QuizResultat`, `JoueurDirect` (quizDirect.js), `ReponseDirect` (quizDirect.js), `OidcPayload` |
 | T-12 | `GenerationQuiz`, `UsageIaQuiz` (studio.js), `MediaQuiz` (studio.js) |
 | T-13 | `JeuEtatDefi`, `JeuModule`, `JeuProfil`, `JeuProgression`, `SessionJeu` (sessionsJeu.js), `ParticipationJeu` (sessionsJeu.js), `PropositionJeu` (sessionsJeu.js) |
-| T-14 | `Annonce`, `AnnonceDestinataire`, `AnnoncePieceJointe`, `Notification`, `PushToken` |
+| T-14 | `Annonce`, `AnnonceDestinataire`, `AnnoncePieceJointe`, `SignatureAnnonce`, `Notification`, `PushToken` |
 | T-15 | `DemandeDocument`, `EtapeDemandeDocument`, `FichierDemandeDocument`, `DocumentDelivre` (documents.js) |
 | T-16 | `OffreStage`, `ConventionStage` (stages.js), `TuteurStage` (stages.js), `PresenceStage` (stages.js), `JalonStage` (stages.js) |
 | T-17 | `AvisStage` (stages.js), `AncienEleve` (stages.js) |
@@ -243,6 +269,7 @@ Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js
 | T-19 | `DocumentBibliotheque` (bibliotheque.js), `NoteDocument` (bibliotheque.js), `TelechargementDocument` (bibliotheque.js) |
 | T-22 | `ProjetFiliere`, `JalonProjetFiliere`, `CibleProjetFiliere`, `FichierProjetFiliere`, `EquipeProjetFiliere`, `MembreEquipeProjetFiliere`, `RenduProjetFiliere`, `FichierRenduProjetFiliere` |
 | T-23 | `RemiseStage` (remisesStage.js), `FichierRemiseStage` (remisesStage.js), `MessageStage` (remisesStage.js) |
+| T-25 | `FicheEnseignant` |
 | aucun | `AnneeUniversitaire`, `Campus`, `ConfigurationEtablissement`, `ContrainteDeclaree`, `Cours`, `CoursComposante`, `Creneau`, `Enseignement`, `EnseignementGroupe`, `Filiere`, `Groupe`, `ParametrePlanning`, `Periode`, `Salle`, `SessionExamenGroupe`, `SessionExamenSalle`, `TrajetCampus`, `ValeurParametre`, `ConflitAffectation`, `ModeleDocument` (documents.js) |
 
 « aucun » : aucune donnée personnelle, sauf l'identifiant d'un compte responsable ou auteur (`Cours.id_responsable`) et l'adresse de réponse de l'école (`ConfigurationEtablissement`).

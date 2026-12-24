@@ -11,6 +11,8 @@ const classeAutorisee = jest.fn();
 jest.unstable_mockModule("../../services/cours/droits.js", () => ({
     classeAutorisee, chargerClasse: jest.fn(), groupesVisiblesPar: jest.fn(),
     peutVoirLecteurs: jest.fn(), etudiantsDuReleve: jest.fn(),
+    // Ces cas n'ouvrent que des supports : aucun n'appelle la modération
+    modereClasse: jest.fn(() => false),
 }));
 
 const { ouvrirSupport } = await import("../../services/cours/supports.js");

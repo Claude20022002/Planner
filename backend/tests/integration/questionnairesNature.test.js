@@ -1,12 +1,14 @@
+// Questionnaires du studio et migration de leur nature.
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { ConfigurationEtablissement, SessionQuiz } from "../../models/index.js";
+import { ConfigurationEtablissement, QuestionQuiz, SessionQuiz } from "../../models/index.js";
 import { oublierIdentite } from "../../services/etablissement/identite.js";
 import sequelize from "../../config/db.js";
 
 /**
  * QJE-14a : interrupteur éteint, quiz noté inchangé, collègue 404, nature figée,
  * session réelle de questionnaire refusée, essai de l'auteur permis.
+ * QJE-14b, étape 1 : capacité, détail fermé, position, ordre et sections, passage en anonyme.
  */
 
 let prof;
@@ -25,7 +27,7 @@ const jourDe = (valeur) => {
 };
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     prof = await createUser("enseignant");
     collegue = await createUser("enseignant");
     [p, c] = await Promise.all([loginAs(prof), loginAs(collegue)]);
@@ -119,6 +121,116 @@ describe("Nature des questionnaires", () => {
         });
         expect(ecriture.status).toBe(403);
         expect(ecriture.body.code).toBe("QUESTIONNAIRES_FERMES");
+    });
+
+    test("capacité, détail fermé, quiz noté encore lisible, collègue 404", async () => {
+        await interrupteur(false);
+        const fermee = await p.get("/api/studio-quiz/capacite");
+        expect(fermee.status).toBe(200);
+        expect(fermee.body).toEqual({ questionnaires_ouverts: false });
+        const liste = await p.get("/api/studio-quiz/questionnaires");
+        expect(Array.isArray(liste.body)).toBe(true);
+
+        const quiz = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Interrogation de routage" });
+        expect((await p.get(`/api/studio-quiz/questionnaires/${quiz.body.id_questionnaire}`)).status).toBe(200);
+
+        await interrupteur(true);
+        expect((await p.get("/api/studio-quiz/capacite")).body).toEqual({ questionnaires_ouverts: true });
+        const avis = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Avis sur un atelier", nature: "questionnaire" });
+        const id = avis.body.id_questionnaire;
+        expect((await p.get(`/api/studio-quiz/questionnaires/${id}`)).status).toBe(200);
+        expect((await c.get(`/api/studio-quiz/questionnaires/${id}`)).status).toBe(404);
+
+        await interrupteur(false);
+        const detail = await p.get(`/api/studio-quiz/questionnaires/${id}`);
+        expect(detail.status).toBe(403);
+        expect(detail.body.code).toBe("QUESTIONNAIRES_FERMES");
+        expect((await c.get(`/api/studio-quiz/questionnaires/${id}`)).status).toBe(404);
+        expect((await p.get(`/api/studio-quiz/questionnaires/${quiz.body.id_questionnaire}`)).status).toBe(200);
+    });
+
+    test("position facultative : insertion, ajout en fin, hors bornes sans écriture, collègue 404", async () => {
+        const quiz = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Ordre des questions" });
+        const id = quiz.body.id_questionnaire;
+        const une = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Première question", points: 1, donnees: { reponse: true } });
+        const deux = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Deuxième question", points: 1, donnees: { reponse: false } });
+        expect(une.body.ordre).toBe(0);
+        expect(deux.body.ordre).toBe(1);
+
+        const milieu = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Question du milieu", points: 1, position: 1, donnees: { reponse: true } });
+        expect(milieu.status).toBe(201);
+        expect(milieu.body.ordre).toBe(1);
+        const detail = await p.get(`/api/studio-quiz/questionnaires/${id}`);
+        expect(detail.body.questions.map((q) => q.enonce)).toEqual(["Première question", "Question du milieu", "Deuxième question"]);
+
+        const hors = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Hors bornes", points: 1, position: 9, donnees: { reponse: true } });
+        expect(hors.status).toBe(400);
+        expect((await QuestionQuiz.count({ where: { id_questionnaire: id } }))).toBe(3);
+        const texte = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Position texte", points: 1, position: "1", donnees: { reponse: true } });
+        expect(texte.status).toBe(400);
+        expect((await QuestionQuiz.count({ where: { id_questionnaire: id } }))).toBe(3);
+        expect((await c.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "vrai_faux", enonce: "Chez le collègue", points: 1, position: 0, donnees: { reponse: true } })).status).toBe(404);
+    });
+
+    test("ordre et sections : ids seul inchangé, déplacement atomique, saut refusé sans écriture partielle", async () => {
+        await interrupteur(true);
+        const avis = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Saut entre sections", nature: "questionnaire" });
+        const id = avis.body.id_questionnaire;
+        const s1 = await p.send("post", `/api/studio-quiz/questionnaires/${id}/sections`, { titre: "Participation" });
+        const s2 = await p.send("post", `/api/studio-quiz/questionnaires/${id}/sections`, { titre: "Suite" });
+        const q1 = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, {
+            type: "choix_unique", enonce: "As-tu participé ?", id_section: s1.body.id_section,
+            donnees: { options: [{ id: "o1", texte: "Oui" }, { id: "o2", texte: "Non" }] },
+            sauts: { o2: { vers: "section", id_section: s2.body.id_section } },
+        });
+        const q2 = await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, {
+            type: "numerique", enonce: "Combien de tables ?", id_section: s2.body.id_section, donnees: { unite: "" },
+        });
+        expect(q1.status).toBe(201);
+
+        const idsSeuls = await p.send("put", `/api/studio-quiz/questionnaires/${id}/ordre`, { ids: [q2.body.id_question, q1.body.id_question] });
+        expect(idsSeuls.status).toBe(200);
+        expect(idsSeuls.body.questions.map((q) => q.id_question)).toEqual([q2.body.id_question, q1.body.id_question]);
+        expect(idsSeuls.body.questions.find((q) => q.id_question === q1.body.id_question).id_section).toBe(s1.body.id_section);
+
+        const refuse = await p.send("put", `/api/studio-quiz/questionnaires/${id}/ordre`, {
+            ids: [q1.body.id_question, q2.body.id_question],
+            sections: { [q1.body.id_question]: s2.body.id_section },
+        });
+        expect(refuse.status).toBe(400);
+        expect(refuse.body.code).toBe("SAUT_EN_ARRIERE");
+        expect(refuse.body.message).toMatch(/Suite/);
+        const apres = await p.get(`/api/studio-quiz/questionnaires/${id}`);
+        expect(apres.body.questions.find((q) => q.id_question === q1.body.id_question).id_section).toBe(s1.body.id_section);
+        expect(apres.body.questions.map((q) => q.id_question)).toEqual([q2.body.id_question, q1.body.id_question]);
+
+        const deplace = await p.send("put", `/api/studio-quiz/questionnaires/${id}/ordre`, {
+            ids: [q1.body.id_question, q2.body.id_question],
+            sections: { [q2.body.id_question]: s1.body.id_section },
+        });
+        expect(deplace.status).toBe(200);
+        expect(deplace.body.questions.map((q) => q.id_question)).toEqual([q1.body.id_question, q2.body.id_question]);
+        expect(deplace.body.questions.find((q) => q.id_question === q2.body.id_question).id_section).toBe(s1.body.id_section);
+
+        expect((await c.send("put", `/api/studio-quiz/questionnaires/${id}/ordre`, { ids: [q1.body.id_question, q2.body.id_question] })).status).toBe(404);
+    });
+
+    test("passage en anonyme refusé s'il reste une réponse rédigée, sans écriture", async () => {
+        await interrupteur(true);
+        const avis = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Avis nominatif", nature: "questionnaire", anonyme: false });
+        const id = avis.body.id_questionnaire;
+        await p.send("post", `/api/studio-quiz/questionnaires/${id}/questions`, { type: "reponse_courte", enonce: "Votre nom d'atelier ?", donnees: {} });
+        const refuse = await p.send("put", `/api/studio-quiz/questionnaires/${id}`, { anonyme: true });
+        expect(refuse.status).toBe(400);
+        expect(refuse.body.code).toBe("TYPE_INTERDIT_EN_ANONYME");
+        expect(refuse.body.message).toMatch(/1/);
+        expect((await p.get(`/api/studio-quiz/questionnaires/${id}`)).body.anonyme).toBe(false);
+
+        const propre = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Avis sans texte", nature: "questionnaire" });
+        await p.send("post", `/api/studio-quiz/questionnaires/${propre.body.id_questionnaire}/questions`, { type: "numerique", enonce: "Combien de places ?", donnees: {} });
+        const ok = await p.send("put", `/api/studio-quiz/questionnaires/${propre.body.id_questionnaire}`, { anonyme: true });
+        expect(ok.status).toBe(200);
+        expect(ok.body.anonyme).toBe(true);
     });
 
     test("la migration 0084 se retire puis se rejoue", async () => {

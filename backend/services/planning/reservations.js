@@ -19,13 +19,13 @@ import { lireParametre } from "./referentiel.js";
 import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
+import { aDroit } from "../habilitations/matrice.js";
 
 /**
  * Réservations de salles hors cours (phase P5). Une demande ne bloque rien tant qu'elle n'est
  * pas validée ; elle est vérifiée à la demande puis de nouveau à la validation, avec les mêmes
- * occupations que les séances (séances, réservations validées, examens). L'administration
- * peut forcer en justifiant. Une réunion dans une salle ouverte aux enseignants (ou sans salle)
- * est validée d'office ; une réservation faite par l'administration aussi.
+ * occupations que les séances (séances, réservations validées, examens). Le responsable
+ * des salles peut forcer en justifiant.
  */
 
 const hhmm = (h) => String(h).slice(0, 5);
@@ -136,9 +136,14 @@ export const validerReservation = async (resa, { transaction, verrouiller = fals
     return { violations, bloquant: violations.some((v) => v.bloquant) };
 };
 
-const echouerSiBloquant = (violations, { user, forcer, justification }) => {
+export const verifierDroitReservation = (user, type, forcer = false) => {
+    const droit = type === "examen" && !forcer ? "reservations.examens" : "reservations.gerer";
+    if (!aDroit(user, droit)) throw new ErreurMetier("Votre rôle ne permet pas cette action sur la réservation", 403, "DROIT_REQUIS");
+};
+
+const echouerSiBloquant = (violations, { forcer, justification }) => {
     if (!violations.some((v) => v.bloquant)) return false;
-    if (violations.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+    if (violations.some((v) => v.forceable === false) || !forcer) throw new ViolationsBloquantes(violations);
     if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi la réservation est enregistrée malgré les règles", 400);
     return true;
 };
@@ -164,18 +169,15 @@ const notifierDemandeur = (reservation, titre, message, type = "info") =>
 
 const libelle = (r) => `« ${r.titre} » le ${r.date} de ${hhmm(r.heure_debut)} à ${hhmm(r.heure_fin)}${r.salle ? ` en ${r.salle.nom_salle}` : ""}`;
 
-/**
- * Crée une réservation (demande). Validée d'office si l'administration la crée, ou s'il s'agit
- * d'une réunion dans une salle ouverte aux enseignants (ou sans salle).
- */
+/** Crée et valide une réservation après contrôle des droits et des occupations. */
 export const creerReservation = async ({ donnees, participants = [], user, forcer = false, justification = null }) => {
+    verifierDroitReservation(user, donnees.type, forcer);
     const resultat = await sequelize.transaction(async (transaction) => {
-        // Un rattrapage porte sur une séance de l'enseignant ; son groupe y participe d'office
+        // Un rattrapage porte sur une séance ; son groupe et son enseignant y participent d'office.
         const liste = [...participants];
         if (donnees.type === "rattrapage") {
             const origine = donnees.id_affectation_origine ? await Affectation.findByPk(donnees.id_affectation_origine, { transaction }) : null;
             if (!origine) throw new ErreurMetier("Un rattrapage précise la séance à rattraper", 400);
-            if (user.role !== "admin" && origine.id_user_enseignant !== user.id_user) throw new ErreurMetier("Vous ne pouvez rattraper que vos propres séances", 403);
             if (!liste.some((p) => Number(p.id_groupe) === origine.id_groupe)) liste.push({ id_groupe: origine.id_groupe, role: "etudiant" });
             if (!liste.some((p) => Number(p.id_user) === origine.id_user_enseignant)) liste.push({ id_user: origine.id_user_enseignant, role: "intervenant" });
         }
@@ -183,16 +185,14 @@ export const creerReservation = async ({ donnees, participants = [], user, force
         if (donnees.type === "reunion" && !liste.some((p) => Number(p.id_user) === user.id_user)) liste.push({ id_user: user.id_user, role: "participant" });
 
         const { violations } = await validerReservation({ ...donnees, participants: liste }, { transaction, verrouiller: true });
-        const force = echouerSiBloquant(violations, { user, forcer, justification });
-
-        const salle = donnees.id_salle ? await Salle.findByPk(donnees.id_salle, { transaction }) : null;
-        const valideeDOffice = user.role === "admin" || (donnees.type === "reunion" && (!salle || salle.reservable_par === "enseignants"));
+        const force = echouerSiBloquant(violations, { forcer, justification });
         const reservation = await Reservation.create(
             {
                 ...donnees,
                 id_demandeur: user.id_user,
-                statut: valideeDOffice ? "validee" : "demandee",
-                ...(valideeDOffice ? { id_valideur: user.id_user, date_validation: new Date() } : {}),
+                statut: "validee",
+                id_valideur: user.id_user,
+                date_validation: new Date(),
                 force,
                 justification_force: force ? justification.trim() : null,
             },
@@ -206,16 +206,7 @@ export const creerReservation = async ({ donnees, participants = [], user, force
     });
 
     const r = resultat.reservation;
-    if (r.statut === "validee") await notifierParticipants(r, "Nouvelle réservation", `Vous êtes concerné par ${libelle(r)}.`);
-    else {
-        const { notifierAdministrateurs } = await import("../../utils/notificationHelper.js");
-        await notifierAdministrateurs({
-            titre: "Réservation à valider",
-            message: `${nomComplet(r.demandeur)} demande ${libelle(r)}.`,
-            type_notification: "info",
-            lien: "/gestion/reservations",
-        }).catch(() => {});
-    }
+    await notifierParticipants(r, "Nouvelle réservation", `Vous êtes concerné par ${libelle(r)}.`);
     return resultat;
 };
 
@@ -224,12 +215,13 @@ export const validerDemande = async ({ id, user, forcer = false, justification =
     const resultat = await sequelize.transaction(async (transaction) => {
         const reservation = await charger(id, transaction);
         if (!reservation) throw new ErreurMetier("Réservation non trouvée", 404);
+        verifierDroitReservation(user, reservation.type, forcer);
         if (reservation.statut !== "demandee") throw new ErreurMetier(`Cette réservation est déjà ${reservation.statut}`, 400);
         const { violations } = await validerReservation(
             { ...reservation.get({ plain: true }), participants: reservation.participants },
             { transaction, verrouiller: true }
         );
-        const force = echouerSiBloquant(violations, { user, forcer, justification });
+        const force = echouerSiBloquant(violations, { forcer, justification });
         await reservation.update(
             { statut: "validee", id_valideur: user.id_user, date_validation: new Date(), force, justification_force: force ? justification.trim() : null },
             { transaction }
@@ -243,9 +235,10 @@ export const validerDemande = async ({ id, user, forcer = false, justification =
 };
 
 export const refuserDemande = async ({ id, user, motif }) => {
-    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif du refus", 400);
     const reservation = await charger(id);
     if (!reservation) throw new ErreurMetier("Réservation non trouvée", 404);
+    verifierDroitReservation(user, reservation.type);
+    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif du refus", 400);
     if (reservation.statut !== "demandee") throw new ErreurMetier(`Cette réservation est déjà ${reservation.statut}`, 400);
     await reservation.update({ statut: "refusee", motif_refus: motif.trim(), id_valideur: user.id_user, date_validation: new Date() });
     await notifierDemandeur(reservation, "Réservation refusée", `Votre demande ${libelle(reservation)} est refusée : ${motif.trim()}`, "warning");
@@ -255,7 +248,7 @@ export const refuserDemande = async ({ id, user, motif }) => {
 export const annulerReservation = async ({ id, user }) => {
     const reservation = await charger(id);
     if (!reservation) throw new ErreurMetier("Réservation non trouvée", 404);
-    if (user.role !== "admin") throw new ErreurMetier("Seule l'administration peut annuler une réservation", 403);
+    verifierDroitReservation(user, reservation.type);
     if (["annulee", "refusee"].includes(reservation.statut)) throw new ErreurMetier(`Cette réservation est déjà ${reservation.statut}`, 400);
     const etaitValidee = reservation.statut === "validee";
     await reservation.update({ statut: "annulee" });

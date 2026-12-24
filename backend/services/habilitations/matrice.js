@@ -75,6 +75,7 @@ export const DROITS = Object.freeze({
     "filieres.ecrire": ecrire(PED_ECOLE),
     "filieres.responsables": ecrire(SYS),
     "referentiel.ecrire": ecrire(PED, SCO),
+    "enseignements.lire": lire(PED, DIR, OBS),
     "preparation.lire": lire(PED, DIR, SCO, PLN, OBS),
     "preparation.ecrire": ecrire(PED),
 
@@ -82,6 +83,9 @@ export const DROITS = Object.freeze({
     "enseignants.lire": lire(ENS, DIR, SCO, PED, PLN, INT, SAL),
     "enseignants.ecrire": ecrire(PED_ECOLE),
     "enseignants.charges": lire(PED, DIR),
+    "enseignants.fiche": lire(DIR, SCO, PED),
+    "enseignants.competences.lire": lire(ENS, DIR, PED),
+    "enseignants.disponibilite": lire(PLN, PED),
     "etudiants.lire": lire(SCO, DIR, PED, VIE),
     "etudiants.ecrire": ecrire(SCO),
     "appartenances.ecrire": ecrire(SCO),
@@ -92,7 +96,9 @@ export const DROITS = Object.freeze({
     // Salles, campus, réservations
     "salles.ecrire": ecrire(SAL),
     "reservations.lire": lire(SAL, DIR, PLN),
+    "reservations.consulter": lire(SAL, DIR),
     "reservations.gerer": ecrire(SAL),
+    "reservations.examens": ecrire(SAL, PED_ECOLE),
 
     // Planification : le rôle 4 lit sa portée et envoie le mois (V13, A3) ; le rôle 9 écrit, génère
     // et publie dans sa portée ; la direction valide (EDT-10, A4)
@@ -107,13 +113,16 @@ export const DROITS = Object.freeze({
     "edt_mensuel.publier": ecrire(PED, PLN_ECOLE),
     "edt_mensuel.etat": lire(PED, DIR, PLN),
     "conflits.lire": lire(PED_ECOLE, DIR, PLN_ECOLE),
+    "conflits.consulter": lire(DIR, PLN_ECOLE),
     "conflits.gerer": ecrire(PLN_ECOLE),
     "examens.lire": lire(DIR, SCO, PLN_ECOLE, INT),
+    "examens.consulter": lire(DIR, SCO, PLN_ECOLE),
     "examens.gerer": ecrire(PLN_ECOLE),
 
     // Changements : reports, imprévus, disponibilités (V11 : la part du rôle 4 passe au rôle 9)
     "changements.traiter": ecrire(SCO, PLN_ECOLE),
     "changements.demander": ecrire(ENS, INT),
+    "changements.demandes_autrui": ecrire(SCO),
     "imprevus.salles": ecrire(SCO, SAL),
     // V13 : le responsable pédagogique lit les disponibilités pour répartir les cours, le rôle 9 les gère
     "disponibilites.lire": lire(PED, PLN_ECOLE),
@@ -148,6 +157,8 @@ export const DROITS = Object.freeze({
     "espace_cours.lire": lire(ENS, PED, DIR, INT, VIE, OBS, ETU),
     "espace_cours.ecrire": ecrire(ENS, PED),
     "devoirs.lire": lire(ENS, PED),
+    // R87 et R91 : donner un devoir et le supprimer restent à l'enseignant seul (le rôle 4 lit)
+    "devoirs.ecrire": ecrire(ENS),
     "devoirs.rendre": ecrire(ETU),
     "sondages.repondre": ecrire(ETU),
 
@@ -156,6 +167,7 @@ export const DROITS = Object.freeze({
     "jeux.jouer": ecrire(ENS, INT, ETU),
     "activites.lire": lire(ENS, INT, ETU),
     "services.repondre": ecrire(ENS, INT),
+    "stages.offres.lire": lire(SYS, SCO, ENS, ETU),
 
     // Observateur (A9) : lecture seule, dans sa portée, jamais de donnée nominative d'étudiant
     "observation.lire": lire(OBS_ECOLE),
@@ -197,17 +209,21 @@ export const droitSansPortee = (user, droit) =>
 
 /**
  * Portées qui comptent pour ce droit (§ 4.3 : « chaque rôle a ses propres portées ») : celles des
- * rôles en cours du compte qui donnent le droit, que l'entrée soit nue (`resp_planification`) ou
- * réservée à la portée école (`resp_planification:ecole`). Un compte responsable pédagogique d'une
- * filière et responsable de planification d'une autre n'agit sur les séances que de la seconde,
- * alors que la lecture réunit les portées des deux.
+ * rôles en cours du compte qui donnent le droit. Une entrée nue (`resp_planification`) compte toutes
+ * les portées du rôle ; une entrée réservée à la portée école (`resp_planification:ecole`) ne compte
+ * que ses portées école. Un compte responsable pédagogique d'une filière et responsable de
+ * planification d'une autre n'agit sur les séances que de la seconde, alors que la lecture réunit
+ * les portées des deux.
  */
 export const porteesDuDroit = (user, droit) => {
     const roles = codesRoles(user);
-    const portants = definition(droit).roles
-        .map((entree) => roleDeLEntree(entree))
-        .filter((role, position, liste) => ROLES_A_PORTEE.includes(role) && roles.includes(role) && liste.indexOf(role) === position);
-    return portants.flatMap((role) => porteesDe(user, role));
+    const entrees = definition(droit).roles;
+    return [...new Set(entrees.map(roleDeLEntree))]
+        .filter((role) => ROLES_A_PORTEE.includes(role) && roles.includes(role))
+        .flatMap((role) => {
+            const nue = entrees.includes(role);
+            return porteesDe(user, role).filter((p) => nue || p.type === "ecole");
+        });
 };
 
 /** Liste des droits du compte (pour /api/auth/me : affichage seul, le serveur revérifie). */

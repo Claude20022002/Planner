@@ -20,28 +20,34 @@ import {
     validateEnseignementUpdate,
     validateService,
 } from "../middleware/index.js";
-import { autoriserFiliere, filiereDuCorps, requireAdminOuResponsable } from "../services/planning/droits.js";
-import { filiereDeLEnseignement, filieresDeLaFusion } from "../services/planning/resolveursFiliere.js";
+import { exigerDroit, exigerPortee } from "../middleware/habilitationMiddleware.js";
+import { couplesApresModificationEnseignement, couplesDeLaFiliere, couplesDeLaFusion, couplesDeLEnseignement } from "../middleware/porteeReferentiel.js";
 
 const router = express.Router();
 
-// Enseignements (composante × groupes) : administration, et responsables pour leurs filières
-router.use(authenticateToken, requireAdminOuResponsable);
+// Préparation du semestre (ADM-01, R118 à R127). Direction, PED et OBS lisent, PED et OBS dans leur portée.
+router.use(authenticateToken);
 
-const surSaFiliere = autoriserFiliere(filiereDeLEnseignement);
+// Écriture : rôle 4 seulement, et l'enseignement doit être dans sa portée (404 hors portée)
+const ecriture = exigerDroit("preparation.ecrire");
+const portee = (resoudre) => exigerPortee("preparation.ecrire", resoudre);
+const surEnseignement = portee(couplesDeLEnseignement);
 
-router.get("/", asyncHandler(getEnseignements));
-// Sans filière précisée, la génération porte sur toute l'école : administration seulement
-router.post("/generer", validateGenerationEnseignements, autoriserFiliere(filiereDuCorps), asyncHandler(genererDepuisMaquette));
-router.post("/fusionner", validateFusionEnseignements, autoriserFiliere(filieresDeLaFusion), asyncHandler(fusionner));
-router.post("/:id/scinder", surSaFiliere, asyncHandler(scinder));
-router.put("/:id", validateEnseignementUpdate, surSaFiliere, asyncHandler(updateEnseignement));
-router.delete("/:id", surSaFiliere, asyncHandler(deleteEnseignement));
+router.get("/", exigerDroit("enseignements.lire"), asyncHandler(getEnseignements));
+// La génération couvre tous les niveaux de la filière ou de l'école.
+router.post(
+    "/generer", ecriture, validateGenerationEnseignements,
+    portee((req) => couplesDeLaFiliere(req.body.id_filiere)), asyncHandler(genererDepuisMaquette),
+);
+router.post("/fusionner", ecriture, validateFusionEnseignements, portee(couplesDeLaFusion), asyncHandler(fusionner));
+router.post("/:id/scinder", ecriture, surEnseignement, asyncHandler(scinder));
+router.put("/:id", ecriture, validateEnseignementUpdate, portee(couplesApresModificationEnseignement), asyncHandler(updateEnseignement));
+router.delete("/:id", ecriture, surEnseignement, asyncHandler(deleteEnseignement));
 
-// Services : enseignants proposés sur l'enseignement (principal ou co-enseignant)
-router.get("/:id/candidats", surSaFiliere, asyncHandler(getCandidats));
-router.post("/:id/enseignants", validateService(true), surSaFiliere, asyncHandler(ajouterEnseignant));
-router.put("/:id/enseignants/:idUser", validateService(false), surSaFiliere, asyncHandler(modifierService));
-router.delete("/:id/enseignants/:idUser", surSaFiliere, asyncHandler(retirerEnseignant));
+// Services : enseignants proposés sur l'enseignement (principal ou co-enseignant), rôle 4 dans sa portée
+router.get("/:id/candidats", ecriture, surEnseignement, asyncHandler(getCandidats));
+router.post("/:id/enseignants", ecriture, validateService(true), surEnseignement, asyncHandler(ajouterEnseignant));
+router.put("/:id/enseignants/:idUser", ecriture, validateService(false), surEnseignement, asyncHandler(modifierService));
+router.delete("/:id/enseignants/:idUser", ecriture, surEnseignement, asyncHandler(retirerEnseignant));
 
 export default router;

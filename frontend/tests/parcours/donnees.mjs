@@ -17,6 +17,7 @@ import { creerGrille } from "./grille.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
 import { preparerHoraires } from "./donneesHoraires.mjs";
+import { preparerStudio } from "./donneesStudio.mjs";
 
 // La séance doit tomber « aujourd'hui » pour le serveur : le même fuseau que lui (M-10), lu à l'appel,
 // après setupEnv.js (APP_TIMEZONE=UTC si la CI ne l'a pas posé)
@@ -91,6 +92,18 @@ export const preparerDonnees = async (racine) => {
   for (const mois of moisPublies) {
     await EnvoiEdt.create({ id_groupe: fixture.groupe.id_groupe, mois, seances: await lignesDuMois(fixture.groupe, mois), envoye_le: new Date(), nb_destinataires: etudiants.length });
   }
+  // Séance du 25 janvier écrite après l'envoi, sans toucher EnvoiEdt : le parcours de publication
+  // y lit un changement en masse, encore invisible des étudiants (publication.spec)
+  const seanceNonPubliee = await Affectation.create({
+    date_seance: "2027-01-25",
+    statut: fixture.affectation.statut,
+    id_cours: fixture.cours.id_cours,
+    id_groupe: fixture.groupe.id_groupe,
+    id_user_enseignant: enseignante.id_user,
+    id_salle: fixture.salle.id_salle,
+    id_creneau: fixture.creneau.id_creneau,
+    id_user_admin: admin.id_user,
+  });
 
   const grille = await creerGrille(Creneau);
   const generation = await preparerGeneration(racine, admin, grille);
@@ -98,6 +111,8 @@ export const preparerDonnees = async (racine) => {
   const iiia = await preparerIiia(racine);
   // Horaires saisonniers (EDT-02) : leur filière, leur grille et leur enseignant, à part
   const horaires = await preparerHoraires({ createUser, Filiere, Groupe, Cours, Creneau, Affectation }, { admin, salle: fixture.salle });
+  // Studio de planification (EDT-09 E2) : sa filière, sa grille et sa salle, à part
+  const studio = await preparerStudio({ serveur, createUser, admin });
 
   // La classe du jour est aussi un enseignement de l'enseignante, comme dans les vraies données :
   // « Créer un quiz » n'accepte qu'un groupe qui suit le module. Sur une autre année, inactive, pour
@@ -121,8 +136,10 @@ export const preparerDonnees = async (racine) => {
     seanceHier: { id: seanceHier.id_affectation, date: String(seanceHier.date_seance).slice(0, 10) },
     // Séance déjà planifiée lundi 4 janvier 2027 à 9 h (createPlanningFixture) : le parcours des séances la percute
     seanceFixe: { date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
+    seanceNonPubliee: seanceNonPubliee.id_affectation,
     generation,
     iiia,
     horaires,
+    studio,
   };
 };

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { Op } from "sequelize";
 import sequelize from "../../config/db.js";
 import { Affectation, Appartenir, Creneau, Cours, Groupe, QuizPartie, QuizResultat, Users } from "../../models/index.js";
+import { seancesDeLEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { groupesANotifier } from "../planning/seances.js";
 import { descendants } from "../planning/groupes.js";
 import { creerNotification, creerNotificationsMultiples } from "../../utils/notificationHelper.js";
@@ -71,11 +72,11 @@ const enMinutes = (heure) => {
 /** Séance que l'enseignant donne maintenant (ou commence dans moins de 15 minutes). */
 export const seanceEnCours = async (idEnseignant) => {
     const { date, minutes } = maintenantLocal();
-    const seances = await Affectation.findAll({
-        where: { id_user_enseignant: idEnseignant, date_seance: date, statut: { [Op.in]: ["planifie", "confirme", "realise"] } },
+    const seances = await seancesDeLEnseignant({
+        idUser: idEnseignant, du: date, au: date,
         include: [{ model: Creneau, as: "creneau" }, { model: Cours, as: "cours", attributes: ["code_cours", "nom_cours"] }],
     });
-    return seances.find((s) => s.creneau
+    return seances.find((s) => s.creneau && ["planifie", "confirme", "realise"].includes(s.statut)
         && enMinutes(s.creneau.heure_debut) - AVANCE_SEANCE_MIN <= minutes
         && minutes <= enMinutes(s.creneau.heure_fin)) ?? null;
 };

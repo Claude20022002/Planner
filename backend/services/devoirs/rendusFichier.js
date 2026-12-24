@@ -6,6 +6,7 @@ import { groupesANotifier } from "../planning/seances.js";
 import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDansModule } from "../jeux/jeux.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
 import { butEtNotion } from "../activites/but.js";
+import { aDroit } from "../habilitations/matrice.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
 import { verifierFichierDevoir } from "./fichiers.js";
 import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
@@ -118,7 +119,8 @@ const ranger = async (devoir, idUser, fichier) => {
 /** Créer un devoir fichier dans l'une de ses classes. Une notification par étudiant visé. */
 export const creerDevoirFichier = async (user, donnees = {}) => {
     const { titre, consignes = null, id_cours: idCours, id_groupe: idGroupe = null, date_limite: dateLimite } = donnees;
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
+    // ADM-01 (R87) : le droit nommé, pas l'image de compatibilité Users.role (le rôle 4 lit sans donner)
+    if (!aDroit(user, "devoirs.ecrire")) throw new ErreurMetier("Réservé aux enseignants", 403, "droit_requis");
     const cours = await coursOuErreur(idCours);
     const classes = await mesClasses(user);
     if (!(await peutProposerDansModule(user, cours)) && !classes.some((c) => c.id_cours === cours.id_cours)) {

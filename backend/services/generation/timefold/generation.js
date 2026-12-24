@@ -7,10 +7,13 @@ import { bilanDesContraintes } from "../../moteur/contraintes/bilan.js";
 import { exigerValeursCoherentes } from "../../moteur/valeurs/validation.js";
 import { lirePoidsDuSolveur } from "../../moteur/valeurs/poidsDuSolveur.js";
 import { construireProbleme, pourLeSolveur } from "./probleme.js";
-import { arreterCalcul, attendreSolution, lancerCalcul } from "./solveurClient.js";
+import { arreterCalcul, attendreSolution, lancerCalcul, SolveurIndisponible } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
+import { solutionEnCours } from "./suivi.js";
 import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
 import { accorder } from "../../../../shared/accords.js";
+import { contexteCourant } from "../../../contexte/etablissement.js";
+import { preuvesCalcul, preuvesPreparation, preuvesRefus } from "./preuvesGeneration.js";
 
 /**
  * Le service `solver/` calcule la semaine type. Planner la déploie sur le semestre sous les
@@ -23,6 +26,10 @@ import { accorder } from "../../../../shared/accords.js";
 
 // Calculs en cours (pour l'arrêt anticipé, et pour que les tests attendent la fin)
 const enCours = new Map();
+const travailCourant = (id) => {
+    const travail = enCours.get(Number(id));
+    return travail?.ecole === contexteCourant().sequelize ? travail : null;
+};
 
 const majSession = (session, champs) => session.update(champs).catch(() => {});
 
@@ -31,9 +38,13 @@ const etape = (session, cle, champs) => majSession(session, { ...champs, config:
 
 const executer = async (session, { id_periode, id_filieres, dureeSecondes, user }, liberer) => {
     const debut = Date.now();
+    const explications = { etatPreparation: null, lignes: [] };
     try {
         await etape(session, "preparation", { progress: 5, last_message: "Préparation : enseignements, salles et disponibilités" });
-        const { probleme, index, exclus, avertissements, periode } = await construireProbleme({ id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60 });
+        const { probleme, index, exclus, exclusionsDetaillees, avertissements, periode, selectionVide } = await construireProbleme({
+            id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60,
+        });
+        Object.assign(explications, preuvesPreparation({ exclus: exclusionsDetaillees ?? exclus, avertissements, selectionVide, index }));
         const aPlacer = probleme.lecons.filter((l) => !l.epinglee).length;
         if (!aPlacer) {
             throw new ErreurMetier(exclus.length ? "Aucun enseignement à placer : tous sont déjà planifiés ou sans enseignant" : "Aucun enseignement sur cette période", 400);
@@ -51,7 +62,13 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
         enCours.get(session.id_generation_session).calcul = id;
         const etat = await attendreSolution(id, {
             dureeSecondes: duree,
-            surProgression: (e) => majSession(session, { progress: Math.min(70, 10 + Math.round((60 * (e.secondes || 0)) / duree)), last_message: "Calcul de la semaine type" }),
+            // Avec la meilleure solution courante et la durée maximale, lues par l'écran d'attente (EDT-11)
+            surProgression: (e) =>
+                majSession(session, {
+                    progress: Math.min(70, 10 + Math.round((60 * (e.secondes || 0)) / duree)),
+                    last_message: "Calcul de la semaine type",
+                    config: { ...(session.config || {}), suivi: { ...solutionEnCours(e, { aPlacer, epinglees: probleme.lecons.length - aPlacer }), secondes: e.secondes ?? 0, duree_max_s: duree } },
+                }),
         });
 
         await etape(session, "placement", { progress: 75, last_message: "Placement des séances sur les semaines du semestre" });
@@ -106,12 +123,26 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
             nb_non_placees: nonPlaces.length + exclus.length,
             nb_conflits: 0,
             duration_ms: Date.now() - debut,
-            config: { ...(session.config || {}), calcul, rapport },
+            config: {
+                ...(session.config || {}), calcul, rapport,
+                explications: { ...explications, lignes: [...explications.lignes, ...preuvesCalcul({ etat, probleme, index }), ...deploiement.preuves] },
+            },
         });
     } catch (error) {
         // Un refus du contrôle de place garde tous ses manques dans le rapport, pour l'écran
-        const rapportRefus = error.code === "VALEURS_INVALIDES" ? { refus_valeurs: error.refus } : error.refus ? { refus_place: error.refus } : {};
-        const config = error.refus ? { ...(session.config || {}), ...rapportRefus } : session.config;
+        const refus = error.refus?.map((ligne) => {
+            const ancien = { ...ligne };
+            delete ancien.reglages;
+            delete ancien.libelleCible;
+            delete ancien.plages;
+            return ancien;
+        });
+        const rapportRefus = refus ? { [error.code === "VALEURS_INVALIDES" ? "refus_valeurs" : "refus_place"]: refus } : {};
+        const config = {
+            ...(session.config || {}), ...rapportRefus,
+            ...(error instanceof SolveurIndisponible && { code_erreur: error.code }),
+            explications: { ...explications, lignes: [...explications.lignes, ...preuvesRefus(error)] },
+        };
         await session.update({ status: "failed", progress: 100, last_message: error.message.slice(0, 250), duration_ms: Date.now() - debut, config }).catch(() => {});
     } finally {
         enCours.delete(session.id_generation_session);
@@ -142,7 +173,7 @@ export const lancerGeneration = async ({ id_periode, id_filieres = [], dureeSeco
         await liberer();
         throw erreur;
     }
-    const travail = { calcul: null };
+    const travail = { calcul: null, ecole: contexteCourant().sequelize };
     enCours.set(session.id_generation_session, travail);
     travail.promesse = executer(session, { id_periode, id_filieres, dureeSecondes, user }, liberer);
     return session;
@@ -150,16 +181,16 @@ export const lancerGeneration = async ({ id_periode, id_filieres = [], dureeSeco
 
 /** Arrêt anticipé : le solveur garde sa meilleure solution, qui est ensuite déployée. */
 export const arreterGeneration = async (idSession) => {
-    const travail = enCours.get(Number(idSession));
+    const travail = travailCourant(idSession);
     if (!travail?.calcul) throw new ErreurMetier("Aucun calcul en cours pour cette génération", 400);
     await arreterCalcul(travail.calcul);
 };
 
 /** Avancement tenu en mémoire pendant le déploiement (voir `executer`), ou null. */
-export const progressionEnMemoire = (idSession) => enCours.get(Number(idSession))?.progression ?? null;
+export const progressionEnMemoire = (idSession) => travailCourant(idSession)?.progression ?? null;
 
 /** Supervision (lot ME-21) : nombre de générations en cours dans ce processus. */
 export const generationsEnCours = () => enCours.size;
 
 /** Pour les tests : attend la fin d'une génération lancée dans ce processus. */
-export const attendreGeneration = async (idSession) => enCours.get(Number(idSession))?.promesse;
+export const attendreGeneration = async (idSession) => travailCourant(idSession)?.promesse;

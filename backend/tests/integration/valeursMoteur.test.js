@@ -1,3 +1,4 @@
+// Valeurs initiales du moteur de planification et leurs migrations.
 import { resetDatabase, closeDatabase, createUser, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import sequelize from "../../config/db.js";
@@ -48,7 +49,7 @@ const regler = async (lignes, date_effet) => {
 };
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     admin = await createUser("admin");
     client = await loginAs(admin);
 });

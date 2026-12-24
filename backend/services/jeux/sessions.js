@@ -7,11 +7,12 @@ import { avatarDe } from "../../../shared/jeux/avatars.js";
 import { COMMANDES_MAX, LONGUEUR_COMMANDE_MAX, rejouerDefi } from "../../../shared/terminal/jeu.js";
 import { JOUEUR_CLASSE } from "../../../shared/terminal/tableau.js";
 import { evaluerSimulation } from "../../../shared/simulations/moteur.js";
-import { coursDeSesClasses } from "./jeux.js";
+import { coursDeSesClasses, estAnimateur } from "./jeux.js";
 
 /**
- * Sessions de jeu, côté enseignant. Les jeux sont faits pour les étudiants : l'enseignant ne joue
- * pas pour lui, il lance une session pour un module et projette un QR code et un code.
+ * Sessions de jeu, côté animateur (enseignant ou intervenant, ADM-01 annexe R312 à R322). Les jeux
+ * sont faits pour les étudiants : l'animateur ne joue pas pour lui, il lance une session pour un
+ * module et projette un QR code et un code.
  *  - individuel : chaque étudiant joue sur son téléphone ; l'enseignant voit qui a rejoint et
  *    les défis réussis depuis le lancement ;
  *  - collectif : le jeu est projeté, les étudiants envoient leurs réponses depuis leur téléphone
@@ -23,8 +24,8 @@ import { coursDeSesClasses } from "./jeux.js";
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const tirerCode = () => Array.from(crypto.randomBytes(6), (o) => ALPHABET[o % ALPHABET.length]).join("");
 
-const exigerEnseignant = (user) => {
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
+const exigerAnimateur = (user) => {
+    if (!estAnimateur(user)) throw new ErreurMetier("Réservé aux enseignants et aux intervenants", 403);
 };
 
 /** Ligne de commande envoyée : texte non vide, borné ; renvoie la ligne sans espaces autour. */
@@ -52,9 +53,9 @@ export const vueSession = (s) => ({
 
 const avecModule = { include: [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }] };
 
-/** Session de l'enseignant connecté, ou 404 (une session d'un autre enseignant n'existe pas pour lui). */
+/** Session de l'animateur connecté, ou 404 (la session d'un autre n'existe pas pour lui). */
 export const sessionDe = async (user, id) => {
-    exigerEnseignant(user);
+    exigerAnimateur(user);
     const session = await SessionJeu.findOne({ where: { id_session_jeu: Number(id) || 0, id_user: user.id_user }, ...avecModule });
     if (!session) throw new ErreurMetier("Session introuvable", 404, "SESSION_JEU_INTROUVABLE");
     return session;
@@ -74,7 +75,7 @@ const exigerCollectif = (session) => {
  * qui ouvre le jeu aux étudiants du module.
  */
 export const lancerSession = async (user, { code_jeu, id_cours, mode } = {}) => {
-    exigerEnseignant(user);
+    exigerAnimateur(user);
     const jeu = jeuParCode(code_jeu);
     if (!jeu) throw new ErreurMetier("Jeu inconnu", 404);
     if (!modesDuJeu(jeu).includes(mode)) throw new ErreurMetier(`mode doit être l'un de : ${modesDuJeu(jeu).join(", ")}`, 400);
@@ -102,9 +103,9 @@ export const lancerSession = async (user, { code_jeu, id_cours, mode } = {}) => 
     throw new ErreurMetier("Impossible de tirer un code libre : réessayez", 503);
 };
 
-/** Sessions encore ouvertes de l'enseignant, la plus récente d'abord. */
+/** Sessions encore ouvertes de l'animateur, la plus récente d'abord. */
 export const sessionsOuvertes = async (user) => {
-    exigerEnseignant(user);
+    exigerAnimateur(user);
     const sessions = await SessionJeu.findAll({ where: { id_user: user.id_user, statut: "ouverte" }, ...avecModule, order: [["createdAt", "DESC"]], limit: 20 });
     return sessions.map(vueSession);
 };

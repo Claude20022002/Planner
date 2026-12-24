@@ -3,6 +3,7 @@ import { planification } from "../utils/erreursPlanning.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { proposerCreneauxReservation, proposerCreneauxSeance, proposerPourSeance } from "../services/planning/assistant.js";
 import { annulerJournee, declarerAbsence, relogerSeances, remplacantsPossibles, remplacerEnseignant, seancesDuJour } from "../services/planning/imprevus.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Imprévus (phase P6) et assistant de créneaux (I8).
@@ -21,10 +22,12 @@ export const creneauxPourSeance = planification(async (req, res) => {
     if (req.body.id_affectation) {
         const affectation = await Affectation.findByPk(req.body.id_affectation);
         if (!affectation) throw new ErreurMetier("Affectation non trouvée", 404);
-        if (req.user.role !== "admin" && affectation.id_user_enseignant !== req.user.id_user) throw new ErreurMetier("Vous ne pouvez chercher des créneaux que pour vos séances", 403);
+        if (!aDroit(req.user, "changements.traiter") && affectation.id_user_enseignant !== req.user.id_user) {
+            throw new ErreurMetier("Vous ne pouvez chercher des créneaux que pour vos séances", 403);
+        }
         return res.json(await proposerPourSeance({ id: affectation.id_affectation, date_debut, date_fin, garderSalle, limite: Math.min(Number(limite) || 8, 20) }));
     }
-    if (req.user.role !== "admin") throw new ErreurMetier("Précisez la séance concernée", 403);
+    if (!aDroit(req.user, "changements.traiter")) throw new ErreurMetier("Précisez la séance concernée", 403);
     const seance = {
         id_groupe: Number(req.body.id_groupe),
         id_user_enseignant: Number(req.body.id_user_enseignant),
@@ -49,7 +52,7 @@ export const postAbsence = planification(async (req, res) => {
     const { date_debut, date_fin, motif } = req.body;
     exigerDates(date_debut, date_fin);
     if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif de l'absence", 400);
-    const idUser = req.user.role === "admin" ? Number(req.body.id_user) : req.user.id_user;
+    const idUser = aDroit(req.user, "changements.traiter") ? Number(req.body.id_user) : req.user.id_user;
     if (!idUser) throw new ErreurMetier("Enseignant requis", 400);
     res.status(201).json(await declarerAbsence({ id_user: idUser, date_debut, date_fin, motif: motif.trim(), user: req.user }));
 });

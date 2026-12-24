@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes du studio de planification (EDT-09, avenant nOS)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Sommaire des maquettes et légende des signes */
+.page { max-width: 900px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 18px; }
+h1 { margin: 0; font-size: 1.75rem; color: var(--bleu-nuit); }
+.liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.liste a { display: block; background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); padding: 12px 14px; text-decoration: none; color: var(--encre); }
+.liste a b { color: var(--bleu-nuit); display: block; }
+.liste a span { color: var(--gris-texte); font-size: 0.88rem; }
+.legende { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Studio de planification · maquettes</h1>
+  <p class="aide">Maquettes statiques de l'avenant <code>docs/conception/emploi-du-temps/edt-09-avenant-nos.md</code>, pour la correction du chef. Charte de Planner (<code>shared/charte/jetons.json</code>), données fictives : aucune école, aucun nom réel. Elles montrent l'organisation et les états ; ce ne sont pas le code.</p>
+  <ul class="liste">
+    <li><a href="accueil.html"><b>Accueil de la planification</b><span>Les quatre temps avec leur état, les notes ouvertes, les signets, la reprise.</span></a></li>
+    <li><a href="studio-tableau.html"><b>Studio · Tableau du jour</b><span>Une ligne par salle ; une séance saisie, le verdict de chaque case ; un réajustement « à vérifier » dans Changements ; À placer.</span></a></li>
+    <li><a href="studio-problemes.html"><b>Studio · Problèmes</b><span>Les causes classées ; une cause dépliée par sous-groupes, avec ses corrections.</span></a></li>
+    <li><a href="studio-seance.html"><b>Studio · Séance</b><span>Pourquoi une séance ne tient pas ; ses créneaux possibles, l'un recommandé.</span></a></li>
+    <li><a href="studio-regles.html"><b>Studio · Règles et ajouts</b><span>Règles en phrases, ce qu'elles touchent, « Réajuster ces séances » ; une séance de plus, dédoubler un groupe, enseignant manquant.</span></a></li>
+    <li><a href="publier.html"><b>Publier</b><span>Le résumé par filière et par mois, avec la mention de l'installation d'essai.</span></a></li>
+  </ul>
+  <h2 class="titre-zone">Signes d'état (toujours une icône et un mot)</h2>
+  <div class="legende">
+    <span class="etat ok">✓ Libre</span><span class="etat alerte">! Possible, mais…</span><span class="etat erreur">✕ Impossible</span>
+    <span class="etat info">✎ Modifiée</span><span class="etat alerte">⚑ À vérifier</span><span class="etat neutre">✉ 1 note</span><span class="etat info">↻ Reportée</span><span class="etat ok">✓ Recommandé</span>
+  </div>
+  <p class="aide">Le filet coloré à gauche d'une carte de séance est la couleur de sa filière (<code>ligne-1</code> à <code>ligne-6</code>) : il aide à repérer, il ne porte aucun état.</p>
+</main>
+</body>
+</html>

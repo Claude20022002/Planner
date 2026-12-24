@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Séance (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Onglet Séance : la fiche d'une séance, pourquoi elle ne tient pas, ses options classées */
+.fiche { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+.boite { background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.boite h2 { margin: 0; font-size: 1.125rem; color: var(--bleu-nuit); }
+.pourquoi { background: var(--erreur-fond); border-radius: var(--rayon-commande); padding: 10px 12px; color: var(--erreur); }
+.pourquoi p { margin: 4px 0 0; color: var(--encre); }
+.options { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.options li { border: 1px solid var(--gris-trait); border-radius: var(--rayon-commande); padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.options li.reco { border: 2px solid var(--ok); background: #FAFDFB; }
+.options .quand { font-weight: 700; }
+.options .effet { color: var(--gris-texte); font-size: 0.86rem; grid-column: 1; }
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 0.9rem; margin: 0; }
+.meta dt { color: var(--gris-texte); }
+.meta dd { margin: 0; }
+.cherche { display: flex; gap: 8px; margin-block-end: 12px; }
+.cherche .recherche { flex: 1; }
+</style>
+</head>
+<body>
+<p class="essai" role="note">Installation d'essai : personne ne reçoit de courriel ni de notification sur son téléphone.</p>
+<header class="app">
+  <span class="marque">Planner</span><span class="ecole">École d'exemple</span>
+  <nav aria-label="Menu principal"><a href="accueil.html" aria-current="page">Planification</a><a href="#">Compte</a></nav>
+  <span class="compte">S. Planificatrice · planification</span>
+</header>
+<section class="studio-tete" aria-label="Commandes du studio">
+  <div class="ligne1">
+    <h1>Retoucher</h1>
+    <span class="etat info">● Publié · 3 changements non publiés</span>
+    <div class="outils" role="toolbar" aria-label="Commandes du studio">
+      <button class="btn">↶ Annuler</button><button class="btn">↷ Refaire</button>
+      <button class="btn plein">Appliquer 3 changements</button><a class="btn" href="publier.html">Publier…</a><button class="btn">Plus ▾</button>
+    </div>
+  </div>
+</section>
+<nav class="onglets" role="tablist" aria-label="Studio">
+  <a role="tab" aria-selected="false" href="studio-tableau.html">Tableau</a>
+  <a role="tab" aria-selected="false" href="studio-problemes.html">Problèmes <span class="compte-badge">5</span></a>
+  <a role="tab" aria-selected="true" href="studio-seance.html">Séance</a>
+  <a role="tab" aria-selected="false" href="studio-regles.html">Règles</a>
+</nav>
+<main class="contenu" aria-label="Fiche de la séance">
+  <div class="cherche"><label class="visuellement-cache" for="q">Chercher une séance</label><span class="recherche" id="q">TD Réseaux L2 Info TD1</span><button class="btn">Chercher</button></div>
+  <div class="fiche">
+    <div class="boite">
+      <h2>TD Réseaux · L2 Info TD1 · semaine du 18 janvier</h2>
+      <div class="pourquoi" role="note"><b>✕ Sans place cette semaine</b>
+        <p>Au créneau prévu (mardi 8 h 30), les deux salles de 40 places sont prises. Les autres créneaux où une grande salle est libre, M. Diallo a déjà cours ou le groupe a un CM.</p></div>
+      <h2>Créneaux possibles</h2>
+      <p class="aide">Du moins au plus dérangeant. Calculés par le serveur.</p>
+      <ul class="options">
+        <li class="reco"><span class="quand">Mardi 19, 13 h 30 · C03 (40 places)</span><span class="etat ok">✓ Recommandé</span>
+          <span class="effet">Même jour, aucune autre séance ne bouge, même campus. 2 places libres.</span>
+          <button class="btn plein" style="grid-row: span 2">Choisir</button></li>
+        <li><span class="quand">Mercredi 20, 10 h 30 · B12 (40 places)</span><span class="etat alerte">! 1 séance déplacée</span>
+          <span class="effet">TD Comptabilité, L1 Gestion TD1 passerait en B14 à la même heure.</span>
+          <button class="btn" style="grid-row: span 2">Choisir</button></li>
+        <li><span class="quand">Jeudi 21, 15 h 30 · B21 (40 places)</span><span class="etat alerte">! Préférence non tenue</span>
+          <span class="effet">Campus Nord ; M. Diallo préfère éviter le jeudi après-midi.</span>
+          <button class="btn" style="grid-row: span 2">Choisir</button></li>
+        <li><span class="quand">Dédoubler le groupe</span><span class="etat neutre">Ajout</span>
+          <span class="effet">Deux groupes de 19 tiennent en B14 le mardi à 8 h 30. Demande le responsable pédagogique.</span>
+          <a class="btn" style="grid-row: span 2" href="studio-regles.html#ajouts">Voir…</a></li>
+      </ul>
+    </div>
+    <div class="boite">
+      <h2>La séance</h2>
+      <dl class="meta">
+        <dt>Enseignement</dt><dd>Réseaux · TD · 2 h</dd>
+        <dt>Groupe</dt><dd>L2 Info TD1 · 38 étudiants</dd>
+        <dt>Enseignant</dt><dd>M. Diallo</dd>
+        <dt>Volume</dt><dd>18 h sur 24 h placées</dd>
+        <dt>Verrou</dt><dd>non</dd>
+      </dl>
+      <h2>Notes (1)</h2>
+      <p class="aide">« Le TD1 a des ordinateurs portables : vérifier les prises. » · A. Ndiaye</p>
+      <button class="btn">✉ Ajouter une note <span class="touche">N</span></button>
+      <button class="btn">★ Signet <span class="touche">B</span></button>
+      <h2>Historique</h2>
+      <p class="aide">Générée le 4 janvier · déplacée le 8 janvier par S. Planificatrice.</p>
+    </div>
+  </div>
+</main>
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS, § 4.5.4), données fictives.</strong> La fiche dit pourquoi la séance ne tient pas, puis ses options classées, l'une « Recommandé » avec sa raison en mots. « Choisir » met l'option dans les changements. <a href="index.html">Sommaire</a></aside>
+</body>
+</html>

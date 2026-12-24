@@ -30,6 +30,12 @@ import avisStageAr from './avisStage.ar.js';
 import convocationsFr from './convocations.fr.js';
 import convocationsEn from './convocations.en.js';
 import convocationsAr from './convocations.ar.js';
+import studioPlanificationFr from './studioPlanification.fr.js';
+import studioPlanificationEn from './studioPlanification.en.js';
+import studioPlanificationAr from './studioPlanification.ar.js';
+import explicationsFr from './planification/explications.fr.js';
+import explicationsEn from './planification/explications.en.js';
+import explicationsAr from './planification/explications.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -42,7 +48,11 @@ import suiviStageAr from './suiviStage.ar.js';
 import monStageFr from './monStage.fr.js';
 import monStageEn from './monStage.en.js';
 import monStageAr from './monStage.ar.js';
+import attenteGenerationFr from './attenteGeneration.fr.js';
+import attenteGenerationEn from './attenteGeneration.en.js';
+import attenteGenerationAr from './attenteGeneration.ar.js';
 import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
+import { fr as signaturesFr, en as signaturesEn, ar as signaturesAr } from './signaturesAnnonce.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -64,6 +74,7 @@ import evaluationsAr from './evaluations.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
+import studioAr from './studio.ar.js';
 import sessionsJeuFr from './sessionsJeu.fr.js';
 import sessionsJeuEn from './sessionsJeu.en.js';
 import directFr from './direct.fr.js';
@@ -77,11 +88,15 @@ import devoirsFichierEn from './devoirsFichier.en.js';
 import justificatifsFr from './justificatifs.fr.js';
 import justificatifsEn from './justificatifs.en.js';
 import justificatifsAr from './justificatifs.ar.js';
+import publicationSeanceFr from './publicationSeance.fr.js';
+import publicationSeanceEn from './publicationSeance.en.js';
+import publicationSeanceAr from './publicationSeance.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
 import documentsAr from './documents.ar.js';
+import notifsAr from './notifs.ar.js';
 import rolesFr from './ressources/roles.fr.js';
 import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
@@ -113,6 +128,7 @@ i18n.use(initReactI18next).init({
             ...fr,
             fichiersEvenement: fichiersEvenementFr,
             liensEcole: liensFr,
+            signaturesAnnonce: signaturesFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -136,17 +152,21 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
             justificatifs: justificatifsFr,
+            publicationSeance: publicationSeanceFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
             questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
             convocations: convocationsFr,
+            studioPlanification: studioPlanificationFr,
+            planification: { explications: explicationsFr },
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
             suiviStage: suiviStageFr,
             monStage: monStageFr,
+            attenteGeneration: attenteGenerationFr,
             // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
             roles: { ...fr.roles, ...rolesFr },
         },
@@ -156,6 +176,7 @@ i18n.use(initReactI18next).init({
             ...en,
             fichiersEvenement: fichiersEvenementEn,
             liensEcole: liensEn,
+            signaturesAnnonce: signaturesEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -179,17 +200,21 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
             justificatifs: justificatifsEn,
+            publicationSeance: publicationSeanceEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
             questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
             convocations: convocationsEn,
+            studioPlanification: studioPlanificationEn,
+            planification: { explications: explicationsEn },
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
             suiviStage: suiviStageEn,
             monStage: monStageEn,
+            attenteGeneration: attenteGenerationEn,
             roles: { ...en.roles, ...rolesEn },
         },
     },
@@ -201,18 +226,25 @@ i18n.use(initReactI18next).init({
         translation: {
             fichiersEvenement: fichiersEvenementAr,
             liensEcole: liensAr,
+            signaturesAnnonce: signaturesAr,
             applications: { ...applicationsAr, projets: projetsFiliereAr },
             projetsFiliere: projetsFiliereAr,
             evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             justificatifs: justificatifsAr,
+            publicationSeance: publicationSeanceAr,
             avisStage: avisStageAr,
             convocations: convocationsAr,
+            studioPlanification: studioPlanificationAr,
+            planification: { explications: explicationsAr },
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
             monStage: monStageAr,
+            attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
+            studio: studioAr,
+            notifs: notifsAr,
         },
     },
   },

@@ -51,6 +51,12 @@ export const creditsPublication = (valeur, tx, langue) => {
   return credits !== '' ? remplir(tx.credits, { credits }) : '';
 };
 
+/** « Coefficient 4,5 », lu dans la maquette publiée par le serveur, ou '' s'il manque. Aucun calcul. */
+export const coefficientPublication = (valeur, tx, langue) => {
+  const coefficient = formaterNombreEvaluation(valeur, langue);
+  return coefficient !== '' ? remplir(tx.coefficient, { coefficient }) : '';
+};
+
 /** Décision telle que la pastille l'écrit, ou ''. `etats` : le semestre, ou le module. */
 export const decisionPublication = (decision, tx, etats = tx?.etats) => (
   decision && etats?.[decision] ? etats[decision] : ''

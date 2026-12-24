@@ -197,6 +197,14 @@ describe("Génération complète", () => {
         const cm = rapport.enseignements.find((e) => e.id_enseignement === ref.ensCm.id_enseignement);
         expect(cm).toMatchObject({ seances: 7, complet: true, heures_planifiees: 21.3, heures_restantes: 0 });
         expect(cm.sautees).toEqual([expect.objectContaining({ date: "2027-03-15", raisons: ["evenement"] })]);
+        const explications = await clients.admin.get(`/api/generation-automatique/sessions/${session.id_generation_session}/explications`);
+        expect(explications.status).toBe(200);
+        expect(explications.body.data).toContainEqual(expect.objectContaining({
+            code: "evenement", source: "deploiement",
+            seances: [expect.objectContaining({ date: "2027-03-15", creneaux: ref.lun.slice(0, 2).map((c) => c.id_creneau) })],
+        }));
+        expect(session.config).not.toHaveProperty("explications");
+        expect(session.nb_explications).toBe(explications.body.pagination.total);
         expect(await Affectation.count({ where: { id_enseignement: ref.ensCm.id_enseignement, statut: "planifie" } })).toBe(13);
 
         // TP du vacataire : uniquement sur ses créneaux déclarés (mardi matin), 12 h → 4 séances ;

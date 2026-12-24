@@ -625,6 +625,14 @@ export const statistiquesAPI = {
     },
 };
 
+// ==================== STUDIO DE PLANIFICATION (EDT-09) ====================
+export const studioPlanificationAPI = {
+    // { vue: 'groupe' | 'enseignant' | 'salle', id, semaine: 'AAAA-MM-JJ' } → { vue, jeu, libelles }
+    semaine: (params) => request(`/studio-planification/semaine?${new URLSearchParams(params).toString()}`),
+    appliquerLot: (corps) => request('/studio-planification/lots', { method: 'POST', body: corps }),
+    indicateurs: (params, signal) => request(`/studio-planification/indicateurs?${new URLSearchParams(params).toString()}`, { signal }),
+};
+
 // ==================== GÉNÉRATION AUTOMATIQUE ====================
 export const generationAutomatiqueAPI = {
     // { id_periode, id_filieres?, duree_secondes? } → 202 { session } ; suivi par session(id)

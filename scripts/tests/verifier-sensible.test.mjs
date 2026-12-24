@@ -66,3 +66,48 @@ test('un constat ne recopie jamais la valeur entière', () => {
   const regle = REGLES_CONTENU.find((r) => r.nom === 'telephone');
   assert.equal(regle.trouver('tel +212 635816909').includes('635816909'), false);
 });
+
+const ipv4 = (...octets) => octets.join('.');
+
+test('une adresse IPv4 publique fictive est trouvée et masquée', () => {
+  const publique = ipv4(11, 22, 33, 44);
+  const regle = REGLES_CONTENU.find((r) => r.nom === 'adresse-ip');
+  const trouve = regle.trouver(`hôte ${publique}`);
+  assert.ok(contenuArrete(`hôte ${publique}`).includes('adresse-ip'));
+  assert.equal(trouve, masquer(publique));
+  assert.equal(trouve.includes(publique), false);
+});
+
+test('les plages privées, réservées, de documentation et les masques passent', () => {
+  const ignorees = [
+    ipv4(10, 1, 2, 3),
+    ipv4(172, 16, 0, 1),
+    ipv4(172, 31, 255, 254),
+    ipv4(192, 168, 0, 1),
+    ipv4(127, 0, 0, 1),
+    ipv4(0, 0, 0, 0),
+    ipv4(169, 254, 1, 1),
+    ipv4(100, 64, 0, 1),
+    ipv4(100, 127, 255, 254),
+    ipv4(224, 0, 0, 1),
+    ipv4(240, 0, 0, 1),
+    ipv4(192, 0, 2, 1),
+    ipv4(198, 51, 100, 1),
+    ipv4(203, 0, 113, 1),
+    ipv4(255, 255, 255, 0),
+    ipv4(255, 0, 0, 0),
+  ];
+  for (const adresse of ignorees) {
+    assert.ok(!contenuArrete(`réseau ${adresse}`).includes('adresse-ip'), adresse);
+  }
+});
+
+test('un numéro de version à cinq nombres et un « v » collé passent', () => {
+  assert.ok(!contenuArrete(`version ${ipv4(1, 2, 3, 4)}.5`).includes('adresse-ip'));
+  assert.ok(!contenuArrete(`outil v${ipv4(11, 22, 33, 44)}`).includes('adresse-ip'));
+});
+
+test('une adresse IPv4 publique fictive en fin de phrase est trouvée', () => {
+  const publique = ipv4(11, 22, 33, 44);
+  assert.ok(contenuArrete(`Le service écoute ${publique}.`).includes('adresse-ip'));
+});

@@ -6,7 +6,7 @@
 | Branche | `etude/edt-09-studio-planification` |
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-05 ; **repris le 2026-12-07** sur la [vision d'ensemble](studio-planification.md) |
 | Taille | L (huit étapes, aucune au-dessus de M) |
-| **Validé** | en attente. **La vision est visée sous réserve (7 déc.)** ; ce plan en reprend les réponses (questions 1 à 23, hors 12 et 16 restées ouvertes). Il reste **à valider par le chef** |
+| **Validé** | **visé par le chef le 21 déc. 2026, vers 19 h 30** (outil de questions, « tels quels »), avec son [avenant d'après nOS](edt-09-avenant-nos.md) (visé le 21 déc. à 10 h 17) et la [vision](studio-planification.md). Ordre des étapes : § 9 de l'avenant. **État au 23 déc.** : étape 1 fusionnée (#589), sa suite D1 en PR (#599) ; étape 2 (E2) codée sur `feat/edt-09-e2-lecture`, PR après la fusion de D1 ([plan de travail](edt-09-e2-plan-travail.md)) |
 
 Ce plan reprend le brouillon du 5 décembre. Il corrige trois points arrêtés depuis : **le verdict se calcule dans le navigateur**, avec **un seul évaluateur** partagé avec le serveur ; **les droits sont ceux d'ADM-01** (rôle 9, au lieu de `requireAdmin`) ; **les raisons de refus sont celles d'EDT-03** (pas de table `raisons.js`). Il ajoute la liste « À placer » et la séance verrouillée (RI-57, RI-58), sépare **appliquer** de **publier**, et applique la **règle du chef du 7 déc.** : sur un mois publié, l'enseignant voit le publié et l'appel le suit ; sur un mois jamais publié, rien ne change (§ 4, « Ce que voient l'enseignant et l'appel »).
 
@@ -90,7 +90,7 @@ Les **questions 1 à 23 de la [vision](studio-planification.md#63-questions-au-c
 | V3 à V17 | Voir la vision, § 6.3, questions 3 à 17 (génération en lot, publication du studio, série ou date, CM et descendants, forçage, droit de l'assistant, verrou, historique, concurrence, contraintes, menu, test, chiffres arabes) | les propositions de la vision | **Acceptées (7 déc.)**, sauf **12** (modèles de contraintes) et **16** (planificateurs testeurs), ouvertes | selon la ligne |
 | 18 | **Un seul évaluateur**, partagé entre le navigateur et le serveur : où vit-il, et comment refondre `validerAffectation` sans la casser ? (vision, § 3.5) | `shared/planning/verdict/` (le dépôt a déjà `shared/`) : un module pur, sans accès à la base, qui lit un **jeu de données** et rend les violations avec les mêmes codes que `validerAffectation`, **que celle-ci appelle elle-même** après avoir chargé ses données. **Étape 1 : tests de caractérisation de `validerAffectation`, un par code, sur le comportement actuel ; la refonte n'a lieu qu'une fois ces tests verts.** Repli : si la refonte dépasse une étape M, second module et test de parité (le plan le réécrit alors) | | E1, E2 |
 | 19 | **Combien de données charger pour une semaine ?** | seulement ce que le verdict lit : séances de la semaine et de la ressource, salles, indisponibilités, plages, événements, effectifs ; **sans coordonnées ni données de contact** ; **et, par séance, un indicateur « modifiable » calculé par le serveur, avec sa raison** (appel commencé, demande de report en cours, hors de la portée du compte, verrouillée) : le navigateur ne connaît ni l'appel ni les demandes de report, et ne doit pas les connaître ; la raison est un **code**, jamais un détail personnel. Le poids est mesuré en E1 et écrit dans la PR ; au-delà d'un seuil fixé après mesure, chargement par vue | | E1 |
-| 20 | **Garder FullCalendar pour la grille, sous la contrainte d'un seul arrêt de tabulation (RI-17) ?** | oui pour le rendu et le glisser (`interaction`, sans dépendance nouvelle) ; une **couche clavier** de Planner : un seul `tabindex` dans la grille, flèches entre séances, mode déplacement. Les créneaux se montrent en **événements d'arrière-plan**. Si E4 montre que la couche ne tient pas, la question revient avec une grille propre en CSS | | E4 |
+| 20 | **Garder FullCalendar pour la grille, sous la contrainte d'un seul arrêt de tabulation (RI-17) ?** | oui pour le rendu et le glisser (`interaction`, sans dépendance nouvelle) ; une **couche clavier** de Planner : un seul `tabindex` dans la grille, flèches entre séances, mode déplacement. Les créneaux se montrent en **événements d'arrière-plan**. Si E4 montre que la couche ne tient pas, la question revient avec une grille propre en CSS | **chef, 23 déc. : une grille propre en CSS** (`display: grid`), sans FullCalendar : l'essai du pas 0 d'E2 donnait un second arrêt de tabulation et des rôles de grille contraires aux nôtres ([plan de travail d'E2](edt-09-e2-plan-travail.md), § 12). Lignes = créneaux de l'école, colonnes = jours ; le tableau du jour de N-a la reprend ; le glisser d'E3 se fait par les événements natifs, sans `interaction` | E2 |
 | 21 | **Valeur des 5 commandes visibles** | celles du § 3.15 de la vision ; vérifiées par le test de cinq planificateurs avant le code d'E4 | | E4 |
 | 22 | **Arabe** : RI-28 (bloquante) demande l'arabe pour tout texte ajouté ; l'application n'a pas d'arabe (UIX-04) | **les textes du studio sont écrits en français, anglais et arabe** dans leurs fichiers dès E2 ; l'affichage de droite à gauche et la police arabe viennent avec UIX-04, mais le studio n'utilise que des propriétés logiques et règle `direction` de FullCalendar | | E2 |
 | 23 | **Rôle qui voit le studio en lecture** | direction et observateur en lecture (`planning.lire`), sans « Appliquer » ni « Publier » ; secrétariat selon la matrice d'ADM-01 | | E2 |
@@ -142,7 +142,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    GR[Grille studio<br/>FullCalendar + couche clavier] --> LOT[Lot en cours<br/>navigateur]
+    GR[Grille studio<br/>grille CSS + couche clavier] --> LOT[Lot en cours<br/>navigateur]
     GR --> EV[shared/planning/verdict/<br/>module pur]
     SEM[studio/semaine.js<br/>jeu de données] --> GR
     LOT --> LS[studio/lots.js<br/>transaction, concurrence]
@@ -515,7 +515,7 @@ Ce pas est **d'abord un filet de tests** : s'il échoue sur du code existant, c'
 - **Un écran actuel touche une séance qui porte un changement du studio non publié** : `publierSeance` écrirait la séance telle qu'elle est maintenant, changement du studio compris. **Question 30 au chef** ; un test garde la réponse retenue.
 - **Écran actuel et studio sur la même séance** : « À placer » ne propose jamais une séance avec demande de report en cours autrement que par `reprogrammer` (question 28).
 - **Le jeu de données est trop lourd** : mesuré en E1 ; chargement par vue au besoin.
-- **FullCalendar ne tient pas le clavier à un seul arrêt** : question 20 ; repli sur une grille propre.
+- ~~**FullCalendar ne tient pas le clavier à un seul arrêt**~~ : levé le 23 déc. ; l'essai l'a confirmé et le chef a choisi une grille propre en CSS (question 20).
 - **EDT-10 n'est pas là** : le studio appelle un point « publier » unique, qu'EDT-10 complète.
 - **ADM-01 pas branché** : le plan commence après son lot c2.
 - **Lot appliqué en partie** : exclu par la transaction ; test dédié.

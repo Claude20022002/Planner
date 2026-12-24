@@ -4,12 +4,16 @@ import * as appelHorsLigne from "./AppelHorsLigne.js";
 import * as lecturesSupports from "./LectureSupportCours.js";
 import * as placementsExamen from "./PlacementExamen.js";
 import * as questionsClasse from "./QuestionsClasse.js";
+import ficheEnseignant from "./FicheEnseignant.js";
+import SignatureAnnonceModele from "./SignatureAnnonce.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
 
 const { QuestionClasse: Question, ReponseQuestionClasse: Reponse, SignalementQuestionClasse: Signalement } = questionsClasse;
 Question.hasOne(Reponse, { as: "reponse", foreignKey: "id_question", constraints: false });
 Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constraints: false });
+definitions.Users.hasOne(ficheEnseignant, { as: "ficheEnseignant", foreignKey: "id_user", onDelete: "CASCADE" });
+ficheEnseignant.belongsTo(definitions.Users, { as: "compte", foreignKey: "id_user", onDelete: "CASCADE" });
 
 /**
  * Modèles de l'application (essai réduit de ME-3a, D-03). Les définitions et les relations sont dans
@@ -23,10 +27,11 @@ Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constrai
 const { modelesEvaluation, ...modeles } = definitions;
 definirParDefaut({
     nom: "defaut", sequelize,
-    modeles: { ...modeles, ...modelesEvaluation, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse },
+    modeles: { ...modeles, ...modelesEvaluation, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse, FicheEnseignant: ficheEnseignant, SignatureAnnonce: SignatureAnnonceModele },
 });
 
 export const Users = resolveur("Users");
+export const FicheEnseignant = resolveur("FicheEnseignant");
 export const User = resolveur("User");
 export const Enseignant = resolveur("Enseignant");
 export const Etudiant = resolveur("Etudiant");
@@ -115,6 +120,7 @@ export const PasserelleWeb = resolveur("PasserelleWeb");
 export const Annonce = resolveur("Annonce");
 export const AnnonceDestinataire = resolveur("AnnonceDestinataire");
 export const AnnoncePieceJointe = resolveur("AnnoncePieceJointe");
+export const SignatureAnnonce = resolveur("SignatureAnnonce");
 export const OffreStage = resolveur("OffreStage");
 export const Questionnaire = resolveur("Questionnaire");
 export const SectionQuestionnaire = resolveur("SectionQuestionnaire");

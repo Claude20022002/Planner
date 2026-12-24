@@ -1,4 +1,5 @@
 import { corpsErreur } from "../utils/erreurs.js";
+import { journaliserErreurHttp } from "./loggerMiddleware.js";
 
 /**
  * Middleware de gestion centralisée des erreurs. Toutes les réponses suivent le format commun de
@@ -7,7 +8,7 @@ import { corpsErreur } from "../utils/erreurs.js";
 
 /**
  * Détail technique d'une erreur pour la réponse : en production il n'est jamais renvoyé
- * (il révélerait la structure de la base ou du code), seulement journalisé.
+ * (il révélerait la structure de la base ou du code).
  */
 export const detailErreur = (err) => (process.env.NODE_ENV === "production" ? undefined : err?.message);
 
@@ -40,14 +41,15 @@ const erreurConnue = (err) => {
  * Quatre paramètres : c'est à leur nombre qu'Express reconnaît un gestionnaire d'erreurs.
  */
 export const errorHandler = (err, req, res, _next) => {
-    console.error("❌ Erreur:", err);
     const connue = erreurConnue(err);
     if (connue) {
         const [statut, message, options] = connue;
+        journaliserErreurHttp(req, statut, err);
         return res.status(statut).json(corpsErreur(statut, message, options));
     }
     // Erreur par défaut : le message d'une erreur interne (500) n'est renvoyé qu'en développement
     const statut = err.statusCode || err.status || 500;
+    journaliserErreurHttp(req, statut, err);
     const production = process.env.NODE_ENV === "production";
     const message = statut >= 500 && production ? "Erreur serveur" : err.message || "Erreur serveur";
     return res.status(statut).json({

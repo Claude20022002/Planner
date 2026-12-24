@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Problèmes (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Onglet Problèmes : une ligne par cause, classées ; une cause dépliée */
+.liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cause { background: var(--blanc); border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit); }
+.cause > button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; min-height: 44px; }
+.cause > button:focus-visible { outline: 3px solid var(--bleu); outline-offset: -3px; border-radius: var(--rayon-petit); }
+.cause .nb { font-size: 1.25rem; font-weight: 700; color: var(--bleu-nuit); min-width: 2.5ch; text-align: end; font-variant-numeric: tabular-nums; }
+.cause .titre b { display: block; }
+.cause .titre span { color: var(--gris-texte); font-size: 0.85rem; }
+.detail { border-block-start: 1px solid var(--gris-trait); padding: 12px 14px 14px; display: grid; gap: 12px; }
+.sous-groupe { border-inline-start: 3px solid var(--bleu-clair); padding-inline-start: 10px; display: grid; gap: 4px; }
+.sous-groupe ul { margin: 0; padding-inline-start: 18px; color: var(--gris-texte); font-size: 0.88rem; }
+.corrections { display: flex; gap: 8px; flex-wrap: wrap; }
+.ignore { opacity: 0.6; }
+.filtre { display: flex; gap: 8px; align-items: center; margin-block-end: 12px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<p class="essai" role="note">Installation d'essai : personne ne reçoit de courriel ni de notification sur son téléphone.</p>
+<header class="app">
+  <span class="marque">Planner</span><span class="ecole">École d'exemple</span>
+  <nav aria-label="Menu principal"><a href="accueil.html" aria-current="page">Planification</a><a href="#">Compte</a></nav>
+  <span class="compte">S. Planificatrice · planification</span>
+</header>
+<section class="studio-tete" aria-label="Commandes du studio">
+  <div class="ligne1">
+    <h1>Retoucher</h1>
+    <span class="etat info">● Publié · 3 changements non publiés</span>
+    <div class="outils" role="toolbar" aria-label="Commandes du studio">
+      <span class="recherche">Rechercher, commande… <span class="touche">Ctrl K</span></span>
+      <button class="btn">↶ Annuler</button><button class="btn">↷ Refaire</button>
+      <button class="btn plein">Appliquer 3 changements</button><a class="btn" href="publier.html">Publier…</a><button class="btn">Plus ▾</button>
+    </div>
+  </div>
+</section>
+<section class="indicateurs" aria-label="Indicateurs">
+  <div class="indic"><div class="mot">Séances placées</div><div class="chiffre">408 <small>sur 420</small></div></div>
+  <div class="indic"><div class="mot">Conflits</div><div class="chiffre">0</div></div>
+  <div class="indic"><div class="mot">Enseignants dans leur charge</div><div class="chiffre">31 <small>sur 32</small></div></div>
+  <div class="indic"><div class="mot">Changements non publiés</div><div class="chiffre">3</div></div>
+</section>
+<nav class="onglets" role="tablist" aria-label="Studio">
+  <a role="tab" aria-selected="false" href="studio-tableau.html">Tableau</a>
+  <a role="tab" aria-selected="true" href="studio-problemes.html">Problèmes <span class="compte-badge">5</span></a>
+  <a role="tab" aria-selected="false" href="studio-seance.html">Séance</a>
+  <a role="tab" aria-selected="false" href="studio-regles.html">Règles</a>
+</nav>
+<div class="corps sans-gauche">
+  <main class="contenu" aria-label="Problèmes">
+    <div class="filtre">
+      <label>Portée <select class="recherche"><option>Toute l'école</option><option>Informatique</option></select></label>
+      <span class="aide">Classés par nombre de séances touchées. Calculés par le serveur, sans IA.</span>
+    </div>
+    <ul class="liste">
+      <li class="cause">
+        <button aria-expanded="true"><span class="etat erreur">✕ Sans place</span><span class="titre"><b>Aucune salle assez grande au créneau prévu</b><span>Groupes de plus de 36 étudiants · L2 Info</span></span><span class="nb">7</span><span aria-hidden="true">▴</span></button>
+        <div class="detail">
+          <div class="sous-groupe">
+            <b>4 séances ne tiennent que le mardi matin, où les deux salles de 40 places sont prises</b>
+            <ul><li>TD Réseaux, L2 Info TD1 (38)</li><li>TD Réseaux, L2 Info TD3 (37)</li><li>TD Analyse, L2 Info TD1 (38)</li><li>TD Analyse, L2 Info TD3 (37)</li></ul>
+          </div>
+          <div class="sous-groupe">
+            <b>3 séances ont déjà un autre cours du même groupe chaque fois qu'une grande salle est libre</b>
+            <ul><li>TD Statistiques, L2 Info TD1 (38)</li><li>TD Statistiques, L2 Info TD3 (37)</li><li>TD Anglais, L2 Info TD1 (38)</li></ul>
+          </div>
+          <div class="corrections">
+            <a class="btn" href="studio-seance.html">Voir les créneaux possibles</a>
+            <a class="btn" href="studio-regles.html#ajouts">Dédoubler L2 Info TD1…</a>
+            <button class="btn">Réajuster autour</button>
+            <button class="btn discret">✉ Ajouter une note</button>
+            <button class="btn discret">Ignorer</button>
+          </div>
+        </div>
+      </li>
+      <li class="cause"><button aria-expanded="false"><span class="etat erreur">✕ Sans place</span><span class="titre"><b>Aucune salle de TP libre dans la semaine</b><span>TP Java · L3 Info · Labo 2 et Labo 3 pleins le jeudi</span></span><span class="nb">3</span><span aria-hidden="true">▾</span></button></li>
+      <li class="cause"><button aria-expanded="false"><span class="etat alerte">! Charge</span><span class="titre"><b>Enseignant au-dessus de son plafond d'heures</b><span>M. Diallo · 22 h sur 20 h la semaine du 18 janvier</span></span><span class="nb">1</span><span aria-hidden="true">▾</span></button></li>
+      <li class="cause"><button aria-expanded="false"><span class="etat alerte">! À compléter</span><span class="titre"><b>Enseignement sans enseignant</b><span>Gestion de projet · L3 Gestion · 24 h prévues</span></span><span class="nb">1</span><span aria-hidden="true">▾</span></button></li>
+      <li class="cause"><button aria-expanded="false"><span class="etat info">↻ Report</span><span class="titre"><b>Demande de report en attente</b><span>TD Statistiques, L2 Info TD2 · Mme Martin, depuis le 9 janvier</span></span><span class="nb">1</span><span aria-hidden="true">▾</span></button></li>
+      <li class="cause ignore"><button aria-expanded="false"><span class="etat neutre">Ignoré</span><span class="titre"><b>Trou de plus de 3 h dans une journée</b><span>L1 Gestion, mercredi · ignoré par A. Ndiaye</span></span><span class="nb">2</span><span aria-hidden="true">▾</span></button></li>
+    </ul>
+  </main>
+  <aside class="volet" aria-label="Volet">
+    <div class="contenu"><h2 class="titre-zone">Changements <span class="compte-badge">3</span></h2><p class="aide">Le volet reste ouvert pendant qu'on corrige : une correction choisie ici y entre aussitôt.</p></div>
+    <div class="pied" role="status">3 changements, dont 1 à vérifier</div>
+  </aside>
+</div>
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS, § 4.5.3), données fictives.</strong> Une ligne par cause, la plus lourde en haut ; dépliée, la cause se lit par sous-groupes, puis ses corrections, chacune un bouton. « Ignorer » est réversible. <a href="index.html">Sommaire</a></aside>
+</body>
+</html>

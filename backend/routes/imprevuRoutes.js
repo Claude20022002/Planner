@@ -10,25 +10,33 @@ import {
     postReloger,
     postRemplacer,
 } from "../controllers/imprevuController.js";
-import { authenticateToken, requireAdmin, requireEnseignant } from "../middleware/index.js";
+import { authenticateToken } from "../middleware/index.js";
+import { exigerDroit, exigerDroitParmi } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
 router.use(authenticateToken);
 
-// 🧭 Assistant de créneaux (I8) : séance (administration, ou enseignant pour sa séance) ;
-// réservation (administration seulement : les enseignants ne réservent pas de salle)
-router.post("/assistant/seances", requireEnseignant, creneauxPourSeance);
-router.post("/assistant/reservations", requireAdmin, creneauxPourReservation);
+// Imprévus (ADM-01, annexe R201 à R208) : l'enseignant et l'intervenant déclarent pour eux-mêmes
+// (`changements.demander`), le secrétariat et le responsable de planification à portée école
+// traitent (`changements.traiter`) ; les plages de réservation restent aux rôles de `imprevus.salles`.
+// Le contrôle « sa séance, soi » reste dans le contrôleur.
+const DEMANDER = exigerDroitParmi("changements.demander", "changements.traiter");
+const TRAITER = exigerDroit("changements.traiter");
+const SALLES = exigerDroit("imprevus.salles");
 
-// 🤒 Absence : l'enseignant pour lui-même, l'administration pour tous
-router.post("/absences", requireEnseignant, postAbsence);
+// 🧭 Assistant de créneaux (I8) : séance (ses séances, ou traitement) ; réservation (rôles des salles)
+router.post("/assistant/seances", DEMANDER, creneauxPourSeance);
+router.post("/assistant/reservations", SALLES, creneauxPourReservation);
 
-// Administration : remplaçants, salle hors service, journée à annuler
-router.get("/seances/:id/remplacants", requireAdmin, getRemplacants);
-router.post("/seances/:id/remplacer", requireAdmin, postRemplacer);
-router.post("/salles/:id/reloger", requireAdmin, postReloger);
-router.get("/jour/:date", requireAdmin, getJour);
-router.post("/jour/:date/annuler", requireAdmin, postAnnulerJour);
+// 🤒 Absence : l'enseignant pour lui-même, le secrétariat et la planification pour tous
+router.post("/absences", DEMANDER, postAbsence);
+
+// Remplaçants, salle hors service, journée à annuler
+router.get("/seances/:id/remplacants", TRAITER, getRemplacants);
+router.post("/seances/:id/remplacer", TRAITER, postRemplacer);
+router.post("/salles/:id/reloger", TRAITER, postReloger);
+router.get("/jour/:date", TRAITER, getJour);
+router.post("/jour/:date/annuler", TRAITER, postAnnulerJour);
 
 export default router;

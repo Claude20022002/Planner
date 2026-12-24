@@ -77,12 +77,17 @@ export const EVENEMENTS = [
     "stage_message_envoye",
     // Documents vérifiables (DOC-02) : révocation d'un document délivré
     "document_revoque",
+    "document_demande_enseignant",
     // Rôles et portées (ADM-01)
     "roles_repris",
     "roles_avenant",
     "role_attribue",
     "role_retire",
     "portee_modifiee",
+    // Assistant de planification (IAG-02, question 8) : des comptes et des repères, jamais le texte d'une demande
+    "assistant_envoi_ia",
+    "assistant_envoi_bloque",
+    "assistant_carte_appliquee",
 ];
 
 const borne = (texte, max) => (texte == null ? null : String(texte).slice(0, max));

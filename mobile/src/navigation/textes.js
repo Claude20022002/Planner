@@ -4,15 +4,15 @@
 export const fr = {
   applications: {
     titre: 'Applications',
-    groupes: { etudes: 'Études', ressources: 'Ressources' },
-    noms: { cours: 'Cours', projets: 'Projets', absences: 'Absences', examens: 'Examens', resultats: 'Notes', calendrier: 'Calendrier', documents: 'Documents', finance: 'Finance', stage: 'Stage', idees: 'Idées', bibliotheque: 'Bibliothèque' },
+    groupes: { etudes: 'Études', ressources: 'Ressources', enseigner: 'Enseigner', travail: 'Mon travail' },
+    noms: { cours: 'Cours', projets: 'Projets', absences: 'Absences', examens: 'Examens', resultats: 'Notes', calendrier: 'Calendrier', documents: 'Documents', finance: 'Finance', stage: 'Stage', idees: 'Idées', bibliotheque: 'Bibliothèque', classes: 'Classes', direct: 'Quiz' },
   },
 };
 
 export const en = {
   applications: {
     titre: 'Apps',
-    groupes: { etudes: 'Studies', ressources: 'Resources' },
-    noms: { cours: 'Courses', projets: 'Projects', absences: 'Absences', examens: 'Exams', resultats: 'Grades', calendrier: 'Calendar', documents: 'Documents', finance: 'Finance', stage: 'Internship', idees: 'Ideas', bibliotheque: 'Library' },
+    groupes: { etudes: 'Studies', ressources: 'Resources', enseigner: 'Teaching', travail: 'My work' },
+    noms: { cours: 'Courses', projets: 'Projects', absences: 'Absences', examens: 'Exams', resultats: 'Grades', calendrier: 'Calendar', documents: 'Documents', finance: 'Finance', stage: 'Internship', idees: 'Ideas', bibliotheque: 'Library', classes: 'Classes', direct: 'Quiz' },
   },
 };
