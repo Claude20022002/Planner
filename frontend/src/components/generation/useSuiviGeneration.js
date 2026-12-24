@@ -9,8 +9,10 @@ import { aujourdhui } from '../../../../shared/dates.js';
  * Génération automatique : les périodes et filières à choisir, puis la génération en cours ou la
  * dernière terminée, suivie toutes les deux secondes tant qu'elle tourne.
  * Rend { chargement, periodes, filieres, idPeriode, setIdPeriode, choisies, setChoisies, session,
- * envoi, lancer(), arreter() }. La durée du calcul n'est plus demandée : le serveur la choisit
- * d'après la taille du problème (R-4).
+ * envoi, lancer(), arreter(), arretDemande, erreurArret, termine }. La durée du calcul n'est plus
+ * demandée : le serveur la choisit d'après la taille du problème (R-4).
+ * L'arrêt et la fin se lisent à l'écran, sans toast (EDT-11) : `arretDemande` après « Arrêter »,
+ * `erreurArret` si le serveur le refuse, `termine` quand la génération suivie vient de finir.
  */
 export default function useSuiviGeneration() {
     const { t } = useTranslation();
@@ -22,6 +24,9 @@ export default function useSuiviGeneration() {
     const [session, setSession] = useState(null);
     const [chargement, setChargement] = useState(true);
     const [envoi, setEnvoi] = useState(false);
+    const [arretDemande, setArretDemande] = useState(false);
+    const [erreurArret, setErreurArret] = useState('');
+    const [termine, setTermine] = useState(false);
     const minuterie = useRef(null);
 
     const suivre = useCallback(
@@ -31,9 +36,13 @@ export default function useSuiviGeneration() {
                 try {
                     const s = await generationAutomatiqueAPI.session(id);
                     setSession(s);
-                    if (s.status === 'running') minuterie.current = setTimeout(tour, 2000);
-                    // Le message du serveur répète le résumé affiché dessous : un mot qui y mène suffit
-                    else if (s.status === 'completed') toast.success(t('gen.done'));
+                    if (s.status === 'running') {
+                        minuterie.current = setTimeout(tour, 2000);
+                        return;
+                    }
+                    setArretDemande(false);
+                    // La fin s'annonce dans la région d'état ; un échec garde le message du serveur
+                    if (s.status === 'completed') setTermine(true);
                     else toast.error(s.last_message);
                 } catch {
                     minuterie.current = setTimeout(tour, 5000);
@@ -41,7 +50,7 @@ export default function useSuiviGeneration() {
             };
             tour();
         },
-        [t, toast]
+        [toast]
     );
 
     useEffect(() => {
@@ -65,6 +74,9 @@ export default function useSuiviGeneration() {
 
     const lancer = async () => {
         setEnvoi(true);
+        setTermine(false);
+        setArretDemande(false);
+        setErreurArret('');
         try {
             const { session: s } = await generationAutomatiqueAPI.generer({ id_periode: idPeriode, id_filieres: choisies });
             setSession(s);
@@ -77,13 +89,15 @@ export default function useSuiviGeneration() {
     };
 
     const arreter = async () => {
+        setErreurArret('');
+        setArretDemande(true);
         try {
-            const { message } = await generationAutomatiqueAPI.arreter(session.id_generation_session);
-            toast.info(message);
+            await generationAutomatiqueAPI.arreter(session.id_generation_session);
         } catch (error) {
-            toast.error(error.message);
+            setArretDemande(false);
+            setErreurArret(error.message);
         }
     };
 
-    return { chargement, periodes, filieres, idPeriode, setIdPeriode, choisies, setChoisies, session, envoi, lancer, arreter };
+    return { chargement, periodes, filieres, idPeriode, setIdPeriode, choisies, setChoisies, session, envoi, lancer, arreter, arretDemande, erreurArret, termine };
 }

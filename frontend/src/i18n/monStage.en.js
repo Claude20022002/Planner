@@ -29,6 +29,7 @@ export default {
   missions: 'Duties',
   tuteur: 'Tutor: {{nom}}',
   tuteurAbsent: 'Tutor not given',
+  referentEcole: 'School supervisor:',
   etudiant: 'Student: {{nom}}',
   suiviChargement: 'Loading follow-up…',
   suiviErreur: 'Follow-up could not be loaded. Try again.',
