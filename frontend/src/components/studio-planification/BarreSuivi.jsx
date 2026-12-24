@@ -18,7 +18,7 @@ export default function BarreSuivi({ nombre, peutAnnuler, onAnnuler, onVider, on
       <Button variant="outlined" onClick={onAnnuler} disabled={!peutAnnuler} sx={{ minBlockSize: 44 }}>{t('annuler')}</Button>
       <Button variant="outlined" onClick={onVider} sx={{ minBlockSize: 44 }}>{t('vider')}</Button>
       <Button variant="contained" onClick={onAppliquer} disabled={occupe} sx={{ minBlockSize: 44 }}>
-        {t('appliquer', { count: nombre })}
+        {occupe ? t('envoi') : t('appliquer', { count: nombre })}
       </Button>
     </Stack>
   );

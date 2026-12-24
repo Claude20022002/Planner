@@ -9,6 +9,7 @@ import {
   ajouterCarte, annuler, appliquerAuJeu, cartesPourEnvoi, carteDepuisPose, cleDuLot, deserialiser, lotTropGrand,
   lotVide, marquerSelonJeu, peutAnnuler, peutRefaire, refaire, retirerCarte, revalider, serialiser, vider,
 } from './lotStudio.js';
+import { unSeulEnvoi } from './envoiUnique.js';
 import { calculerIndicateurs } from './indicateurs.js';
 import { issueDAppliquer, marquerSeancesChangees } from './messagesAppliquer.js';
 
@@ -35,6 +36,9 @@ export default function useGlisser({
   const [saisie, setSaisie] = useState(null);
   const glisser = useRef(null);
   const geste = useRef(null);
+  // Un double clic sur « Appliquer » n'envoie le lot qu'une fois (envoiUnique.js)
+  const envoiEnCours = useRef(false);
+  const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
     import('./glisser.js').then((m) => { glisser.current = m; });
@@ -100,23 +104,26 @@ export default function useGlisser({
   const appliquer = useCallback(async (t, langue) => {
     if (!peutEcrire || !lot.cartes.length) return;
     if (lotTropGrand(lot)) { setMessage(t('appliquer.tropGrand')); return; }
-    try {
-      const corps = await studioPlanificationAPI.appliquerLot({ cartes: cartesPourEnvoi(lot) });
-      const n = corps.seances?.length ?? lot.cartes.length;
-      const lignes = [t('appliquer.succes', { count: n })];
-      const ens = corps.enseignant ?? {};
-      if (ens.modifiees_mois_publie) lignes.push(t('appliquer.moisPublie', { count: ens.modifiees_mois_publie }));
-      if (ens.vers_mois_publie) lignes.push(t('appliquer.versPublie', { count: ens.vers_mois_publie }));
-      setMessage(lignes.join(' '));
-      setLot(lotVide());
-      onRecharger?.();
-    } catch (erreur) {
-      const issue = issueDAppliquer(erreur, {
-        t, langue, jeu: jeuLot ?? donnees?.jeu, libelles: donnees?.libelles,
-      });
-      setMessage(issue.message);
-      if (issue.idsAMarquer.length) setLot((l) => marquerSeancesChangees(l, issue.idsAMarquer));
-    }
+    const envoyer = async () => {
+      try {
+        const corps = await studioPlanificationAPI.appliquerLot({ cartes: cartesPourEnvoi(lot) });
+        const n = corps.seances?.length ?? lot.cartes.length;
+        const lignes = [t('appliquer.succes', { count: n })];
+        const ens = corps.enseignant ?? {};
+        if (ens.modifiees_mois_publie) lignes.push(t('appliquer.moisPublie', { count: ens.modifiees_mois_publie }));
+        if (ens.vers_mois_publie) lignes.push(t('appliquer.versPublie', { count: ens.vers_mois_publie }));
+        setMessage(lignes.join(' '));
+        setLot(lotVide());
+        onRecharger?.();
+      } catch (erreur) {
+        const issue = issueDAppliquer(erreur, {
+          t, langue, jeu: jeuLot ?? donnees?.jeu, libelles: donnees?.libelles,
+        });
+        setMessage(issue.message);
+        if (issue.idsAMarquer.length) setLot((l) => marquerSeancesChangees(l, issue.idsAMarquer));
+      }
+    };
+    await unSeulEnvoi(envoiEnCours, envoyer, setEnvoi);
   }, [peutEcrire, lot, onRecharger, jeuLot, donnees, setMessage]);
 
   useEffect(() => {
@@ -133,7 +140,7 @@ export default function useGlisser({
   }, [peutEcrire, pasFait]);
 
   return {
-    lot, jeuLot, chiffres, message, setMessage, pas, forcage, setForcage, saisie, setSaisie, geste,
+    lot, jeuLot, chiffres, message, setMessage, pas, envoi, forcage, setForcage, saisie, setSaisie, geste,
     peutAnnuler: peutAnnuler(lot), peutRefaire: peutRefaire(lot),
     annuler: () => { setLot((l) => annuler(l)); pasFait('annule'); },
     refaire: () => { setLot((l) => refaire(l)); pasFait('refait'); },

@@ -61,6 +61,7 @@ export default {
     annuler: 'تراجع',
     vider: 'إفراغ الكل',
     appliquer: 'تطبيق التغييرات: {{count}}',
+    envoi: 'جارٍ التطبيق…',
   },
   lot: {
     region: 'التغييرات، {{count}}',

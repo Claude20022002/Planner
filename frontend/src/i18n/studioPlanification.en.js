@@ -61,6 +61,7 @@ export default {
     annuler: 'Undo',
     vider: 'Clear all',
     appliquer: 'Apply changes: {{count}}',
+    envoi: 'Applying…',
   },
   lot: {
     region: 'Changes, {{count}}',
