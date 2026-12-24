@@ -12,12 +12,14 @@
  *    identifiants : la résolution (étape 3) posera la question. La table repère → identifiants
  *    reste sur le serveur.
  *  - Courriels et numéros de téléphone sont retirés.
+ *  - Les séances choisies dans le studio (étape 2) reçoivent un repère SEA-1, SEA-2 : il est donné
+ *    par le contexte, jamais tiré du texte, et rien d'autre de la séance ne part.
  * Le prénom seul d'un étudiant ne bloque pas (trop de faux positifs) ; le reste de la phrase part
  * tel quel, ce que l'aperçu dit à la personne.
  */
 
 export const TEXTE_MAX = 2000;
-const TYPES = { ENS: "enseignant", GRP: "groupe", FIL: "filière" };
+const TYPES = { ENS: "enseignant", GRP: "groupe", FIL: "filière", SEA: "séance" };
 const CIVILITE = "(?:(?:m|mr|mme|mlle|monsieur|madame|pr|dr|professeur|prof)\\.?\\s+)?";
 const COURRIEL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu; // « yanis@localhost » aussi
 const TELEPHONE = /(?:\+|00)?\d(?:[\s.-]?\d){8,}/g; // neuf chiffres ou plus : une date ISO n'en a que huit
@@ -97,10 +99,11 @@ const reperesAPoser = (plie, annuaire) => {
 /**
  * @param {string} texte la demande telle que la personne l'a écrite
  * @param {{ enseignants?: object[], etudiants?: object[], groupes?: object[], filieres?: object[] }} annuaire
+ * @param {{ seances?: number[] }} [contexte] identifiants des séances choisies, déjà contrôlés (portée, gardes)
  * @returns {{ bloque: boolean, raisons: string[], texte: string|null, jetons: {jeton,type}[],
  *   table: Map<string,{type:string, ids:number[]}>, retires: { courriels: number, telephones: number } }}
  */
-export const pseudonymiser = (texte, annuaire = {}) => {
+export const pseudonymiser = (texte, annuaire = {}, { seances = [] } = {}) => {
     const brut = String(texte ?? "").trim();
     if (!brut) throw new RangeError("Demande vide");
     if (brut.length > TEXTE_MAX) {
@@ -138,6 +141,7 @@ export const pseudonymiser = (texte, annuaire = {}) => {
         curseur = r.fin;
     }
     sortie += nettoye.slice(curseur);
+    seances.forEach((id, i) => table.set(`SEA-${i + 1}`, { type: TYPES.SEA, ids: [id] }));
     const jetons = [...table.entries()].map(([jeton, { type }]) => ({ jeton, type }));
     return { bloque: false, raisons: [], texte: sortie, jetons, table, retires };
 };
