@@ -16,7 +16,7 @@ Une fonction ne se fusionne que si **tout** ceci est vrai (`docs/plan/README.md`
 
 | Niveau | Ce qu'il vérifie | Où |
 |---|---|---|
-| Unitaires | règles métier, services, composants | serveur, site, mobile ; relevé du 19 déc. : 1 350 réussis (serveur), 375 (site) ; 956 (mobile, 14 déc.) |
+| Unitaires | règles métier, services, composants | serveur, site, mobile ; relevé du 19 déc. : 1 350 réussis (serveur), 375 (site) ; 956 (mobile, 14 déc.). Relevé du 24 déc. : 427 sur 427 (site, branche de MOB-23 lot 7a) ; 172 suites vertes (mobile, branche de MOB-16 1a) ; serveur à relever sur `main` |
 | Intégration | routes avec une vraie base MySQL jetable | serveur |
 | Parcours | scénarios de bout en bout dans un navigateur, sur base neuve | CI du site |
 | Solveur | calcul, scores, complétude, témoins figés | banc `scripts/mesures/` |
@@ -26,6 +26,8 @@ Une fonction ne se fusionne que si **tout** ceci est vrai (`docs/plan/README.md`
 
 Un parcours écrit sans être lancé coûte des allers-retours : tout parcours est lancé avant la PR.
 
+Depuis le 24 déc., un test qui dépend de l'heure fige l'heure qu'il lit. Un test lancé sur le poste de développement partagé utilise sa propre base jetable et son propre cache, sous le verrou des tests lourds (risque R18).
+
 ## Recettes de l'infrastructure
 
 | Recette | Critère | Dernier relevé |
@@ -34,7 +36,9 @@ Un parcours écrit sans être lancé coûte des allers-retours : tout parcours e
 | Supervision | alerte de panne simulée en moins de 5 minutes | `docs/recette/essais-supervision.md` |
 | Mise à jour avec retour arrière | l'ancienne image revient en une commande | `DEPLOIEMENT.md` |
 | Solveur sur le serveur de référence | six calculs de recette résolus avant la campagne E6b | 19 déc. : six lignes résolues |
-| Moteur du solveur (E6b) | les sept critères gelés le 5 déc., sur 720 calculs | 20 déc. : les sept tenus par le noyau (partie 9) ; contre-mesure sur les instances scellées à faire avant la bascule |
+| Moteur du solveur (E6b) | les sept critères gelés le 5 déc., sur 720 calculs | 20 déc. : les sept tenus par le noyau (partie 9) ; contre-mesure sur les instances scellées faite (E6c, 21 déc.), puis bascule du noyau en production le 21 déc. |
+| Pistes d'optimisation du noyau (MOT-14) | rapport médian des coûts au plus 0,95 sur la grille (partie 9) | 23 et 24 déc. : P3 non retenue (médiane 0,977) ; P2, M0 et P1 à mesurer |
+| Studio, lots (EDT-09 E3a) | un lot de 50 cartes en au plus 245 requêtes (mesure plus 20 %) ; les droits de lecture par rôle | 24 déc. : 203 requêtes (poste) ; INT et VIE refusés (403), planificateur, direction et observateur admis (base jetable) |
 
 ## Les mesures d'exigences et leur état
 
