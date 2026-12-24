@@ -73,7 +73,8 @@ describe("déplacer une séance", () => {
 
     test("aucune place : aucune proposition, et les raisons comptées par code", () => {
         const jeu = jeuFictif();
-        jeu.declarations = [1, 2, 3, 4, 5].map((id_creneau) => ({ id_user: 11, id_creneau, date_debut: JEUDI, date_fin: JEUDI, disponible: false, preference: null }));
+        const indisponible = (id_creneau) => ({ id_user: 11, id_creneau, date_debut: JEUDI, date_fin: JEUDI, disponible: false, preference: null });
+        jeu.declarations = [1, 2, 3, 4, 5].map(indisponible);
         const { propositions, ecartees } = deplacer(jeu, "journee");
         expect(propositions).toEqual([]);
         expect(ecartees[0].raisons).toContainEqual({ code: "enseignant_indisponible", nombre: 5 });
@@ -111,8 +112,9 @@ describe("changer de salle, changer d'enseignant", () => {
 
     test("un enseignant de l'équipe : proposé ; un autre : proposé avec l'avertissement ; un indisponible : refusé avec sa raison", () => {
         const jeu = jeuFictif();
-        expect(proposerEnseignant({ jeu, seance: SEANCE, idUser: 13, pour: "e" }).propositions[0]).toMatchObject({ verdict: "possible", apres: { id_user_enseignant: 13 } });
-        expect(proposerEnseignant({ jeu, seance: SEANCE, idUser: 12, pour: "e" }).propositions[0].violations).toEqual([{ code: "hors_equipe", bloquant: false }]);
+        const premiere = (idUser) => proposerEnseignant({ jeu, seance: SEANCE, idUser, pour: "e" }).propositions[0];
+        expect(premiere(13)).toMatchObject({ verdict: "possible", apres: { id_user_enseignant: 13 } });
+        expect(premiere(12).violations).toEqual([{ code: "hors_equipe", bloquant: false }]);
         jeu.declarations = [{ id_user: 13, id_creneau: 11, date_debut: MARDI, date_fin: MARDI, disponible: false, preference: null }];
         const refus = proposerEnseignant({ jeu, seance: SEANCE, idUser: 13, pour: "e" });
         expect(refus.propositions).toEqual([]);

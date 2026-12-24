@@ -13,9 +13,13 @@ import { creneauxDeLaPeriode, horaireDe } from "./periode.js";
 export const MAX_PROPOSITIONS = 3;
 export const CHAMPS_CARTE = ["date_seance", "id_creneau", "id_salle", "id_user_enseignant"];
 // Refus qui tiennent à la salle : seuls eux justifient d'essayer une autre salle au même créneau
-const CODES_SALLE = new Set(["capacite", "conflit_salle", "equipements", "salle_indisponible", "type_salle", "trajet_campus", "salle_requise", "salle_distanciel"]);
+const CODES_SALLE = new Set([
+    "capacite", "conflit_salle", "equipements", "salle_indisponible", "type_salle", "trajet_campus", "salle_requise", "salle_distanciel",
+]);
 
-const avantDe = (s) => ({ date_seance: s.date_seance, id_creneau: s.id_creneau, id_salle: s.id_salle ?? null, id_user_enseignant: s.id_user_enseignant, maj: s.maj });
+const avantDe = (s) => ({
+    date_seance: s.date_seance, id_creneau: s.id_creneau, id_salle: s.id_salle ?? null, id_user_enseignant: s.id_user_enseignant, maj: s.maj,
+});
 const typeDe = (apres) => {
     if (apres.date_seance !== undefined || apres.id_creneau !== undefined) return "deplacer";
     return apres.id_salle !== undefined ? "changer_salle" : "changer_enseignant";
@@ -111,8 +115,9 @@ export const proposerSalle = ({ jeu, seance, pour }) => {
 
 /** `changer_enseignant` : un seul enseignant, nommé ; une proposition ou ses raisons. */
 export const proposerEnseignant = ({ jeu, seance, idUser, pour }) => {
-    if (idUser === seance.id_user_enseignant) return { propositions: [], ecartees: [{ pour, raisons: [{ code: "deja_enseignant", nombre: 1 }] }] };
-    if (!(jeu.enseignants ?? []).some((e) => e.id_user === idUser)) return { propositions: [], ecartees: [{ pour, raisons: [{ code: "introuvable", nombre: 1 }] }] };
+    const refus = (code) => ({ propositions: [], ecartees: [{ pour, raisons: [{ code, nombre: 1 }] }] });
+    if (idUser === seance.id_user_enseignant) return refus("deja_enseignant");
+    if (!(jeu.enseignants ?? []).some((e) => e.id_user === idUser)) return refus("introuvable");
     const essai = juger(indexerJeu(jeu), jeu, seance, { id_user_enseignant: idUser });
     return essai.bloquants.length
         ? rendre(seance, [], [essai.bloquants], pour)

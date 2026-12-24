@@ -24,7 +24,8 @@ test("ce qui part : la semaine affichée et le repère de la séance, jamais son
     const envois = [];
     definirClientIa(async (e) => {
         envois.push(e);
-        return { texte: '{"intentions":[{"type":"deplacer_seance","seance":"SEA-1","date":"2035-01-11","periode":"apres_midi"}]}', tronque: false, jetons: { entree: 1, sortie: 1 } };
+        const intentions = [{ type: "deplacer_seance", seance: "SEA-1", date: "2035-01-11", periode: "apres_midi" }];
+        return { texte: JSON.stringify({ intentions }), tronque: false, jetons: { entree: 1, sortie: 1 } };
     });
     const preparation = preparerEnvoi({ demande: "Mets-la jeudi après-midi", annuaire: ANNUAIRE, ...CONTEXTE, semaine: SEMAINE, seances: [4217] });
     expect(preparation.apercu).toContain("Semaine affichée : du 2035-01-08 au 2035-01-14.");
