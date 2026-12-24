@@ -181,12 +181,14 @@ Le chef a décidé le passage du noyau en production le 21 déc. à 10 h 17, et 
 
 ### Pistes d'optimisation du noyau (MOT-14, du 23 au 24 déc.)
 
+Le seuil de chaque piste est écrit avant sa mesure, et aucun seuil ne change après. Les sorties des mesures restent hors du dépôt ; les comptes rendus sont dans les branches citées.
+
 | Piste | Résultat | Provenance |
 |---|---|---|
 | P3, recherche par fenêtres (réglage 16 / 5 000) | **non retenue** : médiane appariée de 0,977 pour 0,95 au plus exigé ; tous les autres critères tenus ; 160 passages de développement, dont 158 résolus et 2 partiels | mesuré, serveur de référence, nuit du 24 déc. ; le chef a décidé de garder la PR #622 en brouillon le 24 déc. |
-| P2, index des positions | débit à mesurer | à mesurer (lancé par le chef) |
-| M0, référence avant P1 | à mesurer | à mesurer (lancé par le chef) |
-| P1 | outil de mesure prêt (CX-35), il attend sa relecture | à mesurer, après M0 |
+| P2, index des séances par position | **non retenue** : débit (coups par seconde, après sur avant) de 0,9416 en médiane appariée sur le profil du supérieur privé de taille 800, pour 1,03 au moins exigé ; 1,056 et 1,173 sur les tailles 300 et 2 000 ; résultats identiques avec et sans P2 | mesuré, serveur de référence, un cœur réservé, 24 déc. de 13 h 21 à 13 h 29 UTC (`etude/mot-14-p2-mesure`) ; le chef a décidé vers 14 h 35 de garder la PR #609 en brouillon |
+| M0, référence avant P1 (sans seuil) | 60 instances, 300 passages, tous résolus. Le meilleur de 2 graines rapporte le coût à 0,985 en médiane (q75 0,990), le meilleur de 3 à 0,979. Profil d'exécution : `BitSet.nextSetBit` prend de 34 à 38 % du temps propre sur trois tailles | mesuré, serveur de référence, 24 déc. de 13 h 31 à 16 h 43 UTC ; rapport hors du dépôt. Ce chiffre a servi de prédiction à P1, commitée avant sa mesure |
+| P1, portefeuille de graines (deux recherches en parallèle) | **non retenue** : médiane appariée de 1,000 pour 0,97 au plus exigé ; première solution 1,23 fois plus lente (1,244 s contre 1,015 s) ; sur 60 paires, 28 plus chères, 11 moins chères. Épreuve de charge tenue : deux calculs simultanés, 10 paires, pic de 279,9 Mio au plus pour 640 Mio | mesuré, serveur de référence, 24 déc. de 18 h 53 à 20 h 15 UTC (`etude/mot-14-p1-mesure`, `mot-14-p1-mesure.md`) ; le chef a décidé vers 21 h 25 : `SOLVER_RECHERCHES` reste à 1, la PR #618 reste en brouillon |
 
 ### Mesures de l'application (nuit du 24 déc.)
 
@@ -250,6 +252,6 @@ Les mesures d'E6b ne figurent pas dans ce tableau : leurs instances sont synthé
 | Collège de 600 élèves (EP-10) | cible du collège | suite de MOT-02 | attend le générateur |
 | Premier chargement de l'application web (EP-19) | poids vers l'utilisateur | à chaque PR concernée | à faire |
 | Délai du verdict du studio pendant le glisser, sur le build | budget de 400 ms au 95e centile | EDT-09, étape E4 | à mesurer |
-| Débit de P2, puis M0 et P1 (MOT-14) | choisir les optimisations du noyau | chef (serveur) | à mesurer |
+| Débit de P2, puis M0 et P1 (MOT-14) | choisir les optimisations du noyau | chef (serveur) | **fait** (24 déc., plus haut) : P1, P2 et P3 non retenues ; la suite de MOT-14 revient au chef |
 | Taille d'une sauvegarde et croissance par école | dimensionner le stockage distant | EXP | à mesurer |
 | Test d'intrusion (EXP-08) | condition légale avant toute donnée de mineur | EXP | à faire |
