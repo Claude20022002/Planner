@@ -13,6 +13,7 @@ import Nuages from '../../navigation/Nuages';
 import { ouvrirSeance } from '../../seance/ouvrir';
 import { useAuth } from '../../auth/AuthContext';
 import useAccueil from '../../accueil/useAccueil';
+import CarteDemande from '../../accueil/CarteDemande';
 import BlocChangements, { ALERTES_AFFICHEES } from '../../accueil/BlocChangements';
 import BandeauChangements from '../../alertes/BandeauChangements';
 import { nonLuesCourantes, relireNonLues, suivreNonLues } from '../../alertes/compteNonLues';
@@ -120,6 +121,8 @@ export default function Accueil() {
         ) : !etat.chargement && !etat.erreur ? (
           <Apparition cle={CASCADE} rang={0}><SpotlightVide /></Apparition>
         ) : null}
+
+        {enseignant ? null : <CarteDemande />}
 
         <BlocChangements alertes={a.changementsAnciens} cascade={CASCADE} rang={rangAlertes} />
 

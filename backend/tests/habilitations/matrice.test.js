@@ -16,7 +16,8 @@ test("chaque droit a au moins un rôle, et chaque rôle cité existe", () => {
             if (restriction) expect(restriction).toBe("ecole");
         }
         if (nom.startsWith("notes.")) expect(nom).toMatch(/^notes(?:\.[a-z_]+){1,2}$/);
-        else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,2}$/);
+        // MOB-23 7a : les documents des enseignants ont un niveau de plus (documents.enseignants.demandes.lire)
+        else if (nom.startsWith("documents.")) expect(nom).toMatch(/^documents(?:\.[a-z_]+){1,3}$/);
         else if (!["bibliotheque.liens.ecrire", "enseignants.competences.lire", "stages.offres.lire"].includes(nom)) expect(nom).toMatch(/^[a-z_]+\.[a-z_]+$/);
     }
 });
@@ -29,7 +30,8 @@ test("l'administrateur système n'a aucun droit sur les étudiants, les notes ni
 
 test("la direction écrit dans la configuration, la validation, les annonces et les liens de l'école", () => {
     const ecritures = droitsDuRole("direction").filter((d) => DROITS[d].ecriture && !["notifications.soi"].includes(d));
-    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "moteur.appliquer", "notes.jury.deliberer", "notes.jury.designer",
+    expect(ecritures.sort()).toEqual(["annonces.ecole", "annonces.toutes", "bibliotheque.liens.ecrire", "documents.enseignants.demandes.traiter",
+        "documents.enseignants.revoquer", "moteur.appliquer", "notes.jury.deliberer", "notes.jury.designer",
         "notes.jury.publier", "parametres.modifier", "planning.valider"]);
 });
 
