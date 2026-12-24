@@ -131,6 +131,7 @@ export default {
     aideEcrire: 'Glissez une séance, ou choisissez-la puis cliquez un créneau. Échap revient aux séances. Rien n’est enregistré avant « Appliquer ».',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
+    coin: 'Heures',
     caseVide: 'Libre',
     seances: 'Séances : {{nombre}}',
     pasDeCreneau: 'Pas de créneau',

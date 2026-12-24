@@ -125,6 +125,7 @@ export default {
     aideEcrire: 'Drag a session, or choose it then click a slot. Escape goes back to the sessions. Nothing is saved before Apply.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
+    coin: 'Hours',
     caseVide: 'Free',
     seances: 'Sessions: {{nombre}}',
     pasDeCreneau: 'No slot',

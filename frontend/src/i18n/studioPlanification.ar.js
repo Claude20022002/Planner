@@ -125,6 +125,7 @@ export default {
     aideEcrire: 'اسحب حصة، أو اخترها ثم انقر خانة. يعيدك Escape إلى الحصص. لا يُحفظ شيء قبل «تطبيق».',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
+    coin: 'الساعات',
     caseVide: 'شاغر',
     seances: 'عدد الحصص: {{nombre}}',
     pasDeCreneau: 'لا توجد حصة زمنية',

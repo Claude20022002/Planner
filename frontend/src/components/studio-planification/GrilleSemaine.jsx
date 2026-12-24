@@ -5,6 +5,7 @@
  * en arabe, les jours se lisent de droite à gauche sans autre réglage.
  */
 import { Box, Typography } from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import { useTranslation } from 'react-i18next';
 import CaseGrille from './CaseGrille.jsx';
 import { dateCourte, nomDuJour } from './formats.js';
@@ -21,7 +22,10 @@ export default function GrilleSemaine({ modele, idTitre, idAide, nav, propsDeLaC
         sx={{ display: 'grid', gridTemplateColumns: `minmax(6rem, max-content) repeat(${modele.colonnes.length}, minmax(10rem, 1fr))` }}
       >
         <Box role="row" sx={{ ...ligneDeGrille, ...enTete, insetBlockStart: 0, zIndex: 2, borderBlockEnd: 1, borderColor: 'divider' }}>
-          <Box role="columnheader" sx={{ padding: 1 }} />
+          {/* Coin de la grille : nommé pour les lecteurs d'écran, la colonne est celle des heures (A4) */}
+          <Box role="columnheader" sx={{ padding: 1 }}>
+            <Box component="span" sx={visuallyHidden}>{t('coin')}</Box>
+          </Box>
           {modele.colonnes.map((c) => (
             <Box key={c.date} role="columnheader" sx={{ padding: 1, textAlign: 'start' }}>
               <Typography variant="subtitle2" component="span">
