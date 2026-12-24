@@ -7,6 +7,7 @@ import { Apps, CalendarMonth, LocalLibrary, NorthEast, Quiz } from '@mui/icons-m
 import { ESPACES, adresseEspace } from '../../../../shared/espaces.js';
 import { libelle } from '../../../../shared/jeux/catalogue.js';
 import useClassQuiz from '../../hooks/useClassQuiz';
+import { adresseArrivee } from '../../routes/arrivee';
 import { ds } from '../../design-system/tokens';
 
 const ICONES = { calendar: CalendarMonth, library: LocalLibrary, quiz: Quiz };
@@ -36,7 +37,7 @@ export default function SelecteurEspaces({ role, sx, avecLibelle = false }) {
     if (espace.code === courant) return;
     // Planner est cette application, comme « Mes quiz » de l'enseignant ; la bibliothèque et le
     // quiz des étudiants sont d'autres applications
-    if (espace.code === 'planner') navigate(role ? `/dashboard/${role}` : '/');
+    if (espace.code === 'planner') navigate(adresseArrivee(role));
     else if (estDansPlanner(espace.adresse)) navigate(espace.adresse);
     else window.location.assign(espace.adresse);
   };

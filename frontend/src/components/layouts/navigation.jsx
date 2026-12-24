@@ -41,7 +41,8 @@ import {
   Diversity3,
   Quiz as QuizIcon,
 } from '@mui/icons-material';
-import { entreesJustificatifsPour, estResponsable } from '../../utils/droits';
+import { aDroit, entreesJustificatifsPour, estResponsable } from '../../utils/droits';
+import { entreesEvaluations, titresEvaluations } from '../evaluations/navigation';
 import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
 
 /*
@@ -120,13 +121,10 @@ const navigationParRole = (user) => {
           // Annonces aux classes : pas d'entrée tant que l'envoi est fermé (lot EC-5), sauf pour le
           // responsable de filière, qui écrit à sa filière même envoi fermé (relecture de A)
           ...(ANNONCES_ENSEIGNANTS_ACTIVES || estResponsable(user) ? [{ key: 'nav.announcements', icon: <Campaign />, path: '/annonces' }] : []),
-          // Offres de stage et conventions : les responsables de filière publient et signent (STA-01, STA-02)
-          ...(estResponsable(user)
-            ? [
-                { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
-                { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
-              ]
-            : []),
+          // Offres de stage : les responsables de filière publient (STA-01)
+          ...(estResponsable(user) ? [{ key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' }] : []),
+          // Conventions et Mon stage : le responsable signe ; le référent suit les stages qui lui sont assignés (STA-05)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
           { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/enseignant' },
           { key: 'nav.myClasses', icon: <Groups />, path: '/mes-classes' },
           { key: 'nav.myQuizzes', icon: <QuizIcon />, path: '/studio-quiz' },
@@ -198,7 +196,10 @@ const entreesJustificatifs = (user) =>
  */
 export const navigationFor = (user) => {
   let sections = navigationParRole(user);
-  const entrees = entreesJustificatifs(user);
+  const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
+  if (['admin', 'etudiant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')) {
+    entrees.push({ key: 'documents.titre', icon: <Description />, path: '/documents', aussi: ['/demandes'] });
+  }
   if (entrees.length) {
     const [premiere, ...reste] = sections;
     sections = [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
@@ -210,7 +211,6 @@ export const navigationFor = (user) => {
   }
   return [...sections, { items }];
 };
-
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
 export const bottomTabsFor = (role) => {
   const base = role === 'enseignant' ? 'enseignant' : 'etudiant';
@@ -226,9 +226,8 @@ export const bottomTabsFor = (role) => {
   );
   return tabs;
 };
-
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
-export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere'];
+export const RUBRIQUES_PARENTES = ['/demandes', '/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere', ...Object.keys(titresEvaluations)];
 
 const TITLE_KEYS = {
   '/applications': 'applications.titre',
@@ -253,6 +252,7 @@ const TITLE_KEYS = {
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/gestion/signatures': 'signaturesAnnonce.titre',
   '/bibliotheque/liens': 'liensEcole.titre',
   '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
@@ -261,6 +261,7 @@ const TITLE_KEYS = {
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
   '/projets-filiere': 'projetsFiliere.titre',
+  ...titresEvaluations,
   '/offres-stage': 'nav.offerStages',
   '/conventions-stage': 'nav.conventions',
   '/avis-stage': 'nav.reviews',
@@ -283,6 +284,8 @@ const TITLE_KEYS = {
   '/gestion/journal-securite': 'nav.securityLog',
   '/gestion/justificatifs': 'justificatifs.navScolarite',
   '/mes-absences': 'justificatifs.navMesAbsences',
+  '/documents': 'documents.titre',
+  '/demandes': 'documents.onglets.mesDemandes',
   '/gestion/preparation': 'nav.preparation',
   '/emploi-du-temps/mensuel': 'nav.monthly',
   '/disponibilites': 'nav.myService',

@@ -16,14 +16,15 @@ Base : `/api/documents`. Toutes les routes ci-dessous exigent une session **sauf
 | `/api/documents/modeles/:id` | PUT | administration | modifier un modèle |
 | `/api/documents` | GET | administration, étudiant | le registre (tout, ou ses documents) |
 | `/api/documents` | POST | administration | délivrer un document |
+| `/api/documents/releves-academiques` | POST | scolarité (`notes.releve.delivrer`) | délivrer le relevé de notes d'une publication active |
 | `/api/documents/:id` | GET | administration, ou la personne concernée | un document du registre |
 | `/api/documents/:id/revocation` | POST | administration | révoquer un document (DOC-02) |
 | `/api/documents/:id/archive` | POST | administration | (re)déposer l'archive HTML (DOC-02) |
 | `/api/documents/:id/archive` | GET | administration | relire l'archive HTML (DOC-02) |
 
-Droits : l'**administration seule** écrit les modèles et délivre (plan, Q4). L'**étudiant** lit ses
-propres documents ; un document qui n'est pas le sien répond **404**, jamais 403 : la réponse ne dit
-pas s'il existe.
+L'administration écrit les modèles et délivre les documents classiques (DOC-01 Q4). La scolarité
+délivre les relevés académiques sous le droit nommé `notes.releve.delivrer`. L'étudiant relit ses
+propres documents. Un document hors de son accès répond **404**.
 
 ## Vérification publique
 
@@ -77,6 +78,29 @@ empreinte, ni motif de révocation. Les clés publiées sont l'intersection de l
 modèle (`champs_publics`, DOC-02) et des variables réellement imprimées (`champsImprimes`,
 `champsPublies` dans `shared/documents.js`). Une liste vide ne publie aucun champ : la page ne montre
 alors que le statut.
+
+Pour un relevé académique, les seules clés publiques sont les champs approuvés par le modèle et
+imprimés sur le document. L'année et le semestre peuvent en faire partie. Le texte du modèle,
+les lignes, les moyennes, les crédits et la décision restent dans le relevé privé.
+
+## Délivrance du relevé académique
+
+`POST /api/documents/releves-academiques` reçoit `id_contexte`, `id_publication`, `id_etudiant`
+et, facultativement, `id_modele` (modèle actif de type `releve`). En son absence, le premier
+modèle actif de ce type par identifiant est utilisé. Le modèle standard de relevé d'inscription
+utilise un titre et un corps adaptés à la délivrance académique. Les modèles d'école gardent
+leurs réglages de validité et de champs publics.
+
+La route vérifie `notes.releve.delivrer`, CSRF en session navigateur, la portée du contexte et
+l'inscription de l'étudiant dans la publication active. Un résultat manquant, une publication
+hors de ce contexte ou devenue inactive et un modèle indisponible répondent 404. La réponse
+privée (201) contient le document délivré, son code et `releve_academique`, qui conserve l'année,
+le semestre, les libellés, les moyennes et crédits des modules, les totaux et la décision.
+
+Une nouvelle demande pour le même résultat publié et le même modèle retrouve le document
+existant. La délivrance, son lien et la trace sont enregistrés ensemble. À la republication, les
+relevés encore délivrés liés à la publication remplacée sont révoqués dans la transaction qui
+active la nouvelle publication. Délivrer à partir de celle-ci produit un nouveau code.
 
 ## Modèles
 
@@ -223,36 +247,62 @@ nosniff` et `Cache-Control: no-store`.
 
 ## Demandes de documents (DOC-03)
 
-Base : `/api/demandes-documents`, avec session. L'étudiant demande un document d'un modèle
-`demandable` et actif, puis suit la demande ; l'**administration** traite la file. Règles partagées :
-`ETATS_DEMANDE`, `MOTIFS_BLOCAGE`, `LIMITES_DEMANDE`, `transitionPermise` et `limiteDemande` dans
-`shared/documents.js`.
+Base `/api/demandes-documents`, avec session. L'étudiant choisit un document du catalogue ou saisit
+un libellé pour « Autre document ». Le droit `documents.demandes.delivrer` donne à la scolarité
+l'accès à la file de son école. Les anciens comptes administrateurs qui portent le rôle `scolarite`
+gardent cet accès. Les codes et modes sont partagés dans `shared/catalogueDemandes.js`.
 
 | Route | Méthode | Qui | Rôle |
 |---|---|---|---|
-| `/api/demandes-documents/modeles` | GET | étudiant, administration | modèles demandables et actifs |
-| `/api/demandes-documents` | POST | étudiant ; administration avec `id_user` (guichet) | créer une demande |
-| `/api/demandes-documents` | GET | étudiant : les siennes ; administration : la file | liste |
-| `/api/demandes-documents/:id` | GET | l'étudiant concerné, administration | une demande et sa frise |
+| `/api/demandes-documents/modeles` | GET | étudiant, scolarité | modèles demandables et actifs, chemin historique |
+| `/api/demandes-documents` | POST | étudiant ou scolarité avec `id_user` (guichet) | créer une demande |
+| `/api/demandes-documents` | GET | étudiant pour ses demandes, scolarité pour la file | liste |
+| `/api/demandes-documents/:id` | GET | l'étudiant concerné, scolarité | une demande et sa frise |
 | `/api/demandes-documents/:id/retirer` | POST | l'étudiant concerné | si `envoyee` ou `bloquee` |
-| `/api/demandes-documents/:id/prendre` | POST | administration | `envoyee` → `en_cours` |
-| `/api/demandes-documents/:id/bloquer` | POST | administration | `envoyee` ou `en_cours` → `bloquee` |
-| `/api/demandes-documents/:id/debloquer` | POST | administration | `bloquee` → `en_cours` |
-| `/api/demandes-documents/:id/refuser` | POST | administration | `envoyee`, `en_cours` ou `bloquee` → `refusee` |
-| `/api/demandes-documents/:id/delivrer` | POST | administration | `en_cours` → `prete` |
+| `/api/demandes-documents/:id/prendre` | POST | scolarité | `envoyee` → `en_cours` |
+| `/api/demandes-documents/:id/bloquer` | POST | scolarité | `envoyee` ou `en_cours` → `bloquee`, frais depuis `en_cours` |
+| `/api/demandes-documents/:id/debloquer` | POST | scolarité | `bloquee` → `en_cours` |
+| `/api/demandes-documents/:id/refuser` | POST | scolarité | `envoyee`, `en_cours` ou `bloquee` → `refusee` |
+| `/api/demandes-documents/:id/delivrer` | POST | scolarité, plus `notes.releve.delivrer` pour un bulletin | `en_cours` → `prete` ou `bloquee` pour frais |
+| `/api/demandes-documents/:id/reprendre` | POST | scolarité | `prete` → `en_cours` pour le PDF déposé ou le guichet |
+| `/api/demandes-documents/:id/fichier` | GET | l'étudiant concerné, scolarité | télécharger le PDF privé |
+| `/api/demandes-documents/catalogue/reglages` | GET | administration | lire les six réglages de l'école |
+| `/api/demandes-documents/catalogue/reglages/:code` | PUT | administration | modifier le réglage d'un code |
 
-Une demande d'un autre étudiant répond **404**, comme une demande inexistante : la réponse ne dit
-pas si elle existe. Un compte qui n'est ni étudiant ni administration reçoit 403 sur la création et
-la liste.
+Une demande d'un autre étudiant et son fichier répondent **404**, comme une demande inexistante.
+La création et la liste sont réservées aux étudiants et à la scolarité.
 
 ### États
 
 `envoyee` → `en_cours` → `prete`. Avant `prete` : `bloquee` (motif et action attendue), puis retour à
 `en_cours`, où la demande reprend sans rien refaire ; `refusee` (motif) ; `retiree` (par l'étudiant,
-seulement en `envoyee` ou `bloquee`). `prete`, `refusee` et `retiree` sont finaux. Chaque changement
-ajoute une étape à la frise.
+seulement en `envoyee` ou `bloquee`). Une demande `prete` en mode `fichier` ou `guichet` peut
+revenir à `en_cours`. Chaque changement ajoute une étape à la frise.
 
-### Modèles demandables
+Pour un relevé académique, les seules clés publiques sont les champs approuvés par le modèle et
+imprimés sur le document. L'année et le semestre peuvent en faire partie. Le texte du modèle,
+les lignes, les moyennes, les crédits et la décision restent dans le relevé privé.
+
+## Délivrance du relevé académique
+
+`POST /api/documents/releves-academiques` reçoit `id_contexte`, `id_publication`, `id_etudiant`
+et, facultativement, `id_modele` (modèle actif de type `releve`). En son absence, le premier
+modèle actif de ce type par identifiant est utilisé. Le modèle standard de relevé d'inscription
+utilise un titre et un corps adaptés à la délivrance académique. Les modèles d'école gardent
+leurs réglages de validité et de champs publics.
+
+La route vérifie `notes.releve.delivrer`, CSRF en session navigateur, la portée du contexte et
+l'inscription de l'étudiant dans la publication active. Un résultat manquant, une publication
+hors de ce contexte ou devenue inactive et un modèle indisponible répondent 404. La réponse
+privée (201) contient le document délivré, son code et `releve_academique`, qui conserve l'année,
+le semestre, les libellés, les moyennes et crédits des modules, les totaux et la décision.
+
+Une nouvelle demande pour le même résultat publié et le même modèle retrouve le document
+existant. La délivrance, son lien et la trace sont enregistrés ensemble. À la republication, les
+relevés encore délivrés liés à la publication remplacée sont révoqués dans la transaction qui
+active la nouvelle publication. Délivrer à partir de celle-ci produit un nouveau code.
+
+## Modèles demandables
 
 ```json
 { "data": [ { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité", "delai_jours": 3 } ] }
@@ -262,34 +312,40 @@ ajoute une étape à la frise.
 
 ```
 POST /api/demandes-documents
-{ "id_modele": 1, "usage": "stage" }
+{ "code_catalogue": "convention_stage", "usage": "stage" }
 ```
 
-`usage` : facultatif, 300 caractères au plus. L'étudiant demande toujours pour lui-même : un `id_user`
-qu'il enverrait est ignoré. Au guichet, l'administration ajoute `"id_user": 12` (un étudiant) ;
-l'étudiant reçoit alors l'alerte « Demande enregistrée au guichet ». Une demande que l'étudiant crée
-lui-même ne lui envoie pas d'alerte.
+Le corps contient un seul choix. `code_catalogue` accepte `convention_stage`, `attestation_inscription`,
+`attestation_scolarite`, `homologation`, `bulletin` ou `attestation_reussite`. Pour « Autre document »,
+envoyer `libelle`, de 1 à 200 caractères après suppression des espaces aux extrémités. `id_modele`
+reste accepté pour un modèle actif et demandable du chemin historique. `usage` est facultatif et
+limité à 300 caractères.
+
+L'étudiant demande pour lui-même. Le serveur ignore un `id_user` transmis par l'étudiant. Au guichet,
+la scolarité ajoute `"id_user": 12` et l'étudiant reçoit l'alerte « Demande enregistrée au guichet ».
 
 Réponse **201** : la demande et sa frise.
 
 ```json
 { "id": 4, "etat": "envoyee", "usage": "stage",
   "motif_code": null, "motif_libelle": null, "motif_texte": null,
-  "id_document": null, "guichet": false,
-  "modele": { "id": 1, "type": "certificat_scolarite", "titre": "Certificat de scolarité", "delai_jours": 3 },
+  "id_document": null, "guichet": false, "code_catalogue": "convention_stage",
+  "libelle": null, "titre": "Convention de stage", "modele": null,
+  "mode_delivrance": null, "pret_guichet_le": null, "message_delivrance": null, "fichier": null,
   "cree_le": "2099-03-15T10:00:00.000Z", "modifie_le": "2099-03-15T10:00:00.000Z",
   "etapes": [ { "etat": "envoyee", "motif_code": null, "motif_libelle": null, "motif_texte": null, "le": "2099-03-15T10:00:00.000Z" } ] }
 ```
 
-Pour l'administration, la réponse ajoute `id_user`, `etudiant` (`{ nom, prenom }`) et, sur chaque
-étape, `par` (qui a fait le geste). L'étudiant ne voit ni l'un ni l'autre.
+La vue de la scolarité ajoute `id_user`, `etudiant` (`{ nom, prenom }`) et `exige_reglement_frais`.
+Chaque étape y indique `par`, ainsi que `frais_confirmes_par` et `frais_confirmes_le` si des frais
+ont été confirmés à ce geste. Ces champs sont réservés à la vue de la scolarité.
 
 | Statut | `code` | Quand |
 |---|---|---|
 | 400 | `MODELE_NON_DEMANDABLE` | modèle inconnu, désactivé, ou non `demandable` |
-| 400 | `DEMANDE_INVALIDE` | `usage` trop long ; au guichet, `id_user` absent ou compte qui n'est pas un étudiant |
+| 400 | `DEMANDE_INVALIDE` | plusieurs choix, code inconnu, libellé invalide, usage trop long, ou étudiant manquant ou invalide au guichet |
 | 404 | — | au guichet, étudiant inconnu |
-| 409 | `DEMANDE_EN_DOUBLE` | une demande de ce modèle est déjà ouverte pour cet étudiant |
+| 409 | `DEMANDE_EN_DOUBLE` | une demande est déjà ouverte pour le même code, modèle ou libellé libre |
 | 409 | `DEMANDES_TROP_NOMBREUSES` | l'étudiant a déjà 5 demandes ouvertes |
 | 409 | `COMPTE_ANONYMISE` | le compte a été anonymisé |
 
@@ -299,7 +355,7 @@ Pour l'administration, la réponse ajoute `id_user`, `etudiant` (`{ nom, prenom 
 GET /api/demandes-documents?etat=bloquee&id_user=12
 ```
 
-L'étudiant reçoit ses demandes, des plus récentes aux plus anciennes. L'administration reçoit la
+L'étudiant reçoit ses demandes, des plus récentes aux plus anciennes. La scolarité reçoit la
 file, **des plus anciennes aux plus récentes**, filtrée par `id_user` et par `etat` : un état de la
 liste, ou `ouvertes` (`envoyee`, `en_cours` et `bloquee`). Au plus 200 demandes, sans les étapes.
 Un état inconnu répond `400 DEMANDE_INVALIDE`.
@@ -316,20 +372,61 @@ POST /api/demandes-documents/4/bloquer
 que l'étudiant lit, avec le libellé du motif. **Aucun montant** ni aucune donnée financière n'est
 écrit par le serveur (plan, Q7).
 
-`delivrer` accepte `{ "filiere"?, "mention"? }`, comme la délivrance directe. Il passe par
-`POST /api/documents` (même modèle actif, même sceau, même code), puis lie le document :
-`id_document` est rempli, et l'étudiant le relit par `GET /api/documents/:id`. Deux guichets qui
-délivrent la même demande en même temps ne créent qu'un document : le second reçoit 409.
-
 Réponse **200** : la demande et sa frise.
 
 | Statut | `code` | Quand |
 |---|---|---|
 | 400 | `MOTIF_INVALIDE` | `motif` hors de la liste, ou `texte` absent ou hors bornes |
-| 403 | — | geste de la scolarité par un non-administrateur ; `retirer` par l'administration |
+| 403 | `DROIT_REQUIS` ou aucun code | droit de la file ou du relevé requis, ou retrait par un compte autre que l'étudiant |
 | 404 | — | demande inconnue, ou qui n'est pas celle de l'étudiant (`retirer`) |
 | 409 | `ETAT_INCOMPATIBLE` | geste impossible dans l'état courant. Exemple : « Cette demande est retirée : elle ne peut pas être délivrée » |
 | 404, 409 | — , `COMPTE_ANONYMISE` | à la délivrance : modèle désactivé entre-temps, compte anonymisé (erreurs de `POST /api/documents`) |
+
+### Délivrer, télécharger et reprendre
+
+`POST /api/demandes-documents/:id/delivrer` renvoie la demande et sa frise. Chaque demande prête
+expose son `mode_delivrance`.
+
+| Demande | Requête | Résultat |
+|---|---|---|
+| PDF du catalogue ou « Autre » | Corps brut `Content-Type: application/pdf`, nom dans `?nom=attestation.pdf`, jusqu'à 20 Mio | `fichier` avec `nom`, `type_mime`, `taille`, et le message « Document déposé par l'école. Il n'a pas de code de vérification. » |
+| Papier du catalogue ou « Autre » | JSON `{"mode":"guichet"}` | `pret_guichet_le` indique l'instant où le papier est devenu disponible. Le message est « Prêt à retirer au guichet. Il n'a pas de code de vérification. » |
+| Bulletin | JSON vide si un seul contexte est publié pour l'étudiant. Sinon envoyer son `id_contexte` | `genere`, avec `id_document` du relevé VSC-08 scellé pour l'étudiant de la demande |
+| Ancien modèle | JSON avec `filiere` et `mention` facultatifs | `genere`, avec `id_document` du document scellé lu par `GET /api/documents/:id` |
+
+Une demande PDF ou guichet garde `id_document` à `null`. La liste et le détail renvoient les
+métadonnées du PDF. Le téléchargement exige une session et renvoie une pièce jointe privée
+avec `Cache-Control: private, no-store`, `ETag` et `Accept-Ranges: bytes`. Une plage valide
+(`Range: bytes=0-1023` par exemple) renvoie 206.
+
+Un mode incompatible répond `400 MODE_DELIVRANCE_INVALIDE`. Un PDF invalide répond 400 et un
+PDF trop grand 413. Un contexte explicite sans résultat publié pour l'étudiant répond 404.
+Sans contexte explicite, zéro résultat répond `409 BULLETIN_INDISPONIBLE`, et plusieurs
+contextes répondent `409 BULLETIN_CONTEXTE_REQUIS`. Une seconde délivrance de la même demande
+déjà prête répond `409 ETAT_INCOMPATIBLE`.
+
+`reprendre` efface le PDF ou la date de guichet, retire le mode, rouvre la demande et prévient
+l'étudiant. Le PDF retiré répond 404. Une demande générée n'est pas reprenable et répond 409.
+
+### Règlement des frais
+
+L'administration lit le réglage de l'école via `GET /catalogue/reglages` sous la base DOC-03.
+La réponse est `{"data":[{"code_catalogue":"bulletin","exige_reglement_frais":false},…]}`. Les
+six codes sont désactivés par défaut. Pour en modifier un, envoyer
+`PUT /catalogue/reglages/:code` avec `{"exige_reglement_frais":true}` ou `false`. Un code
+inconnu ou une valeur non booléenne renvoie `400 REGLAGE_INVALIDE`.
+
+Le réglage s'applique au moment de délivrer. L'étudiant peut créer la demande quel que soit le
+réglage. Pour un document soumis, la scolarité confirme le règlement des échéances échues avec
+`"frais_regles": true` en JSON ou `&frais_regles=true` avec le PDF brut et son `?nom=`. Le
+serveur inscrit l'auteur de session et l'heure avec l'étape `prete`. Après une reprise, une
+nouvelle confirmation est requise à la délivrance.
+
+Sans confirmation, la délivrance d'un document soumis renvoie **200** avec `etat: "bloquee"`
+et `motif_code: "frais"`. La scolarité peut aussi envoyer `{"motif":"frais"}` à `bloquer` sur
+une demande soumise `en_cours`. La vue et l'alerte étudiantes affichent « Frais de scolarité à
+régulariser auprès du service financier. » puis la scolarité débloque la même demande après
+règlement. FIN-01 fournira le contrôle automatique des échéances échues.
 
 ### Alertes
 
@@ -344,15 +441,15 @@ Chaque geste de la scolarité crée une alerte pour l'étudiant, avec son push, 
 | `debloquer` | Demande débloquée | `info` |
 | `refuser` | Demande refusée (message : le libellé du motif et le texte) | `error` |
 | `delivrer` | Votre document est prêt | `success` |
+| `reprendre` | Demande reprise | `info` |
 
 Le retrait n'envoie pas d'alerte, puisque c'est l'étudiant qui le fait. Aucun courriel n'est envoyé
 (plan, Q11).
 
 ## Ce que cette API ne fait pas encore
 
-- pas de blocage automatique d'une demande d'après le solde de FIN (DOC-03, après FIN-02), ni de
-  frais pour un document ;
+- pas de contrôle automatique des échéances de scolarité avant FIN-01, ni de frais facturés pour
+  un document ;
 - pas de remplacement automatique d'un document révoqué : `statut` `remplace` existe mais aucune
   route ne le pose aujourd'hui ;
-- pas de partage de l'archive avec l'étudiant (route réservée à l'administration) ;
-- le relevé porte une enveloppe, pas de notes : le détail viendra de VSC-08.
+- pas de partage de l'archive HTML des documents scellés avec l'étudiant (route réservée à l'administration).

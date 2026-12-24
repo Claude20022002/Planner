@@ -33,10 +33,10 @@ jobs:
         working-directory: frontend
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -56,6 +56,14 @@ jobs:
       # Planner pour toute école : aucun nom d'école écrit en dur (serveur, site, application)
       - name: Nom de l'école jamais écrit en dur
         run: node ../scripts/verifier-neutre.mjs
+
+      # Vite 7.3.8 (faille du serveur de développement) et nginx 1.30.9 du site
+      - name: Versions Vite et nginx du site
+        run: node --test ../scripts/tests/nginx-vite-versions.test.mjs
+
+      # Dépôt public : ni secret, ni donnée réelle (export d'école, téléphone), ni archive (décision du 17 déc.)
+      - name: Aucun secret ni donnée réelle
+        run: node ../scripts/verifier-sensible.mjs && node --test ../scripts/tests/verifier-sensible.test.mjs
 
       # Charte (UIX-10a) : sorties générées à jour et paires de contraste au seuil, puis ses tests
       - name: Charte à jour
@@ -95,10 +103,10 @@ jobs:
           --health-retries=10
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -167,10 +175,10 @@ jobs:
         working-directory: mobile
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -179,13 +187,11 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      # Les vulnérabilités hautes connues sont dans l'outillage de build d'Expo (Metro, Jest, CLI),
-      # absent de l'application installée, et le correctif proposé par npm rétrograderait Expo :
-      # seule une vulnérabilité critique bloque ; le détail reste affiché dans le journal
+      # Comme le serveur : une faille haute ou critique bloque, sauf exception datée de
+      # deploy/audit-exceptions.json ; un correctif publié mais bloqué par un parent n'est accepté que si
+      # la chaîne « bloque_par » le prouve à chaque passage (QUA-19, D3, décision du chef du 23 déc. 2026)
       - name: Audit des dépendances
-        run: |
-          npm audit --omit=dev || true
-          npm audit --omit=dev --audit-level=critical
+        run: node ../scripts/audit.mjs mobile
 
       - name: Lint
         run: npx eslint src
@@ -202,10 +208,10 @@ jobs:
         working-directory: solver
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Java 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
@@ -240,10 +246,10 @@ jobs:
           --health-retries=10
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -263,7 +269,7 @@ jobs:
       # (même cache Maven que « Test Solveur »), puis image JRE qui copie le JAR.
       # Évite les 429 Maven Central dans BuildKit (go-offline à froid).
       - name: Setup Java 21 (paquet solveur)
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
@@ -273,10 +279,10 @@ jobs:
         working-directory: solver
         run: mvn -B -ntp package -DskipTests
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Construire l'image du solveur
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           # Chemins depuis la racine du dépôt : build-push-action n'applique pas
           # defaults.run.working-directory (frontend/) ; ../solver échouait.
@@ -309,7 +315,7 @@ jobs:
 
       - name: Rapport en cas d'échec
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rapport-parcours
           path: |
@@ -325,7 +331,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: ShellCheck
         run: shellcheck -x deploy/vps/deployer.sh deploy/vps/deploiement-commun.sh deploy/vps/tests/tester-deployer.sh
@@ -356,10 +362,10 @@ jobs:
           --health-retries=10
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -407,6 +413,38 @@ jobs:
           "
           test -f ../frontend/dist/index.html
 
+  # ── 7 bis. Secrets dans les commits (QUA-19, D4) ─────────────────────────
+  # gitleaks lit chaque commit de la PR (ou du push sur main), pas seulement l'état final : un secret
+  # ajouté puis retiré reste dans l'historique public. Valeurs masquées (--redact) dans le journal.
+  # Exceptions : .gitleaks.toml, valeur exacte seulement. Un secret trouvé se change aussitôt ;
+  # l'historique ne se réécrit pas (plan, question 8). Binaire tiré par version et empreinte.
+  secrets-gitleaks:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Installer gitleaks (empreinte vérifiée)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Chercher des secrets dans les commits
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          TETE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then plage="$TETE"; else plage="$BASE..$TETE"; fi
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --log-opts="$plage" --redact --no-banner --exit-code 1
+
   # ── 8. Publication des images (lot ME-0b) ────────────────────────────────
   # Seulement après une fusion sur main et tous les contrôles verts : une image publiée a passé la
   # suite complète et les parcours. Étiquetées par le commit (complet et court) et « main » ; le
@@ -415,7 +453,7 @@ jobs:
   publier-images:
     name: Publier ${{ matrix.image }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-frontend, test-backend, test-mobile, test-solver, test-parcours, test-scripts, demarrage-readme]
+    needs: [build-frontend, test-backend, test-mobile, test-solver, test-parcours, test-scripts, demarrage-readme, secrets-gitleaks]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -437,7 +475,7 @@ jobs:
             dockerfile: deploy/vps/Dockerfile.exploitation
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Noms d'images en minuscules (GHCR) ; « planner.source » : l'arbre des sources de l'image,
       # pour ne pas redémarrer le solveur quand il n'a pas changé
@@ -447,16 +485,16 @@ jobs:
           echo "COURT=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
           echo "SOURCES=$(git rev-parse "HEAD:${{ matrix.contexte }}")" >> "$GITHUB_ENV"
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Construire et publier hestim-${{ matrix.image }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: ${{ matrix.contexte }}
           file: ${{ matrix.dockerfile }}

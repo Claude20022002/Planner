@@ -17,7 +17,7 @@ test('le composant et les images des personnages ne sont plus dans le site', () 
     'src/components/accueil/Pourquoi.astro',
     'src/components/comparer/TableauComparatif.astro',
     'src/components/comparer/CartesComparatif.astro',
-    'src/pages/[lang]/applications/emploi-du-temps.astro',
+    'src/pages/[lang]/applications/planification.astro',
   ]) {
     assert.equal(lire(fichier).includes('Personnage'), false, fichier);
   }

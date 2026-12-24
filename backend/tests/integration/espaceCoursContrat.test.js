@@ -65,15 +65,17 @@ describe.each(MODES)("Contrat de l'espace de cours, chemin $nom", (mode) => {
         }
     });
 
-    test("refus avant toute lecture : sans compte 403 ou 401, cookie sans CSRF 403, hors de la classe 404", async () => {
+    test("refus avant toute lecture : sans compte 403 ou 401, cookie sans CSRF 403, hors de la classe 404 (étudiant : 403)", async () => {
         expect((await anonymous().post(`${classe.base}/fichiers`).attach("file", PDF, "a.pdf")).status).toBe(403);
         expect((await deposerBearer("jeton-invalide", `${classe.base}/fichiers`)).status).toBe(401);
         const prof = await loginAs(classe.prof);
         expect((await prof.agent.post(`${classe.base}/fichiers`).attach("file", PDF, "a.pdf")).status).toBe(403);
-        for (const compte of [classe.profTd2, classe.etuTd1]) {
+        // Un enseignant d'une autre classe a le droit d'écrire : 404 (hors de la classe). Un étudiant n'a
+        // pas le droit nommé espace_cours.ecrire (ADM-01, annexe R131) : 403, avant toute lecture du corps.
+        for (const [compte, statut] of [[classe.profTd2, 404], [classe.etuTd1, 403]]) {
             const client = await loginAs(compte);
-            expect((await deposerWeb(client, `${classe.base}/fichiers`)).status).toBe(404);
-            expect((await deposerBearer(jetonDe(client), `${classe.base}/fichiers`)).status).toBe(404);
+            expect((await deposerWeb(client, `${classe.base}/fichiers`)).status).toBe(statut);
+            expect((await deposerBearer(jetonDe(client), `${classe.base}/fichiers`)).status).toBe(statut);
         }
         expect(mode.releverAppels()).toBe(0);
     });

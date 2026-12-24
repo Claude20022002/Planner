@@ -1,0 +1,10 @@
+- main:
+  - link "Mes demandes":
+    - /url: /documents
+  - heading "Bulletin" [level=1]
+  - paragraph: Envoyée
+  - list:
+    - listitem:
+      - text: Envoyée ·
+      - time: 18/12/2026 11:52
+  - button "Retirer la demande"

@@ -42,7 +42,7 @@ describe("mes absences", () => {
         expect(reponse.headers["cache-control"]).toBe("private, no-store");
         // Une absence lointaine du délai de 15 jours : plus de dépôt possible
         expect(reponse.body.data.find((a) => a.id_affectation === d.s.ancienne.id_affectation)).toMatchObject({ etat: "delai_depasse", peut_deposer: false });
-        expect(reponse.body.data.find((a) => a.id_affectation === d.s.a1.id_affectation)).toMatchObject({ etat: "a_justifier", peut_deposer: true, cours: "Algorithmique" });
+        expect(reponse.body.data.find((a) => a.id_affectation === d.s.a1.id_affectation)).toMatchObject({ etat: "a_justifier", peut_deposer: true, cours: "Algorithmique", type_seance: "CM" });
     });
 
     test("une période mal écrite ou trop longue donne 400", async () => {

@@ -19,7 +19,8 @@ import useClassQuiz from '../../hooks/useClassQuiz';
 /**
  * « Mes quiz » : la banque de l'enseignant (décision du 15 octobre 2026 : un quiz appartient à
  * l'enseignant, sans classe ni module ; les étiquettes servent à les retrouver). Une seule action
- * principale, « Créer un quiz » ; chaque carte ouvre l'éditeur.
+ * principale, « Créer un quiz » ; chaque carte ouvre l'éditeur. Un questionnaire n'affiche ni
+ * points ni « Diffuser ».
  */
 
 function EtatQuiz({ quiz }) {
@@ -32,17 +33,20 @@ function EtatQuiz({ quiz }) {
 }
 
 
-function CarteQuiz({ quiz, onOuvrir, onMenu, onDiffuser }) {
+function CarteQuiz({ quiz, questionnairesOuverts, onOuvrir, onMenu, onDiffuser }) {
   const { t } = useTranslation();
+  const questionnaire = quiz.nature === 'questionnaire';
   return (
     <Card variant="outlined" sx={{ position: 'relative', borderRadius: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardActionArea onClick={onOuvrir} sx={{ alignItems: 'stretch', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
-        <CardContent sx={{ width: '100%', pr: 6 }}>
-          <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 700, lineHeight: 1.3, mb: 0.5, overflowWrap: 'anywhere' }}>
+        <CardContent sx={{ width: '100%', pe: 6 }}>
+          <Typography variant="subtitle1" component="h3" dir="auto" sx={{ fontWeight: 700, lineHeight: 1.3, mb: 0.5, overflowWrap: 'anywhere' }}>
             {quiz.titre}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            {t('studio.banque.questions', { count: quiz.nb_questions })} · {t('studio.banque.points', { count: quiz.points })}
+            {questionnaire
+              ? `${t('studio.banque.natureQuestionnaire')} · ${t('studio.banque.questions', { count: quiz.nb_questions })}`
+              : `${questionnairesOuverts ? `${t('studio.banque.natureQuiz')} · ` : ''}${t('studio.banque.questions', { count: quiz.nb_questions })} · ${t('studio.banque.points', { count: quiz.points })}`}
           </Typography>
           <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }}>
             <EtatQuiz quiz={quiz} />
@@ -58,14 +62,14 @@ function CarteQuiz({ quiz, onOuvrir, onMenu, onDiffuser }) {
         </CardContent>
       </CardActionArea>
       {/* Diffuser sans passer par l'éditeur : code et QR code pour les étudiants */}
-      {pretADiffuser(quiz) && (
+      {!questionnaire && pretADiffuser(quiz) && (
         <Box sx={{ px: 2, pb: 2 }}>
           <Button size="small" variant="contained" startIcon={<Send />} onClick={onDiffuser}>
             {t('studio.banque.diffuser')}
           </Button>
         </Box>
       )}
-      <IconButton onClick={onMenu} aria-label={t('studio.banque.actions')} aria-haspopup="menu" sx={{ position: 'absolute', top: 8, right: 8 }}>
+      <IconButton onClick={onMenu} aria-label={t('studio.banque.actions')} aria-haspopup="menu" sx={{ position: 'absolute', top: 8, insetInlineEnd: 8 }}>
         <MoreVert />
       </IconButton>
     </Card>
@@ -84,6 +88,7 @@ export default function MesQuiz() {
   const [etiquette, setEtiquette] = useState('');
   const [archives, setArchives] = useState(false);
   const [nouveau, setNouveau] = useState(false);
+  const [questionnairesOuverts, setQuestionnairesOuverts] = useState(null);
   // « Le faire moi-même » de « Créer un quiz » (page Activités) arrive ici avec ?nouveau=1
   useEffect(() => {
     if (params.get('nouveau') !== '1') return;
@@ -113,6 +118,13 @@ export default function MesQuiz() {
   }, [charger]);
   useEffect(() => {
     studioAPI.disponibiliteIa().then((d) => setIaDisponible(d.texte)).catch(() => setIaDisponible(false));
+  }, []);
+  useEffect(() => {
+    let actif = true;
+    studioAPI.capacite()
+      .then((c) => { if (actif) setQuestionnairesOuverts(c.questionnaires_ouverts === true); })
+      .catch(() => { if (actif) setQuestionnairesOuverts(null); });
+    return () => { actif = false; };
   }, []);
   // Une génération en cours : la liste se met à jour seule
   useEffect(() => {
@@ -197,7 +209,7 @@ export default function MesQuiz() {
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 2 }}>
           {visibles.map((q) => (
-            <CarteQuiz key={q.id_questionnaire} quiz={q} onOuvrir={() => navigate(`/studio-quiz/${q.id_questionnaire}`)} onMenu={(e) => setMenu({ ancre: e.currentTarget, quiz: q })} onDiffuser={() => setADiffuser(q)} />
+            <CarteQuiz key={q.id_questionnaire} quiz={q} questionnairesOuverts={questionnairesOuverts === true} onOuvrir={() => navigate(`/studio-quiz/${q.id_questionnaire}`)} onMenu={(e) => setMenu({ ancre: e.currentTarget, quiz: q })} onDiffuser={() => setADiffuser(q)} />
           ))}
         </Box>
       )}
@@ -221,6 +233,7 @@ export default function MesQuiz() {
       <NouveauQuizDialog
         ouvert={nouveau}
         onFermer={() => setNouveau(false)}
+        questionnairesOuverts={questionnairesOuverts === true}
         iaDisponible={iaDisponible}
         suggestions={toutesEtiquettes}
         onGenerer={() => setGenerer(true)}

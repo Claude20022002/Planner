@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { CircularProgress, Box } from '@mui/material';
 import { routeAutorisee } from '../../utils/droits';
 import { cheminSuivantSur } from '../../utils/redirection';
+import { adresseArrivee } from '../../routes/arrivee';
 
 /**
  * Route protégée.
@@ -49,8 +50,8 @@ export default function PrivateRoute({ children, requiredRole = null, allowRespo
 
     const allowed = routeAutorisee(user, { requiredRole, allowResponsable, requiredDroit });
     if (!allowed) {
-        // Mauvais rôle : retour à son propre tableau plutôt qu'à la page publique
-        return <Navigate to={user?.role ? `/dashboard/${user.role}` : '/'} replace />;
+        // Mauvais rôle : retour à la grille des applications plutôt qu'à la page publique
+        return <Navigate to={adresseArrivee(user?.role)} replace />;
     }
 
     return children;

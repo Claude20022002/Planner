@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from '@mui/material';
 import { authAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { adresseArrivee } from '../routes/arrivee';
 import { ds } from '../design-system/tokens';
 import useTitreOnglet from '../hooks/useTitreOnglet';
 
@@ -22,7 +23,7 @@ export default function ChangerMotDePasse() {
 
     if (loading) return null;
     if (!user) return <Navigate to="/connexion" replace />;
-    if (!user.must_change_password) return <Navigate to={`/dashboard/${user.role}`} replace />;
+    if (!user.must_change_password) return <Navigate to={adresseArrivee(user.role)} replace />;
 
     const champ = (nom) => (e) => {
         setForm((f) => ({ ...f, [nom]: e.target.value }));
@@ -39,7 +40,7 @@ export default function ChangerMotDePasse() {
         try {
             await authAPI.changePassword(form.actuel, form.nouveau);
             await checkAuth();
-            navigate(`/dashboard/${user.role}`, { replace: true });
+            navigate(adresseArrivee(user.role), { replace: true });
         } catch (error) {
             setErreur(error.response?.data?.errors?.join(' ') || error.response?.data?.error || error.message);
         } finally {

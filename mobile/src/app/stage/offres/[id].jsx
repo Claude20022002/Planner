@@ -1,135 +1,149 @@
+// Rôle : détail d'une offre. Postuler ouvre le lien https, sinon le courriel. Les deux adresses restent lisibles. Une offre fermée se lit comme absente.
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import ExternalLink from 'lucide-react-native/icons/external-link';
+import Mail from 'lucide-react-native/icons/mail';
+import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../../board/Ecran';
-import { chargerOffreStage } from '../../../api/donnees';
+import { ErreurApi } from '../../../api/client';
+import { chargerAvisStage, chargerOffreStage } from '../../../api/donnees';
+import { lireCache } from '../../../cache';
+import CarteStage from '../../../bibliotheque/CarteStage';
+import { avisDeLEntreprise } from '../../../stage/avisEntreprise';
 import { ouvrirAdresse } from '../../../espaces/ouvrir';
-import { lienCandidature, periodeOffre, prixOffre } from '../../../stage/offres';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../../../theme';
+import { cleCacheOffres, lienCandidature, periodeOffre, postuler, prixOffre } from '../../../stage/offres';
+import { useOffresGardees } from '../../../stage/offresGardees';
+import { useTheme } from '../../../theme';
+import Appui from '../../../ui/Appui';
+import BoutonEntete from '../../../ui/BoutonEntete';
+import Icone from '../../../ui/Icone';
+import EtatLecture, { classerLecture } from '../../../ui/EtatLecture';
+import { heure } from '../../../quand';
 
-/**
- * Une offre de stage (STA-01) : le détail, le prix, la période, puis le lien de candidature ou le
- * courriel de contact. Une offre brouillon ou fermée répond 404 à un étudiant : le même message
- * qu'une offre qui n'existe pas.
- */
 export default function OffreDeStage() {
   const { id } = useLocalSearchParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { couleurs } = useTheme();
-  const styles = useStyles();
   const margeBas = useSafeAreaInsets().bottom;
   const [offre, setOffre] = useState(null);
-  const [erreur, setErreur] = useState(false);
+  const [lecture, setLecture] = useState(null);
+  const [essai, setEssai] = useState(0);
+  const [horsLigne, setHorsLigne] = useState(null);
+  const [retours, setRetours] = useState([]);
+  const { estGardee, basculer } = useOffresGardees();
 
   useEffect(() => {
     let actif = true;
     chargerOffreStage(id)
-      .then((lue) => actif && setOffre(lue))
-      .catch(() => actif && setErreur(true));
+      .then((lue) => {
+        if (!actif) return;
+        setOffre(lue);
+        setHorsLigne(null);
+        setLecture(null);
+      })
+      .catch(async (erreurRecue) => {
+        if (!actif) return;
+        if (erreurRecue instanceof ErreurApi && erreurRecue.code === 'RESEAU') {
+          const stock = await lireCache(cleCacheOffres());
+          const trouvee = (stock?.donnees ?? []).find((ligne) => String(ligne.id) === String(id));
+          if (!actif) return;
+          if (trouvee) {
+            setOffre(trouvee);
+            setHorsLigne(stock.le ?? true);
+            setLecture(null);
+            return;
+          }
+        }
+        if (actif) setLecture(classerLecture(erreurRecue));
+      });
+    // Les retours de la même entreprise, s'il y en a ; sans réseau, la section ne s'affiche pas
+    chargerAvisStage().then((avis) => actif && setRetours(avis)).catch(() => {});
     return () => {
       actif = false;
     };
-  }, [id]);
+  }, [id, essai]);
 
-  const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/stage/offres'))} style={styles.fermer} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-      <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-    </Pressable>
+  const retour = (
+    <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/stage/offres'))} />
   );
-
   const periode = offre ? periodeOffre(offre) : { type: null };
-  const textePeriode =
-    periode.type === 'periode'
-      ? t('app.stages.periode', { debut: periode.debut, fin: periode.fin })
-      : periode.type === 'debut'
-        ? t('app.stages.aPartirDu', { debut: periode.debut })
-        : periode.type === 'fin'
-          ? t('app.stages.jusquAu', { fin: periode.fin })
-          : null;
+  const textePeriode = periode.type === 'periode'
+    ? t('app.stages.periode', { debut: periode.debut, fin: periode.fin })
+    : periode.type === 'debut'
+      ? t('app.stages.aPartirDu', { debut: periode.debut })
+      : periode.type === 'fin'
+        ? t('app.stages.jusquAu', { fin: periode.fin })
+        : null;
   const prix = offre ? prixOffre(offre) : null;
   const lien = offre ? lienCandidature(offre) : null;
+  const action = offre ? postuler(offre) : null;
+  const retoursOffre = offre ? avisDeLEntreprise(retours, offre.entreprise) : [];
+  const heureCache = typeof horsLigne === 'string'
+    ? heure(horsLigne, i18n.language)
+    : null;
+  const lignes = offre ? [offre.entreprise, offre.ville, offre.filiere, offre.niveau, textePeriode].filter(Boolean) : [];
 
   return (
-    <Ecran titre={t('app.stages.titre')} droite={fermer} espaces={false}>
-      {erreur ? <Message>{t('app.stages.introuvable')}</Message> : null}
-      {!offre && !erreur ? <Message discret>{t('app.commun.chargement')}</Message> : null}
+    <Ecran titre={t('app.stages.titre')} retour={retour} espaces={false}>
+      {lecture ? (
+        <EtatLecture
+          etat={lecture}
+          phrase={t(lecture === 'introuvable' ? 'app.stages.introuvable' : lecture === 'horsLigne' ? 'app.stages.horsLigneSansHeure' : 'app.stages.erreur')}
+          libelleReessayer={t('app.tableau.reessayer')}
+          onReessayer={() => setEssai((n) => n + 1)}
+        />
+      ) : null}
+      {!offre && !lecture ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
       {offre ? (
-        <ScrollView contentContainerStyle={[styles.contenu, { paddingBottom: margeBas + 24 }]}>
-          <Text style={styles.titre} accessibilityRole="header">
-            {offre.titre}
-          </Text>
-          <Text style={styles.meta}>{[offre.entreprise, offre.ville].filter(Boolean).join(' · ')}</Text>
-          <Text style={styles.meta}>{[offre.filiere, offre.niveau, textePeriode].filter(Boolean).join(' · ')}</Text>
-          {prix ? <Text style={styles.prix}>{t('app.stages.parMois', { montant: prix })}</Text> : null}
-
-          <Text style={styles.corps} selectable>
-            {offre.description}
-          </Text>
-
-          {lien ? (
-            <Pressable onPress={() => ouvrirAdresse(lien, couleurs)} style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.7 }]} accessibilityRole="link">
-              <MaterialCommunityIcons name="open-in-new" size={20} color={couleurs.surAccent} />
-              <Text style={styles.boutonTexteAccent}>{t('app.stages.postuler')}</Text>
-            </Pressable>
+        <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
+          {horsLigne ? (
+            <Message>
+              {t(typeof horsLigne === 'string' ? 'app.stages.horsLigne' : 'app.stages.horsLigneSansHeure', { heure: heureCache ?? '' })}
+            </Message>
           ) : null}
-
-          {offre.contact_email ? (
-            <Pressable
-              onPress={() => Linking.openURL(`mailto:${offre.contact_email}`).catch(() => {})}
-              style={({ pressed }) => [styles.boutonClair, pressed && { opacity: 0.7 }]}
-              accessibilityRole="link"
+          <View className="gap-2 px-4 pt-4">
+            <Text className="font-demi text-2xl leading-8 text-lettre" accessibilityRole="header">{offre.titre}</Text>
+            <Appui
+              onPress={() => basculer(offre.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: estGardee(offre.id) }}
+              accessibilityLabel={estGardee(offre.id) ? t('app.stages.retirerGardee') : t('app.stages.garder')}
+              exterieur="self-start"
+              className="min-h-12 justify-center"
             >
-              <MaterialCommunityIcons name="email-outline" size={20} color={couleurs.lettre} />
-              <View style={styles.boutonClairTexte}>
-                <Text style={styles.boutonTexte}>{t('app.stages.ecrireA')}</Text>
-                <Text style={styles.courriel} numberOfLines={1}>
-                  {offre.contact_email}
-                </Text>
+              <Text className="font-demi text-base text-accent">{estGardee(offre.id) ? t('app.stages.gardee') : t('app.stages.garder')}</Text>
+            </Appui>
+            {lignes.map((ligne) => <Text key={ligne} className="font-texte text-sm text-lettre-attenuee">{ligne}</Text>)}
+            {prix ? <Text className="font-demi text-lg text-lettre">{t('app.stages.parMois', { montant: prix })}</Text> : null}
+            <Text className="mt-1 font-texte text-base leading-6 text-lettre" selectable>{offre.description}</Text>
+            {lien ? <Text className="font-texte text-base text-lettre" selectable>{lien}</Text> : null}
+            {offre.contact_email ? <Text className="font-texte text-base text-lettre" selectable>{offre.contact_email}</Text> : null}
+            {action ? (
+              <Appui
+                onPress={() => (action.type === 'lien' ? ouvrirAdresse(action.valeur, couleurs) : Linking.openURL(`mailto:${action.valeur}`).catch(() => {}))}
+                accessibilityRole="link"
+                className="mt-2 min-h-12 flex-row items-center justify-center gap-2 rounded-petit bg-accent px-4"
+              >
+                <Icone de={action.type === 'lien' ? ExternalLink : Mail} taille={20} couleur={couleurs.surAccent} />
+                <Text className="font-demi text-base text-sur-accent">{t('app.stages.postuler')}</Text>
+              </Appui>
+            ) : null}
+          </View>
+          {retoursOffre.length > 0 ? (
+            <View className="gap-3 px-4 pt-6">
+              <View>
+                <Text className="font-demi text-lg text-lettre" accessibilityRole="header">{t('app.stages.retours')}</Text>
+                <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.stages.retoursAide', { entreprise: offre.entreprise })}</Text>
               </View>
-            </Pressable>
+              {retoursOffre.map((avis) => <CarteStage key={avis.id} avis={avis} />)}
+            </View>
           ) : null}
         </ScrollView>
       ) : null}
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  fermer: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  contenu: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 22, lineHeight: 28 },
-  meta: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 14 },
-  prix: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 20, marginTop: 2 },
-  corps: { color: t.couleurs.lettre, fontFamily: t.polices.texte, fontSize: 16, lineHeight: 24, marginTop: 6 },
-  bouton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    minHeight: CIBLE_TACTILE,
-    paddingHorizontal: 16,
-    borderRadius: t.rayons.sm,
-    backgroundColor: t.couleurs.accent,
-    marginTop: 8,
-  },
-  boutonClair: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: CIBLE_TACTILE,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: t.couleurs.filet,
-    borderRadius: t.rayons.sm,
-    backgroundColor: t.couleurs.cellule,
-  },
-  boutonClairTexte: { flex: 1 },
-  boutonTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  boutonTexteAccent: { color: t.couleurs.surAccent, fontFamily: t.polices.texteGras, fontSize: 15 },
-  courriel: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-}));

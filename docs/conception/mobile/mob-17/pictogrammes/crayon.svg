@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : crayon. -->
+<g transform="rotate(-36 32 32)">
+<rect x="6" y="27" width="9" height="12" rx="2.5" fill="#A6CAEE" stroke="#17395C" stroke-width="2"/>
+<rect x="15" y="27" width="28" height="12" fill="#FFFFFF" stroke="#17395C" stroke-width="2"/>
+<rect x="36" y="27" width="7" height="12" fill="#A6CAEE" stroke="#17395C" stroke-width="2"/>
+<path d="M43 27 L58 33 L43 39 Z" fill="#FFFFFF" stroke="#17395C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M52 31 L58 33 L52 35 Z" fill="#17395C"/>
+</g>
+</svg>

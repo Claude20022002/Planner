@@ -6,6 +6,7 @@ import request from "supertest";
 import app from "../../app.js";
 import sequelize from "../../config/db.js";
 import { down, up } from "../../migrations/0117-projets-filiere.js";
+import { down as retirerLivrables, up as ajouterLivrables } from "../../migrations/0118-livrables-projets-filiere.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { urlMasquee } from "../../middleware/loggerMiddleware.js";
 import {
@@ -38,7 +39,7 @@ const creer = async (ajouts, session = sessions.resp) => (await session.send("po
 const publier = (p, session = sessions.resp) => session.send("patch", chemin(p), { etat: "publie" }).expect(200);
 
 beforeAll(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     classe = await creerClasseCours();
     annee = await AnneeUniversitaire.create({ libelle: "2030-2031", date_debut: "2030-09-01", date_fin: "2031-08-31" });
     ancienne = await AnneeUniversitaire.create({ libelle: "2029-2030", date_debut: "2029-09-01", date_fin: "2030-08-31" });
@@ -71,10 +72,12 @@ afterAll(closeDatabase);
 test("migration neuve et sur base existante, remontée rejouable et descente protégée", async () => {
     const queryInterface = sequelize.getQueryInterface();
     expect(await queryInterface.tableExists("ProjetsFiliere")).toBe(true);
+    await retirerLivrables({ queryInterface });
     await down({ queryInterface });
     expect(await queryInterface.tableExists("ProjetsFiliere")).toBe(false);
     await up({ queryInterface });
     await up({ queryInterface });
+    await ajouterLivrables({ queryInterface });
     const { id_filiere, id_annee, id_cours, titre, description } = corps();
     const donnees = { id_filiere, id_annee, id_cours, titre, description };
     await expect(ProjetFiliere.create({ ...donnees, nom_projet_annuel: "Deux rattachements" })).rejects.toThrow();

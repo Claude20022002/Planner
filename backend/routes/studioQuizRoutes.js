@@ -1,3 +1,4 @@
+// Rôle : routes du Studio quiz (/api/studio-quiz) : gérer les questionnaires, questions, médias, générations IA, sessions et copies pour les enseignants.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken, requireRole } from "../middleware/index.js";
@@ -6,6 +7,7 @@ import { planification } from "../utils/erreursPlanning.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { TAILLE_MAX, TYPES_SUPPORTS } from "../services/ia/extraction.js";
 import * as banque from "../services/studio/questionnaires.js";
+import * as sectionsBanque from "../services/studio/sections.js";
 import * as medias from "../services/studio/medias.js";
 import * as sessions from "../services/studio/sessions.js";
 import * as copieSaisie from "../services/studio/copieSaisie.js";
@@ -16,8 +18,10 @@ import * as classquiz from "../services/studio/importClassQuiz.js";
  * Studio quiz, côté enseignant (docs/archives/plans/studio-quiz.md). Tout est réservé à l'auteur : un quiz,
  * un média, une passation ou une copie d'un collègue répond 404.
  *
- *  Banque       GET/POST /questionnaires · GET/PUT/DELETE /questionnaires/:id
+ *  Banque       GET /capacite · GET/POST /questionnaires · GET/PUT/DELETE /questionnaires/:id
  *               POST /questionnaires/:id/dupliquer · GET /questionnaires/:id/export · POST /import
+ *  Sections     POST /questionnaires/:id/sections · PUT /questionnaires/:id/sections/ordre
+ *               PUT /sections/:id · DELETE /sections/:id
  *  Questions    POST /questionnaires/:id/questions · PUT /questionnaires/:id/ordre
  *               PUT/DELETE /questions/:id · POST /questions/:id/relue · POST /questions/:id/dupliquer
  *  Médias       GET /medias · POST /medias (corps brut, ?nom=&description=&duree=) · GET/PUT/DELETE /medias/:id
@@ -48,6 +52,7 @@ const sansContenu = (fn) => planification(async (req, res) => {
 });
 
 // ── Banque ──
+router.get("/capacite", route((req) => banque.capaciteStudio(req.user)));
 router.get("/questionnaires", route((req) => banque.listerQuestionnaires(req.user, req.query)));
 router.post("/questionnaires", route((req) => banque.creerQuestionnaire(req.user, req.body), 201));
 router.post("/import", route((req) => banque.importerQuestionnaire(req.user, req.body), 201));
@@ -55,6 +60,10 @@ router.get("/questionnaires/:id", route((req) => banque.detailQuestionnaire(req.
 router.put("/questionnaires/:id", route((req) => banque.modifierQuestionnaire(req.user, req.params.id, req.body)));
 router.delete("/questionnaires/:id", sansContenu((req) => banque.supprimerQuestionnaire(req.user, req.params.id)));
 router.post("/questionnaires/:id/dupliquer", route((req) => banque.dupliquerQuestionnaire(req.user, req.params.id), 201));
+router.post("/questionnaires/:id/sections", route((req) => sectionsBanque.creerSection(req.user, req.params.id, req.body), 201));
+router.put("/questionnaires/:id/sections/ordre", route((req) => sectionsBanque.reordonnerSections(req.user, req.params.id, req.body?.ids)));
+router.put("/sections/:id", route((req) => sectionsBanque.modifierSection(req.user, req.params.id, req.body)));
+router.delete("/sections/:id", sansContenu((req) => sectionsBanque.supprimerSection(req.user, req.params.id)));
 router.get(
     "/questionnaires/:id/export",
     planification(async (req, res) => {
@@ -70,7 +79,7 @@ router.post("/classquiz/importer", route((req) => classquiz.importerMesQuiz(req.
 
 // ── Questions ──
 router.post("/questionnaires/:id/questions", route((req) => banque.ajouterQuestion(req.user, req.params.id, req.body), 201));
-router.put("/questionnaires/:id/ordre", route((req) => banque.reordonnerQuestions(req.user, req.params.id, req.body?.ids)));
+router.put("/questionnaires/:id/ordre", route((req) => banque.reordonnerQuestions(req.user, req.params.id, req.body?.ids, req.body?.sections)));
 router.put("/questions/:id", route((req) => banque.modifierQuestion(req.user, req.params.id, req.body)));
 router.delete("/questions/:id", sansContenu((req) => banque.supprimerQuestion(req.user, req.params.id)));
 router.post("/questions/:id/relue", route((req) => banque.marquerRelue(req.user, req.params.id)));

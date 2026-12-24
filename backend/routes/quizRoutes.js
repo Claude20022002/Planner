@@ -1,3 +1,4 @@
+// Rôle : routes des quiz (/api/quiz) : recevoir le webhook signé, lire la configuration et lancer ou suivre les parties.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

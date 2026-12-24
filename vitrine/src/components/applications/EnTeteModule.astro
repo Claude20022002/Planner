@@ -14,7 +14,7 @@ interface Props {
   titre: string;
   accroche: string;
   demonstration: string;
-  guide?: string;
+  guide?: { texte: string; ancre: string };
   onglets: { href: string; texte: string; actif?: boolean }[];
 }
 
@@ -29,7 +29,7 @@ const { langue, module, surtitre, titre, accroche, demonstration, onglets, guide
   <span class="logo" slot="marque" set:html={logoModule(module)} />
   <Fragment slot="actions">
     <BoutonPrincipal href={cheminContact(langue)}>{demonstration}</BoutonPrincipal>
-    {guide && <BoutonPrincipal href="#guide" variante="contour">{guide}</BoutonPrincipal>}
+    {guide && <BoutonPrincipal href={`#${guide.ancre}`} variante="contour">{guide.texte}</BoutonPrincipal>}
   </Fragment>
 </OuverturePage>
 

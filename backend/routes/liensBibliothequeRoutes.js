@@ -1,3 +1,4 @@
+// Rôle : routes des liens de la bibliothèque (/api/bibliotheque/liens) : lire les liens et gérer ceux de l'école avec droit dédié.
 // Routes de consultation et de gestion des liens de l'école.
 import express from "express";
 import { asyncHandler } from "../middleware/asyncHandler.js";

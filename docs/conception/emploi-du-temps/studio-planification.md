@@ -6,7 +6,7 @@
 | Branche | `etude/edt-09-studio-planification` |
 | Rédigé par | la session Claude Code de RLufwa, le 7 décembre 2026 |
 | Mission | décision du chef du 7 déc. : RLufwa conçoit **tout** le studio. Conception seule, aucune ligne de code. **Le chef valide ; personne d'autre** |
-| État | **visée sous réserve, 7 déc.** (réponses du chef reportées ci-dessous). Les plans B (EDT-09, #381), C (MOT-13c, #436) et D (IAG-02, #382) sont retouchés d'après ce visa ; le plan de la génération est écrit ; tous restent **à valider par le chef**. Restent ouvertes : **question 12** (modèles de contraintes) et **question 16** (planificateurs testeurs) |
+| État | **visée par le chef le 21 déc. 2026, vers 19 h 30** (outil de questions, « tels quels »), après le visa sous réserve du 7 déc. La question 16 est réglée par N6 de l'[avenant d'EDT-09](edt-09-avenant-nos.md) (un compte par testeur) ; **la question 12 (modèles de contraintes) reste ouverte**, avec le visa du plan C (MOT-13c), attendus avant ses étapes c1 et c2. Les plans B (EDT-09) et D (IAG-02) sont visés le même jour |
 | Relue | le 7 déc., après la relecture du coordinateur (huit points). **Décision du chef du 7 déc. appliquée** : tant qu'un changement n'est pas publié, **l'enseignant voit la version publiée**, comme les étudiants ; la publication le prévient aussi, une seule fois, avec la liste de ses changements |
 | Visa | **7 déc.**, sous réserve : (1) mois **publié** : l'enseignant voit la version publiée et l'appel la suit ; mois **jamais publié** : rien ne change, il voit les séances de travail et fait l'appel dessus (remplace la proposition 19) ; (2) création d'une séance en mois publié : **publiée aussitôt depuis l'écran actuel** (décision B ci-dessous), § 3.3 ; (3) publication par filière et par mois, sans case par classe ; (4) toutes les lectures des séances d'un enseignant passées en revue, § 3.3 |
 | Corrigée | **9 déc.**, d'après la relecture du coordinateur et **deux décisions du chef du 7 déc.** : **A** : hors du studio, rien ne change (sur un mois publié, une séance annulée, déplacée ou remplacée depuis les écrans actuels reste publiée et notifiée aussitôt, décision du 21 octobre ; seul le studio attend « Publier ») ; **B** : une séance **créée** depuis l'écran actuel sur un mois publié est **publiée aussitôt**, enseignant et étudiants prévenus (ma proposition « ne plus prévenir » est écartée). Corrections : § 3.3 (A, B, séance qui change de mois), § 3.7 (deux gestes de « À placer »), § 7 (ordre : l'étape 9 avant l'étape 3), questions 4, 22, 29, 30 (relecture du 9 déc.) |
@@ -134,13 +134,17 @@ L'état de l'emploi du temps s'affiche en permanence en tête de page (RI-09) : 
 
 Les écrans actuels ne disparaissent pas d'un coup. La liste des séances reste l'écran de la saisie en série, de la recherche et de l'export. Le studio la remplace pour **déplacer**, pas pour tout le reste.
 
+### 3.1 bis L'écran, revu le 12 décembre
+
+La maquette de cette vision a été écartée par le chef (9 déc.). L'écran est **redessiné dans le plan** : [EDT-09, § 4, « L'écran du studio »](edt-09-studio-planification.md) (zones, geste pas à pas, équivalent clavier de chaque geste, états). **Ce document ne décrit plus l'écran** ; les règles de ce chapitre (trois zones, états, libellés, plafond de cinq commandes) **restent**.
+
 ### 3.2 Les trois modes et leur articulation
 
 | Mode | On part de | On obtient | Où |
 |---|---|---|---|
 | **À la main** | une séance choisie, déplacée sur la grille ou par « Déplacer vers… » | un changement dans le lot | grille |
 | **Par génération** | des règles et des données préparées | un lot (séances placées, déplacées ou non placées) ou, pour un premier semestre, l'emploi du temps de travail complet | bouton « Générer… » du studio |
-| **Avec l'assistant** | une phrase en langage naturel (IAG-02) | des cartes de changement, jamais appliquées seules (P-93) | panneau latéral |
+| **Avec l'assistant** | une phrase en langage naturel (IAG-02) | des cartes de changement à garder ou à ajouter au lot ; un **réajustement** entre dans le lot comme un groupe signalé, que la personne garde, ajuste ou annule ; rien n'est écrit avant « Appliquer » (P-93, révisée le 9 déc.) | panneau latéral |
 
 Ils se combinent par **le lot** : on génère, on déplace trois séances à la main, on demande à l'assistant de décaler un enseignant, on lit le lot, on applique. Les séances verrouillées restent en place dans les trois modes.
 
@@ -264,7 +268,7 @@ Le résultat d'une génération se lit de la même façon : chaque séance non p
   2. **Des séances que la génération n'a pas pu placer** : elles **ne sont pas des lignes** (S20). Elles se **déduisent** du volume de chaque enseignement (heures prévues moins séances existantes), par une fonction de lecture ; la raison vient du catalogue d'EDT-03. Placer l'une d'elles **crée** une séance (carte de type `placer`). **Elles ne sont gardées nulle part** : on les recalcule à chaque ouverture, donc elles ne se périment pas.
   **Migrations** : **aucune pour « À placer »** ; la seule migration de la vision reste le verrou (question 9). Si le chef veut que les séances non placées soient **enregistrées** (par exemple pour les verrouiller, les commenter ou garder leur raison), il faut une table ou une date facultative : **une migration de plus**, à réserver auprès du coordinateur (question 20).
 - **Verrouiller** : une séance verrouillée montre un cadenas, ne bouge ni à la main sans raison affichée, ni par la génération ni par l'assistant (RI-58). Nécessite un champ (question 9).
-- **Réarranger autour** : à partir d'un déplacement refusé, le studio propose le **plus petit enchaînement** de déplacements qui le rend possible, **avant et après**, puis attend « Appliquer » ou « Garder tel quel » (RI-54). Première version sans solveur (chaîne de profondeur 2 au plus, sur `validerAffectation`) ; ensuite, le noyau de MOT-14 derrière le même contrat.
+- **Réarranger autour** : à partir d'un déplacement refusé, le studio propose le **plus petit enchaînement** de déplacements qui le rend possible, **avant et après**, puis, **depuis le 12 déc.**, l'**insère dans le lot comme un groupe** : chaque modification porte sa raison et la marque « À vérifier », et la personne **garde, ajuste ou annule** (une à une ou tout le groupe) avant « Appliquer » (RI-54). Première version sans solveur (chaîne de profondeur 2 au plus, sur `validerAffectation`) ; ensuite, le noyau de MOT-14 derrière le même contrat.
 - **Forcer** : conservé tel qu'aujourd'hui (S2) : droit `planning.forcer`, justification obligatoire, jamais pour un réarrangement proposé.
 
 ### 3.8 Confirmer

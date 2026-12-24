@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { PorteeRole, RoleCompte } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { CODES_ROLES, ROLES_A_PORTEE, ROLES_EXCLUSIFS, ROLES_PERSONNEL, ROLES_SEULS, ROLE_A_DATE_FIN } from "./codes.js";
@@ -67,6 +68,15 @@ export const avecRoles = async (user, { transaction } = {}) => {
 
 export const aRole = (user, role) => codesRoles(user).includes(role);
 export const aUnRoleDuPersonnel = (user) => codesRoles(user).some((r) => ROLES_PERSONNEL.includes(r));
+
+/**
+ * Compte géré : au moins un de ses rôles a été attribué par un administrateur système
+ * (attribue_par renseigné). Ses rôles ne suivent plus l'ancien chemin d'écriture (Users.role,
+ * ResponsablesFilieres) : c'est le miroir de services/habilitations/synchro.js qui pose la règle,
+ * et les écrans d'avant s'y conforment en refusant d'y toucher (409 compte_gere, role_gere).
+ */
+export const estCompteGere = async (idUser, { transaction } = {}) =>
+    (await RoleCompte.count({ where: { id_user: Number(idUser) || 0, attribue_par: { [Op.ne]: null } }, transaction })) > 0;
 
 /**
  * Valeur de compatibilité (V2) : « etudiant » si le compte est étudiant ; « admin » s'il a

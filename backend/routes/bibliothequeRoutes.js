@@ -1,3 +1,4 @@
+// Rôle : routes de la bibliothèque (/api/bibliotheque) : lister, déposer, télécharger, modérer et noter les documents.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";

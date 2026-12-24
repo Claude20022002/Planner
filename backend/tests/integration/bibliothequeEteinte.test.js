@@ -1,3 +1,4 @@
+// Activation de la bibliothèque et montée de la migration correspondante.
 import { jest } from "@jest/globals";
 import { anonymous, closeDatabase, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
@@ -48,7 +49,7 @@ const ROUTES = [
 
 beforeAll(async () => {
     retirerConfiguration = configurerS3DeTest();
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     const filiere = await Filiere.create({ code_filiere: "EXT-A", nom_filiere: "Filière A" });
     cours = await Cours.create({ code_cours: "EXT-101", nom_cours: "Algorithmique", niveau: "1A", volume_horaire: 20, type_cours: "CM", semestre: "S1", id_filiere: filiere.id_filiere });
     moderateur = await loginAs(await createUser("admin"));

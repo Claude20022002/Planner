@@ -1,3 +1,4 @@
+// Rôle : ouvrir une page de la plateforme ou une adresse https, dans le navigateur intégré.
 import { Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { planner } from '../api/client';
@@ -10,7 +11,16 @@ import { origine } from '../config';
  * Sans réseau ou sans passerelle, la page s'ouvre sur la connexion du site.
  */
 
-const optionsNavigateur = (couleurs) => ({ toolbarColor: couleurs.cadre, controlsColor: couleurs.surCadre, dismissButtonStyle: 'close' });
+// createTask: false : sous Android, le navigateur s'ouvre dans la tâche de Planner ; le fermer ramène à Planner
+// (dans une tâche à part, Expo Go ramenait à son propre accueil, 13 déc.)
+const optionsNavigateur = (couleurs) => ({ toolbarColor: couleurs.cadre, controlsColor: couleurs.surCadre, dismissButtonStyle: 'close', createTask: false });
+
+/** `https://` toujours ; `http://` seulement en développement. */
+export const adresseOuverte = (url) => {
+  if (typeof url !== 'string') return false;
+  if (url.startsWith('https://')) return true;
+  return Boolean(__DEV__) && url.startsWith('http://');
+};
 
 /**
  * Adresse absolue https ouverte telle quelle (quiz, documents signés). Si le navigateur intégré
@@ -18,7 +28,7 @@ const optionsNavigateur = (couleurs) => ({ toolbarColor: couleurs.cadre, control
  * navigateur du téléphone plutôt que de ne rien faire.
  */
 export const ouvrirAdresse = async (url, couleurs) => {
-  if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return;
+  if (!adresseOuverte(url)) return;
   try {
     const resultat = await WebBrowser.openBrowserAsync(url, optionsNavigateur(couleurs));
     if (resultat?.type === 'locked') throw new Error('navigateur occupé');

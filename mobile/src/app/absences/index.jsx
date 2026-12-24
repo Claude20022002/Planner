@@ -8,6 +8,7 @@ import { CIBLE_TACTILE, creerStyles, useTheme } from '../../theme';
 import { JUSTIFICATIFS_ACTIFS } from '../../../../shared/fonctions.js';
 import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
 import { basculer, cleErreur, cochable, dansLOrdre, etatDe, fonctionFermee, jourAffiche } from '../../justificatifs/regles';
+import { deA } from '../../quand';
 
 /** Mes absences ; fonction éteinte (JUSTIFICATIFS_ACTIFS) : retour à l'accueil, aucun appel au serveur. */
 export default function AbsencesSiActif() {
@@ -114,7 +115,7 @@ function Absences() {
               <MaterialCommunityIcons name={coche ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} color={cochable(a) ? couleurs.accent : couleurs.filet} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.cours}>{a.cours}</Text>
-                <Text style={styles.detail}>{`${date} · ${a.heure_debut}–${a.heure_fin}`}</Text>
+                <Text style={styles.detail}>{`${date}, ${deA(a.heure_debut, a.heure_fin, i18n.language)}`}</Text>
                 <View style={styles.etat}>
                   <MaterialCommunityIcons name={etat.icone} size={16} color={teinte[etat.teinte]} />
                   <Text style={[styles.etatTexte, { color: teinte[etat.teinte] }]}>{t(`app.justificatifs.etats.${etat.cle}`)}</Text>
@@ -143,7 +144,7 @@ function Absences() {
         {depots.map((d) => (
           <View key={d.id} style={styles.depot}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.cours}>{`${t('app.justificatifs.depose', { date: jourAffiche(d.depose_le, i18n.language) })} · ${t('app.justificatifs.absencesCouvertes', { count: d.seances.length })}`}</Text>
+              <Text style={styles.cours}>{`${t('app.justificatifs.depose', { date: jourAffiche(d.depose_le, i18n.language) })}, ${t('app.justificatifs.absencesCouvertes', { count: d.seances.length })}`}</Text>
               {d.statut === 'en_attente' ? (
                 <Text style={styles.detail}>{t('app.justificatifs.etats.enAttente')}</Text>
               ) : (
@@ -175,8 +176,8 @@ const useStyles = creerStyles((t) => ({
   etatTexte: { fontFamily: t.polices.texteGras, fontSize: 13 },
   section: { color: t.couleurs.lettre, fontFamily: t.polices.panneauGras, fontSize: 16, padding: 16, paddingBottom: 6, marginTop: 8 },
   depot: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.couleurs.filet },
-  bouton: { marginTop: 10, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.accent },
+  bouton: { marginTop: 10, minHeight: CIBLE_TACTILE + 4, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.md, backgroundColor: t.couleurs.accent },
   boutonTexte: { color: t.couleurs.surAccent, fontFamily: t.polices.panneauGras, fontSize: 16 },
-  secondaire: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.sm, borderWidth: 1, borderColor: t.couleurs.filet },
+  secondaire: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: t.rayons.md, borderWidth: 1, borderColor: t.couleurs.filet },
   secondaireTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14 },
 }));

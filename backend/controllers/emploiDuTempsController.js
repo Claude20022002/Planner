@@ -12,6 +12,7 @@ import {
 } from "../models/index.js";
 import { Op } from "sequelize";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { seancesDeLEnseignant } from "../services/planning/seancesDeLEnseignant.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "../services/planning/capaciteSalle.js";
 
@@ -116,25 +117,31 @@ export const getEmploiDuTempsEnseignant = asyncHandler(async (req, res) => {
         };
     }
 
-    const affectations = await Affectation.findAll({
-        where: whereConditions,
-        include: [
-            { model: Cours, as: "cours" },
-            { model: Groupe, as: "groupe" },
-            {
-                model: Users,
-                as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
-            },
-            { model: Salle, as: "salle" },
-            { model: Creneau, as: "creneau" },
-        ],
-        order: [
-            ["date_seance", "ASC"],
-            [{ model: Creneau, as: "creneau" }, "heure_debut", "ASC"],
-        ],
-    });
-    await appliquerRamadan(affectations);
+    const include = [
+        { model: Cours, as: "cours" },
+        { model: Groupe, as: "groupe" },
+        {
+            model: Users,
+            as: "enseignant",
+            attributes: { exclude: ["password_hash"] },
+        },
+        { model: Salle, as: "salle" },
+        { model: Creneau, as: "creneau" },
+    ];
+    const enseignant = req.user.role === "enseignant";
+    const affectations = enseignant
+        ? (await seancesDeLEnseignant({
+            idUser: req.user.id_user,
+            du: date_debut || undefined,
+            au: date_debut ? date_fin || undefined : undefined,
+            include,
+        })).filter((s) => s.statut !== "annule")
+        : await Affectation.findAll({
+            where: whereConditions,
+            include,
+            order: [["date_seance", "ASC"], [{ model: Creneau, as: "creneau" }, "heure_debut", "ASC"]],
+        });
+    if (!enseignant) await appliquerRamadan(affectations);
 
     const emploiParJour = formatEmploiDuTemps(affectations);
 

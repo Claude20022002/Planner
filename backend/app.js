@@ -31,6 +31,7 @@ import campusRoutes from "./routes/campusRoutes.js";
 import calendrierRoutes from "./routes/calendrierRoutes.js";
 import evenementRoutes from "./routes/evenementRoutes.js";
 import { CHEMIN_FICHIERS_EVENEMENT } from "./routes/evenementFichiersRoutes.js";
+import evaluationRoutes, { CHEMIN_EVALUATIONS, MONTAGE_EVALUATIONS, evaluationsPrivees } from "./routes/evaluationRoutes.js";
 import projetsFiliereRoutes, { CHEMIN_PROJETS_FILIERE, MONTAGE_PROJETS_FILIERE } from "./routes/projetsFiliereRoutes.js";
 import parametrePlanningRoutes from "./routes/parametrePlanningRoutes.js";
 import moteurValeursRoutes from "./routes/moteurValeursRoutes.js";
@@ -153,7 +154,9 @@ const lireCorpsStructure = express.Router().use(
     express.urlencoded({ extended: true, limit: "10mb" }),
 );
 // Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
-app.use((req, res, next) => (CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
+const CHEMIN_FICHIER_REMISE_STAGE = /^\/api\/conventions-stage\/\d+\/remises\/(?:rapport|presentation)\/fichier$/i;
+app.use((req, res, next) => (CHEMIN_EVALUATIONS.test(req.path) || CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
+    || (req.method === "PUT" && CHEMIN_FICHIER_REMISE_STAGE.test(req.path))
     ? next()
     : lireCorpsStructure(req, res, next)));
 app.use(parseCookies);
@@ -188,10 +191,7 @@ app.use("/api/suivi-stage/p", suiviStagePubliques);
 app.post('/api/jeux/:code/defis/:idDefi/solution', authenticateToken);
 app.put(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
 app.delete(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
-app.use(MONTAGE_PROJETS_FILIERE, (_req, res, next) => {
-    res.set("Cache-Control", "private, no-store");
-    next();
-}, authenticateToken);
+app.use([MONTAGE_PROJETS_FILIERE, MONTAGE_EVALUATIONS], evaluationsPrivees, authenticateToken);
 app.use(csrfProtection);
 
 // Mot de passe provisoire ou invitation : rien d'autre tant qu'il n'est pas changé
@@ -228,6 +228,7 @@ app.use("/api/campus", campusRoutes);
 app.use("/api/calendrier", calendrierRoutes);
 app.use("/api/evenements", evenementRoutes);
 app.use(MONTAGE_PROJETS_FILIERE, projetsFiliereRoutes);
+app.use(MONTAGE_EVALUATIONS, evaluationRoutes);
 app.use("/api/parametres-planning", parametrePlanningRoutes);
 app.use("/api/moteur", moteurValeursRoutes);
 app.use("/api/moteur", moteurContraintesRoutes);

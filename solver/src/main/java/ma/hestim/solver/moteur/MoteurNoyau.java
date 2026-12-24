@@ -84,6 +84,7 @@ public class MoteurNoyau implements Moteur {
             if (!annule && controle.aucunPlacementNouveau()) {
                 throw new IllegalStateException("Le noyau n’a placé aucune nouvelle leçon.");
             }
+            controle.ajouterDiagnostic(bilan);
             termine = new Etat("NOT_SOLVING", bilan, NOYAU);
             libererControle();
         }

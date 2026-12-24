@@ -1,28 +1,30 @@
+// Rôle : routes des conflits (/api/conflits) : lire, créer, résoudre, supprimer et associer les conflits d'affectations.
 import express from "express";
 import { Conflit, ConflitAffectation, Affectation } from "../models/index.js";
-import { authenticateToken, requireAdmin } from "../middleware/index.js";
+import { authenticateToken } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { detailErreur } from "../middleware/errorHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { compterConflits, expliquerConflit } from "../services/planning/explicationsConflits.js";
 
 const router = express.Router();
 
-// La gestion des conflits est réservée à l'administration
-router.use(authenticateToken, requireAdmin);
+// Conflits de séances (ADM-01, annexe R52 à R59) : lecture par la direction et le responsable de
+// planification à portée école (`conflits.consulter`), traitement par ce seul dernier (`conflits.gerer`).
+// Un responsable de planification à portée filière reçoit 403 : le droit s'arrête à l'école.
+router.use(authenticateToken);
+
+const LIRE = exigerDroit("conflits.consulter");
+const GERER = exigerDroit("conflits.gerer");
 
 const CONFLIT_FIELDS = ["type_conflit", "description", "resolu", "date_resolution"];
 
-// 🔍 Récupérer tous les conflits (paginé) — admin uniquement
-router.get("/", async (req, res) => {
+const lister = (filtrer) => async (req, res) => {
     try {
-        const { page, limit, offset } = getPaginationParams(req, 10);
-
-        const where = {};
-        if (req.query.resolu !== undefined) {
-            where.resolu = req.query.resolu === 'true';
-        }
-
-        const { count, rows: conflits } = await Conflit.findAndCountAll({
+        const { page, limit } = getPaginationParams(req, 10);
+        const where = filtrer(req);
+        const [conflits, compteurs] = await Promise.all([Conflit.findAll({
             where,
             include: [
                 {
@@ -32,43 +34,21 @@ router.get("/", async (req, res) => {
                 },
             ],
             limit,
-            offset,
+            offset: (page - 1) * limit,
             order: [["id_conflit", "DESC"]],
-        });
-
-        res.json(createPaginationResponse(conflits, count, page, limit));
+        }), compterConflits(where)]);
+        const total = Object.values(compteurs).reduce((somme, compte) => somme + compte, 0);
+        res.json({ ...createPaginationResponse(conflits, total, page, limit), compteurs });
     } catch (error) {
         res.status(500).json({ message: "Erreur de récupération des conflits", error: detailErreur(error) });
     }
-});
+};
 
-// 🔍 Récupérer les conflits non résolus (paginé) — avant /:id pour éviter le shadowing
-router.get("/non-resolus/liste", async (req, res) => {
-    try {
-        const { page, limit, offset } = getPaginationParams(req, 10);
-
-        const { count, rows: conflits } = await Conflit.findAndCountAll({
-            where: { resolu: false },
-            include: [
-                {
-                    model: Affectation,
-                    as: "affectations",
-                    through: { attributes: [] },
-                },
-            ],
-            limit,
-            offset,
-            order: [["id_conflit", "DESC"]],
-        });
-
-        res.json(createPaginationResponse(conflits, count, page, limit));
-    } catch (error) {
-        res.status(500).json({ message: "Erreur de récupération des conflits non résolus", error: detailErreur(error) });
-    }
-});
+router.get("/", LIRE, lister((req) => req.query.resolu === undefined ? {} : { resolu: req.query.resolu === "true" }));
+router.get("/non-resolus/liste", LIRE, lister(() => ({ resolu: false })));
 
 // 🔍 Récupérer un conflit par ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", LIRE, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id, {
             include: [
@@ -82,14 +62,14 @@ router.get("/:id", async (req, res) => {
         if (!conflit) {
             return res.status(404).json({ message: "Conflit non trouvé" });
         }
-        res.json(conflit);
+        res.json({ ...conflit.toJSON(), explication: await expliquerConflit(conflit) });
     } catch (error) {
         res.status(500).json({ message: "Erreur de récupération du conflit", error: detailErreur(error) });
     }
 });
 
-// ➕ Créer un conflit — admin uniquement
-router.post("/", async (req, res) => {
+// ➕ Créer un conflit
+router.post("/", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.create(pick(req.body, CONFLIT_FIELDS));
         const conflitComplete = await Conflit.findByPk(conflit.id_conflit, {
@@ -107,8 +87,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-// ✏️ Mettre à jour un conflit (résolution) — admin uniquement
-router.put("/:id", async (req, res) => {
+// ✏️ Mettre à jour un conflit (résolution)
+router.put("/:id", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id);
         if (!conflit) {
@@ -130,8 +110,8 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// 🗑️ Supprimer un conflit — admin uniquement
-router.delete("/:id", async (req, res) => {
+// 🗑️ Supprimer un conflit
+router.delete("/:id", GERER, async (req, res) => {
     try {
         const conflit = await Conflit.findByPk(req.params.id);
         if (!conflit) {
@@ -144,8 +124,8 @@ router.delete("/:id", async (req, res) => {
     }
 });
 
-// ➕ Associer une affectation à un conflit — admin uniquement
-router.post("/:id_conflit/affectation/:id_affectation", async (req, res) => {
+// ➕ Associer une affectation à un conflit
+router.post("/:id_conflit/affectation/:id_affectation", GERER, async (req, res) => {
     try {
         const conflitAffectation = await ConflitAffectation.create({
             id_conflit: req.params.id_conflit,
@@ -157,8 +137,8 @@ router.post("/:id_conflit/affectation/:id_affectation", async (req, res) => {
     }
 });
 
-// 🗑️ Dissocier une affectation d'un conflit — admin uniquement
-router.delete("/:id_conflit/affectation/:id_affectation", async (req, res) => {
+// 🗑️ Dissocier une affectation d'un conflit
+router.delete("/:id_conflit/affectation/:id_affectation", GERER, async (req, res) => {
     try {
         const conflitAffectation = await ConflitAffectation.findOne({
             where: {

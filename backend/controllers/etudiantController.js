@@ -1,9 +1,12 @@
+// Rôle : traiter les requêtes sur les fiches et les appartenances des étudiants.
 import { Etudiant, Users, Groupe, Appartenir, Filiere } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
+import { groupesDansPortee } from "../services/etudiants/portee.js";
+import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -41,6 +44,18 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
         });
     }
 
+    // Portée (annexe R154) : le responsable pédagogique ne voit que les étudiants de ses filières
+    // et niveaux ; null pour un compte sans limite de portée (scolarité, direction, vie scolaire).
+    // Un étudiant sans groupe n'est alors pas dans la portée : il sort de la liste.
+    const groupesAutorises = await groupesDansPortee(req.user, "etudiants.lire");
+    const appartenance = {
+        model: Appartenir,
+        as: "appartenance",
+        required: groupesAutorises !== null,
+        where: groupesAutorises === null ? undefined : { id_groupe: groupesAutorises },
+        include: appartienIncludes,
+    };
+
     const { count, rows: etudiantsRaw } = await Etudiant.findAndCountAll({
         where,
         distinct: true,
@@ -50,12 +65,7 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
                 as: "user",
                 attributes: { exclude: ["password_hash"] },
             },
-            {
-                model: Appartenir,
-                as: "appartenance",
-                required: false,
-                include: appartienIncludes,
-            },
+            appartenance,
         ],
         limit,
         offset,
@@ -75,6 +85,8 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
 
 // 🔍 Récupérer un étudiant par ID
 export const getEtudiantById = asyncHandler(async (req, res) => {
+    // R155 : une appartenance couverte ouvre la fiche et le filtre régit aussi la réponse.
+    const groupesAutorises = req.estSoi ? null : await groupesDansPortee(req.user, "etudiants.lire");
     const etudiant = await Etudiant.findByPk(req.params.id, {
         include: [
             {
@@ -85,6 +97,8 @@ export const getEtudiantById = asyncHandler(async (req, res) => {
             {
                 model: Appartenir,
                 as: "appartenance",
+                required: groupesAutorises !== null,
+                where: groupesAutorises === null ? undefined : { id_groupe: groupesAutorises },
                 include: [
                     {
                         model: Groupe,
@@ -104,7 +118,7 @@ export const getEtudiantById = asyncHandler(async (req, res) => {
     if (!etudiant) {
         return res.status(404).json({
             message: "Étudiant non trouvé",
-            error: `Aucun étudiant trouvé avec l'ID ${req.params.id}`,
+            error: "Aucun étudiant trouvé",
         });
     }
 
@@ -130,6 +144,10 @@ export const createEtudiant = asyncHandler(async (req, res) => {
             message: "Utilisateur non trouvé",
             error: `Aucun utilisateur trouvé avec l'ID ${req.body.id_user}`,
         });
+    }
+
+    if (!aRole(await avecRoles(user), "etudiant")) {
+        return res.status(409).json({ message: "Le compte doit avoir le rôle étudiant", code: "role_etudiant_requis" });
     }
 
     // Vérifier que l'utilisateur n'est pas déjà un étudiant
@@ -337,6 +355,15 @@ export const importEtudiants = asyncHandler(async (req, res) => {
                 continue;
             }
 
+            // Les changements de rôle passent par l'attribution (ADM-01, § 4.6).
+            if (user && !aRole(await avecRoles(user), "etudiant")) {
+                const error = (await estCompteGere(user.id_user))
+                    ? "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles"
+                    : "Le compte existant doit avoir le rôle étudiant";
+                results.errors.push({ identifiant, error });
+                continue;
+            }
+
             if (!user) {
                 // Créer l'utilisateur
                 // Mot de passe du fichier (provisoire) ou aléatoire + invitation ; à changer à la connexion.
@@ -362,9 +389,6 @@ export const importEtudiants = asyncHandler(async (req, res) => {
                     must_change_password: true,
                 });
                 if (!etudiantData.password) await envoyerInvitation(user, await creerLienInvitation(user));
-            } else if (user.role !== "etudiant") {
-                // Mettre à jour le rôle si nécessaire
-                await user.update({ role: "etudiant" });
             }
 
             // Vérifier si l'étudiant existe déjà

@@ -1,4 +1,5 @@
 /** Vérifie les contraintes déclarées envoyées au solveur et leur bilan. */
+import { jest } from "@jest/globals";
 import { creerRecetteSolveur } from "./helpers/recetteSolveur.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -47,12 +48,13 @@ const declarer = async (corps) => {
     expect((await client.send("post", `/api/moteur/versions/${creee.body.id_version}/appliquer`)).status).toBe(200);
 };
 
-const generer = async () => {
-    const reponse = await client.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [ref.filiere.id_filiere], duree_secondes: 10 });
+const generer = async (idFiliere = ref.filiere.id_filiere) => {
+    const reponse = await client.send("post", "/api/generation-automatique/generer", { id_periode: ref.periode.id_periode, id_filieres: [idFiliere], duree_secondes: 10 });
     expect(reponse.status).toBe(202);
     const id = reponse.body.session.id_generation_session;
     await attendreGeneration(id);
-    return { session: (await client.get(`/api/generation-automatique/sessions/${id}`)).body, probleme: problemes.at(-1) };
+    const url = `/api/generation-automatique/sessions/${id}`;
+    return { session: (await client.get(url)).body, probleme: problemes.at(-1), lireExplications: () => client.get(`${url}/explications`) };
 };
 
 beforeAll(async () => {
@@ -89,7 +91,7 @@ beforeAll(async () => {
     const francais = await matiere("COL-FR", "Français", classe.id_groupe, profs[0], 2);
     const esp = await matiere("COL-ES", "Espagnol", espagnol.id_groupe, profs[1], 1);
     const all = await matiere("COL-AL", "Allemand", allemand.id_groupe, profs[2], 1);
-    ref = { filiere, classe, periode, francais, esp, all };
+    ref = { filiere, classe, periode, francais, esp, all, admin, prof: profs[0] };
 });
 afterAll(async () => {
     await recette.fermer();
@@ -178,5 +180,73 @@ describe("MOT-13 : une règle souple du solveur coupée ou remise plus finement 
         const r = await client.send("post", "/api/moteur/versions", { lignes: [{ cle: "HOR.REGLE.TROUS", portee: "filiere", id_portee: ref.filiere.id_filiere, valeur }] });
         expect(r.status).toBe(400);
         expect(r.body.violations.map((v) => v.code)).toEqual(["portee_non_tenue"]);
+    });
+});
+
+describe("EDT-03 : explications persistées dans la session", () => {
+    test("une filière sans enseignement donne une sélection vide sans appel au solveur", async () => {
+        const filiere = await Filiere.create({ code_filiere: "COL-VIDE", nom_filiere: "Filière vide" });
+        const avant = problemes.length;
+        const { session, lireExplications } = await generer(filiere.id_filiere);
+        expect(session.status).toBe("failed");
+        expect((await lireExplications()).body).toMatchObject({ etat_preparation: "selection_vide", data: [] });
+        expect(problemes).toHaveLength(avant);
+    });
+
+    test("un enseignement déjà planifié est exclu de la génération et n'a pas de solution proposée", async () => {
+        const composante = await CoursComposante.findOne({ where: { id_cours: ref.francais.id_cours } });
+        const enseignement = await Enseignement.findOne({ where: { id_composante: composante.id_composante } });
+        const creneau = await Creneau.findOne({ where: { jour_semaine: "mardi", rang: 4 } });
+        const manuelle = await Affectation.create({
+            date_seance: "2027-03-02", id_cours: ref.francais.id_cours, id_enseignement: enseignement.id_enseignement,
+            id_creneau: creneau.id_creneau, id_groupe: ref.classe.id_groupe, id_user_enseignant: ref.prof.id_user,
+            id_user_admin: ref.admin.id_user,
+        });
+        try {
+            const { session, probleme, lireExplications } = await generer();
+            expect(session.status).toBe("completed");
+            expect(probleme.lecons.filter((l) => !l.epinglee).map((l) => l.coursId)).not.toContain(ref.francais.id_cours);
+            const { body } = await lireExplications();
+            expect(body.etat_preparation).toBeNull();
+            expect(body.data).toContainEqual(expect.objectContaining({
+                code: "deja_planifie", source: "preparation", solution: null,
+                faits: expect.objectContaining({ id_enseignement: enseignement.id_enseignement }),
+            }));
+        } finally {
+            await manuelle.destroy();
+        }
+    });
+
+    if (!moteur) test("après un relais, la session garde la piste du résultat final Timefold", async () => {
+        const appeler = globalThis.fetch;
+        let leconId;
+        const espion = jest.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+            const reponse = await appeler(url, options);
+            if (!url.startsWith(`${process.env.SOLVER_URL}/timetables/`) || options?.method || !reponse.ok) return reponse;
+            const etat = await reponse.json();
+            const [nonPlacee, ...lecons] = etat.lecons;
+            leconId = nonPlacee.id;
+            return Response.json({
+                ...etat, lecons,
+                moteur: { demande: "noyau", utilise: "timefold", raisonRelais: "Témoin fictif refusé" },
+                diagnosticsPlacements: [{
+                    leconId, code: "placement_a_verifier",
+                    candidats: [{ creneauId: nonPlacee.creneauId, salleId: nonPlacee.salleId }],
+                }],
+            });
+        });
+        try {
+            const { session, lireExplications } = await generer();
+            expect(session.status).toBe("completed");
+            expect(session.config.calcul).toEqual({ demande: "noyau", utilise: "timefold", raisonRelais: "Témoin fictif refusé" });
+            const { body } = await lireExplications();
+            expect(body.data.filter((l) => l.source === "semaine_type")).toMatchObject([
+                { code: "placement_a_verifier", seances: [{ id: leconId }], faits: {
+                    creneauId: expect.any(Number), salleId: expect.any(Number),
+                } },
+            ]);
+        } finally {
+            espion.mockRestore();
+        }
     });
 });

@@ -26,6 +26,7 @@ export const champsProjet = (projet) => ({
   id_encadrant_principal: projet?.gestion.id_encadrant_principal ?? '',
   groupes: projet?.gestion.groupes ?? [],
   jalons: projet?.jalons.map((jalon) => ({ ...jalon, cle: jalon.id_jalon })) ?? [],
+  jalonsStables: Boolean(projet?.livrables?.mode_livrable),
   garder: projet?.gestion.garder ?? false,
 });
 
@@ -37,7 +38,9 @@ export const corpsProjet = (champs, creation, encadrantModifiable) => ({
   nom_projet_annuel: champs.type === 'annuel' ? champs.nom_projet_annuel : null,
   ...(encadrantModifiable && { id_encadrant_principal: champs.id_encadrant_principal || null }),
   groupes: champs.groupes,
-  jalons: champs.jalons.map(({ titre, description, date_jalon }) => ({ titre, description, date_jalon })),
+  jalons: champs.jalons.map(({ id_jalon, titre, description, date_jalon }) => ({
+    ...(!creation && champs.jalonsStables && id_jalon != null && { id_jalon }), titre, description, date_jalon,
+  })),
   garder: champs.garder,
 });
 
@@ -77,6 +80,7 @@ export const erreurDuProjet = (erreur, operation = 'lecture') => {
     400: operation === 'fichier' ? 'formatFichier' : 'verifierSaisie',
     403: interdit[operation] ?? 'projetAbsent',
     404: operation === 'fichier' ? 'pieceAbsente' : 'projetAbsent',
+    409: 'jalonsProteges',
     413: operation === 'fichier' ? 'tailleFichier' : 'texteTropLong',
   };
   return erreurs[erreur.status] ?? 'reessayerErreur';

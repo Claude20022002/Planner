@@ -1,10 +1,13 @@
+// Rôle : scan du QR affiché par l'enseignant (appel, quiz, jeu) ; seule porte de l'étudiant vers ces activités.
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Ecran, { Message } from '../board/Ecran';
+import CircleAlert from 'lucide-react-native/icons/circle-alert';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import X from 'lucide-react-native/icons/x';
+import Ecran from '../board/Ecran';
 import { planner } from '../api/client';
 import { chargerPartiesQuiz, rejoindreQuizStudio, rejoindreSessionJeu } from '../api/donnees';
 import { sourceClassQuiz } from '../quiz/classQuiz';
@@ -14,10 +17,17 @@ import { codeSessionScanne, ecranDeSession } from '../jeux/session';
 import { cheminQuiz, codeQuizScanne } from '../quiz/studio';
 import { ouvrirSurLeWeb } from '../espaces/ouvrir';
 import { ouvrirPartie as ouvrirLaPartie } from '../quiz/ouvrir';
+import { deA } from '../quand';
+import { phraseRefus } from '../refus/phrase';
 import { proposerChangement } from '../telephone/etat';
 import { QUIZ_DANS_L_APPLICATION } from '../../../shared/fonctions.js';
 import { ressembleAPartie } from '../../../shared/classQuiz.js';
-import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
+import { couleurs as jetons } from '../../../shared/charte/index.js';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import BoutonEntete from '../ui/BoutonEntete';
+import Icone from '../ui/Icone';
+import { Squelette } from '../ui/Squelette';
 
 /**
  * Scan du QR affiché par l'enseignant. Appel (I1) : la présence est enregistrée aussitôt. Quiz du
@@ -29,8 +39,7 @@ import { CIBLE_TACTILE, creerStyles, useTheme } from '../theme';
  */
 export default function Scanner() {
   const { couleurs } = useTheme();
-  const styles = useStyles();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const [permission, demanderPermission] = useCameraPermissions();
   const [resultat, setResultat] = useState(null); // { ok, texte, detail }
@@ -68,7 +77,10 @@ export default function Scanner() {
       const codeSession = codeSessionScanne(data);
       if (codeSession) {
         const ecranJeu = ecranDeSession(await rejoindreSessionJeu(codeSession));
-        if (!ecranJeu) throw new Error(t('app.sessionJeu.erreur'));
+        if (!ecranJeu) {
+          setResultat({ ok: false, texte: t('app.sessionJeu.erreur') });
+          return;
+        }
         partieOuverte.current = true;
         router.replace(ecranJeu);
         return;
@@ -100,83 +112,71 @@ export default function Scanner() {
       }
       const r = await planner('/presences/scanner', { method: 'POST', body: { code: data } });
       const s = r.seance;
-      setResultat({ ok: true, texte: t(r.deja ? 'app.appel.deja' : 'app.appel.ok'), detail: [s.cours, `${s.heure_debut}–${s.heure_fin}`, s.salle].filter(Boolean).join(' · ') });
+      setResultat({ ok: true, texte: t(r.deja ? 'app.appel.deja' : 'app.appel.ok'), detail: [s.cours, deA(s.heure_debut, s.heure_fin, i18n.language, { majuscule: true }), s.salle].filter(Boolean) });
     } catch (e) {
-      setResultat({ ok: false, texte: e?.message || t('app.appel.erreur'), changement: proposerChangement(e) });
+      setResultat({ ok: false, texte: phraseRefus(t, e, 'app.appel.erreur'), changement: proposerChangement(e) });
     } finally {
       enCours.current = false;
     }
   };
 
   const fermer = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.icone} accessibilityRole="button" accessibilityLabel={t('app.commun.fermer')}>
-      <MaterialCommunityIcons name="close" size={24} color={couleurs.surCadre} />
-    </Pressable>
+    <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
 
   let contenu;
   if (!permission) {
-    contenu = <Message discret>{t('app.commun.chargement')}</Message>;
+    contenu = (
+      <View className="px-4 pt-6" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+        <Squelette className="h-16 w-full" />
+      </View>
+    );
   } else if (!permission.granted) {
     contenu = (
-      <View style={styles.centre}>
-        <Text style={styles.texte}>{t('app.appel.permission')}</Text>
-        <Pressable
-          onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())}
-          style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.7 }]}
-          accessibilityRole="button"
-        >
-          <Text style={styles.boutonTexte}>{t(permission.canAskAgain ? 'app.appel.autoriser' : 'app.appel.reglages')}</Text>
-        </Pressable>
+      <View className="flex-1 items-center justify-center gap-3 px-6">
+        <Text className="text-center font-texte text-base leading-6 text-lettre-attenuee">{t('app.appel.permission')}</Text>
+        <Appui onPress={() => (permission.canAskAgain ? demanderPermission() : Linking.openSettings())} accessibilityRole="button" className="min-h-12 justify-center rounded-petit bg-accent px-4">
+          <Text className="font-demi text-base text-sur-accent">{t(permission.canAskAgain ? 'app.appel.autoriser' : 'app.appel.reglages')}</Text>
+        </Appui>
       </View>
     );
   } else if (resultat) {
     contenu = (
-      <View style={styles.centre} accessibilityLiveRegion="polite">
-        <MaterialCommunityIcons name={resultat.ok ? 'check-circle' : 'alert-circle'} size={72} color={resultat.ok ? couleurs.enCours : couleurs.reporte} />
-        <Text style={styles.titre}>{resultat.texte}</Text>
-        {resultat.detail ? <Text style={styles.texte}>{resultat.detail}</Text> : null}
-        <Pressable
+      <View className="flex-1 items-center justify-center gap-3 px-6" accessibilityLiveRegion="polite">
+        <Icone de={resultat.ok ? CircleCheck : CircleAlert} taille={72} couleur={resultat.ok ? couleurs.enCours : couleurs.annule} />
+        <Text className="text-center font-demi text-lg text-lettre">{resultat.texte}</Text>
+        {Array.isArray(resultat.detail) ? resultat.detail.map((ligne) => (
+          <Text key={ligne} className="text-center font-texte text-base leading-6 text-lettre-attenuee">{ligne}</Text>
+        )) : null}
+        <Appui
           onPress={() => (resultat.ok ? (router.canGoBack() ? router.back() : router.replace('/')) : setResultat(null))}
-          style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.7 }]}
           accessibilityRole="button"
+          className="min-h-12 justify-center rounded-petit bg-accent px-4"
         >
-          <Text style={styles.boutonTexte}>{t(resultat.ok ? 'app.commun.fermer' : 'app.appel.recommencer')}</Text>
-        </Pressable>
-        {/* Refus « compte lié à un autre téléphone » (R-10) : déclarer le nouveau sans chercher dans le Compte */}
+          <Text className="font-demi text-base text-sur-accent">{t(resultat.ok ? 'app.commun.fermer' : 'app.appel.recommencer')}</Text>
+        </Appui>
         {resultat.changement ? (
-          <Pressable onPress={() => router.replace('/telephone')} style={({ pressed }) => [styles.lien, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-            <Text style={styles.lienTexte}>{t('app.appel.changeTelephone')}</Text>
-          </Pressable>
+          <Appui onPress={() => router.replace('/telephone')} accessibilityRole="button" className="min-h-12 justify-center px-3">
+            <Text className="font-demi text-base text-accent">{t('app.appel.changeTelephone')}</Text>
+          </Appui>
         ) : null}
       </View>
     );
   } else {
     contenu = (
-      <View style={{ flex: 1 }}>
-        <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={lu} />
-        <View style={styles.viseur} pointerEvents="none" />
-        <Text style={styles.consigne}>{t('app.appel.consigne')}</Text>
+      <View className="flex-1">
+        <CameraView style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={lu} />
+        <View pointerEvents="none" className="absolute h-60 w-60 self-center rounded-carte border-2" style={{ top: '22%', borderColor: jetons.blanc }} />
+        <View pointerEvents="none" className="absolute bottom-12 start-4 end-4 rounded-petit bg-cellule px-4 py-3">
+          <Text className="text-center font-texte text-base text-lettre">{t('app.appel.consigne')}</Text>
+        </View>
       </View>
     );
   }
 
   return (
-    <Ecran titre={t('app.appel.titre')} droite={fermer} espaces={false}>
+    <Ecran titre={t('app.appel.titre')} retour={fermer} espaces={false}>
       {contenu}
     </Ecran>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  icone: { width: CIBLE_TACTILE, height: CIBLE_TACTILE, alignItems: 'center', justifyContent: 'center' },
-  centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  titre: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 20, textAlign: 'center' },
-  texte: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 15, textAlign: 'center', lineHeight: 22 },
-  bouton: { minHeight: CIBLE_TACTILE, paddingHorizontal: 20, justifyContent: 'center', borderRadius: t.rayons.sm, backgroundColor: t.couleurs.cadre },
-  boutonTexte: { color: t.couleurs.surCadre, fontFamily: t.polices.texteGras, fontSize: 15 },
-  lien: { minHeight: CIBLE_TACTILE, paddingHorizontal: 12, justifyContent: 'center' },
-  lienTexte: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 15, textDecorationLine: 'underline' },
-  viseur: { position: 'absolute', alignSelf: 'center', top: '22%', width: 240, height: 240, borderWidth: 3, borderColor: '#FFFFFF', borderRadius: 16 },
-  consigne: { position: 'absolute', bottom: 48, left: 24, right: 24, textAlign: 'center', color: '#FFFFFF', fontFamily: t.polices.texteGras, fontSize: 16, textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
-}));

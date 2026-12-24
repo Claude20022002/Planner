@@ -1,0 +1,33 @@
+# Périmètre
+
+## Dans le produit
+
+- **Le socle** : comptes, douze rôles et leurs habilitations, établissement (identité, réglages, interrupteurs de fonctions), journal, notifications.
+- **Les modules** de la partie 6, dans l'ordre des étapes : planification (moteur et studio), vie scolaire (appel, absences, notes, évaluations, crédits et jurys), espace de cours, bibliothèque, quiz, jeux, assistant à l'IA, application mobile, finance, admissions, documents vérifiables, stages, personnel et paie, formation continue.
+- **Les canaux** : le site web de l'application, l'application mobile (Expo), le site vitrine public (Astro).
+- **L'exploitation** : déploiement par conteneurs, sauvegarde nocturne chiffrée, supervision, mise à jour avec retour arrière.
+
+## Hors du produit (décisions en vigueur)
+
+| Sujet | Décision | Source |
+|---|---|---|
+| Vente et prix | **gelés** : on prépare, on ne publie pas ; aucune grille de prix dans ce document | `docs/plan/README.md`, § 7 ; `decisions.md` |
+| Paiements en ligne, échanges avec l'État (au-delà d'un connecteur), groupes et réseaux, services annexes, stocks | modules **reportés** aux étapes 6 et 7 | `docs/plan/README.md`, § 2 |
+| Une autre langue d'interface que le français, l'anglais et l'arabe | **non prévue** | EP-11 (décision du 17 nov.) |
+| Données de santé | module facultatif, éteint par défaut, ouvert après le dossier de l'autorité de protection des données de l'école | `docs/plan/conformite.md`, § 9 |
+| Un service d'IA qui reçoit des données d'élève | **interdit** : l'IA ne reçoit jamais de donnée d'élève, et sa sortie est relue par l'enseignant | `docs/envois-sortants.md` |
+| Outils de l'État d'un pays précis | un connecteur par pays, jamais écrit en dur | EP-18 |
+
+## Conditions légales avant toute donnée réelle de mineur
+
+Aucune donnée réelle de mineur n'est confiée à Planner avant :
+
+1. le contrat de sous-traitance ;
+2. le dossier de l'autorité de protection des données de l'école (au Maroc, la CNDP) ;
+3. le test d'intrusion (fonction EXP-08).
+
+Au 11 décembre, **aucune des trois n'était faite** (`docs/plan/conformite.md`, § 9). Le pilote travaille donc sur des données fictives ou sur des données de personnes adultes consentantes, selon ce que le juriste du chef confirmera.
+
+## Ce que ce document ne contient pas
+
+Les prix, les contrats, les données d'une école réelle, le détail du code (il vit dans `docs/conception/`), et le protocole de l'essai de charge (il aura son propre plan).

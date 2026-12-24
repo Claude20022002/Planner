@@ -2,6 +2,7 @@
  * Service API centralisé pour communiquer avec le backend
  */
 import { fetchAll } from '../utils/fetchAll';
+import { envoyerRenduXHR } from './rendusProjet';
 
 // Même origine que le frontend : proxy Vite en dev, nginx en production
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -145,7 +146,7 @@ export async function request(endpoint, options = {}) {
             throw error;
         }
 
-        return data;
+        return options.avecEntetes ? { donnees: data, entetes: response.headers } : data;
     } catch (error) {
         // Gérer les erreurs de connexion réseau
         if (error.message === 'Failed to fetch' || error.name === 'TypeError') {
@@ -159,7 +160,7 @@ export async function request(endpoint, options = {}) {
         // Logger les autres erreurs
         if (error.status !== 0) {
             console.error('API Error:', {
-                endpoint,
+                endpoint: endpoint.startsWith('/evaluations/') ? '/evaluations' : endpoint,
                 method: config.method,
                 status: error.status,
                 message: error.message,
@@ -205,6 +206,10 @@ export const userAPI = {
     importBulk: (data) => request('/users/import', { method: 'POST', body: data }),
     // Téléphone perdu : retire la double authentification du compte et ferme ses sessions
     reinitialiserMfa: (id) => request(`/users/${id}/mfa`, { method: 'DELETE' }),
+    // Rôles et portées d'un compte (ADM-01) : lecture, puis remplacement d'un bloc ; le serveur
+    // renvoie les rôles écrits, le catalogue des règles et les portées
+    getRoles: (id) => request(`/users/${id}/roles`),
+    setRoles: (id, corps) => request(`/users/${id}/roles`, { method: 'PUT', body: corps }),
     // Désactivation (ME-17) : aperçu de ce qu'elle touche, puis désactivation immédiate ou programmée
     apercuDesactivation: (id, date) => request(`/users/${id}/desactivation${date ? `?date=${encodeURIComponent(date)}` : ''}`),
     desactiver: (id, corps) => request(`/users/${id}/desactivation`, { method: 'POST', body: corps }),
@@ -359,7 +364,23 @@ export const evenementAPI = {
     lienFichier: (id, rang) => `${API_BASE_URL}/evenements/${id}/fichiers/${rang}`,
 };
 
-// Projets de filière (VSC-15), avec les mêmes dépôts bruts que les événements.
+const cheminProjet = (id) => `/projets-filiere/${id}`;
+const cheminRendu = (id, jalon) => `${cheminProjet(id)}/jalons/${jalon}`;
+
+async function envoyerRendu(id, jalon, corps, entetes, signal, surProgression) {
+    const url = `${API_BASE_URL}${cheminRendu(id, jalon)}/mon-rendu`;
+    const envoyer = async () => envoyerRenduXHR(url, corps, entetes, await ensureCsrfToken(), signal, surProgression);
+    signal?.throwIfAborted();
+    try {
+        return await envoyer();
+    } catch (erreur) {
+        if (signal?.aborted || erreur.status !== 401 || !REFRESH_CODES.has(erreur.code)) throw erreur;
+        await request('/auth/refresh', { method: 'POST', signal });
+        return envoyer();
+    }
+}
+
+// Projets de filière, pièces privées et livrables par jalon.
 export const projetsFiliere = {
     liste: ({ page = 1, limite = 20 } = {}, signal) =>
         request(`/projets-filiere?${new URLSearchParams({ page, limite })}`, { signal }),
@@ -373,6 +394,20 @@ export const projetsFiliere = {
     ),
     retirerFichier: (id, rang) => request(`/projets-filiere/${id}/fichiers/${rang}`, { method: 'DELETE' }),
     lienFichier: (id, rang) => `${API_BASE_URL}/projets-filiere/${id}/fichiers/${rang}`,
+    configurerLivrables: (id, body) => request(`${cheminProjet(id)}/configuration-livrables`, { method: 'PATCH', body }),
+    eligibles: (id, params, signal) => request(`${cheminProjet(id)}/etudiants-eligibles?${new URLSearchParams(params)}`, { signal }),
+    monEquipe: (id, signal) => request(`${cheminProjet(id)}/mon-equipe`, { signal }),
+    enregistrerEquipe: (id, body) => request(`${cheminProjet(id)}/mon-equipe`, { method: 'PUT', body }),
+    equipe: (id, equipe, signal) => request(`${cheminProjet(id)}/equipes/${equipe}`, { signal }),
+    corrigerEquipe: (id, equipe, body) => request(`${cheminProjet(id)}/equipes/${equipe}`, { method: 'PATCH', body }),
+    monRendu: async (id, jalon, signal) => {
+        const { donnees, entetes } = await request(`${cheminRendu(id, jalon)}/mon-rendu`, { signal, avecEntetes: true });
+        return { ...donnees, etag: donnees.rendu ? entetes.get('ETag') : null };
+    },
+    envoyerRendu,
+    rendus: (id, jalon, params, signal) => request(`${cheminRendu(id, jalon)}/rendus?${new URLSearchParams(params)}`, { signal }),
+    attesterPapier: (id, jalon, body) => request(`${cheminRendu(id, jalon)}/rendus-papier`, { method: 'PUT', body }),
+    lienRendu: (id, jalon, rendu) => `${API_BASE_URL}${cheminRendu(id, jalon)}/rendus/${rendu}/fichier`,
 };
 
 // ==================== PARAMÈTRES DE PLANIFICATION ====================

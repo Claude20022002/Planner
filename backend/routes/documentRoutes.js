@@ -1,5 +1,9 @@
+// Rôle : routes des documents (/api/documents, /api/documents/verification/:code) : gérer les modèles et le registre, puis vérifier sans session par code.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { delivrerReleveAcademique } from "../services/documents/relevesAcademiques.js";
+import { ErreurMetier } from "../services/planning/enseignements.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { creerModele, detailDocument, emettreDocument, listeDocuments, listeModeles, modifierModele } from "../services/documents/delivrance.js";
@@ -16,6 +20,7 @@ import { contexteDe } from "../services/journalSecurite.js";
  *  - PUT  /api/documents/modeles/:id    modification d'un modèle
  *  - GET  /api/documents                le registre (administration : tout ; étudiant : le sien)
  *  - POST /api/documents                { id_modele, id_user, filiere?, mention? } délivre
+ *  - POST /api/documents/releves-academiques délivre le relevé d’une publication (scolarité)
  *  - GET  /api/documents/:id            un document (administration, ou la personne concernée)
  *  - POST /api/documents/:id/revocation { motif } révoque (administration, définitif)
  *  - POST /api/documents/:id/archive    dépose ou redépose l'archive HTML (administration)
@@ -50,6 +55,16 @@ router.get("/", planification(async (req, res) => {
 
 router.post("/", planification(async (req, res) => {
     res.status(201).json(await emettreDocument(req.user, req.body ?? {}));
+}));
+
+router.post("/releves-academiques", exigerDroit("notes.releve.delivrer"), planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    try {
+        res.status(201).json(await delivrerReleveAcademique(req.user, req.body));
+    } catch (erreur) {
+        if (erreur instanceof ErreurMetier) throw erreur;
+        throw new Error("Le service des relevés académiques est indisponible.");
+    }
 }));
 
 router.get("/:id", planification(async (req, res) => {

@@ -42,6 +42,19 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Pour l'éteindre | laisser `IA_CLE` vide |
 | Code | `backend/services/ia/client.js`, `backend/services/stages/idees.js` |
 
+### Assistant de planification par IA (IAG-02, pas encore activé)
+
+| | |
+|---|---|
+| Déclenché par | le responsable de planification qui écrit une demande dans l'assistant du studio, puis l'envoie après avoir vu l'aperçu |
+| Actif | **pas encore** : le code prépare l'envoi et le teste sur un client simulé. Il ne s'activera qu'avec le fournisseur choisi (QJE-07) et l'interrupteur de l'école (QJE-16), éteint par défaut, en plus de `IA_CLE`, `IA_MODELE` et `IA_URL` |
+| Destinataire | `IA_URL` (ou `api.anthropic.com` si `IA_FOURNISSEUR=anthropic`) |
+| Données | la demande **après pseudonymisation** : noms d'enseignants, de groupes et de filières remplacés par des repères (ENS-1, GRP-1, FIL-1), courriels et téléphones retirés ; la date du jour, les bornes de l'année, la liste des repères cités. Le reste de la phrase part tel quel : l'aperçu le dit avant l'envoi. 2 000 caractères au plus |
+| Ne part pas | un nom ou un identifiant d'étudiant (une demande qui en contient est **bloquée** : rien ne part) ; un nom d'enseignant ; le motif d'une indisponibilité saisi dans Planner ; l'emploi du temps ; la table des repères ; la clé |
+| Raison | comprendre la demande ; les calculs et les propositions se font sur le serveur de Planner |
+| Pour l'éteindre | l'interrupteur de l'école (QJE-16), ou laisser `IA_CLE` vide |
+| Code | `backend/services/assistantPlanification/` (`pseudonymiser.js`, `consigne.js`, `envoi.js`), `backend/services/ia/client.js` |
+
 ### Images, voix et transcription par l'IA (Studio)
 
 | | |
@@ -61,7 +74,7 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Déclenché par | **chaque** notification de Planner (annonce, séance annulée ou reportée, changement de salle, examen, devoir, quiz, demande à valider…) destinée à une personne qui a installé l'application |
 | Actif | **par défaut**, sans réglage. Seul `PUSH_DISABLED=true` le coupe |
 | Destinataire | le service Expo, qui transmet à Google (FCM, Android) ou à Apple (APNs, iPhone) |
-| Données | le jeton du téléphone et le lien interne. Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
+| Données | le jeton du téléphone, le lien interne et `badge` (un entier : le nombre de notifications non lues du compte, compté à l'envoi ; les notifications de devoirs masquées n'y entrent pas ; ni un nom ni un motif). Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
 | Raison | faire sonner le téléphone ; une application ne peut pas recevoir de notification sans passer par Google ou Apple |
 | Pour l'éteindre | `PUSH_DISABLED=true` sur le serveur ; ou, pour une personne, refuser les notifications sur son téléphone |
 | Code | `backend/services/push.js`, `backend/models/definitions.js` (chaque notification créée part aussi en push) |

@@ -1,3 +1,4 @@
+// Rôle : routes des quiz en direct (/api/quiz-direct) : lancer, piloter, rejoindre et répondre aux parties du Studio.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";

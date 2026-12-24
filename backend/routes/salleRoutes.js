@@ -1,3 +1,4 @@
+// Rôle : routes des salles (/api/salles) : lire les salles et leur référentiel, puis créer, modifier, supprimer ou importer les salles.
 import express from "express";
 import {
     getAllSalles,
@@ -11,13 +12,17 @@ import {
 } from "../controllers/index.js";
 import {
     authenticateToken,
-    requireAdmin,
     asyncHandler,
     validateSalleCreation,
     validateSalleUpdate,
 } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
+
+// Inventaire des salles (ADM-01, annexe R302 à R309) : lecture ouverte à tout compte connecté,
+// écriture au seul responsable des salles (`salles.ecrire`)
+const ECRIRE = exigerDroit("salles.ecrire");
 
 // 🔍 Récupérer toutes les salles (Tous les utilisateurs authentifiés)
 router.get("/", authenticateToken, asyncHandler(getAllSalles));
@@ -32,35 +37,35 @@ router.get(
     asyncHandler(getSallesDisponibles)
 );
 
-// 📥 Importer l'inventaire des salles (Admin seulement, tout ou rien)
-router.post("/import", authenticateToken, requireAdmin, asyncHandler(importSalles));
+// 📥 Importer l'inventaire des salles (tout ou rien)
+router.post("/import", authenticateToken, ECRIRE, asyncHandler(importSalles));
 
 // 🔍 Récupérer une salle par ID (Tous les utilisateurs authentifiés)
 router.get("/:id", authenticateToken, asyncHandler(getSalleById));
 
-// ➕ Créer une salle (Admin seulement)
+// ➕ Créer une salle
 router.post(
     "/",
     authenticateToken,
-    requireAdmin,
+    ECRIRE,
     validateSalleCreation,
     asyncHandler(createSalle)
 );
 
-// ✏️ Mettre à jour une salle (Admin seulement)
+// ✏️ Mettre à jour une salle
 router.put(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ECRIRE,
     validateSalleUpdate,
     asyncHandler(updateSalle)
 );
 
-// 🗑️ Supprimer une salle (Admin seulement)
+// 🗑️ Supprimer une salle
 router.delete(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ECRIRE,
     asyncHandler(deleteSalle)
 );
 

@@ -31,6 +31,13 @@ test('thème : arrondis 8 px (commandes), 12 px (cartes), 20 px (dialogues) ; ci
   assert.equal(components.MuiIconButton.styleOverrides.root.minHeight, 44);
 });
 
+// Régression RI-18 : au toucher, les champs et listes MUI font 44 px ; à la souris, rien ne change
+test('thème : MuiInputBase à 44 px sous (pointer: coarse) seulement', () => {
+  const racine = construireTheme('light', 'fr').components.MuiInputBase.styleOverrides.root;
+  assert.equal(racine['@media (pointer: coarse)'].minHeight, 44);
+  assert.equal(racine.minHeight, undefined);
+});
+
 test('thème : surfaces de la charte, couleur de l\'école en action, sombre sur « ecran »', () => {
   const clair = construireTheme('light', 'fr');
   assert.equal(clair.palette.background.default, '#F2F5F9');

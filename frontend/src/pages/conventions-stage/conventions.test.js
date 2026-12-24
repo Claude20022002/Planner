@@ -124,3 +124,12 @@ test('le site branche le français, l’anglais et l’arabe des conventions', (
     assert.match(index, /conventions: conventionsEn/, 'anglais non branché');
     assert.match(index, /conventions: conventionsAr/, 'arabe non branché');
 });
+
+test('la liste du référent a son état vide, et sa carte n’offre que Mon stage', () => {
+    assert.match(sources['Conventions.jsx'], /aucunAssigne/);
+    assert.match(sources['Conventions.jsx'], /role_vue === 'referent'/);
+    assert.match(sources['CarteConvention.jsx'], /role_vue === 'referent'/);
+    assert.equal(typeof fr.liste.aucunAssigne, 'string');
+    assert.equal(typeof en.liste.aucunAssigne, 'string');
+    assert.equal(typeof ar.liste.aucunAssigne, 'string');
+});

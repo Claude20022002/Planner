@@ -1,4 +1,4 @@
-import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
+import { resetDatabase, closeDatabase, createUser, loginAs, anonymous } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Notification } from "../../models/index.js";
 
@@ -77,5 +77,74 @@ describe("Devoirs fermés : leurs notifications sont masquées (lot D-2)", () =>
         }
         // Rien n'a été supprimé
         expect(await titres(nonLues)).toEqual(["Devoir corrigé", "Nouveau devoir", "Quiz en cours"]);
+    });
+});
+
+describe("PATCH /api/notifications/lire", () => {
+    const creer = (idUser, titre) => Notification.create({ id_user: idUser, titre, message: "Séance déplacée" });
+
+    test("sans session, le contrôle CSRF précède le refus d'authentification", async () => {
+        const route = "/api/notifications/lire";
+        const corps = { ids: [1] };
+        const sansJeton = await anonymous().patch(route).send(corps);
+        expect(sansJeton.status).toBe(403);
+        expect(sansJeton.body.code).toBe("CSRF_INVALID");
+
+        const jeton = await anonymous().get("/api/auth/csrf-token");
+        expect(jeton.status).toBe(200);
+        const sansSession = await anonymous().patch(route)
+            .set("Cookie", jeton.headers["set-cookie"].map((cookie) => cookie.split(";")[0]).join("; "))
+            .set("X-CSRF-Token", jeton.body.csrfToken)
+            .send(corps);
+        expect(sansSession.status).toBe(401);
+        expect(sansSession.body.code).toBe("TOKEN_MISSING");
+    });
+
+    test("marque les siennes et répond le nombre ; l'autre compte reste non lu et n'est pas cité", async () => {
+        const voisin = await createUser("etudiant");
+        const mienne = await creer(etudiant.id_user, "La mienne");
+        const dejaLue = await creer(etudiant.id_user, "Déjà lue");
+        await dejaLue.update({ lue: true });
+        const sienne = await creer(voisin.id_user, "La sienne");
+
+        const res = await session.send("patch", "/api/notifications/lire", {
+            ids: [mienne.id_notification, dejaLue.id_notification, sienne.id_notification],
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ marquees: 1 });
+        expect(JSON.stringify(res.body)).not.toContain(String(sienne.id_notification));
+        expect((await mienne.reload()).lue).toBe(true);
+        expect((await dejaLue.reload()).lue).toBe(true);
+        expect((await sienne.reload()).lue).toBe(false);
+    });
+
+    test("un administrateur ne marque pas celles d'un étudiant", async () => {
+        const admin = await createUser("admin");
+        const client = await loginAs(admin);
+        const cible = await creer(etudiant.id_user, "Pas pour l'admin");
+        const res = await client.send("patch", "/api/notifications/lire", { ids: [cible.id_notification] });
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ marquees: 0 });
+        expect(JSON.stringify(res.body)).not.toContain(String(cible.id_notification));
+        expect((await cible.reload()).lue).toBe(false);
+    });
+
+    test("liste vide, valeur non entière ou plus de 100 identifiants : 400, rien n'est modifié", async () => {
+        const cible = await creer(etudiant.id_user, "Reste non lue");
+        const essais = [
+            { ids: [] },
+            { ids: ["2"] },
+            { ids: [1.5] },
+            { ids: [{ $gt: 0 }] },
+            { ids: Array.from({ length: 101 }, () => 9_000_000) },
+            {},
+        ];
+        for (const corps of essais) {
+            const res = await session.send("patch", "/api/notifications/lire", corps);
+            expect(res.status).toBe(400);
+            expect(JSON.stringify(res.body)).not.toContain(String(cible.id_notification));
+        }
+        expect((await cible.reload()).lue).toBe(false);
     });
 });
