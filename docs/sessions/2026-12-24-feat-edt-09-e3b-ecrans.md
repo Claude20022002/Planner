@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `1a81d5bb` |
+| Dernier commit | `fad1e980` |
 
 ## Objectif de la session
 
@@ -85,7 +85,7 @@ Guides du web moderne : guides lus (`drag`, `drag-and-drop`, `forms`, `accessibl
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → écrans livrés en local, heures placées, 403, 404 et vue salle, parcours à relancer, relecture R-E3b-2
-- Branche `feat/edt-09-e3b-ecrans`, tête `1a81d5bb`
+- Branche `feat/edt-09-e3b-ecrans`, tête `fad1e980`
 
 ## Reste à faire, dans l’ordre
 
@@ -106,7 +106,7 @@ feat/edt-09-e3b-ecrans, dossier ..\travaux-planner\edt-09-e3b.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md (§ 4 et § 4 bis),
 la mission et cette fiche.
-Fait : écrans E3b commités, tête 1a81d5bb. Premier indicateur en heures.
+Fait : écrans E3b commités, tête fad1e980. Premier indicateur en heures.
 Vue salle : « Sans objet pour une salle ». 403 DROIT_REQUIS et 404 hors_portee.
 Tests unitaires 80/80.
 Reste : parcours studio-e3 (Docker 8090 indisponible ici), mesures, relecture
