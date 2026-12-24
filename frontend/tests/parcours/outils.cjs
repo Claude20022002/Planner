@@ -134,7 +134,12 @@ const verifierAxe = async (page, selecteur = "main") => {
         const { violations } = await window.axe.run(cible, {
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
         });
-        return violations.map(({ id }) => id);
+        return violations.map(({ id, nodes }) => {
+          const selecteurs = nodes.slice(0, 5).map(({ target }) =>
+            (Array.isArray(target) ? target.flat(Infinity) : [target]).join(" "),
+          );
+          return `${id} : ${selecteurs.join(", ")}`;
+        });
       }, selecteur),
     )
     .toEqual([]);
