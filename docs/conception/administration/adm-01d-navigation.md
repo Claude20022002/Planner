@@ -8,7 +8,7 @@
 | Dossier | `..\travaux-planner\adm-01d-navigation`, parti de `fa50a4e4`, `origin/main` fusionnée (`9a646b43`) |
 | Plans dont il dépend | [ADM-01](adm-01-roles-habilitations.md) (visé le 6 déc., avenant des douze rôles accepté le 7 déc.), § 4.5 ; [UIX-14](../interface/uix-14-ecrans-roles.md) (visé le 20 déc., fusionné le 21 déc., #577), § 4.2, 4.5, 4.6 et 5 |
 | Rédigé par | Claude Code (Opus 5.5), équipe 5 de la nuit, le 2026-12-24 |
-| **Validé** | **visé par le chef le 24 déc. 2026, 10 h 03** : Q1 à Q12 selon les propositions ; C1 à C3 au coordinateur |
+| **Validé** | **visé par le chef le 24 déc. 2026, 10 h 03** : Q1 à Q12 selon les propositions (Q11 : le chef a aussi accepté Q-U1, la rubrique « Corrections d'appel » existe) ; C1 à C3 tranchés comme proposé par le coordinateur de Cursor (ce lot avant #269 ; ni `routes/arrivee.js`, ni `components/comptes/`) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -150,7 +150,7 @@ Une même **page** peut appartenir à deux applications quand deux rôles y font
 | `/mes-classes` | enseignant | `presences.saisir` | — |
 | `/mes-services`, `/disponibilites`, `/demandes-report` | enseignant | `services.repondre` ; `disponibilites.saisir` ; `changements.demander` | — |
 | `/studio-quiz`, `/studio-quiz/*` | enseignant | `quiz.creer` | — |
-| `/jeux/*` | rôles de `routes/jeux.jsx` | `jeux.jouer` | — |
+| `/jeux/*` | rôles de `routes/jeux.jsx` | `jeux.jouer` pour les pages communes ; les pages d'un seul côté gardent leur côté, par le rôle (Q3) : `/jeux/sessions/:id` enseignant ou intervenant, `/jeux/session/:code`, `/jeux/direct/:id`, `/jeux/devoirs/:id` étudiant | précisé en codant d1 (24 déc.) : `jeux.jouer` seul aurait ouvert à l'étudiant la page de session de l'enseignant |
 | `/emploi-du-temps/etudiant`, `/presence`, `/mes-cours/*`, `/quiz`, `/quiz/code/*`, `/quiz/direct/*`, `/demandes/:id` | étudiant | rôle `etudiant` (Q3) | — |
 | `/quiz/tentative/:id` | étudiant, enseignant | rôle `etudiant`, `enseignant` ou `intervenant` | — |
 | `/dashboard/enseignant`, `/dashboard/etudiant` | rôle | rôle `enseignant` ou `intervenant` ; rôle `etudiant` | — |
@@ -175,15 +175,17 @@ Tous dans le périmètre de l'équipe 5 (fiche de la nuit, § 3) : navigation, c
 | `frontend/src/components/layouts/navigation/titres.js` | créé | `TITLE_KEYS`, `RUBRIQUES_PARENTES`, `cleDuTitre` (sortis de `navigation.jsx`) | ≤ 100 |
 | `frontend/src/components/layouts/navigation.jsx` | **retiré** (remplacé par le dossier) | | — |
 | `frontend/src/components/applications/catalogue.js` (+ test) | modifié | douze applications par rôle propriétaire, ordre, « une et une seule » | ≤ 150 |
-| `frontend/src/utils/droits.js` | modifié | `pageOuverte(user, chemin)`, `aRole(user, code)` ; `estResponsable`, `peutPreparer`, `filieresGerables` lisent les droits (`preparation.ecrire`) et non plus `role` | ≤ 80 |
+| `frontend/src/utils/droits.js` | modifié | d1 : `pageOuverte(user, page)`, `aRole(user, code)`, `regleSatisfaite` (`routeAutorisee` retirée) ; d2 : `estResponsable`, `peutPreparer`, `filieresGerables` lisent les droits (`preparation.ecrire`) et non plus `role`, avec le menu qui s'en sert | ≤ 80 |
 | `frontend/src/components/common/PrivateRoute.jsx` | modifié | lit `droitsPages` ; message et retour (Q4) au lieu du renvoi ; `requiredRole` et `allowResponsable` retirés | ≤ 80 |
 | `frontend/src/components/common/AccesRefuse.jsx` | créé | le message de Q4 | ≤ 50 |
 | `frontend/src/App.jsx` | modifié | routes sorties par application dans `routes/` ; sous 300 lignes | ≤ 300 |
-| `frontend/src/routes/gestion*.jsx`, `routes/enseignant.jsx`, `routes/etudiant.jsx` | créés | déclarations des routes, regroupées par application | ≤ 150 chacun |
+| `frontend/src/routes/gestion.jsx`, `routes/enseignant.jsx`, `routes/etudiant.jsx`, `routes/communes.jsx` | créés | déclarations des routes, regroupées par application (et les pages communes) | ≤ 150 chacun |
+| `frontend/src/routes/enveloppes.jsx`, `routes/gardes.jsx` | créés (d1) | enveloppes Suspense sorties d'`App.jsx` ; `garde`, `connecte`, `gardees` (deux fichiers : la règle d'ESLint du rechargement à chaud sépare composants et fonctions) | ≤ 50 chacun |
 | `frontend/src/routes/applications.jsx`, `jeux.jsx`, `projection.jsx`, `RoutesEcole.jsx`, `RoutesDocuments.jsx` | modifiés | `requiredRole` → table des droits | inchangée |
 | `frontend/src/components/layouts/DashboardLayout.jsx` | modifié | lit les droits au lieu de `role` (lignes 81-88, 224-227, 274) | ≤ 277 |
 | `frontend/src/pages/Applications.jsx` | modifié | import du nouveau `navigationFor` | inchangée |
 | `frontend/src/i18n/applications.{fr,en,ar}.js` | modifié | titres et résumés des douze applications (noms d'UIX-14 § 4.8), message de Q4 | — |
+| `frontend/src/components/aide/fiches.test.js`, `components/dashboard/lignesDuVolet.test.js` | modifiés (d1) | ils cherchaient les routes dans le texte d'`App.jsx` : ils lisent aussi les listes de `routes/` | — |
 | `backend/tests/unit/droitsDuSite.test.js` | créé | chaque droit cité par `droitsPages.js` existe dans la matrice (le site importe des données sans JSX, lisibles par Jest) | ≤ 60 |
 | `frontend/tests/parcours/navigationRoles.spec.cjs` | créé | § 8 | ≤ 250 |
 | `frontend/tests/parcours/applications.spec.cjs`, `entreRoles.spec.cjs` | modifiés si leurs attentes nomment l'ancien regroupement | | — |
