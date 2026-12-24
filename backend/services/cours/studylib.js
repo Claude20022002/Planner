@@ -33,7 +33,11 @@ export const jetonDe = (req) => {
 const appeler = async (chemin, options) => {
     let res;
     try {
-        res = await client(`${BASE()}${chemin}`, { ...options, headers: { Accept: "application/json", ...options.headers } });
+        res = await client(`${BASE()}${chemin}`, {
+            ...options,
+            redirect: "error",
+            headers: { Accept: "application/json", ...options.headers },
+        });
     } catch {
         throw new ErreurMetier("La Bibliothèque ne répond pas, réessayez dans un instant", 502);
     }
@@ -85,7 +89,7 @@ export const chercherDocuments = async (jeton, q) => {
 /** Document vu par l'utilisateur : le sien, ou un document publié de la Bibliothèque. */
 export const lireDocument = async (jeton, id, signal) => {
     const { status, corps } = await appeler(`/classe/documents/${encodeURIComponent(id)}`, {
-        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal, redirect: "error" }),
+        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal }),
     });
     if (status !== 200 || !corps?.data) throw echec(status, corps);
     return corps.data;
@@ -107,7 +111,7 @@ export const supprimerDocument = async (jeton, id) => {
 export const lienDocument = async (id, idUser, signal) => {
     const jeton = signerJetonService({ scope: "document:lien", doc: id, sub: idUser });
     const { status, corps } = await appeler(`/interne/documents/${encodeURIComponent(id)}/lien`, {
-        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal, redirect: "error" }),
+        method: "GET", headers: { Authorization: `Bearer ${jeton}` }, ...(signal && { signal }),
     });
     if (status !== 200 || typeof corps?.url !== "string") throw echec(status, corps);
     return corps.url;
