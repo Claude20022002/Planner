@@ -107,6 +107,8 @@ export default function useGlisser({
     } catch (erreur) {
       const data = erreur.response?.data ?? {};
       if (erreur.status === 413 || data.code === 'lot_trop_grand') setMessage(t('appliquer.tropGrand'));
+      else if (erreur.status === 403 || data.code === 'DROIT_REQUIS') setMessage(t('appliquer.droit'));
+      else if (erreur.status === 404 || data.code === 'hors_portee') setMessage(t('appliquer.horsPortee'));
       else if (erreur.status === 409) {
         const seances = data.seances ?? [];
         const detail = seances.map((s) => (s.modifiee_par
