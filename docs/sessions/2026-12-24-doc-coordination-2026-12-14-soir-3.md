@@ -61,10 +61,10 @@ Dans `boites\co-coordination\questions-chef.md` :
 Fait depuis la première version de cette fiche :
 - fusions de #625 (12 h 30), #650 (13 h 01), #611 (13 h 33) et #653 (13 h 34) ;
 - E3b poussée à `4f970080`, après la marche ;
-- #657 (CodeQL) et #658 (faille n° 1, au titre neutre) ouvertes : leur fusion revient au chef.
+- #657 (CodeQL) et #658 (nettoyage des textes) ouvertes : leur fusion revient au chef.
 
 1. **#654 (E3b)** : deux tests de `studio-e2.spec.cjs` sont rouges. À 1 280 px, la semaine s'affiche en liste au lieu de la grille. Le correctif est chez l'équipe du studio ; il faut le relire, le pousser, puis fusionner #654 quand elle est verte.
-2. **#658** : suivre la CI. Si une suite du studio, du quiz, de l'IA, des devoirs ou de l'identité échoue, l'équipe 6 la relance seule. La fusion revient au chef, et l'avis privé sera publié après.
+2. **#658** : suivre la CI. Si une suite du studio, du quiz, de l'IA, des devoirs ou de l'identité échoue, l'équipe 6 la relance seule. La fusion revient au chef ; la suite est dans la boîte de la sécurité.
 3. **#656** (plan d'E4) : fusionnable dès qu'elle est verte, c'est un document visé. Le pas 0 d'E4 démarre dans une nouvelle session, avec le prompt de la fiche `2026-12-24-doc-edt-09-e4-plan-travail.md`.
 4. **#615, #616 (migration 0128), #657, #658, #642 et #621** : au chef.
 5. Captures du téléphone pour la version 1.3.1 du cahier, quand le poste est calme : `app-debug.apk` est dans `C:\pb\mobile\android\app\build\outputs\apk\debug\`, et Metro tourne sur un port libre, avec `adb reverse` vers 8081.

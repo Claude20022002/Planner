@@ -41,6 +41,13 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 | IAG-02 | Assistant de planification en langage naturel : l'administrateur écrit une demande (indisponibilité d'un enseignant, effectif d'un groupe, « et si »), l'assistant propose des cartes et un rapport d'impact, **réajuste lui-même dans le lot non publié du studio** (signalé, à garder, ajuster ou annuler), lit tous les emplois du temps par un **cache**, et travaille comme un membre de la planification (report, disponibilités, conseil) ; rien n'est écrit dans les données avant « Appliquer » (P-93 révisée le 9 déc.) ; aucun nom d'étudiant ne part | nOS (étude 16) | 3 | L | QJE-07, QJE-16 ; EDT-09 (jeu de données et module de verdict, puis lot) pour le « et si » et les séances | à concevoir : [plan à valider](../../conception/ia/iag-02-assistant-planification.md) (`etude/iag-02-reajustement-cache`, repris le 12 déc. : réajustement, cache, consignes du studio, dix étapes ; accordé au studio le 7 déc., voir la [vision](../../conception/emploi-du-temps/studio-planification.md)) ; enjeu de sécurité et de données : le chef seul valide |
 | QJE-16 | Interrupteur de l'IA par école (aujourd'hui, la clé du serveur l'allume pour toutes) | — | 3 | à estimer | — | à faire, sans date : décision D2 du chef (18 nov.) ; une migration est probable, donc au chef |
 
+### Pistes sans numéro (chef, 24 déc., réponse 8 de l'étude des modèles ouverts)
+
+Elles seront numérotées après le banc de l'étude 21. Chacune bloque tout texte qui nomme un élève ou porte son identifiant, comme U1 (§ 8.1 de [l'étude des modèles ouverts](../../etude-marche/modeles-ia-ouverts-2026-12.md)).
+
+- **U6, aide aux annonces** : un brouillon d'annonce de l'école, court, au ton neutre, en français et en arabe, sans date inventée.
+- **U7, traduction** : un texte de l'école traduit entre le français, l'anglais et l'arabe standard.
+
 ## Critères de « terminé »
 
 - **QJE-07** : aucune donnée d'élève n'est envoyée au fournisseur ; la sortie de l'IA est relue par l'enseignant avant publication.
