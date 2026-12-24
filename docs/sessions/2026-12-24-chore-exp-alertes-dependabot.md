@@ -136,10 +136,15 @@ le plan docs/conception/exploitation/chore-exp-alertes-dependabot.md et cette fi
 (docs/sessions/2026-12-24-chore-exp-alertes-dependabot.md).
 Fait : P1 (f96670af), P2a (4682e63f), P2b (58f09108) gardés ; P2c essayé puis retiré, sans commit
 (la suite Jest du mobile ne charge pas domutils 4, module ES seul).
-Reste : relecture de l'équipe de sécurité ; push et PR par le coordinateur de jour ; après l'accord du
-chef, fermeture des 12 alertes de la liste comme risque toléré (18, 20-24, 27-32).
-Questions en attente : fermer ces 12 alertes ; retirer l'exception sans objet de plist (équipe 6) ;
-reprendre plus tard P2c avec une retouche de la configuration Jest (nouveau plan).
+Reste : relecture de l'équipe 6 (sécurité, VS Code) du diff des verrous du backend et de la vitrine,
+AVANT tout push ; puis push et PR par le coordinateur de jour, CI verte, fusion par le chef ; après
+l'accord du chef, fermeture des 12 alertes de la liste comme risque toléré (18, 20-24, 27-32).
+Questions au chef (fiche, § Questions) : 1) fermer ces 12 alertes, chacune avec sa raison ;
+2) retirer l'exception sans objet de plist de deploy/audit-exceptions.json (équipe 6) ;
+3) reprendre plus tard P2c avec une retouche de transformIgnorePatterns dans la configuration Jest
+du mobile (nouveau plan, suite complète, essai du chef sur son téléphone).
+Les node_modules du mobile ont été retirés (npm ci les refait depuis le verrou de main) ; ceux du
+backend et de la vitrine restent pour la relecture.
 Règles : pas de code hors du plan validé ; aucune alerte fermée par l'agent ; verrou de tests avant une
 suite lourde ; fiche de session à jour, suivi.md non modifié ; jamais de git push ; aucun co-auteur.
 ```
