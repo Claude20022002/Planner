@@ -23,6 +23,7 @@ export default function VueSemaine({
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const { ref, etroite } = useZoneEtroite();
   const nav = useNavigationGrille({ modele, choisie, onChoisir, enUneColonne: etroite });
+  const choisirParNav = nav.choisir;
   const idAide = useId();
   const [detail, setDetail] = useState(null);
   const geste = useRef(null);
@@ -40,7 +41,8 @@ export default function VueSemaine({
       const g = geste.current;
       if (!g || e.pointerId !== g.id) return;
       if (!g.actif && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 4) return;
-      if (!g.actif) { g.actif = true; onSaisir?.(g.seance); onChoisir(g.seance); }
+      // Par la navigation, comme au clavier : le focus passe à la case de la séance, Échap et les flèches répondent
+      if (!g.actif) { g.actif = true; onSaisir?.(g.seance); choisirParNav(g.seance); }
     };
     const lacher = (e) => {
       const g = geste.current;
@@ -64,7 +66,7 @@ export default function VueSemaine({
       window.removeEventListener('pointerup', lacher);
       window.removeEventListener('pointercancel', lacher);
     };
-  }, [peutEcrire, modele, verdicts, onChoisir, onSaisir, onDeposer]);
+  }, [peutEcrire, modele, verdicts, choisirParNav, onSaisir, onDeposer]);
 
   const deposerClic = useCallback((laCase, verdict) => {
     if (choisie) onDeposer?.(choisie, laCase, verdict);
