@@ -10,6 +10,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **#602 et #605 fusionnées** ; suite de l'ordre de fusion à #606. **QUA-19, serveur** : plan court fait (étapes 0 à 6), constats corrigés, Traefik à part. **P3** : calibrage fini, réglage 16 / 5 000 retenu. Codex (E3a) et l'agent de Cursor (E3b) sont à la session du studio. Lots 3 et 5 de QUA-19 derrière E3a.
 
+## État au 24 décembre 2026, 0 h 18 (coordinateur)
+
+**Chantiers** (chef, 0 h 18, bilan des modules) : C rouvert par exception jusqu'à la fin d'E3 ; bloc F (inscriptions, heures et frais du supérieur) à la fermeture de D ; FIN-01 n'attend plus VEN-02 pour le pilote ; le bloc A est à recompter d'après l'état du serveur que donnera le chef. **EDT-09 E3** : plan de travail visé (23 h 30), E3a chez Codex, E3b chez Cursor. **ADM-01 lot d** lancé (portails de chaque rôle, UIX-14 ensuite). **PR mobiles en conflit** : session Claude dédiée ; #600 poussée (0 h 17). **MOT-14 P3** : calibrage lu (16 / 5 000), retouche visée. PR #643 (MOB-21 A1) ouverte ; #605 à jour.
+
 ## État au 23 décembre 2026, 23 h 08 (coordinateur)
 
 **Toute la CI est verte** à 23 h 07 : `main` (`ff131300`) et 15 PR (#634, #602, #605, #606, #601, #624, #636, #637, #641, #611, #608, #599, #630, #621, #642). Ordre de fusion proposé au chef dans la fiche du soir (6e). **QUA-19** : avis privé des failles n° 1 et 2 publié ; lots du serveur 1a, 1b, 2 et 4 en **PR #642** ; seuils des lots 3 et 5 visés (10 000 par minute et par adresse ; 8 Mo, 2 Mo) ; lot D : trois constats hauts du serveur (détail privé, dans la boîte), plan court à valider par le chef ; lot A commencé. **P3** : calibrage attendu vers 23 h 45.
@@ -656,13 +660,15 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 | **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
 | **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. par Destroya2 (#395, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. ; ADM-03 se fait pour le supérieur sans VSC-07 (chef, 7 déc.) |
 | **D. L'application mobile** (MOB-13) | 9 déc. 2026 (chef : le mobile d'abord ; « on finit l'app et ses écrans ») | MOB-13 lots 0 à 7 : MOB-02, MOB-08 natif, MOB-09, MOB-01, MOB-06, MOB-03, VSC-03a, ADM-03b, MOB-12 (test A/B/C), pilote | 9 lots | plan validé le 9 déc. (#469) ; lots répartis ; **trois blocs ouverts depuis le 10 déc. au soir** : C passe en pause (chef) ; priorité D, puis B ; A attend |
+| **C. La planification et son studio** (rouvert **par exception**, chef, 24 déc.) | 7 déc. 2026 ; en pause du 10 au 24 déc. ; rouvert jusqu'à la fin d'E3 | EDT-09 : D1 (#599) et E2 (#608) prêtes ; E3a (Codex, `feat/edt-09-e3a-lots`) et E3b (Cursor, `feat/edt-09-e3b-ecrans`) en cours | E3 (deux PR) | en cours ; **repasse en pause à la fin d'E3** tant que D n'est pas fermé |
+
+**Prochain bloc, à la fermeture de D : F. Inscriptions, heures et frais du supérieur** (chef, 24 déc.) : RHP-01, INS-01, INS-03, puis FIN-01 (sans attendre VEN-02 pour le pilote), INS-02, FIN-02, FIN-04. RHP-01 n'ouvre pas avant la fermeture de D (règle des 3 chantiers). Bilan : [bilan-modules-2026-12.md](bilan-modules-2026-12.md).
 
 ### En pause jusqu'après le pilote
 
 | Module | Ouvert le | En pause depuis | Ce qui attend |
 |---|---|---|---|
 | [PLA](modules/PLA-plateforme.md) | 9 nov. 2026 | 7 déc. 2026 (décision du chef) | PLA-01, PLA-02, PLA-04, PLA-05, PLA-07, et PLA-06 (#164, mesure de D-01) ; PLA-03 passe dans le bloc A |
-| C. La planification et son studio (bloc) | 7 déc. 2026 | 10 déc. 2026 (chef : D puis B d'abord) | visas d'EDT-09 (#467) et de MOT-13c ; IAG-02 (Codex, non lancée) ; les PR déjà codées se finissent : #391 (EDT-02a) et EDT-03, confiées à l'ami du chef le 12 déc. (chef) ; #331 |
 
 ### Fermés
 

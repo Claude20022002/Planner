@@ -17,7 +17,7 @@ C'est ce qu'une école privée demande le plus après les notes. L'argent **de P
 
 ## Ce qui existe
 
-- **Rien pour les frais** (plan FIN-01 **validé**, code après VEN-02 ; migrations à l'ouverture du chantier FIN).
+- **Rien pour les frais** (plan FIN-01 **validé** ; pour le pilote du supérieur, le code **n'attend plus VEN-02** (chef, 24 déc.) et vient avec le bloc F, à la fermeture du bloc D ; migrations à réserver auprès du coordinateur à l'ouverture du bloc).
 - Ce qui existe pour les heures (visa des séances, « Mon service ») est décrit dans [RHP](RHP-personnel-paie.md).
 
 ## Actions par rôle
@@ -34,7 +34,7 @@ Recopié du [parcours et applications](../parcours-et-applications.md), § 5, va
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
 |---|---|---|---|---|---|---|
-| FIN-01 | Frais, échéanciers, caisse, reçus bilingues numérotés sans trou ; paiement par élève ou par famille ; colonne `devise` dès le départ | F-14 | 3 | XL | VEN-02 (VSC-02 pour le seul lot 5) | plan validé (code après VEN-02) |
+| FIN-01 | Frais, échéanciers, caisse, reçus bilingues numérotés sans trou ; paiement par élève ou par famille ; colonne `devise` dès le départ | F-14 | 3 | XL | VSC-02 pour le seul lot 5 (VEN-02 levée pour le pilote, chef, 24 déc.) | plan validé ; code dans le bloc F |
 | FIN-02 | Relances, impayés, export comptable (EP-5) | F-14 | 3 | L | FIN-01 | à faire |
 | FIN-04 | Bourses, remises et remboursements : remise de fratrie, bourse totale ou partielle, avoirs et remboursements tracés, double validation | — | 3 | M | FIN-01 | à faire |
 | FIN-05 | Échange comptable relu : export importable par Odoo et par deux logiciels comptables courants au Maroc (à choisir), rejouable sans doublon ; pas de comptabilité générale dans Planner (décision du 17 nov.) | — | 6 | M | FIN-02 | à faire |

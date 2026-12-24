@@ -4,7 +4,7 @@
 |---|---|
 | Demandé par | le chef, le 24 déc. à 0 h 06 (« s'attaquer aux modules manquants et aux portails de chaque rôle ; bilan d'abord ») |
 | Écrit par | le coordinateur, le 24 déc. à 0 h 12, d'après `suivi.md`, les fichiers des modules, les plans sur `main` et les branches |
-| Sert à | décider l'ordre des prochains chantiers. **Aucune décision n'est prise ici** : les propositions du § 6 attendent le chef |
+| Sert à | décider l'ordre des prochains chantiers. **Le chef a accepté les cinq propositions du § 6 le 24 déc. à 0 h 18** |
 
 ## 1. En bref
 
