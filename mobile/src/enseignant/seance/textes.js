@@ -1,4 +1,4 @@
-// Rôle : textes des actions de séance de l'enseignant (MOB-16, lot 1b), français et anglais sur le même sens (conception, § 12), et le rappel de la séance en tête de la feuille.
+// Rôle : textes des actions de séance de l'enseignant (MOB-16, lots 1b et 2), français et anglais sur le même sens (conception, § 12), et le rappel de la séance en tête de la feuille.
 import { formatDayLabel } from '../../../../shared/session.js';
 import { deA } from '../../quand';
 
@@ -34,6 +34,12 @@ export const fr = {
   retour: 'Retour',
   chargement: 'Chargement…',
   horsLigne: 'Pas de connexion. Réessayez une fois en ligne.',
+  ecrireGroupe: 'Écrire au groupe',
+  prevenirRetard: 'Prévenir le groupe d’un retard',
+  heureArrivee: 'Heure d’arrivée prévue',
+  heureRequise: 'Indiquez l’heure d’arrivée prévue.',
+  titreRetard: (cours) => `Retard : ${cours}`,
+  corpsRetard: (heure, debut) => `J’arriverai vers ${heure} pour la séance de ${debut}. Merci de m’attendre.`,
   etats: {
     en_attente: 'Demande de report en cours',
     approuve: 'Report approuvé',
@@ -65,6 +71,12 @@ export const en = {
   retour: 'Back',
   chargement: 'Loading…',
   horsLigne: 'No connection. Try again when you’re online.',
+  ecrireGroupe: 'Write to the group',
+  prevenirRetard: 'Tell the group you’ll be late',
+  heureArrivee: 'Expected arrival time',
+  heureRequise: 'Enter your expected arrival time.',
+  titreRetard: (cours) => `Late: ${cours}`,
+  corpsRetard: (heure, debut) => `I’ll arrive around ${heure} for the ${debut} class. Please wait for me.`,
   etats: {
     en_attente: 'Rescheduling request pending',
     approuve: 'Rescheduling approved',
