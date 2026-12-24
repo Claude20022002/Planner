@@ -2,7 +2,7 @@
 
 | Préfixe | Routes | Par verbe | Rôle (fichier) |
 |---|---:|---|---|
-| `/api` | 22 | 8 GET, 9 POST, 3 PUT, 2 DELETE | gérer les supports, sections, appels, présences et cours étudiant. (`espaceCoursRoutes.js`) |
+| `/api` | 29 | 12 GET, 9 POST, 5 PUT, 3 DELETE | gérer les supports, sections, appels, présences et cours étudiant. (`espaceCoursRoutes.js`) |
 | `/api/.well-known/jwks.json` | 2 | 2 GET | publier les clés publiques et fournir le référentiel avec un jeton. (`integrationRoutes.js`) |
 | `/api/activites` | 1 | 1 GET | donner à l'utilisateur les activités proposées dans ses modules. (`activiteRoutes.js`) |
 | `/api/affectations` | 9 | 4 GET, 2 POST, 2 PUT, 1 DELETE | lire, vérifier, créer, modifier ou supprimer les séances. (`affectationRoutes.js`) |
@@ -76,4 +76,4 @@
 | `/api/users` | 17 | 5 GET, 7 POST, 2 PUT, 3 DELETE | lire, créer, modifier, supprimer, importer, réinitialiser, désactiver, réactiver et anonymiser les comptes. (`userRoutes.js`) |
 | — | 6 | 5 GET, 1 POST | **non monté** · lire, créer et filtrer l'historique. (`historiqueAffectationRoutes.js`) |
 | — | 7 | 3 GET, 2 POST, 1 PUT, 1 DELETE | routes des offres de stage, avec un droit nommé pour les lectures privées et une fiche publique par jeton. (`offreStageRoutes.js`) |
-| **Total des routes montées** | **625** | 274 GET, 205 POST, 71 PUT, 19 PATCH, 56 DELETE | 73 fichiers montés sur 74 |
+| **Total des routes montées** | **632** | 278 GET, 205 POST, 73 PUT, 19 PATCH, 57 DELETE | 73 fichiers montés sur 74 |
