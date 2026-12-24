@@ -22,7 +22,7 @@
 
 Les points qui comptent le plus avant la première donnée de mineur : les droits nommés d'ADM-01 ne sont pas encore branchés sur toutes les routes (chapitre V8) ; les durées de conservation décidées le 11 décembre ne sont pas encore codées (V14) ; onze exigences sont « absentes » (antivirus des dépôts de fichiers, nombre de sessions simultanées, durée maximale d'une session, inventaire cryptographique, TLS entre services internes…). **Le test d'intrusion (EXP-08) confirmera chaque verdict.**
 
-**Audit de sécurité QUA-19 (depuis le 22 déc.).** C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc. :
+**Audit de sécurité QUA-19 (depuis le 22 déc.).** C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 40 :
 
 | Ce qui est en place | Où | Provenance |
 |---|---|---|
@@ -32,6 +32,11 @@ Les points qui comptent le plus avant la première donnée de mineur : les droit
 | durcissement du serveur de production (constats du lot D) | serveur, 23 déc. | décidé et appliqué le 23 déc. (`decisions.md`) |
 | durcissement du serveur applicatif, lots 1a, 1b, 2 et 4 (journaux, courriels, redirections sortantes, imports) | PR #642, en attente des lots 3 et 5 | à fusionner |
 | quota de lecture par adresse (lot 3 : 10 000 requêtes par minute, réglable par installation) et budgets du contrat du solveur (lot 5 : réponse plafonnée à 2 Mo, envoi à 8 Mo) | branche, à intégrer à #642 | décidé (chef, 23 déc.) ; mise en service après la lecture des relais du serveur |
+| relais du site : en-tête d'hôte fixé | `main`, #663 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
+| portées des droits réservées à l'école | `main`, #664 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
+| CodeQL : la règle `js/missing-rate-limiting` est exclue (faux positifs : `/api` a un limiteur global), avec sa raison dans la grille ASVS | `main`, #657 (24 déc.) | lu, `main` |
+| un troisième correctif de l'audit | PR ouverte au 24 déc., 23 h 40 | à fusionner ; décrit après sa mise en ligne |
+| alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | PR #667, ouverte au 24 déc., 23 h 40 | à fusionner (chef, après #669) |
 
 Un constat ouvert est corrigé avant d'être décrit ; son avis de sécurité est publié après la mise en ligne du correctif.
 
@@ -75,6 +80,8 @@ Les **sous-traitants** (hébergement, sauvegardes, IA, notifications, courriel, 
 Cible : contraste AA et aucune violation relevée par l'outil automatique axe-core (EP-2, EP-11) ; la mesure se rejoue dans les parcours de la CI. Le français, l'anglais et l'arabe (droite à gauche) sont les trois langues d'interface, complètes à terme (EP-11) ; **aucun texte n'est en dur** : tout texte montré (écran, message du serveur, PDF, notification) passe par la traduction, ce que la CI vérifie (EP-16, fonction UIX-08).
 
 **Audits du 24 déc. (UIX-03).** Les pages 4 à 10 ont rejoint les audits axe-core des parcours, avec leurs corrections (#633). Pour atteindre 4,5:1, le texte des puces d'état du thème sombre (alerte, erreur) passe du blanc au foncé sur tout le site : c'est un choix gardé par le chef le 24 déc. Les commandes désactivées restent hors de la règle de contraste, comme WCAG le prévoit.
+
+Le soir du 24 déc., la page Mes notifications suit le sens de lecture en arabe ; un test la rend sous `dir=rtl` (#662, fin de la vague 1 d'UIX-03). Le relevé de la vague 2 est visé. Le chef a choisi de ne pas ajouter de greffon de mise en miroir automatique : chaque écart se corrige par un correctif sur sa ligne. L'inventaire des écrans par rôle (UIX-14, #652) a passé axe-core et le sens de droite à gauche sur les maquettes : 52 passages, aucune violation.
 
 ## S'adapter à tous les contextes (EP-18)
 
