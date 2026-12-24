@@ -10,7 +10,7 @@
  * reproduit ce navigateur à 23 h 30, à toute heure ; il passe avant que l'appel du jour soit validé.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, scannerCommeMobile } = require("./outils.cjs");
+const { lireDonnees, seConnecter, scannerCommeMobile, verifierAxe } = require("./outils.cjs");
 
 test("entre 23 h et minuit : pas de faux rappel, l'appel du jour reste ouvrable", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -42,6 +42,9 @@ test("appel par QR : projection, scans, validation", async ({ page, request }) =
   // La classe en cours est en tête de Mes classes, avec l'appel à faire.
   // De 23 h 55 à 23 h 59 le rappel ajoute un second bouton : les deux ouvrent le même appel.
   await page.goto("/mes-classes");
+  await expect(page.getByRole("heading", { name: "Mes classes", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: /Algorithmique/, level: 2 }).first()).toBeVisible({ timeout: 20_000 });
+  await verifierAxe(page);
   await page.getByRole("button", { name: "Faire l’appel" }).first().click();
   await expect(page).toHaveURL(/\/appel\/\d+$/);
   const idSeance = /\/appel\/(\d+)$/.exec(page.url())[1];
