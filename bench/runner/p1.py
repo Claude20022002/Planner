@@ -26,6 +26,11 @@ AVANT, APRES = "avant", "apres"
 RECHERCHES = {AVANT: 1, APRES: 2}
 LIMITE_MIO = 640
 PAIRES_CHARGE = 10
+
+
+def budget_charge(recette):
+    """Recette courte de l'épreuve de charge : une paire à 5 s ; sinon dix paires à 60 s."""
+    return (1, 5) if recette else (PAIRES_CHARGE, 60)
 JOURNAL_RECHERCHES = re.compile(r"\bCalcul noyau (\S+) : (\d+) recherche\(s\)\s*$", re.MULTILINE)
 
 
@@ -165,26 +170,27 @@ def recherches_journal(journal, identifiants):
     return [valeurs[0] if len(valeurs) == 1 else None for valeurs in nombres.values()]
 
 
-def calcul_charge(service, instance, barriere):
+def calcul_charge(service, instance, barriere, secondes):
     solveur = MOTEURS["noyau"]
     suivi = Suivi(instance, solveur, "noyau")
     barriere.wait()
-    return service.solve(instance["problem"], 60, poll=0.2, guard=GARDE_HTTP, on_state=suivi,
+    return service.solve(instance["problem"], secondes, poll=0.2, guard=GARDE_HTTP, on_state=suivi,
                          borner_http=True), suivi
 
 
 def paire_charge(service, instances, env, numero):
     """Lance les deux requêtes ensemble, puis contrôle les réponses et le cgroup commun."""
+    secondes = budget_charge(env["recette"])[1]
     with ThreadPoolExecutor(max_workers=2) as fils:
         barriere = Barrier(2)
-        calculs = [fils.submit(calcul_charge, service, instance, barriere) for instance in instances]
+        calculs = [fils.submit(calcul_charge, service, instance, barriere, secondes) for instance in instances]
         mesures = [calcul.result() for calcul in calculs]
     pic, oom = service.peak_mb(), service.oom_killed()
     ids = [mesure["id"] for mesure, _ in mesures]
     recherches = recherches_journal(service.logs(), ids)
     lignes = []
     for cas, instance, (mesure, suivi) in zip(env["cas"], instances, mesures):
-        compte = initial(instance, MOTEURS["noyau"], cas[2], cas[1], 1, 60, None)
+        compte = initial(instance, MOTEURS["noyau"], cas[2], cas[1], 1, secondes, None)
         compte.update(t_total=mesure["total"], t_build=mesure["post"], trajectory=mesure["trajectory"],
                       image_digest=env["image"], peak_rss_mb=pic, oom=oom)
         trace = {}
@@ -205,7 +211,8 @@ def charge(args, env):
     resultats = []
     with SolverService(limits="vps", image=env["image"], env={"SOLVER_MOTEUR": "noyau", "SOLVER_RECHERCHES": "2"}) as service:
         _warm_jvm(service)
-        for numero in range(1, PAIRES_CHARGE + 1):
+        nombre = budget_charge(env["recette"])[0]
+        for numero in range(1, nombre + 1):
             try:
                 paire = paire_charge(service, instances, env, numero)
             except (OSError, RuntimeError, ValueError, KeyError, TypeError) as erreur:
@@ -217,7 +224,7 @@ def charge(args, env):
                 arreter(args.sortie, None, "NON FIABLE", paire=numero)
             if any(l["execution_invalide"] for l in paire["passages"]):
                 arreter(args.sortie, None, "Exécution invalide", paire=numero)
-            print(f"Paire {numero}/{PAIRES_CHARGE}", paire["criteres"], flush=True)
+            print(f"Paire {numero}/{nombre}", paire["criteres"], flush=True)
     return int(not all(tenu for paire in resultats for tenu in paire["criteres"].values()))
 
 
@@ -237,12 +244,12 @@ def main(argv=None):
     try:
         if args.jeu == VERDICT and (args.recette or not args.accord_chef or not args.developpement):
             parser.error("Le jeu scellé exige l’accord du chef et les passages de développement.")
-        if args.jeu == CHARGE and (args.recette or args.partie != "1/1" or args.arret_partage):
+        if args.jeu == CHARGE and (args.partie != "1/1" or args.arret_partage):
             parser.error("L’épreuve de charge utilise un seul service et deux cœurs réservés.")
         cas = ([("S5-tight", g, "core", None, 1) for g in e6.GRAINES[:2]] if args.jeu == CHARGE
                else grille(args.jeu, recette=args.recette))
         if args.estimate:
-            n = 2 * (PAIRES_CHARGE if args.jeu == CHARGE else len(partie(cas, args.partie)))
+            n = 2 * (budget_charge(args.recette)[0] if args.jeu == CHARGE else len(partie(cas, args.partie)))
             print(f"{n} calculs avec un budget de {5 if args.recette else 60} s chacun.")
             return 0
         prediction = lire_prediction(args.prediction, args.recette)

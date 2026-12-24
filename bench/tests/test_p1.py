@@ -257,3 +257,44 @@ def test_paire_de_charge_concurrente(developpement, monkeypatch):
     resultat = p1.paire_charge(Service(), [{"problem": "a"}, {"problem": "b"}], env, 1)
     assert resultat["recherches"] == [2, 1]
     assert all(resultat["criteres"].values())
+
+
+def test_recette_courte_de_la_charge(monkeypatch, tmp_path, prediction):
+    budgets = []
+
+    class Service:
+        def __init__(self, **reglages):
+            assert reglages["env"]["SOLVER_RECHERCHES"] == "2"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def solve(self, probleme, secondes, **_):
+            budgets.append(secondes)
+            return dict(id=probleme, total=4, post=0.1, trajectory=[])
+
+        def logs(self):
+            return "Calcul noyau a : 2 recherche(s)\nCalcul noyau b : 1 recherche(s)\n"
+
+        def peak_mb(self):
+            return 300
+
+        def oom_killed(self):
+            return False
+
+    monkeypatch.setattr(p1, "SolverService", Service)
+    monkeypatch.setattr(p1, "_warm_jvm", lambda *_: None)
+    monkeypatch.setattr(p1, "contexte", lambda args, cas, pred: dict(jeu=p1.CHARGE, recette=True, cas=cas, image="i"))
+    monkeypatch.setattr(p1, "instance_de", lambda cas, *_: {"problem": "ab"[cas[1] - 201]})
+    monkeypatch.setattr(p1, "profile_instance", lambda instance, _: instance)
+    monkeypatch.setattr(p1, "initial", lambda *args: {})
+    monkeypatch.setattr(p1, "juger", lambda *args: None)
+    monkeypatch.setattr(p1, "ligne_de", lambda instance, c, *args: dict(ligne(c, p1.APRES, 50), execution_invalide=None))
+    sortie = tmp_path / "charge"
+    assert p1.main([p1.CHARGE, "--recette", "--prediction", str(prediction), "--sortie", str(sortie)]) == 0
+    assert budgets == [5, 5]
+    assert len(json.loads((sortie / "charge.json").read_text(encoding="utf-8"))) == 1
+    assert p1.budget_charge(False) == (p1.PAIRES_CHARGE, 60)
