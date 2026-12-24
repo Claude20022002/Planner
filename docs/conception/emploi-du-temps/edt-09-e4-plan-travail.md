@@ -62,6 +62,8 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, q
 
 **Le clic sur une case occupée** (point ouvert d'E3, § 3) : voir le § 7, question 2.
 
+**Point de relecture d'écran pour E4** (relevé le 24 déc. avec les correctifs d'E3b, sans changement avant E4, coordinateur) : une carte du volet Changements dont le cours n'a pas de libellé affiche encore « Séance {{id}} » (`lot.seance`), donc un identifiant. La relecture d'E4 (grille du § 9 des règles, point 10) dit ce qui le remplace.
+
 ## 4. Les pas, dans l'ordre
 
 **Pas 0. Connexion du parcours à un build** (S, avant tout code d'écran ; peut commencer avant la fusion d'E3b). La nuit du 24 déc., le build servi par `vite preview` refusait la connexion du parcours (`TOKEN_MISSING`), même avec le nom du cookie CSRF du développement. E2 avait pourtant mesuré sur un build le 23 déc. (`bench/studio/mesures.md`). Deux causes à vérifier, dans l'ordre :
