@@ -1,6 +1,6 @@
 # Annexes
 
-Les annexes donnent les sources du cahier (A), les variables d'environnement qui structurent une installation (B), la façon de relire le cahier (C), les routes de l'API (D) et les décisions du chef du 9 au 24 décembre (E).
+Les annexes donnent les sources du cahier (A), les variables d'environnement qui structurent une installation (B), la façon de relire le cahier (C), les décisions du chef du 9 au 24 décembre (D) et les routes de l'API (E).
 
 ## Annexe A. Sources du cahier
 
@@ -47,18 +47,7 @@ Table: Les variables d'environnement structurantes.
 2. Un chiffre sans mention de provenance est un défaut : le signaler.
 3. Une mesure « à mesurer » n'est pas une valeur par défaut : ne pas la remplacer par une estimation.
 
-## Annexe D. Routes de l'API, par fichier
-
-Le tableau suivant est produit par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
-
-- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
-- le nombre de routes par verbe HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
-- le rôle, recopié du commentaire de tête du fichier, suivi du nom du fichier.
-
-Un fichier qu'aucun autre ne charge est marqué « non monté » : ses routes ne sont pas servies et ne comptent pas dans le total. Le détail d'une route (droits, paramètres) se lit dans son fichier. Les gardes communes (session, protection CSRF, limite de débit, choix de l'établissement) sont posées dans `backend/app.js`, avant les routeurs.
-
-
-## Annexe E. Décisions du chef de projet, du 9 au 24 décembre 2026
+## Annexe D. Décisions du chef de projet, du 9 au 24 décembre 2026
 
 Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordination-2026-12-14-soir`, état du 24 déc., 11 h 30) porte 191 décisions du chef sur cette période. Le tableau les regroupe par thème, sans les recopier. On retrouve chaque décision dans ce fichier par sa date et son heure. Les décisions du coordinateur ne sont pas reprises ici : réversibles et limitées à un module, elles restent dans le fichier. Les décisions qui touchent la sécurité n'y figurent que pour ce qui est corrigé et publié.
 
@@ -80,7 +69,7 @@ Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordina
 | 15 déc. | Mesure d'audience | EXP-10 : statistiques agrégées, sans profil individuel, mineurs exclus par un réglage d'école. | 7 |
 | 16 déc. | Documents | DOC-03, avenant 1 : délivrance par la scolarité, documents soumis au règlement des frais (0121). | 6 |
 | 16 déc. | Code tiers | Aucun code d'Odoo ni de Moodle n'est copié : on reprend les idées et les formats, pas le code. | 8 |
-| 16 déc. | Mobile, enseignant | Alexis garde la version enseignant. bcrypt natif remplace bcryptjs, avec un coût inchangé. | 6, 8 |
+| 16 déc. | Mobile, enseignant | Un membre de l'équipe garde la version enseignant. bcrypt natif remplace bcryptjs, avec un coût inchangé. | 6, 8 |
 | 17 déc. | Retour sur une séance | Plan visé, puis son avenant (0123) : séparer la trace de participation de la réponse. | 6, 7 |
 | 17 déc. | Assistant IA | IAG-02 : pas de RAG pour planifier. Le serveur fait des lectures exactes. | 8 |
 | 17 déc. | Données de l'école | Ne demander que l'essentiel (salles, effectifs, groupes), rien de ce qu'on peut fabriquer. | 4 |
@@ -102,7 +91,7 @@ Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordina
 | 24 déc. | Studio | « Séances placées » se compte en heures (« 408 h placées sur 420 h prévues »). | 6 |
 | 24 déc. | Blocs | Le bloc C est rouvert jusqu'à la fin d'E3. Création du bloc F. Recompte du bloc A : EXP-02 et EXP-03 sont faits. | 11 |
 | 24 déc. | Organisation | Une équipe de nuit, puis deux coordinateurs, un par IDE, avec une boîte de co-coordination. `--admin` délégué dans des limites. | 11 |
-| 24 déc. | Ce cahier | Version 1.3, captures dans le dépôt, mesures existantes reprises, décisions en annexe E. | toutes |
+| 24 déc. | Ce cahier | Version 1.3, captures dans le dépôt, mesures existantes reprises, décisions en annexe. | toutes |
 | 24 déc. | Dépendances | Alertes Dependabot indirectes : trois lots dans trois branches, chacun relu avant d'être poussé. | 7, 12 |
 | 24 déc. | Solveur | P3 non retenue (médiane 0,977, pour un seuil de 0,95). P2, puis M0, lancés par le chef. | 9 |
 | 24 déc. | Mobile, enseignant | MOB-16 lot 2 visé (10 h 14) : annonces du groupe, depuis la classe et depuis la séance. | 6 |
@@ -114,3 +103,13 @@ Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordina
 | 24 déc. | Ce cahier | Version 1.4 (vers 23 h 10) : tous les travaux du jour, puis une passe de style et de forme, puis le PDF. | toutes |
 
 Table: Les décisions du chef de projet, du 9 au 24 décembre 2026, par thème.
+
+## Annexe E. Routes de l'API, par fichier
+
+Le tableau suivant est produit par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
+
+- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
+- le nombre de routes par verbe HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
+- le rôle, recopié du commentaire de tête du fichier, suivi du nom du fichier.
+
+Un fichier qu'aucun autre ne charge est marqué « non monté » : ses routes ne sont pas servies et ne comptent pas dans le total. Le détail d'une route (droits, paramètres) se lit dans son fichier. Les gardes communes (session, protection CSRF, limite de débit, choix de l'établissement) sont posées dans `backend/app.js`, avant les routeurs.
