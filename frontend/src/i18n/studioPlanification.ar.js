@@ -81,6 +81,7 @@ export default {
     placees: 'الساعات الموضوعة',
     placeesValeur: '{{placees}} س من {{prevues}} س',
     placeesSansPrevu: '{{placees}} س',
+    placeesAucunPrevu: '{{placees}} س، لا ساعات متوقعة',
     placeesSalle: 'لا ينطبق على قاعة',
     placeesAide: 'مدة حصص الأسبوع بلا تعارض مانع، مقارنة بالساعات المتوقعة للفترة.',
     conflits: 'التعارضات',
