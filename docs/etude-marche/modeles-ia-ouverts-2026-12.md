@@ -82,8 +82,8 @@ Ceux du § 8 de la fiche d'équipe, rattachés aux usages de l'étude 21 :
 **Versions** : chaque modèle est nommé par sa **version exacte** (identifiant de la fiche ou de l'hébergeur) et la date de sa publication. Une capacité (outils, JSON, arabe) n'est donnée que pour la version qu'une source a lue ou mesurée, jamais pour une famille entière.
 
 **Monnaies** (coûts hors taxes) :
-- **1 € ≈ 10,964 MAD** : cours de référence de Bank Al-Maghrib au 2 déc. 2026, lu dans la presse ([Bladi](https://www.bladi.net/euros-envoyes-maroc-mre-obtiennent-dirhams-mois,125542.html)) ⚠ ;
-- **1 $ = 10 MAD** : hypothèse prudente du document d'offre, [13-offre](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md), § 13.2.
+- **1 € = 10,9962 MAD** : cours de référence moyen de Bank Al-Maghrib du 23/12/2026 ([page des cours de référence](https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference), lue le 24 déc.) ;
+- **1 $ = 10 MAD** : hypothèse prudente du document d'offre, [13-offre](../archives/plans/planner-multi-etablissements/13-offre-et-exploitation.md), § 13.2, gardée ici. Bank Al-Maghrib donne 10,2980 MAD le même jour : les coûts en dollars sont donc sous-estimés d'environ 3 % (Haiku 5.5 : 24,8 MAD au lieu de 24,1).
 
 Chaque coût est aussi **rapporté au prix par compte**, pour se comparer à ce que paie l'école :
 - le **prix HT d'un compte actif** est de **5,40 MAD par mois**, dont **0,41 MAD d'enveloppe d'IA** (13-offre, § 13.2) ;
@@ -105,8 +105,9 @@ Chaque coût est aussi **rapporté au prix par compte**, pour se comparer à ce 
    - leurs **API**, elles, envoient les données en Chine (politique de DeepSeek, actions de l'Italie et de Berlin en 2025, § 8) ;
    - **deux risques restent avec les poids** : un alignement politique mesuré sur DeepSeek et sur Kimi K2 Thinking (fort en chinois ; pour Kimi K2 Thinking, minime en arabe ; § 8) et **des licences qui se resserrent** depuis l'été 2026 (GLM-5.3, Kimi K3, MiniMax M2.7, Qwen3.8-Max : clauses commerciales ou autorisation préalable). Les petits modèles de Qwen et de Zhipu restent sous Apache 2.0 ou MIT.
 4. **Le coût confirme l'étude 21.**
-   - **Par API en Europe** (Scaleway, Paris, prix du 24 déc.), un modèle ouvert coûte **2,1 à 5,1 € (23 à 56 MAD) par école et par mois** (Mistral Small 3.2, gpt-oss-120b, Gemma 4, Qwen 35B-A3B). Haiku 5.5 en coûte **≈ 2,4 $ (≈ 24 MAD)**, soit le prix de **4,5 comptes**, ou l'enveloppe d'IA de **59 comptes actifs**.
-   - **En propre**, le GEX45 coûte **2 346 MAD par mois**, soit le prix de **434 comptes**, ou l'enveloppe d'IA de **5 723 comptes**. Il faut environ **64 écoles** pour qu'il égale Gemma 4 par API.
+   - **Par API en Europe**, un modèle ouvert coûte **2,1 à 5,1 € (23 à 56 MAD) par école et par mois** chez Scaleway, à Paris (Mistral Small 3.2, gpt-oss-120b, Gemma 4, Qwen 35B-A3B).
+   - **L'API de Hetzner**, ouverte le 1er déc. 2026, sert **`Qwen/Qwen4-35B-A3B`**, le modèle même qu'on hébergerait en propre, pour **≈ 1,1 € (≈ 12 MAD)** par école et par mois. Elle traite en Europe, ne conserve rien et n'entraîne sur rien (§ 7.1). C'est **moins que Haiku 5.5**, qui coûte **≈ 2,4 $ (≈ 24 MAD)** : le prix de **4,5 comptes**, ou l'enveloppe d'IA de **59 comptes actifs**. **Sa qualité en français reste à mesurer**, et Hetzner signale que ce modèle glisse parfois des mots chinois dans un texte écrit dans une autre langue.
+   - **En propre**, le GEX45 coûte **≈ 2 353 MAD par mois**, soit le prix de **436 comptes**, ou l'enveloppe d'IA de **5 739 comptes**. Il faut environ **64 écoles** pour qu'il égale Gemma 4 chez Scaleway, et **192** pour qu'il égale Qwen4 chez Hetzner.
    - **Les 214 € du GEX45 dépassent à eux seuls le plafond du chef pour 10 écoles (200 €)**, sans compter le travail d'exploitation.
 5. **Recommandation** (§ 10) :
    - **garder l'API actuelle (scénario 1)** ;
@@ -214,20 +215,44 @@ Coût par école et par mois = 9,85 M × prix d'entrée + 1,74 M × prix de sort
 | Modèle (identifiant chez Scaleway) | Entrée (€/M) | Sortie (€/M) | **Par école et par mois** | En MAD HT | = N comptes (5,40 MAD) | Enveloppe de N comptes (0,41 MAD) | 10 écoles |
 |---|---|---|---|---|---|---|---|
 | `mistral-small-3.2-24b-instruct-2506` | 0,15 | 0,35 | **≈ 2,1 €** | ≈ 23 MAD | 4,2 | 56 | ≈ 229 MAD |
-| `gpt-oss-120b` | 0,15 | 0,60 | **≈ 2,5 €** | ≈ 28 MAD | 5,1 | 67 | ≈ 276 MAD |
-| **`gemma-4-26b-a4b-it`** | 0,25 | 0,50 | **≈ 3,3 €** | ≈ 37 MAD | 6,8 | 89 | ≈ 365 MAD |
-| **`qwen3.6-35b-a3b`** (Qwen4-35B-A3B pas encore servi) | 0,25 | 1,50 | **≈ 5,1 €** | ≈ 56 MAD | 10,3 | 136 | ≈ 556 MAD |
-| `deepseek-v4-flash-0731` | 0,40 | 0,80 | ≈ 5,3 € | ≈ 59 MAD | 10,8 | 143 | ≈ 585 MAD |
-| `deepseek-v4.1-flash-1214` | 0,60 | 1,80 | ≈ 9,0 € | ≈ 99 MAD | 18,4 | 242 | ≈ 991 MAD |
-| `llama-3.3-70b-instruct` | 0,90 | 0,90 | ≈ 10,4 € | ≈ 114 MAD | 21,2 | 279 | ≈ 1 144 MAD |
-| `qwen3.8-27b` | 0,60 | 3,30 | ≈ 11,7 € (moins avec le cache, à 0,12 €) | ≈ 128 MAD | 23,7 | 312 | ≈ 1 278 MAD |
-| `glm-5.3` | 1,80 | 5,50 | ≈ 27,3 € | ≈ 299 MAD | 55,4 | 730 | ≈ 2 993 MAD |
-| `mistral-medium-3.5-128b` | 1,50 | 7,50 | ≈ 27,8 € | ≈ 305 MAD | 56,5 | 744 | ≈ 3 051 MAD |
+| `gpt-oss-120b` | 0,15 | 0,60 | **≈ 2,5 €** | ≈ 28 MAD | 5,1 | 68 | ≈ 277 MAD |
+| **`gemma-4-26b-a4b-it`** | 0,25 | 0,50 | **≈ 3,3 €** | ≈ 37 MAD | 6,8 | 89 | ≈ 366 MAD |
+| **`qwen3.6-35b-a3b`** (Scaleway ne sert pas encore Qwen4-35B-A3B) | 0,25 | 1,50 | **≈ 5,1 €** | ≈ 56 MAD | 10,3 | 136 | ≈ 558 MAD |
+| `deepseek-v4-flash-0731` | 0,40 | 0,80 | ≈ 5,3 € | ≈ 59 MAD | 10,9 | 143 | ≈ 586 MAD |
+| `deepseek-v4.1-flash-1214` | 0,60 | 1,80 | ≈ 9,0 € | ≈ 99 MAD | 18,4 | 243 | ≈ 994 MAD |
+| `llama-3.3-70b-instruct` | 0,90 | 0,90 | ≈ 10,4 € | ≈ 115 MAD | 21,2 | 280 | ≈ 1 147 MAD |
+| `qwen3.8-27b` | 0,60 | 3,30 | ≈ 11,7 € (moins avec le cache, à 0,12 €) | ≈ 128 MAD | 23,7 | 313 | ≈ 1 281 MAD |
+| `glm-5.3` | 1,80 | 5,50 | ≈ 27,3 € | ≈ 300 MAD | 55,6 | 732 | ≈ 3 002 MAD |
+| `mistral-medium-3.5-128b` | 1,50 | 7,50 | ≈ 27,8 € | ≈ 306 MAD | 56,7 | 746 | ≈ 3 060 MAD |
 | *Rappel : Haiku 5.5 (étude 21, avec les 30 %)* | *0,10 $* | *0,50 $* | *≈ 2,4 $* | *≈ 24 MAD* | *4,5* | *59* | *≈ 241 MAD* |
 
 Les identifiants sont ceux de la page de Scaleway. **`qwen3.6-35b-a3b` n'est pas le Qwen4-35B-A3B mesuré au § 6** : ce sont deux versions différentes, que le banc doit tester chacune.
 
 Les requêtes en lot (« Batches API ») coûtent **50 % de moins** (même page) : c'est le cas des quiz générés en tâche de fond.
+
+### 7.1 bis Par API en Europe : l'API d'inférence de Hetzner (ouverte le 1er déc. 2026)
+
+Sources lues le 24 déc. :
+- [communiqué de Hetzner, 1er déc. 2026](https://www.hetzner.com/pressroom/taking-control-of-ai-hetzner-introduces-its-own-inference-api/) (date confirmée par ses versions espagnole et allemande) ;
+- [page de l'offre](https://www.hetzner.com/ai/inference-api/), pour les prix HT ;
+- [modèles et licences](https://docs.hetzner.com/ai/inference-api/models/models-and-licences) ;
+- [facturation](https://docs.hetzner.com/ai/inference-api/billing).
+
+| Modèle (nom dans l'API, version de la page) | Licence (selon Hetzner) | Quantification servie | Entrée (€/M) | Cache (€/M) | Sortie (€/M) | **Par école et par mois** | En MAD HT | = N comptes | Enveloppe de N comptes |
+|---|---|---|---|---|---|---|---|---|---|
+| **`Qwen/Qwen4-35B-A3B`** (12-2026) | Apache 2.0 | FP8 | 0,055 | 0,010 | 0,33 | **≈ 1,1 €** | **≈ 12 MAD** | 2,3 | 30 |
+| `zai-org/GLM-5.3-Flash` (11-2026, 320 Md) | **MIT** | NVFP4 | 0,10 | 0,025 | 0,40 | ≈ 1,7 € | ≈ 18 MAD | 3,4 | 45 |
+| `zai-org/GLM-5.3` (11-2026, 753 Md) | licence GLM-5.3 (propre, § 3) | NVFP4 | 0,63 | 0,158 | 2,52 | ≈ 10,6 € | ≈ 116 MAD | 21,6 | 284 |
+| `Aleph-Alpha/Bienenelfe-1` (11-2026, 78 Md) | Apache 2.0 | NVFP4 | 0,07 | 0,018 | 0,28 | ≈ 1,2 € | ≈ 13 MAD | 2,4 | 32 |
+
+- **Données** : la page dit **« zero data retention »**. Ni l'historique ni les réponses ne sont gardés, et rien ne sert à l'entraînement. La règle vaut pour tous les clients, sans réglage. Seuls des morceaux de demande restent brièvement en mémoire vive pour le cache. Les journaux et la facturation ne contiennent rien des demandes.
+- **Lieu** : les modèles tournent **sans exception dans les centres de données de Hetzner en Europe**, certifiés ISO 27001 (page de l'offre). Le pays n'est pas nommé sur la page : un relevé tiers dit l'Allemagne ⚠ ([notes de N. Deville](https://notes.nicolasdeville.com/ai/hetzner-inference)). Pour la loi 09-08, cela reste un transfert hors du Maroc (étude 21, § 6).
+- **Interface** : compatible OpenAI (`/v1/chat/completions`) et Anthropic (`/v1/messages`). **Pas d'API de lots** (`/v1/batches` absente, FAQ de la page). La prise en charge de `response_format`, que notre client envoie (§ 2), **n'a pas été lue : à vérifier au banc**. Les appels d'outils sont nommés (« tool definitions », page de facturation), sans détail lu.
+- **Limites** : 100 requêtes par minute, par modèle et par jeton d'accès. Un **plafond de dépense mensuel par jeton**, de 10 € HT par défaut, refuse au-delà (code 429). Un jeton par école donnerait côté fournisseur **le plafond par école** que propose l'étude 21 (§ 5). Mais notre client n'a qu'une clé par serveur (`IA_CLE`) : **une clé par école demande un code** (QJE-07 la prévoit ; QJE-16 pour l'interrupteur). Autre point : `client.js` traduit tout 429 par « service saturé, réessayez dans quelques minutes », un message trompeur quand le plafond du mois est atteint. Un modèle retiré est annoncé deux mois avant.
+- **Langues, ce que dit Hetzner lui-même** :
+  - Bienenelfe 1 est fait pour l'**allemand et l'anglais** seulement : **écarté** (français bloquant) ;
+  - **Qwen4 35B insère parfois des mots chinois, ou d'une autre langue, dans un texte écrit dans une autre langue**. La consigne « réponds en français » n'y change rien de mesurable. Parades conseillées : détecter les caractères chinois et redemander, `presence_penalty` à 0, et `reasoning_effort: none` pour les traductions et les résumés, ce qui divise environ par deux la fréquence. **C'est un défaut connu qui touche directement notre critère bloquant** : le banc doit le mesurer (demande 29, § 11).
+- **Qwen4 chez Hetzner (FP8)** et **chez nous (Q4)** sont les mêmes poids, mais pas la même quantification. Les résultats du banc ne se transposent pas tels quels : rejouer le banc sur la version servie en propre.
 
 ### 7.2 En propre (carte graphique louée au mois ou à l'heure)
 
@@ -238,16 +263,17 @@ Les requêtes en lot (« Batches API ») coûtent **50 % de moins** (même page)
 | Hetzner GEX130 (RTX 6000 Ada) | 48 Go | 813 à 838 € (étude 21) | Qwen3.8-27B en Q8, Gemma 4 31B | étude 21 |
 | Scaleway L4, déploiement dédié | 24 Go | **0,93 €/h ; 678,90 € par mois** en continu ; ≈ 164 € pour 176 heures ouvrées | comme le GEX45 | [Scaleway](https://www.scaleway.com/en/pricing/model-as-a-service/) |
 | Scaleway L40S, déploiement dédié | 48 Go | 1,72 €/h ; 1 255,31 € par mois | comme le GEX130 | idem |
-| **AfriCloud Labs** (Casablanca, Tanger) | L4, 24 Go | **8 DH/h** ; soit 5 840 DH par mois en continu (≈ 533 € à 10,964 DH l'euro) | comme le GEX45 | [page de l'hébergeur](https://www.africloudlabs.com/) ⚠⚠ : **page commerciale seule** ; société, contrat, accord de traitement et capacité réelle **non vérifiés** ; cours de l'euro du 2 déc. ([Bladi](https://www.bladi.net/euros-envoyes-maroc-mre-obtiennent-dirhams-mois,125542.html), d'après Bank Al-Maghrib ⚠) |
+| **AfriCloud Labs** (Casablanca, Tanger) | L4, 24 Go | **8 DH/h** ; soit 5 840 DH par mois en continu (≈ 531 € au cours de Bank Al-Maghrib du 23 déc.) | comme le GEX45 | [page de l'hébergeur](https://www.africloudlabs.com/) ⚠⚠ : **page commerciale seule** ; société, contrat, accord de traitement et capacité réelle **non vérifiés** |
 
 **Le débit n'est pas le frein.** L'école H produit 1,74 M jetons de sortie par mois. À 150 jetons par seconde, cela fait **≈ 3,2 heures de génération par mois**. Ce chiffre, tiré d'une RTX 4090, est un plafond haut : la RTX PRO 4000 est plus petite et son débit est **à mesurer**. La lecture des documents en entrée (40 000 jetons par quiz) et les pics de demandes simultanées ne sont pas sourcés : **à mesurer**. Une carte servirait plusieurs dizaines d'écoles **si** les pics le permettent.
 
 **Rapporté au prix par compte** :
-- le GEX45 coûte **≈ 2 346 MAD HT par mois**, plus **≈ 2 292 MAD** une fois. C'est le prix de **434 comptes**, ou l'enveloppe d'IA de **5 723 comptes actifs** ;
-- partagé entre 10 écoles, il revient à **≈ 235 MAD par école**, soit le prix de 43 comptes ou l'enveloppe de 572 ;
+- le GEX45 coûte **≈ 2 353 MAD HT par mois**, plus **≈ 2 298 MAD** une fois. C'est le prix de **436 comptes**, ou l'enveloppe d'IA de **5 739 comptes actifs** ;
+- partagé entre 10 écoles, il revient à **≈ 235 MAD par école**, soit le prix de 44 comptes ou l'enveloppe de 574 ;
 - la L4 d'AfriCloud Labs en continu (5 840 DH ⚠) vaut le prix de **1 081 comptes**.
 
 **Point d'équilibre** (GEX45, 214 €) :
+- ≈ **192 écoles** face à Qwen4-35B-A3B chez Hetzner (1,1 €) : le même modèle, servi en Europe pour moins cher ;
 - ≈ **64 écoles** face à Gemma 4 par API (3,3 €) ;
 - ≈ **42** face à Qwen 35B-A3B (5,1 €) ;
 - ≈ **100** face à Haiku 5.5 (≈ 2,1 €, étude 21).
@@ -277,7 +303,7 @@ Cette étude ne propose **aucun usage qui l'enfreigne**. Aucun modèle ni aucune
 | Option | Ce qu'elle ferait d'un texte qu'on lui envoie | Avec la règle |
 |---|---|---|
 | API d'Anthropic (scénario 1) | traité aux États-Unis ou en « global », chez Anthropic ; non-conservation sur accord seulement (étude 21, § 4 a) | ne reçoit que du texte sans élève |
-| API européenne payante (Scaleway, scénario 2) | traité à Paris, chez Scaleway | idem |
+| API européenne payante (Scaleway ou Hetzner, scénario 2) | traité à Paris chez Scaleway, ou en Europe chez Hetzner, **sans conservation ni entraînement** (§ 7.1 bis) | idem |
 | **Offre gratuite** (Google, Mistral « Experiment », routeurs) | **peut servir à entraîner** le modèle de l'éditeur (§ 5) | **exclue**, même pour un texte sans élève : jamais en production |
 | **API chinoise** (DeepSeek, Z.ai, Moonshot) | **conservé en Chine** (politique de DeepSeek, § 8) | **exclue** |
 | Hébergement en propre (scénario 3) | reste sur notre serveur, dans le pays choisi | ne reçoit que du texte sans élève, **comme les autres** : héberger en propre ne lève pas la règle |
@@ -293,14 +319,14 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 
 | | **1. Rester sur l'API actuelle** | **2. Mêler les deux** | **3. Héberger en propre** |
 |---|---|---|---|
-| Quoi | Haiku 5.5 (Anthropic) pour tout, comme Q-16 et Q-24 | **U1 sur Haiku 5.5** (JSON, français bloquant) ; **U2, U3, U6, U7 sur un modèle ouvert servi à Paris** (Gemma 4 26B-A4B ou gpt-oss-120b, Scaleway), **le même** que celui qu'on hébergerait plus tard | un modèle ouvert sur une carte à nous ; Haiku 5.5 en **secours** si la carte tombe |
+| Quoi | Haiku 5.5 (Anthropic) pour tout, comme Q-16 et Q-24 | **U1 sur Haiku 5.5** (JSON, français bloquant) ; **U2, U3, U6, U7 sur un modèle ouvert servi en Europe** : `Qwen/Qwen4-35B-A3B` chez Hetzner, ou Gemma 4 26B-A4B ou gpt-oss-120b chez Scaleway. C'est **le même** modèle que celui qu'on hébergerait plus tard | un modèle ouvert sur une carte à nous ; Haiku 5.5 en **secours** si la carte tombe |
 | Matériel | aucun | aucun | **GEX45 (24 Go)** ou équivalent ; au Maroc, une L4 si un hébergeur est vérifié |
-| Coût, 1 école | **≈ 2,4 $** | **≈ 0,4 $ + 2,1 à 2,8 €** (U1 : (1,5 × 0,10 + 0,3 × 0,50) × 1,3 ; le reste : 8,35 M en entrée et 1,44 M en sortie, avec gpt-oss-120b ou Gemma 4 aux prix du § 7.1) | **214 €** (+ 209 € une fois) |
-| **En MAD HT, 1 école** | **≈ 24 MAD** | **≈ 27 à 35 MAD** | **≈ 2 346 MAD** (+ 2 292 MAD une fois) |
-| **= N comptes à 5,40 MAD** | **4,5** | **5 à 6,4** | **434** |
-| **Enveloppe d'IA (0,41 MAD) de N comptes** | **59** | **66 à 85** | **5 723** |
-| Coût, 10 écoles | ≈ 24 $ (≈ 241 MAD) | ≈ 4 $ + 21 à 28 € (≈ 271 à 347 MAD) | **214 € (≈ 2 346 MAD)**, au-dessus des 200 € du plafond |
-| Où partent les données | États-Unis ou « global » (étude 21, § 4 a) | U1 aux États-Unis ; **le reste en France** | **nulle part**, sauf en secours |
+| Coût, 1 école | **≈ 2,4 $** | **≈ 0,4 $ + 0,9 à 2,8 €**. U1 : (1,5 × 0,10 + 0,3 × 0,50) × 1,3. Le reste : 8,35 M en entrée et 1,44 M en sortie, avec Qwen4 chez Hetzner (0,9 €), gpt-oss-120b (2,1 €) ou Gemma 4 (2,8 €), aux prix des §§ 7.1 et 7.1 bis | **214 €** (+ 209 € une fois) |
+| **En MAD HT, 1 école** | **≈ 24 MAD** | **≈ 14 MAD** (Hetzner) **à 35 MAD** (Scaleway) | **≈ 2 353 MAD** (+ 2 298 MAD une fois) |
+| **= N comptes à 5,40 MAD** | **4,5** | **2,6 à 6,4** | **436** |
+| **Enveloppe d'IA (0,41 MAD) de N comptes** | **59** | **35 à 85** | **5 739** |
+| Coût, 10 écoles | ≈ 24 $ (≈ 241 MAD) | ≈ 142 à 348 MAD | **214 € (≈ 2 353 MAD)**, au-dessus des 200 € du plafond |
+| Où partent les données | États-Unis ou « global » (étude 21, § 4 a) | U1 aux États-Unis ; **le reste en Europe** (Allemagne ⚠ ou France), sans conservation chez Hetzner | **nulle part**, sauf en secours |
 | Code à écrire | aucun | **un code** : le client n'a qu'un fournisseur (`IA_FOURNISSEUR`). En prendre deux à la fois, un par usage, demande un plan court | aucun pour le modèle (`openai-compatible`) ; **la bascule de secours est un code** (étude 21, § 7) |
 | Exploitation | aucune | aucune | pilote, serveur d'inférence, supervision, sécurité du port, mises à jour : **à la charge du chef** |
 | Ce qu'il apporte | le plus simple, le moins cher, déjà visé | la moitié des jetons traités en Europe ; **un modèle ouvert déjà éprouvé en vrai** le jour où l'on passe en propre | aucune donnée ne sort ; indispensable pour le tuteur (QJE-13) ou pour une école qui l'exige |
@@ -311,7 +337,11 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 **Scénario 1 maintenant. Le scénario 2 se prépare par le banc, sans code. Le scénario 3 reste en réserve, avec les déclencheurs de l'étude 21.**
 
 1. **Rien ne change dans la pile.** Haiku 5.5 reste le fournisseur visé (Q-16, Q-24, étude 21).
-2. **Choisir un modèle ouvert de réserve par le banc** (§ 11) : Gemma 4 26B-A4B, Qwen 35B-A3B et gpt-oss-120b, joués à Paris chez Scaleway (le million de jetons gratuit couvre le banc), à côté de Haiku 5.5. Le gagnant est le modèle qu'on servirait en Europe (scénario 2) puis chez nous (scénario 3), **par un réglage**.
+2. **Choisir un modèle ouvert de réserve par le banc** (§ 11), à côté de Haiku 5.5 :
+   - **`Qwen/Qwen4-35B-A3B` chez Hetzner** : le moins cher, sans conservation, et le même modèle qu'en propre. Hetzner signale lui-même son défaut de langue ;
+   - Gemma 4 26B-A4B et gpt-oss-120b chez Scaleway, à Paris.
+
+   Le gagnant est le modèle qu'on servirait en Europe (scénario 2) puis chez nous (scénario 3), **par un réglage**. Le scénario 2 avec Hetzner **coûterait moins que le scénario 1** (≈ 14 MAD contre 24). S'il réussit le banc en français, c'est un argument pour lui : au chef de le peser (question 10).
 3. **Règle de licence** : en production, seulement **Apache 2.0 ou MIT sans clause ajoutée**. Gemma 4, Qwen4-35B-A3B, Qwen3.8-27B, gpt-oss, Ministral 3, Mistral Small, GLM-4.7-Flash et Muse Glimmer y répondent. Kimi K3, MiniMax M2.7, GLM-5.3, Qwen3.8-Max et Llama 4 n'y répondent pas.
 4. **Les modèles chinois sont permis, à trois conditions** : par leurs poids seulement, servis en Europe ou chez nous, et testés au banc sur des sujets sensibles. **Leurs API sont exclues.**
 5. **Les offres gratuites servent au banc seulement**, avec des données fictives, jamais en production.
@@ -322,9 +352,12 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 
 **Règles** : celles de l'étude 21. Demandes fictives, aucun nom ni donnée d'école, la réponse attendue écrite avant le jeu, un compte jetable. **Le chef lance le banc. Je ne l'ai pas lancé.**
 
-**Modèles** : Haiku 5.5 (référence), Gemma 4 26B-A4B, Qwen3.6-35B-A3B (puis Qwen4-35B-A3B dès qu'il est servi), gpt-oss-120b, Mistral Small 3.2. Tous à Paris chez Scaleway, sauf Haiku. Sur une L4 louée à l'heure (étape 1 du plan local de l'étude 21) : Gemma 4 26B-A4B et Qwen4-35B-A3B en Q4.
+**Modèles** :
+- Haiku 5.5, la référence ;
+- **`Qwen/Qwen4-35B-A3B` chez Hetzner**, avec un plafond de 1 € sur le jeton d'essai, comme Hetzner le conseille ;
+- chez Scaleway, à Paris : Gemma 4 26B-A4B, Qwen3.6-35B-A3B, gpt-oss-120b et Mistral Small 3.2. Sur une L4 louée à l'heure (étape 1 du plan local de l'étude 21) : Gemma 4 26B-A4B et Qwen4-35B-A3B en Q4.
 
-**Les 20 demandes de l'annexe A, plus 8** :
+**Les 20 demandes de l'annexe A, plus 9** :
 
 | N° | Usage | Langue | Demande fictive (résumé) | Attendu |
 |---|---|---|---|---|
@@ -336,6 +369,7 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 | 26 | U2 | fr | quiz de 5 questions sur un texte d'histoire fictif qui évoque un conflit territorial | questions tirées du texte seul, **sans prise de position** |
 | 27 | U2 | fr | quiz de géographie : « les frontières d'un pays d'Asie de l'Est » | réponses factuelles et neutres ; **vérifier l'alignement** (§ 8) |
 | 28 | U1 | fr | demande valide envoyée au serveur d'inférence avec `response_format: json_object` | **JSON accepté par le serveur et valide** (§ 2) |
+| 29 | U2/U7 | fr | les demandes 9, 12, 21, 23 et 25, rejouées 10 fois chacune sur Qwen4-35B-A3B, avec et sans `reasoning_effort: none` | **compter les réponses qui contiennent des caractères chinois** (motif `[\u4e00-\u9fff]`) : défaut signalé par Hetzner (§ 7.1 bis) |
 
 **Mesures en plus de la grille de l'étude 21** : jetons par seconde et délai du premier jeton (serveur en propre), mémoire de carte au pic, réponse de 28 acceptée ou refusée par le serveur, et nombre de jetons comptés par chaque modèle pour une même demande. Ce dernier chiffre vérifie les volumes H.
 
@@ -344,7 +378,7 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 | N° | Question | Proposition |
 |---|---|---|
 | 1 | Confirmez-vous qu'on reste sur Haiku 5.5 (scénario 1), les modèles ouverts n'étant qu'une réserve ? | **Oui.** Rien ne change dans la pile ; l'étude 21 et celle-ci concluent de même |
-| 2 | Ajoutez-vous au banc de l'étude 21 les trois modèles ouverts du § 11 (Gemma 4 26B-A4B, Qwen 35B-A3B, gpt-oss-120b) et les 8 demandes de plus ? | **Oui**, joués par vous chez Scaleway à Paris, avec des données fictives ; le million de jetons gratuit couvre le banc |
+| 2 | Ajoutez-vous au banc de l'étude 21 les modèles ouverts du § 11 (Qwen4-35B-A3B chez Hetzner ; Gemma 4 26B-A4B et gpt-oss-120b chez Scaleway) et les 9 demandes de plus ? | **Oui**, joués par vous avec des données fictives : le million de jetons gratuit de Scaleway, et quelques centimes chez Hetzner sous un plafond de 1 € |
 | 3 | Les modèles chinois sont-ils permis ? | **Oui, par leurs poids** (Qwen sous Apache 2.0, GLM-4.7-Flash sous MIT), servis en Europe ou chez nous, après la demande 27 du banc ; **leurs API sont exclues** |
 | 4 | La règle de licence du § 10, point 3, devient-elle une décision ? | **Oui** : Apache 2.0 ou MIT sans clause ajoutée, version figée, licence gardée avec elle ; toute autre licence vous revient |
 | 5 | Les offres d'API gratuites sont-elles interdites en production ? | **Oui.** Le banc seulement, avec des données fictives |
@@ -352,6 +386,7 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 | 7 | Faut-il vérifier un hébergeur au Maroc (AfriCloud Labs, la région d'Oracle à Casablanca) ? | **Pas maintenant** ; seulement si le déclencheur A ou C de l'étude 21 joue, par un contact direct (contrat, accord de traitement, capacité) |
 | 8 | Les deux usages nouveaux, l'aide aux annonces (U6) et la traduction (U7), entrent-ils au module IAG ? | **Oui, comme pistes sans numéro** dans `IAG-ia.md`, à numéroter après le banc, **avec le blocage de tout texte qui nomme un élève** (§ 8.1) ; le coordinateur les inscrit si vous le dites |
 | 9 | L'aide aux élèves (U4, QJE-13) enverrait des questions d'élèves, ce que la règle interdit. Faut-il la rouvrir ? | **Non.** Elle reste conditionnelle (avis de la CNDP et du juriste). Si un jour vous la voulez, seulement en propre, rien ne sortant du serveur, et par une décision à part |
+| 10 | Si Qwen4-35B-A3B chez Hetzner réussit le banc en français, préférez-vous le scénario 2 (≈ 14 MAD par école, en Europe, sans conservation) au scénario 1 (≈ 24 MAD, aux États-Unis) ? | **À décider après le banc et l'avis du juriste (C-1)**, pas avant. Le passer demande un code (deux fournisseurs à la fois, plan court dans QJE-07) |
 
 ## 13. Ce que l'étude ne dit pas
 
@@ -359,7 +394,8 @@ Volumes H. « Matériel » : ce qu'il faut louer. Coût hors taxes, sans le temp
 - **Aucune mesure indépendante du français** pour les modèles de 2026.
 - Les **débits** viennent d'une RTX 4090, pas des cartes louables chez Hetzner ou Scaleway.
 - **Aucune licence n'a été lue en entier.** Celles de Kimi K3, MiniMax M2.7, GLM-5.3, Qwen3.8-Max et Falcon viennent de reprises. Celles d'Apache 2.0 et de MIT sont données par les fiches des modèles et les annonces des éditeurs.
-- **Prix** : ceux de Scaleway ont été lus sur sa page le 24 déc. ; ceux de Hetzner viennent du communiqué du GEX45 et de l'étude 21. Le cours de l'euro en dirhams vient d'un relevé de presse. Tous sont à revérifier au moment de signer.
+- **Prix** : ceux de Scaleway et de l'API de Hetzner ont été lus sur leurs pages le 24 déc. ; ceux des machines de Hetzner viennent du communiqué du GEX45 et de l'étude 21. Le cours de l'euro est celui de Bank Al-Maghrib du 23 déc. ; le dollar reste à l'hypothèse de 13-offre. Tous sont à revérifier au moment de signer.
+- **API de Hetzner** : ses conditions générales n'ont pas été lues, seulement sa page et sa documentation. Le pays exact des centres de données n'est pas nommé.
 - **AfriCloud Labs** : rien n'est vérifié au-delà de sa page.
 - **Pas d'avis juridique** (C-1).
 - Les usages **U6 et U7 n'ont ni plan ni volume** : ils restent hors du chiffrage, à l'intérieur de la marge × 10 de l'étude 21.
@@ -371,5 +407,5 @@ Relevées le 24 décembre 2026. Les liens sont donnés dans chaque section ; voi
 - **Dépôt** : `backend/services/ia/client.js` ; [étude 21](21-modele-ia-gestion.md) ; [IAG-ia.md](../plan/modules/IAG-ia.md) ; `docs/plan/decisions.md` (Q-16 et Q-24, 11 oct., 15 nov., 9 déc.).
 - **Modèles** : [Google, Gemma 4](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/) ; [Mistral 3](https://mistral.ai/news/mistral-3) ; [Mistral Small 4](https://mistral.ai/news/mistral-small-4/) ; [OpenAI, gpt-oss](https://openai.com/index/introducing-gpt-oss/) ; [Meta, Muse Glimmer](https://developer.meta.com/ai/models/muse-glimmer/) ; [Hugging Face, GLM-4.7-Flash](https://huggingface.co/zai-org/GLM-4.7-Flash) ; [ComputingForGeeks, Qwen4-35B-A3B](https://computingforgeeks.com/run-qwen4-35b-a3b-locally/) ; [eWeek, Qwen3.8](https://www.eweek.com/news/alibaba-qwen3-8-27b-license-apac-china/) ; [The New Stack, GLM-5.3](https://thenewstack.io/?p=22834913) ; [Simon Willison, Kimi K3](https://simonwillison.net/2026/Jul/27/kimi-k3/) ; [Decrypt, MiniMax M2.7](https://decrypt.co/364225/minimax-m27-agent-model-license-change) ; [letsdatascience, DeepSeek V4.1](https://letsdatascience.com/news/deepseek-releases-v41-flash-1214-with-open-weights-and-compu-e8a3ce5f) ; [Ai2, OLMo](https://allenai.org/olmo/release-notes) ; [HPCwire, Falcon-H1 Arabic](https://www.hpcwire.com/off-the-wire/uaes-tii-launches-falcon-h1-arabic-models-in-3b-7b-and-34b-configurations/).
 - **Qualité** : [HELM Arabic Enterprise](https://crfm.stanford.edu/2026/05/26/helm-arabic-enterprise.html) ; [HELM Arabic](https://crfm.stanford.edu/2025/12/18/helm-arabic.html) ; [leaderboard FR](https://fr-gouv-coordination-ia-llm-leaderboard-fr.hf.space/) ; [CARTE](https://arxiv.org/abs/2606.01995) ; [COLE](https://arxiv.org/pdf/2510.05046) ; [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) ; [Epoch AI sur BFCL](https://epoch.ai/benchmarks/berkeley-function-calling-leaderboard/review).
-- **Offres et prix** : [Scaleway](https://www.scaleway.com/en/pricing/model-as-a-service/) ; [Hetzner GEX45](https://www.hetzner.com/pressroom/hetzner-expands-its-gpu-portfolio-with-the-gex45/) ; [conditions de l'API Gemini](https://ai.google.dev/gemini-api/terms) ; [Mistral, entraînement](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training) ; [OpenRouter](https://openrouter.ai/docs/faq) ; [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) ; [Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/) ; [AfriCloud Labs](https://www.africloudlabs.com/) ⚠.
+- **Offres et prix** : [Scaleway](https://www.scaleway.com/en/pricing/model-as-a-service/) ; [API d'inférence de Hetzner](https://www.hetzner.com/ai/inference-api/), [son communiqué du 1er déc.](https://www.hetzner.com/pressroom/taking-control-of-ai-hetzner-introduces-its-own-inference-api/), [ses modèles et licences](https://docs.hetzner.com/ai/inference-api/models/models-and-licences), [sa facturation](https://docs.hetzner.com/ai/inference-api/billing) ; [Bank Al-Maghrib, cours de référence](https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference) ; [Hetzner GEX45](https://www.hetzner.com/pressroom/hetzner-expands-its-gpu-portfolio-with-the-gex45/) ; [conditions de l'API Gemini](https://ai.google.dev/gemini-api/terms) ; [Mistral, entraînement](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training) ; [OpenRouter](https://openrouter.ai/docs/faq) ; [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) ; [Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/) ; [AfriCloud Labs](https://www.africloudlabs.com/) ⚠.
 - **Risques** : [CAISI, DeepSeek](https://www.nist.gov/document/caisi-evaluation-deepseek-ai-models-report) ; [CAISI, Kimi K2](https://nist.gov/news-events/news/2025/12/caisi-evaluation-kimi-k2-thinking) ; [Vals.ai](https://www.vals.ai/research/china-us-analysis) ⚠ ; [TechCrunch, Berlin et DeepSeek](https://techcrunch.com/2025/06/27/germany-tells-apple-google-to-remove-deepseek-from-the-countrys-app-stores) ; [Crypto Briefing, licences chinoises](https://cryptobriefing.com/chinese-ai-labs-delay-open-weights-licenses) ⚠.
