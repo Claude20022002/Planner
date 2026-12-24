@@ -15,6 +15,8 @@ const sources = [
   'docs/presentation/video/scripts/rendre-guide.py',
   'vitrine/scripts/captures/prendre.mjs',
   'vitrine/scripts/captures/donnees-emploi-du-temps.mjs',
+  'frontend/src/i18n/attenteGeneration.fr.js',
+  'frontend/src/i18n/attenteGeneration.en.js',
 ];
 const cles = ['gen', 'monthly', 'vuesEdt', 'reports', 'assistant', 'ref.teaching.period'];
 const lire = (dictionnaire, cle) => cle.split('.').reduce((courant, partie) => courant?.[partie], dictionnaire);
