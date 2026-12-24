@@ -48,7 +48,9 @@ test("jury désigné, échec atomique, rejeu, correction et réouverture sans le
     const { sessions, responsable, scolarite, chemin, id_contexte } = jeu;
     const direction = sessions[5];
     await etudiant.get(cible).expect(404);
-    await etudiant.get(`${API_EVALUATIONS}/mes-publications`).expect(200, { publications: [], total: 0, page: 1, limite: 20 });
+    await etudiant.get(`${API_EVALUATIONS}/mes-publications`).expect(200, {
+        publications: [], total: 0, page: 1, limite: 20, mode_affichage_resultats: "credits",
+    });
     await direction.send("post", `${chemin}/publication`, { revision: 1 }).expect(403);
     await responsable.send("post", `${chemin}/jury`, { revision: 1 }).expect(403);
     const { body: membre } = await direction.send("post", `${chemin}/jury`, {

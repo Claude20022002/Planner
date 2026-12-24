@@ -67,6 +67,8 @@ VSC-14 correspond au module candidat **Santé**, inscrit dans [SER](SER-services
 
 Décisions du 13 novembre : VSC-05 (Massar) est devenue **ETA-02** ([ETA](ETA-echanges-etat.md)) ; le plafond de cumul de VSC-06 (F-22) est passé dans **RHP-02** ([RHP](RHP-personnel-paie.md)). Le numéro VSC-05 ne resservira pas.
 
+MOB-21 B1 ajoute le choix par école entre crédits et coefficients dans le détail des résultats étudiants sur le site. Les moyennes et les notes d’épreuve publiées se lisent dans les deux modes. Le mode coefficients lit les coefficients de la maquette de la publication. La migration 0125 et le réglage sont à relire avant livraison. [Conception MOB-21](../../conception/application/mob-21-retours-demo-hestim.md#4-solution)
+
 ## Critères de « terminé »
 
 - **VSC-01** :
