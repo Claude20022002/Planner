@@ -9,8 +9,9 @@
  * --verifier (CI) : échec si une route ne répond pas 200 ou dépasse son budget de requêtes SQL
  * (une boucle N+1 introduite fait grandir le nombre de requêtes avec les données). Après une
  * optimisation, abaisser le budget de la route pour verrouiller le gain.
- * Les migrations sont appliquées à la base de banc au départ. Aucune donnée n'est modifiée, hormis
- * une session de connexion par rôle (supprimée à la fin).
+ * Les migrations sont appliquées au départ. Le POST du studio se mesure avec --filtre=lots sur
+ * 50 séances temporaires, avec un budget SQL à fixer après la première mesure réussie.
+ * Le banc nettoie ses séances et ses sessions après la mesure.
  */
 import "./env.mjs";
 import crypto from "crypto";
@@ -25,6 +26,8 @@ await runMigrations();
 const { default: app } = await import("../../app.js");
 const { AuthSession, Users, Appartenir, Groupe, Periode } = await import("../../models/index.js");
 const { signerJetonAcces } = await import("../../utils/jetons.js");
+const { remplacerRoles } = await import("../../services/habilitations/attribution.js");
+const { createPlanningFixture, createUser } = await import("../integration/helpers/testApp.js");
 
 // Journal des requêtes : chaque requête SQL et sa durée (option benchmark de Sequelize)
 let journal = [];
@@ -86,6 +89,7 @@ const ROUTES = [
     // 12 depuis M-4 (PR #71) : une lecture des mois publiés (EnvoisEdt), une seule quel que soit le nombre de filières
     ["admin", `/api/preparation?id_periode=${periode.id_periode}`, 12],
     ["admin", `/api/enseignements?id_periode=${periode.id_periode}`, 3],
+    ["planificateur", `/api/studio-planification/indicateurs?debut=${debut}&fin=${finMois}&portee=groupe:${groupe.id_groupe}`, 5],
     ["admin", "/api/annonces/envoyees", 2],
     ["admin", "/api/presences/signalements", 3],
     // S3 : l'interrupteur de la Bibliothèque se lit dans la base de l'école (une requête par clé primaire)
@@ -115,12 +119,18 @@ const ROUTES = [
 
 const lignes = [];
 const lentes = new Map();
-for (const [role, url, budget] of ROUTES) {
-    // Une première passe à blanc (caches, compilation), puis la mesure
-    await request(app).get(url).set("Authorization", `Bearer ${jetons[role]}`);
+let planificateur;
+if (ROUTES.some(([role]) => role === "planificateur") || args.filtre === "lots") {
+    planificateur = await createUser("enseignant", { email: `banc-studio-${crypto.randomUUID()}@hestim.test` });
+    await remplacerRoles(admin, planificateur.id_user, {
+        roles: ["resp_planification"], portees: [{ role: "resp_planification", type: "ecole" }],
+    });
+    jetons.planificateur = await jetonPour(planificateur);
+}
+const mesurer = async (role, url, budget, envoyer) => {
     journal = [];
     const t0 = performance.now();
-    const res = await request(app).get(url).set("Authorization", `Bearer ${jetons[role]}`);
+    const res = await envoyer();
     const total = performance.now() - t0;
     const requetes = journal;
     const sqlMs = requetes.reduce((s, r) => s + r.ms, 0);
@@ -134,6 +144,57 @@ for (const [role, url, budget] of ROUTES) {
     const repetee = Math.max(0, ...formes.values());
     lignes.push({ role, url: url.replace(/\?.*/, "").slice(0, 52), statut: res.status, ms: Math.round(total), requetes: requetes.length, budget, sql_ms: sqlMs, pire_ms: pire?.ms ?? 0, repetee });
     for (const r of requetes) if (r.ms >= SEUIL_MS && !lentes.has(r.sql)) lentes.set(r.sql, { ...r, route: url });
+    return res;
+};
+
+for (const [role, url, budget] of ROUTES) {
+    // Une première passe à blanc (caches, compilation), puis la mesure.
+    const envoyer = () => request(app).get(url).set("Authorization", `Bearer ${jetons[role]}`);
+    await envoyer();
+    await mesurer(role, url, budget, envoyer);
+}
+
+if (args.filtre === "lots") {
+    const url = "/api/studio-planification/lots";
+    const { Affectation, Campus, HistoriqueAffectation } = await import("../../models/index.js");
+    const { decalerJour, prochainLundi } = await import("../integration/helpers/calendrierEssai.js");
+    const prefixe = crypto.randomUUID();
+    const comptes = [];
+    const jeux = [];
+    // Le jeu d'intégration rattache les salles au campus N, absent de certaines bases du banc.
+    const [campus, campusCree] = await Campus.findOrCreate({ where: { code: "N" }, defaults: { nom: "Campus Nord" } });
+    try {
+        const date = prochainLundi();
+        for (let i = 0; i < 50; i++) {
+            const prof = await createUser("enseignant", { email: `lots-${prefixe}-${i}@hestim.test` });
+            comptes.push(prof);
+            const jeu = await createPlanningFixture({ admin, enseignant: prof });
+            jeux.push(jeu);
+            await jeu.affectation.update({ date_seance: date });
+            await jeu.affectation.reload();
+        }
+        const cartes = jeux.map(({ affectation: s }) => ({
+            id: `c-${s.id_affectation}`, objet: "seance", type: "deplacer", origine: "main",
+            seance: {
+                id: s.id_affectation,
+                avant: { date_seance: s.date_seance, id_salle: s.id_salle, id_creneau: s.id_creneau,
+                    id_user_enseignant: s.id_user_enseignant, maj: s.updatedAt.toISOString() },
+            },
+            apres: { date_seance: decalerJour(date, 7) },
+        }));
+        const reponse = await mesurer("planificateur", url, null, () =>
+            request(app).post(url).set("Authorization", `Bearer ${jetons.planificateur}`).send({ cartes }));
+        if (reponse.status !== 200) console.error("Le lot de 50 séances a été refusé.", reponse.body);
+    } finally {
+        const ids = jeux.map((j) => j.affectation.id_affectation);
+        await HistoriqueAffectation.destroy({ where: { id_affectation: ids } });
+        await Affectation.destroy({ where: { id_affectation: ids } });
+        for (const j of jeux) {
+            for (const modele of [j.creneau, j.salle, j.cours, j.autreGroupe, j.groupe, j.filiere]) await modele.destroy();
+        }
+        if (campusCree) await campus.destroy();
+        for (const compte of comptes) await compte.destroy();
+    }
 }
 
 console.table(lignes);
@@ -151,10 +212,11 @@ if (args.explain) {
 
 sequelize.options.logging = false;
 await AuthSession.destroy({ where: { session_id: sessions } });
+await planificateur?.destroy();
 await sequelize.close();
 
 if (args.verifier) {
-    const echecs = lignes.filter((l) => l.statut !== 200 || l.requetes > l.budget);
+    const echecs = lignes.filter((l) => l.statut !== 200 || (l.budget != null && l.requetes > l.budget));
     for (const l of echecs) {
         console.error(`✗ ${l.role} ${l.url} : ${l.statut !== 200 ? `statut ${l.statut}` : `${l.requetes} requêtes pour un budget de ${l.budget}`}`);
     }

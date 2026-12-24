@@ -55,7 +55,9 @@ function Corps({ id, tx, langue }) {
   const phaseVue = id ? phase : 'introuvable';
   const publicationVue = id ? publication : null;
   const titre = titrePublication(publicationVue, tx);
-  const credits = publicationVue ? creditsPublication(publicationVue.credits_acquis, tx, langue) : '';
+  // En coefficients (MOB-21 B1), le semestre n'affiche pas ses crédits, comme sur le site
+  const credits = publicationVue && publicationVue.mode_affichage_resultats !== 'coefficients'
+    ? creditsPublication(publicationVue.credits_acquis, tx, langue) : '';
   const decision = publicationVue ? decisionPublication(publicationVue.decision, tx) : '';
   const moyenne = publicationVue ? moyennePublication(publicationVue.moyenne_semestre, tx, langue) : '';
 

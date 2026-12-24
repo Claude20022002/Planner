@@ -1,7 +1,9 @@
-// Rôle : lire la semaine du studio de planification (EDT-09 E2) : paramètres, entité de la vue, jeu complet et libellés.
+// Rôle : routes de lecture et d'application du studio de planification (EDT-09).
 import { Enseignant, Groupe, Salle } from "../models/index.js";
 import { jeuCompletDeLaSemaine } from "../services/planning/studio/jeuComplet.js";
 import { libellesDeLaSemaine } from "../services/planning/studio/libelles.js";
+import { lireIndicateursStudio } from "../services/planning/studio/indicateurs.js";
+import { appliquerLot, dateValide as dateDePeriodeValide, LIMITE_OCTETS_LOT, lotTropGrand, validerCartes } from "../services/planning/studio/lots.js";
 
 const VUES = { groupe: Groupe, enseignant: Enseignant, salle: Salle };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -36,4 +38,38 @@ export const lireSemaine = async (req, res) => {
     const jeu = await jeuCompletDeLaSemaine(semaine);
     const libelles = await libellesDeLaSemaine(jeu, { type, id });
     return res.json({ vue: { type, id }, jeu, libelles });
+};
+
+export const appliquerLotStudio = async (req, res) => {
+    try {
+        if (Number(req.get("Content-Length")) > LIMITE_OCTETS_LOT || Buffer.byteLength(JSON.stringify(req.body ?? null)) > LIMITE_OCTETS_LOT) {
+            throw lotTropGrand();
+        }
+        return res.json(await appliquerLot(validerCartes(req.body), req.user));
+    } catch (erreur) {
+        if (!erreur.details) throw erreur;
+        if (erreur.status === 403) {
+            return res.status(403).json({ message: erreur.message, error: "Votre rôle ne permet pas cette action", code: erreur.code });
+        }
+        if (erreur.status === 404) {
+            return res.status(404).json({ message: erreur.message, error: erreur.message, code: erreur.code });
+        }
+        return res.status(erreur.status).json({ code: erreur.code, ...erreur.details });
+    }
+};
+
+export const lireIndicateurs = async (req, res) => {
+    const { debut, fin, portee } = req.query;
+    const vue = typeof portee === "string" && /^(groupe|enseignant|salle):([1-9]\d*)$/.exec(portee);
+    const id = vue ? Number(vue[2]) : 0;
+    if (!vue || id > 2147483647 || !dateDePeriodeValide(debut) || !dateDePeriodeValide(fin) || debut > fin) {
+        return res.status(400).json({
+            message: "Paramètres invalides",
+            error: "Indiquez la vue, son identifiant et les dates de la période (AAAA-MM-JJ).",
+            code: "VUE_INVALIDE",
+        });
+    }
+    const resultat = await lireIndicateursStudio(req.user, { type: vue[1], id }, { debut, fin });
+    if (!resultat) return res.status(404).json({ message: "Ressource introuvable", error: "Ressource introuvable" });
+    return res.json(resultat);
 };
