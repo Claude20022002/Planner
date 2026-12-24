@@ -7,7 +7,7 @@
 | Dossier | `..\travaux-planner\vit-paths-workflow` |
 | Rédigé par | session Claude de Cursor (Opus 5.5), à la demande du coordinateur de Cursor, le 24 décembre 2026 |
 | Taille | S, sans migration ; touche un workflow de CI, sans toucher à la publication |
-| **Validé** | en attente (visa du coordinateur de Cursor) |
+| **Validé** | coordinateur de Cursor, 24 déc. 2026, 20 h (plan `65ae02c5`, option A ; pas de visa du chef, qui est informé) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -44,9 +44,9 @@ Le filtre n'en couvre qu'une petite partie (`shared/charte/`). Chaque changement
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Comment couvrir ces lectures ? | **A** : retirer le filtre `paths` de `pull_request` seulement. Le job tourne sur toute PR (40 s), et le `push` garde son filtre, donc la publication ne change pas. **B** (écartée) : élargir le filtre aux dossiers du § 2. Il faudrait le tenir à jour à chaque test qui lit un nouveau fichier, ce qui ferait revenir le même angle mort, et chaque fusion presque republierait l'image. **C** (écartée) : retirer aussi le filtre du `push`. L'image serait alors republiée à chaque fusion | | oui |
-| 2 | Le `push` sur `main` garde-t-il son filtre actuel ? | **Oui** : avec A, chaque PR est vérifiée contre sa base. Le seul cas qui reste est une fusion de deux PR vertes chacune, mais rouges ensemble. Il est rare, et la PR suivante le montre | | non |
-| 3 | Faut-il que le chef vise ce changement de CI ? | Non, à mon sens : la publication et les secrets ne changent pas, et seul le déclenchement d'un job de test s'élargit. Le coordinateur en décide | | non |
+| 1 | Comment couvrir ces lectures ? | **A** : retirer le filtre `paths` de `pull_request` seulement. Le job tourne sur toute PR (40 s), et le `push` garde son filtre, donc la publication ne change pas. **B** (écartée) : élargir le filtre aux dossiers du § 2. Il faudrait le tenir à jour à chaque test qui lit un nouveau fichier, ce qui ferait revenir le même angle mort, et chaque fusion presque republierait l'image. **C** (écartée) : retirer aussi le filtre du `push`. L'image serait alors republiée à chaque fusion | **A**, coordinateur de Cursor, 24 déc. | oui |
+| 2 | Le `push` sur `main` garde-t-il son filtre actuel ? | **Oui** : avec A, chaque PR est vérifiée contre sa base. Le seul cas qui reste est une fusion de deux PR vertes chacune, mais rouges ensemble. Il est rare, et la PR suivante le montre | **Oui**, coordinateur de Cursor, 24 déc. | non |
+| 3 | Faut-il que le chef vise ce changement de CI ? | Non, à mon sens : la publication et les secrets ne changent pas, et seul le déclenchement d'un job de test s'élargit. Le coordinateur en décide | **Non**, coordinateur de Cursor, 24 déc. : secrets, permissions et publication inchangés, retour arrière d’une ligne ; le chef est informé | non |
 
 ## 4. Solution
 
