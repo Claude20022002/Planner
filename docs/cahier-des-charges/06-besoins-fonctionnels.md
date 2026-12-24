@@ -87,7 +87,7 @@ Table: Ce qui a été fusionné du 20 au 24 décembre, avant 10 h.
 
 ### Le 24 décembre, après 10 h
 
-Fusionné sur `main` le 24 déc., entre 10 h et 22 h 40 (`main` à `d4ee86f0`).
+Fusionné sur `main` le 24 déc., entre 10 h et 23 h 26 (`main` à `aeb497e1`).
 
 | Module | Ce qui est fait | PR |
 |---|---|---|
@@ -95,12 +95,12 @@ Fusionné sur `main` le 24 déc., entre 10 h et 22 h 40 (`main` à `d4ee86f0`).
 | MOB, application mobile | enseignant : le Fil de la classe (MOB-16 lot 1a), les actions de la séance (lot 1b), les annonces du groupe, depuis la classe et depuis la séance, dont « Prévenir le groupe d'un retard » (lot 2, sans changement du serveur) ; les écrans des demandes de documents (MOB-23 lot 7a) ; étudiant : aperçu des supports en Wi-Fi (MOB-21 A4), étape d'une demande de document (A5) | #650, #637, #659, #625, #611, #601 |
 | IAG, IA | étude des modèles d'IA ouverts (décembre 2026) ; assistant de planification, étape 2 : propositions de séance par le lot du studio, avec un client simulé (partie 8) | #649, #661, #666 |
 | UIX, interface | Mes notifications suit le sens de lecture en arabe (UIX-03, fin de la vague 1) ; inventaire des écrans par rôle, plan contre maquettes (UIX-14, document seul) | #662, #652 |
-| VIT, vitrine | les boucles « Emploi du temps » montrent l'attente de la génération d'EDT-11 (VIT-25) | #669 |
-| QUA et EXP | nettoyage des textes en un passage (utilitaire commun) ; deux correctifs de sécurité (partie 7) | #658, #657, #663, #664 |
+| VIT, vitrine | les boucles « Emploi du temps » montrent l'attente de la génération d'EDT-11 (VIT-25) ; le job de la vitrine tourne sur toute PR vers `main` | #669, #670 |
+| QUA et EXP | nettoyage des textes en un passage (utilitaire commun) ; quatre correctifs de sécurité, dont le durcissement du serveur (partie 7) ; alertes de Dependabot des dépendances indirectes | #658, #657, #663, #664, #665, #642, #667 |
 
-Table: Ce qui a été fusionné le 24 décembre, entre 10 h et 22 h 40.
+Table: Ce qui a été fusionné le 24 décembre, entre 10 h et 23 h 26.
 
-Encore en PR au 24 déc. à 22 h 40, donc absents de `main` : la fiche de l'enseignant (MOB-22, #615 et #616, avec la migration 0128), la navigation par application du site (ADM-01 lot d, #671, en relecture de sécurité), les alertes des dépendances indirectes (#667) et le job de la vitrine sur toute PR (#670).
+Encore en PR au 24 déc. à 23 h 26, donc absentes de `main` : la fiche de l'enseignant (MOB-22, #615 et #616, avec la migration 0128) et la navigation par application du site (ADM-01 lot d, #671, en relecture de sécurité).
 
 ### Le site
 
