@@ -1,5 +1,5 @@
 // Rôle : Mes classes de l'enseignant (MOB-23, lot 1) : une carte par cours et groupe, prochaine séance et nombre de supports.
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
 import { chargerEspace, chargerMesClasses, compterSupports } from '../../classes/api';
+import { dernierAppel } from '../../classes/lecture';
 import { revenirVersApplications } from '../../navigation/applications';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -20,8 +21,11 @@ export default function MesClasses() {
   const router = useRouter();
   const [liste, setListe] = useState(null);
   const [lecture, setLecture] = useState(null);
+  // Seule la dernière demande s'affiche : une réponse en retard n'écrase pas un rechargement plus récent (MOB-16, lot 1a)
+  const appels = useRef(dernierAppel()).current;
 
   const charger = useCallback(() => {
+    const numero = appels.lancer();
     setLecture(null);
     chargerMesClasses()
       .then(async (classes) => {
@@ -33,13 +37,14 @@ export default function MesClasses() {
             return { ...c, nbSupports: null };
           }
         }));
-        setListe(avecSupports);
+        if (appels.estDernier(numero)) setListe(avecSupports);
       })
       .catch((erreur) => {
+        if (!appels.estDernier(numero)) return;
         setListe([]);
         setLecture(classerLecture(erreur));
       });
-  }, []);
+  }, [appels]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   return (

@@ -6,7 +6,7 @@
 | Branche | `feat/mob-16-1a-fil`, depuis `origin/main` à `9a646b43` |
 | Rédigé par | session Claude (mission des conflits mobiles), le 2026-12-24 |
 | Décision | constat sur #619 validé par le coordinateur le 24 déc. à 0 h 47 : voies (b) et (c). #619 n'est pas fermée ici : elle va au chef avec la recommandation « fermer, couverte par MOB-23 lot 1 » |
-| **Validé** | en attente du visa du coordinateur (S, mobile seul, sans migration ni route nouvelle) |
+| **Validé** | **oui, par le coordinateur, le 24 déc. à 0 h 55**, tel qu'écrit (Fil en 4e position, « Vous n’avez plus accès à cette classe. » pour 403 et 404, sans le tirer pour rafraîchir) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -79,3 +79,10 @@ Aucune route, aucune migration, aucune donnée nouvelle : le Fil lit l'espace d�
 
 - **Régression** : `classes-fil.test.js` lancé sur le code d'avant (fichiers du lot mis de côté), puis après : échecs, puis succès, sorties citées dans la fiche. Les tests d'accès perdu et de réponse tardive doivent échouer sur `main`.
 - Tests unitaires du mobile (`npx jest -w 2 --testTimeout=60000`), après avoir prévenu le coordinateur ; `npx eslint` sur les fichiers touchés. Essai iPhone ou Android : à la recette.
+
+## 8. Écarts à l'écriture du code (24 déc., nuit)
+
+1. **Ligne du Fil partagée** : la ligne de `cours/PartieFlux.jsx` passe dans `cours/LigneFlux.jsx` (créé), que `PartieFlux` et `PartieFil` importent. Il n'y a pas de copie, et `PartieFil` ne tire pas les sondages de l'élève. Le rendu du Flux de l'élève ne change pas (`cours-ecrans.test.js` et `cours-style.test.js` restent verts). Deux fichiers s'ajoutent au § 5.
+2. **Brouillons écartés du Fil** : l'espace lu par l'enseignant contient ses brouillons (`visible: false`). Le Fil ne garde que les supports publiés, comme le dit le § 1.
+3. **Liste, à viser** : le § 4 demande pour `index.jsx` « même classement 403 → accès perdu », mais sans texte, et « Vous n’avez plus accès à cette classe. » ne convient pas à une liste. #619 y montrait un simple échec. Seule la garde de dernière demande est faite : une erreur de la liste reste classée comme aujourd'hui. Question au coordinateur, avec la proposition de garder cet état.
+
