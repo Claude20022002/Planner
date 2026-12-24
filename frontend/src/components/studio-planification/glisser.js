@@ -17,7 +17,7 @@ export const caseSousPointeur = (x, y, racine = globalThis.document) => {
   return cellule.getAttribute('data-case');
 };
 
-/** Bloquants tous forçables : au moins un, aucun `forceable: false` (plafond de salle). */
+/** Bloquants tous forçables : au moins un, aucun `forceable: false` (évaluateur partagé, pas de liste du studio). */
 export const bloquantsForcables = (violations) => {
   const bloquants = (violations ?? []).filter((v) => v.bloquant);
   return bloquants.length > 0 && bloquants.every((v) => v.forceable !== false);
