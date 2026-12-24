@@ -81,6 +81,7 @@ export default {
     placees: 'Hours placed',
     placeesValeur: '{{placees}} h of {{prevues}} h',
     placeesSansPrevu: '{{placees}} h',
+    placeesAucunPrevu: '{{placees}} h, no hours planned',
     placeesSalle: 'Not applicable for a room',
     placeesAide: 'Duration of this week’s sessions without a blocking conflict, against the planned hours of the period.',
     conflits: 'Conflicts',
