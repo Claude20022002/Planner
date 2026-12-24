@@ -657,7 +657,7 @@ Depuis le 7 déc., un chantier est un **bloc du pilote** : court, fermé avant q
 
 | Bloc | Ouvert le | Fonctions, dans l'ordre | Reste | État |
 |---|---|---|---|---|
-| **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 6 | EXP-02a fusionnée (#179), EXP-02b à faire ; EXP-03 et EXP-05 : code fait, mise en service à faire ; PLA-03a fusionnée (#173), PLA-03b plan à valider ; EXP-04 et EXP-08 à faire |
+| **A. Héberger une école seule** (reprend le chantier EXP) | 7 déc. 2026 | EXP-02, EXP-03, EXP-04, EXP-05, PLA-03, EXP-08 | 4 | **recompté le 24 déc.** (chef) : EXP-02 et EXP-03 faits (production depuis le 18 déc.) ; EXP-04 en cours, mise en service avec #587 ; EXP-05 : mise en service à faire ; PLA-03b (schéma de départ) et EXP-08 (intrusion et charge) à faire |
 | **B. L'école se configure seule** (reprend le chantier ADM) | 7 déc. 2026 | ADM-01, ADM-03, ADM-04 (modèle du supérieur) | 3 | ADM-02 faite (#281, #294, #303) ; ADM-01 : plan validé par le chef le 6 déc. ; lot a fusionné le 7 déc. par Destroya2 (#395, migration 0108) ; avenant des douze rôles accepté par le chef le 7 déc. ; ADM-03 se fait pour le supérieur sans VSC-07 (chef, 7 déc.) |
 | **D. L'application mobile** (MOB-13) | 9 déc. 2026 (chef : le mobile d'abord ; « on finit l'app et ses écrans ») | MOB-13 lots 0 à 7 : MOB-02, MOB-08 natif, MOB-09, MOB-01, MOB-06, MOB-03, VSC-03a, ADM-03b, MOB-12 (test A/B/C), pilote | 9 lots | plan validé le 9 déc. (#469) ; lots répartis ; **trois blocs ouverts depuis le 10 déc. au soir** : C passe en pause (chef) ; priorité D, puis B ; A attend |
 | **C. La planification et son studio** (rouvert **par exception**, chef, 24 déc.) | 7 déc. 2026 ; en pause du 10 au 24 déc. ; rouvert jusqu'à la fin d'E3 | EDT-09 : D1 (#599) et E2 (#608) prêtes ; E3a (Codex, `feat/edt-09-e3a-lots`) et E3b (Cursor, `feat/edt-09-e3b-ecrans`) en cours | E3 (deux PR) | en cours ; **repasse en pause à la fin d'E3** tant que D n'est pas fermé |
@@ -877,10 +877,10 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [PLA-12](modules/PLA-plateforme.md) | Export complet d'une école | 7 | M | à faire |  |
 | [PLA-13](modules/PLA-plateforme.md) | Une école hors du Maroc configurée sans changer le code (fuseau, langue, devise) | 7 | M (+ L, conditionnel) | reporté |  |
 | [EXP-01](modules/EXP-exploitation.md) | Nouveau serveur | 0 | S | fait (#172, 15 nov.) | #172 |
-| [EXP-02](modules/EXP-exploitation.md) | Première installation conteneurisée à côté de n8n. Comprend | 1 | L | en cours : EXP-02a écrite (config locale, sans lancer) ; EXP-02b à faire | `feat/exp-02a-traefik` |
-| [EXP-03](modules/EXP-exploitation.md) | ME-0b adapté au nouveau serveur | 1 | M | code fait (#145), adaptation à faire | #145 |
-| [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | à faire |  |
-| [EXP-05](modules/EXP-exploitation.md) | Supervision en service | 1 | M | code fait, mise en service à faire | ME-21 |
+| [EXP-02](modules/EXP-exploitation.md) | Première installation conteneurisée à côté de n8n. Comprend | 1 | L | fait : la production tourne à côté de n8n depuis le 18 déc. (chef, 24 déc.) | `feat/exp-02a-traefik` |
+| [EXP-03](modules/EXP-exploitation.md) | ME-0b adapté au nouveau serveur | 1 | M | fait : déploiement par images et `deployer.sh` en service (production à `61fde397` le 22 déc. ; chef, 24 déc.) | #145 |
+| [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | en cours : clé GPG, B2 et rclone faits par le chef le 22 déc. ; mise en service avec #587 (chef, 24 déc.) |  |
+| [EXP-05](modules/EXP-exploitation.md) | Supervision en service | 1 | M | code fait, mise en service à faire (confirmé par le chef le 24 déc.) | ME-21 |
 | [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | fait (#304, 29 nov.) | #304 |
 | [EXP-07](modules/EXP-exploitation.md) | Noms neutres | 2 | M | à faire |  |
 | [EXP-08](modules/EXP-exploitation.md) | Test d'intrusion et de charge, avant que toute école extérieure utilise l'installation… | 3 | M | à faire |  |
