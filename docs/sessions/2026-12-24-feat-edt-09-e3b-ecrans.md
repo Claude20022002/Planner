@@ -5,15 +5,15 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `77dbb936` |
+| Dernier commit | `a71af5d0` |
 
 ## Objectif de la session
 
-Après R-E3b-1, construire les écrans E3b (pas 2 à 6) : glisser, bandeau, barre de suivi, volet, indicateurs, « Appliquer », textes, parcours. Appliquer les précisions du contrat (`cc87bb79`, `7b6d9cdb`). Puis remplir le premier indicateur en heures, selon la réponse du chef de 00 h 06.
+Après R-E3b-1, construire les écrans E3b (pas 2 à 6) : glisser, bandeau, barre de suivi, volet, indicateurs, « Appliquer », textes, parcours. Appliquer les précisions du contrat (`cc87bb79`, `7b6d9cdb`). Puis remplir le premier indicateur en heures (chef, 00 h 06) et les précisions de 00 h 14 (403, 404, forçage, vue salle).
 
 ## Plan
 
-[docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md](../conception/emploi-du-temps/edt-09-e3-plan-travail.md), visé par le chef le 23 décembre 2026 à 23 h 30, contrat du § 4 bis et précisions du 23 déc. 23 h 58. Unité du premier indicateur : chef, 24 déc. 00 h 06, relayée par le coordinateur.
+[docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md](../conception/emploi-du-temps/edt-09-e3-plan-travail.md), visé par le chef le 23 décembre 2026 à 23 h 30, contrat du § 4 bis et précisions du 23 déc. 23 h 58. Unité du premier indicateur : chef, 24 déc. 00 h 06. Précisions de contrat, suite : coordinateur, 24 déc. 00 h 14.
 
 ## Fait
 
@@ -44,12 +44,21 @@ Après R-E3b-1, construire les écrans E3b (pas 2 à 6) : glisser, bandeau, barr
 - `58b3947e` : repli de `GET /indicateurs` sur `heures_prevues`
 - `505c73e5`, `cdf8a529`, `b3c74ca7` : textes français, anglais, arabe des heures placées
 - `77dbb936` : simulé du parcours, `heures_prevues`
+- `b4bccabf` : fiche, heures placées
+- `041f079e` : vue salle, heures prévues sans objet
+- `6c9ca130` : test de la vue salle
+- `0e8c3907` : rangée, « Sans objet pour une salle »
+- `82059f4d` : la rangée reçoit la vue
+- `27c5dec8` : refus 403 et 404 à l’application du lot
+- `49af8216` : forçage selon l’évaluateur partagé
+- `f3151425`, `69377aed`, `7da05ac3` : textes 403, 404 et vue salle
+- `a71af5d0` : parcours du refus 403
 
 `docs/plan/suivi.md` non modifié. Rien dans `backend/` ni `shared/`. Pas de push. Le plan de travail du § 4 bis écrit encore `volume_prevu` : le coordinateur le met à jour.
 
 ## Vérifié
 
-- Tests unitaires `studio-planification` et `studioPlanification.test.js` : 79 réussis, 0 échec
+- Tests unitaires `studio-planification` et `studioPlanification.test.js` : 80 réussis, 0 échec
 - ESLint frontend : 0 erreur, 16 avertissements déjà présents (longueur de fichiers hors de ce lot)
 - `verifier-neutre.mjs` : aucun nom d’école en dur
 - `verifier-sensible.mjs` : aucun secret ni donnée réelle
@@ -74,14 +83,14 @@ Guides du web moderne : guides lus (`drag`, `drag-and-drop`, `forms`, `accessibl
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → écrans livrés en local, heures placées remplies, parcours à relancer, relecture R-E3b-2
-- Branche `feat/edt-09-e3b-ecrans`, tête `77dbb936`
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → écrans livrés en local, heures placées, 403, 404 et vue salle, parcours à relancer, relecture R-E3b-2
+- Branche `feat/edt-09-e3b-ecrans`, tête `a71af5d0`
 
 ## Reste à faire, dans l’ordre
 
 1. Relancer le parcours et les mesures quand le port 8090 est libre.
 2. Relecture du coordinateur (R-E3b-2).
-3. Mettre à jour le § 4 bis (`heures_prevues`) : coordinateur.
+3. Mettre à jour le § 4 bis (`heures_prevues`, 403, 404, vue salle) : coordinateur.
 4. Parcours de bout en bout sur le vrai serveur, quand E3a sera commitée.
 
 ## Commandes pour le chef de projet
@@ -96,8 +105,9 @@ feat/edt-09-e3b-ecrans, dossier ..\travaux-planner\edt-09-e3b.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md (§ 4 et § 4 bis),
 la mission et cette fiche.
-Fait : écrans E3b commités, tête 77dbb936. Premier indicateur en heures
-(« Heures placées », heures_prevues). Tests unitaires 79/79.
+Fait : écrans E3b commités, tête a71af5d0. Premier indicateur en heures.
+Vue salle : « Sans objet pour une salle ». 403 DROIT_REQUIS et 404 hors_portee.
+Tests unitaires 80/80.
 Reste : parcours studio-e3 (Docker 8090 indisponible ici), mesures, relecture
 R-E3b-2. Le plan de travail écrit encore volume_prevu.
 Ne touche pas suivi.md, backend/ ni shared/. Jamais de git push.
