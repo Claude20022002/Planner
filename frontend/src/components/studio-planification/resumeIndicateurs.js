@@ -14,9 +14,12 @@ const heuresLues = (n, langue) => (n == null ? '' : new Intl.NumberFormat(langue
 export const valeurPlacees = (t, langue, chiffres, vue) => {
   if (placeesSansObjet(vue)) return t('indicateurs.placeesSalle');
   const p = chiffres?.seancesPlacees ?? {};
+  const placees = heuresLues(p.heures_placees ?? 0, langue);
+  // 0 heure prévue n'est pas un volume : « 3 h sur 0 h » ne se lit pas (correctif du 24 déc.)
+  if (p.heures_prevues === 0) return t('indicateurs.placeesAucunPrevu', { placees });
   return p.heures_prevues != null
-    ? t('indicateurs.placeesValeur', { placees: heuresLues(p.heures_placees, langue), prevues: heuresLues(p.heures_prevues, langue) })
-    : t('indicateurs.placeesSansPrevu', { placees: heuresLues(p.heures_placees ?? 0, langue) });
+    ? t('indicateurs.placeesValeur', { placees, prevues: heuresLues(p.heures_prevues, langue) })
+    : t('indicateurs.placeesSansPrevu', { placees });
 };
 
 export const resumeIndicateurs = (t, langue, chiffres, vue) => {
