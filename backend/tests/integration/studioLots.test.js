@@ -177,16 +177,23 @@ test("une séance hors portée refuse tout. Forcer exige le droit de portée éc
         .expect(({ body }) => expect(body.violations).toEqual([expect.objectContaining({ code: "introuvable", forcable: false })]));
 });
 
-test("les indicateurs ventilent un service mutualisé une seule fois et la salle renvoie null", async () => {
-    const f = await fixture(enseignant);
+const creerServiceIndicateurs = async (f, libelle) => {
     const debut = f.affectation.date_seance;
     const fin = decalerJour(debut, 9);
-    const annee = await AnneeUniversitaire.create({ libelle: "Année indicateurs", date_debut: debut, date_fin: fin });
+    const annee = await AnneeUniversitaire.create({ libelle, date_debut: debut, date_fin: fin });
     const periode = await Periode.create({ id_annee: annee.id_annee, code: "S1", date_debut: debut, date_fin: fin, nb_semaines: 2 });
     const composante = await CoursComposante.create({ id_cours: f.cours.id_cours, type: "CM", volume_heures: 50 });
     const e = await Enseignement.create({ id_periode: periode.id_periode, id_composante: composante.id_composante, heures_prevues: 50 });
     await e.setGroupes([f.groupe, f.autreGroupe]);
-    await EnseignementEnseignant.create({ id_enseignement: e.id_enseignement, id_user: enseignant.id_user, role: "co_enseignant" });
+    await EnseignementEnseignant.create({
+        id_enseignement: e.id_enseignement, id_user: f.affectation.id_user_enseignant, role: "co_enseignant",
+    });
+    return { debut, fin };
+};
+
+test("les indicateurs ventilent un service mutualisé une seule fois et la salle renvoie null", async () => {
+    const f = await fixture(enseignant);
+    const { debut, fin } = await creerServiceIndicateurs(f, "Année indicateurs");
     await indicateurs(client, `enseignant:${enseignant.id_user}`, debut, decalerJour(debut, 4)).expect(200)
         .expect(({ body }) => expect(body).toMatchObject({ heures_prevues: 25, plafonds: [{ id_user_enseignant: enseignant.id_user }] }));
     await indicateurs(client, `groupe:${f.groupe.id_groupe}`, debut, fin).expect(200)
@@ -198,6 +205,19 @@ test("les indicateurs ventilent un service mutualisé une seule fois et la salle
     await indicateurs(client, `salle:${f.salle.id_salle}`, debut, decalerJour(debut, 400)).expect(400)
         .expect(({ body }) => expect(body.code).toBe("PERIODE_TROP_LONGUE"));
     await indicateurs(await loginAs(enseignant), `salle:${f.salle.id_salle}`, debut).expect(403);
+});
+
+test("la direction lit les heures prévues des vues groupe et enseignant sans portée attribuée", async () => {
+    const prof = await createUser("enseignant");
+    const f = await fixture(prof);
+    const { debut, fin } = await creerServiceIndicateurs(f, "Année direction");
+    const compte = await createUser("enseignant");
+    await remplacerRoles(admin, compte.id_user, { roles: ["direction"] });
+    const direction = await loginAs(compte);
+    const groupe = await indicateurs(direction, `groupe:${f.groupe.id_groupe}`, debut, fin);
+    const service = await indicateurs(direction, `enseignant:${prof.id_user}`, debut, decalerJour(debut, 4));
+    expect([groupe.status, groupe.body.heures_prevues, service.status, service.body.heures_prevues])
+        .toEqual([200, 50, 200, 25]);
 });
 
 test("les écritures et les identifiants restent dans la base de l'école de la requête", async () => {
