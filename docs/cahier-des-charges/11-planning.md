@@ -25,13 +25,16 @@ Le contenu de chaque étape est dans la partie 3 et dans `docs/plan/README.md`, 
 
 Décision du 7 décembre : **une seule école du supérieur, sur sa propre installation**. Plusieurs écoles sur une installation viennent après le pilote, sauf la base neuve (PLA-03). La feuille de route (`docs/plan/feuille-de-route.md`) le découpe en blocs courts, qui comptent comme des chantiers : au plus trois ouverts, un bloc se ferme avant qu'un autre s'ouvre à sa place.
 
-| Bloc | Contenu | État à la date de la feuille (11 déc.) |
-|---|---|---|
-| D. Application mobile | l'étudiant et l'enseignant, complets, sur un vrai téléphone | ouvert, priorité 1 |
-| B. L'école se configure seule | mise en route sans consultant | ouvert, priorité 2 |
-| C. Planification et son studio | calcul, ajustement et publication | en pause depuis le 10 déc. |
-| E. Devoirs et supports de cours | | pas encore ouvert |
-| A. Héberger une école seule | installation dédiée | ouvert, en attente |
+| Bloc | Contenu | État à la date de la feuille (11 déc.) | État au 24 déc. (`decisions.md`) |
+|---|---|---|---|
+| D. Application mobile | l'étudiant et l'enseignant, complets, sur un vrai téléphone | ouvert, priorité 1 | ouvert, priorité 1 ; MOB-21 et MOB-23 lot 1 fusionnés, MOB-16, MOB-22 et MOB-23 7a en PR |
+| B. L'école se configure seule | mise en route sans consultant | ouvert, priorité 2 | ouvert ; lot d d'ADM-01 (navigation par application) en branche, ADM-03 et ADM-04 sans plan (bilan des modules, 24 déc.) |
+| C. Planification et son studio | calcul, ajustement et publication | en pause depuis le 10 déc. | **rouvert par exception jusqu'à la fin d'E3** (chef, 24 déc., 0 h 18), puis en pause tant que D n'est pas fermé |
+| E. Devoirs et supports de cours | | pas encore ouvert | pas encore ouvert |
+| A. Héberger une école seule | installation dédiée | ouvert, en attente | EXP-02 et EXP-03 faits : **production à côté de n8n depuis le 18 déc.** ; reste 4 fonctions (EXP-04 en cours, EXP-05, PLA-03b, EXP-08) |
+| F. Inscriptions, heures et frais du supérieur | RHP-01 et INS-01, puis INS-03, FIN-01, INS-02, FIN-02, FIN-04 | — | décidé le 24 déc. : s'ouvre à la fermeture de D |
+
+**Ordre de travail au 24 déc.** : le mobile d'abord (bloc D) ; le studio jusqu'à la fin d'E3 ; la sécurité (QUA-19) en continu ; les mesures du solveur (P2, puis M0, puis P1) quand le chef les lance. Aucune date n'est promise.
 
 ## Organisation du travail
 
