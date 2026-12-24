@@ -30,8 +30,8 @@ Lu sur `main` à `9a646b43`.
 
 | Constat | Preuve |
 |---|---|
-| Le menu se choisit par `user.role` : `admin` (27 entrées en cinq sections), `enseignant` (une section, plus « Préparation » s'il est responsable), **sinon le menu de l'étudiant** | `components/layouts/navigation.jsx:54-195` (303 lignes, au-dessus de la limite de 300) |
-| **Défaut** : un compte qui n'a qu'un rôle de l'avenant (planification, vie scolaire, observateur, intervenant) a la valeur de compatibilité `personnel` (ADM-01 § 4.7, V2). Il reçoit **le menu de l'étudiant**, et toutes les pages `requiredRole="admin"` le renvoient à la grille. Il ne peut rien faire dans le site, alors que le serveur lui ouvre ses routes. Même chose pour un compte « scolarité », « salles », « comptabilité » ou « direction » seul (valeur `personnel` aussi). À l'inverse, un compte **administrateur système seul** a la valeur `admin` : il voit les 27 entrées de l'administration, dont la plupart lui répondent 403 | `navigation.jsx:191` ; `utils/droits.js:23-26` ; `services/habilitations/roles.js` (valeur de compatibilité) |
+| Le menu se choisit par `user.role` : `admin` (29 entrées en cinq sections, 30 avec les surveillances), `enseignant` (une section, plus « Préparation » s'il est responsable), **sinon le menu de l'étudiant** | `components/layouts/navigation.jsx:54-195` (303 lignes, au-dessus de la limite de 300) |
+| **Défaut** : un compte qui n'a qu'un rôle de l'avenant (planification, vie scolaire, observateur, intervenant) a la valeur de compatibilité `personnel` (ADM-01 § 4.7, V2). Il reçoit **le menu de l'étudiant**, et toutes les pages `requiredRole="admin"` le renvoient à la grille. Il ne peut rien faire dans le site, alors que le serveur lui ouvre ses routes. Même chose pour un compte « scolarité », « salles », « comptabilité » ou « direction » seul (valeur `personnel` aussi). À l'inverse, un compte **administrateur système seul** a la valeur `admin` : il voit les 29 entrées de l'administration, dont la plupart lui répondent 403 | `navigation.jsx:191` ; `utils/droits.js:23-26` ; `services/habilitations/roles.js` (valeur de compatibilité) |
 | La grille range les rubriques **par thème** (planning, pédagogie, personnes, établissement, annonces, activités, bibliothèque, projets) ; une rubrique inconnue tombe dans « planning » | `components/applications/catalogue.js:2-15` |
 | La garde des pages : `PrivateRoute` (`requiredRole`, `allowResponsable`, `requiredDroit`) ; **52 gardes** par un rôle d'ancien modèle (47 dans `App.jsx`, 5 dans `routes/`), **6** par un droit nommé (justificatifs, signatures, liens de l'école, mes absences) | `components/common/PrivateRoute.jsx` ; `App.jsx:197-552` ; `routes/*.jsx` |
 | `App.jsx` fait **569 lignes** (limite 300) ; une partie des routes est déjà sortie dans `routes/*.jsx` | `frontend/src/App.jsx` |
@@ -199,7 +199,7 @@ Aucune table, aucune migration, aucune route du serveur. Le site lit `roles` et 
 - **Rien n'est lu dans le jeton** : `user.droits` vient de `/auth/me`, relu à chaque chargement du site ; un droit retiré disparaît au rechargement suivant (et le serveur refuse dès la requête suivante).
 - **Observateur** : ses tuiles et pages ne sont que des lectures ; aucune page qui nomme des étudiants ne s'ouvre à lui (étudiants, signalements, appel, mes classes), vérifié par le parcours.
 - **Justificatifs** (fichiers parfois médicaux) : inchangés, `justificatifs.traiter` (SCO seul).
-- **EP-2** (menu sobre) : le menu passe de 27 entrées à celles d'une application (onze au plus). **EP-16** : trois langues. **EP-19** : poids mesuré (Q8).
+- **EP-2** (menu sobre) : le menu passe de 29 entrées à celles d'une application (onze au plus). **EP-16** : trois langues. **EP-19** : poids mesuré (Q8).
 
 ## 7 bis. Ce que disent les études
 
@@ -221,7 +221,7 @@ Public servi d'abord : le supérieur. Les noms d'application sont neutres ; le v
 
 ## 8. Tests
 
-- **Unitaires (Vitest)** : `catalogue.test.js` : chaque rubrique de gestion d'aujourd'hui (UIX-14 § 4.6) est dans une application ; ordre propriétaire d'abord ; un compte à huit rôles retrouve les 27 entrées de l'administration d'aujourd'hui ; un compte de chaque rôle seul ne voit que ses applications. `droits.test.js` : `pageOuverte` pour chaque ligne du § 4.3 (un cas « ouvert », un cas « fermé »). Un test qui échoue si un fichier de `routes/` ou `App.jsx` contient `requiredRole`.
+- **Unitaires (Vitest)** : `catalogue.test.js` : chaque rubrique de gestion d'aujourd'hui (UIX-14 § 4.6) est dans une application ; ordre propriétaire d'abord ; un compte à huit rôles retrouve les 29 entrées de l'administration d'aujourd'hui ; un compte de chaque rôle seul ne voit que ses applications. `droits.test.js` : `pageOuverte` pour chaque ligne du § 4.3 (un cas « ouvert », un cas « fermé »). Un test qui échoue si un fichier de `routes/` ou `App.jsx` contient `requiredRole`.
 - **Unitaire (Jest, serveur)** : `droitsDuSite.test.js` : chaque droit de `droitsPages.js` est une clé de `DROITS`.
 - **Parcours** `navigationRoles.spec.cjs` (Q10) : pour chacun des onze rôles attribuables, un compte fictif (rôles et droits calculés par la matrice, recopiés dans une aide de test) : la grille montre les bonnes tuiles ; l'application principale s'ouvre ; une adresse d'un autre rôle montre le message de Q4 sans requête de données ; axe-core sur la grille et sur le message. Puis le compte `admin` réel du seed : chaque entrée de l'ancien menu est atteinte.
 - **Régression** : `applications.spec.cjs`, `applicationsClavier.spec.cjs`, `entreRoles.spec.cjs`, `identiteApplications.spec.cjs` restent verts (attentes mises à jour seulement si elles nomment un ancien thème).
@@ -241,7 +241,7 @@ Une PR, trois commits relus un par un. Aucun code avant le visa du chef.
 
 | Risque | Parade |
 |---|---|
-| Un compte perd une page qu'il avait (l'ancien `admin`) | il a les huit rôles du personnel : le test unitaire « 27 entrées retrouvées » et le parcours du compte `admin` réel |
+| Un compte perd une page qu'il avait (l'ancien `admin`) | il a les huit rôles du personnel : le test unitaire « 29 entrées retrouvées » et le parcours du compte `admin` réel |
 | La direction perd l'appel (écart du § 4.3) | dit au chef (Q1) ; la matrice le refusait déjà côté serveur : le site ne fait que cesser de montrer une page qui échouait |
 | Un droit mal recopié ouvre une page vide ou ferme une page utile | le test Jest « chaque droit existe » ; le parcours par rôle ; le serveur refuse de toute façon |
 | Collision avec #269 ou `fix/uix-arrivee-grille` | C1 et C2, ordre fixé par le coordinateur ; ce lot ne touche ni `arrivee.js` ni `components/comptes/` |
