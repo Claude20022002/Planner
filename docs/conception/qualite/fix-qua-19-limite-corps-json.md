@@ -81,3 +81,28 @@ Aucune migration. Un client qui enverrait plus que la limite reçoit un 413 lisi
 ## 8. Hors périmètre
 
 Les limites des relais Nginx (25 Mo, pour les fichiers), les lecteurs bruts des fichiers, le quota de lecture du lot 3 et le contrat du solveur du lot 5.
+
+## 9. Résultat de la mesure (24 déc. 2026, 23 h 50) et avenant proposé, à valider
+
+Script `bench/qua-19/mesurer-corps.mjs`, lancé hors ligne sur le poste (aucune base, aucun réseau). Chaque champ est rempli à la borne de sa colonne ou de son validateur, en lettres accentuées (deux octets). Hypothèses visées par le chef pour les champs sans borne (réponses 1 et 2 de la fiche du 24 déc. soir).
+
+| Famille | Taille | Part de 1 Mo |
+|---|---|---|
+| Avatar (borne : 300 × 300 px non compressés) | 352,9 Kio | 34 % |
+| Import d'enseignants, 1 000 lignes | 4 512,7 Kio | 441 % |
+| Import d'étudiants, 1 000 lignes | 3 472,7 Kio | 339 % |
+| Import de salles, 1 000 lignes, 20 équipements | 10 689,5 Kio | 1 044 % |
+| Import de comptes, 1 000 lignes (**aucun plafond de lignes**) | 2 414,1 Kio | 236 % |
+| Import d'un quiz, 200 questions | 7 109,9 Kio | 694 % |
+| Lot du studio de planification | 256,0 Kio | 25 % |
+| Annonce | 20,0 Kio | 2 % |
+| Projet de filière, 50 groupes, 20 jalons | 1 356,7 Kio | 132 % |
+
+**Lecture.** Aux bornes des colonnes, la proposition 1 (1 Mo pour tout) ne tient pas pour les imports, le quiz et les projets. L'import de salles dépasse même les 10 Mo d'aujourd'hui : ces bornes sont des maxima théoriques, pas des fichiers réels. Les autres routes restent loin sous 1 Mo.
+
+**Avenant proposé** (remplace les propositions 1 et 3 ; les propositions 2, 4, 5 et 6 restent) :
+
+- A1. Le lecteur général passe à **1 Mo**, comme visé.
+- A2. Les cinq routes d'import (enseignants, étudiants, salles, comptes, quiz) reçoivent un lecteur propre, monté avant le lecteur général, **à 10 Mo** : la limite d'aujourd'hui, qui ne change rien pour elles.
+- A3. Le lecteur des projets de filière passe de 10 Mo à **2 Mo** au lieu de 1 Mo : il garde le plus gros projet mesuré (1,36 Mio).
+- A4. L'import de comptes reçoit le même plafond de 1 000 lignes que les imports du lot 4, par le même module (`plafondImportPersonnes.js`), avec son test.
