@@ -86,6 +86,7 @@ export default {
     placees: 'Heures placées',
     placeesValeur: '{{placees}} h sur {{prevues}} h',
     placeesSansPrevu: '{{placees}} h',
+    placeesSalle: 'Sans objet pour une salle',
     placeesAide: 'Durée des séances de la semaine sans conflit bloquant, sur les heures prévues de la période.',
     conflits: 'Conflits',
     conflitsAide: 'Séances avec au moins un conflit bloquant.',
@@ -117,6 +118,8 @@ export default {
     autreTraitement: 'Modifiée par un autre traitement.',
     recharger: 'Rechargez la semaine.',
     refuse: 'Le lot a été refusé. Carte {{carte}}, séance {{seance}}. Les changements sont gardés.',
+    droit: 'Vous n’avez pas le droit d’appliquer ces changements. Ils sont gardés.',
+    horsPortee: 'Une séance du lot n’est pas dans votre portée. Les changements sont gardés.',
     echec: 'Les changements n’ont pas pu être appliqués. Ils sont gardés. Réessayez.',
   },
   grille: {
