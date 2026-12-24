@@ -92,6 +92,18 @@ test.describe("contre le serveur d'E3a", () => {
     expect((await seanceParApi(page, studio)).id_creneau).toBe(studio.creneaux.lundi[1]);
   });
 
+  test("un double clic sur Appliquer n'envoie le lot qu'une fois", async ({ page }) => {
+    await page.setViewportSize(LARGE);
+    const studio = await ouvrirReel(page);
+    await glisserVers(page, seanceAChoisir(page, studio), caseDe(page, studio.lundi, "10:45"), "possible");
+    await expect(page.getByText("Changements en attente : 1")).toBeVisible();
+    const envois = [];
+    page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/api/studio-planification/lots")) envois.push(r); });
+    await page.getByRole("button", { name: /Appliquer les changements/ }).dblclick();
+    await expect(page.getByRole("status").filter({ hasText: "Séances déplacées : 1" })).toBeVisible({ timeout: 30_000 });
+    expect(envois).toHaveLength(1);
+  });
+
   test("à 1 280 px, la liste de la semaine : glisser à la souris vers une case possible pose une carte, un clic juste après choisit une autre séance", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const studio = await ouvrirReel(page, undefined, "liste");
