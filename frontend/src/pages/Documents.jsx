@@ -9,7 +9,7 @@ import PageHeader from '../design-system/components/PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import useTitreOnglet from '../hooks/useTitreOnglet';
 import { aDroit } from '../utils/droits';
-import { DROIT_LIRE_ENSEIGNANT, DROIT_TRAITER_ENSEIGNANT } from './documents/reglesEnseignant';
+import { peutEntrerDocuments, peutLireFileEnseignant } from './documents/accesDocuments';
 
 const DocumentsDelivrance = lazy(() => import('./DocumentsDelivrance'));
 const DocumentsRegistre = lazy(() => import('./DocumentsRegistre'));
@@ -18,14 +18,6 @@ const FileDemandes = lazy(() => import('./documents/FileDemandes'));
 const FileDemandesEnseignant = lazy(() => import('./documents/FileDemandesEnseignant'));
 const MesDemandes = lazy(() => import('./documents/MesDemandes'));
 const MesDemandesEnseignant = lazy(() => import('./documents/MesDemandesEnseignant'));
-
-export const peutLireFileEnseignant = (user) =>
-  aDroit(user, DROIT_LIRE_ENSEIGNANT) || aDroit(user, DROIT_TRAITER_ENSEIGNANT);
-
-export const peutEntrerDocuments = (user) =>
-  ['admin', 'etudiant', 'enseignant'].includes(user?.role)
-  || aDroit(user, 'documents.demandes.delivrer')
-  || peutLireFileEnseignant(user);
 
 function PortailDocuments() {
   const { t } = useTranslation();

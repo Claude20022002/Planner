@@ -80,7 +80,7 @@ test('les codes du catalogue enseignant viennent de shared', () => {
 });
 
 test('un compte admin sans droit enseignant ne voit pas la file enseignant', () => {
-  const source = readFileSync(new URL('../Documents.jsx', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('./accesDocuments.js', import.meta.url), 'utf8');
   const debut = source.indexOf('export const peutLireFileEnseignant');
   const fin = source.indexOf('export const peutEntrerDocuments');
   const bloc = source.slice(debut, fin);
