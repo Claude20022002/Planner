@@ -8,6 +8,7 @@
 | Rédigé par | Claude Code (Opus 5.5), le 2026-12-24 |
 | Taille | M : deux routes de liste, deux écrans, sans migration |
 | **Validé** | **par Claude20022002 le 2026-12-24** (outil de questions, « Je valide tel quel ») ; visé par le chef, car la recherche des étudiants passe par le filtre de portée (sécurité) |
+| Corrigé en codant | 24 déc., **accepté par le chef** : une recherche sans résultat renvoie une page vide, et la liste afficherait « Aucune personne enregistrée » avec le bouton de création. Les hooks rendent `rechercheActive`, et `ListeComptes.jsx` et `ListeEtudiants.jsx` (une ligne chacun) n'annoncent une liste vide que sans recherche en cours : sinon « Aucun résultat ». Aussi, dans `useEtudiants`, le chargement de la liste complète des comptes (`loadUsers`) passe dans son propre effet, pour ne pas repartir à chaque recherche |
 
 ## 1. Le défaut
 
@@ -63,7 +64,7 @@ Les contrôleurs n'ajoutent que l'appel (quelques lignes chacun) :
 ### 4.2 Site
 
 - **Recherche différée** : un petit hook, `frontend/src/hooks/useRechercheDifferee.js` (≈ 20 lignes), rend la valeur du champ 300 ms après la dernière frappe. Le texte tapé s'affiche aussitôt ; seule la requête attend.
-- `useComptes` : la requête envoie `q`, `tri` et `sens`. Le tri n'utilise plus `useSortableTable` ; `requestSort` et `getSortDir` gardent leur forme, donc `ListeComptes.jsx` ne change pas. `visibles` devient la page renvoyée, sans filtre local. Une recherche ou un tri nouveau ramène en page 1.
+- `useComptes` : la requête envoie `q`, `tri` et `sens`. Le tri n'utilise plus `useSortableTable` ; `requestSort` et `getSortDir` gardent leur forme, donc les en-têtes de `ListeComptes.jsx` ne changent pas (seul son état vide change, ligne « Corrigé en codant »). `visibles` devient la page renvoyée, sans filtre local. Une recherche ou un tri nouveau ramène en page 1.
 - `useEtudiants` : la requête envoie `q` ; `filteredEtudiants` devient la page renvoyée.
 - **Réponses dans le désordre** : chaque chargement porte un numéro ; une réponse plus ancienne que la dernière demande est ignorée.
 - `Utilisateurs.jsx` et `Etudiants.jsx` : le compteur reçoit `total`, sans `pageCourante`.
