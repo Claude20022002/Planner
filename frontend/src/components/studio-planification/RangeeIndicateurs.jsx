@@ -1,21 +1,20 @@
 /**
  * Rangée des quatre indicateurs du studio (EDT-09 E3b, avenant § 4.4). Recalculée à chaque pas, annoncée en
- * `role="status"`. Premier chiffre : heures placées sur heures prévues. L'explication se lit au focus et reste
- * visible (RI-38).
+ * `role="status"`. Premier chiffre : heures placées sur heures prévues. L'explication reste visible sous chaque
+ * chiffre (RI-38) : les indicateurs ne prennent pas le focus, ce ne sont pas des commandes (A3, 24 déc.).
  */
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { placeesSansObjet } from './indicateurs.js';
 
 const heuresLues = (n, langue) => (n == null ? '' : new Intl.NumberFormat(langue, { maximumFractionDigits: 2 }).format(n));
-const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 } };
 
-function Indicateur({ nom, valeur, aide, idAide }) {
+function Indicateur({ nom, valeur, aide }) {
   return (
-    <Box tabIndex={0} aria-describedby={idAide} sx={{ minInlineSize: '8rem', ...focusVisible }}>
+    <Box sx={{ minInlineSize: '8rem' }}>
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{nom}</Typography>
       <Typography variant="h6" component="p">{valeur}</Typography>
-      {aide && <Typography id={idAide} variant="caption" sx={{ color: 'text.secondary' }}>{aide}</Typography>}
+      {aide && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{aide}</Typography>}
     </Box>
   );
 }
@@ -36,10 +35,10 @@ export default function RangeeIndicateurs({ chiffres, vue }) {
       direction={{ xs: 'column', sm: 'row' }} spacing={2} useFlexGap
       sx={{ flexWrap: 'wrap', paddingBlock: 1 }}
     >
-      <Indicateur nom={t('placees')} valeur={placees} aide={t('placeesAide')} idAide="studio-aide-placees" />
-      <Indicateur nom={t('conflits')} valeur={String(chiffres.conflits)} aide={t('conflitsAide')} idAide="studio-aide-conflits" />
-      <Indicateur nom={t('charge')} valeur={charge} aide={t('chargeAide')} idAide="studio-aide-charge" />
-      <Indicateur nom={t('changements')} valeur={String(chiffres.changements)} aide={t('changementsAide')} idAide="studio-aide-changements" />
+      <Indicateur nom={t('placees')} valeur={placees} aide={t('placeesAide')} />
+      <Indicateur nom={t('conflits')} valeur={String(chiffres.conflits)} aide={t('conflitsAide')} />
+      <Indicateur nom={t('charge')} valeur={charge} aide={t('chargeAide')} />
+      <Indicateur nom={t('changements')} valeur={String(chiffres.changements)} aide={t('changementsAide')} />
     </Stack>
   );
 }
