@@ -5,7 +5,8 @@
  */
 import { formaterDate, nomDuJour } from './formats.js';
 
-const horaireDe = (jeu, seance) => {
+/** Heures d'une séance : les siennes, puis celles du jour dans le jeu, puis celles du créneau. Repris par ligneLot.js. */
+export const horaireDe = (jeu, seance) => {
   if (seance?.heure_debut && seance?.heure_fin) return seance;
   const duJeu = jeu?.horaires?.[`${seance?.id_creneau}|${seance?.date_seance}`];
   if (duJeu?.heure_debut && duJeu?.heure_fin) return duJeu;
