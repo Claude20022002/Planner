@@ -252,6 +252,7 @@ const TITLE_KEYS = {
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/gestion/signatures': 'signaturesAnnonce.titre',
   '/bibliotheque/liens': 'liensEcole.titre',
   '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
