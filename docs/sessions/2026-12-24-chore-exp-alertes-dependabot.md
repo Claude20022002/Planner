@@ -57,7 +57,7 @@ Avec P2c, avant son retrait, le mobile était passé à 25 failles (20 moyennes,
 - **P2b** :
   - `npm run build` réussit. Les 177 fichiers de `dist/` sont identiques octet par octet avant et après (SHA-256). Deux constructions sans changement donnent aussi les mêmes octets : la construction est stable, et la comparaison est probante.
   - Astro n'appelle svgo que si la configuration le demande (`svgOptimizer`), ce que la vitrine ne fait pas. J'ai donc ajouté un essai direct : `optimize()` de svgo sur les 5 SVG de `dist/` et sur un SVG d'essai fictif, avec `<style>`, combinateurs et `:nth-child` (ce qui fait travailler css-select). La sortie est identique avant et après.
-  - `npm run test:unit` : 179 réussis, 1 en échec, 1 sauté. L'échec, `presentation-emploi.test.js` (empreinte des sources de la démonstration), **existe déjà sur main** sans override, avec la même empreinte `754cddf2…` : c'est le CRLF de ce poste (`core.autocrlf=true`), sans lien avec ce lot.
+  - `npm run test:unit` : 179 réussis, 1 en échec, 1 sauté. L'échec, `presentation-emploi.test.js` (empreinte des sources de la démonstration), **existe déjà sur main** sans override, avec la même empreinte `754cddf2…`. Il est sans lien avec ce lot. **Correction de la reprise (24 déc. soir)** : ce n'est pas le CRLF du poste. La CI de la PR #667, sous Linux, donne la même empreinte `754cddf2…` contre `db62d92f…` attendue. L'empreinte (`vitrine/scripts/empreinte-boucles-emploi.mjs`) hache aussi `frontend/src/i18n/fr.js` et `en.js`, que EDT-11 (#636, `2d45007d`) a modifiés après l'écriture de l'empreinte. Le workflow de la vitrine ne tourne que si `vitrine/**` change : main n'a donc jamais vu l'échec. Ce lot touche `vitrine/package*.json`, et la CI le révèle.
 - **P2c** :
   - `npx expo lint` : 0 erreur, 3 avertissements.
   - `npx expo export` Android et iOS réussis. Bundle Hermes : 8 109 001 → 8 081 594 octets (Android), 8 112 325 → 8 082 845 (iOS).
@@ -114,8 +114,9 @@ Les 7 autres alertes du lot doivent se fermer d'elles-mêmes après la fusion, p
 
 ## Reste à faire, dans l'ordre
 
+0. **Bloquant pour la CI de #667** (constaté à la reprise, 24 déc. soir) : « Construire le site vitrine » échoue sur `presentation-emploi.test.js`, échec déjà présent sur main (voir P2b). Le corriger n'est pas dans ce plan : il faut, sur une branche de la vitrine (`fix/vit-...`), soit refaire les boucles de la démonstration et réécrire l'empreinte (`node vitrine/scripts/empreinte-boucles-emploi.mjs --ecrire`), soit établir que le changement d'EDT-11 ne touche pas les boucles et réécrire seulement l'empreinte. **Décision du coordinateur ou du chef** ; puis relancer la CI de #667 après la fusion de ce correctif dans main.
 1. Relecture du second coordinateur, puis de l'équipe de sécurité (diff des verrous du backend et de la vitrine).
-2. Push et PR par le coordinateur de jour ; CI verte ; fusion par le chef.
+2. Push et PR : faits (PR #667, ouverte le 24 déc. à 18 h 44, tête `ee606fb0`) ; ce commit de fiche reste à pousser. CI verte (après le point 0) ; fusion par le chef.
 3. Fermeture des 12 alertes de la liste (accord du chef du 24 déc., 15 h 03), par le chef ou le coordinateur de jour ; retrait de l'exception de plist par l'équipe 6.
 4. `docs/plan/modules/EXP-exploitation.md` : une ligne dans « Ce qui existe », après la fusion.
 
