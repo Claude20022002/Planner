@@ -14,6 +14,17 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 22 h 45 (coordinateur de VS Code)
+
+- **Production** : `61fde397`, comme avant l'incident. Un retour arrière lancé par erreur à 22 h 38 l'a ramenée à `ed20c127` ; elle a été remise à 22 h 41, sans migration défaite (voir `decisions.md`). **#658 n'est pas encore en production** : elle attend la CI verte de `f5e94ef6`, puis l'essai et la mise en ligne de `f5e94ef`.
+- **Main** est à `f5e94ef6` (#658, #657, #666). Sa CI tournait encore à 22 h 37.
+- **IA** : la sous-étape (b) de l'étape 3 d'IAG-02 est commitée en local (`feat/iag-02-i3-cache`, avec la borne de 12 entrées par école). L'isolation part à la relecture de l'équipe 6, et la sous-étape (c) est en cours.
+- **Sécurité** :
+  - #663 et #664 sont vertes ; #665 n'a plus que CodeQL en rouge (alerte 286, à rejeter par le chef) ;
+  - la limite des corps JSON est confiée à l'équipe 6, plan court d'abord ;
+  - le plafond de Strix est fixé à 10 $.
+- **Au chef** : #615 puis #616, #642, #663, #664, #665, #667, #672, #621.
+
 ## État au 24 décembre 2026, 22 h 22 (coordinateur de VS Code)
 
 - **Fusionnées par le chef à 22 h 21** : #658 (nettoyage des textes) et #657 (exclusion CodeQL). Main est à `b0a14cdb`. **#658 est à mettre en production vite** (question 5 de `questions-chef.md`).
