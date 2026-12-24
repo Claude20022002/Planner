@@ -80,6 +80,7 @@ export default {
     placees: 'الساعات الموضوعة',
     placeesValeur: '{{placees}} س من {{prevues}} س',
     placeesSansPrevu: '{{placees}} س',
+    placeesSalle: 'لا ينطبق على قاعة',
     placeesAide: 'مدة حصص الأسبوع بلا تعارض مانع، مقارنة بالساعات المتوقعة للفترة.',
     conflits: 'التعارضات',
     conflitsAide: 'حصص فيها تعارض مانع واحد على الأقل.',
@@ -111,6 +112,8 @@ export default {
     autreTraitement: 'عدّلها إجراء آخر.',
     recharger: 'أعد قراءة الأسبوع.',
     refuse: 'رُفضت الدفعة. البطاقة {{carte}}، الحصة {{seance}}. التغييرات محفوظة.',
+    droit: 'ليست لديك صلاحية تطبيق هذه التغييرات. هي محفوظة.',
+    horsPortee: 'حصة في الدفعة خارج نطاقك. التغييرات محفوظة.',
     echec: 'تعذّر تطبيق التغييرات. هي محفوظة. أعد المحاولة.',
   },
   grille: {
