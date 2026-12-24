@@ -110,7 +110,7 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 | Q-F1 | Menu du studio de planification après la fusion | une rubrique dans Planification et une dans Observation, montrées par `voitLEntreeStudio` (chef, 22 déc.) | **acceptée** (coordinateur) |
 | Q-F2 | Documents de l'enseignant (MOB-23) | une rubrique dans l'Espace enseignant ; la rubrique de Scolarité ouverte aussi par les deux droits des demandes des enseignants | **acceptée** (coordinateur) |
 | Q-F3 | `/demandes/:id` | « connecté », comme sur main | **acceptée** (coordinateur) |
-| Q-F4 | Le responsable de filière entre-t-il dans Filières ? | **non**, comme avant le lot d : `filieres.ecrire`, ou `enseignants.fiche` avec le rôle direction ou scolarité | appliquée ; **au chef**, par le coordinateur, comme question ouverte (l'ouvrir serait un choix d'accès) |
+| Q-F4 | Le responsable de filière entre-t-il dans Filières ? | **non**, comme avant le lot d : `filieres.ecrire`, ou `enseignants.fiche` avec le rôle direction ou scolarité | **tranchée : reste dehors (chef, 24 déc.)**, codée par `01bbbfe0` |
 
 ## Pour la relecture de sécurité (équipe 6)
 
@@ -136,7 +136,7 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : d1, d2 et d3 faits ; `origin/main` fusionnée (`dea88581`) ; parcours verts ; poids +1,60 Ko par rapport à main. Prêt pour la relecture du coordinateur de Cursor, puis celle de l'équipe 6 (gardes d'accès), avant la PR.**
 - Tous les commits depuis `ce6cddd8` sont locaux, rien n'est poussé.
 - Base `planner_jetable_adm01d` (port 3316) gardée pour une relance. Verrou de tests rendu.
-- Q-F4 est portée au chef par le coordinateur.
+- Q-F4 est tranchée par le chef (24 déc., vers 21 h 25) : le responsable de filière reste hors de Filières, comme codé.
 
 ## Reste à faire, dans l'ordre
 
