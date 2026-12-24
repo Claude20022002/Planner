@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { CircularProgress, Box } from '@mui/material';
 import { pageOuverte } from '../../utils/droits';
 import { cheminSuivantSur } from '../../utils/redirection';
+import { adresseArrivee } from '../../routes/arrivee';
 import AccesRefuse from './AccesRefuse';
 
 /**
@@ -47,7 +48,8 @@ export default function PrivateRoute({ children, page = null }) {
     }
 
     if (!pageOuverte(user, page)) {
-        return <AccesRefuse />;
+        // Page fermée à ce compte : le message, et le retour vers son adresse d'arrivée (la grille)
+        return <AccesRefuse retour={adresseArrivee(user?.role)} />;
     }
 
     return children;
