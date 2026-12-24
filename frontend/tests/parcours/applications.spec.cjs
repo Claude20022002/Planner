@@ -13,18 +13,20 @@ async function verifierAccessibilite(page) {
   expect(violations, 'Violations WCAG A/AA sur le lanceur et sa barre').toEqual([]);
 }
 
-test('étudiant : pas de gestion des personnes, accueil utilisable sur téléphone', async ({ page }) => {
+test('étudiant : aucune application du personnel, accueil utilisable sur téléphone', async ({ page }) => {
   const d = lireDonnees();
   await page.setViewportSize({ width: 390, height: 844 });
   await seConnecter(page, { email: d.etudiants[0].email, motDePasse: d.motDePasse, role: 'etudiant' });
   await page.goto('/applications');
   const applications = page.getByRole('navigation', { name: 'Applications disponibles' });
-  await expect(applications.getByRole('link', { name: 'Personnes', exact: true })).toHaveCount(0);
-  await expect(applications.getByRole('heading', { name: 'Emploi du temps', exact: true }).getByRole('link')).toBeVisible();
+  await expect(applications.getByRole('link', { name: 'Administration système', exact: true })).toHaveCount(0);
+  await expect(applications.getByRole('link', { name: 'Scolarité', exact: true })).toHaveCount(0);
+  await expect(applications.getByRole('heading', { name: 'Portail étudiant', exact: true }).getByRole('link')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('searchbox').focus();
   await page.keyboard.type('quiz');
-  await expect(applications.getByRole('link', { name: 'Quiz et jeux', exact: true })).toBeVisible();
+  await expect(applications.getByRole('link', { name: 'Portail étudiant', exact: true })).toBeVisible();
+  await expect(applications.getByRole('link', { name: 'Quiz', exact: true })).toBeVisible();
 });
 
 test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mode sombre', async ({ page }) => {
@@ -40,8 +42,8 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect(page.getByRole('heading', { name: /^Hello(?:,|$)/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Your account' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Available applications' });
-  const personnes = nav.getByRole('link', { name: 'People', exact: true });
-  await expect(personnes).toBeVisible();
+  const comptes = nav.getByRole('link', { name: 'System administration', exact: true });
+  await expect(comptes).toBeVisible();
   const fond = page.locator('[data-fond-applications]');
   await expect(fond).toHaveCSS('background-image', /radial-gradient/);
   const illustration = page.locator('[data-illustration-applications]');
@@ -50,43 +52,44 @@ test('administration à 1440 px : le clavier ouvre une tuile en anglais et en mo
   await expect.poll(() => illustration.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   await verifierAccessibilite(page);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '6');
+  // Le compte admin repris a les huit rôles du personnel : neuf applications (ADM-01 lot d), deux rangées
   const tuiles = nav.locator('[data-tuile-application]');
-  await expect(tuiles).toHaveCount(6);
-  await expect(nav.getByRole('link', { name: 'Programme projects', exact: true })).toBeVisible();
+  await expect(tuiles).toHaveCount(9);
   const premiere = await tuiles.first().boundingBox();
-  const derniere = await tuiles.last().boundingBox();
+  const derniere = await tuiles.nth(5).boundingBox();
   const axe = (premiere.x + derniere.x + derniere.width) / 2;
   expect(Math.abs(axe - 720)).toBeLessThan(1);
 
   const recherche = page.getByRole('searchbox');
-  await recherche.fill('People');
+  await recherche.fill('Accounts');
   await expect(tuiles).toHaveCount(1);
   const resultat = await tuiles.first().boundingBox();
   expect(Math.abs(resultat.x + resultat.width / 2 - axe)).toBeLessThan(1);
   await recherche.press('Escape');
   await expect(recherche).toBeFocused();
   await expect(recherche).toHaveValue('');
-  await expect(tuiles).toHaveCount(6);
+  await expect(tuiles).toHaveCount(9);
   await recherche.press('Tab');
   await expect(nav.getByRole('link').first()).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(personnes).toBeFocused();
-  await personnes.press('Enter');
-  await expect(page).toHaveURL(/\/gestion\/utilisateurs$/);
+  const scolarite = nav.getByRole('link', { name: 'Registrar', exact: true });
+  await expect(scolarite).toBeFocused();
+  await scolarite.press('Enter');
+  await expect(page).toHaveURL(/\/gestion\/etudiants$/);
   await expect(fond).toHaveCount(0);
   await expect(illustration).toHaveCount(0);
 });
 
-test('enseignant : grille à 390 px avec mouvement réduit et sans gestion des personnes', async ({ page }) => {
+test('enseignant : grille à 390 px avec mouvement réduit et sans application du personnel', async ({ page }) => {
   const { enseignante, motDePasse } = lireDonnees();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seConnecter(page, { email: enseignante.email, motDePasse, role: 'enseignant' });
   await page.goto('/applications');
   const nav = page.getByRole('navigation', { name: 'Applications disponibles' });
-  await expect(nav.getByRole('link', { name: 'Personnes', exact: true })).toHaveCount(0);
-  const planning = nav.getByRole('link', { name: 'Emploi du temps', exact: true });
+  await expect(nav.getByRole('link', { name: 'Administration système', exact: true })).toHaveCount(0);
+  const planning = nav.getByRole('link', { name: 'Espace enseignant', exact: true });
   await expect(planning).toBeVisible();
   await expect(page.locator('[data-fond-applications]')).toHaveCSS('background-image', /radial-gradient/);
   await verifierAccessibilite(page);
@@ -192,19 +195,10 @@ test('320 px : la barre et les tuiles tiennent au toucher et avec un zoom de 200
 });
 
 test('aucune application attribuée : le contact reste accessible depuis l’aide', async ({ page }) => {
-  // Le catalogue par rôle actuel renvoie toujours des rubriques. Simuler une absence d’attribution.
-  await page.route(/\/src\/components\/layouts\/navigation\.jsx(?:\?|$)/, (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `
-        export const navigationFor = () => [];
-        export const bottomTabsFor = () => [];
-        export const cleDuTitre = () => 'applications.titre';
-      `,
-    }),
-  );
+  // Un compte sans rôle ni droit (impossible tant qu’un compte a un rôle, ADM-01 § 4.1) : le catalogue
+  // ne lui ouvre aucune application, sans rien remplacer du site
   await page.route('**/api/auth/me', (route) =>
-    route.fulfill({ json: { user: { role: 'sans-application' } } }),
+    route.fulfill({ json: { user: { role: 'personnel', roles: [], portees: [], droits: [] } } }),
   );
   await page.goto('/applications');
   await expect(page.getByRole('status')).toContainText('Aucune application n’est disponible pour votre compte.');
