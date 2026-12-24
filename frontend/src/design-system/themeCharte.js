@@ -34,7 +34,7 @@ export const construireTheme = (mode, langue, identite = {}) => {
                 error: { main: clair ? ds.colors.danger.text : b.cancelled, contrastText: surEtat },
                 info: { main: clair ? ds.colors.info.text : j.focus, contrastText: surEtat },
                 background: { default: j.fond, paper: j.papier },
-                text: { primary: j.texte, secondary: j.secondaire, disabled: j.secondaire },
+                text: { primary: j.texte, secondary: j.secondaire },
                 divider: j.filet,
                 action: { hover: j.entete, selected: j.selection },
             },

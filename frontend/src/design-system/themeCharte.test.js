@@ -39,8 +39,8 @@ test('thème : MuiInputBase à 44 px sous (pointer: coarse) seulement', () => {
   assert.equal(racine.minHeight, undefined);
 });
 
-// Régression UIX-03 : le texte des puces d'état et le texte désactivé tiennent 4,5:1
-test('thème : contraste des puces d\'état et du texte désactivé, clair et sombre', () => {
+// Régression UIX-03 : le texte des puces d'état tient 4,5:1
+test('thème : contraste des puces d\'état, clair et sombre', () => {
   for (const mode of ['light', 'dark']) {
     const { palette } = construireTheme(mode, 'fr');
     for (const nom of ['success', 'warning', 'error', 'info']) {
@@ -49,8 +49,18 @@ test('thème : contraste des puces d\'état et du texte désactivé, clair et so
         nom + ' en ' + mode,
       );
     }
-    assert.ok(contraste(palette.text.disabled, palette.background.paper) >= 4.5, 'désactivé sur papier ' + mode);
-    assert.ok(contraste(palette.text.disabled, palette.background.default) >= 4.5, 'désactivé sur fond ' + mode);
+  }
+});
+
+// Régression UIX-03 : la description d'EmptyState est un texte lisible, pas une commande inactive
+test('EmptyState : la description tient 4,5:1 sur le papier et le fond, clair et sombre', () => {
+  const source = lire('../components/common/EmptyState.jsx');
+  assert.match(source, /variant="body2"\s+color="text\.secondary"/);
+  assert.doesNotMatch(source, /variant="body2"\s+color="text\.disabled"/);
+  for (const mode of ['light', 'dark']) {
+    const { palette } = construireTheme(mode, 'fr');
+    assert.ok(contraste(palette.text.secondary, palette.background.paper) >= 4.5, 'EmptyState sur papier ' + mode);
+    assert.ok(contraste(palette.text.secondary, palette.background.default) >= 4.5, 'EmptyState sur fond ' + mode);
   }
 });
 
