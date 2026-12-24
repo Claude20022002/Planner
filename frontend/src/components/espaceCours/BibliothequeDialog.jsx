@@ -6,6 +6,27 @@ import { espaceCoursAPI } from '../../services/espaceCours';
 const ATTENTE_MS = 350;
 
 /**
+ * Une ligne de résultat de la Bibliothèque : le document, puis le bouton pour l'épingler.
+ * Les actions suivent la ligne dans le flux, pas en `secondaryAction` : MUI place celle-ci
+ * par `right`, qui ne suit pas `dir="rtl"` (le projet n'a pas de greffon rtl).
+ */
+export function LigneBibliotheque({ document: doc, enCours, onEpingler }) {
+  const { t } = useTranslation();
+  return (
+    <ListItem divider sx={{ textAlign: 'start', paddingInlineEnd: 14 }}>
+      <ListItemText
+        sx={{ flex: 1, textAlign: 'start' }}
+        primary={doc.titre}
+        secondary={doc.module ? `${doc.module.code}${doc.module.name ? ` · ${doc.module.name}` : ''}` : null}
+      />
+      <Button size="small" variant="outlined" disabled={Boolean(enCours)} onClick={() => onEpingler(doc)} aria-label={t('espaceCours.epinglerDocument', { titre: doc.titre })}>
+        {t('espaceCours.epingler')}
+      </Button>
+    </ListItem>
+  );
+}
+
+/**
  * Épingler un document de la Bibliothèque dans une section (lot E-9) : l'enseignant cherche parmi
  * les documents publiés de toute l'école, et un clic l'ajoute à la section sans le copier.
  * `section` : la section visée (null = fermé). `onEpingle` : recharger l'espace.
@@ -89,18 +110,7 @@ export default function BibliothequeDialog({ idCours, idGroupe, section, onFerme
         {resultats?.length > 0 && (
           <List dense aria-label={t('espaceCours.resultatsBibliotheque')}>
             {resultats.map((d) => (
-              <ListItem
-                key={d.id}
-                divider
-                secondaryAction={
-                  <Button size="small" variant="outlined" disabled={Boolean(enCours)} onClick={() => epingler(d)} aria-label={t('espaceCours.epinglerDocument', { titre: d.titre })}>
-                    {t('espaceCours.epingler')}
-                  </Button>
-                }
-                sx={{ pr: 14 }}
-              >
-                <ListItemText primary={d.titre} secondary={d.module ? `${d.module.code}${d.module.name ? ` · ${d.module.name}` : ''}` : null} />
-              </ListItem>
+              <LigneBibliotheque key={d.id} document={d} enCours={enCours} onEpingler={epingler} />
             ))}
           </List>
         )}
