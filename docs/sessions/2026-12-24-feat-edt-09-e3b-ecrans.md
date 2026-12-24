@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-e3b` |
-| Dernier commit | `a51f0290` |
+| Dernier commit | `4aa0dd81` |
 
 ## Objectif de la session
 
@@ -68,7 +68,7 @@ Guides du web moderne : guides lus (`drag`, `drag-and-drop`, `forms`, `accessibl
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 E3b → écrans livrés en local, parcours à relancer, relecture R-E3b-2
-- Branche `feat/edt-09-e3b-ecrans`, tête `a51f0290`
+- Branche `feat/edt-09-e3b-ecrans`, tête `4aa0dd81`
 
 ## Reste à faire, dans l’ordre
 
@@ -89,7 +89,7 @@ feat/edt-09-e3b-ecrans, dossier ..\travaux-planner\edt-09-e3b.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-09-e3-plan-travail.md (§ 4 et § 4 bis),
 la mission et cette fiche.
-Fait : écrans E3b commités, tête a51f0290. Tests unitaires 78/78.
+Fait : écrans E3b commités, tête 4aa0dd81. Tests unitaires 78/78.
 Reste : parcours studio-e3 (Docker 8090 indisponible ici), mesures, relecture
 R-E3b-2, unité de « Séances placées » au chef.
 Ne touche pas suivi.md, backend/ ni shared/. Jamais de git push.
