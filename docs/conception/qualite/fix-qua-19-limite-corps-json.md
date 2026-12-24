@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · durcissement de QUA-19 (sécurité, hors chantier) |
-| Branche | `fix/qua-19-limite-corps-json`, partie de `f5e94ef6` ; le code part de `main` **après la fusion de #642** (lot 3, qui touche le même bloc d'`app.js`) |
+| Branche | `fix/qua-19-limite-corps-json`, replacée sur `main` après la fusion de #642 (`aeb497e1`, 24 déc. 23 h 26) |
 | Rédigé par | Claude Code (Opus 5.5), équipe 6 Sécurité, le 2026-12-24, sur consigne du coordinateur (22 h 47) |
-| **Validé** | à valider par le chef |
+| **Validé** | **oui, par le chef**, 24 déc. 2026, 23 h 28, dans la session de l'équipe 6 : propositions 1 à 6 acceptées ; la limite de la question 1 reste soumise à la mesure du § 5 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -20,11 +20,11 @@ Le lecteur général du serveur accepte des corps JSON et des formulaires de **1
 3. le corps de la plus grande requête légitime de chaque famille mesurée passe toujours ;
 4. les lecteurs propres aux routes gardent leurs limites, sauf celui des projets de filière, aligné si le chef l'accepte (question 3) ;
 5. les tests de régression mordent (rouges avant, verts après), la suite unitaire et la CI sont vertes ;
-6. `app.js` ne grossit pas (308 lignes, précision V5 du plan du durcissement) : les limites vivent dans un module court à part.
+6. `app.js` ne grossit pas (310 lignes, précision V5 du plan du durcissement) : les limites vivent dans un module court à part.
 
-## 2. Ce qui existe (lu sur `fix/qua-19-durcissement-serveur`, `897d37ef`)
+## 2. Ce qui existe (lu sur `fix/qua-19-durcissement-serveur`, `897d37ef`, repères à jour sur `main`, `aeb497e1`)
 
-- **Lecteur général** : `app.js:154-163`, `express.json({ limit: "10mb" })` et `express.urlencoded({ extended: true, limit: "10mb" })`, après le quota de lecture du lot 3. Il est sauté pour les évaluations, les projets de filière, les fichiers d'un événement (`PUT`) et les fichiers d'une remise de stage (`PUT`).
+- **Lecteur général** : `app.js:155-164`, `express.json({ limit: "10mb" })` et `express.urlencoded({ extended: true, limit: "10mb" })`, après le quota de lecture du lot 3. Il est sauté pour les évaluations, les projets de filière, les fichiers d'un événement (`PUT`) et les fichiers d'une remise de stage (`PUT`).
 - **Lecteurs propres aux routes**, avant ou à la place du général : webhook du quiz, 32 Ko brut ; livrables des projets et remises de stage, 256 Ko JSON ; justificatifs, corps brut à la taille du justificatif ; **projets de filière, 10 Mo JSON** (`projetsFiliereRoutes.js:19`), sans champ qui justifie cette taille ; OIDC lit lui-même son corps.
 - **Fichiers** : envoyés en corps brut (`PUT` ou `POST` avec leur type) par le site et le mobile, pour les supports, médias du studio, logo, pièces jointes, devoirs, justificatifs, stages, PDF. Aucun ne passe par le lecteur JSON.
 - **Plus gros JSON légitimes repérés** : avatar en base64 (image ramenée à 300 × 300 px, JPEG à 0,8, `Parametres.jsx:189-216`) ; imports d'enseignants, d'étudiants et de salles (1 000 lignes au plus, lot 4), import de comptes (`/users/import`) ; import d'un quiz (200 questions au plus, médias par identifiant) ; lot du studio de planification (refusé au-delà de 256 Kio par son contrôleur, **après** la lecture) ; annonce (10 000 caractères).
@@ -47,7 +47,7 @@ Le lecteur général du serveur accepte des corps JSON et des formulaires de **1
 
 ## 4. Solution
 
-- Nouveau module court `backend/middleware/lecteursCorps.js` (commentaire de rôle, moins de 40 lignes) : les constantes `LIMITE_JSON` et `LIMITE_FORMULAIRE`, et le routeur du lecteur général. `app.js` l'importe à la place des lignes 153 à 157, sans ajouter de lignes.
+- Nouveau module court `backend/middleware/lecteursCorps.js` (commentaire de rôle, moins de 40 lignes) : les constantes `LIMITE_JSON` et `LIMITE_FORMULAIRE`, et le routeur du lecteur général. `app.js` l'importe à la place des lignes 154 à 158, sans ajouter de lignes.
 - `projetsFiliereRoutes.js:19` : `LIMITE_JSON` au lieu de `"10mb"` (si la question 3 est acceptée).
 - `validationMiddleware.js:117` : la borne de l'avatar suit `LIMITE_JSON` (si la question 4 est acceptée).
 - `errorHandler.js`, `erreurConnue` : un cas pour `err.type === "entity.too.large"`, qui rend 413, le message et le code de la question 5.
