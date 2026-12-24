@@ -59,6 +59,44 @@ Ce chapitre donne l'objet de chaque module en une ou deux lignes, par famille, p
 | GRP, SER, STK | groupes et réseaux, cantine et transport, stocks : reportés | `GRP-groupes-reseaux.md`, `SER-services-annexes.md`, `STK-stocks-achats.md` |
 | MKT, marketing | contenus préparés par des agents spécialisés ; publication gelée | `MKT-marketing.md` |
 
+## Ce qui a avancé du 20 au 24 décembre 2026
+
+Fusionné sur `main` depuis la version 1.2. Chaque ligne renvoie à sa PR ; le fichier du module fait foi.
+
+| Module | Ce qui est fait | PR |
+|---|---|---|
+| EDT, studio de planification | verdict partagé de toutes les règles de placement (D1) ; caractérisation des conflits, jeu de la semaine et banc (étape 1) ; l'enseignant lit la **version publiée** de ses séances, en 5 requêtes SQL (E9) ; le site affiche l'issue de la publication d'une séance créée ; explication des refus et des conflits (EDT-03, étapes 1 et 2) ; attente de la génération (EDT-11) | #589, #599, #626, #640, #634, #592, #636 |
+| MOB, application mobile | étudiant : postuler aux offres, déposer son rendu de projet, liste des documents (MOB-21) ; coefficients ou crédits au choix de l'école, signature des annonces, référent de l'école (MOB-21 B1 à B3) ; enseignant : classes et direct (MOB-23 lot 1), serveur des demandes de documents (lot 7a) | #600, #643, #602, #605, #606, #610, #624 |
+| ADM, administration | recherche des comptes et des étudiants sur toute la liste ; lecture des offres de stage et garde des notifications | #645, #584 |
+| QUI, quiz | l'éditeur du Studio quiz sur une page (QJE-14b) | #583 |
+| IAG, IA | contrat des données de l'assistant de planification, avec un client simulé (IAG-02, étape 1) | #590 |
+| UIX, interface | audits axe-core des pages 4 à 10, avec leurs corrections (UIX-03) ; règle RI-60 sur les textes des interfaces | #633, #585 |
+| QUA et EXP | durcissements de sécurité (lot 0), garde de session et lecteur du mobile (QUA-19) ; remise à zéro rapide de la base d'intégration (QUA-20) ; correctifs d'audit des dépendances | #620, #635, #639, #591, #596, #614 |
+
+En PR ou en branche, **pas encore sur `main`**, au 24 déc. à 10 h : le studio en lecture (E2, #608), les lots et « Appliquer » (E3a et E3b), les actions de la séance de l'enseignant sur le téléphone (MOB-16 1b, #637), la fiche de l'enseignant (MOB-22, #615 et #616), et les écrans des documents de l'enseignant (MOB-23 7a, #625).
+
+### Le site
+
+![Figure 6.1 — La connexion (données fictives, 24 déc. 2026).](images/site-connexion.png){width=70%}
+
+![Figure 6.2 — La grille des applications de l'administrateur.](images/site-applications.png){width=100%}
+
+![Figure 6.3 — Le tableau de bord de la planification : séances à traiter, prochains départs, la semaine et le suivi.](images/site-tableau-de-bord-admin.png){width=100%}
+
+### Le studio de planification (à venir : branche E3b, `318c9797`)
+
+Ces captures montrent le studio **tel qu'il sera après la fusion d'E2 et d'E3**, et non `main`. Elles reprennent l'organisation de l'[avenant d'après nOS](../conception/emploi-du-temps/edt-09-avenant-nos.md) (visé le 21 déc.) : les quatre indicateurs en tête, la semaine, et les changements en attente jusqu'à « Appliquer ». Le **tableau du jour** par salle, par enseignant ou par groupe (étape N-a), les onglets Problèmes, Séance et Règles, et les quatre temps viennent après.
+
+![Figure 6.4 — La semaine d'un groupe, avec les quatre indicateurs.](images/studio-semaine.png){width=100%}
+
+![Figure 6.5 — Pendant le glisser, chaque case dit son verdict par un mot et un signe : « Libre », « Possible, mais », « Impossible ».](images/studio-geste-verdicts.png){width=100%}
+
+![Figure 6.6 — Après la dépose, la carte attend dans « Changements » : rien n'est écrit avant « Appliquer ».](images/studio-lot-en-attente.png){width=100%}
+
+![Figure 6.7 — À 1 280 px, la semaine passe en liste.](images/studio-liste-1280.png){width=100%}
+
+![Figure 6.8 — Le thème sombre.](images/studio-sombre.png){width=100%}
+
 ## Règles qui valent pour tous les modules
 
 - **Données** : un seul module propriétaire par table ; le contrat d'API d'abord, l'écran ensuite.
@@ -68,5 +106,5 @@ Ce chapitre donne l'objet de chaque module en une ou deux lignes, par famille, p
 
 ## État des fonctions par module
 
-Le tableau suivant est **produit** par `etat-modules.mjs` à partir de `docs/plan/suivi.md` à la date de la version du document (voir la partie 11). La règle de classement est écrite dans le script : « fait » compte les états qui commencent par « fait » ou « fusionnée » ; « autre » regroupe les états composés.
+Le tableau suivant est **produit** par `etat-modules.mjs`. Pour la version 1.3, il est lu dans le `suivi.md` de la branche de coordination, état du 24 déc. 2026 à 9 h 59 (`--suivi`) : c'est ce fichier qui porte l'état du jour, et `main` le reçoit à la fusion de cette branche. La règle de classement est écrite dans le script : « fait » compte les états qui commencent par « fait » ou « fusionnée » ; « autre » regroupe les états composés.
 
