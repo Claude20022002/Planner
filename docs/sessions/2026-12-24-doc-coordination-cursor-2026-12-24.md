@@ -53,7 +53,7 @@ L'équipe 2 (MOB-21) n'a plus de session dans Cursor : tous les lots de MOB-21 s
   - `etude/mot-14-p2-mesure` (`3673c8f2`) ;
   - `feat/mob-16-2-annonces` (`5e40007a`) ;
   - `test/uix-03-vague-1-fin` (`06b49104`).
-- **Fiches de clôture des sessions, poussées** : équipe 3, `etude/mot-14-p2-mesure` (`4d4e5c61`) ; équipe 7, `test/uix-03-vague-1-fin` (`e5cc30aa`, sur #662) ; équipe 5, `feat/adm-01d-navigation` (`ce6cddd8`, sans PR tant que d3 n'est pas fait). L'équipe 1 a fini sur main avec #659 (`5e40007a`). La session Dependabot garde sa fiche `98858bb2` en local jusqu'à la relecture de l'équipe 6.
+- **Fiches de clôture des sessions, poussées** : équipe 3, `etude/mot-14-p2-mesure` (`4d4e5c61`) ; équipe 7, `test/uix-03-vague-1-fin` (`e5cc30aa`, sur #662) ; équipe 5, `feat/adm-01d-navigation` (`ce6cddd8`, sans PR tant que d3 n'est pas fait). L'équipe 1 a fini sur main avec #659 (`5e40007a`). La session Dependabot garde sa fiche `3a1493f7` en local jusqu'à la relecture de l'équipe 6.
 - **PR ouvertes** : #659 (MOB-16 lot 2) et #662 (UIX-03, Mes notifications en rtl, § 11 et § 13).
 - **Fusionnée** : #659 par squash avec `--admin`, à 14 h 46 (`7d42098f`), toute la CI verte, verrou posé puis retiré, ligne écrite dans `fusions.md`.
 - **Serveur** :
@@ -104,7 +104,7 @@ L'équipe 2 (MOB-21) n'a plus de session dans Cursor : tous les lots de MOB-21 s
 - MOB-16 lot 2 : fusionné (#659, `7d42098f`). Restent la mesure en Slow 3G et l'essai sur un téléphone (chef).
 - ADM-01 lot d : d1 et d2 commités en local sur `feat/adm-01d-navigation`, relus, conformes. d3 attend 8 Go libres et le verrou de tests.
 - UIX-03 : #662 ouverte, CI en cours. Ensuite, la vague 2 sur une branche neuve.
-- Dependabot : `chore/exp-alertes-dependabot` (`98858bb2`, local). P1, P2a et P2b sont faits ; P2c est retiré à cause d'un échec de Jest (modules ES de domutils 4). La branche attend la relecture de l'équipe 6 avant le push.
+- Dependabot : `chore/exp-alertes-dependabot` (`3a1493f7`, local). P1, P2a et P2b sont faits ; P2c est retiré à cause d'un échec de Jest (modules ES de domutils 4). La branche attend la relecture de l'équipe 6 avant le push.
 
 ## Reste à faire, dans l'ordre
 
@@ -144,7 +144,7 @@ Urgent : M0 tourne sur le serveur depuis 13 h 31 UTC le 24 déc. (fin vers 17 h 
 ~/planner-bench/etat/m0.log, copier les sorties dans travaux-planner\resultats-bench\m0\, supprimer
 ~/planner-bench/prive/private_higher_ed.json, prévenir l'équipe 3 (prediction.json pour P1).
 Ensuite, dans l'ordre : fusionner #662 quand sa CI est verte (verrou, puis fusions.md) ; Dependabot
-(chore/exp-alertes-dependabot, 98858bb2) : relecture de l'équipe 6 de VS Code, puis push et PR, et les questions 1 à 3 au chef ;
+(chore/exp-alertes-dependabot, 3a1493f7) : relecture de l'équipe 6 de VS Code, puis push et PR, et les questions 1 à 3 au chef ;
 ADM-01d d3 dès 8 Go libres et le verrou de tests libre (base 3316) ; vague 2 d'UIX-03 après #662 (base 3314).
 Questions au chef : voir le tableau de la fiche (alertes à fermer, exception plist, P2c, greffon rtl,
 annonce commune, ménage du disque).
