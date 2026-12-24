@@ -1,6 +1,6 @@
 // Rôle : enregistrer les séances et suivre les chevauchements forcés.
 import { Op } from "sequelize";
-import sequelize from "../../config/db.js";
+import { enTransaction } from "../../models/acces.js";
 import {
     Affectation,
     Appartenir,
@@ -17,6 +17,7 @@ import { STATUTS_ACTIFS, minutes, validerAffectation } from "./affectationRules.
 import { avecDescendants, groupesLies } from "./groupes.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { publierSeance } from "../calendrier/versionPubliee.js";
+import { appliquerRamadan } from "./ramadan.js";
 
 /**
  * Enregistrement d'une séance sous les règles de la phase B : validation sous verrou dans la
@@ -50,9 +51,11 @@ const instantane = (affectation) => {
  * Retourne { affectation, violations, force, changement } — `changement` dit si la date,
  * l'heure, la salle ou le statut ont bougé (pour notifier).
  */
-export const enregistrerSeance = async ({ donnees, id = null, user, forcer = false, justification = null, action = null, revalider = false }) => {
-    const resultat = await sequelize.transaction(async (transaction) => {
-        const existante = id ? await Affectation.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE }) : null;
+export const enregistrerSeance = async ({
+    donnees, id = null, user, forcer = false, justification = null, action = null, revalider = false, transaction: externe, lot = null,
+}) => {
+    const ecrire = async (transaction) => {
+        const existante = lot?.seance ?? (id ? await Affectation.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE }) : null);
         if (id && !existante) throw new ErreurMetier("Affectation non trouvée", 404);
         const avant = existante ? instantane(existante) : null;
         const seance = { ...(avant ?? { statut: "planifie" }), ...donnees, ...(id ? { id_affectation: id } : {}) };
@@ -61,11 +64,13 @@ export const enregistrerSeance = async ({ donnees, id = null, user, forcer = fal
         const planningModifie = !avant || CHAMPS_PLANNING.some((c) => String(seance[c] ?? "") !== String(avant[c] ?? ""));
         const aValider = STATUTS_ACTIFS.includes(seance.statut) && (planningModifie || redevientActive || revalider);
 
-        const { violations } = aValider ? await validerAffectation(seance, { transaction, verrouiller: true }) : { violations: [] };
+        const violations = lot?.violations ?? (aValider ? (await validerAffectation(seance, { transaction, verrouiller: true })).violations : []);
         const bloquantes = violations.filter((v) => v.bloquant);
         const force = bloquantes.length > 0;
         if (force) {
-            if (bloquantes.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+            if (bloquantes.some((v) => v.forceable === false) || !forcer || (!lot && user.role !== "admin")) {
+                throw new ViolationsBloquantes(violations);
+            }
             if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi la séance est enregistrée malgré les règles", 400);
         }
 
@@ -81,21 +86,26 @@ export const enregistrerSeance = async ({ donnees, id = null, user, forcer = fal
                 id_user: user.id_user,
                 action: action ?? (!existante ? "creation" : affectation.statut === "annule" && devientInactive ? "annulation" : "modification"),
                 anciens_donnees: avant,
-                nouveaux_donnees: { ...instantane(affectation), ...(force ? { violations: bloquantes } : {}) },
-                commentaire: force ? `Forcé : ${justification.trim()}` : null,
+                nouveaux_donnees: {
+                    ...instantane(affectation),
+                    ...(force && { violations: bloquantes }),
+                    ...(force && lot && { justification: justification.trim() }),
+                },
+                commentaire: lot ? `studio:lot-${lot.id}` : force ? `Forcé : ${justification.trim()}` : null,
                 force,
             },
             { transaction }
         );
 
         if (force) await ouvrirConflits(affectation.id_affectation, bloquantes, transaction);
-        if (existante) await resoudreConflitsObsoletes(affectation.id_affectation, transaction);
+        // Le studio résout les conflits après l'écriture de toutes les séances.
+        if (existante && !lot) await resoudreConflitsObsoletes(affectation.id_affectation, transaction);
 
         const changement =
             Boolean(avant) && (["date_seance", "id_creneau", "id_salle"].some((c) => String(avant[c] ?? "") !== String(affectation[c] ?? "")) || avant.statut !== affectation.statut);
         return { affectation, violations, force, avant, changement };
-    });
-    return resultat;
+    };
+    return externe ? ecrire(externe) : enTransaction(ecrire);
 };
 
 /** Vérifie une séance sans rien enregistrer (POST /affectations/verifier). */
@@ -103,7 +113,7 @@ export const verifierSeance = async (seance) => validerAffectation(seance);
 
 /** Supprime une séance ; ses conflits sont résolus avant (ils perdraient l'une de leurs séances). */
 export const supprimerSeance = async (id) =>
-    sequelize.transaction(async (transaction) => {
+    enTransaction(async (transaction) => {
         const affectation = await Affectation.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
         if (!affectation) throw new ErreurMetier("Affectation non trouvée", 404);
         const liens = await ConflitAffectation.findAll({ where: { id_affectation: id }, transaction });
@@ -170,7 +180,7 @@ export const ciblesDuConflit = async (type, a, b, transaction) => {
 };
 
 /** Résout les conflits d'une séance qui ne tiennent plus (séance déplacée, annulée…). */
-export const resoudreConflitsObsoletes = async (idAffectation, transaction) => {
+export const resoudreConflitsObsoletes = async (idAffectation, transaction, { horairesEffectifs = false } = {}) => {
     const liens = await ConflitAffectation.findAll({ where: { id_affectation: idAffectation }, transaction });
     if (!liens.length) return 0;
     const conflits = await Conflit.findAll({
@@ -181,6 +191,7 @@ export const resoudreConflitsObsoletes = async (idAffectation, transaction) => {
     let resolus = 0;
     for (const conflit of conflits) {
         const [a, b] = await Promise.all(conflit.affectations.slice(0, 2).map((x) => chargerPourConflit(x.id_affectation, transaction)));
+        if (horairesEffectifs) await appliquerRamadan([a, b].filter(Boolean), { transaction });
         if (!(await ciblesDuConflit(conflit.type_conflit, a, b, transaction)).length) {
             await conflit.update({ resolu: true, date_resolution: new Date() }, { transaction });
             resolus += 1;

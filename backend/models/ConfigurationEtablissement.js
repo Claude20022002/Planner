@@ -1,3 +1,4 @@
+// Définit les réglages d'identité, de marque et de présentation propres à l'école.
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 
@@ -19,6 +20,7 @@ const ConfigurationEtablissement = sequelize.define(
         expediteur_nom: { type: DataTypes.STRING(100), allowNull: true },
         adresse_reponse: { type: DataTypes.STRING(255), allowNull: true },
         modele_edt: { type: DataTypes.STRING(20), allowNull: false, defaultValue: "planner" },
+        mode_affichage_resultats: { type: DataTypes.ENUM("credits", "coefficients"), allowNull: false, defaultValue: "credits" },
         // ClassQuiz pour cette école (lot ME-0c, migration 0057) : éteint pour une installation neuve
         classquiz_actif: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         // Sondages des enseignants à leurs classes (lot EC-9, migration 0059) : éteints par défaut

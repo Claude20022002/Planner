@@ -25,25 +25,10 @@ const compiler = (contraintes) =>
 
 const bloque = (k, creneau) => k.rangs.has(creneau.jour) && creneau.debut < k.fin && creneau.fin > k.debut;
 
-/**
- * La contrainte concerne-t-elle cette séance ? Entre cibles d'un même type : l'une ou l'autre ;
- * entre types : toutes à la fois (« Mathématiques » et « 6e A » : les mathématiques des 6e A).
- * Une contrainte qui ne vise que des salles ne concerne aucune séance.
- */
-export const concerne = (k, lecon, ctx) => {
-    const parType = new Map();
-    for (const x of k.cibles) parType.set(x.type, [...(parType.get(x.type) ?? []), x.id]);
-    if (parType.has("salle")) return false;
-    if (parType.has("ecole")) return true;
-    const VOIT = {
-        rythme: (id) => lecon.regime === id,
-        filiere: (id) => ctx.filiereDuCours.get(lecon.coursId) === id,
-        groupe: (id) => lecon.feuilles.some((f) => ctx.feuillesDuGroupe.get(id)?.has(f)),
-        matiere: (id) => lecon.coursId === id,
-        enseignant: (id) => lecon.enseignants.includes(id),
-    };
-    return [...parType].every(([type, ids]) => ids.some((id) => VOIT[type]?.(id)));
-};
+// `concerne` vit dans le verdict partagé (EDT-09 E2) : le studio l'exécute aussi dans le navigateur
+import { concerne } from "../../../../shared/planning/verdict/plages.js";
+
+export { concerne };
 
 const phrases = (causes, contraintes) => causes.map((i) => citation(contraintes.find((c) => c.index === i).phrase));
 const liste = (mots) => (mots.length <= 1 ? mots.join("") : `${mots.slice(0, -1).join(", ")} et ${mots.at(-1)}`);

@@ -7,6 +7,7 @@ import { pick } from "../utils/validationHelper.js";
 import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
 import { groupesDansPortee } from "../services/etudiants/portee.js";
+import { filtreEtudiants } from "../services/recherche/listes.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
@@ -20,8 +21,9 @@ const ETUDIANT_FIELDS = ["numero_etudiant", "niveau", "date_inscription"];
 export const getAllEtudiants = asyncHandler(async (req, res) => {
     const { page, limit, offset } = getPaginationParams(req, 10);
 
-    // Filtres optionnels — uniquement les colonnes de la table Etudiants
-    const where = {};
+    // Filtres optionnels — uniquement les colonnes de la table Etudiants. La recherche (?q=) s'y ajoute :
+    // elle ne touche pas à la condition de portée, posée plus bas sur l'appartenance
+    const where = { ...filtreEtudiants(req.query.q) };
     if (req.query.niveau) {
         where.niveau = req.query.niveau;
     }

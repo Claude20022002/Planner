@@ -7,10 +7,17 @@ import { telecharger } from './fichiers';
 
 export const listerDemandes = () => planner('/demandes-documents');
 
+export const lireCatalogueEnseignant = () => planner('/demandes-documents/catalogue/enseignant');
+
 export const envoyerDemande = async (champs) => {
   const body = corpsCreation(champs);
   if (!body) throw new ErreurApi(400, '', 'DEMANDE_INVALIDE');
   return planner('/demandes-documents', { method: 'POST', body });
+};
+
+export const envoyerDemandeEnseignant = async (corps) => {
+  if (!corps) throw new ErreurApi(400, '', 'DEMANDE_INVALIDE');
+  return planner('/demandes-documents', { method: 'POST', body: corps });
 };
 
 export const lireDemande = (id) => planner(`/demandes-documents/${encodeURIComponent(id)}`);

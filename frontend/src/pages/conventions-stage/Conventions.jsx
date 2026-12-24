@@ -1,3 +1,4 @@
+// Rôle : lister les conventions et ouvrir les actions de l’étudiant et du personnel.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -288,7 +289,7 @@ export default function Conventions() {
 
       {aRefuser && <DialogueRefus convention={aRefuser} onFermer={() => setARefuser(null)} onRefuser={refuser} />}
       {avecSuivi && <DialogueSuivi convention={avecSuivi} estAdmin={user?.role === 'admin'} onFermer={() => setAvecSuivi(null)} />}
-      {avecMonStage && <MonStage convention={avecMonStage} onFermer={() => setAvecMonStage(null)} />}
+      {avecMonStage && <MonStage convention={avecMonStage} estEtudiant={estEtudiant} onFermer={() => setAvecMonStage(null)} />}
     </DashboardLayout>
   );
 }

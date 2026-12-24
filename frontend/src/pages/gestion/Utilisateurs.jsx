@@ -17,7 +17,7 @@ export default function Utilisateurs() {
       {m.actions.selection.length > 0 && <Button variant="outlined" color="error" startIcon={<Block />} onClick={m.actions.ouvrirLot}>{t('comptes.desactiverSelection', { count: m.actions.selection.length })}</Button>}
       <Button variant="contained" startIcon={<Add />} onClick={() => m.ouvrirFormulaire()}>{t('utilisateurs.ajouter')}</Button>
     </EntetePersonnes>
-    <RecherchePersonnes valeur={m.search} changer={m.setSearch} libelle={t('utilisateurs.rechercher')} nombre={m.visibles.length} pageCourante />
+    <RecherchePersonnes valeur={m.search} changer={m.setSearch} libelle={t('utilisateurs.rechercher')} nombre={m.total} />
     <ListeComptes modele={m} />
     <FormulairesComptes modele={m} />
     {m.rolesDe && <RolesCompte compte={m.rolesDe} moi={m.moi} onFerme={() => m.setRolesDe(null)} onSucces={m.setSuccess} />}
