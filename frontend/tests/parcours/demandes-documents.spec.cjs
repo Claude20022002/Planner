@@ -6,19 +6,24 @@ const DROIT = 'documents.demandes.delivrer';
 const BASE = '**/api/demandes-documents';
 const DATE = '2099-03-15T10:00:00.000Z';
 
+// Rôles d'ADM-01 de chaque compte simulé : depuis le lot d, le site garde /documents par user.roles et user.droits,
+// plus par la valeur d'ancien modèle `role` (gardée ici pour les onglets du portail)
+const ROLES = { etudiant: ['etudiant'], enseignant: ['enseignant'], admin: ['scolarite'], personnel: ['scolarite'] };
+
 async function preparer(page, role, droits = []) {
   await page.route('**/api/**', (route) => route.fulfill({ json: { data: [] } }));
   await page.route('**/api/etablissement', (route) => route.fulfill({
     json: { nom: 'École fictive', nom_court: 'École fictive', produit: 'Planner' },
   }));
   await page.route('**/api/auth/me', (route) => route.fulfill(role ? {
-    json: { user: { id_user: 42, role, droits, nom: 'Fictif', prenom: 'Compte' } },
+    json: { user: { id_user: 42, role, roles: ROLES[role] ?? [], droits, nom: 'Fictif', prenom: 'Compte' } },
   } : { status: 401, json: { code: 'NON_AUTHENTIFIE' } }));
   await page.route('**/api/auth/csrf-token', (route) => route.fulfill({ json: { csrfToken: 'test-local' } }));
 }
 
 for (const [role, droits, libelle] of [
-  ['admin', [], 'Délivrer'],
+  // Le compte admin repris délivre par la scolarité (documents.demandes.delivrer)
+  ['admin', [DROIT], 'Délivrer'],
   ['etudiant', [], 'Mes demandes'],
   ['personnel', [DROIT], 'Enregistrer une demande au guichet'],
 ]) {
