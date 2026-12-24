@@ -163,6 +163,41 @@ Le **PAR10** compte un calcul résolu à sa durée, et tout autre résultat (éc
 
 **Portée, et ce qui reste avant la production.** E6b porte sur des cas **synthétiques** de développement. Elle ne dit rien de la taille d'une école réelle et n'entre donc pas dans le tableau de dimensionnement ci-dessous. Le chef a demandé le 20 décembre une **contre-mesure** sur les instances encore scellées (graines 301 à 303 et jeu public ITC-2007, instances paires), avec les mêmes seuils. Le passage du noyau en production (Timefold gardé en relais) est **une décision du chef**, prise après le verdict de cette contre-mesure. Le serveur de référence fait tourner le solveur avec une limite de 640 Mio : le pic relevé pendant E6b, 211,5 Mio au plus, y tient (*calculé* : 211,5 sur 640, soit un tiers de la limite).
 
+### E6c, puis la bascule du noyau (21 déc.)
+
+La contre-mesure demandée le 20 déc. a tourné sur le serveur de référence, avec les mêmes seuils qu'E6b. Elle a fini le 21 déc. à 8 h 34, heure du serveur, et le coordinateur en a rendu le verdict à 9 h 04 (`decisions.md`).
+
+| Critère | Noyau | Timefold | Provenance |
+|---|---|---|---|
+| Graines scellées 301 à 303 : passages, paires | 720 passages, 360 paires | idem | mesuré, serveur de référence, 21 déc. |
+| ITC-2007, instances paires : passages, paires | 120 passages, 60 paires | idem | mesuré, idem |
+| Calculs résolus | **100 %** (360 sur 360, 60 sur 60) | 61,7 % et 80 % | mesuré, idem |
+| Première solution faisable | 0,5 à 0,6 s | 7 à 16 s | mesuré, idem |
+| Rapport médian des coûts à niveau égal | 0,56 à 0,59 | 1 (référence) | mesuré, idem |
+| Repère UD2 d'ITC-2007 (comp02, comp04), coût | 286 à 353 | 353 à 669 | mesuré, idem |
+| Les sept critères d'E6 | tenus, dans chaque profil et chaque variante | — | mesuré, idem |
+
+Le chef a décidé le passage du noyau en production le 21 déc. à 10 h 17, et la bascule a été faite à 16 h 27, après la fin de CX-33. Le noyau calcule depuis (`SOLVER_MOTEUR=noyau`), et Timefold reste en relais.
+
+### Pistes d'optimisation du noyau (MOT-14, du 23 au 24 déc.)
+
+| Piste | Résultat | Provenance |
+|---|---|---|
+| P3, recherche par fenêtres (réglage 16 / 5 000) | **non retenue** : médiane appariée de 0,977 pour 0,95 au plus exigé ; tous les autres critères tenus ; 160 passages de développement, dont 158 résolus et 2 partiels | mesuré, serveur de référence, nuit du 24 déc. ; le chef a décidé de garder la PR #622 en brouillon le 24 déc. |
+| P2, index des positions | débit à mesurer | à mesurer (lancé par le chef) |
+| M0, référence avant P1 | à mesurer | à mesurer (lancé par le chef) |
+| P1 | outil de mesure prêt (CX-35), il attend sa relecture | à mesurer, après M0 |
+
+### Mesures de l'application (nuit du 24 déc.)
+
+| Mesure | Valeur | Provenance |
+|---|---|---|
+| Studio, envoi d'un lot de 50 cartes (E3a) : requêtes SQL | 203, pour un budget de 245 | mesuré, banc des lots, poste, 24 déc. ; budget décidé par le coordinateur (mesure plus 20 %) |
+| Emploi du temps publié d'un enseignant (E9) : requêtes SQL | 5 | mesuré, #640, 23 déc. |
+| Studio, délai du verdict pendant le glisser (E3b) : 95e centile | 3 581 ms au serveur de développement, pour un budget de 400 ms | mesuré, poste, serveur de développement de Vite, 24 déc. ; **à mesurer sur le build** (étape E4, décision du chef du 24 déc.) |
+| Une classe de 40 élèves en quiz derrière une seule adresse : requêtes par minute | 2 444 | mesuré (audit QUA-19, chiffre repris par le relevé des lots 3 et 5 du 24 déc.) |
+| Quota de lecture par adresse (QUA-19, lot 3) | 10 000 requêtes par minute, soit environ 4 classes de 40 en quiz en même temps derrière une adresse ; réglable par installation | décidé (chef, 23 déc., gardé le 24 déc.) ; calculé (10 000 / 2 444) |
+
 ## Machine de mesure (banc)
 
 Les règles de cette section sont **décidées** (chef de projet, 20 décembre, 22 h 54) ; les deux durées sont des estimations du coordinateur. Elle dit sur quelle machine tournent les campagnes de mesure du solveur, et pourquoi.
@@ -207,12 +242,14 @@ Les mesures d'E6b ne figurent pas dans ce tableau : leurs instances sont synthé
 
 | Mesure | Pourquoi | Qui l'ouvre | État |
 |---|---|---|---|
-| Contre-mesure d'E6 sur les instances scellées (graines 301 à 303, ITC-2007) | confirmer E6b hors du jeu de développement, avant la bascule du noyau | coordinateur (MOT-14), demande du chef du 20 déc. | à mesurer |
+| Contre-mesure d'E6 sur les instances scellées (graines 301 à 303, ITC-2007) | confirmer E6b hors du jeu de développement, avant la bascule du noyau | coordinateur (MOT-14), demande du chef du 20 déc. | **fait** (E6c, 21 déc., plus haut) |
 | Plusieurs calculs du solveur en même temps sur le serveur | E6b en mesure un seul à la fois | à planifier (avec l'essai de charge) | à mesurer |
 | Consommation réelle de chaque conteneur, au repos et en charge | passer du plafond à l'usage | à planifier | à mesurer |
 | Essai de charge : utilisateurs simultanés par taille d'école | colonne vide du tableau de dimensionnement | coordinateur (plan EXP ou MOT) | sans plan |
 | Mesure de D-01 à 200 bases (PLA-06) | taille et coût d'une base par école | fonction PLA-06 | à faire |
 | Collège de 600 élèves (EP-10) | cible du collège | suite de MOT-02 | attend le générateur |
 | Premier chargement de l'application web (EP-19) | poids vers l'utilisateur | à chaque PR concernée | à faire |
+| Délai du verdict du studio pendant le glisser, sur le build | budget de 400 ms au 95e centile | EDT-09, étape E4 | à mesurer |
+| Débit de P2, puis M0 et P1 (MOT-14) | choisir les optimisations du noyau | chef (serveur) | à mesurer |
 | Taille d'une sauvegarde et croissance par école | dimensionner le stockage distant | EXP | à mesurer |
 | Test d'intrusion (EXP-08) | condition légale avant toute donnée de mineur | EXP | à faire |
