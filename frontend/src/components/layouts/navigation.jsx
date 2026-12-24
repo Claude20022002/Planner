@@ -43,6 +43,7 @@ import {
 } from '@mui/icons-material';
 import { aDroit, entreesJustificatifsPour, estResponsable } from '../../utils/droits';
 import { entreesEvaluations, titresEvaluations } from '../evaluations/navigation';
+import { CHEMIN_STUDIO, voitLEntreeStudio } from '../studio-planification/entreeStudio.js';
 import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
 
 /*
@@ -197,7 +198,9 @@ const entreesJustificatifs = (user) =>
 export const navigationFor = (user) => {
   let sections = navigationParRole(user);
   const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
-  if (['admin', 'etudiant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')) {
+  if (voitLEntreeStudio(user)) entrees.push({ key: 'studioPlanification.menu', icon: <ViewWeek />, path: CHEMIN_STUDIO });
+  if (['admin', 'etudiant', 'enseignant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')
+    || aDroit(user, 'documents.enseignants.demandes.lire') || aDroit(user, 'documents.enseignants.demandes.traiter')) {
     entrees.push({ key: 'documents.titre', icon: <Description />, path: '/documents', aussi: ['/demandes'] });
   }
   if (entrees.length) {
@@ -246,6 +249,7 @@ const TITLE_KEYS = {
   '/gestion/conflits': 'nav.conflicts',
   '/gestion/demandes-report': 'nav.reports',
   '/gestion/generation-automatique': 'nav.generation',
+  [CHEMIN_STUDIO]: 'studioPlanification.titre',
   '/gestion/emplois-du-temps': 'nav.timetables',
   '/gestion/campus': 'nav.campus',
   '/gestion/calendrier': 'nav.calendar',

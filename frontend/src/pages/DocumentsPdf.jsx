@@ -20,11 +20,12 @@ const esc = (valeur) =>
 /** Adresse encodée dans le QR et imprimée sous le code. */
 export const lienVerification = (code) => `${window.location.origin}/verifier-document?code=${encodeURIComponent(code)}`;
 
-/** Date AAAA-MM-JJ écrite en jj/mm/aaaa, lue à midi UTC pour ne pas décaler le jour. */
-const dateFr = (date) => {
+/** Date AAAA-MM-JJ écrite selon la langue du document, lue à midi UTC pour ne pas décaler le jour. */
+const dateDocument = (date, langue) => {
   if (!date) return '';
   const jour = new Date(`${String(date).slice(0, 10)}T12:00:00Z`);
-  return Number.isNaN(jour.getTime()) ? String(date) : jour.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  const locale = langue === 'en' ? 'en-GB' : 'fr-FR';
+  return Number.isNaN(jour.getTime()) ? String(date) : jour.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 };
 
 /** Le logo de l'école en base64 pour la fenêtre d'impression ; absent, le document s'imprime sans. */
@@ -46,7 +47,7 @@ const logoEnBase64 = async (ecole) => {
   }
 };
 
-const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) => `<!DOCTYPE html>
+export const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) => `<!DOCTYPE html>
 <html lang="${esc(libelles.langue ?? 'fr')}" dir="${libelles.direction === 'rtl' ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
@@ -66,7 +67,8 @@ const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) =>
   .preuve { display: flex; align-items: center; gap: 6mm; margin-top: 12mm; padding-top: 5mm; border-top: 1px solid #bbb; page-break-inside: avoid; }
   .qr { width: 30mm; height: 30mm; }
   .etiquette { margin: 0; font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: #555; }
-  .code { margin: 1mm 0 1.5mm; font-family: ui-monospace, Consolas, monospace; font-size: 17pt; font-weight: 700; letter-spacing: 2px; }
+  .code { margin: 1mm 0 1.5mm; font-family: ui-monospace, Consolas, monospace; font-size: 17pt; font-weight: 700; letter-spacing: 2px; unicode-bidi: isolate; direction: ltr; }
+  .periode { margin: 0 0 6mm; }
   .lien { margin: 0; font-size: 8.5pt; color: #333; word-break: break-all; }
   footer { margin-top: 14mm; text-align: right; font-size: 9pt; color: #555; }
   footer span { display: inline-block; padding-top: 12mm; border-top: 1px solid #999; min-width: 70mm; }
@@ -83,15 +85,16 @@ const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) =>
   </header>
   <div class="filet"></div>
   <h1>${esc(document.titre)}</h1>
+  ${document.periode_debut && document.periode_fin ? `<p class="periode">${esc(libelles.periode ?? '')} ${esc(dateDocument(document.periode_debut, libelles.langue))} ${esc(libelles.periodeAu ?? '')} ${esc(dateDocument(document.periode_fin, libelles.langue))}</p>` : ''}
   <div class="texte">${esc(document.texte)}</div>
   ${htmlReleveAcademique(document.releve_academique, { libelles: libelles.releve, langue: libelles.langue })}
   <section class="preuve">
     <img class="qr" src="${qr}" alt="">
     <div>
       <p class="etiquette">${esc(libelles.code)}</p>
-      <p class="code">${esc(document.code)}</p>
+      <p class="code"><bdi dir="ltr">${esc(document.code)}</bdi></p>
       <p class="lien">${esc(lien)}</p>
-      <p class="etiquette">${esc(libelles.delivreLe)} ${esc(dateFr(document.delivre_le))}</p>
+      <p class="etiquette">${esc(libelles.delivreLe)} ${esc(dateDocument(document.delivre_le, libelles.langue))}</p>
     </div>
   </section>
   <footer><span>${esc(libelles.signature)}</span></footer>
@@ -104,6 +107,7 @@ const pageDocument = ({ document, ecole, logo, qr, lien, libelles, couleur }) =>
  * navigateur refuse la fenêtre : la page le dit et propose de relancer.
  */
 export const imprimerDocument = async (document, libelles) => {
+  if (document?.statut === 'revoque') throw new Error('DOCUMENT_REVOQUE');
   const ecole = identiteEcole();
   const lien = lienVerification(document.code);
   const [logo, qr] = await Promise.all([
@@ -116,7 +120,8 @@ export const imprimerDocument = async (document, libelles) => {
   fenetre.document.open();
   // Couleur de l'école en filet de tête ; une valeur illisible retombe sur le bleu nuit de la charte
   const couleur = /^#[0-9a-f]{3,8}$/i.test(String(ecole.couleur_principale ?? '')) ? ecole.couleur_principale : '#001861';
-  const ecoleImprimee = document.releve_academique ? { ...ecole, ...document.ecole } : ecole;
+  const ecoleFigee = document.ecole && (document.ecole.nom || document.ecole.nom_court) ? document.ecole : null;
+  const ecoleImprimee = document.releve_academique || ecoleFigee ? { ...ecole, ...document.ecole } : ecole;
   fenetre.document.write(pageDocument({ document, ecole: ecoleImprimee, logo, qr, lien, libelles, couleur }));
   fenetre.document.close();
   // Déclenche l'impression après le rendu complet (logo et QR inclus), comme l'export de l'emploi du temps

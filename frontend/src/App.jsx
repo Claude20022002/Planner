@@ -87,6 +87,7 @@ const Enseignements = lazy(() => import('./pages/gestion/Enseignements'));
 
 // ── Emplois du temps (chunk "calendar" — FullCalendar isolé) ─────────────
 const EmploiDuTempsAdmin = lazy(() => import('./pages/emploi-du-temps/EmploiDuTempsAdmin'));
+const StudioPlanification = lazy(() => import('./pages/emploi-du-temps/StudioPlanification'));
 const EmploiDuTempsEnseignant = lazy(() => import('./pages/emploi-du-temps/EmploiDuTempsEnseignant'));
 const EmploiDuTempsEtudiant = lazy(() => import('./pages/emploi-du-temps/EmploiDuTempsEtudiant'));
 
@@ -292,6 +293,13 @@ export default function App() {
           <Route path="/emploi-du-temps/etudiant" element={
             <PrivateRoute requiredRole="etudiant">
               <CalendarPage><EmploiDuTempsEtudiant /></CalendarPage>
+            </PrivateRoute>
+          } />
+
+          {/* Studio de planification, en lecture (EDT-09 E2) : tout compte qui a planning.lire ; le serveur tranche la portée */}
+          <Route path="/planification/studio" element={
+            <PrivateRoute requiredDroit="planning.lire">
+              <AppPage><StudioPlanification /></AppPage>
             </PrivateRoute>
           } />
 

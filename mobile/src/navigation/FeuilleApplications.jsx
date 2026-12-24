@@ -101,7 +101,7 @@ function Groupe({ titre, rubriques, ouvrir, nombres }) {
 export default function FeuilleApplications() {
   const router = useRouter();
   const { t } = useTranslation();
-  const enseignant = roleDuCompte() === 'enseignant';
+  const enseignant = roleDuCompte?.() === 'enseignant';
   const ouverte = useSyncExternalStore(suivreApplications, applicationsOuvertes);
   const [absencesVisibles, setAbsencesVisibles] = useState(true);
   const [projetsVisibles, setProjetsVisibles] = useState(true);

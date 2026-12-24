@@ -85,9 +85,21 @@ test("désactivation : motif, réactivation, programmation, et séances d'un ens
   await expect(ligne).toContainText("Désactivation le");
 
   // Un enseignant avec des séances à venir : l'aperçu les montre, le choix d'annuler est obligatoire
+  // Plus de 50 comptes depuis les données du studio (EDT-09 E2) : la liste est paginée par le serveur
+  // et sa recherche ne filtre que la page affichée ; on avance de page en page jusqu'à l'enseignante
+  const listeUtilisateurs = () => page.waitForResponse((r) => r.url().includes("/api/users?") && r.request().method() === "GET");
   await page.getByRole("combobox", { name: /par page/i }).click();
+  const tailleChargee = listeUtilisateurs();
   await page.getByRole("option", { name: "50" }).click();
+  await tailleChargee;
   const prof = page.getByRole("row").filter({ hasText: enseignante.email });
+  // Attente courte : les lignes s'affichent juste après la réponse du serveur
+  const surCettePage = () => prof.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false);
+  for (let pageSuivante = 0; pageSuivante < 5 && !(await surCettePage()); pageSuivante += 1) {
+    const suivanteChargee = listeUtilisateurs();
+    await page.getByRole("button", { name: /page suivante|next page/i }).click();
+    await suivanteChargee;
+  }
   await prof.getByRole("button", { name: `Désactiver ${enseignante.prenom} ${enseignante.nom}` }).click();
   const fenetreProf = page.getByRole("dialog", { name: new RegExp(`Désactiver ${enseignante.prenom}`) });
   await fenetreProf.getByRole("combobox", { name: /Motif/ }).click();
