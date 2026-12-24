@@ -10,6 +10,8 @@ import { fr as justificatifsFr, en as justificatifsEn } from './justificatifs/te
 import { fr as refusFr, en as refusEn } from './refus/textes.js';
 import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.js';
 import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
+import { fr as classesFr, en as classesEn } from './classes/textes.js';
+import { fr as directFr, en as directEn } from './direct/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -40,6 +42,8 @@ const fr = {
       projets: { titre: 'Mes projets', aide: 'Projets de vos cours et de l’année, leurs jalons et leurs pièces' },
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
+      classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs élèves' },
+      direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -789,6 +793,8 @@ const en = {
       projets: { titre: 'My projects', aide: 'Projects for your courses and the year, their milestones and files' },
       idees: { titre: 'Project ideas', aide: 'Ideas from the school, and yours' },
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
+      classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
+      direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
@@ -1530,7 +1536,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1546,7 +1552,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

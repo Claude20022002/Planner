@@ -1,11 +1,12 @@
-// Rôle : une épreuve publiée, la liste par date, et le détail Module → Matière → Épreuves. Aucun rang.
+// Rôle : une épreuve publiée, la liste par date, et le détail Module → Matière → Épreuves, en crédits ou en coefficients (MOB-21 B1). Aucun rang, aucun recalcul.
 import { Text, View } from 'react-native';
 import Appui from '../ui/Appui';
 import Groupe from '../ui/Groupe';
 import PastilleStatut from '../ui/PastilleStatut';
 import { LigneModule } from './TeteSemestre';
 import {
-  creditsPublication, dateCivile, decisionPublication, moyennePublication, moyenneSurEchelle, noteSurBareme,
+  coefficientPublication, creditsPublication, dateCivile, decisionPublication, moyennePublication, moyenneSurEchelle,
+  noteSurBareme,
 } from './phrasesResultat';
 import { formaterNombreEvaluation, groupesParDate } from './resultatsApi';
 import { remplir } from './textes';
@@ -66,11 +67,15 @@ export function ListeEpreuves({ epreuves, tx, langue, onOuvrir }) {
   ));
 }
 
-function MatierePubliee({ matiere, tx, langue, echelle }) {
+/** Une ligne de texte, absente si vide : un coefficient manquant ne laisse pas de trou. */
+const Ligne = ({ children }) => (children ? <Text className="font-texte text-base text-lettre">{children}</Text> : null);
+
+function MatierePubliee({ matiere, tx, langue, echelle, coefficients }) {
   return (
     <View className="gap-1">
       <Text accessibilityRole="header" className="font-demi text-base text-lettre">{remplir(tx.matiereLibelle, { libelle: matiere.libelle })}</Text>
       <Text className="font-texte text-base text-lettre">{ligneMoyenne(matiere.moyenne, echelle, tx, langue)}</Text>
+      {coefficients ? <Ligne>{coefficientPublication(matiere.coefficient, tx, langue)}</Ligne> : null}
       <PastilleStatut>{decisionPublication(matiere.etat, tx, tx.etatsLigne)}</PastilleStatut>
       <Text accessibilityRole="header" className="font-demi text-sm text-lettre">{tx.epreuves}</Text>
       {matiere.epreuves?.length ? matiere.epreuves.map((ligne) => (
@@ -80,8 +85,12 @@ function MatierePubliee({ matiere, tx, langue, echelle }) {
   );
 }
 
-/** Détail d'un semestre. Historique : liste plate et la mention, sans épreuve inventée. */
+/**
+ * Détail d'un semestre. Historique : liste plate et la mention, sans épreuve inventée.
+ * En coefficients, le coefficient remplace les crédits du module et s'ajoute à chaque matière.
+ */
 export function DetailNotes({ publication, tx, langue }) {
+  const coefficients = publication.mode_affichage_resultats === 'coefficients';
   if (publication.format !== 'unites') {
     return (
       <View className="gap-3">
@@ -92,7 +101,9 @@ export function DetailNotes({ publication, tx, langue }) {
               key={ligne.id_module}
               libelle={ligne.libelle}
               note={moyennePublication(ligne.moyenne, tx, langue)}
-              credits={creditsPublication(ligne.credits_acquis, tx, langue)}
+              credits={coefficients
+                ? coefficientPublication(ligne.coefficient, tx, langue)
+                : creditsPublication(ligne.credits_acquis, tx, langue)}
               etat={decisionPublication(ligne.etat, tx, tx.etatsModule)}
             />
           ))}
@@ -107,12 +118,19 @@ export function DetailNotes({ publication, tx, langue }) {
           <Text accessibilityRole="header" className="font-demi text-base text-lettre">{remplir(tx.uniteLibelle, { libelle: unite.libelle })}</Text>
           <Text className="font-texte text-base text-lettre">{ligneMoyenne(unite.moyenne, publication.echelle, tx, langue)}</Text>
           <PastilleStatut>{decisionPublication(unite.etat, tx, tx.etatsLigne)}</PastilleStatut>
-          <Text className="font-texte text-base text-lettre">{remplir(tx.creditsSurTotal, {
+          <Ligne>{coefficients ? coefficientPublication(unite.coefficient, tx, langue) : remplir(tx.creditsSurTotal, {
             acquis: formaterNombreEvaluation(unite.credits_acquis, langue),
             total: formaterNombreEvaluation(unite.credits, langue),
-          })}</Text>
+          })}</Ligne>
           {(unite.matieres || []).map((matiere) => (
-            <MatierePubliee key={matiere.id_module} matiere={matiere} tx={tx} langue={langue} echelle={publication.echelle} />
+            <MatierePubliee
+              key={matiere.id_module}
+              matiere={matiere}
+              tx={tx}
+              langue={langue}
+              echelle={publication.echelle}
+              coefficients={coefficients}
+            />
           ))}
         </View>
       ))}
