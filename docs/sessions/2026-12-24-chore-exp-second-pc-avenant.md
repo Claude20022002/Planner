@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Fait par | Claude Code (Opus 5.5), session dédiée au second PC |
+| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir ») |
 | Chantier | EXP (bloc A, « Héberger une école seule ») |
 | Dossier de travail | `..\travaux-planner\exp-second-pc-avenant` |
 | Dernier commit | celui de cette fiche |
@@ -75,6 +75,27 @@ Pas lancés :
 - l'intégration et les parcours sur le PC (vérification 10 de l'avenant) ;
 - le banc court d'EDT-03 à 960 étudiants.
 
+## Reprise du soir (22 h 33 à 22 h 55, heure du portable)
+
+**Sessions en double** : deux autres sessions avaient touché au PC ce soir. [eac518] confirme son arrêt définitif : aucun tunnel, aucun processus, aucun commit en attente. [d0413a] n'est plus listée, et son serveur de l'essai (PID 2336) n'existe plus. **Le chef a tranché : cette session continue** (outil de questions, vers 22 h 37).
+
+**Liste validée par le chef** (outil de questions, vers 22 h 37), sans rien changer sur le PC : (a) rouvrir le tunnel 18080 ; (b) lire `/health` par le tunnel ; (c) relancer le serveur de l'essai iPhone ; (d) relancer la génération du S1 de la démonstration. **Ce soir, l'étape 1 seulement.**
+
+| Contrôle | Résultat |
+|---|---|
+| Tunnel 18080 | rouvert ; `/health` 200, `UP` |
+| Tâche `Planner-solveur` (lecture seule) | « En cours », mode « Interactif/Arrière-plan », c'est-à-dire avec mot de passe enregistré, et non S4U |
+| Jeton du `.env` de l'essai | identique à `SOLVER_TOKEN_PC_CALCUL` (comparaison sans affichage) |
+| Serveur de l'essai | lancé sur le port 5000, base jetable du port 3390 |
+| Horloges | le PC et le portable concordent, à l'aller-retour SSH près. Le PC affiche l'heure du Maroc (UTC+1), le portable UTC. |
+| Démarrage du solveur | 16,95 s au dernier lancement de la tâche (journal) |
+| **Génération du S1** (session 2, 120 s) | **échec, même cause** : « Service de génération injoignable ». Préparation 6 s, puis le client abandonne au bout de ses 15 s (`DELAI_MS`), soit 21,1 s en tout. |
+| Ce que le solveur a fait de la demande | il a commencé à la traiter environ **80 s** après son envoi, puis l'a résolue seul, pour rien : 265 séances, 125 s, construction inachevée (57 pas), −18 dur / −13 souple |
+
+**Constat** : le démarrage n'est plus en cause (17 s). C'est l'acceptation du problème par le solveur du PC qui prend environ 80 s, bien plus que les 15 s du client. De plus, la construction avance moins vite que lors du premier essai (57 pas en 125 s contre 134). Comprendre pourquoi demanderait de regarder la charge et l'alimentation du PC, hors de `C:\calculs\`. L'avenant ne le permet pas sans l'accord du chef et de Whissy : rien n'a été regardé au-delà.
+
+Aucun code n'a été changé : le délai du client sort du plan validé.
+
 ## Écarts avec le plan
 
 - **Propriétaire** : le PC est celui de Whissy, pas du chef. Son accord est rapporté par le chef et noté dans l'avenant.
@@ -91,18 +112,21 @@ Pas lancés :
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Whissy se sert-il de Docker Desktop dans sa propre session ? | S'il ne s'en sert pas ou rarement, garder A1 (Docker dans la session du compte standard) | au chef |
+| 1 | Whissy se sert-il de Docker Desktop dans sa propre session ? | S'il ne s'en sert pas ou rarement, garder A1 (Docker dans la session du compte standard) | **tranchée** (chef, vers 22 h 37) : non ou rarement, A1 est gardée |
 | 2 | Combien de cœurs donner aux bancs ? Le PC a 16 processeurs logiques. | Jusqu'à 12 fils de calcul pour les bancs, en gardant 4 cœurs pour Whissy ; plusieurs calculs en parallèle plutôt que plus de fils par calcul (P1 est sortie NON FAVORABLE ce soir) | au chef et à l'équipe 3 « Solveur » |
 | 3 | Les mesures de MOT-14 passent-elles du serveur de production à ce PC ? | Oui, plus aucun banc long sur la production (proposition 4 du plan d'origine) | au chef |
-| 4 | Le commit `a45613cd` contient le nom du compte standard (corrigé dans cette fiche). Faut-il réécrire l'historique avant le push ? | Non : c'est un nom générique, sans adresse ni secret | au chef |
+| 4 | Le commit `a45613cd` contient le nom du compte standard (corrigé dans cette fiche). Faut-il réécrire l'historique avant le push ? | Non : c'est un nom générique, sans adresse ni secret. La branche est d'ailleurs déjà sur GitHub. | au chef |
+| 5 | Le solveur du PC met environ 80 s à accepter un problème, alors que le client du backend abandonne au bout de 15 s. Que faire ? | Un plan court à part : un délai propre au lancement d'un calcul (`POST /timetables`), réglable par une variable d'environnement et plus long que 15 s par défaut, avec son test de régression. Les autres appels gardent 15 s. | au chef |
+| 6 | Peut-on regarder sur le PC, hors de `C:\calculs\`, la charge du processeur et l'alimentation (secteur ou batterie, mode d'énergie) pendant un calcul ? C'est pour comprendre la lenteur : 80 s d'acceptation, construction deux fois plus lente qu'au premier essai. | Oui, en lecture seule, pendant un seul essai et sans lister les processus de Whissy. Il faut l'accord de Whissy, rapporté par le chef. | au chef |
 
 ## État laissé
 
-- Pour `suivi.md` (le coordinateur le reporte) : second PC de calcul → **installé** (accès, outils, solveur au démarrage, tunnel et jeton vérifiés) ; restent l'essai de génération, l'intégration et les parcours sur le PC, puis le premier banc.
+- Pour `suivi.md` (le coordinateur le reporte) : second PC de calcul → **installé** (accès, outils, solveur au démarrage, tunnel et jeton vérifiés) ; la génération d'essai échoue encore, parce que le solveur met environ 80 s à accepter le problème et le client n'attend que 15 s (questions 5 et 6). Restent ensuite l'intégration et les parcours sur le PC, puis le premier banc.
 - **Le coordinateur doit inscrire dans `decisions.md`** :
   - le visa de l'avenant 1 (24 déc., 18 h 47) ;
   - l'accord du propriétaire du PC ;
-  - le choix « cette session continue » après la session en double (chef, 24 déc.).
+  - le choix « cette session continue » après la session en double (chef, 24 déc.), puis de nouveau vers 22 h 37 pour la session de reprise ;
+  - la réponse à la question 1 : Docker Desktop reste dans la session du compte standard (A1).
 - **Sur le portable**, ces processus tournent encore et s'arrêtent avec cette session :
   - le serveur de l'essai (port 5000) ;
   - le tunnel SSH 18080.
@@ -110,7 +134,7 @@ Pas lancés :
 
 ## Reste à faire, dans l'ordre
 
-1. Rouvrir le tunnel, relancer le serveur de l'essai iPhone, puis relancer la génération de la démonstration sur le solveur, désormais à 17 s de démarrage. Si le solveur met encore plus de 15 s à accepter le problème, le noter : c'est le délai du client (`DELAI_MS`), à traiter dans un plan à part.
+1. ~~Rouvrir le tunnel, relancer le serveur de l'essai iPhone, puis relancer la génération de la démonstration.~~ Fait à la reprise du soir : la génération échoue toujours, parce que le solveur met environ 80 s à accepter le problème. Ensuite, selon les réponses aux questions 5 et 6 : écrire le plan court du délai de lancement, puis le faire viser ; regarder la lenteur du PC si Whissy l'accepte ; relancer enfin la génération.
 2. Essai iPhone du chef : ouvrir le pare-feu du portable (Wi-Fi en Privé, règle sur les ports 5000 et 8081), lancer Expo, se connecter avec un compte étudiant de démonstration.
 3. Sur le PC : une suite d'intégration (base MySQL jetable sur `127.0.0.1`), puis les parcours ; comparer au portable sur le même commit (vérifications 9 et 10).
 4. Premier banc court (EDT-03 à 960 étudiants), puis répondre aux questions 2 et 3 avec l'équipe 3 « Solveur ».
@@ -119,9 +143,10 @@ Pas lancés :
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\exp-second-pc-avenant" push -u origin chore/exp-second-pc-avenant
-gh pr create --base main --head chore/exp-second-pc-avenant --title "EXP : avenant 1 du second PC de calcul (solveur par tunnel, Docker, parcours)" --fill
+git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\exp-second-pc-avenant" push origin chore/exp-second-pc-avenant
 ```
+
+La PR #672 existe déjà ; le push la met à jour.
 
 ## Prompt de reprise
 
@@ -139,16 +164,22 @@ par powershell -EncodedCommand. Son adresse, ses comptes et son jeton restent ho
 dépôt.
 Fait : accès par clé seule sur Tailscale ; outils ; clone ; solveur lancé par la tâche
 Planner-solveur au démarrage, sur 127.0.0.1:8080, démarrage en 17 s ; tunnel 18080 et
-jeton vérifiés.
+jeton vérifiés. Reprise du soir : la génération du S1 de la démonstration échoue encore.
+Le solveur met environ 80 s à accepter le problème, alors que le client du backend
+(DELAI_MS, services/generation/timefold/solveurClient.js) n'attend que 15 s.
+Docker Desktop reste dans la session du compte standard (A1, chef).
 Pièges : un processus lancé par SSH meurt à la déconnexion ; une tâche interactive reste
-figée ; le PC ne lance la tâche que sur secteur.
-Reste : rouvrir le tunnel
-(ssh -N -L 18080:127.0.0.1:8080 pc-calcul), relancer le backend de l'essai iPhone
-(..\travaux-planner\essai-iphone\backend, node server.js, base jetable sur le port 3390),
-relancer la génération du S1 de la démonstration ; puis l'intégration et les parcours sur
-le PC, le banc court d'EDT-03 et la vérification depuis un autre réseau.
-Questions en attente : Docker de Whissy, cœurs donnés aux bancs, mesures MOT-14 sur ce PC
-plutôt que sur la production, historique de a45613cd.
+figée ; le PC ne lance la tâche que sur secteur ; le PC affiche l'heure du Maroc, le
+portable UTC ; ne rien lire hors de C:\calculs\ sur le PC.
+Reste : selon les questions 5 et 6 de la fiche, écrire le plan court du délai de
+lancement d'un calcul et le faire viser, puis regarder la lenteur du PC si Whissy
+l'accepte. Pour l'essai : tunnel (ssh -N -L 18080:127.0.0.1:8080 pc-calcul), backend de
+l'essai (..\travaux-planner\essai-iphone\backend, node server.js, base jetable sur le port
+3390, admin fictif du seed, en-tête X-Client: mobile), puis relancer la génération du S1
+(id_periode 1). Ensuite l'intégration et les parcours sur le PC, le banc court d'EDT-03
+et la vérification depuis un autre réseau.
+Questions en attente : cœurs donnés aux bancs, mesures MOT-14 sur ce PC plutôt que sur la
+production, historique de a45613cd, délai de lancement (5), lecture de la charge du PC (6).
 Règles : rien sur le PC sans l'accord du chef ; pas de code hors du plan validé ;
 questions avant toute supposition ; fiche de session à jour en fin de session ;
 suivi.md non modifié ; jamais de git push ; pas de co-auteur.
