@@ -1,6 +1,6 @@
 // Efface l'identité et les données liées lors de l'anonymisation d'un compte désactivé.
 import { Op } from "sequelize";
-import { AbonnementCalendrier, AppareilEtudiant, DemandeDocument, Desactivation, DocumentDelivre, Enseignant, Etudiant, MfaCodeSecours, Users } from "../../models/index.js";
+import { AbonnementCalendrier, AppareilEtudiant, DemandeDocument, Desactivation, DocumentDelivre, Enseignant, Etudiant, FicheEnseignant, MfaCodeSecours, Users } from "../../models/index.js";
 import { TYPE_ATTESTATION_TRAVAIL } from "../../../shared/documents.js";
 import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -10,6 +10,7 @@ import { journaliser } from "../journalSecurite.js";
 import { effacerCopiesDe } from "../devoirs/purgerFichiers.js";
 import { effacerJustificatifsDe } from "../absences/conservation.js";
 import { conditionTypeDocument } from "../documents/porteeRegistre.js";
+import { effacerObjetCv } from "../enseignants/cv.js";
 import { compteOuErreur } from "./regles.js";
 
 /**
@@ -41,6 +42,8 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
             where: { id_user: user.id_user, [Op.and]: [conditionTypeDocument(Op.eq, TYPE_ATTESTATION_TRAVAIL)] },
             transaction,
         });
+        const fiche = await FicheEnseignant.findByPk(user.id_user, { transaction });
+        await effacerObjetCv(fiche);
         await effacerContributionsQuestions(idUser, { transaction });
         await Users.update(
             {
@@ -61,6 +64,7 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
         );
         await Etudiant.update({ numero_etudiant: `ANON-${user.id_user}` }, { where: { id_user: user.id_user }, transaction });
         await Enseignant.update({ bureau: null, entreprise: null }, { where: { id_user: user.id_user }, transaction });
+        await FicheEnseignant.destroy({ where: { id_user: user.id_user }, transaction });
         await MfaCodeSecours.destroy({ where: { id_user: user.id_user }, transaction });
         await AppareilEtudiant.destroy({ where: { id_user: user.id_user }, transaction });
         await AbonnementCalendrier.destroy({ where: { id_user: user.id_user }, transaction });

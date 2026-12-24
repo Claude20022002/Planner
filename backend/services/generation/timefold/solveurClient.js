@@ -1,36 +1,26 @@
-/**
- * Client du service de calcul (`solver/`), joignable seulement par Planner.
- * SOLVER_URL : http://solver:8080 dans docker-compose, http://localhost:8080 en local.
- * SOLVER_TOKEN : jeton partagé (32 caractères au moins), envoyé dans X-Solver-Token ; le
- * service refuse tout appel sans lui.
- */
+// Appelle le solveur interne avec SOLVER_URL et SOLVER_TOKEN.
+import { annulerReponse, identifiantValide, lancementValide, lireReponseSolveur, reponseInvalide, serialiserProbleme, SolveurIndisponible, verifierArret, verifierEtat } from "./budgetSolveur.js";
+export { SolveurIndisponible };
 
 const base = () => (process.env.SOLVER_URL || "http://localhost:8080").replace(/\/$/, "");
 const DELAI_MS = 15_000;
-
-export class SolveurIndisponible extends Error {
-    constructor(message) {
-        super(message);
-        this.status = 503;
-    }
-}
 
 const appeler = async (chemin, options = {}) => {
     let reponse;
     try {
         reponse = await fetch(`${base()}${chemin}`, {
             ...options,
+            redirect: "error",
             signal: AbortSignal.timeout(DELAI_MS),
             headers: { "Content-Type": "application/json", "X-Solver-Token": process.env.SOLVER_TOKEN || "", ...(options.headers || {}) },
         });
     } catch (error) {
-        // Détail technique dans les journaux du serveur seulement (adresse interne du service)
-        console.error(`[solveur] ${base()}${chemin} : ${error.cause?.code || error.name}`);
+        console.error(`[solveur] Transport indisponible : ${error.cause?.code || error.name}`);
         throw new SolveurIndisponible("Service de génération injoignable : vérifiez qu'il est démarré");
     }
-    const corps = await reponse.json().catch(() => ({}));
     if (!reponse.ok) {
-        console.error(`[solveur] ${chemin} : HTTP ${reponse.status} ${corps.erreur ?? ""}`);
+        annulerReponse(reponse);
+        console.error(`[solveur] HTTP ${reponse.status}`);
         const message =
             reponse.status === 401 || reponse.status === 503
                 ? "Service de génération mal configuré (jeton SOLVER_TOKEN)"
@@ -39,21 +29,28 @@ const appeler = async (chemin, options = {}) => {
                   : `Service de génération : erreur ${reponse.status}`;
         throw new SolveurIndisponible(message);
     }
-    return corps;
+    return lireReponseSolveur(reponse);
 };
 
 /** Lance un calcul ; renvoie { id, dureeSecondes }. */
-export const lancerCalcul = (probleme) => appeler("/timetables", { method: "POST", body: JSON.stringify(probleme) });
+export const lancerCalcul = async (probleme) => {
+    const corps = await appeler("/timetables", { method: "POST", body: serialiserProbleme(probleme) });
+    if (lancementValide(corps)) return corps;
+    if (identifiantValide(corps?.id)) await arreterCalcul(corps.id).catch(() => {});
+    throw reponseInvalide();
+};
 
 /** État du calcul : statut (SOLVING_ACTIVE, NOT_SOLVING, ECHEC…), score, leçons placées, violations. */
-export const etatCalcul = (id) => appeler(`/timetables/${encodeURIComponent(id)}`);
-
-export const arreterCalcul = (id) => appeler(`/timetables/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const etatCalcul = async (id) => verifierEtat(await appeler(`/timetables/${encodeURIComponent(id)}`), id);
+/** Demande l'arrêt du calcul en conservant sa meilleure solution. */
+export const arreterCalcul = async (id) => verifierArret(await appeler(`/timetables/${encodeURIComponent(id)}`, { method: "DELETE" }), id);
 
 /** Supervision (lot ME-21) : le service répond-il sur /health (public, sans jeton) ? Délai court. */
 export const solveurJoignable = async () => {
     try {
-        return (await fetch(`${base()}/health`, { signal: AbortSignal.timeout(3000) })).ok;
+        const reponse = await fetch(`${base()}/health`, { redirect: "error", signal: AbortSignal.timeout(3000) });
+        annulerReponse(reponse);
+        return reponse.ok;
     } catch {
         return false;
     }
@@ -71,12 +68,14 @@ export const attendreSolution = async (id, { dureeSecondes = 60, intervalleMs = 
     for (;;) {
         const etat = await etatCalcul(id);
         if (surProgression) await surProgression(etat);
-        if (etat.statut === "ECHEC") throw new Error("Le calcul a échoué");
+        if (etat.statut === "ECHEC") throw new SolveurIndisponible("Le calcul a échoué.", "SOLVEUR_CALCUL_ECHOUE");
         if (etat.statut === "NOT_SOLVING" && etat.score) return etat;
         if (Date.now() > limite) {
             await arreterCalcul(id).catch(() => {});
             await attendre(intervalleMs);
-            return etatCalcul(id);
+            const dernierEtat = await etatCalcul(id);
+            if (dernierEtat.statut !== "ECHEC" && dernierEtat.score) return dernierEtat;
+            throw reponseInvalide();
         }
         await attendre(intervalleMs);
     }

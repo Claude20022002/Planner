@@ -91,7 +91,6 @@ import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 // Import des middlewares
 import {
     logger,
-    errorLogger,
     securityHeaders,
     customSecurityHeaders,
     apiRateLimiter,
@@ -100,6 +99,7 @@ import {
     optionalAuth,
 } from "./middleware/index.js";
 import { choisirEtablissement } from "./middleware/etablissementMiddleware.js";
+import { creerQuotaLecture } from "./middleware/quotaLecture.js";
 import { authenticateToken } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -140,6 +140,7 @@ app.use(
     })
 );
 
+app.use(creerQuotaLecture());
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
 app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
@@ -302,11 +303,8 @@ app.get("/health", (req, res) => {
 // Route non trouvée (404)
 app.use(notFound);
 
-// Logger d'erreurs
+// Gestion des erreurs
 app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
-app.use(errorLogger);
-
-// Gestionnaire d'erreurs global
 app.use(errorHandler);
 
 export default app;

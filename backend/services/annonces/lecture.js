@@ -34,14 +34,12 @@ const ATTRIBUTS_PIECE = ["nom", "type_mime", "taille"];
 /** Métadonnées de la pièce jointe pour l’API. */
 export const pieceVue = (p) => (p ? { nom: p.nom, type: p.type_mime, taille: p.taille } : null);
 
-/** Annonces reçues, de la plus récente à la plus ancienne, avec le nombre de non-lues. */
-export const annoncesRecues = async (user, { limite = 50 } = {}) => {
+const chargerAnnoncesRecues = async (idUser, { limite = 50, filtreAnnonce } = {}) => {
+    const annonceIncluse = { model: Annonce, as: "annonce", required: true, where: filtreAnnonce };
     const liens = await AnnonceDestinataire.findAll({
-        where: { id_user: user.id_user },
+        where: { id_user: idUser },
         include: [{
-            model: Annonce,
-            as: "annonce",
-            required: true,
+            ...annonceIncluse,
             include: [
                 { model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR },
                 { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE },
@@ -50,8 +48,17 @@ export const annoncesRecues = async (user, { limite = 50 } = {}) => {
         order: [[{ model: Annonce, as: "annonce" }, "createdAt", "DESC"]],
         limit: Math.min(Math.max(Number(limite) || 50, 1), 200),
     });
+    const nonLues = await AnnonceDestinataire.count({
+        where: { id_user: idUser, lu_le: null },
+        ...(filtreAnnonce && { include: [annonceIncluse] }),
+    });
+    return { liens, nonLues };
+};
+
+/** Annonces reçues, de la plus récente à la plus ancienne, avec le nombre de non-lues. */
+export const annoncesRecues = async (user, options = {}) => {
+    const { liens, nonLues } = await chargerAnnoncesRecues(user.id_user, options);
     const libelle = await libellesCibles(liens.map((l) => l.annonce));
-    const nonLues = await AnnonceDestinataire.count({ where: { id_user: user.id_user, lu_le: null } });
     return {
         non_lues: nonLues,
         annonces: liens.map(({ annonce: a, lu_le }) => ({
