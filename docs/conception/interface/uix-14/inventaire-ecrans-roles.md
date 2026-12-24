@@ -60,6 +60,8 @@ Tirées du § 4.7 du plan et de la charte. Elles valent pour chaque ligne du § 
 - Propriétés logiques seules ; page juste en `dir="rtl"` à 320, 390 et 1 280 px sans défilement horizontal (RI-23, RI-41 à RI-43). Heures et adresses en `dir="ltr"`, noms dans `<bdi>`.
 - Textes en français, en anglais et en arabe, aucune chaîne en dur (RI-24 à RI-28).
 
+**Mesure des maquettes de #632 (24 déc., 1 h 35).** axe-core 4.10 (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) par Playwright, sur les 13 pages, à 390 et 1 280 px, en `ltr` puis en `dir="rtl"` : **aucune violation, aucun débordement horizontal** (52 passages). Les écarts du § 2 sont des écarts au plan, pas à l'accessibilité.
+
 ## 5. Questions au chef
 
 | N° | Question | Proposition |
