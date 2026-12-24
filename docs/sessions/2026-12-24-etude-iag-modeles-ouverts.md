@@ -78,12 +78,14 @@ Deux constats faits dans le code en écrivant le § 7.1 bis, à la demande du co
 
 ## État laissé
 
-- État pour `suivi.md` (le coordinateur le reporte) : étude des modèles d'IA ouverts → **écrite, à relire par le coordinateur, puis aux questions du chef** ; branche `etude/iag-modeles-ouverts`, non poussée.
+- État pour `suivi.md` (le coordinateur le reporte) : étude des modèles d'IA ouverts → **relue et poussée par le coordinateur, aux dix questions du chef** ; branche `etude/iag-modeles-ouverts` poussée à `26b7b2c1` (vérifié le 24 déc. à 10 h 28), pas encore dans `main`, pas de PR.
+- Vérification demandée le 24 déc. à 10 h 25 par le coordinateur « Coordination Planner, PR #557 », faite à 10 h 28 : sections 0 à 14 présentes, dix questions au § 12 avec chacune sa proposition, `git status` vide.
+- L'étape 2 d'IAG-02, que ce coordinateur demandait aussi, **n'a pas été commencée ici** (AGENTS.md, point 13 : conversation déjà résumée, autre fonction). Le coordinateur garde le prompt de départ que je lui ai envoyé, pour une nouvelle session que le chef ouvrira.
 - Le fichier du module IAG n'a pas changé : l'étude ne modifie rien de ce qui existe.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture faite et branche poussée par le coordinateur (24 déc., 1 h 33, à `1b47e145`) ; reste à pousser cette mise à jour de la fiche, puis la PR, que le chef ouvre s'il le veut.
+1. Relecture faite et branche poussée par le coordinateur (1 h 33, puis `26b7b2c1`). Reste à pousser ce dernier commit de la fiche, puis la PR, que le chef ouvre s'il le veut.
 2. Réponses du chef aux dix questions du § 12. Le coordinateur les reporte dans `decisions.md`.
 3. Si la question 2 est acceptée : le chef joue le banc (étude 21, annexe A, plus le § 11 de cette étude) et remplit les résultats.
 4. Si la question 8 est acceptée : le coordinateur inscrit U6 et U7 comme pistes dans `IAG-ia.md`.
@@ -91,7 +93,7 @@ Deux constats faits dans le code en écrivant le § 7.1 bis, à la demande du co
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-modeles-ouverts" push -u origin etude/iag-modeles-ouverts
+git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\iag-modeles-ouverts" push origin etude/iag-modeles-ouverts
 gh pr create --repo Claude20022002/Planner --base main --head etude/iag-modeles-ouverts --title "IAG : étude des modèles d'IA ouverts et gratuits (décembre 2026)" --fill
 ```
 
