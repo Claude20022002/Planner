@@ -1,8 +1,10 @@
-// ADM-01 lot d (plan, § 8) : la garde des pages du site lit la matrice du serveur, jamais une copie divergente.
+// ADM-01 lot d (plan, § 8) : la garde des pages et la grille du site lisent la matrice du serveur, jamais une copie divergente.
 import { CODES_ROLES, ROLES_PERSONNEL } from "../../services/habilitations/codes.js";
 import { DROITS, droitsDe } from "../../services/habilitations/matrice.js";
 import { DROITS_PAGES, ROLES_PERSONNEL as PERSONNEL_DU_SITE } from "../../../frontend/src/components/layouts/navigation/droitsPages.js";
 import { pageOuverte } from "../../../frontend/src/utils/droits.js";
+import { construireApplications } from "../../../frontend/src/components/applications/catalogue.js";
+import { RUBRIQUES } from "../../../frontend/src/components/layouts/navigation/rubriques.js";
 import { compte } from "../habilitations/compte.js";
 
 /** Le compte tel que /auth/me le rend au site : ses rôles et les droits que la matrice lui donne. */
@@ -80,4 +82,42 @@ test("un compte « admin » repris (les huit rôles du personnel) garde toutes l
 test("une page nommée mais absente de la table reste fermée", () => {
     expect(pageOuverte(seul("direction"), "/gestion/inconnue")).toBe(false);
     expect(pageOuverte(seul("direction"), null)).toBe(true);
+});
+
+// Catalogue (d2) : la grille de chaque compte, calculée par la matrice ; la Bibliothèque de l'école ouverte
+const ROLES_SEULS = ["admin_systeme", "direction", "scolarite", "resp_pedagogique", "resp_planification", "resp_salles",
+    "comptabilite", "enseignant", "intervenant", "etudiant", "vie_scolaire", "observateur"];
+const grille = (user) => construireApplications({ ...user, bibliotheque_active: true }, RUBRIQUES);
+const ids = (user) => grille(user).map((a) => a.id);
+const APPLICATION_DU_ROLE = { admin_systeme: "systeme", resp_pedagogique: "pedagogie", resp_planification: "planification",
+    resp_salles: "salles", intervenant: "enseignant", observateur: "observation" };
+
+test("un compte d'un seul rôle a son application en tête de la grille", () => {
+    for (const role of ROLES_SEULS) expect([role, ids(seul(role))[0]]).toEqual([role, APPLICATION_DU_ROLE[role] ?? role]);
+});
+
+test("une adresse n'apparaît qu'une fois dans la grille d'un compte, quels que soient ses rôles", () => {
+    for (const user of [...ROLES_SEULS.map((r) => seul(r)), vuParLeSite(ROLES_PERSONNEL, [ecole("resp_pedagogique"), ecole("resp_planification")])]) {
+        const chemins = grille(user).flatMap((a) => a.rubriques.map((r) => r.path));
+        expect(chemins.length).toBe(new Set(chemins).size);
+    }
+});
+
+test("l'observateur ne voit ni la scolarité, ni la vie scolaire ; l'étudiant, aucune application du personnel", () => {
+    expect(ids(seul("observateur"))).not.toEqual(expect.arrayContaining(["scolarite"]));
+    expect(ids(seul("observateur"))).not.toContain("vie_scolaire");
+    expect(ids(seul("etudiant"))).toEqual(["etudiant", "bibliotheque"]);
+    expect(ids(seul("intervenant"))).toEqual(["enseignant", "bibliotheque"]);
+});
+
+test("un compte « admin » repris retrouve chaque entrée du menu de l'administration d'avant, une fois", () => {
+    const admin = vuParLeSite(ROLES_PERSONNEL, [ecole("resp_pedagogique"), ecole("resp_planification")]);
+    const chemins = grille(admin).flatMap((a) => a.rubriques.map((r) => r.path));
+    const menuDAvant = ["/dashboard/admin", "/annonces", "/offres-stage", "/conventions-stage", "/gestion/preparation", "/gestion/emplois-du-temps",
+        "/gestion/demandes-report", "/gestion/conflits", "/gestion/generation-automatique", "/gestion/imprevus", "/reservations", "/gestion/examens",
+        "/gestion/suivi", "/gestion/signalements-presence", "/statistiques", "/gestion/filieres", "/gestion/groupes", "/gestion/cours",
+        "/gestion/enseignements", "/gestion/utilisateurs", "/gestion/journal-securite", "/gestion/enseignants", "/gestion/etudiants",
+        "/gestion/calendrier", "/gestion/campus", "/gestion/salles", "/gestion/creneaux", "/gestion/configuration", "/gestion/identite"];
+    expect(menuDAvant).toHaveLength(29);
+    expect(menuDAvant.filter((c) => !chemins.includes(c))).toEqual([]);
 });

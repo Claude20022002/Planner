@@ -27,33 +27,53 @@ export default {
   "navigation": "Applications disponibles",
   "compte": "Votre compte",
   "externe": "Service externe",
-  "planning": {
-    "titre": "Emploi du temps",
-    "resume": "Séances, organisation et suivi du quotidien."
+  "systeme": {
+    "titre": "Administration système",
+    "resume": "Comptes, journal de sécurité et identité de l’école."
+  },
+  "direction": {
+    "titre": "Direction",
+    "resume": "Tableau d’aujourd’hui, statistiques et configuration."
+  },
+  "scolarite": {
+    "titre": "Scolarité",
+    "resume": "Dossiers étudiants, demandes, documents et stages."
   },
   "pedagogie": {
-    "titre": "Enseignements",
-    "resume": "Classes, matières et espace de cours."
+    "titre": "Pédagogie",
+    "resume": "Filières, groupes, cours, enseignements et suivi."
   },
-  "personnes": {
-    "titre": "Personnes",
-    "resume": "Comptes, enseignants et étudiants."
+  "planification": {
+    "titre": "Planification",
+    "resume": "Emplois du temps, génération, conflits et examens."
   },
-  "etablissement": {
-    "titre": "Établissement",
-    "resume": "Calendrier, salles et configuration."
+  "salles": {
+    "titre": "Salles",
+    "resume": "Campus, salles et réservations."
   },
-  "annonces": {
-    "titre": "Annonces",
-    "resume": "Les informations partagées avec votre école."
+  "comptabilite": {
+    "titre": "Comptabilité",
+    "resume": "Heures réalisées et export des vacataires."
   },
-  "activites": {
-    "titre": "Quiz et jeux",
-    "resume": "Créer, partager et participer aux activités."
+  "enseignant": {
+    "titre": "Espace enseignant",
+    "resume": "Emploi du temps, groupes, appel, quiz et service."
   },
   "bibliotheque": {
     "titre": "Bibliothèque",
     "resume": "Retrouver les documents et supports de cours."
+  },
+  "etudiant": {
+    "titre": "Portail étudiant",
+    "resume": "Emploi du temps, cours, quiz, examens et carrière."
+  },
+  "vie_scolaire": {
+    "titre": "Vie scolaire",
+    "resume": "Signalements de présence et téléphones à changer."
+  },
+  "observation": {
+    "titre": "Observation",
+    "resume": "Emplois du temps, enseignements et heures, en lecture."
   },
   "resultats_one": "{{count}} application disponible",
   "resultats_other": "{{count}} applications disponibles"

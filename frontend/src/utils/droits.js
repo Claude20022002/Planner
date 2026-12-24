@@ -5,15 +5,26 @@
 import { DROITS_PAGES } from '../components/layouts/navigation/droitsPages.js';
 
 /**
- * Droits de préparation des emplois du temps (phase P3) : l'administration sur toutes les
- * filières, un enseignant responsable de filière sur les siennes (user.responsabilites).
+ * Préparation des emplois du temps (phase P3), lue dans les droits (ADM-01 lot d) : le responsable pédagogique
+ * prépare (`preparation.ecrire`), dans sa portée. `estResponsable` et `peutPreparer` disent la même chose depuis
+ * que le responsable de filière est un responsable pédagogique à portée « filière ».
  */
-export const estResponsable = (user) => user?.role === 'enseignant' && (user.responsabilites?.length ?? 0) > 0;
+export const estResponsable = (user) => aDroit(user, 'preparation.ecrire');
 
-export const peutPreparer = (user) => user?.role === 'admin' || estResponsable(user);
+export const peutPreparer = (user) => estResponsable(user);
 
-export const filieresGerables = (filieres, user) =>
-    user?.role === 'admin' ? filieres : filieres.filter((f) => user?.responsabilites?.includes(f.id_filiere));
+/**
+ * Filières qu'un écran de gestion propose : toutes, sauf pour un responsable pédagogique dont toutes les portées
+ * sont des filières (les siennes, et ses `responsabilites`). La direction et la scolarité, qui lisent, voient tout ;
+ * le serveur filtre de toute façon les listes et refuse hors portée.
+ */
+export const filieresGerables = (filieres, user) => {
+  const portees = (user?.portees ?? []).filter((p) => p.role === 'resp_pedagogique');
+  const restreint = aRole(user, 'resp_pedagogique') && portees.length > 0 && portees.every((p) => p.id_filiere);
+  if (!restreint) return filieres;
+  const ids = new Set([...portees.map((p) => p.id_filiere), ...(user?.responsabilites ?? [])]);
+  return filieres.filter((f) => ids.has(f.id_filiere));
+};
 
 /** Le compte porte ce droit nommé (ADM-01) : /auth/me rend la liste `droits`. Affichage seulement, le serveur tranche. */
 export const aDroit = (user, droit) => Array.isArray(user?.droits) && user.droits.includes(droit);

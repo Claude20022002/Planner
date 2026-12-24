@@ -72,13 +72,14 @@ export default function GrilleApplications({ applications, enRecherche }) {
 
 function Raccourcis({ application, active }) {
   const { t } = useTranslation();
-  const externe = application.id === 'bibliotheque';
+  // La Bibliothèque (StudyLib) est une autre application sur la même origine : un lien complet, pas le routeur
+  const externe = (chemin) => chemin.startsWith('/biblio/');
   return (
     <Box component="ul" role="list" sx={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {application.rubriques.map((rubrique) => (
         <Box component="li" key={rubrique.path}>
           <Link
-            {...(externe ? { href: rubrique.path } : { component: RouterLink, to: rubrique.path })}
+            {...(externe(rubrique.path) ? { href: rubrique.path } : { component: RouterLink, to: rubrique.path })}
             tabIndex={active ? undefined : -1}
             underline="hover"
             color="text.secondary"

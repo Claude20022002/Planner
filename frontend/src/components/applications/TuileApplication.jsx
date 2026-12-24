@@ -8,7 +8,8 @@ import { logosApplications } from './logosApplications';
 export default function TuileApplication({ application, chemin, tabIndex }) {
   const { t } = useTranslation();
   const { id } = application;
-  const lien = id === 'bibliotheque' ? { component: 'a', href: chemin } : { component: RouterLink, to: chemin };
+  // La Bibliothèque (StudyLib) est une autre application sur la même origine : un lien complet, pas le routeur
+  const lien = chemin?.startsWith('/biblio/') ? { component: 'a', href: chemin } : { component: RouterLink, to: chemin };
   return (
     <Typography component="h3" sx={{ margin: 0, fontSize: '1rem', fontWeight: 400, lineHeight: 1.4 }}>
       <Box
