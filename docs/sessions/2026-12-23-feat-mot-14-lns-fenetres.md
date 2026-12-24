@@ -138,6 +138,16 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 - **Retouche** (question 3 de la mission, au visa du coordinateur) : `Lns.COUPS_MIN_FENETRE` 20 000 → **5 000**, test `leBudgetDUneFenetreEstEnCoups` mis à jour (ajout de `budget(120) = 6 000`), réponse C et précision 10 de la conception : **`6acf7575`**. `mvn test` du solveur : **169 sur 169** (3 min, poste libre). Réunie dans le banc : **`c559a4d9`** ; `p3.py` y lit bien (16, 5 000), `lire_reglage` accepte `calibrage.json` commité, `test_p3` 17 sur 17.
 - **Avant la grille** : les instances impaires d'ITC-2007 ne sont sur le serveur qu'en `.json` converti (`~/planner-bench/instances/comp01.json` …) ; `p3.py` exige les sources `.ctt` ou `.ectt` (`--itc-dossier`). Il faut les télécharger sur le serveur, comme les paires d'E6c (`~/planner-bench/itc2007-paires`).
 
+## Grille de développement et ablations lancées (24 déc., 0 h 18)
+
+- **Visa du coordinateur** sur `6acf7575` : 24 déc., 0 h 09 (`decisions.md`, `c3dc50ad`), sans condition. **Accord du chef** pour la grille une fois le visa obtenu.
+- **Sources ITC-2007 impaires** : celles que le chef avait téléchargées (`travaux-planner\instances-publiques\itc2007`, 11 fichiers `.ectt`, données publiques) copiées dans `~/planner-bench/itc2007-impaires` ; SHA-256 identiques des deux côtés.
+- **Dossier de travail** `~/planner-bench/mesure-p3-grille`, détaché sur `c559a4d9`, arbre propre, `COUPS_MIN_FENETRE = 5_000`. **Image** `planner-solver:p3` construite depuis ce dossier : `sha256:5d8af1ca…` (0 h 15).
+- **Recettes** sur le serveur (cœur 2, 5 s) : développement et ablations au code 0, arbre resté propre ; à graine égale, les bras « avant » et « après » donnent des coûts différents (48 et 45, 79 et 80) : la LNS agit bien dans le conteneur.
+- **Campagne** : `~/planner-bench/mesure-p3-grille.sh`, détaché ; développement (160 calculs) en deux parties sur les cœurs 2 et 3, puis `verdict-dev.json`, puis ablations (320 calculs) en deux parties, puis `ablations.json`. Les ablations ne partent pas si le développement est « NON FIABLE » ou s'arrête. Écart à la commande de Codex : le développement est coupé en deux parties, comme le calibrage, pour diviser la durée par deux ; `p3_rapport` réunit les parties et vérifie que leurs manifestes sont identiques. Début 0 h 18 ; fin attendue vers 5 h. Journal `~/planner-bench/etat/p3-grille.log`, résultats dans `~/planner-bench/etat/p3-grille/`.
+- **Le serveur a redémarré le 23 déc. à 23 h 47** (nouveau noyau Linux 6.1.0-59), après la fin du calibrage (23 h 39) : calibrage intact, production repartie saine (cinq conteneurs, site 200). Aucun redémarrage automatique n'est configuré, et aucun n'est en attente.
+- **Données de HESTIM** : le chef les a signalées ; elles ne font pas partie du protocole de P3 (§ 9.4 : grille synthétique, privé 300/800/2 000, ITC-2007 impaires) et ne sont pas utilisées.
+
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOT-14 P3 → code fait (PR brouillon #622), `SOLVER_LNS=non` par défaut. Outil de mesure CX-36 prêt avec le critère de famille ; protocole de calibrage validé ; calibrage à lancer sur le serveur.
@@ -148,7 +158,7 @@ Sur ce poste, données fictives seulement, aucune mesure de performance.
 
 1. Le chef pousse `etude/mot-14-p3-mesure` (`751825bf`) et cette fiche (`feat/mot-14-lns-fenetres`).
 2. ~~Verdict de CX-36, précision 10, numéro~~ : faits par le coordinateur à 12 h 22 (CX-36 prêt).
-3. ~~Calibrage~~ : fait (20 h 38 – 23 h 39), réglage 16 / 5 000, `calibrage.json` commité (`3ad84f5a`), réglage par défaut retouché (`6acf7575`) et réuni dans le banc (`c559a4d9`). **Reste : visa du coordinateur sur `6acf7575`**, puis les sources `.ctt`/`.ectt` des ITC-2007 impaires sur le serveur et l'image `planner-solver:p3` construite depuis `c559a4d9`.
+3. ~~Calibrage~~ : fait (20 h 38 – 23 h 39), réglage 16 / 5 000, `calibrage.json` commité (`3ad84f5a`), réglage par défaut retouché (`6acf7575`) et réuni dans le banc (`c559a4d9`). Visa obtenu (0 h 09), sources et image prêtes ; **grille et ablations lancées le 24 déc. à 0 h 18**, fin vers 5 h : lire `verdict-dev.json` et `ablations.json`.
 4. ~~Relancer seuls `ControleNoyauTest` et `CollegeFictifTest`~~ : fait, les deux passent.
 5. Grille de développement et ablations (serveur, chef), verdict par `p3_rapport` ; puis confirmation sur 501 à 503 avec l'accord du chef ; activation de `SOLVER_LNS=oui` : décision du chef.
 6. Pour tout le chantier : lancer M0 sur le serveur, mesurer le débit de P2, écrire l'outil de mesure de P1 (CX-35).
@@ -192,9 +202,9 @@ Vérifie d'abord avec git ls-remote l'état des deux branches, et si calibrage.j
 du banc. CX-36 jugé prêt et précision 10 visée par le coordinateur (decisions.md, bd33ce20).
 Calibrage lancé sur le serveur le 23 déc. à 20 h 38 (~/planner-bench/etat/p3-calibrage.log ; fin
 vers 23 h 45). Calibrage fini : réglage 16 / 5 000 (calibrage.json, 3ad84f5a) ; Lns.COUPS_MIN_FENETRE passé à 5 000
-(6acf7575, 169/169), réuni dans le banc (c559a4d9). Reste : visa du coordinateur sur 6acf7575 ; sources
-.ctt/.ectt des ITC-2007 impaires à mettre sur le serveur ; image planner-solver:p3 construite depuis
-c559a4d9 ; calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
+(6acf7575, 169/169), réuni dans le banc (c559a4d9). Visa du coordinateur (0 h 09). Grille et ablations lancées le 24 déc.
+à 0 h 18 (~/planner-bench/etat/p3-grille.log, fin vers 5 h ; résultats verdict-dev.json et ablations.json
+dans ~/planner-bench/etat/p3-grille/). Reste : lire et rapatrier ces deux synthèses ; calibrage (chef, serveur) ; retouche de Lns.Reglage.DEFAUT si le calibrage ne retient pas 16 / 20 000 ; grille et ablations (chef) ;
 verdict ; confirmation sur 501 à 503 avec l'accord du chef ; activation par le chef. Pour le chantier :
 M0, débit de P2, outil CX-35 de P1.
 Règles : aucune modification de Controle, de G1 ni de G2 ; un planning annoncé faisable et invalide est
