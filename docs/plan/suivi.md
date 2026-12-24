@@ -18,7 +18,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 - **Fusionnées par le chef à 22 h 21** : #658 (nettoyage des textes) et #657 (exclusion CodeQL). Main est à `b0a14cdb`. **#658 est à mettre en production vite** (question 5 de `questions-chef.md`).
 - **#666** (IAG-02 étape 2) : fusionnée par le chef à 22 h 22 (`f5e94ef6`). Le code de l'étape 3 démarre sur `feat/iag-02-i3-cache`, avec la sous-étape (a).
-- **Au chef** : #615 puis #616, #642, #663, #664, #665, #667, #621.
+- **Second PC de calcul** : installé (avenant 1 visé, #672). Accès par clé seule. Le solveur démarre par une tâche au démarrage, sur 127.0.0.1 seulement, et le tunnel et le jeton sont vérifiés. Restent la génération d'essai, l'intégration et les parcours sur le PC, puis le premier banc. L'adresse et les accès restent hors du dépôt.
+- **Au chef** : #615 puis #616, #642, #663, #664, #665, #667, #672, #621.
 
 ## État au 24 décembre 2026, 21 h 36 (coordinateur de VS Code)
 
