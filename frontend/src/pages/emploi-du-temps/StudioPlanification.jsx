@@ -97,7 +97,7 @@ function ContenuStudio() {
                 onSaisir={studio.setSaisie} onDeposer={deposer} forcage={studio.forcage}
                 onForcer={studio.confirmerForcage} onRenoncerForcage={() => studio.setForcage(null)}
               />
-              <VoletLot lot={studio.lot} libelles={donnees.libelles} peutEcrire={peutEcrire} onRetirer={studio.retirer} />
+              <VoletLot lot={studio.lot} jeu={donnees.jeu} libelles={donnees.libelles} peutEcrire={peutEcrire} onRetirer={studio.retirer} />
             </Box>
           )
           : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
