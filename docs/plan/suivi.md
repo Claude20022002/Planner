@@ -14,6 +14,20 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 6 h 58 (coordinateur de nuit)
+
+Le bilan de la nuit est dans [bilan-nuit-2026-12-24.md](bilan-nuit-2026-12-24.md) : ordre de fusion et 12 questions au chef.
+
+- **Prêtes et vertes** : #600, #601, #611, #606, #624, #625, #637, #615, #616, #633, #634, #636, #645, #644, #618 et #630.
+- **EDT-09 E3** :
+  - E3a est poussée à `6e8827b6` et E3b à `318c9797`. Les PR sont à ouvrir.
+  - Les parcours réels ont trouvé trois défauts du glisser et de l'envoi, tous corrigés.
+- **QUA-19** : les lots 3 et 5 sont relus par l'équipe 6 et poussés à `a7417542`, à intégrer dans #642. La lecture des relais sur le serveur doit précéder la mise en service.
+- **MOT-14** :
+  - P3 est mesurée et **non favorable** (médiane 0,977 pour 0,95). #622 reste en brouillon, sur la décision du chef.
+  - L'outil de P1 (CX-35) est livré par Codex et poussé à `a9e79ea0`.
+- **UIX-03** : les audits des pages 4 à 10 et leurs corrections sont dans #633, verte.
+
 ## État au 24 décembre 2026, 0 h 51 (coordinateur)
 
 **Équipe de nuit** (chef, 0 h 40) : onze équipes, fiche [missions/equipe-nuit-2026-12-24.md](missions/equipe-nuit-2026-12-24.md), prompts dans [missions/equipe-nuit-2026-12-24-prompts.md](missions/equipe-nuit-2026-12-24-prompts.md). **#643 (MOB-21 A1) fusionnée** par le chef (9a646b43). **#615, #616 et #637** remises à jour de main et poussées (a8912314, 4c33d7d6, 37d0fd41). **#619** couverte par MOB-23 lot 1 : fermeture recommandée au chef ; le Fil va dans `feat/mob-16-1a-fil`. **EDT-09 E3a** commitée (94922c3e, 5650a807) ; son test d'intégration échoue sur le test lui-même (8 sur 9), renvoyé à Codex ; banc `/indicateurs` dans le budget (5 requêtes). **E3b** relue (R-E3b-2) : deux points à corriger, renvoyés à Cursor.
