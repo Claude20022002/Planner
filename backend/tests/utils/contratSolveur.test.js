@@ -107,3 +107,12 @@ test("l'état et l'arrêt identifient le calcul et l'état final contient les pl
     transport.mockResolvedValueOnce(Response.json({ ...arret, id: "autre-calcul" }));
     await expect(arreterCalcul(lancement.id)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
 });
+
+test("une leçon pas encore placée peut omettre son créneau et sa salle, comme le solveur réel", async () => {
+    // Jackson du solveur omet les champs nuls (default-property-inclusion=non_null) avant la première solution
+    const enCours = { id: lancement.id, statut: "SOLVING_ACTIVE", secondes: 0, lecons: [{ id: "c101-fr-1" }, { id: "c101-fr-2", creneauId: 101, salleId: null }] };
+    transport.mockResolvedValueOnce(Response.json(enCours));
+    await expect(etatCalcul(lancement.id)).resolves.toEqual(enCours);
+    transport.mockResolvedValueOnce(Response.json({ ...enCours, lecons: [{ id: "c101-fr-1", creneauId: "101" }] }));
+    await expect(etatCalcul(lancement.id)).rejects.toMatchObject({ code: "SOLVEUR_REPONSE_INVALIDE" });
+});
