@@ -22,6 +22,7 @@ export const horodatees = async (Modele, table, cles, where = {}) => {
 };
 
 export const PLAGES = ["plage_interdite", "plage_a_eviter"];
+const CHAMPS_SALLE = ["id_salle", "id_campus", "disponible", "capacite", "capacite_max", "marge_places", "type_salle", "equipements"];
 
 export const SOURCES_REFERENTIEL = [
     {
@@ -29,13 +30,14 @@ export const SOURCES_REFERENTIEL = [
         regle: "version",
         modeles: ["Salle"],
         version: () => horodatees(Salle, "salle", ["id_salle"]),
+        // La portée par défaut de Salle joint le campus et son nom : on ne garde que les champs lus
         lire: async () =>
-            plats(
+            (
                 await Salle.findAll({
-                    attributes: ["id_salle", "id_campus", "disponible", "capacite", "capacite_max", "marge_places", "type_salle", "equipements"],
+                    attributes: CHAMPS_SALLE,
                     order: [["id_salle", "ASC"]],
-                }),
-            ),
+                })
+            ).map((salle) => Object.fromEntries(CHAMPS_SALLE.map((champ) => [champ, salle[champ]]))),
     },
     {
         nom: "trajets",
