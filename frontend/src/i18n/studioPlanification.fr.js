@@ -87,6 +87,7 @@ export default {
     placees: 'Heures placées',
     placeesValeur: '{{placees}} h sur {{prevues}} h',
     placeesSansPrevu: '{{placees}} h',
+    placeesAucunPrevu: '{{placees}} h, aucune heure prévue',
     placeesSalle: 'Sans objet pour une salle',
     placeesAide: 'Durée des séances de la semaine sans conflit bloquant, sur les heures prévues de la période.',
     conflits: 'Conflits',
