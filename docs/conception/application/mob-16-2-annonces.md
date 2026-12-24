@@ -6,7 +6,7 @@
 | Branche | `feat/mob-16-2-annonces`, depuis `origin/feat/mob-16-1b-actions-seance` à `87e028e3` (#637, pas encore sur `main`) |
 | Rédigé par | session Claude (équipe 1, Mobile et PR), le 2026-12-24 à 10 h 05, à la demande du chef |
 | Migration | aucune. Aucun changement du serveur |
-| **Validé** | en attente (chef ; le coordinateur peut viser s'il n'y a ni choix de produit ni migration, mais les questions 1, 3 et 4 sont des choix de libellés et de produit) |
+| **Validé** | **oui, par Claude20022002 le 2026-12-24 à 10 h 14**, avec les propositions des questions 1, 2 et 3 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -36,9 +36,9 @@ MOB-23 lot 1 (sur `main`) a déjà livré l'onglet **Annonces** de la fiche de c
 
 | N° | Question | Proposition | Bloque |
 |---|---|---|---|
-| 1 | Libellés de l'onglet : MOB-23 lot 1 a livré « Écrire à la classe » et « Envoyer » ; le § 12 du parent fixe « Nouvelle annonce » et « Publier l'annonce » | prendre le § 12 du parent (étudié, visé) : « Nouvelle annonce » pour ouvrir le formulaire, « Publier l'annonce » pour l'envoi. « Écrire au groupe » reste le nom du raccourci de la séance | oui (texte montré) |
-| 2 | Comment choisir l'heure d'arrivée sans sélecteur d'heure (le téléphone n'en a pas) ? | une liste de choix, comme les créneaux du report : début de la séance + 5, 10, 15, 20 et 30 minutes, sans dépasser la fin ; l'heure s'affiche au format de l'école | oui |
-| 3 | Texte prérempli de l'avis de retard | titre « Retard : {{cours}} » ; message « J'arriverai vers {{heure}} pour la séance de {{debut}}. Merci de m'attendre. » (en : « Late: {{cours}} » ; « I'll arrive around {{heure}} for the {{debut}} class. Please wait for me. »). Modifiable avant l'envoi | oui (texte montré) |
+| 1 | **(chef : proposition retenue)** Libellés de l'onglet : MOB-23 lot 1 a livré « Écrire à la classe » et « Envoyer » ; le § 12 du parent fixe « Nouvelle annonce » et « Publier l'annonce » | prendre le § 12 du parent (étudié, visé) : « Nouvelle annonce » pour ouvrir le formulaire, « Publier l'annonce » pour l'envoi. « Écrire au groupe » reste le nom du raccourci de la séance | oui (texte montré) |
+| 2 | **(chef : proposition retenue)** Comment choisir l'heure d'arrivée sans sélecteur d'heure (le téléphone n'en a pas) ? | une liste de choix, comme les créneaux du report : début de la séance + 5, 10, 15, 20 et 30 minutes, sans dépasser la fin ; l'heure s'affiche au format de l'école | oui |
+| 3 | **(chef : proposition retenue)** Texte prérempli de l'avis de retard | titre « Retard : {{cours}} » ; message « J'arriverai vers {{heure}} pour la séance de {{debut}}. Merci de m'attendre. » (en : « Late: {{cours}} » ; « I'll arrive around {{heure}} for the {{debut}} class. Please wait for me. »). Modifiable avant l'envoi | oui (texte montré) |
 | 4 | Pièce jointe et e-mail : Q2 du parent les gardait sur le site, MOB-23 lot 1 les a livrés dans l'onglet | les garder dans l'onglet (décision plus récente, déjà sur `main`) ; l'avis de retard n'a ni l'un ni l'autre (il doit partir vite, la notification suffit) | non |
 | 5 | Portée d'une annonce commune à plusieurs cours du même groupe (le § 4 du parent demande de l'afficher) | posée au chef par le coordinateur Cursor ; **hors de ce lot** : la liste garde son filtre actuel sur le libellé du groupe | non |
 | 6 | Qui peut prévenir d'un retard : le titulaire seul, ou tout enseignant qui voit la séance ? | le titulaire (`seance.teacherId`), comme le report ; le serveur décide de toute façon par les cibles | non |
