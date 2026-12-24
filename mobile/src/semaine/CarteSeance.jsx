@@ -84,7 +84,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
           accessibilityLabel={`${tx.actions}, ${titreSeance(s)}`}
           style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }}
           className="items-center justify-center rounded-pilule"
-          exterieur="mr-1"
+          exterieur="me-1"
         >
           <Icone de={EllipsisVertical} taille={20} couleur={couleurs.lettreAttenuee} />
         </Appui>
