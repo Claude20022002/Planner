@@ -147,7 +147,9 @@ Un parcours vert aujourd'hui peut devenir rouge dès qu'axe-core regarde la page
 
 ## 11. Hors périmètre
 
-Recette de la version C (après le lot 13e). Tout fichier de `mobile/`. Connexion et `frontend/src/components/auth/`. Dépendance, couleur hors charte, WCAG 2.2, refactor d'une fonction d'audit commune, rallumage du drapeau des devoirs fichier, `suivi.md`.
+Recette de la version C (après le lot 13e). Tout fichier de `mobile/`. Connexion et `frontend/src/components/auth/`. Dépendance, couleur hors charte, WCAG 2.2, rallumage du drapeau des devoirs fichier, `suivi.md`.
+
+**Écart accepté (relecture du coordinateur, 24 déc. au matin).** La fonction commune `verifierAxe(page, selecteur = "main")` de `frontend/tests/parcours/outils.cjs` (#633) reste : elle charge axe-core 4.10.3, lance les étiquettes `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` et attend que la liste des violations soit vide (`expect.poll`). Les parcours qui restent l'appellent au lieu de recopier l'appel. Ce qui reste hors périmètre : en changer la signature ou les étiquettes sans relire tous les parcours qui l'appellent.
 
 ## 12. Relevé repris le 24 déc. (équipe 7, nuit)
 
@@ -160,3 +162,55 @@ Relevé refait sur `origin/main` (`9a646b43`), branche mise à jour par fusion.
 **Règle de propriété de la nuit.** Les pages 1 à 3 (`frontend/src/pages/emploi-du-temps/`) appartiennent cette nuit à Codex, à Cursor puis à l'équipe Studio (fiche d'équipe, § 3). Pour elles, l'équipe 7 ajoute l'audit au parcours. Si axe-core y relève une violation, elle n'écrit pas le correctif dans la page : elle marque l'audit `test.fixme` avec la règle en cause et envoie le constat au coordinateur. Le correctif viendra après la remise d'E3. Les pages 4 à 10 suivent le § 4 tel quel.
 
 Réponses proposées aux questions bloquantes 1 à 3 : celles de la colonne « Proposition », sans changement.
+
+## 13. Relevé de la vague 2 (24 déc., après-midi)
+
+**Visé par le coordinateur de Cursor, le 24 déc. dans l'après-midi** : les pages déjà auditées sortent de la vague, les audits partiels sont complétés, et l'ordre de 1 à 12 est retenu tel que proposé. La vague 2 part sur une branche neuve, après la fusion de celle-ci.
+
+Relevé sur `origin/main` (`bcc2ce20`), branche `test/uix-03-vague-1-fin`. On retire de la liste du § 4 ce qu'un parcours audite déjà sur `main` (`verifierAxe` ou un appel d'axe-core de même étiquettes), et on dit ce qui n'est audité qu'en partie.
+
+### Déjà audité : sort de la vague 2
+
+| Page | Route | Parcours qui l'audite |
+|---|---|---|
+| Génération | `/gestion/generation-automatique` | `generation` (`main`) |
+| Studio des quiz, liste et éditeur | `/studio-quiz` | `questionnaireEditeur` (`main`, trois états) |
+| Accueil des jeux, côté enseignant | `/jeux` | `devoirs-fichier` (`main` et la fenêtre) |
+| Quiz, côté élève | `/quiz` | `devoirs-fichier` (`main`) |
+| Vérification d'un document | `/verifier-document` | `demandes-documents` (page entière) |
+| Paramètres du planning | `/gestion/parametres-planning` | redirige vers `/gestion/configuration`, auditée par `configuration` |
+
+### Audité en partie : on complète le parcours existant
+
+| Page | Route | Ce qui est audité | Ce qui manque |
+|---|---|---|---|
+| Conventions | `/conventions-stage` | la fenêtre de déclaration (`monStage`) | `main`, côté étudiant et côté administration |
+| Page Examens | `/gestion/examens` | le menu d'impression et la fenêtre (`convocations`) | `main` |
+| Projets de filière | `/projets-filiere/:id` | les fenêtres de livrables (`livrablesProjets`), une fenêtre ouverte depuis `/applications` (`projetsFiliere`) | `main` de la fiche |
+| Documents | `/documents` | rien sur `main` (`demandes-documents` n'audite que `/verifier-document`) | `main` |
+| Groupes, Modules | `/gestion/groupes`, `/gestion/cours` | `main` (`referentiel-groupes`, `referentiel-modules`) | les fenêtres de création et de modification |
+
+### Reste, ouvert par un parcours sans axe (ordre proposé)
+
+1. Disponibilités `/disponibilites` (`horlogeEcole`).
+2. Mes cours `/mes-cours` (`espaceCours`).
+3. Demandes de report `/demandes-report` et `/gestion/demandes-report` (`report`).
+4. Réservations `/reservations` (`reservations`).
+5. Offres de stage `/offres-stage` et fiche publique `/offres-stage/p/:jeton` (`offresStage`, `offrePublique`).
+6. Suivi de stage public `/suivi-stage/p/:jeton` (`suiviStage`).
+7. Avis de stage `/avis-stage` (`avisStage`).
+8. Annuaire et fiche d'ancien `/anciens`, `/anciens/ma-fiche` (`annuaire`).
+9. Idées de projet `/idees-projet` (`ideesProjet`).
+10. Session de jeu `/jeux/session/:code` (`sessionsJeu`).
+11. Identité de l'école `/gestion/identite` (`adm-11-feries-pays`).
+12. Emploi du temps mensuel `/emploi-du-temps/mensuel` (`publication`) : page de `frontend/src/pages/emploi-du-temps/`, même règle que les pages 1 à 3 (§ 12), après la remise d'E3.
+
+### Routes sans parcours (inchangé, après la liste ci-dessus)
+
+Accueil public, projection de l'appel, présence, annonces, sécurité, statistiques, affectations et services de l'enseignant, conflits, imprévus, suivi, préparation, signalements, justificatifs (si le drapeau est allumé), journal de sécurité, direct du studio, autres jeux, liens de l'école, page introuvable. Elles gardent le nouveau parcours du § 4, un par page.
+
+### Règles de la vague 2
+
+- Chaque audit appelle `verifierAxe` d'`outils.cjs` (§ 11), une page par commit, le correctif dans le même commit (§ 4).
+- Une page qui appartient à une autre équipe cette nuit reçoit l'audit en `test.fixme` avec la règle en cause, et le constat part au coordinateur (§ 12).
+- Chaque parcours touché se lance seul, sous le verrou de tests, sur une base jetable. Le relevé ci-dessus a été fait sans rien lancer : il lit les parcours, il ne mesure pas les pages.

@@ -3,40 +3,23 @@ import {
     Box,
     Paper,
     List,
-    ListItem,
-    ListItemText,
-    ListItemButton,
     Typography,
     Chip,
-    IconButton,
-    Tooltip,
     Alert,
     Snackbar,
     Button,
 } from "@mui/material";
-import {
-    CheckCircle,
-    Notifications as NotificationsIcon,
-    OpenInNew,
-    DoneAll,
-} from "@mui/icons-material";
+import { Notifications as NotificationsIcon, DoneAll } from "@mui/icons-material";
 import DashboardLayout from "../components/layouts/DashboardLayout";
+import LigneNotification from "../components/notifications/LigneNotification";
 import { notificationAPI } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { localeEcran } from '../utils/dates';
-
-const TYPE_COLOR = {
-    success: "success",
-    warning: "warning",
-    error:   "error",
-    info:    "primary",
-};
 
 /** Mes notifications : la liste, marquer comme lu, ouvrir l'élément concerné. */
 export default function Notifications() {
-    const { t, i18n } = useTranslation();
+    const { t }       = useTranslation();
     const { user }    = useAuth();
     const navigate    = useNavigate();
     const [notifications, setNotifications] = useState([]);
@@ -138,95 +121,13 @@ export default function Notifications() {
                     ) : (
                         <List disablePadding>
                             {notifications.map((notif, idx) => (
-                                <ListItem
+                                <LigneNotification
                                     key={notif.id_notification}
-                                    disablePadding
-                                    divider={idx < notifications.length - 1}
-                                    sx={{
-                                        bgcolor: notif.lue ? "inherit" : "action.hover",
-                                        borderLeft: notif.lue ? "4px solid transparent" : "4px solid",
-                                        borderColor: notif.lue ? "transparent" : "primary.main",
-                                    }}
-                                    secondaryAction={
-                                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                                            {notif.lien && (
-                                                <Tooltip title={t("notifs.ouvrir")}>
-                                                    <IconButton
-                                                        size="small"
-                                                        color="primary"
-                                                        onClick={() => handleClick(notif)}
-                                                        aria-label={t("notifs.ouvrir")}
-                                                    >
-                                                        <OpenInNew fontSize="small" />
-                                                    </IconButton>
-                                                </Tooltip>
-                                            )}
-                                            {!notif.lue && (
-                                                <Tooltip title={t("notifs.marquerLu")}>
-                                                    <IconButton
-                                                        size="small"
-                                                        color="success"
-                                                        onClick={(e) => handleMarkAsRead(notif.id_notification, e)}
-                                                        aria-label={t("notifs.marquerLu")}
-                                                    >
-                                                        <CheckCircle fontSize="small" />
-                                                    </IconButton>
-                                                </Tooltip>
-                                            )}
-                                        </Box>
-                                    }
-                                >
-                                    <ListItemButton
-                                        onClick={() => handleClick(notif)}
-                                        disabled={!notif.lien}
-                                        sx={{
-                                            cursor: notif.lien ? "pointer" : "default",
-                                            pr: 10,
-                                            "&.Mui-disabled": { opacity: 1 },
-                                        }}
-                                    >
-                                        <ListItemText
-                                            primary={
-                                                <Box component="div" sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-                                                    <Typography
-                                                        variant="subtitle2"
-                                                        fontWeight={notif.lue ? "normal" : "bold"}
-                                                        component="span"
-                                                    >
-                                                        {notif.titre}
-                                                    </Typography>
-                                                    <Chip
-                                                        label={t(`notifs.types.${notif.type_notification}`, { defaultValue: notif.type_notification })}
-                                                        size="small"
-                                                        color={TYPE_COLOR[notif.type_notification] || "default"}
-                                                    />
-                                                    {/* La ligne est le lien : une icône suffit, plus d'étiquette « Cliquable » (recette m-8) */}
-                                                    {notif.lien && <OpenInNew aria-hidden color="primary" sx={{ fontSize: 16 }} />}
-                                                </Box>
-                                            }
-                                            secondary={
-                                                <Box component="span">
-                                                    <Typography
-                                                        variant="body2"
-                                                        color="text.secondary"
-                                                        component="span"
-                                                        sx={{ display: "block" }}
-                                                    >
-                                                        {notif.message}
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="caption"
-                                                        color="text.secondary"
-                                                        component="span"
-                                                        sx={{ display: "block", mt: 0.5 }}
-                                                    >
-                                                        {new Date(notif.date_envoi || notif.date_creation).toLocaleString(localeEcran(i18n.language))}
-                                                    </Typography>
-                                                </Box>
-                                            }
-                                        />
-                                    </ListItemButton>
-                                </ListItem>
+                                    notif={notif}
+                                    derniere={idx === notifications.length - 1}
+                                    onOuvrir={handleClick}
+                                    onMarquerLu={handleMarkAsRead}
+                                />
                             ))}
                         </List>
                     )}
