@@ -78,3 +78,35 @@ Les 8 captures du site et du studio sont **déjà prises** (24 déc., entre 9 h 
 ## 6. Questions
 
 Aucune : les six réponses du § 2 couvrent le plan.
+
+## 7. Avenant du soir (24 déc. 2026) : version 1.4
+
+**Demande du chef** (24 déc., vers 22 h 45, transmise par le coordinateur de Cursor) : le cahier suit **tous** les travaux, puis il est produit en PDF. La 1.3 s'arrête au 24 déc. à 11 h 36 ; elle n'est ni publiée ni marquée.
+
+**Réponses du chef** (24 déc., vers 23 h 10, outil de questions de la session du cahier) :
+
+| Question | Réponse |
+|---|---|
+| Version | **1.4** : d'abord les faits du soir, ensuite la passe de style et de forme, puis un seul PDF, `cahier-des-charges-V1.4.pdf` |
+| Style | le chef installe le skill « humanizer » ; la passe de style attend qu'il soit installé |
+| Forme | style **et** forme, sur l'exemple d'un livrable de rapport : une introduction générale, quelques lignes d'introduction et de conclusion par partie, la liste des figures et la liste des tableaux dans le PDF. Les tableaux de mesures restent, avec leur provenance. Aucun nom d'école ni de personne de l'exemple n'entre dans le dépôt |
+
+**Étape 1, les faits du soir.** Chaque fait est lu sur `main` (`d4ee86f0`, fusionnée dans la branche), dans le fichier du module, dans `decisions.md` de la branche de coordination ou dans la fiche de session. Un commit par partie.
+
+| Partie | Ajout |
+|---|---|
+| 6 | fusionnés depuis 10 h : E2 (#608), E3a (#653), E3b (#654), plan de travail d'E4 (#656) et réponses du chef (#660) ; MOB-16 lots 1a, 1b et 2 (#650, #637, #659), MOB-23 lot 7a (#625), MOB-21 A4 et A5 (#611, #601) ; IAG-02 étape 2 (#666) ; UIX-03 en rtl (#662), UIX-14 (#652) ; VIT-25 (#669). Restent en PR : MOB-22 (#615, #616), ADM-01 lot d (#671, en relecture de sécurité) |
+| 7 | UIX-03 : Mes notifications en rtl (#662). QUA-19 : seulement les titres publics des correctifs fusionnés (#663, #664) et l'exclusion CodeQL (#657), **sans détail** ; #665 et #642 restent « en PR ». Dépendances : #667 en PR |
+| 8 | IAG-02 étape 2 (propositions de séance par le lot du studio, client simulé, interrupteur fermé) ; étude des modèles ouverts (#649) : le fournisseur visé ne change pas, les modèles ouverts sont une réserve choisie au banc |
+| 9 | MOT-14 : P2 non retenue (débit non tenu), M0 (meilleur de 2 graines : médiane 0,985 ; profil), P1 mesurée et non retenue (médiane 1,000, première solution ×1,23, charge tenue). Sources : comptes rendus des branches `etude/mot-14-p2-mesure` et `etude/mot-14-p1-mesure`, et le rapport de M0 hors du dépôt |
+| 11, 13 | l'ordre de travail et la recette de MOT-14 |
+| Annexe E | les décisions du 24 déc. après 10 h 20 |
+| 00 | la ligne de la 1.4 |
+
+Les deux tableaux produits sont refaits (`etat-modules.mjs --suivi`, `routes-api.mjs`).
+
+**Étape 2, style et forme.** Une fois le skill installé, un commit par partie. La chaîne change sur un seul point : la liste des figures et des tableaux dans le préambule du PDF (`gabarit/`). Aucun fait, aucun chiffre ni aucune provenance ne change dans cette étape.
+
+**Étape 3, le PDF.** `generer.ps1`, puis relecture des pages de tableaux, de schémas Mermaid et de captures. Le PDF reste hors du dépôt ; la marque `doc-cdc-V1.4` est au chef.
+
+**Ce qui ne change pas.** Pas de capture du téléphone dans cette version : l'écart de la 1.3 reste ouvert. Aucune mesure nouvelle. `suivi.md` n'est pas modifié.
