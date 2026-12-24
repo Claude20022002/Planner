@@ -111,6 +111,8 @@ Reprises d'UIX-14 § 4.3 (noms validés le 20 déc.) et § 4.6 (chaque entrée d
 | Vie scolaire (`vie_scolaire`) | VIE | Signalements de présence (avec les demandes de téléphone) |
 | Observation (`observation`) | OBS | Emplois du temps, Enseignements, Suivi (heures), Statistiques : les mêmes pages, ouvertes par ses droits de lecture (`planning.lire`, `enseignements.lire`, `statistiques.ecole` à portée école) |
 
+**Précisions de d2 (24 déc.)** : les entrées d'évaluation vont ainsi : maquettes et gestion → Pédagogie ; jury et paramètres → Direction ; saisie des notes → Espace enseignant ; mes résultats → Portail étudiant. L'Espace enseignant a deux rôles propriétaires, l'enseignant et l'intervenant (Q5 : la même tuile, en tête de sa grille). Les rubriques de gestion des pages ouvertes à tout compte connecté ont leur règle propre : annonces de l'école (`annonces.ecole`, `annonces.toutes`, `annonces.portee`), offres et conventions (rôles scolarité et responsable pédagogique), documents (`documents.demandes.delivrer`), Bibliothèque (enseignant, intervenant, étudiant, responsable pédagogique), Jeux dans l'Espace enseignant (enseignant, intervenant). Q11 : aucune page « Corrections d'appel » n'existe encore, l'entrée vient avec UIX-14b. Dessins de la grille : les plus proches de `shared/icones/modules` (réversible).
+
 Une même **page** peut appartenir à deux applications quand deux rôles y font des tâches différentes (le suivi : Pédagogie et Comptabilité ; les emplois du temps : Planification et Observation). Le test « une et une seule » vaut **par rôle propriétaire** : dans la grille d'un compte, une adresse n'apparaît que dans une tuile, celle de son premier propriétaire (ordre du tableau). C'est la règle de `construireApplications` aujourd'hui (une adresse vue une fois).
 
 ### 4.3. Page → droit
@@ -171,7 +173,7 @@ Tous dans le périmètre de l'équipe 5 (fiche de la nuit, § 3) : navigation, c
 |---|---|---|---|
 | `frontend/src/components/layouts/navigation/droitsPages.js` | créé | table page → droits (§ 4.3), données seules | ≤ 150 |
 | `frontend/src/components/layouts/navigation/index.js` | créé | `navigationFor(user, chemin)` : menu de l'application ouverte et communs ; `bottomTabsFor(user)` | ≤ 120 |
-| `frontend/src/components/layouts/navigation/rubriques.jsx` | créé | les rubriques (clé, adresse, icône, alias), une fois chacune | ≤ 200 |
+| `frontend/src/components/layouts/navigation/rubriques.js` et `icones.jsx` | créés (d2) | les rubriques, données seules (application, clé, adresse, nom d'icône, alias, règle propre) pour que le test du serveur les lise avec la matrice ; leurs icônes dessinées à part | ≤ 200 |
 | `frontend/src/components/layouts/navigation/titres.js` | créé | `TITLE_KEYS`, `RUBRIQUES_PARENTES`, `cleDuTitre` (sortis de `navigation.jsx`) | ≤ 100 |
 | `frontend/src/components/layouts/navigation.jsx` | **retiré** (remplacé par le dossier) | | — |
 | `frontend/src/components/applications/catalogue.js` (+ test) | modifié | douze applications par rôle propriétaire, ordre, « une et une seule » | ≤ 150 |
@@ -183,7 +185,9 @@ Tous dans le périmètre de l'équipe 5 (fiche de la nuit, § 3) : navigation, c
 | `frontend/src/routes/enveloppes.jsx`, `routes/gardes.jsx` | créés (d1) | enveloppes Suspense sorties d'`App.jsx` ; `garde`, `connecte`, `gardees` (deux fichiers : la règle d'ESLint du rechargement à chaud sépare composants et fonctions) | ≤ 50 chacun |
 | `frontend/src/routes/applications.jsx`, `jeux.jsx`, `projection.jsx`, `RoutesEcole.jsx`, `RoutesDocuments.jsx` | modifiés | `requiredRole` → table des droits | inchangée |
 | `frontend/src/components/layouts/DashboardLayout.jsx` | modifié | lit les droits au lieu de `role` (lignes 81-88, 224-227, 274) | ≤ 277 |
-| `frontend/src/pages/Applications.jsx` | modifié | import du nouveau `navigationFor` | inchangée |
+| `frontend/src/pages/Applications.jsx` | modifié | `applicationsDe(user, { accesProjets })` | inchangée |
+| `frontend/src/components/applications/logosApplications.js`, `IconeApplication.jsx`, `GrilleApplications.jsx`, `TuileApplication.jsx` | modifiés (d2) | dessins et icônes des douze applications ; lien complet selon l'adresse (`/biblio/`), plus selon l'application | — |
+| `frontend/src/components/layouts/navigationBibliotheque.test.js` | modifié (d2) | lit le catalogue au lieu de compiler `navigation.jsx` | — |
 | `frontend/src/i18n/applications.{fr,en,ar}.js` | modifié | titres et résumés des douze applications (noms d'UIX-14 § 4.8), message de Q4 | — |
 | `frontend/src/components/aide/fiches.test.js`, `components/dashboard/lignesDuVolet.test.js` | modifiés (d1) | ils cherchaient les routes dans le texte d'`App.jsx` : ils lisent aussi les listes de `routes/` | — |
 | `backend/tests/unit/droitsDuSite.test.js` | créé | chaque droit cité par `droitsPages.js` existe dans la matrice (le site importe des données sans JSX, lisibles par Jest) | ≤ 60 |
