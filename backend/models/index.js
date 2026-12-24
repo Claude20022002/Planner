@@ -4,6 +4,7 @@ import * as appelHorsLigne from "./AppelHorsLigne.js";
 import * as lecturesSupports from "./LectureSupportCours.js";
 import * as placementsExamen from "./PlacementExamen.js";
 import * as questionsClasse from "./QuestionsClasse.js";
+import SignatureAnnonceModele from "./SignatureAnnonce.js";
 import { definirParDefaut } from "../contexte/etablissement.js";
 import { resolveur } from "../contexte/resolveur.js";
 
@@ -23,7 +24,7 @@ Signalement.belongsTo(Question, { as: "fil", foreignKey: "id_question", constrai
 const { modelesEvaluation, ...modeles } = definitions;
 definirParDefaut({
     nom: "defaut", sequelize,
-    modeles: { ...modeles, ...modelesEvaluation, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse },
+    modeles: { ...modeles, ...modelesEvaluation, ...appelHorsLigne, ...lecturesSupports, ...placementsExamen, ...questionsClasse, SignatureAnnonce: SignatureAnnonceModele },
 });
 
 export const Users = resolveur("Users");
@@ -115,6 +116,7 @@ export const PasserelleWeb = resolveur("PasserelleWeb");
 export const Annonce = resolveur("Annonce");
 export const AnnonceDestinataire = resolveur("AnnonceDestinataire");
 export const AnnoncePieceJointe = resolveur("AnnoncePieceJointe");
+export const SignatureAnnonce = resolveur("SignatureAnnonce");
 export const OffreStage = resolveur("OffreStage");
 export const Questionnaire = resolveur("Questionnaire");
 export const SectionQuestionnaire = resolveur("SectionQuestionnaire");

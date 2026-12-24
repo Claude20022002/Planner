@@ -49,6 +49,7 @@ import monStageFr from './monStage.fr.js';
 import monStageEn from './monStage.en.js';
 import monStageAr from './monStage.ar.js';
 import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
+import { fr as signaturesFr, en as signaturesEn, ar as signaturesAr } from './signaturesAnnonce.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -120,6 +121,7 @@ i18n.use(initReactI18next).init({
             ...fr,
             fichiersEvenement: fichiersEvenementFr,
             liensEcole: liensFr,
+            signaturesAnnonce: signaturesFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -165,6 +167,7 @@ i18n.use(initReactI18next).init({
             ...en,
             fichiersEvenement: fichiersEvenementEn,
             liensEcole: liensEn,
+            signaturesAnnonce: signaturesEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -212,6 +215,7 @@ i18n.use(initReactI18next).init({
         translation: {
             fichiersEvenement: fichiersEvenementAr,
             liensEcole: liensAr,
+            signaturesAnnonce: signaturesAr,
             applications: { ...applicationsAr, projets: projetsFiliereAr },
             projetsFiliere: projetsFiliereAr,
             evaluations: evaluationsAr,
