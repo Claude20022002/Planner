@@ -168,6 +168,14 @@ Un refus n'écrit rien : le lot est refusé en bloc.
 - **Unité de « Séances placées » : au chef** (question posée le 23 déc. à 23 h 58). E3a code d'abord `lots.js` et `POST /lots`, puis `GET /indicateurs` quand le chef aura répondu.
 - **Réponses aux questions d'E3b (R-E3b-1) : toutes acceptées.** La carte se bâtit sur la séance du jeu d'origine ; un retour à la place d'origine retire la carte ; la clé `sessionStorage` contient la semaine et l'école ; l'historique Annuler et Refaire ne survit pas au rechargement ; une carte marquée reste dans le lot.
 
+
+**Précisions du coordinateur, suite (24 déc., 0 h 16, après les questions de Codex de 0 h 05 et 0 h 08)** :
+
+- **403** : la route garde `exigerDroit('planning.ecrire')` tel quel, sans toucher au middleware. Le corps est celui de tout le serveur : `{ "message": "Accès refusé", "error": "…", "code": "DROIT_REQUIS" }`. Le 404 d'une séance hors portée vient de `lots.js` : `{ "message": "Ressource introuvable", "error": "…", "code": "hors_portee" }`. L'écran se fie au statut et au `code`.
+- **Forçabilité** : il n'y a pas de liste propre au studio. Une violation est forçable si l'évaluateur partagé ne la marque pas `forceable: false`, comme pour les écrans actuels (décision A : rien ne change hors du studio). **Une seule exception, dans `lots.js`** : une référence introuvable (séance, créneau, salle ou enseignant absent de l'école) n'est jamais forçable. Dans l'exemple du 422, `forcable` illustre seulement la forme.
+- **Notification** : pas de paramètre « sans notification ». `enregistrerSeance` ne notifie pas ; le studio l'appelle seul, dans la transaction extérieure, et le test d'intégration prouve qu'aucune notification n'est envoyée et qu'aucune publication n'a lieu.
+- **Heures prévues** : `Enseignement.heures_prevues` est lu en bloc pour les périodes qui chevauchent la plage, au prorata des jours calendaires couverts, bornes comprises (proposition de Codex, retenue). En vue enseignant, on retient ses services de titulaire et de co-enseignement non refusés, dans la portée du compte, chaque enseignement compté une fois. **En vue salle, l'indicateur n'a pas d'objet** : `heures_prevues` vaut `null`, et l'écran montre « Sans objet pour une salle » au lieu du chiffre.
+
 ## 5. Les fichiers et leurs propriétaires pendant E3
 
 | Fichier | Créé ou modifié | Propriétaire |
