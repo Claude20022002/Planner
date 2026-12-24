@@ -90,7 +90,7 @@ test("dépôt impossible : la séance revient, la raison s'annonce", async ({ pa
   await expect(page.getByText("Changements en attente")).toHaveCount(0);
 });
 
-test("409 : le lot est gardé, l'auteur absent dit un autre traitement", async ({ page }) => {
+test("409 : le lot est gardé, chaque séance est nommée, la carte est marquée", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const { motDePasse, studio } = lireDonnees();
   await seConnecter(page, { email: studio.planificateur.email, motDePasse, role: "enseignant" });
@@ -105,7 +105,54 @@ test("409 : le lot est gardé, l'auteur absent dit un autre traitement", async (
   await expect(grille(page).locator('[data-verdict="possible"]').first()).toBeVisible({ timeout: 15_000 });
   await grille(page).locator('[data-verdict="possible"]').first().click();
   await page.getByRole("button", { name: /Appliquer/ }).click();
-  await expect(page.getByRole("status").filter({ hasText: "autre traitement" })).toBeVisible({ timeout: 15_000 });
+  const statut = page.getByRole("status").filter({ hasText: "autre traitement" });
+  await expect(statut).toBeVisible({ timeout: 15_000 });
+  await expect(statut).toContainText(studio.cours);
+  await expect(page.getByText(/Cette séance a changé depuis l.ouverture/)).toBeVisible();
+  await expect(page.getByText("Changements en attente : 1")).toBeVisible();
+});
+
+test("422 lot_refuse : la raison et la séance nommée, le lot est gardé", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { motDePasse, studio } = lireDonnees();
+  await seConnecter(page, { email: studio.planificateur.email, motDePasse, role: "enseignant" });
+  await simulerRoutes(page, {
+    lots: (route) => route.fulfill({
+      status: 422, contentType: "application/json",
+      body: JSON.stringify({
+        code: "lot_refuse", carte: "c-1", seance: studio.seances.aChoisir,
+        violations: [{ code: "conflit_salle", ressource: studio.salle, solution: "Choisissez une autre salle.", forcable: false }],
+      }),
+    }),
+  });
+  await page.goto(adresse({ id: studio.groupe.id, semaine: studio.lundi }));
+  await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
+  await expect(grille(page).locator('[data-verdict="possible"]').first()).toBeVisible({ timeout: 15_000 });
+  await grille(page).locator('[data-verdict="possible"]').first().click();
+  await page.getByRole("button", { name: /Appliquer/ }).click();
+  const statut = page.getByRole("status").filter({ hasText: "Choisissez une autre salle" });
+  await expect(statut).toBeVisible({ timeout: 15_000 });
+  await expect(statut).toContainText(studio.cours);
+  await expect(statut).not.toContainText(`séance ${studio.seances.aChoisir}`);
+  await expect(page.getByText("Changements en attente : 1")).toBeVisible();
+});
+
+test("422 type_pas_encore_pris_en_charge : message à part, le lot est gardé", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { motDePasse, studio } = lireDonnees();
+  await seConnecter(page, { email: studio.planificateur.email, motDePasse, role: "enseignant" });
+  await simulerRoutes(page, {
+    lots: (route) => route.fulfill({
+      status: 422, contentType: "application/json",
+      body: JSON.stringify({ code: "type_pas_encore_pris_en_charge", carte: "c-1" }),
+    }),
+  });
+  await page.goto(adresse({ id: studio.groupe.id, semaine: studio.lundi }));
+  await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
+  await expect(grille(page).locator('[data-verdict="possible"]').first()).toBeVisible({ timeout: 15_000 });
+  await grille(page).locator('[data-verdict="possible"]').first().click();
+  await page.getByRole("button", { name: /Appliquer/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "pas encore pris en charge" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Changements en attente : 1")).toBeVisible();
 });
 
