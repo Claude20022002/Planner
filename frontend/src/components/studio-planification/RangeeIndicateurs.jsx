@@ -5,6 +5,7 @@
  */
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { placeesSansObjet } from './indicateurs.js';
 
 const heuresLues = (n, langue) => (n == null ? '' : new Intl.NumberFormat(langue, { maximumFractionDigits: 2 }).format(n));
 const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 } };
@@ -19,13 +20,15 @@ function Indicateur({ nom, valeur, aide, idAide }) {
   );
 }
 
-export default function RangeeIndicateurs({ chiffres }) {
+export default function RangeeIndicateurs({ chiffres, vue }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.indicateurs' });
   if (!chiffres) return null;
   const p = chiffres.seancesPlacees ?? {};
-  const placees = p.heures_prevues != null
-    ? t('placeesValeur', { placees: heuresLues(p.heures_placees, i18n.language), prevues: heuresLues(p.heures_prevues, i18n.language) })
-    : t('placeesSansPrevu', { placees: heuresLues(p.heures_placees ?? 0, i18n.language) });
+  const placees = placeesSansObjet(vue)
+    ? t('placeesSalle')
+    : p.heures_prevues != null
+      ? t('placeesValeur', { placees: heuresLues(p.heures_placees, i18n.language), prevues: heuresLues(p.heures_prevues, i18n.language) })
+      : t('placeesSansPrevu', { placees: heuresLues(p.heures_placees ?? 0, i18n.language) });
   const charge = t('chargeValeur', { dans: chiffres.charge.dans, total: chiffres.charge.total });
   return (
     <Stack
