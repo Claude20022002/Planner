@@ -50,7 +50,11 @@ Le filtre n'en couvre qu'une petite partie (`shared/charte/`). Chaque changement
 
 ## 4. Solution
 
-Dans `.github/workflows/vitrine.yml`, sous `pull_request`, retirer la ligne `paths:` ; garder `branches: [main]`. Mettre à jour le commentaire de tête : « Les PR vers main lancent toujours le job, car ses tests lisent aussi le frontend, le backend, le mobile, `shared/` et `docs/`. Les push sur main gardent le filtre : la publication ne part que si la vitrine change. »
+Dans `.github/workflows/vitrine.yml`, sous `pull_request`, retirer la ligne `paths:` ; garder `branches: [main]`. Le commentaire de tête ne change pas. À la place, un commentaire d'une ligne, juste au-dessus de `pull_request:`, comme le coordinateur l'a demandé au visa :
+
+```yaml
+  # Sans paths : les tests lisent aussi frontend, backend, mobile, shared et docs (188 fichiers, relevé du 24 déc.).
+```
 
 **Contrôles** :
 
@@ -65,7 +69,7 @@ Dans `.github/workflows/vitrine.yml`, sous `pull_request`, retirer la ligne `pat
 | Fichier | Rôle |
 |---|---|
 | `docs/conception/vitrine/chore-vit-paths-workflow.md` | ce plan |
-| `.github/workflows/vitrine.yml` | le filtre de `pull_request` retiré, et le commentaire de tête |
+| `.github/workflows/vitrine.yml` | le filtre de `pull_request` retiré, et un commentaire d'une ligne au-dessus de `pull_request:` |
 | `docs/sessions/2026-12-24-chore-vit-paths-workflow.md` | la fiche |
 
 `docs/plan/suivi.md` n'est pas modifié.
