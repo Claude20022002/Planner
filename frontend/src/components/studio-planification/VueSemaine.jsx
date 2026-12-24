@@ -8,6 +8,7 @@ import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import DetailCreneau from './DetailCreneau.jsx';
 import ForcageStudio from './ForcageStudio.jsx';
+import { avalerClicApresGeste } from './clicApresGeste.js';
 import GrilleSemaine from './GrilleSemaine.jsx';
 import ListeSemaine from './ListeSemaine.jsx';
 import { titreDeLaCase } from './messagesStudio.js';
@@ -46,6 +47,8 @@ export default function VueSemaine({
       if (!g || e.pointerId !== g.id) return;
       geste.current = null;
       if (!g.actif) return;
+      // La carte a capturé le pointeur : le clic qu'elle reçoit au lâcher rechoisirait la séance (clicApresGeste.js)
+      avalerClicApresGeste();
       const sous = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-case]');
       const cle = sous?.getAttribute('data-case');
       const laCase = cle ? modele.cases.get(cle) : null;
