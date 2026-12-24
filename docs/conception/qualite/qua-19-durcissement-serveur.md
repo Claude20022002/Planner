@@ -21,7 +21,8 @@ Suite de « QUA-19, lot B, constats B-1 à B-6 (relevé privé) ». Chaque lot s
 
 ### B-2 · Lecture des requêtes HTTP
 
-- Constat, correctif et test de régression : dans le relevé privé du lot B (hors du dépôt). Ils entrent dans ce plan avec le lot 3, une fois le seuil visé par le chef.
+- L'application applique un quota de 10 000 requêtes par minute et par adresse client avant les lecteurs de corps. Chaque installation peut ajuster `RATE_LIMIT_LECTURE_MAX`. Le quota utilise l'adresse résolue par Express et tient ses compteurs dans la mémoire du processus.
+- Les lecteurs gardent leurs plafonds. La recette vérifie les corps structurés, les dépôts en flux, le webhook et les usages en classe derrière le relais. Le chef vérifie la valeur effective de `TRUST_PROXY_HOPS` avant la mise en service.
 
 ### B-3 · Envoi des courriels
 
@@ -43,7 +44,8 @@ Suite de « QUA-19, lot B, constats B-1 à B-6 (relevé privé) ». Chaque lot s
 
 ### B-6 · Contrat du solveur
 
-- Constat, correctif et test de régression : dans le relevé privé du lot B (hors du dépôt). Ils entrent dans ce plan avec le lot 5, une fois les plafonds visés par le chef.
+- Le client limite le JSON à 8 388 608 octets à l'envoi et à 2 097 152 octets à la lecture du flux de réponse. Il applique les cardinalités du solveur Java au problème et vérifie les champs nécessaires au lancement, au suivi et à l'arrêt. La durée confirmée par le solveur est comprise entre 5 et 600 secondes.
+- Le suivi de génération conserve le code du refus dans `config.code_erreur` et la tâche libère son verrou. La recette couvre la génération et l'arrêt avec les moteurs Timefold et noyau.
 
 ## 3. Questions soumises au chef
 
