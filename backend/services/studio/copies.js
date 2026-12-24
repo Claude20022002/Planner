@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import { TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { corriger, totaliser } from "../../../shared/quiz/studio/correction.js";
+import { avantNettoyage, sansBalises } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Correction des copies du Studio quiz, commune au parcours de l'étudiant (rendre) et à celui de
@@ -77,7 +78,7 @@ export const noterQuestionAMain = async (session, tentative, idQuestion, { point
     if (!question || !tentative.ordre.questions.includes(question.id_question)) throw new ErreurMetier("Question introuvable dans cette copie", 404);
     const note = Number(points);
     if (!Number.isFinite(note) || note < 0 || note > question.points) throw new ErreurMetier(`Points : de 0 à ${question.points}`, 400);
-    const remarque = commentaire ? String(commentaire).replace(/<[^>]*>/g, "").trim().slice(0, 1000) : null;
+    const remarque = commentaire ? sansBalises(avantNettoyage(commentaire, 1000)).trim().slice(0, 1000) : null;
     const arrondie = Math.round(note * 100) / 100;
     const corrections = {
         ...(tentative.corrections ?? {}),

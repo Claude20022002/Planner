@@ -1,0 +1,20 @@
+/** « إشعاراتي » بالعربية : عناوين الصفحة وأسماء الأزرار (UIX-03، الصفحة 8). */
+export default {
+  titre: 'إشعاراتي',
+  nonLues_zero: 'لا إشعارات غير مقروءة',
+  nonLues_one: 'إشعار واحد غير مقروء',
+  nonLues_two: 'إشعاران غير مقروءين',
+  nonLues_few: '{{count}} إشعارات غير مقروءة',
+  nonLues_many: '{{count}} إشعارًا غير مقروء',
+  nonLues_other: '{{count}} إشعار غير مقروء',
+  toutLu: 'تعليم الكل كمقروء',
+  toutesLues: 'تم تعليم كل الإشعارات كمقروءة.',
+  aucune: 'لا توجد إشعارات حاليًا',
+  ouvrir: 'فتح العنصر المعني',
+  marquerLu: 'تعليم كمقروء',
+  ouvrirTitre: 'فتح: {{titre}}',
+  marquerLuTitre: 'تعليم كمقروء: {{titre}}',
+  erreurChargement: 'تعذّر عرض إشعاراتك. أعد المحاولة بعد لحظة.',
+  erreurMaj: 'لم يُحفظ التعديل. أعد المحاولة.',
+  types: { success: 'نجاح', warning: 'تنبيه', error: 'خطأ', info: 'معلومة' },
+};
