@@ -161,7 +161,8 @@ router.get("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours
 router.put("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json(await ecrireMaFiche(req.user, req.body));
 }));
-router.put("/moi/fiche-enseignant/cv", authenticateToken, exigerDroit("espace_cours.lire"), reserverAuxEnseignants, lirePdfCv, planification(async (req, res) => {
+// Même limite que les autres dépôts (30 par heure et par compte), avant la lecture du corps
+router.put("/moi/fiche-enseignant/cv", authenticateToken, exigerDroit("espace_cours.lire"), reserverAuxEnseignants, limiteDepots, lirePdfCv, planification(async (req, res) => {
     const resultat = await deposerCv(req.user, { contenu: req.body, type: req.get("Content-Type"), nom: "cv.pdf" });
     res.set("Cache-Control", "no-store").json(resultat);
 }));
