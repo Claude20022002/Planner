@@ -65,6 +65,7 @@ La branche part de `origin/feat/mob-16-1b-actions-seance` (#637) à `87e028e3`, 
 
 ## État laissé
 
+- **Reprise de #637** : la branche #637 avait repris `main` (`c912b4cc`). Je l'ai fusionnée dans ce lot (`7c3865f6`). Le seul conflit était une ligne de `MOB-application.md`, et les deux lignes sont gardées. Après la fusion, les tests du lot et `actions-seance-enseignant` passent : 39 sur 39.
 - **MOB-16 lot 2** : codé et commité, pas poussé, pas de PR. La branche dépend de #637.
 - **Conflit attendu avec #650** dans `app/classes/[classe].jsx` (paramètres de départ et lecture des cibles, contre le Fil et la garde de dernière demande). Il est petit, et se règle à la seconde fusion.
 - Le dossier de travail est propre. `mobile/node_modules` est une jonction vers `mob-23-l1`, ignorée par git.
