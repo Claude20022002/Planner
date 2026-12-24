@@ -1,4 +1,4 @@
-// Rôle : une classe de l'enseignant (MOB-23, lot 1) : Supports, Annonces, Élèves.
+// Rôle : une classe de l'enseignant (MOB-23, lot 1) : Supports, Annonces, Élèves ; ouverte sur une partie par l'adresse (`?partie=annonces&ecrire=1`, MOB-16, lot 2).
 import { useCallback, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
 import { chargerAnnoncesClasse, courrielsDuJour, PLAFOND_COURRIELS } from '../../classes/annonces';
 import { chargerEleves, chargerEspace } from '../../classes/api';
+import { chargerCibles, groupePublie } from '../../classes/cibles';
 import PartieAnnoncesClasse from '../../classes/PartieAnnoncesClasse';
 import PartieEleves from '../../classes/PartieEleves';
 import PartieSupportsEnseignant from '../../classes/PartieSupportsEnseignant';
@@ -19,12 +20,15 @@ const idsDe = (classe) => {
   return { idCours: cours, idGroupe: groupe };
 };
 
+const PARTIES = ['supports', 'annonces', 'eleves'];
+
 export default function UneClasse() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { classe } = useLocalSearchParams();
+  const { classe, partie: partieDemandee, ecrire } = useLocalSearchParams();
   const { idCours, idGroupe } = idsDe(classe);
-  const [partie, setPartie] = useState('supports');
+  const [partie, setPartie] = useState(PARTIES.includes(partieDemandee) ? partieDemandee : 'supports');
+  const [cibles, setCibles] = useState(undefined);
   const [espace, setEspace] = useState(null);
   const [annonces, setAnnonces] = useState([]);
   const [toutes, setToutes] = useState([]);
@@ -37,6 +41,8 @@ export default function UneClasse() {
       return;
     }
     setLecture(null);
+    // Les cibles disent si le groupe est publiable ; illisibles, elles ne bloquent rien (le serveur tranche à l'envoi)
+    chargerCibles().then(setCibles, () => setCibles(undefined));
     Promise.all([
       chargerEspace(idCours, idGroupe),
       chargerEleves(idCours, idGroupe),
@@ -74,7 +80,7 @@ export default function UneClasse() {
           />
           <ScrollView>
             {partie === 'supports' ? <PartieSupportsEnseignant idCours={idCours} idGroupe={idGroupe} espace={espace} lecture={null} onReessayer={charger} /> : null}
-            {partie === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
+            {partie === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} groupe={groupePublie(cibles, idGroupe)} nomGroupe={espace?.classe?.nom_groupe} ouvertAuDepart={ecrire === '1'} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
             {partie === 'eleves' ? <PartieEleves eleves={eleves} lecture={null} onReessayer={charger} /> : null}
           </ScrollView>
         </>
