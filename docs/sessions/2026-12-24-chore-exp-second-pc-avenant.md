@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir »), puis par une autre de 22 h 56 à 23 h 45 (§ « Diagnostic de la lenteur » et « Priorité normale ») |
+| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir »), puis par une autre de 22 h 56 à 23 h 40 (§ « Diagnostic de la lenteur » et « Priorité normale ») |
 | Chantier | EXP (bloc A, « Héberger une école seule ») |
 | Dossier de travail | `..\travaux-planner\exp-second-pc-avenant` |
 | Dernier commit | celui de cette fiche |
@@ -134,9 +134,9 @@ Vers 23 h 22, après l'échec de la première lecture, le chef a validé **une s
 
 **Constat** : la lenteur va et vient (75,5 s, environ 30 s, puis 4 s pour le même petit problème). Elle ne vient ni de la batterie ni du mode d'énergie. Le solveur à priorité basse ne reçoit le processeur que quand rien d'autre ne le demande. L'explication la plus probable est donc une autre charge sur le PC à ces moments-là, mais elle n'est pas démontrée, puisque la charge totale n'a pas été lue. Rien n'a été changé sur le PC. Aucun code n'a été écrit.
 
-## Priorité normale (23 h 30 à 23 h 45, heure du portable)
+## Priorité normale (23 h 30 à 23 h 40, heure du portable)
 
-**Accord** : Whissy accepte l'essai à priorité normale (rapporté par le chef, vers 23 h 29). Pour l'essai, le processus Java du solveur en cours a été passé en `Normal`, sans toucher à `lancer.cmd` ni redémarrer, puis remis en `BelowNormal` juste après.
+**Accord** : Whissy accepte l'essai à priorité normale (rapporté par le chef, vers 23 h 30). Pour l'essai, le processus Java du solveur en cours a été passé en `Normal`, sans toucher à `lancer.cmd` ni redémarrer, puis remis en `BelowNormal` juste après.
 
 | Essai (heure du portable) | Priorité | Résultat |
 |---|---|---|
@@ -179,7 +179,7 @@ Fait sur le PC, dans `C:\calculs\solveur\` seulement :
 | 4 | Le commit `a45613cd` contient le nom du compte standard (corrigé dans cette fiche). Faut-il réécrire l'historique avant le push ? | Non : c'est un nom générique, sans adresse ni secret. La branche est d'ailleurs déjà sur GitHub. | au chef |
 | 5 | Le solveur du PC met environ 80 s à accepter un problème, alors que le client du backend abandonne au bout de 15 s. Que faire ? | Un plan court à part : un délai propre au lancement d'un calcul (`POST /timetables`), réglable par une variable d'environnement et plus long que 15 s par défaut, avec son test de régression. Les autres appels gardent 15 s. | **tranchée** (chef, vers 23 h 02) : diagnostiquer d'abord, pas de code ; le plan court seulement si la cause ne se corrige pas sur le PC |
 | 6 | Peut-on regarder sur le PC, hors de `C:\calculs\`, la charge du processeur et l'alimentation (secteur ou batterie, mode d'énergie) pendant un calcul ? C'est pour comprendre la lenteur : 80 s d'acceptation, construction deux fois plus lente qu'au premier essai. | Oui, en lecture seule, pendant un seul essai et sans lister les processus de Whissy. Il faut l'accord de Whissy, rapporté par le chef. | **tranchée** (chef, vers 23 h 02) : Whissy est d'accord ; une seconde lecture validée vers 23 h 22. Faite : la charge totale n'a pas pu être lue (§ « Diagnostic de la lenteur ») |
-| 7 | La lenteur va et vient (75,5 s, environ 30 s, 4 s) et la charge totale ne se lit pas par SSH. Comment trouver la cause ? | Whissy regarde lui-même le Gestionnaire des tâches pendant un essai, et dit ce qui prend le processeur : ainsi aucune session ne voit ses processus. Puis, avec son accord, **un essai à priorité normale** : on retire `/belownormal` de `lancer.cmd` le temps d'un lancement, puis on remet la priorité basse. Si le lancement passe sous 15 s, la cause est trouvée. | **tranchée** : Whissy accepte l'essai (chef, vers 23 h 29) ; essai réussi, puis priorité normale en permanence (chef, vers 23 h 34) |
+| 7 | La lenteur va et vient (75,5 s, environ 30 s, 4 s) et la charge totale ne se lit pas par SSH. Comment trouver la cause ? | Whissy regarde lui-même le Gestionnaire des tâches pendant un essai, et dit ce qui prend le processeur : ainsi aucune session ne voit ses processus. Puis, avec son accord, **un essai à priorité normale** : on retire `/belownormal` de `lancer.cmd` le temps d'un lancement, puis on remet la priorité basse. Si le lancement passe sous 15 s, la cause est trouvée. | **tranchée** : Whissy accepte l'essai (chef, vers 23 h 30) ; essai réussi, puis priorité normale en permanence (chef, vers 23 h 34) |
 | 8 | Si la cause ne se corrige pas sur le PC (par exemple, si Whissy se sert de son PC pendant les calculs), écrit-on le plan court du délai de lancement ? | Oui : une variable `SOLVER_DELAI_LANCEMENT_MS` pour le seul `POST /timetables`, **15 s par défaut** (la production ne change pas), 180 s dans le `.env` de l'essai seulement, avec son test de régression ; plan visé avant tout code | **sans objet** : la priorité normale règle la cause |
 
 ## État laissé
@@ -191,7 +191,7 @@ Fait sur le PC, dans `C:\calculs\solveur\` seulement :
   - le choix « cette session continue » après la session en double (chef, 24 déc.), puis de nouveau vers 22 h 37 pour la session de reprise ;
   - la réponse à la question 1 : Docker Desktop reste dans la session du compte standard (A1) ;
   - les réponses aux questions 5 et 6 (chef, vers 23 h 02) : diagnostiquer d'abord, sans code ; lecture seule de la charge acceptée par Whissy, pour un essai, puis une seconde lecture validée vers 23 h 22 ;
-  - la question 7 : Whissy accepte l'essai à priorité normale (chef, vers 23 h 29), puis le chef choisit la priorité normale en permanence, avec l'accord de Whissy pour la durée (vers 23 h 34).
+  - la question 7 : Whissy accepte l'essai à priorité normale (chef, vers 23 h 30), puis le chef choisit la priorité normale en permanence, avec l'accord de Whissy pour la durée (vers 23 h 34).
 - **Sur le PC** : `lancer.cmd` sans `/belownormal`, sa copie `lancer.cmd.avant-normale` à côté ; le solveur tourne par la tâche, en priorité normale.
 - **Base jetable de l'essai** : les sessions de génération 2 et 3 sont en échec, les 4 et 5 réussies.
 - **Sur le portable**, ces processus tournent encore et s'arrêtent avec cette session :
