@@ -17,6 +17,7 @@ import { creerGrille } from "./grille.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
 import { preparerHoraires } from "./donneesHoraires.mjs";
+import { preparerStudio } from "./donneesStudio.mjs";
 
 // La séance doit tomber « aujourd'hui » pour le serveur : le même fuseau que lui (M-10), lu à l'appel,
 // après setupEnv.js (APP_TIMEZONE=UTC si la CI ne l'a pas posé)
@@ -110,6 +111,8 @@ export const preparerDonnees = async (racine) => {
   const iiia = await preparerIiia(racine);
   // Horaires saisonniers (EDT-02) : leur filière, leur grille et leur enseignant, à part
   const horaires = await preparerHoraires({ createUser, Filiere, Groupe, Cours, Creneau, Affectation }, { admin, salle: fixture.salle });
+  // Studio de planification (EDT-09 E2) : sa filière, sa grille et sa salle, à part
+  const studio = await preparerStudio({ serveur, createUser, admin });
 
   // La classe du jour est aussi un enseignement de l'enseignante, comme dans les vraies données :
   // « Créer un quiz » n'accepte qu'un groupe qui suit le module. Sur une autre année, inactive, pour
@@ -137,5 +140,6 @@ export const preparerDonnees = async (racine) => {
     generation,
     iiia,
     horaires,
+    studio,
   };
 };
