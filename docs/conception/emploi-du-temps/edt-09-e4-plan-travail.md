@@ -75,7 +75,7 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E4 se code, q
 
 **E4a, déplacer sans glisser** (M) :
 
-1. **Pose au clavier, et clic sur une case occupée** (réponse du chef à la question 2) : pour un compte qui écrit, une séance étant choisie, le clic sur une case qui contient une autre séance dépose la séance choisie ; pour un compte qui lit seulement, rien ne change. dans `useNavigationGrille`, Entrée sur une case, une séance étant choisie, appelle le même dépôt que le clic (`deposerClic` de `VueSemaine`) ; le détail de la case passe à Maj+F10 (question 4). Échap rend la main, comme aujourd'hui ;
+1. **Pose au clavier, et clic sur une case occupée** (réponse du chef à la question 2) : pour un compte qui écrit, une séance étant choisie, le clic sur une case qui contient une autre séance dépose la séance choisie ; pour un compte qui lit seulement, rien ne change. Dans `useNavigationGrille`, Entrée sur une case, une séance étant choisie, appelle le même dépôt que le clic (`deposerClic` de `VueSemaine`) ; le détail de la case passe à Maj+F10 (question 4). Échap rend la main, comme aujourd'hui ;
 2. **Pages et zones** : Page précédente et suivante (semaine, lot gardé) ; F6 et Maj+F6 entre les régions nommées, focus rendu (`useZonesStudio.js`, nouveau) ;
 3. **Menu de la séance** (`MenuSeance.jsx`, nouveau) : Maj+F10, la touche Menu, le clic droit ; « Déplacer vers… » et « Changer de salle » ;
 4. **« Déplacer vers… »** (`DeplacerVers.jsx` et `choixDeplacer.js`, nouveaux) : liste des cases de la semaine triées par verdict (possible, possible mais, impossible), puis par jour et heure ; salles triées de même. Le calcul est pur, sur le jeu plus le lot, par l'évaluateur partagé déjà chargé (`useVerdictsGrille`) ; aucun appel au serveur ;
