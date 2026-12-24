@@ -1,4 +1,4 @@
-// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire. Pour l'enseignant, un bouton ouvre les actions de la séance (MOB-16, lot 1b) sans changer le parcours étudiant.
+// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire. Pour l'enseignant, un bouton ouvre les actions de la séance (MOB-16, lot 1b) sans changer le parcours étudiant : il est à côté de la zone touchable de la carte, dans la même rangée et le même cadre, pour que le lecteur d'écran l'atteigne.
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -41,16 +41,19 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const special = estChangee(s.status);
   const enCours = estEnCours(s, useMaintenant([s]));
   const lieu = lieuSeance(s, t);
-  const cadre = groupee ? 'px-4 py-3' : `mx-4 mb-2 rounded-petit border p-3 ${enCours ? 'border-accent' : 'border-transparent'}`;
+  // Le cadre (teinte, filet, arrondi) porte la rangée ; la marge intérieure est dans la zone touchable de la carte
+  const cadre = groupee ? '' : `mx-4 mb-2 rounded-petit border ${enCours ? 'border-accent' : 'border-transparent'}`;
+  const marge = groupee ? 'px-4 py-3' : 'p-3';
   const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
     <>
+    <View className={`flex-row items-center ${cadre}`} style={{ borderCurve: 'continuous', backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}>
     <Appui
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
-      className={`min-h-[72px] flex-row items-center gap-3 ${cadre}`}
-      style={{ backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}
+      exterieur="flex-1"
+      className={`min-h-[72px] flex-row items-center gap-3 ${marge}`}
     >
       <View className="flex-1 gap-1">
         <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
@@ -72,7 +75,8 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
           </View>
         ) : null}
       </View>
-      {/* Actions de la séance (MOB-16, lot 1b) : un bouton nommé pour les lecteurs d'écran, sur la carte seule */}
+    </Appui>
+      {/* Actions de la séance (MOB-16, lot 1b) : un bouton nommé, à côté de la zone de la carte et non dedans (M1) */}
       {enseignant ? (
         <Appui
           onPress={() => setActions(true)}
@@ -80,11 +84,12 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
           accessibilityLabel={tx.actions}
           style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }}
           className="items-center justify-center rounded-pilule"
+          exterieur="mr-1"
         >
           <Icone de={EllipsisVertical} taille={20} couleur={couleurs.lettreAttenuee} />
         </Appui>
       ) : null}
-    </Appui>
+    </View>
     {enseignant && actions ? <ActionsSeance seance={s} fermer={() => setActions(false)} /> : null}
     </>
   );
