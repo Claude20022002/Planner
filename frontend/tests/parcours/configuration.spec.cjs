@@ -79,7 +79,7 @@ test('menu « Configuration », ancienne adresse, cinq réglages, accessibilité
   await seConnecterAdmin(page);
   // Trois clics au plus depuis le menu jusqu'à un réglage (EP-2, critère 7) : l'entrée « Configuration », l'onglet « Réglages », le champ
   await page.goto('/applications');
-  await page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Établissement', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Direction', exact: true }).click();
   await page.getByRole('navigation', { name: 'Menu', exact: true }).getByText('Configuration', { exact: true }).click();
   await expect(page).toHaveURL(/\/gestion\/configuration$/);
   await expect(page.getByRole('tab', { name: 'Règles de génération' })).toHaveAttribute('aria-selected', 'true');
