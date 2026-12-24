@@ -74,7 +74,7 @@ function ContenuStudio() {
   return (
     <Stack spacing={2}>
       <Typography component="h1" variant="h5">{t('titre')}</Typography>
-      <RangeeIndicateurs chiffres={montrerGrille ? studio.chiffres : null} />
+      <RangeeIndicateurs chiffres={montrerGrille ? studio.chiffres : null} vue={type} />
       <ZonesStudio
         occupe={lecture.etat === 'chargement'}
         message={message}
