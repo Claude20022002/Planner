@@ -167,6 +167,6 @@ Demande du chef (24 déc., 0 h 44) : « une étude sur les meilleurs modèles gr
 ## 9. Ce qui attend le chef au matin (le coordinateur tient la liste)
 
 - Fusions, dans l'ordre que donnera le bilan du matin.
-- #619 : fermer, couverte par MOB-23 lot 1 (recommandation du coordinateur, 0 h 47).
+- #619 : fermée (chef, 0 h 57).
 - Plan du lot d d'ADM-01 ; plan d'EXP-08 ; tout plan avec migration.
 - Mise en production : aucune cette nuit.

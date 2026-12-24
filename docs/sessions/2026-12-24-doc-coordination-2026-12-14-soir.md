@@ -36,8 +36,8 @@
 
 ## Questions en attente (chef)
 
-1. **Fermer #619**, couverte par MOB-23 lot 1. Proposition : oui.
-2. **Délégation du serveur** : la lire au plus étroit, sans mise en production, migration réelle, suppression, SSH, pare-feu ni n8n. Proposition : garder ces limites jusqu'à ce que tu les élargisses.
+1. ~~Fermer #619~~ : **fait** (chef, 0 h 57 ; fermée avec un commentaire).
+2. ~~Délégation du serveur~~ : **limites gardées** (chef, 0 h 57).
 3. **Fusions du matin**, l'ordre restant :
    - #600, puis #606 ;
    - #624, mis à jour de main, puis #625 rebasée ;
