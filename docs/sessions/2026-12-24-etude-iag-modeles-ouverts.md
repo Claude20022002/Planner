@@ -43,7 +43,7 @@ Les trois précisions du coordinateur (1 h 20) sont reprises :
 
 - `node scripts/verifier-neutre.mjs` : propre. Le crochet de commit a aussi répondu « Aucun secret ni donnée réelle ».
 - Recherche à la main d'une adresse IP dans l'étude, le README et cette fiche : aucune (refaite après `c2bfa095`).
-- Renvois au code vérifiés dans `backend/services/ia/client.js` : une seule clé `IA_CLE`, et le message du code 429.
+- Renvois au code vérifiés dans `backend/services/ia/client.js` : une seule clé `IA_CLE`, et le message du code 429 (voir « Pour plus tard »).
 - **Non lancé** : aucun test, puisqu'il n'y a pas de code ; aucun essai de modèle, aucun compte créé, aucun appel payant ; le banc n'a pas été joué.
 - Recherches sur le web : sans nom ni donnée du chef ou d'une école. Quelques pages ont été lues par Firecrawl : Scaleway, Google, HELM, arXiv, le classement français, ComputingForGeeks, AfriCloud Labs, Hetzner (offre, documentation, communiqué) et Bank Al-Maghrib.
 
@@ -69,6 +69,13 @@ Elles sont toutes dans l'étude, § 12, pour le **chef**, chacune avec sa propos
 | 9 | Rouvrir l'aide aux élèves (U4) ? | non | en attente |
 | 10 | Si Qwen4 chez Hetzner réussit le banc en français, préférer le scénario 2 (≈ 14 MAD) au scénario 1 (≈ 24 MAD) ? | à décider après le banc et l'avis du juriste | en attente |
 
+## Pour plus tard (IAG), sans correction
+
+Deux constats faits dans le code en écrivant le § 7.1 bis, à la demande du coordinateur (24 déc.). Rien n'a été corrigé. `IAG-ia.md` n'a pas encore de liste « pour plus tard » : le coordinateur les y reporte s'il le juge bon.
+
+- **Une seule clé d'IA pour tout le serveur** (`IA_CLE`, `backend/services/ia/client.js`). Une clé par école, et le plafond de dépense par école qu'elle donnerait chez le fournisseur, demandent du code (QJE-07, et QJE-16 pour l'interrupteur).
+- **Tout code 429 s'affiche « Le service d'IA est saturé : réessayez dans quelques minutes »** (même fichier). Le message est trompeur quand le 429 vient d'un plafond de dépense mensuel atteint : réessayer ne sert à rien avant le mois suivant.
+
 ## État laissé
 
 - État pour `suivi.md` (le coordinateur le reporte) : étude des modèles d'IA ouverts → **écrite, à relire par le coordinateur, puis aux questions du chef** ; branche `etude/iag-modeles-ouverts`, non poussée.
@@ -76,7 +83,7 @@ Elles sont toutes dans l'étude, § 12, pour le **chef**, chacune avec sa propos
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de la branche par le coordinateur, puis push par lui ou par le chef, puis PR.
+1. Relecture faite et branche poussée par le coordinateur (24 déc., 1 h 33, à `1b47e145`) ; reste à pousser cette mise à jour de la fiche, puis la PR, que le chef ouvre s'il le veut.
 2. Réponses du chef aux dix questions du § 12. Le coordinateur les reporte dans `decisions.md`.
 3. Si la question 2 est acceptée : le chef joue le banc (étude 21, annexe A, plus le § 11 de cette étude) et remplit les résultats.
 4. Si la question 8 est acceptée : le coordinateur inscrit U6 et U7 comme pistes dans `IAG-ia.md`.
