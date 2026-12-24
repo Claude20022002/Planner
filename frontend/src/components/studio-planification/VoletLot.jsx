@@ -1,15 +1,15 @@
 /**
  * Volet des changements du studio (EDT-09 E3b) : chaque carte, avant, après, verdict, retirer.
- * Le mot à l'écran est « Changements » (avenant nOS) ; le code garde `lot`.
+ * Le mot à l'écran est « Changements » (avenant nOS) ; le code garde `lot`. Avant et après : ligneLot.js.
  */
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { decrireLigne } from './ligneLot.js';
 
-const ligneHoraire = (t, etat) => [etat?.date_seance, etat?.id_creneau != null ? t('creneau', { id: etat.id_creneau }) : null]
-  .filter(Boolean).join(' · ');
-
-export default function VoletLot({ lot, libelles, peutEcrire, onRetirer }) {
+export default function VoletLot({ lot, jeu, libelles, peutEcrire, onRetirer }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.lot' });
+  const { t: tStudio, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
+  const ligne = (etat, autre) => decrireLigne({ etat, autre, jeu, libelles, langue: i18n.language, t: tStudio });
   const cartes = lot?.cartes ?? [];
   return (
     <Box component="section" aria-label={t('region', { count: cartes.length })} sx={{ minInlineSize: 0 }}>
@@ -18,12 +18,13 @@ export default function VoletLot({ lot, libelles, peutEcrire, onRetirer }) {
       <Stack spacing={1}>
         {cartes.map((c) => {
           const cours = libelles?.cours?.[c.seance?.avant?.id_cours];
+          const apres = { ...c.seance.avant, ...c.apres };
           return (
             <Box key={c.id} sx={{ padding: 1, border: 1, borderColor: 'divider', borderRadius: 1 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{cours?.nom ?? t('seance', { id: c.seance.id })}</Typography>
-              <Typography variant="caption" component="p">{t('avant', { valeur: ligneHoraire(t, c.seance.avant) })}</Typography>
+              <Typography variant="caption" component="p">{t('avant', { valeur: ligne(c.seance.avant, apres) })}</Typography>
               <Typography variant="caption" component="p">
-                {t('apres', { valeur: ligneHoraire(t, { ...c.seance.avant, ...c.apres }) })}
+                {t('apres', { valeur: ligne(apres, c.seance.avant) })}
               </Typography>
               {c.verdict && <Typography variant="caption" component="p">{t(`verdict.${c.verdict}`, { defaultValue: c.verdict })}</Typography>}
               {c.marque && <Typography variant="caption" component="p">{t(`marque.${c.marque}`)}</Typography>}
