@@ -1,5 +1,5 @@
 // Catalogue DOC-03 et règles communes aux parcours de demande et de délivrance.
-import { LIMITES_DEMANDE, MOTIFS_BLOCAGE, limiteDemande } from "./documents.js";
+import { LIMITES_DEMANDE, MOTIFS_BLOCAGE, TYPE_ATTESTATION_TRAVAIL, limiteDemande } from "./documents.js";
 
 export const CATALOGUE_DEMANDES = Object.freeze({
     convention_stage: "Convention de stage",
@@ -11,6 +11,11 @@ export const CATALOGUE_DEMANDES = Object.freeze({
 });
 
 export const CODES_CATALOGUE = Object.freeze(Object.keys(CATALOGUE_DEMANDES));
+export const CATALOGUE_ENSEIGNANT = Object.freeze({
+    [TYPE_ATTESTATION_TRAVAIL]: "Attestation de travail",
+    demande_libre: "Demande libre",
+});
+export const CODES_CATALOGUE_ENSEIGNANT = Object.freeze(Object.keys(CATALOGUE_ENSEIGNANT));
 export const LIBELLE_DEMANDE_MAX = 200;
 export const MODES_DELIVRANCE = Object.freeze(["genere", "fichier", "guichet"]);
 export const MOTIF_FRAIS = "frais";
@@ -23,7 +28,7 @@ export const MESSAGES_DELIVRANCE = Object.freeze({
 });
 
 export const modePermis = ({ id_modele, code_catalogue }, mode) =>
-    id_modele != null || code_catalogue === "bulletin"
+    id_modele != null || code_catalogue === "bulletin" || code_catalogue === TYPE_ATTESTATION_TRAVAIL
         ? mode === "genere"
         : mode === "fichier" || mode === "guichet";
 

@@ -1,4 +1,4 @@
-// Rôle : préparer une convention avant l'envoi. Hors connexion, rien ne part.
+// Rôle : préparer une convention avant l'envoi (hors connexion, rien ne part) et lire le référent de l'école que le serveur y joint.
 import { estModifiable, verifierConvention } from '../../../shared/conventionsStage.js';
 import { releverMotifs } from '../formulaire/motifs';
 import { duAu } from '../quand';
@@ -49,6 +49,28 @@ export const actionsConvention = (statut) => ({
 
 /** Erreur d'API après un appel qui a quitté le téléphone. `autre` : la clé d'un échec de dépôt ou de suppression. */
 export const cleEchecConvention = (erreur, autre = 'erreur') => (erreur?.code === 'RESEAU' || erreur?.statut === 0 ? 'horsLigne' : autre);
+
+// Une adresse sans espace, ni « ? & # % , ; < > " ' \ / » : rien n'ajoute un destinataire ou un champ au message
+const COURRIEL_SUR = /^[^\s@?&#%,;<>"'\\/]+@[^\s@?&#%,;<>"'\\/]+\.[^\s@?&#%,;<>"'\\/]{2,}$/;
+const NOM_MAX = 120;
+
+/**
+ * Le référent de l'école (MOB-21 B3) : `{ nom, email }`, `email` à null si l'adresse n'est pas sûre.
+ * `null` si le serveur n'en envoie pas (aucun référent, ou copie hors ligne d'avant B3) : l'écran ne montre rien.
+ */
+export const referentDe = (convention) => {
+  const brut = convention?.referent;
+  if (!brut || typeof brut !== 'object') return null;
+  const nom = typeof brut.nom === 'string' ? brut.nom.trim().slice(0, NOM_MAX) : '';
+  if (!nom) return null;
+  const email = typeof brut.email === 'string' ? brut.email.trim() : '';
+  return { nom, email: email.length <= 254 && COURRIEL_SUR.test(email) ? email : null };
+};
+
+/** `mailto:` du référent, objet « Stage chez <entreprise> » ; `null` sans adresse sûre. */
+export const adresseEcrireReferent = (referent, objet) => (
+  referent?.email ? `mailto:${referent.email}?subject=${encodeURIComponent(String(objet ?? '').slice(0, 150))}` : null
+);
 
 /** « Du 1er sept. 2026 au 1er déc. 2026 » */
 export const textePeriode = (debut, fin, langue) => duAu(debut, fin, langue, { options: { day: 'numeric', month: 'short', year: 'numeric' }, majuscule: true });

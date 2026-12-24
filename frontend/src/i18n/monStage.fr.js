@@ -29,6 +29,7 @@ export default {
   missions: 'Missions',
   tuteur: 'Tuteur : {{nom}}',
   tuteurAbsent: 'Tuteur non renseigné',
+  referentEcole: 'Référent de l’école :',
   etudiant: 'Étudiant : {{nom}}',
   suiviChargement: 'Chargement du suivi…',
   suiviErreur: 'Le suivi n’a pas pu se charger. Réessayez.',

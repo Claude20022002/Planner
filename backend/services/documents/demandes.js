@@ -1,28 +1,26 @@
 // Crée et traite les demandes DOC-03 avec leur frise et leurs alertes.
 import { Transaction } from "sequelize";
-import { DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ModeleDocument, ReglageCatalogueDemandeDocument, Users } from "../../models/index.js";
+import { DemandeDocument, DocumentDelivre, EtapeDemandeDocument, FichierDemandeDocument, ModeleDocument, ReglageCatalogueDemandeDocument, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { creerNotification } from "../../utils/notificationHelper.js";
-import { ETATS_DEMANDE, ETATS_DEMANDE_OUVERTS, LIMITES_DEMANDE, MOTIFS_BLOCAGE, transitionPermise } from "../../../shared/documents.js";
+import { ETATS_DEMANDE, ETATS_DEMANDE_OUVERTS, LIMITES_DEMANDE, MOTIFS_BLOCAGE, PROFILS_DEMANDE, transitionPermise } from "../../../shared/documents.js";
 import { CODES_CATALOGUE, LIBELLE_DEMANDE_MAX, MOTIF_FRAIS, limiteCatalogue, reprisePermise } from "../../../shared/catalogueDemandes.js";
-import { aDroit } from "../habilitations/matrice.js";
-import { DROIT_TRAITER_DEMANDES } from "../habilitations/droitsDocuments.js";
-import { documentIntrouvable } from "./commun.js";
+import { creerDepotEnseignant } from "./demandesEnseignants.js";
+import { effectuerDelivranceEnseignant } from "./delivranceEnseignant.js";
 import { effectuerDelivranceDemande } from "./delivranceDemande.js";
 import { retirerPdfDemande } from "./fichierDemande.js";
 import { BLOCAGE_FRAIS, exigeReglement } from "./fraisDemande.js";
 import { identite } from "../etablissement/identite.js";
-import { LIBELLES_ETAT, PARTICIPES_GESTE, alerteDe, lienDemande, presenterDemande, presenterModeleDemandable, titreDemande } from "./demandesVues.js";
+import { LIBELLES_ETAT, PARTICIPES_GESTE, presenterDemande, presenterModeleDemandable } from "./demandesVues.js";
+import { prevenirDemande } from "./alertesDemandes.js";
+import {
+    estEnseignant, estTitulaire, exigerGestionDemande, gereFileEtudiants, introuvable,
+    litParLaFile, porteeLectureDemandes, traiteFileEnseignants,
+} from "./porteeDemandes.js";
+import { journaliserDemande } from "./journalDemandes.js";
 
-const introuvable = () => documentIntrouvable("Demande");
-
-const gereFile = (user) => aDroit(user, DROIT_TRAITER_DEMANDES);
-const exigerScolarite = (user) => {
-    if (!gereFile(user)) throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
-};
 const accesFile = (user) => {
-    const admin = gereFile(user);
+    const admin = gereFileEtudiants(user);
     if (!admin && user?.role !== "etudiant") throw new ErreurMetier("Réservé à la scolarité et aux étudiants", 403);
     return admin;
 };
@@ -55,6 +53,7 @@ const lireMotif = (donnees = {}) => {
 const inclusions = ({ admin, etapes = false }) => [
     { model: ModeleDocument, as: "modele" },
     { model: FichierDemandeDocument, as: "fichier", attributes: ["nom", "type_mime", "taille"] },
+    { model: DocumentDelivre, as: "document", attributes: ["statut"] },
     ...(etapes ? [{ model: EtapeDemandeDocument, as: "etapes" }] : []),
     ...(admin ? [
         { model: Users, as: "etudiant", attributes: ["id_user", "nom", "prenom"] },
@@ -62,23 +61,12 @@ const inclusions = ({ admin, etapes = false }) => [
     ] : []),
 ];
 
-/** L'alerte d'un geste, une fois la transaction validée : son échec ne défait pas le geste. */
-const prevenir = async (geste, demande, ancienMode) => {
-    try {
-        const modele = demande.id_modele && await ModeleDocument.findByPk(demande.id_modele, { attributes: ["titre"] });
-        const alerte = alerteDe(geste, demande, titreDemande(demande, modele), ancienMode);
-        if (alerte) await creerNotification({ id_user: demande.id_user, ...alerte, lien: lienDemande(demande.id_demande) });
-    } catch (erreur) {
-        console.error("Alerte de la demande de document :", erreur.message);
-    }
-};
-
 // ── Lecture ──────────────────────────────────────────────────────────────
 
 /** Les modèles qu'un étudiant peut demander : demandables et actifs, avec leur délai indicatif (Q8). */
 export const listeModelesDemandables = async (user) => {
     accesFile(user);
-    const modeles = await ModeleDocument.findAll({ where: { demandable: true, actif: true }, order: [["titre", "ASC"]] });
+    const modeles = await ModeleDocument.findAll({ where: { demandable: true, actif: true, code_catalogue_enseignant: null }, order: [["titre", "ASC"]] });
     return modeles.map(presenterModeleDemandable);
 };
 
@@ -87,8 +75,14 @@ export const listeModelesDemandables = async (user) => {
  * anciennes d'abord (l'âge de chaque demande, plan § 10), filtrée par état ou par étudiant.
  */
 export const listeDemandes = async (user, filtres = {}) => {
-    const admin = accesFile(user);
-    const where = {};
+    const profil = filtres.profil ?? (gereFileEtudiants(user) || !estEnseignant(user) ? "etudiant" : "enseignant");
+    if (!PROFILS_DEMANDE.includes(profil)) throw new ErreurMetier("Profil de demande inconnu.", 400, "DEMANDE_INVALIDE");
+    const lecturePersonnelle = filtres.profil == null && profil === "enseignant" && estEnseignant(user);
+    const admin = !lecturePersonnelle && litParLaFile(user, profil);
+    if (!admin && !(profil === "etudiant" && user.role === "etudiant") && !lecturePersonnelle) {
+        throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    }
+    const where = { profil_demandeur: profil };
     if (admin) {
         if (filtres.id_user) where.id_user = entierPositif(filtres.id_user) ?? -1;
     } else {
@@ -103,17 +97,19 @@ export const listeDemandes = async (user, filtres = {}) => {
         where,
         include: inclusions({ admin }),
         order: [["createdAt", admin ? "ASC" : "DESC"], ["id_demande", admin ? "ASC" : "DESC"]],
-        limit: 200,
+        limit: 200, logging: false,
     });
     return demandes.map((demande) => presenterDemande(demande, { admin }));
 };
 
 /** Une demande et sa frise : l'administration, ou l'étudiant concerné (404 pour tout autre). */
 export const detailDemande = async (user, id) => {
-    const admin = gereFile(user);
-    const demande = await DemandeDocument.findByPk(id, { include: inclusions({ admin, etapes: true }) });
-    if (!demande || (!admin && (user?.role !== "etudiant" || demande.id_user !== user.id_user))) throw introuvable();
-    return presenterDemande(demande, { admin });
+    const demande = await DemandeDocument.findOne({
+        where: { id_demande: id, ...porteeLectureDemandes(user) },
+        include: inclusions({ admin: true, etapes: true }), logging: false,
+    });
+    if (!demande) throw introuvable();
+    return presenterDemande(demande, { admin: litParLaFile(user, demande.profil_demandeur) });
 };
 
 // ── Création ─────────────────────────────────────────────────────────────
@@ -135,7 +131,7 @@ async function lireAncrage(donnees, transaction) {
     }
     const idModele = entierPositif(id_modele);
     const modele = idModele && await ModeleDocument.findByPk(idModele, { transaction });
-    if (!modele?.demandable || !modele.actif) throw new ErreurMetier("Ce document ne se demande pas en ligne", 400, "MODELE_NON_DEMANDABLE");
+    if (!modele?.demandable || !modele.actif || modele.code_catalogue_enseignant) throw new ErreurMetier("Ce document ne se demande pas en ligne", 400, "MODELE_NON_DEMANDABLE");
     return { id_modele: idModele };
 }
 
@@ -154,7 +150,7 @@ export const creerDemande = async (user, donnees = {}) => {
 
         const ancrage = await lireAncrage(donnees, transaction);
         const ouvertes = await DemandeDocument.findAll({
-            where: { id_user: idEtudiant, etat: ETATS_DEMANDE_OUVERTS },
+            where: { id_user: idEtudiant, profil_demandeur: "etudiant", etat: ETATS_DEMANDE_OUVERTS },
             attributes: ["id_modele", "code_catalogue", "libelle_libre"], transaction,
         });
         const limite = limiteCatalogue(ouvertes, ancrage);
@@ -170,22 +166,52 @@ export const creerDemande = async (user, donnees = {}) => {
         return creee;
     });
     // L'étudiant qui demande lui-même n'est pas prévenu : il vient de le faire (précision du chef, § 3)
-    if (guichet) await prevenir("guichet", demande);
+    if (guichet) await prevenirDemande("guichet", demande);
     return detailDemande(user, demande.id_demande);
 };
+
+/** Préserve la création DOC-03 et indique au routeur le statut d'une relance 7a. */
+export async function deposerDemande(user, donnees, contexte) {
+    if (!estEnseignant(user) || (gereFileEtudiants(user) && Object.hasOwn(donnees, "id_user"))) {
+        return { statut: 201, demande: await creerDemande(user, donnees) };
+    }
+    if (donnees.code_catalogue == null && Object.hasOwn(donnees, "id_modele")) {
+        throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    }
+    const { id, nouvelle } = await creerDepotEnseignant(user, donnees);
+    if (nouvelle) await journaliserDemande(contexte, user, id, "deposer");
+    return { statut: nouvelle ? 201 : 200, demande: await detailDemande(user, id) };
+}
+
+/** Préautorise un traitement, notamment avant de recevoir un PDF. */
+export async function verifierTraitement(user, id) {
+    if (!gereFileEtudiants(user) && !traiteFileEnseignants(user)) {
+        throw new ErreurMetier("Accès refusé", 403, "DROIT_REQUIS");
+    }
+    const demande = await DemandeDocument.findByPk(id, { attributes: ["id_demande", "id_user", "profil_demandeur"] });
+    exigerGestionDemande(user, demande);
+    return demande;
+}
 
 // ── Gestes ───────────────────────────────────────────────────────────────
 
 /** Le geste, la frise et les écritures de délivrance partagent le verrou et la transaction. */
-const changerEtat = async (user, id, geste, vers, { motif = null, avant = null, depuis = null } = {}) => {
-    if (geste !== "retirer") exigerScolarite(user);
+const changerEtat = async (user, id, geste, vers, { motif = null, avant = null, depuis = null, contexte = null } = {}) => {
+    const cible = geste === "retirer"
+        ? await DemandeDocument.findByPk(id, { attributes: ["id_demande", "id_user", "profil_demandeur"] })
+        : await verifierTraitement(user, id);
+    if (!cible || (geste === "retirer" && !estTitulaire(user, cible))) throw introuvable();
     // Le bulletin sélectionne une publication avant le verrou VSC-08. Les lectures
     // suivantes doivent voir un relevé qui a été validé pendant l'attente du verrou.
     const options = geste === "delivrer" ? { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED } : {};
     const { demande, gesteFinal, ancienMode } = await enTransaction(options, async (transaction) => {
-        const trouvee = await DemandeDocument.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
-        if (!trouvee) throw introuvable();
-        if (geste === "retirer" && trouvee.id_user !== user.id_user) throw introuvable();
+        const compte = cible.profil_demandeur === "enseignant"
+            ? await Users.findByPk(cible.id_user, { transaction, lock: transaction.LOCK.UPDATE }) : null;
+        const trouvee = await DemandeDocument.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE, logging: false });
+        if (!trouvee || trouvee.id_user !== cible.id_user || trouvee.profil_demandeur !== cible.profil_demandeur) throw introuvable();
+        if (geste === "retirer" && !estTitulaire(user, trouvee)) throw introuvable();
+        if (geste !== "retirer") exigerGestionDemande(user, trouvee);
+        if (trouvee.profil_demandeur === "enseignant" && (!compte || compte.anonymise_le)) throw introuvable();
         const possible = geste === "reprendre"
             ? reprisePermise(trouvee.etat, trouvee.mode_delivrance)
             : transitionPermise(trouvee.etat, vers) && (!depuis || depuis.includes(trouvee.etat));
@@ -194,36 +220,38 @@ const changerEtat = async (user, id, geste, vers, { motif = null, avant = null, 
         }
         const ancienMode = trouvee.mode_delivrance;
         const le = new Date();
-        const effet = avant ? await avant(trouvee, transaction, le) : {};
+        const effet = avant ? await avant(trouvee, transaction, le, compte) : {};
         const etat = effet.etat ?? vers;
         const raison = effet.motif ?? motif;
         const effacerFrais = trouvee.motif_code === MOTIF_FRAIS && etat !== "bloquee" && !raison;
         await trouvee.update({
             etat, ...(effacerFrais && { motif_code: null, motif_texte: null }), ...raison, ...effet.champs,
-        }, { transaction });
+        }, { transaction, logging: false });
         await EtapeDemandeDocument.create({
             id_demande: id, etat, par: user.id_user, le, ...raison,
             ...(effet.confirmee && { frais_confirmes_par: user.id_user, frais_confirmes_le: le }),
-        }, { transaction });
+        }, { transaction, logging: false });
         return { demande: trouvee, gesteFinal: effet.geste ?? geste, ancienMode };
     });
-    if (gesteFinal !== "retirer") await prevenir(gesteFinal, demande, ancienMode);
+    if (demande.profil_demandeur === "enseignant") await journaliserDemande(contexte, user, id, gesteFinal);
+    if (gesteFinal !== "retirer") await prevenirDemande(gesteFinal, demande, ancienMode);
     return detailDemande(user, demande.id_demande);
 };
 
 /** L'étudiant retire sa demande, tant qu'elle est `envoyee` ou `bloquee`. */
-export const retirerDemande = async (user, id) => {
-    if (user?.role !== "etudiant") throw new ErreurMetier("Seul l'étudiant retire sa demande", 403);
-    return changerEtat(user, id, "retirer", "retiree");
+export const retirerDemande = async (user, id, contexte) => {
+    if (user?.role !== "etudiant" && !estEnseignant(user)) throw new ErreurMetier("Seul le titulaire peut retirer sa demande.", 403);
+    return changerEtat(user, id, "retirer", "retiree", { contexte });
 };
 
-export const prendreDemande = async (user, id) => {
-    return changerEtat(user, id, "prendre", "en_cours", { depuis: ["envoyee"] });
+export const prendreDemande = async (user, id, contexte) => {
+    return changerEtat(user, id, "prendre", "en_cours", { depuis: ["envoyee"], contexte });
 };
 
-export const bloquerDemande = async (user, id, donnees = {}) => {
-    exigerScolarite(user);
+export const bloquerDemande = async (user, id, donnees = {}, contexte) => {
+    const cible = await verifierTraitement(user, id);
     if (donnees.motif === MOTIF_FRAIS) {
+        if (cible.profil_demandeur === "enseignant") throw new ErreurMetier("Ce motif concerne les frais de scolarité.", 400, "MOTIF_INVALIDE");
         return changerEtat(user, id, "bloquer", "bloquee", {
             depuis: ["en_cours"], motif: BLOCAGE_FRAIS,
             avant: async (demande, transaction) => {
@@ -234,32 +262,36 @@ export const bloquerDemande = async (user, id, donnees = {}) => {
             },
         });
     }
-    return changerEtat(user, id, "bloquer", "bloquee", { motif: lireMotif(donnees) });
+    return changerEtat(user, id, "bloquer", "bloquee", { motif: lireMotif(donnees), contexte });
 };
 
 /** Débloquer : la demande reprend `en_cours`, où elle en était (critère 4) ; rien n'est à refaire. */
-export const debloquerDemande = async (user, id) => {
-    return changerEtat(user, id, "debloquer", "en_cours", { depuis: ["bloquee"] });
+export const debloquerDemande = async (user, id, contexte) => {
+    return changerEtat(user, id, "debloquer", "en_cours", { depuis: ["bloquee"], contexte });
 };
 
-export const refuserDemande = async (user, id, donnees = {}) => {
-    exigerScolarite(user);
-    return changerEtat(user, id, "refuser", "refusee", { motif: lireMotif(donnees) });
+export const refuserDemande = async (user, id, donnees = {}, contexte) => {
+    await verifierTraitement(user, id);
+    return changerEtat(user, id, "refuser", "refusee", { motif: lireMotif(donnees), contexte });
 };
 
-export const delivrerDemande = async (user, id, donnees = {}) => {
-    exigerScolarite(user);
-    if (donnees.frais_regles !== undefined && typeof donnees.frais_regles !== "boolean") {
+export const delivrerDemande = async (user, id, donnees = {}, contexte) => {
+    const cible = await verifierTraitement(user, id);
+    if (cible.profil_demandeur === "etudiant" && donnees.frais_regles !== undefined && typeof donnees.frais_regles !== "boolean") {
         throw new ErreurMetier("La confirmation des frais doit être un booléen.", 400, "DEMANDE_INVALIDE");
     }
     // Précharge l'identité utilisée par le sceau, avant le verrou de la demande.
-    await identite();
+    if (cible.profil_demandeur === "etudiant") await identite();
     return changerEtat(user, id, "delivrer", "prete", {
-        avant: (demande, transaction, le) => effectuerDelivranceDemande(user, demande, donnees, transaction, le),
+        avant: (demande, transaction, le, compte) => compte
+            ? effectuerDelivranceEnseignant(user, demande, donnees, transaction, le, compte)
+            : effectuerDelivranceDemande(user, demande, donnees, transaction, le),
+        contexte,
     });
 };
 
-export const reprendreDemande = (user, id) => changerEtat(user, id, "reprendre", "en_cours", {
+export const reprendreDemande = (user, id, contexte) => changerEtat(user, id, "reprendre", "en_cours", {
+    contexte,
     avant: async (demande, transaction) => {
         if (demande.mode_delivrance === "fichier") await retirerPdfDemande(id, transaction);
         return { champs: { mode_delivrance: null, pret_guichet_le: null } };

@@ -147,11 +147,16 @@
 - **Conservation** : notifications 12 mois ; annonces et leur copie de signature, fin de l'année plus 90 jours (R-10, décidée le 11 déc., pas encore codée).
 
 ### T-15 · Demandes et documents délivrés
+- **Finalité**. Instruire les demandes de l'étudiant et du personnel, délivrer les documents de l'école et permettre de vérifier les attestations. La finalité pour le personnel est à confirmer par l'école avec son juriste.
 - **Données** : demandes (usage, état, motifs) et leurs étapes ; documents délivrés (contenu figé, empreinte, **code de vérification**, révocation, archive) — `documents.js`.
 - Le PDF privé déposé et la date de disponibilité au guichet font partie de la demande. La confirmation du règlement des frais ajoute l'auteur et l'heure dans la frise.
+- Pour le personnel, la demande enregistre le profil, l'identité du titulaire liée au compte, la référence de dépôt, la période de travail ou le texte libre, la frise et, selon la remise, le PDF privé ou l'attestation nominative figée.
 - **Base proposée** : b ou d, ou a si une loi impose le document ; RGPD 6-1-b, 6-1-c ou 6-1-e.
 - **Destinataires** : la scolarité ; l'étudiant ; un tiers qui vérifie un document avec son code (seulement les champs publics du modèle, `ModeleDocument.champs_publics`).
 - **Conservation** : 5 ans après l'année close, en attendant l'avis du juriste (R-11, décidée le 11 déc., pas encore codée) ; la « validité » d'un document n'est pas sa durée de conservation (R-11). Un compte anonymisé ne reçoit plus de document (`COMPTE_ANONYMISE`).
+- Pour le personnel, la base et la durée sont à confirmer par l'école avec son juriste. La proposition est de compter à partir de la clôture de l'année scolaire du dossier clos ou, pour une attestation, de l'année de délivrance. La direction examine les dossiers sans année de clôture identifiable.
+- L'enseignant lit ses demandes et les documents qui lui sont délivrés. La direction habilitée traite les dossiers et accède aux archives. Le tiers détenteur du code de travail voit le statut, le type, le nom de l'école, la date de délivrance et, s'il y a lieu, la date de révocation.
+- L'anonymisation retire les demandes du compte, leurs frises et leurs PDF. Elle détache les attestations du compte et conserve le contenu scellé et son archive jusqu'à l'échéance de conservation. La purge à échéance et les sauvegardes suivent R-11 et T-20. Les copies exportées relèvent des règles de l'école.
 
 ### T-16 · Stages : offres, conventions, tuteurs, présences
 - **Données** : offres (entreprise, **contact de l'entreprise**) ; conventions (étudiant, entreprise, missions, dates, statut, référent, **jeton de suivi** donné au tuteur) ; **tuteurs** (nom, fonction, courriel, téléphone) ; présences et jalons du stage — `OffreStage.js`, `stages.js`.
