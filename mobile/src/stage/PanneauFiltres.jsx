@@ -1,7 +1,7 @@
 // Rôle : panneau des filtres d'offres. Une seule action pleine : voir les offres comptées.
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { FILTRES_GRATIFICATION, FILTRES_PERIODE, TRIS_OFFRES } from './offres';
+import { FILTRES_PERIODE, TRIS_OFFRES } from './offres';
 import Appui from '../ui/Appui';
 import Feuille from '../verre/Feuille';
 
@@ -39,15 +39,11 @@ export default function PanneauFiltres({
   ville,
   niveau,
   periode,
-  gratification,
   tri,
-  gardees,
   onVille,
   onNiveau,
   onPeriode,
-  onGratification,
   onTri,
-  onGardees,
   onEffacer,
   nombre,
 }) {
@@ -70,14 +66,7 @@ export default function PanneauFiltres({
           onChoisir={onNiveau}
         />
         <Rangee etiquette={t('app.stages.periodeFiltre')} options={puces(FILTRES_PERIODE, 'periodes')} valeur={periode} onChoisir={onPeriode} />
-        <Rangee etiquette={t('app.stages.gratification')} options={puces(FILTRES_GRATIFICATION, 'gratifications')} valeur={gratification} onChoisir={onGratification} />
         <Rangee etiquette={t('app.stages.tri')} options={puces(TRIS_OFFRES, 'tris')} valeur={tri} onChoisir={onTri} />
-        <Rangee
-          etiquette={t('app.stages.gardees')}
-          options={[{ id: false, nom: t('app.stages.toutesOffres') }, { id: true, nom: t('app.stages.gardees') }]}
-          valeur={gardees}
-          onChoisir={onGardees}
-        />
         <Appui onPress={onEffacer} accessibilityRole="button" accessibilityLabel={t('app.stages.effacer')} className="min-h-12 justify-center">
           <Text className="font-demi text-base text-lettre">{t('app.stages.effacer')}</Text>
         </Appui>

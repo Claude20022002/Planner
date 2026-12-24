@@ -157,5 +157,22 @@ export const retirerLinkedin = async (idUser) => {
   if (cle) await AsyncStorage.removeItem(cle);
 };
 
+/** Déconnexion : le dossier des CV et toutes les clés CV et LinkedIn, de tous les comptes. */
+export const oublierCarriere = async () => {
+  try {
+    const dossier = new Directory(Paths.document, 'compte');
+    if (dossier.exists) dossier.delete();
+  } catch {
+    // déjà absent
+  }
+  try {
+    const cles = await AsyncStorage.getAllKeys();
+    const aRetirer = (cles ?? []).filter((cle) => cle.startsWith('compte.cv.') || cle.startsWith('compte.linkedin.'));
+    if (aRetirer.length) await AsyncStorage.multiRemove(aRetirer);
+  } catch {
+    // le stockage est déjà vide
+  }
+};
+
 /** Ouvre le profil dans le navigateur du téléphone. */
 export const ouvrirLinkedin = (adresse) => Linking.openURL(adresse);

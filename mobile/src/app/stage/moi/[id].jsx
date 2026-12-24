@@ -8,6 +8,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../../board/Ecran';
 import { chargerConvention, chargerSuiviStage, deposerConvention, supprimerConvention } from '../../../api/donnees';
 import { actionsConvention, cleEchecConvention, textePeriode } from '../../../stage/convention';
+import ReferentEcole from '../../../stage/ReferentEcole';
 import SuiviStage from '../../../stage/SuiviStage';
 import Appui from '../../../ui/Appui';
 import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
@@ -125,6 +126,7 @@ export default function Convention() {
                 <Ligne libelle={t('app.convention.telephone')} valeur={tuteur.telephone} />
               </View>
             ) : null}
+            <ReferentEcole convention={convention} />
             {suivi ? <SuiviStage suivi={suivi} /> : null}
             {cle && convention ? <ErreurAnnoncee>{t(`app.convention.${cle}`)}</ErreurAnnoncee> : null}
             {actions.modifier ? (

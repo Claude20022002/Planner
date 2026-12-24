@@ -69,7 +69,7 @@ const aucunAppel = async (id) => {
 const anciennesCles = process.env.APPEL_HORS_LIGNE_CLES;
 beforeAll(async () => {
     process.env.APPEL_HORS_LIGNE_CLES = `essai:${randomBytes(32).toString("hex")}`;
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     admin = await createUser("admin");
     professeur = await createUser("enseignant");
     autre = await createUser("enseignant");

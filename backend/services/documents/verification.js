@@ -2,6 +2,8 @@ import { DocumentDelivre, ModeleDocument } from "../../models/index.js";
 import { champsPublies, normaliserCode, statutDeVerification } from "../../../shared/documents.js";
 import { sceauValide } from "./empreinte.js";
 import { enDate } from "./commun.js";
+import { estDocumentEnseignant } from "./porteeRegistre.js";
+import { CHAMPS_PUBLICS_TRAVAIL } from "./modeleTravail.js";
 
 /**
  * Vérification publique d'un document par son code (DOC-01, plan § 4.4 ; DOC-02, Q7).
@@ -27,11 +29,12 @@ export const verifierParCode = async (codeSaisi) => {
     if (!document) return { statut: "invalide" };
     if (!sceauValide(document.contenu_fige, document.empreinte)) return { statut: "altéré" };
 
-    const modele = await ModeleDocument.findByPk(document.id_modele, { attributes: ["champs_publics"] });
+    const autorisees = estDocumentEnseignant(document) ? CHAMPS_PUBLICS_TRAVAIL
+        : (await ModeleDocument.findByPk(document.id_modele, { attributes: ["champs_publics"] }))?.champs_publics ?? null;
     const statut = statutDeVerification(document);
     const reponse = {
         statut,
-        champs: champsPublies(document.contenu_fige, modele?.champs_publics ?? null),
+        champs: champsPublies(document.contenu_fige, autorisees),
     };
     if (statut === "revoque") reponse.revoque_le = enDate(document.revoque_le);
     return reponse;

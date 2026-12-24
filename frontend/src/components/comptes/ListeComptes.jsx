@@ -25,7 +25,7 @@ export default function ListeComptes({ modele: m }) {
   };
   return <>
     <ListePersonnes lignes={m.visibles} colonnes={colonnes} selection={selection} titre={(u) => u.prenom + ' ' + u.nom}
-      chargement={m.loading} erreur={m.erreurChargement} recharger={m.loadUtilisateurs} vide={!m.utilisateurs.length} creer={() => m.ouvrirFormulaire()}
+      chargement={m.loading} erreur={m.erreurChargement} recharger={m.loadUtilisateurs} vide={!m.utilisateurs.length && !m.rechercheActive} creer={() => m.ouvrirFormulaire()}
       actions={(u) => {
         const nom = u.prenom + ' ' + u.nom;
         return <>

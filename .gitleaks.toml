@@ -1,0 +1,21 @@
+# Rôle : règles de gitleaks pour Planner (QUA-19, D4). Les règles par défaut de gitleaks, plus les
+# seules valeurs fictives relues le 23 déc. 2026 sur tout l'historique (15 constats, aucun secret réel).
+# Une exception nouvelle se relit, se justifie ici, et ne couvre qu'une valeur exacte, jamais un dossier.
+title = "Planner : secrets dans l'historique"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Valeurs fictives des exemples et des tests, relues le 23 déc. 2026"
+regexTarget = "line"
+regexes = [
+  # docs/api/GUIDE_TEST_ROUTES.md : exemples de curl
+  '''Authorization: Bearer VOTRE_TOKEN''',
+  # README.md : exemple de lancement du solveur
+  '''SOLVER_TOKEN=un-jeton-aleatoire-de-32-caracteres-au-moins''',
+  # backend/tests : faux S3 en mémoire
+  '''S3_CLE_SECRETE: "secret-de-test-0123456789"''',
+  # mobile/__tests__/offresStage.test.js : jeton qui ne doit pas paraître sur la carte
+  '''const secret = 'jeton-interdit-9f3a';''',
+]
