@@ -17,6 +17,7 @@
 
 ## Ce qui existe
 
+- **Anonymisation, lot serveur MOB-22 en recette**. L'anonymisation efface le CV privé puis la fiche de contact. Si le stockage échoue, la fiche conserve la clé du CV pour la reprise. [Traitement T-25](../../conformite/registre-traitements.md)
 - **Une seule base aujourd'hui** : `backend/config/db.js`.
 - **Essai du contexte d'école** (#142, **fusionné le 10 novembre**) :
   - `backend/contexte/etablissement.js` (`AsyncLocalStorage`) et `backend/contexte/resolveur.js` ;

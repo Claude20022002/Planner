@@ -1,10 +1,12 @@
 // Rôle : routes de l'espace de cours (/api) : gérer les supports, sections, appels, présences et cours étudiant.
 /** Routes authentifiées des supports et de l'espace de cours. */
 import express from "express";
+import { pipeline } from "node:stream/promises";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
+import { lireDepot } from "../utils/depotFichier.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { creerSection, lireEspace, modifierSection, ordonnerSections, supprimerSection } from "../services/cours/sections.js";
 import { ajouterLien, chercherBibliotheque, cibleDuDepot, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
@@ -12,6 +14,9 @@ import { jetonDe } from "../services/cours/studylib.js";
 import { lireCorpsNatif, preparerDepot } from "../services/cours/depotSupport.js";
 import { lecteursDuSupport } from "../services/cours/lecturesSupports.js";
 import { appelsDeLaClasse, elevesDeLaClasse, exporterPresences } from "../services/presences/historique.js";
+import { ecrireMaFiche, lireEnseignantsDuCours, lireMaFiche, verifierEnseignant } from "../services/enseignants/fiche.js";
+import { deposerCv, lireCvDuCours, REGLES_CV, retirerCv } from "../services/enseignants/cv.js";
+import { annoncesDuCours } from "../services/annonces/annoncesDuCours.js";
 
 /**
  * Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md, § 7). Une classe est désignée par
@@ -41,6 +46,11 @@ const limiteDepots = createRateLimiter({
 const classe = (req) => ({ idCours: req.params.idCours, idGroupe: req.params.idGroupe, jeton: jetonDe(req) });
 const section = (req) => ({ idSection: req.params.id, jeton: jetonDe(req) });
 const depot = (cible) => [limiteDepots, preparerDepot((req) => cibleDuDepot(req.user, cible(req))), lireCorpsNatif];
+const lirePdfCv = lireDepot(REGLES_CV);
+const reserverAuxEnseignants = planification((req, _res, next) => {
+    verifierEnseignant(req.user);
+    next();
+});
 
 // ── Espace d'une classe ────────────────────────────────────────────────
 router.get("/classes/:idCours/:idGroupe/supports", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
@@ -123,6 +133,42 @@ router.get("/supports-cours/:id/lecteurs", authenticateToken, planification(asyn
 // ── Étudiant ───────────────────────────────────────────────────────────
 router.get("/etudiant/cours", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
     res.set("Cache-Control", "no-store").json(await mesCours(req.user));
+}));
+router.get("/etudiant/cours/:idCours/enseignants", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lireEnseignantsDuCours(req.user, req.params.idCours));
+}));
+router.get("/etudiant/cours/:idCours/enseignants/:idUser/cv", authenticateToken, planification(async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const flux = await lireCvDuCours(req.user, req.params.idCours, req.params.idUser);
+    res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="cv.pdf"',
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "sandbox",
+    });
+    await pipeline(flux, res);
+}));
+router.get("/etudiant/cours/:idCours/annonces", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    const { id_groupe: groupe } = req.query;
+    const limite = typeof req.query.limite === "string" && /^\d+$/.test(req.query.limite) ? req.query.limite : undefined;
+    res.set("Cache-Control", "no-store").json(await annoncesDuCours(req.user, req.params.idCours, { groupe, limite }));
+}));
+
+// ── Fiche du compte enseignant ─────────────────────────────────────────
+router.get("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await lireMaFiche(req.user));
+}));
+router.put("/moi/fiche-enseignant", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    res.set("Cache-Control", "no-store").json(await ecrireMaFiche(req.user, req.body));
+}));
+// Même limite que les autres dépôts (30 par heure et par compte), avant la lecture du corps
+router.put("/moi/fiche-enseignant/cv", authenticateToken, exigerDroit("espace_cours.lire"), reserverAuxEnseignants, limiteDepots, lirePdfCv, planification(async (req, res) => {
+    const resultat = await deposerCv(req.user, { contenu: req.body, type: req.get("Content-Type"), nom: "cv.pdf" });
+    res.set("Cache-Control", "no-store").json(resultat);
+}));
+router.delete("/moi/fiche-enseignant/cv", authenticateToken, exigerDroit("espace_cours.lire"), planification(async (req, res) => {
+    await retirerCv(req.user);
+    res.set("Cache-Control", "no-store").status(204).end();
 }));
 
 export default router;
