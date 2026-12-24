@@ -11,6 +11,7 @@ import { aUnHistorique } from "../services/desactivation/regles.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
+import { filtreComptes, ordreComptes } from "../services/recherche/listes.js";
 
 // Champs dont un changement est une décision de sécurité (journalisée avec avant / après)
 const CHAMPS_SENSIBLES = ["role", "actif", "identifiant", "email"];
@@ -29,13 +30,14 @@ export const getAllUsers = asyncHandler(async (req, res) => {
     const { page, limit, offset } = getPaginationParams(req, 10);
 
     // Filtre facultatif par rôle (ex. comptes enseignants sans fiche, page Enseignants)
-    const where = ["admin", "enseignant", "etudiant"].includes(req.query.role) ? { role: req.query.role } : {};
+    // La recherche (?q=) s'y ajoute ; le tri (?tri=&sens=) ne prend qu'une colonne de sa liste fermée
+    const where = { ...(["admin", "enseignant", "etudiant"].includes(req.query.role) ? { role: req.query.role } : {}), ...filtreComptes(req.query.q) };
     const { count, rows: users } = await Users.findAndCountAll({
         where,
         attributes: { exclude: ["password_hash"] },
         limit,
         offset,
-        order: [["id_user", "DESC"]],
+        order: ordreComptes(req.query.tri, req.query.sens),
     });
 
     res.json(createPaginationResponse(users, count, page, limit));

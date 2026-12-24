@@ -4,6 +4,8 @@
  */
 import { doublerEcrans, texteEcrit, parEtiquette, bouton } from '../aides-test/ecrans';
 
+jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
+
 const mockApi = {
   chargerFilieres: jest.fn(async () => [{ id: 4, code: 'GI', nom: 'Génie informatique' }]),
   deposerIdee: jest.fn(),
@@ -140,6 +142,8 @@ test('demande de document : grisé tant que rien n\'est choisi, avec la raison ;
   const tx = textesDemandes('fr');
   expect(grise(rendu, tx.envoyer)).toBe(true);
   expect(texteEcrit(rendu)).toContain(tx.choisirAvant);
+  const champ = parEtiquette(rendu, /Document demandé/)[0];
+  await toucher(rendu, champ.props.accessibilityLabel);
   await toucher(rendu, 'Attestation de scolarité');
   expect(grise(rendu, tx.envoyer)).toBe(false);
   expect(texteEcrit(rendu)).not.toContain(tx.choisirAvant);

@@ -1,6 +1,7 @@
 // Rôle : parcours étudiant du catalogue, de la remise et de la lecture hors ligne (DOC-03, lot C).
 import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
 
+jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
 jest.mock('../src/documents/demandesApi', () => ({
   envoyerDemande: jest.fn(), listerDemandes: jest.fn(), lireDemande: jest.fn(),
   listerModelesDemandables: jest.fn(async () => ({ data: [{ id: 1, titre: 'Bulletin' }] })),
@@ -30,6 +31,10 @@ const grise = (rendu, nom) => parEtiquette(rendu, nom)[0].props.accessibilitySta
 const champ = (rendu, nom) => parEtiquette(rendu, nom).find((n) => n.props.onChangeText);
 const lesDemandes = () => monter(require('../src/app/documents/index').default);
 const demander = () => monter(require('../src/app/documents/demander').default);
+const ouvrirListe = async (rendu) => {
+  const champ = parEtiquette(rendu, /Document demandé/)[0];
+  await act(async () => { await bouton(rendu, champ.props.accessibilityLabel).props.onPress(); });
+};
 const suivi = () => monter(require('../src/app/demandes/[id]').default);
 
 beforeEach(async () => {
@@ -40,6 +45,7 @@ beforeEach(async () => {
 test('le catalogue affiche six documents et Autre, et le bulletin se demande directement', async () => {
   api.envoyerDemande.mockResolvedValueOnce({ id: 12 });
   const rendu = await demander();
+  await ouvrirListe(rendu);
   expect(parRole(rendu, 'radio').map((n) => n.props.accessibilityLabel)).toEqual([
     'Convention de stage', "Attestation d'inscription", 'Attestation de scolarité', 'Homologation',
     'Bulletin', 'Attestation de réussite', 'Autre document',
@@ -54,6 +60,7 @@ test('le catalogue affiche six documents et Autre, et le bulletin se demande dir
 test('Autre exige un libellé de 200 caractères au plus et garde la saisie après un refus', async () => {
   api.envoyerDemande.mockRejectedValueOnce({ code: 'DEMANDE_EN_DOUBLE' });
   const rendu = await demander();
+  await ouvrirListe(rendu);
   await toucher(rendu, 'Autre document');
   expect(grise(rendu, libelleEnvoyer)).toBe(true);
   expect(champ(rendu, 'Nom du document').props.maxLength).toBe(200);
@@ -91,6 +98,7 @@ test('le bouton d’envoi reste muet hors ligne même après avoir choisi un doc
   reseau.useNetworkState.mockReturnValue(deconnecte);
   try {
     const rendu = await demander();
+    await ouvrirListe(rendu);
     await toucher(rendu, 'Bulletin');
     expect(grise(rendu, libelleEnvoyer)).toBe(true);
     expect(texteEcrit(rendu)).toContain('Reconnectez-vous pour demander un document.');
