@@ -1,20 +1,25 @@
-import { useEffect, useState } from 'react';
+// Rôle : modifier l'identité et les réglages de l'école, dont la présentation des résultats.
+import { useEffect, useId, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import { TableSkeleton } from '../../design-system/components/PremiumSkeleton';
 import ChampCouleur from '../../components/etablissement/ChampCouleur';
 import ApercuMarque from '../../components/etablissement/ApercuMarque';
 import ChoixLogo from '../../components/etablissement/ChoixLogo';
-import { adresseLogo, etablissementAPI, memoriserIdentite } from '../../services/etablissement';
+import { adresseLogo, etablissementAPI, IDENTITE_PLANNER, memoriserIdentite } from '../../services/etablissement';
 import { verifierCouleur } from '../../../../shared/couleurs.js';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { aDroit } from '../../utils/droits';
 
 // Modèle de l'EDT du mois (EDT-04) : « planner » neutre ou « hestim » au format du supérieur
 const CHAMPS = ['nom', 'nom_court', 'couleur_principale', 'couleur_accent', 'expediteur_nom', 'adresse_reponse', 'modele_edt'];
 const saisieDe = (config) => ({
   ...Object.fromEntries(CHAMPS.map((champ) => [champ, config[champ] ?? ''])),
   pays_feries: config.pays_feries ?? '',
+  mode_affichage_resultats: config.mode_affichage_resultats ?? IDENTITE_PLANNER.mode_affichage_resultats,
 });
 const produitDe = (nomCourt) => (nomCourt === 'Planner' || !nomCourt ? 'Planner' : `${nomCourt} Planner`);
 
@@ -27,7 +32,7 @@ const appliquer = (identite) => {
 /** Une rubrique du panneau : titre à gauche, champs à droite (comme les paramètres de planification). */
 function Rubrique({ titre, children }) {
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '200px 1fr' }, gap: { xs: 1.5, md: 3 }, px: { xs: 1.5, md: 2 }, py: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '200px minmax(0, 1fr)' }, gap: { xs: 1.5, md: 3 }, px: { xs: 1.5, md: 2 }, py: 2.5, borderTop: '1px solid', borderColor: 'divider' }}>
       <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
         {titre}
       </Typography>
@@ -44,20 +49,34 @@ function Rubrique({ titre, children }) {
 export default function IdentiteEcole() {
   const { t } = useTranslation();
   const toast = useToast();
+  const { user } = useAuth();
+  const idModeResultats = useId();
   const [config, setConfig] = useState(null);
   const [saisie, setSaisie] = useState(null);
   const [enCours, setEnCours] = useState(false);
+  const [erreurMode, setErreurMode] = useState(false);
+  const [erreurLecture, setErreurLecture] = useState(false);
+  const [essai, setEssai] = useState(0);
 
   useEffect(() => {
+    const controle = new AbortController();
     etablissementAPI
-      .lireConfiguration()
+      .lireConfiguration(controle.signal)
       .then((lue) => {
+        if (controle.signal.aborted) return;
         setConfig(lue);
         setSaisie(saisieDe(lue));
       })
-      .catch(() => toast.error(t('common.errorLoad')));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      .catch(() => {
+        if (!controle.signal.aborted) setErreurLecture(true);
+      });
+    return () => controle.abort();
+  }, [essai]);
+
+  const relire = () => {
+    setErreurLecture(false);
+    setEssai((nombre) => nombre + 1);
+  };
 
   const changer = (champ) => (valeur) => setSaisie((s) => ({ ...s, [champ]: valeur }));
   const texte = (champ) => (e) => changer(champ)(e.target.value);
@@ -68,7 +87,8 @@ export default function IdentiteEcole() {
       appliquer(await action());
       toast.success(t('etablissement.enregistre'));
     } catch (error) {
-      toast.error(error.message);
+      if (error.response?.data?.code === 'MODE_AFFICHAGE_RESULTATS_INVALIDE') setErreurMode(true);
+      else toast.error(error.message);
       setEnCours(false);
     }
   };
@@ -79,6 +99,9 @@ export default function IdentiteEcole() {
     // Seuls les champs changés partent au serveur
     const changes = Object.fromEntries(CHAMPS.filter((champ) => saisie[champ] !== (config[champ] ?? '')).map((champ) => [champ, saisie[champ] || null]));
     if (saisie.pays_feries !== (config.pays_feries ?? '')) changes.pays_feries = saisie.pays_feries || null;
+    if (saisie.mode_affichage_resultats !== (config.mode_affichage_resultats ?? IDENTITE_PLANNER.mode_affichage_resultats)) {
+      changes.mode_affichage_resultats = saisie.mode_affichage_resultats;
+    }
     if (!Object.keys(changes).length) return undefined;
     return agir(() => etablissementAPI.modifier(changes));
   };
@@ -87,7 +110,11 @@ export default function IdentiteEcole() {
     return (
       <DashboardLayout>
         <Paper sx={{ p: 2, border: '1px solid', borderColor: 'divider' }}>
-          <TableSkeleton rows={6} />
+          {erreurLecture ? (
+            <Alert severity="error" action={<Button color="inherit" onClick={relire} sx={{ minBlockSize: 44 }}>{t('common.retry')}</Button>}>
+              {t('common.errorLoad')}
+            </Alert>
+          ) : <TableSkeleton rows={6} />}
         </Paper>
       </DashboardLayout>
     );
@@ -98,6 +125,11 @@ export default function IdentiteEcole() {
 
   return (
     <DashboardLayout>
+      {aDroit(user, 'etablissement.ecrire') && (
+        <Button component={RouterLink} to="/gestion/signatures" sx={{ minHeight: 44, mb: 1 }}>
+          {t('signaturesAnnonce.titre')}
+        </Button>
+      )}
       <Paper sx={{ border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="body2" color="text.secondary" sx={{ px: { xs: 1.5, md: 2 }, py: 1.5, maxWidth: 820 }}>
           {t('etablissement.intro')}
@@ -160,6 +192,26 @@ export default function IdentiteEcole() {
           </TextField>
         </Rubrique>
 
+        <Rubrique titre={t('etablissement.sections.resultats')}>
+          <TextField
+            id={idModeResultats}
+            select
+            label={t('etablissement.champs.modeResultats')}
+            value={saisie.mode_affichage_resultats}
+            onChange={(e) => {
+              texte('mode_affichage_resultats')(e);
+              setErreurMode(false);
+            }}
+            error={erreurMode}
+            helperText={t(`etablissement.champs.${erreurMode ? 'modeResultatsErreur' : 'modeResultatsAide'}`)}
+            slotProps={{ select: { native: true }, formHelperText: { role: 'status' } }}
+            sx={{ maxWidth: 480, '& select': { minBlockSize: 44, boxSizing: 'border-box' } }}
+          >
+            <option value="credits">{t('etablissement.champs.modeCredits')}</option>
+            <option value="coefficients">{t('etablissement.champs.modeCoefficients')}</option>
+          </TextField>
+        </Rubrique>
+
         <Rubrique titre={t('etablissement.sections.courriels')}>
           <TextField
             label={t('etablissement.champs.expediteur')}
@@ -181,7 +233,7 @@ export default function IdentiteEcole() {
         </Rubrique>
 
         <Box sx={{ px: { xs: 1.5, md: 2 }, py: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="contained" onClick={enregistrer} disabled={enCours}>
+          <Button variant="contained" onClick={enregistrer} disabled={enCours} sx={{ minBlockSize: 44 }}>
             {t('etablissement.enregistrer')}
           </Button>
         </Box>

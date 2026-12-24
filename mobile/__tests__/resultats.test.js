@@ -9,6 +9,8 @@ import EcranResultat from '../src/app/etudes/resultat';
 import EcranAbsences from '../src/app/etudes/absences';
 import { cheminEpreuves, cheminPublications, formaterMoyenne, ordonnerEpreuves, vueDetail } from '../src/etudes/resultatsApi';
 
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
 jest.setTimeout(20000);
 
 const mockRoute = { params: {}, push: jest.fn(), back: jest.fn() };

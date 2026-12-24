@@ -140,10 +140,10 @@
 - **Conservation** : fin de l'année plus 90 jours, sauf un quiz noté versé aux notes (R-8, décidée le 11 déc., pas encore codée).
 
 ### T-14 · Annonces, notifications, push
-- **Données** : annonces (auteur, corps, pièces jointes gardées en base), qui les a lues ; notifications (titre, texte, lien, lue) ; jetons push et plateforme — `Annonce.js`, `AnnonceDestinataire.js`, `AnnoncePieceJointe.js`, `Notification.js`, `PushToken.js`.
+- **Données** : annonces (auteur, corps, pièces jointes gardées en base, copie de la signature choisie), qui les a lues ; signatures de service (service, texte libre, téléphone et e-mail facultatifs, état actif) ; notifications (titre, texte, lien, lue) ; jetons push et plateforme — `Annonce.js`, `AnnonceDestinataire.js`, `AnnoncePieceJointe.js`, `SignatureAnnonce.js`, `Notification.js`, `PushToken.js`.
 - **Base proposée** : b ou d ; RGPD 6-1-b ou 6-1-e.
 - **Hors de l'installation** : courriel (corps de l'annonce, nom de l'auteur) ; push par Expo, puis Google ou Apple : texte générique par défaut, texte complet avec `PUSH_CONTENU=complet`.
-- **Conservation** : notifications 12 mois ; annonces, fin de l'année plus 90 jours (R-10, décidée le 11 déc., pas encore codée).
+- **Conservation** : notifications 12 mois ; annonces et leur copie de signature, fin de l'année plus 90 jours (R-10, décidée le 11 déc., pas encore codée).
 
 ### T-15 · Demandes et documents délivrés
 - **Données** : demandes (usage, état, motifs) et leurs étapes ; documents délivrés (contenu figé, empreinte, **code de vérification**, révocation, archive) — `documents.js`.
@@ -247,7 +247,7 @@ Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js
 | T-11 | `Questionnaire` (studio.js), `QuestionQuiz` (studio.js), `SessionQuiz` (studio.js), `TentativeQuiz` (studio.js), `QuizPartie`, `QuizResultat`, `JoueurDirect` (quizDirect.js), `ReponseDirect` (quizDirect.js), `OidcPayload` |
 | T-12 | `GenerationQuiz`, `UsageIaQuiz` (studio.js), `MediaQuiz` (studio.js) |
 | T-13 | `JeuEtatDefi`, `JeuModule`, `JeuProfil`, `JeuProgression`, `SessionJeu` (sessionsJeu.js), `ParticipationJeu` (sessionsJeu.js), `PropositionJeu` (sessionsJeu.js) |
-| T-14 | `Annonce`, `AnnonceDestinataire`, `AnnoncePieceJointe`, `Notification`, `PushToken` |
+| T-14 | `Annonce`, `AnnonceDestinataire`, `AnnoncePieceJointe`, `SignatureAnnonce`, `Notification`, `PushToken` |
 | T-15 | `DemandeDocument`, `EtapeDemandeDocument`, `FichierDemandeDocument`, `DocumentDelivre` (documents.js) |
 | T-16 | `OffreStage`, `ConventionStage` (stages.js), `TuteurStage` (stages.js), `PresenceStage` (stages.js), `JalonStage` (stages.js) |
 | T-17 | `AvisStage` (stages.js), `AncienEleve` (stages.js) |

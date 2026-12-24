@@ -1,4 +1,4 @@
-// Affiche les deux niveaux de résultats et leurs alertes de seuil dans la délibération.
+// Affiche les résultats des modules et matières, ainsi que les épreuves publiées ou les alertes du jury.
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import EpreuvePubliee from './EpreuvePubliee';
@@ -19,6 +19,10 @@ export default function UnitesResultat({ resultat, alertes }) {
   const langue = i18n.language;
   const matieres = new Map(resultat.lignes_modules.map((ligne) => [ligne.id_module, ligne]));
   const etudiant = resultat.format === 'unites';
+  const coefficients = resultat.mode_affichage_resultats === 'coefficients';
+  const afficherCoefficient = (valeur) => valeur != null && (
+    <Typography>{t('resumeMatiere', { coefficient: formaterNombreEvaluation(valeur, langue) })}</Typography>
+  );
   const note = (valeur) => valeur != null && resultat.echelle != null
     ? t('noteSurBareme', { note: moyenne(valeur, t, langue), bareme: formaterNombreEvaluation(resultat.echelle, langue) })
     : moyenne(valeur, t, langue);
@@ -28,14 +32,15 @@ export default function UnitesResultat({ resultat, alertes }) {
       return <Box component="li" key={unite.id_unite}>
         <Typography component="h3" variant="subtitle1">{t('uniteLibelle', { libelle: unite.libelle })}</Typography>
         <Typography>{t('moyenneLigne', { moyenne: note(unite.moyenne) })}{' · '}{t('etat.' + unite.etat)}</Typography>
-        <Typography>{t('creditsSurTotal', {
+        {coefficients ? afficherCoefficient(unite.coefficient) : <Typography>{t('creditsSurTotal', {
           acquis: formaterNombreEvaluation(unite.credits_acquis, langue), total: formaterNombreEvaluation(unite.credits, langue),
-        })}</Typography>
+        })}</Typography>}
         <Alertes lignes={alertesUnite.filter(({ id_module }) => id_module == null)} t={t} langue={langue} />
         <Stack component="ul" spacing={1} sx={liste}>
           {unite.matieres.map((item) => etudiant ? item : matieres.get(item)).map((matiere) => <Box component="li" key={matiere.id_module}>
             <Typography component="h4" variant="subtitle2">{t('matiereLibelle', { libelle: matiere.libelle })}</Typography>
             <Typography>{t('moyenneLigne', { moyenne: note(matiere.moyenne) })}{' · '}{t('etat.' + matiere.etat)}</Typography>
+            {coefficients && afficherCoefficient(matiere.coefficient)}
             <Alertes lignes={alertesUnite.filter(({ id_module }) => id_module === matiere.id_module)} t={t} langue={langue} />
             {etudiant && <>
               <Typography component="h5" variant="subtitle2">{t('epreuvesPubliees')}</Typography>
