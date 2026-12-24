@@ -8,18 +8,17 @@ import {
   etiquettesOffre,
   filieresDesOffres,
   filtrerSurLeTelephone,
-  lienCandidature,
   nombreFiltresActifs,
   offresDepuisCache,
   offresFiltrees,
   periodeOffre,
-  postuler,
-  prixOffre,
-  selonGratification,
   trierOffres,
 } from '../src/stage/offres';
+import { actionPostuler, lienHttps } from '../src/stage/postuler';
 
-/** Offres de stage (STA-01) : prix, période, filières et filtres de la liste mobile. */
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+/** Offres de stage (STA-01) : période, filières et filtres de la liste mobile. Aucun montant. */
 
 const OFFRE = {
   id: 1,
@@ -49,12 +48,6 @@ test('période : les deux bornes, le début seul, la fin seule, rien', () => {
   expect(periodeOffre({})).toEqual({ type: null });
 });
 
-test('prix affiché tel que saisi, dans sa devise', () => {
-  expect(prixOffre(OFFRE)).toBe('1\u202F500 MAD');
-  expect(prixOffre({ gratification: 1500.5, devise: 'EUR' })).toBe('1\u202F500,50 EUR');
-  expect(prixOffre({})).toBeNull();
-});
-
 test('filières de la liste, sans doublon et triées', () => {
   expect(filieresDesOffres([OFFRE, { ...OFFRE, id: 2 }, { ...OFFRE, id: 3, id_filiere: 5, filiere: 'GEA' }])).toEqual([
     { id: 5, nom: 'GEA' },
@@ -72,13 +65,15 @@ test('filtre : recherche sur le titre, l’entreprise et la ville, puis filière
 });
 
 test('un lien qui n’est pas en https n’est pas proposé ; Postuler prend le https, sinon le courriel', () => {
-  expect(lienCandidature(OFFRE)).toBe('https://exemple.ma/stage');
-  expect(lienCandidature({ lien_candidature: 'http://exemple.ma/stage' })).toBeNull();
-  expect(lienCandidature({ lien_candidature: 'javascript:alert(1)' })).toBeNull();
-  expect(lienCandidature({})).toBeNull();
-  expect(postuler({ lien_candidature: 'https://exemple.ma/stage', contact_email: 'stage@exemple.ma' })).toEqual({ type: 'lien', valeur: 'https://exemple.ma/stage' });
-  expect(postuler({ lien_candidature: 'http://exemple.ma/stage', contact_email: 'stage@exemple.ma' })).toEqual({ type: 'courriel', valeur: 'stage@exemple.ma' });
-  expect(postuler({ lien_candidature: 'http://exemple.ma/stage' })).toBeNull();
+  expect(lienHttps(OFFRE)).toBe('https://exemple.ma/stage');
+  expect(lienHttps({ lien_candidature: 'http://exemple.ma/stage' })).toBeNull();
+  expect(lienHttps({ lien_candidature: 'javascript:alert(1)' })).toBeNull();
+  expect(lienHttps({})).toBeNull();
+  expect(actionPostuler({ lien_candidature: 'https://exemple.ma/stage', contact_email: 'stage@exemple.ma' })).toEqual({
+    type: 'lien', valeur: 'https://exemple.ma/stage', adresse: 'https://exemple.ma/stage',
+  });
+  expect(actionPostuler({ titre: 'Stage', entreprise: 'Atlas', lien_candidature: 'http://exemple.ma/stage', contact_email: 'stage@exemple.ma' }).type).toBe('courriel');
+  expect(actionPostuler({ lien_candidature: 'http://exemple.ma/stage' })).toBeNull();
 });
 
 test('la ville et le tri restent sur le téléphone : le chemin n’ajoute que la filière et le niveau', () => {
@@ -100,26 +95,25 @@ test('tri : l’ordre du serveur, l’entreprise, puis le début le plus proche'
   expect(trierOffres([loin, sansDate, proche], 'debut', '2026-12-09').map((o) => o.id)).toEqual([2, 1, 3]);
 });
 
-test('période et gratification se décident sur le téléphone, sans seuil de prix', () => {
+test('la période se décide sur le téléphone', () => {
   const quand = '2026-12-09';
   expect(dansLaPeriode(OFFRE, 'enCours', quand)).toBe(true);
   expect(dansLaPeriode({ debut: '2027-01-01' }, 'aVenir', quand)).toBe(true);
   expect(dansLaPeriode({ fin: '2026-01-01' }, 'passees', quand)).toBe(true);
   expect(dansLaPeriode({}, 'enCours', quand)).toBe(false);
-  expect(selonGratification(OFFRE, 'avec')).toBe(true);
-  expect(selonGratification({ gratification: null }, 'sans')).toBe(true);
-  expect(selonGratification(OFFRE, 'toutes')).toBe(true);
 });
 
-test('la carte ne contient ni l’auteur, ni le jeton, ni le statut', () => {
+test('la carte ne contient ni l’auteur, ni le jeton, ni le statut, ni un montant', () => {
   const secret = 'jeton-interdit-9f3a';
   const carte = carteOffre({ ...OFFRE, id_user_auteur: 42, jeton_partage: secret, statut: 'publiee', auteur: 'Auteur Interdit' });
-  expect(Object.keys(carte).sort()).toEqual(['dates', 'entreprise', 'prix', 'titre', 'ville']);
+  expect(Object.keys(carte).sort()).toEqual(['dates', 'entreprise', 'titre', 'ville']);
   const texte = JSON.stringify(carte);
   expect(texte).not.toContain(secret);
   expect(texte).not.toContain('Auteur Interdit');
   expect(texte).not.toContain('id_user_auteur');
   expect(texte).not.toContain('publiee');
+  expect(texte).not.toContain('1500');
+  expect(texte).not.toContain('MAD');
 });
 
 test('hors connexion, la liste en cache est relue, et la liste complète sert si le filtre n’a pas encore été lu', () => {
@@ -139,20 +133,20 @@ test('hors connexion, la liste en cache est relue, et la liste complète sert si
 test('filtres combinés, et leur nombre (le tri n’en fait pas partie)', () => {
   const autre = { ...OFFRE, id: 2, titre: 'Stage Marketing', entreprise: 'Media Plus', ville: 'Rabat', niveau: '2A', debut: '2027-02-01', fin: '2027-06-30', gratification: null };
   const quand = '2026-12-09';
-  const vus = filtrerSurLeTelephone([OFFRE, autre], { ville: 'Casablanca', periode: 'enCours', gratification: 'avec', tri: 'entreprise', quand });
+  const vus = filtrerSurLeTelephone([OFFRE, autre], { ville: 'Casablanca', periode: 'enCours', tri: 'entreprise', quand });
   expect(vus.map((o) => o.id)).toEqual([1]);
-  expect(nombreFiltresActifs({ ville: 'Casablanca', niveau: '3A', periode: 'enCours', gratification: 'avec', gardees: true })).toBe(5);
-  expect(nombreFiltresActifs({ periode: 'toutes', gratification: 'toutes' })).toBe(0);
+  expect(nombreFiltresActifs({ ville: 'Casablanca', niveau: '3A', periode: 'enCours' })).toBe(3);
+  expect(nombreFiltresActifs({ periode: 'toutes' })).toBe(0);
   expect(nombreFiltresActifs({ ville: 'Rabat', periode: 'aVenir' })).toBe(2);
 });
 
-test('étiquette « nouvelle » : moins de 7 jours, pas 7', () => {
+test('étiquette « nouvelle » : moins de 7 jours, pas 7, et jamais de gratification', () => {
   const quand = '2026-12-10';
   expect(estNouvelle({ publiee_le: '2026-12-10T08:00:00.000Z' }, quand)).toBe(true);
   expect(estNouvelle({ publiee_le: '2026-12-04' }, quand)).toBe(true);
   expect(estNouvelle({ publiee_le: '2026-12-03' }, quand)).toBe(false);
   expect(estNouvelle({ publiee_le: '2026-12-11' }, quand)).toBe(false);
   expect(estNouvelle({}, quand)).toBe(false);
-  expect(etiquettesOffre({ ...OFFRE, publiee_le: '2026-12-09' }, quand).map((e) => e.cle)).toEqual(['gratification', 'niveau', 'nouvelle']);
+  expect(etiquettesOffre({ ...OFFRE, publiee_le: '2026-12-09' }, quand).map((e) => e.cle)).toEqual(['niveau', 'nouvelle']);
   expect(etiquettesOffre({ titre: 'Sans', publiee_le: '2026-12-01' }, quand)).toEqual([]);
 });

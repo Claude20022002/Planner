@@ -1,15 +1,3 @@
-import { Op } from "sequelize";
-import { enTransaction } from "../../models/acces.js";
-import { Appartenir, ConventionStage, Filiere, Groupe, OffreStage, TuteurStage, Users } from "../../models/index.js";
-import { ErreurMetier } from "../planning/enseignements.js";
-import { filieresDuResponsable } from "../planning/droits.js";
-import {
-    STATUTS_CONVENTION,
-    estModifiable,
-    verifierConvention,
-    verifierMotifRefus,
-} from "../../../shared/conventionsStage.js";
-
 /**
  * Conventions de stage (STA-02, lot 1 ; docs/conception/stages/sta-02-conventions.md).
  *
@@ -25,6 +13,17 @@ import {
  * ses filières. Hors filière, la vue se limite aux champs du suivi. Signer et refuser restent
  * réservés à l'administration et au responsable de la filière.
  */
+import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
+import { Appartenir, ConventionStage, Filiere, Groupe, OffreStage, TuteurStage, Users } from "../../models/index.js";
+import { ErreurMetier } from "../planning/enseignements.js";
+import { filieresDuResponsable } from "../planning/droits.js";
+import {
+    STATUTS_CONVENTION,
+    estModifiable,
+    verifierConvention,
+    verifierMotifRefus,
+} from "../../../shared/conventionsStage.js";
 
 const MESSAGES = {
     entreprise: "Le nom de l'entreprise : 2 à 150 caractères",
@@ -43,6 +42,7 @@ const AVEC = [
     { model: Filiere, as: "filiere", attributes: ["id_filiere", "nom_filiere"] },
     { model: Users, as: "etudiant", attributes: ["id_user", "nom", "prenom"] },
     { model: TuteurStage, as: "tuteur" },
+    { model: Users, as: "referent", attributes: ["nom", "prenom", "email"], where: { actif: true, anonymise_le: null }, required: false },
 ];
 
 const introuvable = () => new ErreurMetier("Convention de stage introuvable", 404);
@@ -104,6 +104,7 @@ const presenter = (convention) => ({
           }
         : null,
     etudiant: nomAffiche(convention.etudiant),
+    referent: convention.referent ? { nom: nomAffiche(convention.referent), email: convention.referent.email } : null,
     id_user_etudiant: convention.id_user_etudiant,
     deposee_le: convention.deposee_le,
     signee_le: convention.signee_le,

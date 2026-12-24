@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { jest } from "@jest/globals";
 import { closeDatabase, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
@@ -116,13 +117,26 @@ describe("l'étudiant demande et suit", () => {
         expect((await demander(etudiant, { id_modele: modeles.autres[4].id_modele })).status).toBe(201);
     });
 
-    test("un enseignant ne demande rien et ne lit aucune demande", async () => {
+    test("un enseignant ne voit que ses demandes et ne dépose rien dans la file étudiante", async () => {
         const etudiant = await loginAs(comptes.etudiant);
         const creee = await demander(etudiant);
+        expect(creee.status).toBe(201);
         const enseignant = await loginAs(comptes.enseignant);
+        const activation = jest.replaceProperty(process, "env", { ...process.env, DEMANDES_DOCUMENTS_ENSEIGNANTS_ACTIVES: "true" });
+        try {
+            const propre = await enseignant.send("post", BASE, {
+                code_catalogue: "demande_libre", texte: "Document fictif", reference_creation: randomUUID(),
+            }).expect(201);
+            const liste = await enseignant.get(BASE).expect(200);
+            expect(liste.body.data.map(({ id }) => id)).toEqual([propre.body.id]);
+            expect(liste.body.data.map(({ id }) => id)).not.toContain(creee.body.id);
+        } finally {
+            activation.restore();
+        }
         expect((await demander(enseignant)).status).toBe(403);
-        expect((await enseignant.get(BASE)).status).toBe(403);
+        await enseignant.get(`${BASE}?profil=etudiant`).expect(403);
         expect((await enseignant.get(`${BASE}/${creee.body.id}`)).status).toBe(404);
+        await enseignant.send("post", BASE, { code_catalogue: "demande_libre", texte: "" }).expect(400);
     });
 });
 

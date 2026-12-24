@@ -1,3 +1,4 @@
+// Rôle : ouvrir la fiche Mon stage et les onglets disponibles pour le lecteur.
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Stack, Tab, Tabs, Typography,
@@ -12,7 +13,7 @@ import SuiviResumeStage from './SuiviResumeStage';
 import { cible } from './modeleMonStage';
 
 /** Fiche Mon stage : Déclaration, Suivi, Dépôts et fil, selon les capacités renvoyées par le serveur. */
-export default function MonStage({ convention, onFermer }) {
+export default function MonStage({ convention, estEtudiant, onFermer }) {
   const { t } = useTranslation();
   const [fiche, setFiche] = useState(null);
   const [etat, setEtat] = useState('chargement');
@@ -78,7 +79,7 @@ export default function MonStage({ convention, onFermer }) {
               ))}
             </Tabs>
             <Box role="tabpanel">
-              {onglet === 'declaration' ? <DeclarationStage convention={convention} fiche={fiche} /> : null}
+              {onglet === 'declaration' ? <DeclarationStage convention={convention} fiche={fiche} estEtudiant={estEtudiant} /> : null}
               {onglet === 'suivi' ? <SuiviResumeStage id={convention.id} /> : null}
               {onglet === 'depots' ? (
                 <DepotsStage id={convention.id} fiche={fiche} onMaj={(maj) => setFiche((actuelle) => ({ ...actuelle, ...maj }))} />
