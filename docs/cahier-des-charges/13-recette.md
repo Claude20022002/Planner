@@ -37,7 +37,7 @@ Depuis le 24 déc., un test qui dépend de l'heure fige l'heure qu'il lit. Un te
 | Mise à jour avec retour arrière | l'ancienne image revient en une commande | `DEPLOIEMENT.md` |
 | Solveur sur le serveur de référence | six calculs de recette résolus avant la campagne E6b | 19 déc. : six lignes résolues |
 | Moteur du solveur (E6b) | les sept critères gelés le 5 déc., sur 720 calculs | 20 déc. : les sept tenus par le noyau (partie 9) ; contre-mesure sur les instances scellées faite (E6c, 21 déc.), puis bascule du noyau en production le 21 déc. |
-| Pistes d'optimisation du noyau (MOT-14) | rapport médian des coûts au plus 0,95 sur la grille (partie 9) | 23 et 24 déc. : P3 non retenue (médiane 0,977) ; P2, M0 et P1 à mesurer |
+| Pistes d'optimisation du noyau (MOT-14) | rapport médian des coûts au plus 0,95 sur la grille (partie 9) | 23 et 24 déc. : P3 non retenue (médiane 0,977) ; P2 non retenue (débit 0,942, pour 1,03 exigé) ; M0 mesurée, sans seuil ; P1 non retenue (médiane 1,000, pour 0,97 exigé) |
 | Studio, lots (EDT-09 E3a) | un lot de 50 cartes en au plus 245 requêtes (mesure plus 20 %) ; les droits de lecture par rôle | 24 déc. : 203 requêtes (poste) ; INT et VIE refusés (403), planificateur, direction et observateur admis (base jetable) |
 
 ## Les mesures d'exigences et leur état
