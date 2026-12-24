@@ -13,6 +13,9 @@ export { evaluerGrille } from "./grille.js";
 export { evaluerRegles } from "./regles.js";
 export { evenementConcerne, anneeDuNiveau } from "./calendrier.js";
 export { pairesDeTrajet } from "./charges.js";
+export { evaluerCapaciteSalle } from "./capacite.js";
+export { concerne, plagesDuMoment, plagesVisees, groupesVises } from "./plages.js";
+export { contexteDePose, evaluerPose } from "./contexte.js";
 
 /** Raccourci pour un appel isolé : indexe le jeu puis évalue. */
 export const evaluerSurJeu = (jeu, seance) => evaluer(indexerJeu(jeu), seance);
