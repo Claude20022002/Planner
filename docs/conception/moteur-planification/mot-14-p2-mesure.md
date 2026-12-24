@@ -6,6 +6,7 @@
 | Branche | `etude/mot-14-p2-mesure` (mesure lancée à `c1b0b8c9`) |
 | Rédigé par | équipe 3 (Solveur), session Claude Code (Claude Opus 5.5), le 24 déc. 2026, vers 13 h 45 |
 | Plan suivi | [`mot-14-index-positions.md`](mot-14-index-positions.md) et `bench/tasks/TASK-MOT-14-P2-index-positions.md` ; critère de la question 9 de l'étude, visé le 23 déc. |
+| Décision | **P2 non retenue, branche gardée pour plus tard** (chef, 24 déc. vers 14 h 35). #609 reste en brouillon, sans fusion. |
 | Verdict | **NON TENU.** Sur privé 800 moyen, la médiane appariée est de 0,9416, alors que le seuil est de 1,03 et le plancher de 0,98. |
 
 ## 1. Provenance
@@ -82,6 +83,8 @@ Comparaison avec la confirmation de CX-17 (3 déc., même instance, même graine
 C'est normal. La somme des temps de recherche des 90 exécutions vaut environ 15 × (2,82 + 2,66 + 4,19 + 4,35 + 6,31 + 5,49) s, soit 387 s (6,5 min). Le reste, environ 1,5 min, va au démarrage des JVM, à la compilation du bras « avant » et à l'export des trois instances. L'estimation de 15 à 30 min, écrite dans la consigne, était large. Aucune exécution n'a été écourtée : chaque bloc a terminé ses 3 000 000 coups, sinon l'outil s'arrête.
 
 ## 5. Proposition pour #609 (au chef)
+
+**Tranché par le chef le 24 déc. : voie 1.** P2 n'est pas retenue, et la branche est gardée pour plus tard. Les deux voies proposées restent écrites ci-dessous, pour la trace.
 
 Le critère, écrit avant la mesure, n'est pas tenu. Je propose de **ne pas fusionner #609 sur ce verdict, et de la laisser en brouillon**. Pour la suite, deux voies :
 
