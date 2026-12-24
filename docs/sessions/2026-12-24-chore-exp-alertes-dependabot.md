@@ -103,9 +103,9 @@ Les 7 autres alertes du lot doivent se fermer d'elles-mêmes après la fusion, p
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| 1 | Fermer comme « risque toléré » les alertes 18, 20, 21 (glob et minimatch du mobile), et 22 à 24 et 27 à 32 (SVG du mobile) ? | oui, avec la raison du tableau ; par le chef ou le coordinateur de jour | au chef |
-| 2 | Retirer l'exception sans objet de plist de `deploy/audit-exceptions.json` ? | oui, par l'équipe 6 | au chef et à l'équipe 6 |
-| 3 | Reprendre plus tard P2c, avec une retouche de `transformIgnorePatterns` dans la configuration Jest du mobile ? | pas maintenant : il faudrait un nouveau plan court (une ligne de configuration), la suite complète et l'essai du chef sur son téléphone. Mieux vaut attendre une version de react-native-svg qui accepte css-select 7 | au chef |
+| 1 | Fermer comme « risque toléré » les alertes 18, 20, 21 (glob et minimatch du mobile), et 22 à 24 et 27 à 32 (SVG du mobile) ? | oui, avec la raison du tableau ; par le chef ou le coordinateur de jour | **oui, chef, 24 déc., 15 h 03** : fermeture par le chef ou le coordinateur de jour, après la fusion |
+| 2 | Retirer l'exception sans objet de plist de `deploy/audit-exceptions.json` ? | oui, par l'équipe 6 | **oui, chef, 24 déc., 15 h 03** : à faire par l'équipe 6 |
+| 3 | Reprendre plus tard P2c, avec une retouche de `transformIgnorePatterns` dans la configuration Jest du mobile ? | pas maintenant : il faudrait un nouveau plan court (une ligne de configuration), la suite complète et l'essai du chef sur son téléphone. Mieux vaut attendre une version de react-native-svg qui accepte css-select 7 | **oui, chef, 24 déc., 15 h 03** : P2c attend une version de react-native-svg qui accepte css-select 7 |
 
 ## État laissé
 
@@ -139,7 +139,7 @@ Fait : P1 (f96670af), P2a (4682e63f), P2b (58f09108) gardés ; P2c essayé puis 
 Reste : relecture de l'équipe 6 (sécurité, VS Code) du diff des verrous du backend et de la vitrine,
 AVANT tout push ; puis push et PR par le coordinateur de jour, CI verte, fusion par le chef ; après
 l'accord du chef, fermeture des 12 alertes de la liste comme risque toléré (18, 20-24, 27-32).
-Questions au chef (fiche, § Questions) : 1) fermer ces 12 alertes, chacune avec sa raison ;
+Réponses du chef (24 déc., 15 h 03, toutes « oui » aux propositions) : 1) fermer ces 12 alertes, chacune avec sa raison, par le chef ou le coordinateur de jour ;
 2) retirer l'exception sans objet de plist de deploy/audit-exceptions.json (équipe 6) ;
 3) reprendre plus tard P2c avec une retouche de transformIgnorePatterns dans la configuration Jest
 du mobile (nouveau plan, suite complète, essai du chef sur son téléphone).
