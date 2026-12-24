@@ -26,6 +26,9 @@ export const seancesPlacees = (jeu, lot, indicateurs, evaluer = evaluerPose) => 
   };
 };
 
+/** Vue salle : les heures prévues n'ont pas d'objet (`heures_prevues` vaut `null`). */
+export const placeesSansObjet = (vue) => vue === 'salle';
+
 /** Séances du jeu plus lot avec au moins un bloquant. */
 export const conflits = (jeu, lot, evaluer = evaluerPose) => {
   const jeuLot = jeuDuLot(jeu, lot);
