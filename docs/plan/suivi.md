@@ -17,8 +17,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 ## État au 24 décembre 2026, 22 h 22 (coordinateur de VS Code)
 
 - **Fusionnées par le chef à 22 h 21** : #658 (nettoyage des textes) et #657 (exclusion CodeQL). Main est à `b0a14cdb`. **#658 est à mettre en production vite** (question 5 de `questions-chef.md`).
-- **#666** (IAG-02 étape 2) : main y est fusionnée (`4075d21d`), et CodeQL doit repasser. Sa fusion revient au chef. Le code de l'étape 3 démarre ensuite.
-- **Au chef** : #615 puis #616, #642, #663, #664, #665, #666, #667, #621.
+- **#666** (IAG-02 étape 2) : fusionnée par le chef à 22 h 22 (`f5e94ef6`). Le code de l'étape 3 démarre sur `feat/iag-02-i3-cache`, avec la sous-étape (a).
+- **Au chef** : #615 puis #616, #642, #663, #664, #665, #667, #621.
 
 ## État au 24 décembre 2026, 21 h 36 (coordinateur de VS Code)
 
