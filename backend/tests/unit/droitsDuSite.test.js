@@ -85,6 +85,13 @@ test("le portail des documents s'ouvre à l'étudiant, à l'enseignant et aux r�
     for (const role of ["intervenant", "resp_salles", "comptabilite", "observateur", "admin_systeme"]) expect([role, pageOuverte(seul(role), "/documents")]).toEqual([role, false]);
 });
 
+test("Q-F4 : le responsable de filière n'entre pas dans Filières ; direction, scolarité et pédagogique d'école y entrent", () => {
+    const responsable = vuParLeSite(["enseignant", "resp_pedagogique"], [{ role: "resp_pedagogique", id_filiere: 1, type: "filiere" }]);
+    expect(pageOuverte(responsable, "/gestion/filieres")).toBe(false);
+    expect(pageOuverte(responsable, "/gestion/groupes")).toBe(true);
+    for (const role of ["direction", "scolarite", "resp_pedagogique"]) expect([role, pageOuverte(seul(role), "/gestion/filieres")]).toEqual([role, true]);
+});
+
 test("une page nommée mais absente de la table reste fermée", () => {
     expect(pageOuverte(seul("direction"), "/gestion/inconnue")).toBe(false);
     expect(pageOuverte(seul("direction"), null)).toBe(true);

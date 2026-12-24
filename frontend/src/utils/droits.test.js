@@ -51,6 +51,14 @@ test('le portail des documents : un rôle ou un droit, plus la valeur `role` ni 
   assert.equal(ouvre({ role: 'admin', roles: [], droits: [] }), false);
 });
 
+test('Filières (Q-F4) : écriture, ou lecture de la direction et de la scolarité ; le responsable de filière reste dehors', () => {
+  const ouvre = (user) => pageOuverte(user, '/gestion/filieres');
+  assert.equal(ouvre({ roles: ['resp_pedagogique'], droits: ['filieres.ecrire', 'enseignants.fiche'] }), true);
+  assert.equal(ouvre({ roles: ['direction'], droits: ['enseignants.fiche'] }), true);
+  assert.equal(ouvre({ roles: ['scolarite'], droits: ['enseignants.fiche'] }), true);
+  assert.equal(ouvre({ roles: ['enseignant', 'resp_pedagogique'], droits: ['referentiel.ecrire', 'enseignants.fiche'] }), false);
+});
+
 test('une page « soi » s\'ouvre par le rôle métier de user.roles (Q3)', () => {
   assert.equal(aRole(etudiant, 'etudiant'), true);
   assert.equal(aRole({ role: 'etudiant' }, 'etudiant'), false);

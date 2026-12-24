@@ -46,7 +46,9 @@ export const DROITS_PAGES = Object.freeze({
   '/gestion/justificatifs/guichet': JUSTIFICATIFS,
   '/mes-absences': droits('justificatifs.deposer'),
   // Pédagogie (Q12 : la direction lit les groupes et les cours)
-  '/gestion/filieres': droits('filieres.ecrire', 'enseignants.fiche'),
+  // Lecture : direction et scolarité par enseignants.fiche ; le responsable de filière (pédagogique à portée filière,
+  // qui a aussi enseignants.fiche) reste dehors, comme avant le lot d (Q-F4)
+  '/gestion/filieres': [droits('filieres.ecrire'), { droits: ['enseignants.fiche'], roles: ['direction', 'scolarite'] }],
   '/gestion/enseignants': droits('enseignants.fiche'),
   '/gestion/groupes': droits('referentiel.ecrire', 'enseignants.fiche'),
   '/gestion/cours': droits('referentiel.ecrire', 'enseignants.fiche'),
