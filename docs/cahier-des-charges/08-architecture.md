@@ -151,3 +151,30 @@ flowchart LR
     X --> DA[("Base A")]
     X --> DB2[("Base B")]
 ```
+
+## Studio de planification et assistant (état au 24 déc. 2026)
+
+**Studio.** Le serveur évalue chaque placement avec **un seul module de verdict**, partagé par le site, le studio et la génération : toutes les règles de `validerAffectation` y sont passées (#589, #599). Le studio lit la semaine d'un groupe, d'un enseignant ou d'une salle (E2), garde les changements dans un **lot** côté navigateur, puis les envoie ensemble par « Appliquer » (E3a pour le serveur, E3b pour les écrans). Le serveur rejoue le verdict de chaque carte. Il répond 422 quand une règle bloque, et 409 quand une séance a changé ailleurs entre-temps. Le droit de forcer est réservé à la portée de l'école (`planning.forcer`). E2 et E3 sont en PR au 24 déc.
+
+**Assistant de planification (IAG-02).** L'étape 1 est fusionnée (#590, 22 déc.) : le **contrat des données**, avec un client simulé. Le modèle sert seulement d'interprète. Il ne peut rendre que des intentions d'une **liste fermée** (indisponibilité d'un enseignant, effectif d'un groupe, déplacer, changer de salle ou d'enseignant, reporter, expliquer, disponibilités utiles, signaler, question). Ce qu'il propose entre dans le lot du studio et ne s'écrit qu'à « Appliquer ». Les noms sont remplacés par des jetons (`ENS-1`, `GRP-1`, `FIL-1`) avant tout envoi, et un détecteur bloque l'envoi d'un nom d'étudiant. Aucun fournisseur réel n'est branché : il attend QJE-07, et l'interrupteur par école attend QJE-16.
+
+*Figure 8.8 — Une demande à l'assistant, de la phrase au lot du studio (cible d'IAG-02 ; seule l'étape 1 est faite).*
+
+```mermaid
+sequenceDiagram
+    participant P as Planificateur
+    participant S as Studio (site)
+    participant A as API Planner
+    participant M as Modèle d'IA
+    P->>S: « M. X est absent jeudi matin »
+    S->>A: demande (texte)
+    A->>A: pseudonymiser (noms → ENS-1, GRP-1)
+    A->>M: texte pseudonymisé et jetons
+    M-->>A: intentions de la liste fermée
+    A->>A: lire les intentions, rejouer le verdict
+    A-->>S: cartes proposées (jetons remplacés)
+    S->>S: cartes dans le lot, signalées
+    P->>S: garder, ajuster ou retirer
+    P->>S: Appliquer
+    S->>A: lot (verdict rejoué, 422 ou 409 possibles)
+```
