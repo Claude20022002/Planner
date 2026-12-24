@@ -10,6 +10,7 @@
 | `/api/anciens` | 6 | 3 GET, 1 PUT, 2 DELETE | lire et gérer les fiches d'anciens élèves, avec statistiques pour l'administration. (`ancienRoutes.js`) |
 | `/api/annonces` | 11 | 6 GET, 3 POST, 1 PUT, 1 DELETE | lire, publier, relancer, supprimer et joindre des fichiers aux annonces. (`annonceRoutes.js`) |
 | `/api/appartenances` | 5 | 3 GET, 1 POST, 1 DELETE | lire et gérer les groupes des étudiants selon les droits. (`appartenirRoutes.js`) |
+| `/api/assistant-planification` | 2 | 2 POST | routes de l'assistant de planification (/api/assistant-planification, IAG-02 étape 2). (`assistantPlanificationRoutes.js`) |
 | `/api/auth` | 19 | 5 GET, 13 POST, 1 DELETE | gérer la connexion, les sessions, le mot de passe, la double authentification et la passerelle mobile. (`authRoutes.js`) |
 | `/api/avis-stage` | 6 | 3 GET, 2 POST, 1 PUT | lire, publier, retirer les avis et gérer leurs photos. (`avisStageRoutes.js`) |
 | `/api/bibliotheque` | 9 | 5 GET, 2 POST, 1 PUT, 1 DELETE | lister, déposer, télécharger, modérer et noter les documents. (`bibliothequeRoutes.js`) |
@@ -68,10 +69,11 @@
 | `/api/services` | 2 | 1 GET, 1 PATCH | lire les services proposés à l'enseignant et répondre à une proposition. (`serviceRoutes.js`) |
 | `/api/sessions-jeu` | 11 | 3 GET, 6 POST, 1 PUT, 1 DELETE | lancer, suivre, piloter, rejoindre et répondre aux sessions de jeu en classe. (`sessionJeuRoutes.js`) |
 | `/api/statistiques` | 11 | 11 GET | lire les occupations, charges, tableaux de bord, KPI et compteurs d'usage pour l'administration. (`statistiquesRoutes.js`) |
+| `/api/studio-planification` | 3 | 2 GET, 1 POST | routes du studio de planification (/api/studio-planification, EDT-09). (`studioPlanificationRoutes.js`) |
 | `/api/studio-quiz` | 44 | 14 GET, 16 POST, 9 PUT, 5 DELETE | gérer les questionnaires, questions, médias, générations IA, sessions et copies pour les enseignants. (`studioQuizRoutes.js`) |
 | `/api/suivi` | 6 | 4 GET, 1 POST, 1 PUT | actualiser les séances, lire l'avancement et confirmer ou écarter les séances à vérifier. (`suiviRoutes.js`) |
 | `/api/supervision` | 2 | 2 GET | donner la santé publiquement et les mesures à la sonde avec le jeton X-Supervision-Jeton. (`supervisionRoutes.js`) |
 | `/api/users` | 17 | 5 GET, 7 POST, 2 PUT, 3 DELETE | lire, créer, modifier, supprimer, importer, réinitialiser, désactiver, réactiver et anonymiser les comptes. (`userRoutes.js`) |
 | — | 6 | 5 GET, 1 POST | **non monté** · lire, créer et filtrer l'historique. (`historiqueAffectationRoutes.js`) |
 | — | 7 | 3 GET, 2 POST, 1 PUT, 1 DELETE | routes des offres de stage, avec un droit nommé pour les lectures privées et une fiche publique par jeton. (`offreStageRoutes.js`) |
-| **Total des routes montées** | **620** | 272 GET, 202 POST, 71 PUT, 19 PATCH, 56 DELETE | 71 fichiers montés sur 72 |
+| **Total des routes montées** | **625** | 274 GET, 205 POST, 71 PUT, 19 PATCH, 56 DELETE | 73 fichiers montés sur 74 |
