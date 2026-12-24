@@ -33,7 +33,7 @@ const ralentir = async (page) => {
 const simulerRoutes = async (page, { lots } = {}) => {
   await page.route(INDICATEURS, (route) => route.fulfill({
     status: 200, contentType: "application/json",
-    body: JSON.stringify({ periode: { debut: "2035-01-08", fin: "2035-01-14" }, volume_prevu: 420, plafonds: [] }),
+    body: JSON.stringify({ periode: { debut: "2035-01-08", fin: "2035-01-14" }, heures_prevues: 420, plafonds: [] }),
   }));
   await page.route(LOTS, (route) => {
     if (lots) return lots(route);
@@ -65,6 +65,8 @@ test("planificateur : choisir puis cliquer un créneau libre pose une carte ; Ap
   await ralentir(page);
   const studio = await ouvrir(page);
   await expect(grille(page)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Heures placées")).toBeVisible();
+  await expect(page.getByText(/h sur 420 h/)).toBeVisible();
   await grille(page).getByRole("button", { name: new RegExp(studio.cours) }).first().click();
   await expect(grille(page).getByText("Libre").first()).toBeVisible({ timeout: 15_000 });
   const libre = grille(page).locator('[data-verdict="possible"]').first();
