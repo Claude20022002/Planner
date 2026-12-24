@@ -34,7 +34,7 @@ Les points qui comptent le plus avant la première donnée de mineur : les droit
 
 ### Audit de sécurité QUA-19 (depuis le 22 déc.)
 
-C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 22 h 40 :
+C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 26 :
 
 | Ce qui est en place | Où | Provenance |
 |---|---|---|
@@ -42,15 +42,15 @@ C'est une lecture du code et des réglages, lot par lot ; le détail d'un consta
 | garde de session et lecteur de l'application mobile (deux failles hautes, avis public publié le 23 déc.) | `main`, #635 (23 déc.) | lu, `main` |
 | correctifs d'audit des dépendances (mysql2, papaparse, axios, es-toolkit, koa) | `main`, #591, #614, #630 | lu, `main` |
 | durcissement du serveur de production (constats du lot D) | serveur, 23 déc. | décidé et appliqué le 23 déc. (`decisions.md`) |
-| durcissement du serveur applicatif, lots 1a, 1b, 2 et 4 (journaux, courriels, redirections sortantes, imports) | PR #642, en attente des lots 3 et 5 | à fusionner |
-| quota de lecture par adresse (lot 3 : 10 000 requêtes par minute, réglable par installation) et budgets du contrat du solveur (lot 5 : réponse plafonnée à 2 Mo, envoi à 8 Mo) | branche, à intégrer à #642 | décidé (chef, 23 déc.) ; mise en service après la lecture des relais du serveur |
+| durcissement du serveur applicatif, lots 1a, 1b, 2 et 4 (journaux, courriels, redirections sortantes, imports) | `main`, #642 (24 déc.) | lu, `main` ; titre public de la PR |
+| quota de lecture par adresse (lot 3 : 10 000 requêtes par minute, réglable par installation) et budgets du contrat du solveur (lot 5 : réponse plafonnée à 2 Mo, envoi à 8 Mo) | `main`, dans #642 (24 déc.) | décidé (chef, 23 déc.) ; lu, `main` (fiche de session des lots 3 et 5) ; mise en service après la lecture des relais du serveur |
 | relais du site : en-tête d'hôte fixé | `main`, #663 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
 | portées des droits réservées à l'école | `main`, #664 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
 | CodeQL : la règle `js/missing-rate-limiting` est exclue (faux positifs : `/api` a un limiteur global), avec sa raison dans la grille ASVS | `main`, #657 (24 déc.) | lu, `main` |
-| un troisième correctif de l'audit | PR ouverte au 24 déc., 22 h 40 | à fusionner ; décrit après sa mise en ligne |
-| alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | PR #667, ouverte au 24 déc., 22 h 40 | à fusionner (chef, après #669) |
+| lecture des cookies : objet sans prototype | `main`, #665 (24 déc.) | lu, `main` ; titre public de la PR, sans autre détail |
+| alertes de Dependabot des dépendances indirectes (trois lots), et les alertes gardées en « risque toléré » | `main`, #667 (24 déc.) | lu, `main` |
 
-Table: Audit QUA-19 : ce qui est en place ou en PR au 24 décembre, 22 h 40.
+Table: Audit QUA-19 : ce qui est en place au 24 décembre, 23 h 26.
 
 Un constat ouvert est corrigé avant d'être décrit ; son avis de sécurité est publié après la mise en ligne du correctif.
 
