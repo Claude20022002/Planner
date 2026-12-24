@@ -14,6 +14,17 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 24 décembre 2026, 21 h 36 (coordinateur de VS Code)
+
+- **Main** est à `6214f9da`. Cursor a fusionné #662 (UIX-03), #652 (UIX-14) et #669 (les boucles de la vitrine refaites pour l'attente d'EDT-11, ce qui remet main au vert).
+- **IA** : le plan de l'étape 3 d'IAG-02 (#668) est visé par le chef vers 21 h 29, q. 12 comprise. Le code attend #657, puis #666.
+- **Sécurité** :
+  - #642 : le parcours de génération est vert après le correctif du lot 5 (`02399bb0`). Main y est fusionnée (`f6fb78ad`) pour la vitrine, et la CI tourne ;
+  - #664 est verte après la relance ;
+  - #665 et #666 n'ont plus que CodeQL en rouge.
+- **MOT-14 P1** : `prediction.json` est commité (`89aa5608`, médiane de M0 à 0,985). La mesure tourne sur le serveur depuis le 24 déc., 18 h 53 UTC (Cursor, avec l'accord du chef).
+- **Au chef** : #658, #657, #615 puis #616, #642, #663, #664, #665, #666, #667, #621.
+
 ## État au 24 décembre 2026, 19 h 02 (coordinateur de VS Code)
 
 - **Main** est toujours à `660bb6a5`. La branche de coordination (#557) a fusionné main, sans conflit restant.
