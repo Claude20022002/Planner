@@ -22,6 +22,19 @@
 
 Les points qui comptent le plus avant la première donnée de mineur : les droits nommés d'ADM-01 ne sont pas encore branchés sur toutes les routes (chapitre V8) ; les durées de conservation décidées le 11 décembre ne sont pas encore codées (V14) ; onze exigences sont « absentes » (antivirus des dépôts de fichiers, nombre de sessions simultanées, durée maximale d'une session, inventaire cryptographique, TLS entre services internes…). **Le test d'intrusion (EXP-08) confirmera chaque verdict.**
 
+**Audit de sécurité QUA-19 (depuis le 22 déc.).** C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc. :
+
+| Ce qui est en place | Où | Provenance |
+|---|---|---|
+| lot 0 : alertes de Dependabot, CodeQL, recherche de secrets (gitleaks), actions de la CI épinglées | `main`, #620 (23 déc.) | lu, `main` |
+| garde de session et lecteur de l'application mobile (deux failles hautes, avis public publié le 23 déc.) | `main`, #635 (23 déc.) | lu, `main` |
+| correctifs d'audit des dépendances (mysql2, papaparse, axios, es-toolkit, koa) | `main`, #591, #614, #630 | lu, `main` |
+| durcissement du serveur de production (constats du lot D) | serveur, 23 déc. | décidé et appliqué le 23 déc. (`decisions.md`) |
+| durcissement du serveur applicatif, lots 1a, 1b, 2 et 4 (journaux, courriels, redirections sortantes, imports) | PR #642, en attente des lots 3 et 5 | à fusionner |
+| quota de lecture par adresse (lot 3 : 10 000 requêtes par minute, réglable par installation) et budgets du contrat du solveur (lot 5 : réponse plafonnée à 2 Mo, envoi à 8 Mo) | branche, à intégrer à #642 | décidé (chef, 23 déc.) ; mise en service après la lecture des relais du serveur |
+
+Un constat ouvert est corrigé avant d'être décrit ; son avis de sécurité est publié après la mise en ligne du correctif.
+
 ## Données personnelles
 
 Le cadre est celui de la **loi marocaine 09-08** et du **RGPD** pour une école qui accueille des résidents de l'Union européenne. `docs/plan/conformite.md` en tire un plan ; `docs/conformite/registre-traitements.md` tient le registre des traitements.
@@ -60,6 +73,8 @@ Les **sous-traitants** (hébergement, sauvegardes, IA, notifications, courriel, 
 ## Accessibilité et langues
 
 Cible : contraste AA et aucune violation relevée par l'outil automatique axe-core (EP-2, EP-11) ; la mesure se rejoue dans les parcours de la CI. Le français, l'anglais et l'arabe (droite à gauche) sont les trois langues d'interface, complètes à terme (EP-11) ; **aucun texte n'est en dur** : tout texte montré (écran, message du serveur, PDF, notification) passe par la traduction, ce que la CI vérifie (EP-16, fonction UIX-08).
+
+**Audits du 24 déc. (UIX-03).** Les pages 4 à 10 ont rejoint les audits axe-core des parcours, avec leurs corrections (#633). Pour atteindre 4,5:1, le texte des puces d'état du thème sombre (alerte, erreur) passe du blanc au foncé sur tout le site : c'est un choix gardé par le chef le 24 déc. Les commandes désactivées restent hors de la règle de contraste, comme WCAG le prévoit.
 
 ## S'adapter à tous les contextes (EP-18)
 
