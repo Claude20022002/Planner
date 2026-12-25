@@ -17,12 +17,11 @@
   <main id="contenu" class="page">
     <aside class="pourquoi">
       <h2>Pourquoi ces blocs</h2>
-      <p>Marc Delcourt lit l’école et valide. La planification n’est plus sur cet accueil.</p>
+      <p>Marc Delcourt lit l’école et décide. La planification n’est plus sur cet accueil.</p>
       <ul>
-        <li>Valider une version de l’emploi du temps → À valider (prévu)</li>
-        <li>Lire l’état de l’école → Instantané</li>
-        <li>Signer un document délivré → Documents (prévu)</li>
-        <li>Écrire une annonce à toute l’école → action principale</li>
+        <li>Valider une version de l’emploi du temps → À décider (absent tant qu’EDT-10 n’existe pas)</li>
+        <li>Savoir si l’école tourne → L’école cette semaine : trois chiffres, chacun mène à l’application qui le possède</li>
+        <li>Rien d’autre (Q12)</li>
       </ul>
     </aside>
     <div class="entete-page">
@@ -31,42 +30,22 @@
       <p class="quand">Jeudi 15 octobre · Campus Nova</p>
     </div>
     <div class="actions">
-      <a class="bouton bouton-plein" href="#annonce">Écrire une annonce</a>
-      <a class="bouton bouton-ligne" href="#stats">Lire les statistiques</a>
+      <a class="bouton bouton-texte" href="#annonce">Écrire une annonce</a>
+      <a class="bouton bouton-texte" href="#stats">Lire les statistiques</a>
     </div>
     <div class="blocs">
-      <section class="bloc" aria-labelledby="t-valider">
-        <h2 id="t-valider">À valider</h2>
-        <p class="periode">Versions proposées · prévu</p>
-        <ul class="liste">
-          <li><div><strong>Emploi du temps · semaine du 19 octobre</strong><div class="meta">Proposé par Claire Fontaine · 3 conflits restants signalés</div></div><span class="pastille pastille-attente">En attente</span></li>
-        </ul>
-      </section>
-      <section class="bloc" aria-labelledby="t-snap" id="stats">
-        <h2 id="t-snap">Instantané de l’école</h2>
-        <p class="periode">Cette semaine</p>
+      <section class="bloc bloc-large" aria-labelledby="t-semaine" id="stats">
+        <h2 id="t-semaine">L’école cette semaine</h2>
+        <p class="periode">Est-ce que ça tourne ? · semaine du 12 au 16 octobre</p>
         <div class="chiffres">
-          <div class="chiffre"><b>312</b><span>étudiants inscrits</span></div>
-          <div class="chiffre"><b>4</b><span>signalements de présence ouverts</span></div>
-          <div class="chiffre"><b>1</b><span>version d’emploi du temps à valider</span></div>
+          <a class="chiffre" href="PLN.html"><b>412</b><span>séances planifiées · Planification</span></a>
+          <a class="chiffre" href="SAL.html"><b>64 %</b><span>occupation des salles · Salles</span></a>
+          <a class="chiffre" href="PED.html"><b>3</b><span>enseignements en retard · Pédagogie</span></a>
         </div>
-      </section>
-      <section class="bloc" aria-labelledby="t-docs">
-        <h2 id="t-docs">Documents à signer</h2>
-        <p class="periode">Prévu · signature de la direction</p>
-        <div class="vide">
-          <p>Aucun document n’attend votre signature.</p>
-          <p>Les attestations déjà délivrées restent dans Documents.</p>
-        </div>
-      </section>
-      <section class="bloc" aria-labelledby="t-annonce" id="annonce">
-        <h2 id="t-annonce">Annonces</h2>
-        <p class="periode">Cette semaine</p>
-        <ul class="liste">
-          <li><div><strong>Fermeture du campus Nord vendredi après-midi</strong><div class="meta">Publiée mardi · toute l’école</div></div><span class="pastille pastille-info">Publiée</span></li>
-        </ul>
+        <p class="meta">Chaque chiffre ouvre la Vue d’ensemble de l’application qui le possède, sans copie du bloc.</p>
       </section>
     </div>
+    <p class="note-pied">Note du plan : le bloc <s>« À décider »</s> (versions d’emploi du temps à valider) n’existe qu’avec EDT-10. Tant qu’EDT-10 n’existe pas, la page ne montre que « L’école cette semaine ».</p>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
   </main>
 </body>
