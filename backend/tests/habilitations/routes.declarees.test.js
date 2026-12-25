@@ -3,11 +3,17 @@
 // jest.unstable_mockModule, sans modifier le serveur ; l'aide parcourt la pile d'Express.
 import { jest } from "@jest/globals";
 import express from "express";
-import { marquer, parcourirApp } from "./aides/parcoursRoutes.js";
+import { fichiersDesRouteurs, marquer, parcourirApp } from "./aides/parcoursRoutes.js";
+import { ADAPTATEURS, FICHIERS_ADAPTATEURS } from "./routesDeclarees/adaptateurs.js";
+import { PUBLIQUES } from "./routesDeclarees/publiques.js";
+import { SOI_1 } from "./routesDeclarees/soi-1.js";
+import { SOI_2 } from "./routesDeclarees/soi-2.js";
+import { TECHNIQUES } from "./routesDeclarees/techniques.js";
 
 const hab = await import("../../middleware/habilitationMiddleware.js");
 const role = await import("../../middleware/roleMiddleware.js");
 const acces = await import("../../middleware/accessMiddleware.js");
+const planning = await import("../../services/planning/droits.js");
 const { authenticateToken } = await import("../../middleware/authMiddleware.js");
 const { DROITS } = await import("../../services/habilitations/matrice.js");
 
@@ -15,7 +21,8 @@ const { DROITS } = await import("../../services/habilitations/matrice.js");
 const fabrique = (f, nature, droitsDe = () => []) => (...args) => marquer(f(...args), nature, droitsDe(args));
 const premier = ([droit]) => [droit];
 marquer(authenticateToken, "session");
-for (const garde of [role.requireAdmin, role.requireEnseignant, role.requireEtudiant]) marquer(garde, "ancien");
+// Ancien contrôle : les adaptateurs du lot a (conception ADM-01, § 5), retirés au lot f
+for (const garde of [role.requireAdmin, role.requireEnseignant, role.requireEtudiant, planning.requireAdminOuResponsable]) marquer(garde, "ancien");
 jest.unstable_mockModule("../../middleware/habilitationMiddleware.js", () => ({
     ...hab,
     exigerDroit: fabrique(hab.exigerDroit, "droit", premier),
@@ -36,13 +43,15 @@ jest.unstable_mockModule("../../middleware/accessMiddleware.js", () => ({
     requireSelfOrStaff: fabrique(acces.requireSelfOrStaff, "ancien"),
 }));
 
+jest.unstable_mockModule("../../services/planning/droits.js", () => ({
+    ...planning,
+    autoriserFiliere: fabrique(planning.autoriserFiliere, "ancien"),
+}));
+
 const CATEGORIES = ["publique", "soi", "adaptateur", "technique"];
 const aLaNature = (decl, ...natures) => decl.gardes.some((g) => natures.includes(g.nature));
 
-/**
- * Exigences du § 4.2 et fautes du § 4.3. `liste` : groupes { categorie, raison, routes: [clé…] }.
- * `fichiersAdaptateurs` : fichiers de routes autorisés à garder l'ancien contrôle.
- */
+/** Exigences du § 4.2, fautes du § 4.3. `liste` : groupes { categorie, raison, routes: [clé…] }. */
 const controler = ({ declarations, montages }, liste, { droitsConnus, fichiersAdaptateurs }) => {
     const fautes = [];
     if (declarations.length === 0) return ["aucune route lue : la pile d'Express n'est plus lisible par l'aide"];
@@ -157,27 +166,33 @@ describe("le contrôle des routes déclarées, sur des apps d'essai", () => {
             expect.stringContaining("GET /s (app.js) : entrée « soi » d'une route sans session"),
         ]));
     });
-    test("une garde préalable et un montage technique nouveaux échouent", () => {
-        const fautes = essai((app) => {
+    test("une garde préalable et un montage technique nouveaux échouent, y compris sans chemin dans un routeur", () => {
+        const fautes = essai((app, f) => {
             app.post("/j", garde("session"));
             app.use("/oidc", function fournisseur(req, res) { res.end(); });
+            app.use("/r", routeur(f, "r.js", (r) => r.use(function repondTout(req, res) { res.end(); })));
         });
         expect(fautes).toEqual([
             expect.stringContaining("POST /j (garde préalable) (app.js) : ni droit"),
             expect.stringContaining("MONTAGE /oidc fournisseur (app.js) : montage technique absent"),
+            expect.stringContaining("MONTAGE /r repondTout (r.js) : montage technique absent"),
         ]);
     });
 });
 
-// ---- Le marquage atteint l'app réelle (repli de la question 5 sinon)
+// ---- L'app réelle
 const { default: app } = await import("../../app.js");
+const routeurs = await fichiersDesRouteurs(new URL("../../routes/", import.meta.url));
+const inventaire = parcourirApp(app, { fichierDe: (r) => routeurs.get(r) ?? null });
 
 test("les gardes de l'app sont marquées : droits, ancien contrôle et session", () => {
-    const { declarations } = parcourirApp(app);
-    const natures = new Set(declarations.flatMap((d) => d.gardes.map((g) => g.nature)));
-    expect(declarations.length).toBeGreaterThan(600);
+    const natures = new Set(inventaire.declarations.flatMap((d) => d.gardes.map((g) => g.nature)));
+    expect(inventaire.declarations.length).toBeGreaterThan(600);
     expect([...natures]).toEqual(expect.arrayContaining(["session", "droit", "ancien"]));
-    const droits = declarations.flatMap((d) => d.gardes.flatMap((g) => g.droits));
-    expect(droits.length).toBeGreaterThan(0);
-    expect(droits.filter((d) => !(d in DROITS))).toEqual([]);
+});
+
+test("chaque route de l'app exige un droit nommé de matrice.js, ou figure dans la liste blanche justifiée", () => {
+    const liste = [...PUBLIQUES, ...TECHNIQUES, ...ADAPTATEURS, ...SOI_1, ...SOI_2];
+    const fautes = controler(inventaire, liste, { droitsConnus: Object.keys(DROITS), fichiersAdaptateurs: FICHIERS_ADAPTATEURS });
+    expect(fautes).toEqual([]);
 });

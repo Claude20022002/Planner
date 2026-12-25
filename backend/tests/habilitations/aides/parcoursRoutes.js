@@ -3,10 +3,13 @@
  * d'une app Express 4 et rend chaque déclaration de route, avec son chemin complet et les gardes qui
  * la précèdent, plus les montages techniques (fonction montée sur un chemin, sans pile de routes).
  *
+ * Les fonctions montées sans chemin sur l'app elle-même sont des intergiciels globaux, ignorés.
  * Une garde est reconnue à sa marque, posée par le test sur les fonctions de contrôle du serveur
  * (`marquer`) : aucun fichier du serveur n'est modifié. Lit les internes d'Express 4 (`_router`,
  * `regexp`, `keys`) : une montée vers Express 5 doit reprendre ce fichier.
  */
+
+import { readdirSync } from "node:fs";
 
 export const MARQUE = Symbol.for("planner.routesDeclarees.garde");
 
@@ -75,7 +78,8 @@ const parcourirPile = (pile, prefixe, heritees, fichier, options, sortie) => {
             const marque = marqueDe(couche.handle);
             if (marque) {
                 locales.push({ marque, regexp: couche.regexp.fast_slash ? null : couche.regexp, depuis: prefixe });
-            } else if (!couche.regexp.fast_slash) {
+            } else if (!couche.regexp.fast_slash || prefixe !== "") {
+                // Dans un sous-routeur, une fonction montée sans chemin répond sous le préfixe du routeur
                 for (const chemin of cheminsDuMontage(couche)) {
                     const nom = couche.handle.name || "anonyme";
                     sortie.montages.push({ cle: `MONTAGE ${propre(joindre(prefixe, chemin))} ${nom}`, fichier });
@@ -92,5 +96,24 @@ const parcourirPile = (pile, prefixe, heritees, fichier, options, sortie) => {
 export const parcourirApp = (app, { fichierDe = () => null } = {}) => {
     const sortie = { declarations: [], montages: [] };
     parcourirPile(app._router?.stack ?? [], "", [], "app.js", { fichierDe }, sortie);
+    // Deux montages de même chemin et de même nom (souvent « anonyme ») : numérotés dans l'ordre de la pile
+    const vus = new Map();
+    for (const montage of sortie.montages) {
+        const rang = (vus.get(montage.cle) ?? 0) + 1;
+        vus.set(montage.cle, rang);
+        if (rang > 1) montage.cle += ` (${rang})`;
+    }
     return sortie;
+};
+
+/** Routeur → nom de son fichier, pour chaque routeur exporté par un fichier du dossier de routes. */
+export const fichiersDesRouteurs = async (dossier) => {
+    const fichiers = new Map();
+    for (const nom of readdirSync(dossier).filter((f) => f.endsWith(".js"))) {
+        const module = await import(new URL(nom, dossier).href);
+        for (const valeur of Object.values(module)) {
+            if (typeof valeur === "function" && Array.isArray(valeur.stack)) fichiers.set(valeur, nom);
+        }
+    }
+    return fichiers;
 };
