@@ -1,12 +1,14 @@
 # Objectifs
 
+Cette partie fixe l'objectif général de Planner, l'ordre des étapes qui y mènent, et les dix-neuf exigences produit qui servent à dire qu'une fonction est terminée.
+
 ## Objectif général
 
-Livrer un ERP scolaire modulaire que **chaque école peut mettre en service seule**, qui calcule et publie ses emplois du temps en expliquant chaque refus, qui marche avec peu de réseau et sans téléphone d'élève, et qui garde les données de l'école chez l'école.
+Livrer un ERP scolaire modulaire que chaque école peut mettre en service seule, qui calcule et publie ses emplois du temps en expliquant chaque refus, qui marche avec peu de réseau et sans téléphone d'élève, et qui garde les données de l'école chez l'école.
 
 ## Objectifs par étape
 
-La feuille de route est une suite d'**étapes, pas de dates** : aucune date n'est promise tant que l'effectif n'est pas connu (décision Q-01 du plan). Les tailles sont des estimations avant conception. L'ordre est celui du 21 novembre : le supérieur jusqu'au bout, puis on descend.
+La feuille de route est une suite d'étapes sans date : aucune date n'est promise tant que l'effectif n'est pas connu (décision Q-01 du plan). Les tailles sont des estimations avant conception. L'ordre est celui du 21 novembre : le supérieur jusqu'au bout, puis on descend.
 
 | Étape | Jalon (extrait de `docs/plan/README.md`, § 2) |
 |---|---|
@@ -19,11 +21,13 @@ La feuille de route est une suite d'**étapes, pas de dates** : aucune date n'es
 | 6. Pack « École privée » | Une école de la maternelle au lycée tourne de bout en bout : familles, absences, notes et bulletins, espace parents bilingue |
 | 7. Durée de vie | Passage d'année sans aide ; export complet d'une école ; grande échelle |
 
-**Le pilote** (décision du 7 décembre, `docs/plan/feuille-de-route.md`) : une seule école du supérieur, sur sa propre installation. Les blocs courts retenus sont l'application mobile, la configuration autonome de l'école, la planification et son studio, puis les devoirs et supports de cours ; l'hébergement d'une école seule attend.
+Table: Les étapes de la feuille de route et leur jalon.
+
+Le pilote (décision du 7 décembre, `docs/plan/feuille-de-route.md`) est une seule école du supérieur, sur sa propre installation. Les blocs courts retenus sont l'application mobile, la configuration autonome de l'école, la planification et son studio, puis les devoirs et supports de cours ; l'hébergement d'une école seule attend.
 
 ## Les exigences produit (EP-1 à EP-19)
 
-Tirées des reproches faits aux autres outils, elles s'appliquent à toute fonction concernée. Elles sont la mesure des objectifs : une fonction n'est « terminée » que si ses exigences sont tenues.
+Les exigences viennent des reproches faits aux autres outils et s'appliquent à toute fonction concernée. Une fonction n'est « terminée » que si ses exigences sont tenues.
 
 | N° | Exigence | Mesure (résumée) |
 |---|---|---|
@@ -47,4 +51,10 @@ Tirées des reproches faits aux autres outils, elles s'appliquent à toute fonct
 | EP-18 | S'adapter à tous les contextes | sans téléphone d'élève, avec peu ou pas de connexion, avec ce qu'a l'école |
 | EP-19 | Sobre et mesuré | une page pèse au plus 200 Ko transférés ; premier chargement mesuré à chaque PR qui le change |
 
+Table: Les exigences produit EP-1 à EP-19 et leur mesure.
+
 L'état de chaque mesure (tenue, à mesurer) est dit dans la partie 13.
+
+## Conclusion
+
+L'objectif est un ERP que l'école met en service seule, qui explique ses refus, marche avec peu de réseau et garde les données chez l'école. Les étapes n'ont pas de date tant que l'effectif n'est pas connu ; le pilote, en décembre, en est la première application. Les dix-neuf exigences donnent la mesure de chaque fonction, et la partie 13 dit lesquelles sont tenues. La partie 4 trace la limite de ce que le produit couvre.
