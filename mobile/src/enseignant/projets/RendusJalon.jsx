@@ -7,9 +7,8 @@ import Choix from '../../formulaire/Choix';
 import Appui from '../../ui/Appui';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import { formaterPoids } from '../../apercu/signatures';
-import { adresseOuverte } from '../../espaces/ouvrir';
 import { ETATS_RENDUS, chargerRendus } from './api';
-import { routeApercuRendu } from './fichiers';
+import { lienOuvrable, routeApercuRendu } from './fichiers';
 
 function Bouton({ libelle, onPress }) {
   return (
@@ -67,7 +66,7 @@ export default function RendusJalon({ idProjet, jalon }) {
             <Text className="font-demi text-base text-lettre">{qui}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{[r.papier ? tx('papier') : r.fichier?.nom || null, r.retard ? tx('retard') : null].filter(Boolean).join(', ')}</Text>
             {r.fichier ? <Bouton libelle={poids ? t('app.devoirsEnseignant.telecharger', { poids }) : tx('ouvrirRendu')} onPress={() => router.push(routeApercuRendu(idProjet, jalon.id, r))} /> : null}
-            {r.lien && adresseOuverte(r.lien) ? <Bouton libelle={tx('ouvrirLien')} onPress={() => Linking.openURL(r.lien).catch(() => {})} /> : null}
+            {lienOuvrable(r.lien) ? <Bouton libelle={tx('ouvrirLien')} onPress={() => Linking.openURL(r.lien).catch(() => {})} /> : null}
           </View>
         );
       }) : null}
