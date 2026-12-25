@@ -34,3 +34,5 @@
 | VIT | Site vitrine | 20 | 10 | 2 | 4 | 1 | 3 |
 | VSC | Vie scolaire | 13 | 0 | 3 | 9 | 0 | 1 |
 | | **Total** | **234** | **53** | **24** | **98** | **33** | **26** |
+
+Table: L'état des fonctions par module, d'après le suivi du projet.

@@ -62,6 +62,8 @@ const sortie = [
   ...corps,
   `| | **Total** | **${n}** | ${classes.map((k) => `**${total[k]}**`).join(' | ')} |`,
   '',
+  "Table: L'état des fonctions par module, d'après le suivi du projet.",
+  '',
 ].join('\n');
 fs.writeFileSync(path.join(dossier, 'etat-modules.md'), sortie);
 console.log(`etat-modules.md : ${n} fonctions, ${Object.keys(parModule).length} modules`);

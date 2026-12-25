@@ -51,6 +51,7 @@
 | `/api/moteur/contraintes` | 4 | 3 GET, 1 POST | lire les gabarits et profils, puis vérifier les contraintes pour l'administration. (`moteurContraintesRoutes.js`) |
 | `/api/moteur/valeurs` | 9 | 4 GET, 5 POST | lire les réglages et gérer les versions du moteur pour l'administration. (`moteurValeursRoutes.js`) |
 | `/api/notifications` | 7 | 3 GET, 3 PATCH, 1 DELETE | lire, marquer comme lues ou supprimer les notifications du compte. (`notificationRoutes.js`) |
+| `/api/offres-stage` | 7 | 3 GET, 2 POST, 1 PUT, 1 DELETE | routes des offres de stage, avec un droit nommé pour les lectures privées et une fiche publique par jeton. (`offreStageRoutes.js`) |
 | `/api/oidc` | 1 | 1 GET | interaction avec session optionnelle, puis découverte, autorisation, jetons et fin de session par le fournisseur. (`oidcRoutes.js`) |
 | `/api/parametres-planning` | 3 | 1 GET, 1 PUT, 1 DELETE | lire, modifier et réinitialiser les paramètres pour l'administration. (`parametrePlanningRoutes.js`) |
 | `/api/passations` | 7 | 3 GET, 3 POST, 1 PUT | rejoindre un quiz, suivre les tentatives, enregistrer les réponses, rendre la copie et lire les médias. (`passationRoutes.js`) |
@@ -75,5 +76,6 @@
 | `/api/supervision` | 2 | 2 GET | donner la santé publiquement et les mesures à la sonde avec le jeton X-Supervision-Jeton. (`supervisionRoutes.js`) |
 | `/api/users` | 17 | 5 GET, 7 POST, 2 PUT, 3 DELETE | lire, créer, modifier, supprimer, importer, réinitialiser, désactiver, réactiver et anonymiser les comptes. (`userRoutes.js`) |
 | — | 6 | 5 GET, 1 POST | **non monté** · lire, créer et filtrer l'historique. (`historiqueAffectationRoutes.js`) |
-| — | 7 | 3 GET, 2 POST, 1 PUT, 1 DELETE | routes des offres de stage, avec un droit nommé pour les lectures privées et une fiche publique par jeton. (`offreStageRoutes.js`) |
 | **Total des routes montées** | **632** | 278 GET, 205 POST, 73 PUT, 19 PATCH, 57 DELETE | 73 fichiers montés sur 74 |
+
+Table: Les routes de l'API, par fichier de routes : préfixe, nombre, verbes et rôle.
