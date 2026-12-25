@@ -1,10 +1,10 @@
-# Mission · MOB-23 lot 3 · Stages encadrés par l'enseignant (plan d'abord)
+# Mission · MOB-23 lot 3 · Stages encadrés par l'enseignant (plan court, puis code)
 
 | | |
 |---|---|
-| État | ouverte (plan seul en vague 1, code en vague 2) |
-| Agent | agent de Cursor, une fois sa mission en cours rendue ; sinon une session Claude de Cursor |
-| Modèle recommandé | modèle moyen pour le plan (lecture des routes et des écrans du site) ; Opus pour le code si un commentaire de remise touche une donnée d'étudiant |
+| État | ouverte : plan court, puis code après le visa, dans la même session |
+| Agent | une session Claude de Cursor (décision du chef, 25 déc. vers 14 h 55 ; retirée à l'agent de Cursor, qui ne l'avait pas commencée) |
+| Modèle recommandé | Opus : un commentaire de remise touche une donnée d'étudiant |
 | Attribuée le | 2026-12-25, par la coordination de Cursor ; accord du chef : cap du 25 déc. 10 h 25 |
 | Module et chantier | [MOB](../modules/MOB-application.md) · bloc D · feuille de route [mob-cap-finir-application.md](mob-cap-finir-application.md), lot L3 |
 | Fonction | MOB-23 lot 3 : l'enseignant référent voit ses conventions (étudiant, entreprise, dates, jalons, remises, présence) et commente une remise depuis le téléphone · taille M |
@@ -21,7 +21,8 @@ Sur le compte enseignant de la démo, à l'émulateur : la tuile « Stages encad
 L'agent peut modifier :
 
 - `mobile/src/enseignant/stages/` (créé), `mobile/src/app/stages-encadres/` (créé)
-- `mobile/src/i18n.js` et `mobile/src/navigation/rubriquesEnseignant.js` : ses seules lignes
+- `mobile/src/i18n.js`, `mobile/src/navigation/rubriquesEnseignant.js`, `textes.js` et `logosModules.js` : ses seules lignes ; `mobile/__tests__/rubriques-enseignant.test.js` : sa ligne (les lots L1, L4 et L5 y ajoutent aussi la leur : garder toutes les lignes en résolvant)
+- un fichier remis par l'étudiant se lit dans l'aperçu (`app/apercu.jsx`, source à part, sur le modèle de « devoir-copie-etudiant » et « projet-rendu »), jamais par `Linking.openURL` : à demander dans le plan, avec le nombre de lignes
 - `mobile/__tests__/` : ses fichiers de test
 - son plan, `docs/plan/modules/MOB-application.md` (sa ligne) et sa fiche de session
 
@@ -43,14 +44,16 @@ L'agent ne touche pas :
 ## Prompt à donner à l'agent
 
 ```text
-Tu travailles sur Planner. Ta mission : MOB-23 lot 3 (stages encadrés par l'enseignant), module MOB : LE PLAN SEUL pour l'instant.
+Tu travailles sur Planner. Ta mission : MOB-23 lot 3 (stages encadrés par l'enseignant), module MOB : un plan court, puis le code après le visa de la coordination de Cursor.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 puis ta fiche de mission docs/plan/missions/mob-23-l3-stages-encadres.md (branche doc/coordination-cursor-2026-12-24)
 et la feuille de route docs/plan/missions/mob-cap-finir-application.md.
 Crée la branche feat/mob-23-l3-stages-encadres depuis origin/main, dans ..\travaux-planner\mob-23-l3-stages-encadres.
 Lis les routes de STA-05 et les écrans du site de l'enseignant référent ; écris le plan court
 (docs/conception/application/mob-23-l3-stages-encadres.md) avec tes questions, chacune avec sa proposition.
-Commite-le seul et rends son SHA à la coordination. Aucun code, aucun test lourd dans cette session.
+Commite-le seul et envoie son SHA à « Coordination Cursor pour Planner » (ListAgents, puis SendMessage). Aucun code avant son visa.
+Après le visa : le code et les tests Jest en --runInBand, plus les sept suites de règles d'interface de la CI (couleurs-etat, appuiPlacement, quand, echelle, textes-unslop, textes-humains, proprietes-logiques).
+La recette à l'émulateur passe par le verrou de tests (..\travaux-planner\verrou-tests.txt : ajouter sa ligne ; celui qui rend supprime sa ligne seule).
 Règles : fiche de session ou rapport à jour, suivi.md non modifié ; jamais de git push ; pas de co-auteur.
 ```
 
@@ -59,3 +62,4 @@ Règles : fiche de session ou rapport à jour, suivi.md non modifié ; jamais de
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-25 | mission ouverte (plan seul) | — |
+| 2026-12-25, 14 h 55 | confiée à une session Claude de Cursor (chef) : plan court puis code ; retirée de la boîte de l'agent de Cursor | — |
