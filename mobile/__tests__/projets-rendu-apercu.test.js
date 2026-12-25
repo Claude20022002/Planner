@@ -78,6 +78,13 @@ test('un téléchargement en échec efface aussi le morceau et sa fiche', async 
   expect(effaces.sort()).toEqual(['projet-5-jalon-2-rendu-31.part', 'projet-5-jalon-2-rendu-31.reprise.json']);
 });
 
+test('les noms effacés sont ceux qu’écrit le moteur (documents/fichiers.js), dans le dossier du document', () => {
+  const moteurSource = require('fs').readFileSync(require('path').join(__dirname, '../src/documents/fichiers.js'), 'utf8');
+  expect(moteurSource).toContain('const fichierMorceau = (doc) => new File(dossierDe(doc), `${doc.id}.part`);');
+  expect(moteurSource).toContain('const fichierFiche = (doc) => new File(dossierDe(doc), `${doc.id}.reprise.json`);');
+  expect(moteurSource).toContain("const dossierDe = (doc) => (typeof doc.dossier === 'function' ? doc.dossier() : dossierCache());");
+});
+
 test('un rendu déjà gardé s’ouvre sans téléchargement', async () => {
   moteur.dejaTelecharge.mockReturnValue({ uri: 'file:///cache/apercu/abcd1234/7/projet-5-jalon-2-rendu-31-1048576.pdf' });
   await ouvrir();
