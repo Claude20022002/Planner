@@ -1,4 +1,4 @@
-// Rôle : tuiles de l'enseignant (MOB-23, lots 1 et 7a) : routes existantes, lots non livrés absents, aucun « bientôt ».
+// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2 et 7a) : routes existantes, lots non livrés absents, aucun « bientôt ».
 import fs from 'fs';
 import path from 'path';
 import { RUBRIQUES_ENSEIGNANT, rubriquesEnseignantVisibles } from '../src/navigation/rubriquesEnseignant';
@@ -13,8 +13,8 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles des lots 1 et 7a sont Mes classes, Quiz et jeux, Mes documents, Bibliothèque', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'documents', 'bibliotheque']);
+test('les tuiles des lots 1, 2 et 7a sont Mes classes, Quiz et jeux, Mon service, Mes documents, Bibliothèque', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'service', 'documents', 'bibliotheque']);
 });
 
 test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre un écran qui existe (%s)', (_cle, chemin) => {
@@ -23,7 +23,7 @@ test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre
 
 test('aucune tuile d’un lot non livré, ni d’écran bientôt', () => {
   const cles = rubriquesEnseignantVisibles().map((r) => r.cle);
-  for (const absente of ['service', 'stages', 'carriere', 'fiche']) expect(cles).not.toContain(absente);
+  for (const absente of ['stages', 'carriere', 'fiche']) expect(cles).not.toContain(absente);
   const feuille = fs.readFileSync(path.join(__dirname, '..', 'src', 'navigation', 'FeuilleApplications.jsx'), 'utf8');
   expect(feuille).not.toMatch(/bientôt|coming soon/i);
 });
