@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Module | [IAG](../../plan/modules/IAG-ia.md) (et [EDT](../../plan/modules/EDT-emploi-du-temps.md)) · bloc C · lot P6 de l'[avenant 2 d'EDT-09](../emploi-du-temps/edt-09-avenant-videos.md), § 9 et § 12 |
-| Plans qu'il exécute | [avenant 2 d'EDT-09](../emploi-du-temps/edt-09-avenant-videos.md), § 9 (branche `etude/edt-09-avenant-videos`, **pas encore visé par le chef**) ; [IAG-02](iag-02-assistant-planification.md) (visé le 21 déc.), § 4 « Interface », q. 11, 12, 22, 27 ; [avenant de l'étape 4](iag-02-etape-4-report-panneau.md) (visé le 25 déc.), § 4 « Le panneau » |
+| Plans qu'il exécute | [avenant 2 d'EDT-09](../emploi-du-temps/edt-09-avenant-videos.md), § 9 (branche `etude/edt-09-avenant-videos`, visé par le chef le 25 déc. à 11 h 51) ; [IAG-02](iag-02-assistant-planification.md) (visé le 21 déc.), § 4 « Interface », q. 11, 12, 22, 27 ; [avenant de l'étape 4](iag-02-etape-4-report-panneau.md) (visé le 25 déc.), § 4 « Le panneau » |
 | Branche | `doc/iag-02-p6-plan-travail`, depuis `origin/main` (`9af441bb`) ; dossier `travaux-planner\iag-02-p6-plan` |
 | Rédigé par | session Claude de VS Code « Panneau de l'assistant IAG-02 », le 25 déc. 2026 vers 11 h 55, à la demande du coordinateur |
 | Taille | trois PR de taille M au plus (P6a, P6b, P6c, § 6) ; aucune migration ; aucune route nouvelle dans P6a |
-| État | **à viser par le coordinateur** (fonction M, sans migration). **Questions 7 et 9 tranchées par le chef le 25 déc. 2026 vers 12 h 14** (outil de questions), comme proposé (§ 5) |
+| État | **Validé : coordinateur, 25 déc. 2026, 12 h 43** (fonction M, sans migration) : questions 1 à 6, 8 et 10 comme proposé ; q. 2 : S1 pose l'emplacement et le bouton « Assistant », P6a se code après S1 et 4b ; q. 5 : les lignes de `GET /etat` passent par l'équipe 6. L'avenant 2 est visé par le chef (11 h 51, `1a40bc31`). **Questions 7 et 9 tranchées par le chef le 25 déc. 2026 vers 12 h 14** (outil de questions), comme proposé (§ 5) |
 
 Ce document ne change pas les plans visés. Il dit ce que P6 livre, dans quel ordre, dans quels fichiers, et ce qu'il reste à trancher. Si ce document et les plans visés se contredisent, les plans visés l'emportent, puis `regles-interface.md`, puis `DESIGN.md`.
 
