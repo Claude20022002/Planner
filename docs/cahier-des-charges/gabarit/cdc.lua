@@ -49,15 +49,40 @@ function Blocks(blocs)
 end
 
 function Header(h)
-  if h.level == 1 then
-    local texte = pandoc.utils.stringify(h)
-    if texte == "Suivi des révisions" then
-      h.classes:insert("unnumbered")
-    elseif texte == "Annexes" then
-      return { pandoc.RawBlock("latex", "\\appendix"), h }
-    end
+  if h.level == 1 and pandoc.utils.stringify(h) == "Suivi des révisions" then
+    h.classes:insert("unnumbered")
   end
   return h
+end
+
+-- 3. Les annexes (1.4.1, point R7) : « # Annexes » devient un chapitre non numéroté qui ouvre
+--    \appendix ; chaque « ## Annexe X. Titre » devient un chapitre d'annexe (« Annexe A », « Annexe B »…),
+--    et les niveaux en dessous remontent d'un cran. L'en-tête des pages dit alors « ANNEXE D. … ».
+function Pandoc(doc)
+  local sortie, enAnnexe = {}, false
+  for _, b in ipairs(doc.blocks) do
+    if b.t == "Header" and b.level == 1 and pandoc.utils.stringify(b) == "Annexes" then
+      enAnnexe = true
+      b.classes:insert("unnumbered")
+      table.insert(sortie, pandoc.RawBlock("latex", "\\appendix"))
+      table.insert(sortie, b)
+      table.insert(sortie, pandoc.RawBlock("latex", "\\markboth{\\MakeUppercase{Annexes}}{}"))
+    elseif enAnnexe and b.t == "Header" and b.level == 2
+        and pandoc.utils.stringify(b):match("^Annexe %u%. ") then
+      local reste = {}
+      for k = 5, #b.content do table.insert(reste, b.content[k]) end
+      b.content = reste
+      b.level = 1
+      table.insert(sortie, b)
+    elseif enAnnexe and b.t == "Header" and b.level > 2 then
+      b.level = b.level - 1
+      table.insert(sortie, b)
+    else
+      table.insert(sortie, b)
+    end
+  end
+  doc.blocks = sortie
+  return doc
 end
 
 -- Une image de légende « Figure 8.1 — texte » (figure du dépôt) : même retrait du préfixe.
@@ -75,6 +100,15 @@ function Figure(f)
       break
     end
   end
+  -- Une image marquée « .paysage » (1.4.1, point R6) est tournée d'un quart de tour, sur sa page.
+  local image = nil
+  pandoc.walk_block(f, { Image = function(i) image = image or i end })
+  if image and image.classes:includes("paysage") then
+    local legende = pandoc.write(pandoc.Pandoc({ pandoc.Plain(f.caption.long[1].content) }), "latex")
+    return pandoc.RawBlock("latex", "\\begin{figure}[p]\\centering\n"
+      .. "\\includegraphics[angle=90,width=\\textwidth,height=0.86\\textheight,keepaspectratio]{"
+      .. image.src .. "}\n\\caption{" .. legende .. "}\n\\end{figure}")
+  end
   return f
 end
 
@@ -87,6 +121,16 @@ end
 function Table(t)
   local n = #t.colspecs
   if n < 2 then return t end
+  -- Des tirets en nombre différent dans le séparateur du Markdown fixent les largeurs (1.4.1,
+  -- points R2 à R4 et R8 à R10) : on les garde.
+  local w1, inegales = t.colspecs[1][2], false
+  for i = 2, n do
+    if type(t.colspecs[i][2]) == "number" and type(w1) == "number"
+        and math.abs(t.colspecs[i][2] - w1) > 0.001 then inegales = true end
+  end
+  if inegales then
+    return t:walk({ Code = function(c) return codeSecable(c.text) end })
+  end
   local somme, maxi, lignes = {}, {}, 0
   for i = 1, n do somme[i] = 0; maxi[i] = 0 end
   local function lire(rangees)
@@ -119,7 +163,8 @@ function Table(t)
 end
 
 -- Un code en ligne long (chemin de fichier), ou tout code dans un tableau, peut se couper après
--- « / », « - », « _ », « . » et « : », et entre une minuscule et une majuscule.
+-- « / », « _ » et « : », et après un « - » précédé d'une lettre ou d'un chiffre. Pas après « . »,
+-- ni au milieu d'un nom (1.4.1, points R9 et R16 : « MOT-moteur. / md », « - / Suivi »).
 local function echapper(s)
   s = s:gsub("[\\{}$&#^_%%~]", function(c)
     if c == "\\" then return "\\textbackslash{}" end
@@ -132,8 +177,8 @@ end
 
 function codeSecable(texte)
   local s = echapper(texte)
-  s = s:gsub("([/%-%.:])", "%1\\allowbreak{}"):gsub("(\\_)", "%1\\allowbreak{}")
-  s = s:gsub("(%l)(%u)", "%1\\allowbreak{}%2")
+  s = s:gsub("([/:])", "%1\\allowbreak{}"):gsub("(\\_)", "%1\\allowbreak{}")
+  s = s:gsub("(%w)%-", "%1-\\allowbreak{}")
   return pandoc.RawInline("latex", "{\\small\\texttt{" .. s .. "}}")
 end
 
