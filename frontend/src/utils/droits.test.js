@@ -26,6 +26,19 @@ test('chaque page de la table s\'ouvre avec sa règle et se ferme sans elle', ()
   }
 });
 
+// Relecture de sécurité de #671 (R1) : une règle sans droits ni rôles ouvre à tout compte connecté, comme une page
+// sans règle. Une page voulue pour tout compte passe par `connecte` (aucune page nommée), jamais par une règle vide
+const regleVide = (regle) => !(regle?.droits?.length > 0) && !(regle?.roles?.length > 0);
+
+test('aucune entrée de la table n\'est vide : ni {}, ni règle sans droits ni rôles, ni liste qui en contient une', () => {
+  assert.equal(regleVide({}), true);
+  assert.equal(regleVide({ droits: [], roles: [] }), true);
+  assert.equal(regleVide({ roles: ['etudiant'] }), false);
+  for (const [page, regles] of Object.entries(DROITS_PAGES)) {
+    for (const regle of [].concat(regles)) assert.equal(regleVide(regle), false, `${page} : règle vide`);
+  }
+});
+
 test('la valeur d\'ancien modèle `role` n\'ouvre plus rien', () => {
   for (const page of Object.keys(DROITS_PAGES)) {
     for (const role of ['admin', 'enseignant', 'etudiant', 'personnel']) assert.equal(pageOuverte({ role }, page), false, `${page} pour ${role}`);
