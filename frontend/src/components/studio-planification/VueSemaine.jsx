@@ -4,20 +4,22 @@
  * seuil de 4 px, capture, `elementFromPoint` pour la case (le module `glisser.js` est chargé à part).
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import DeplacerVers from './DeplacerVers.jsx';
 import DetailCreneau from './DetailCreneau.jsx';
 import ForcageStudio from './ForcageStudio.jsx';
 import { avalerClicApresGeste } from './clicApresGeste.js';
 import GrilleSemaine from './GrilleSemaine.jsx';
 import ListeSemaine from './ListeSemaine.jsx';
+import MenuSeance from './MenuSeance.jsx';
 import { titreDeLaCase } from './messagesStudio.js';
 import { cleActiveDans } from './navigationGrille.js';
 import useNavigationGrille from './useNavigationGrille.js';
 import useZoneEtroite from './useZoneEtroite.js';
 
 export default function VueSemaine({
-  modele, libelles, vue, idTitre, choisie, verdicts, lent, onChoisir, onAnnonce, raisons,
+  modele, jeu, libelles, vue, idTitre, choisie, verdicts, lent, onChoisir, onAnnonce, raisons,
   peutEcrire, saisie, onSaisir, onDeposer, forcage, onForcer, onRenoncerForcage,
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
@@ -29,6 +31,14 @@ export default function VueSemaine({
   const choisirParNav = nav.choisir;
   const idAide = useId();
   const [detail, setDetail] = useState(null);
+  const [menu, setMenu] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const ouvrirMenu = useCallback((seance, ancre, position) => setMenu({ seance, ancre, position }), []);
+  const ouvrirDestination = (seance) => {
+    setMenu(null);
+    nav.choisir(seance);
+    setDestination(seance);
+  };
   const geste = useRef(null);
   const onDetail = useCallback((laCase, verdict, liste) => setDetail({ laCase, verdict, liste }), []);
 
@@ -78,7 +88,7 @@ export default function VueSemaine({
     return {
       laCase, actif: cleActiveDans(nav.cleActive, laCase), refDe: nav.refDe, surFocus: nav.surFocus, choisir: nav.choisir,
       choisie, verdict: verdicts?.get(cle), lent, libelles, vue, onAnnonce, raisons, onDetail,
-      peutEcrire, saisie, onSaisir: saisir, onDeposer: deposerClic,
+      peutEcrire, saisie, onSaisir: saisir, onDeposer: deposerClic, onMenu: ouvrirMenu,
     };
   };
   const Forme = etroite ? ListeSemaine : GrilleSemaine;
@@ -87,7 +97,23 @@ export default function VueSemaine({
       <Typography id={idAide} variant="body2" sx={{ color: 'text.secondary', marginBlockEnd: 1 }}>
         {peutEcrire ? t('aideEcrire') : t('aide')}
       </Typography>
+      {peutEcrire && choisie && !saisie && (
+        <Button
+          aria-haspopup="menu" aria-expanded={Boolean(menu)} sx={{ minBlockSize: 44, marginBlockEnd: 1 }}
+          onClick={(e) => ouvrirMenu(choisie, e.currentTarget)}
+        >
+          {raisons.t('studioPlanification.menuSeance.titre')}
+        </Button>
+      )}
       <Forme modele={modele} idTitre={idTitre} idAide={idAide} nav={nav} propsDeLaCase={propsDeLaCase} />
+      {peutEcrire && <MenuSeance menu={menu} onFermer={() => setMenu(null)} onDeplacer={ouvrirDestination} />}
+      {destination && (
+        <DeplacerVers
+          jeu={jeu} modele={modele} seance={destination} raisons={raisons}
+          onFermer={() => { setDestination(null); nav.choisir(destination); }}
+          onDeposer={(laCase, verdict) => { setDestination(null); deposerClic(laCase, verdict); }}
+        />
+      )}
       <ForcageStudio ouvert={Boolean(forcage)} onConfirmer={(justification) => {
           if (!onForcer(justification)) return false;
           nav.choisir(null);

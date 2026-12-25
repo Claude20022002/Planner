@@ -21,6 +21,7 @@ import useVerdictsGrille from '../../components/studio-planification/useVerdicts
 import useRaisons from '../../components/studio-planification/useRaisons.js';
 import useZonesStudio from '../../components/studio-planification/useZonesStudio.js';
 import useGlisser from '../../components/studio-planification/useGlisser.js';
+import { creneauDeLaPose } from '../../components/studio-planification/verdictsGrille.js';
 import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
 import { messageDuPas } from '../../components/studio-planification/resumeIndicateurs.js';
 import { aujourdhuiIso, dateValide } from '../../components/studio-planification/formats.js';
@@ -70,14 +71,15 @@ function ContenuStudio() {
 
   const deposer = useCallback((seance, laCase, verdict) => {
     const origine = donnees?.jeu.seances.find((s) => s.id_affectation === seance.id_affectation) ?? seance;
-    const decision = studio.deposer(origine, laCase, verdict);
+    const idCreneau = creneauDeLaPose(jeuAffiche, seance, laCase);
+    const decision = studio.deposer(origine, { ...laCase, id_creneau: idCreneau }, verdict);
     if (decision.action === 'refuser') {
       const raison = verdict ? raisons.courte(verdict) : '';
       studio.setMessage([t('glisser.refuse'), raison].filter(Boolean).join(' '));
     }
     studio.setSaisie(null);
     return decision;
-  }, [donnees, studio, raisons, t]);
+  }, [donnees, jeuAffiche, studio, raisons, t]);
 
   const message = studio.message || messageDuPas(t, i18n.language, studio.pas, studio.chiffres, type) || messageDeLaBarre(t, i18n.language, {
     lecture, semaine, choisie, caseAtteinte: ici.caseAtteinte, verdicts, lent, raisonCourte: raisons.courte,
@@ -110,7 +112,7 @@ function ContenuStudio() {
             }}>
               <Box data-zone-studio="grille" role="group" aria-labelledby={idTitre} sx={{ minInlineSize: 0 }}>
                 <VueSemaine
-                  modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
+                  modele={modele} jeu={jeuAffiche} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
                   choisie={choisie} verdicts={verdicts} lent={lent} raisons={raisons}
                   onChoisir={choisir} onAnnonce={annoncer} peutEcrire={peutEcrire} saisie={studio.saisie}
                   onSaisir={studio.setSaisie} onDeposer={deposer} forcage={studio.forcage}
