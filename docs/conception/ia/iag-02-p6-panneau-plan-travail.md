@@ -7,7 +7,7 @@
 | Branche | `doc/iag-02-p6-plan-travail`, depuis `origin/main` (`9af441bb`) ; dossier `travaux-planner\iag-02-p6-plan` |
 | Rédigé par | session Claude de VS Code « Panneau de l'assistant IAG-02 », le 25 déc. 2026 vers 11 h 55, à la demande du coordinateur |
 | Taille | trois PR de taille M au plus (P6a, P6b, P6c, § 6) ; aucune migration ; aucune route nouvelle dans P6a |
-| État | **à viser par le coordinateur** (fonction M, sans migration). Deux points remontent au chef (§ 5, q. 7 et q. 9) |
+| État | **à viser par le coordinateur** (fonction M, sans migration). **Questions 7 et 9 tranchées par le chef le 25 déc. 2026 vers 12 h 14** (outil de questions), comme proposé (§ 5) |
 
 Ce document ne change pas les plans visés. Il dit ce que P6 livre, dans quel ordre, dans quels fichiers, et ce qu'il reste à trancher. Si ce document et les plans visés se contredisent, les plans visés l'emportent, puis `regles-interface.md`, puis `DESIGN.md`.
 
@@ -101,9 +101,9 @@ Au coordinateur, sauf 7 et 9.
 4. **La date de la ligne de contexte.** *Proposition : le serveur rend `contexte: { version_le }`, la plus récente mise à jour des séances lues par le cache pour la réponse ; le nom de l'école et la période viennent de ce que le studio sait déjà. Ce n'est ni une route ni un champ envoyé au fournisseur.*
 5. **Suggestions qu'aucune intention ne sait encore traiter.** « Que corriger d'abord ? » ou « Un enseignant a-t-il deux séances en même temps ? » demandent `signaler` (étape 9). *Proposition : chaque suggestion déclare son intention ; `GET /etat` rend la liste des intentions prises en charge (+3 lignes) ; une suggestion sans intention prise est remplacée par un exemple d'un geste qui marche (« Déplace la séance choisie à jeudi »), jusqu'à ce que son étape arrive. On ne montre jamais une suggestion qui finirait en « je ne sais pas faire ».*
 6. **L'aperçu exact de l'envoi.** Le § 9 ne le montre pas. *Proposition : il reste, tel qu'il est visé (plan parent, § 4 ; règle des données) : Envoyer montre d'abord ce qui part, puis l'envoie. Le retirer serait une décision du chef ; ce plan ne la demande pas.*
-7. **« Ajouter des règles » par l'assistant. Au chef.** Le plan parent (§ 4, « Ce que l'assistant ne peut pas faire ») exclut « changer des règles ou des contraintes (c'est MOT-13d) » ; le § 9 de l'avenant 2 ajoute la carte. *Proposition : le visa de l'avenant 2 par le chef vaut accord ; la carte ne fait que préremplir la route des contraintes de MOT-13c, au geste du planificateur ; P6b attend P4 et ce visa.*
+7. **« Ajouter des règles » par l'assistant. Au chef.** Le plan parent (§ 4, « Ce que l'assistant ne peut pas faire ») exclut « changer des règles ou des contraintes (c'est MOT-13d) » ; le § 9 de l'avenant 2 ajoute la carte. *Proposition : le visa de l'avenant 2 par le chef vaut accord ; la carte ne fait que préremplir la route des contraintes de MOT-13c, au geste du planificateur ; P6b attend P4 et ce visa.* **Chef, 25 déc. vers 12 h 14 : comme proposé** (carte qui préremplit, enregistrée par MOT-13c au geste du planificateur ; l'assistant n'écrit rien).
 8. **« Ajouter une séance » (et les deux autres ajouts).** Hors de la consigne de P6. *Proposition : avec P4, qui porte les trois ajouts et leurs droits (avenant 1, § 4.6) ; P6b n'en fait pas.*
-9. **Le `.eml`. Au chef** (plan parent, q. 12 : `mailparser` est une dépendance nouvelle). L'exemple du § 9 est un `.eml`. *Proposition : P6c sans `.eml` ; le courriel s'y colle en texte. Le `.eml` vient ensuite si le chef accepte la dépendance.*
+9. **Le `.eml`. Au chef** (plan parent, q. 12 : `mailparser` est une dépendance nouvelle). L'exemple du § 9 est un `.eml`. *Proposition : P6c sans `.eml` ; le courriel s'y colle en texte. Le `.eml` vient ensuite si le chef accepte la dépendance.* **Chef, 25 déc. vers 12 h 14 : comme proposé** (pas de `.eml` ni de `mailparser` pour l'instant).
 10. **Découpage.** *Proposition : trois PR, P6a puis P6b puis P6c ; P6a après 4b et S1 ; P6b après P6a, P4 et la q. 7 ; P6c après P6a. Chacune a son plan de travail court si ce document ne suffit pas, et sa fiche de session.*
 
 ## 6. Ordre et dépendances
@@ -116,10 +116,9 @@ flowchart LR
     S1[S1 · en-tête, Changements] --> P6a
     P6a --> P6b
     P4[P4 · règles] --> P6b
-    Q7[q. 7 · chef] --> P6b
+    Q7[q. 7 · tranchée] --> P6b
     P6a --> P6c
-    Q9[q. 9 · chef] -.->|.eml seulement| P6c
-    P3[P3 · fiches] -.->|liens| P6a
+        P3[P3 · fiches] -.->|liens| P6a
 ```
 
 Le visa du chef sur l'avenant 2 est un préalable aux trois lots.
