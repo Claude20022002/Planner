@@ -19,6 +19,7 @@ import useSemaineStudio from '../../components/studio-planification/useSemaineSt
 import useGroupesStudio from '../../components/studio-planification/useGroupesStudio.js';
 import useVerdictsGrille from '../../components/studio-planification/useVerdictsGrille.js';
 import useRaisons from '../../components/studio-planification/useRaisons.js';
+import useZonesStudio from '../../components/studio-planification/useZonesStudio.js';
 import useGlisser from '../../components/studio-planification/useGlisser.js';
 import { messageDeLaBarre } from '../../components/studio-planification/messagesStudio.js';
 import { messageDuPas } from '../../components/studio-planification/resumeIndicateurs.js';
@@ -42,7 +43,8 @@ function ContenuStudio() {
   const groupes = useGroupesStudio();
   const { donnees } = lecture;
   const studio = useGlisser({
-    donnees, type, id, semaine, user, peutEcrire, peutForcer, onRecharger: lecture.recharger,
+    donnees, type, id, semaine: donnees?.jeu?.semaine?.lundi ?? semaine,
+    user, peutEcrire, peutForcer, onRecharger: lecture.recharger,
   });
   const jeuAffiche = studio.jeuLot ?? donnees?.jeu;
   const modele = useMemo(() => (donnees && jeuAffiche ? modeleGrille(jeuAffiche, donnees.vue) : null), [donnees, jeuAffiche]);
@@ -64,6 +66,7 @@ function ContenuStudio() {
   const changerVue = useCallback((v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine }), [setParams, semaine]);
   const changerSemaine = useCallback((jours) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine: dateDuJour(semaine, jours) }), [
     setParams, type, id, semaine]);
+  const surToucheStudio = useZonesStudio(changerSemaine);
 
   const deposer = useCallback((seance, laCase, verdict) => {
     const origine = donnees?.jeu.seances.find((s) => s.id_affectation === seance.id_affectation) ?? seance;
@@ -81,9 +84,14 @@ function ContenuStudio() {
   });
 
   return (
-    <Stack spacing={2}>
+    <Stack
+      spacing={2} onKeyDown={surToucheStudio} aria-keyshortcuts="F6 Shift+F6"
+      sx={{ containerType: 'inline-size', containerName: 'studio', '& [data-zone-studio] :focus-visible': { scrollMarginBlock: 2 } }}
+    >
       <Typography component="h1" variant="h5">{t('titre')}</Typography>
-      <RangeeIndicateurs chiffres={montrerGrille ? studio.chiffres : null} vue={type} />
+      {montrerGrille && studio.chiffres && (
+        <Box data-zone-studio="indicateurs"><RangeeIndicateurs chiffres={studio.chiffres} vue={type} /></Box>
+      )}
       <ZonesStudio
         occupe={lecture.etat === 'chargement'}
         message={message}
@@ -97,24 +105,32 @@ function ContenuStudio() {
         )}
         grille={(idTitre) => (montrerGrille
           ? (
-            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(14rem, 18rem)' } }}>
-              <VueSemaine
-                modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
-                choisie={choisie} verdicts={verdicts} lent={lent} raisons={raisons}
-                onChoisir={choisir} onAnnonce={annoncer} peutEcrire={peutEcrire} saisie={studio.saisie}
-                onSaisir={studio.setSaisie} onDeposer={deposer} forcage={studio.forcage}
-                onForcer={studio.confirmerForcage} onRenoncerForcage={() => studio.setForcage(null)}
-              />
-              <VoletLot lot={studio.lot} jeu={donnees.jeu} libelles={donnees.libelles} peutEcrire={peutEcrire} onRetirer={studio.retirer} />
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)',
+              '@container studio (min-width: 64rem)': { gridTemplateColumns: 'minmax(0, 1fr) minmax(14rem, 18rem)' },
+            }}>
+              <Box data-zone-studio="grille" role="group" aria-labelledby={idTitre} sx={{ minInlineSize: 0 }}>
+                <VueSemaine
+                  modele={modele} libelles={donnees.libelles} vue={donnees.vue} idTitre={idTitre}
+                  choisie={choisie} verdicts={verdicts} lent={lent} raisons={raisons}
+                  onChoisir={choisir} onAnnonce={annoncer} peutEcrire={peutEcrire} saisie={studio.saisie}
+                  onSaisir={studio.setSaisie} onDeposer={deposer} forcage={studio.forcage}
+                  onForcer={studio.confirmerForcage} onRenoncerForcage={() => studio.setForcage(null)}
+                />
+              </Box>
+              <Box data-zone-studio="volet" sx={{ minInlineSize: 0 }}>
+                <VoletLot lot={studio.lot} jeu={donnees.jeu} libelles={donnees.libelles} peutEcrire={peutEcrire} onRetirer={studio.retirer} />
+              </Box>
             </Box>
           )
-          : <EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} />)}
+          : <Box data-zone-studio="grille" aria-labelledby={idTitre}><EtatSemaine etat={lecture.etat} onReessayer={lecture.recharger} /></Box>)}
       />
-      {peutEcrire && (
-        <BarreSuivi
-          nombre={studio.lot.cartes.length} peutAnnuler={studio.peutAnnuler} occupe={studio.envoi}
-          onAnnuler={studio.annuler} onVider={studio.vider} onAppliquer={() => studio.appliquer(t, i18n.language)}
-        />
+      {peutEcrire && studio.lot.cartes.length > 0 && (
+        <Box data-zone-studio="suivi">
+          <BarreSuivi
+            nombre={studio.lot.cartes.length} peutAnnuler={studio.peutAnnuler} occupe={studio.envoi}
+            onAnnuler={studio.annuler} onVider={studio.vider} onAppliquer={() => studio.appliquer(t, i18n.language)}
+          />
+        </Box>
       )}
     </Stack>
   );
