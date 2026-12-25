@@ -43,7 +43,8 @@ const rendu = (resultat) => renderToStaticMarkup(
 
 const nomsDesBoutons = (html) => [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => {
   const aria = m[1].match(/aria-label="([^"]*)"/);
-  return aria ? aria[1] : m[2].replace(/<[^>]+>/g, '').trim();
+  // Le texte du bouton : les morceaux entre les balises (lecture d'un rendu de test, pas un nettoyage)
+  return aria ? aria[1] : m[2].split(/<[^>]*>/).join('').trim();
 });
 
 test('en rtl, les actions de la vérification suivent le flux, sans ancrage physique', () => {
