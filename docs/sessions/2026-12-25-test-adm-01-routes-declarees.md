@@ -34,6 +34,7 @@
   - E2, sur l'app réelle : route nue ajoutée à `affectationRoutes.js` → « `GET /api/affectations/essai-mutation` (affectationRoutes.js) : ni droit nommé… » ; `exigerDroit("etudiants.lire")` retiré de `GET /api/appartenances` → la route est nommée ; entrée `GET /api/presences/miennes` retirée de `soi-2.js` → la route est nommée. Restaurées : 9 sur 9.
 - L'aide relit l'app comme la mesure de départ : 640 déclarations, 269 avec un droit nommé.
 - `verifier-sensible --indexe`, `verifier-neutre`, `git diff --check` à chaque commit ; recherche d'adresses IP dans les fichiers créés : aucune.
+- **Revérifié à 9 h 46 contre `origin/main` à `9af441bb`** (5 commits après la base : #668, #673, #674, #679, #655) : aucun fichier de routes, ni `app.js`, ni intergiciel ; seul ajout côté serveur hors services, l'export `contexteDeLaRequete` de `contexte/etablissement.js`. Fusion d'essai sans commit, puis annulée : sans conflit, `tests/habilitations` 80 sur 80. Aucune route nouvelle à déclarer.
 - Non lancé : la suite d'intégration (aucune base nécessaire : `app.js` se charge sans connexion).
 
 ## Écarts avec le plan
