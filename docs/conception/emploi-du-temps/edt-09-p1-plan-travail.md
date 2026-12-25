@@ -9,6 +9,13 @@
 | Dépend de | E2 (faite, sur `main`) ; **visa du chef sur l'avenant 2**, puis visa de ce plan |
 | **Validé** | **par Claude20022002 le 2026-12-25 vers 12 h 13** (« le plan est visé, commence le pas 1 »), sans réponse écrite aux questions : **les propositions du § 3 valent réponses**. Le sous-lot serveur P1-0 (question 1, portée) demandera son accord explicite avant le pas 4 |
 
+> **Décision du 25 déc. sur P1-0** (relayée par le coordinateur, session « Studio de planification EDT-09 », message reçu vers 14 h 35) : le chef accepte la portée de P1-0.
+>
+> - `GET /api/studio-planification/semaine?vue=ecole` donne **toutes les salles, même vides**. Les enseignants (avec leur département), les groupes et les enseignements **suivent la portée du compte**. Hors de la portée, la réponse est un **404**.
+> - P1-0 est codé **dans cette branche, avant le pas 4**, avec sa ligne dans `routes.declarees`, en **commits à part**.
+> - **L'équipe 6 le relit avant la PR.**
+> - La question 1 (§ 3) et les lignes de P1-0 aux § 5, § 7 et § 9 sont donc retenues.
+
 ## 1. Objet et critère de « terminé »
 
 Livrer, dans un dossier à lui, **le composant du tableau du jour** du studio, que la piste S (Codex) branchera dans l'onglet « Tableau » (lot S2). P1 ne touche aucun fichier commun du studio.
@@ -68,7 +75,7 @@ P1 est fini quand :
 - **q. 8** : accord pour `bench/studio/tableau.mjs` et pour une section à moi dans `mesures.md` (j'ajoute des lignes, je n'en change aucune) ; la PR de P1 part avec S2 ou après.
 - **q. 6** : les trois lignes de `i18n/index.js` restent à la piste S (session « Studio EDT »), qui les pose dans S1.
 - **q. 4** : la classe du plein écran sur le conteneur est posée par la piste S, dans S2.
-- **q. 1** : le sous-lot P1-0 attend l'accord explicite du chef, que le coordinateur lui présente, avant le pas 4.
+- **q. 1** : le sous-lot P1-0 attend l'accord explicite du chef, que le coordinateur lui présente, avant le pas 4. *Accord donné le 25 déc. (voir la décision en tête du plan).*
 
 La piste S n'est plus tenue par Codex mais par une session Claude de VS Code (décision du chef, 12 h 17). Partout où ce plan nomme Codex pour la piste S, il s'agit de cette session.
 
@@ -259,7 +266,7 @@ Aucun pays supposé : jours, créneaux, régimes et campus viennent de la config
 2. Pas 1 : dictionnaires, `modeleTableau`, `regroupements` et leurs tests.
 3. Pas 2 : `GrilleTableau`, rangées, cases, cartes, en lecture ; cinq regroupements, emboîtés.
 4. Pas 3 : `verdictsTableau`, `useVerdictsTableau`, pastille, bulle ; banc de Node.
-5. Pas 4 : gestes (pointeur, clic puis clic, clavier), `onDeposer`, jours ; sous-lot P1-0 si retenu.
+5. Pas 4 : gestes (pointeur, clic puis clic, clavier), `onDeposer`, jours ; sous-lot P1-0 (retenu le 25 déc.), codé avant les gestes.
 6. Pas 5 : barre (recherche, campus, zoom, plein écran), préférences retenues.
 7. Pas 6 : panneau après dépose, états, liste sous 700 px.
 8. Pas 7 : parcours, axe-core, mesures, fiche de session, rapport au coordinateur.
