@@ -7,10 +7,12 @@
  *    plus d'« Activités » : /jeux le mène à « Quiz ») et arrive dans le jeu ; l'enseignante la voit
  *    dans la liste.
  * PARCOURS_CAPTURES=<dossier> enregistre les écrans.
+ * UIX-03, vague 2 (page 10) : /jeux/session/<code> ne fait que rediriger ; l'audit axe-core porte sur
+ * l'écran où il mène, /jeux/direct/<id> sur téléphone, et sur le tableau de l'enseignante.
  */
 const path = require("path");
 const { test, expect, devices } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(180_000);
 
@@ -66,11 +68,13 @@ test("sessions de jeu : au tableau avec la classe par QR code, puis chacun sur s
   await mobile.getByRole("textbox", { name: "Votre réponse (une commande)" }).fill("pwd");
   await mobile.getByRole("button", { name: "Envoyer" }).click();
   await expect(mobile.getByText("Votre réponse attend le choix de l’enseignant :")).toBeVisible();
+  await verifierAxe(mobile);
   await capturer(mobile, "telephone-reponse-envoyee");
 
   // La réponse arrive au tableau (relu toutes les 3 s) ; l'enseignante la joue
   const reponses = page.getByRole("region", { name: "Réponses des étudiants" });
   await expect(reponses.getByText("pwd", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await verifierAxe(page);
   await capturer(page, "tableau-prof-reponse");
   await reponses.getByRole("button", { name: "Jouer" }).click();
   const terminal = page.getByRole("log");

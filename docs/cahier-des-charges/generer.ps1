@@ -4,8 +4,13 @@
   Rien n'est installé dans le système : les deux images Docker sont épinglées par empreinte.
   Sortie : build\cahier-des-charges-V<version>.pdf (ignoré par git).
   Lancement : powershell -File docs\cahier-des-charges\generer.ps1   (depuis n'importe quel dossier)
+  Option : -Suivi <chemin> : le suivi.md dont etat-modules.mjs tire l'état des modules (--suivi),
+           par exemple celui de la branche de coordination ; sans l'option, celui du dépôt.
 #>
+param([string]$Suivi = '')
 $ErrorActionPreference = 'Stop'
+# Le chemin du suivi se résout depuis le dossier de lancement, avant le changement de dossier
+if ($Suivi) { $Suivi = (Resolve-Path $Suivi).Path }
 
 # Images épinglées (relevées le 19 déc. 2026 : pandoc 3.1.13, mermaid-cli 11.4.2)
 $ImagePandoc  = 'pandoc/core@sha256:3cb2db37ef4a5d65bbb511457bd5f42faa48de0a8bebfa1d938896ea1737a4a6'
@@ -34,7 +39,8 @@ if (-not $Xelatex) {
 }
 
 # 1. Contrôles : liens, neutralité, chiffres de la partie 9
-Executer 'etat-modules.mjs' { node (Join-Path $Ici 'etat-modules.mjs') }
+if ($Suivi) { Executer "etat-modules.mjs --suivi $Suivi" { node (Join-Path $Ici 'etat-modules.mjs') --suivi $Suivi } }
+else { Executer 'etat-modules.mjs' { node (Join-Path $Ici 'etat-modules.mjs') } }
 Executer 'routes-api.mjs' { node (Join-Path $Ici 'routes-api.mjs') }
 Executer 'verifier.mjs' { node (Join-Path $Ici 'verifier.mjs') }
 
@@ -78,7 +84,7 @@ $fichiers = @(Get-ChildItem $Ici -Filter *.md | Where-Object { $_.Name -match '^
 # Le tableau de l'état des modules (produit par etat-modules.mjs) suit la partie 6
 $i6 = [array]::FindIndex($fichiers, [Predicate[string]]{ param($n) $n.StartsWith('06-') })
 if ($i6 -ge 0) { $fichiers = $fichiers[0..$i6] + 'etat-modules.md' + $fichiers[($i6 + 1)..($fichiers.Count - 1)] }
-# La table des routes (produite par routes-api.mjs) clôt l'annexe D, dernière section de A-annexes.md
+# La table des routes (produite par routes-api.mjs) clôt l'annexe E, dernière section de A-annexes.md
 $fichiers += 'routes-api.md'
 $racineDocker = ($Racine -replace '\\', '/')
 Executer 'pandoc' {
@@ -90,8 +96,9 @@ Executer 'pandoc' {
     @fichiers
 }
 
-# 6. LaTeX -> PDF (deux passes : table des matières et renvois)
-$passes = 1..2
+# 6. LaTeX -> PDF (trois passes : table des matières, renvois, puis les pages que les listes des
+#    figures et des tableaux ajoutent avant la table, qui décalent ses numéros)
+$passes = 1..3
 foreach ($p in $passes) {
   Executer "xelatex, passe $p" {
     & $Xelatex -interaction=nonstopmode -halt-on-error -output-directory=build --enable-installer build/cahier-des-charges.tex | Out-Null

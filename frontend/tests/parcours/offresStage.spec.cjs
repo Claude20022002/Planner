@@ -6,10 +6,11 @@
  *
  * L'offre est supprimée en fin de parcours : la base est recréée à chaque passage (serveur.mjs),
  * mais un rejeu local sur la même base ne doit pas laisser d'offre derrière lui.
+ * UIX-03, vague 2 (page 5) : la liste passe l'audit axe-core, côté administration et côté étudiant.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 // Trois connexions à la suite
 test.setTimeout(120_000);
@@ -38,6 +39,7 @@ test("une offre publiée par l'administration se voit chez l'étudiante, et ferm
   // La liste ne garde que cette offre : les badges et les boutons sont alors sans ambiguïté
   await adm.getByPlaceholder("Rechercher un titre, une entreprise, une ville").fill(titre);
   await expect(adm.getByText("Publiée", { exact: true })).toBeVisible();
+  await verifierAxe(adm);
 
   // 2. L'étudiante la voit et peut postuler ; rien de la gestion ne lui est offert
   const etu = await (await browser.newContext()).newPage();
@@ -50,6 +52,7 @@ test("une offre publiée par l'administration se voit chez l'étudiante, et ferm
   await expect(etu.getByRole("button", { name: "Modifier l'offre" })).toHaveCount(0);
   // Pas de badge de statut chez l'étudiant : il ne voit que des offres publiées
   await expect(etu.getByText("Publiée", { exact: true })).toHaveCount(0);
+  await verifierAxe(etu);
 
   // 3. Fermée, l'offre quitte la liste de l'étudiante
   await adm.getByRole("button", { name: "Fermer l'offre", exact: true }).first().click();
