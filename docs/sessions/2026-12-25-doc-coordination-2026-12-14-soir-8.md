@@ -1,4 +1,4 @@
-# Session du 25 décembre 2026 (10 h 40 à 15 h 10) · coordination de VS Code · `doc/coordination-2026-12-14-soir`
+# Session du 25 décembre 2026 (10 h 40 à 15 h 25) · coordination de VS Code · `doc/coordination-2026-12-14-soir`
 
 | | |
 |---|---|
@@ -55,7 +55,7 @@
 
 ## Reste à faire, dans l'ordre
 
-1. Après #678 et #621 : vérifier le conflit de `.github/workflows/ci-cd.yml`, fusionner #681, puis vérifier que la première exécution de main va au bout et publie ses images.
+1. **À 15 h 20, le chef a dit #678 et #621 fusionnées et demandé de passer #681** (même hors fenêtre). À 15 h 21, GitHub les montrait encore ouvertes (`merged=false`, main à `81e82eb7`) ; le réseau était instable (délai TLS). Une fois les deux `MERGED` sur GitHub : vérifier le conflit de `.github/workflows/ci-cd.yml`, fusionner #681, puis vérifier que la première exécution de main va au bout et publie ses images.
 2. Au tour de Codex dans le verrou : le relancer sur `edt-09-e4a` (parcours e2, e3-reel et e4a, axe-core, mesures). Quand l'équipe 6 aura rendu son verdict sur le CSRF, le chef ouvre la PR d'E4a. Ensuite : E4b, puis S1.
 3. Relire E4b (`b23c11ca`) et S1 (`306c5e93`) une fois leurs parcours passés. Prévenir la piste S quand la tête d'E4a change.
 4. E7a : session neuve de la piste S, depuis `origin/main`. `gardes.js` attend #687. L'équipe 6 relit la garde avant la PR.
@@ -75,7 +75,14 @@ Branche doc/coordination-2026-12-14-soir (PR #557), dossier
 C:\Users\clusa\Desktop\Github Project\travaux-planner\coordination-2026-12-14-soir.
 Lis AGENTS.md, la fin de docs/plan/decisions.md (depuis « 25 déc., vers 11 h 51 »), l'état « 15 h 10 » de docs/plan/suivi.md,
 et docs/sessions/2026-12-25-doc-coordination-2026-12-14-soir-8.md (« Questions en attente » et « Reste à faire »).
-Au début : ListAgents (sessions de pairs), date +%H:%M, état des PR #678, #621, #690, #681.
+Au début : ListAgents (sessions de pairs), date +%H:%M, état des PR #678, #621, #690, #681 (par l'API REST si GraphQL
+échoue : gh api repos/Claude20022002/Planner/pulls/<numéro>). À 15 h 21, #678 et #621 étaient encore ouvertes alors que
+le chef les croyait fusionnées : ne fusionne #681 qu'une fois les deux MERGED sur GitHub, après avoir vérifié qu'elle
+n'entre pas en conflit avec #621 (.github/workflows/ci-cd.yml) et relu sa CI ; le chef a demandé de la passer
+(« passe #681 », 15 h 20), même hors fenêtre. Puis relève que la première exécution de main va au bout et publie ses images.
+Codex : MOB-19 relancé à 15 h 17 (commit à finir après un arrêt par manque de mémoire) ; mémoire du poste presque pleine
+(0,6 Go libre) ; verrou tenu depuis 13 h 14 par mob-23-l2-mon-service (émulateur) ; équipe 6 sans session ouverte.
+Ménage : garder adm-01d-navigation (cible de la jonction node_modules de edt-09-p1-tableau).
 Écris au chef en français ; lis l'heure (date +%H:%M) avant chaque heure écrite, au format « 15 h 54 ».
 Relève les boîtes à chaque tour : co-coordination\cursor-vers-vscode, codex\sortie, coordinateur\entree, claude-2\sortie, securite.
 
