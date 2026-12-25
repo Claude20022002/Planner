@@ -14,6 +14,20 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 10 h 36 (coordinateur de VS Code, fin de session)
+
+- **Nouveaux caps du chef** :
+  - l'équipe de VS Code finit tout le studio (E4a, E4b, E7, E5, E6), que le chef teste ensuite, puis avec l'IA branchée ;
+  - l'équipe de Cursor finit toute l'application mobile (MOB-01 et MOB-03 reportés) ;
+  - une session travaille sur les portails par rôle ;
+  - **EP-20** : chaque module marche seul.
+- **En code** :
+  - Codex : E4a, depuis 10 h 02 ;
+  - agent de Cursor : `horlogeEcole` ;
+  - session de l'étape 3 : IAG-02 4a.
+- **Fenêtre de 13 h** : #616, #678, #672, #682, #680, #621, puis #681. **#671 est rouge** et vise 20 h.
+- Les deux coordinations se closent ; deux sessions neuves les reprennent.
+
 ## État au 25 décembre 2026, 10 h 28 (coordinateur de VS Code)
 
 - **Main à `9af441bb`** (#679 et #655 entrées hors fenêtre), production à `f7d75801`.
