@@ -5,7 +5,7 @@
 | Module | [ADM](../../plan/modules/ADM-administration.md) · bloc B · conception [ADM-01](adm-01-roles-habilitations.md), § 8.2 et § 10 |
 | Branche | `test/adm-01-routes-declarees`, depuis `origin/main` à `32700bd0` |
 | Rédigé par | équipe 6, sécurité (Claude), le 2026-12-25, sur la mission du coordinateur du 24 déc. à 23 h 48 |
-| **Validé** | en attente du visa du chef |
+| **Validé** | par Claude20022002 le 2026-12-25 (« visé, suis tes huit propositions ») : les huit propositions du § 3 |
 
 ## 1. Objet et critère de « terminé »
 
@@ -39,14 +39,14 @@ Le détail route par route est dans la boîte de l'équipe 6, hors du dépôt.
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Les neuf fichiers d'ancien contrôle que la mission ne nomme pas (90 déclarations) | ils entrent eux aussi dans la liste blanche, raison « adaptateur jusqu'au lot f », dans un **groupe à part** (« relevé du 25 déc. ») pour qu'on les voie ; leur reprise reste une décision à prendre (le Studio quiz dépend de la question Q13 de l'avenant). Sans cela le test est rouge et aucune route ne doit changer | | E2 |
-| 2 | Les ~231 routes en session seule | une entrée **par route**, jamais par fichier, pour qu'une route nouvelle d'un fichier connu échoue ; catégorie « soi » élargie à « soi, ou objet contrôlé dans le contrôleur ou le service » (ses séances, ses classes, ses devoirs), avec une raison par groupe de routes | | E2 |
-| 3 | Route qu'on ne sait pas justifier en écrivant la liste | arrêt ; le détail va dans `boites\securite\`, jamais dans le dépôt ; la route se corrige d'abord sur une branche `fix/` ; le test attend. Aucune entrée avec une raison inexacte | | E2 |
-| 4 | La liste blanche dépasse 300 lignes (environ 380 entrées) | une aide de parcours et des **fichiers de données par catégorie** dans `tests/habilitations/routesDeclarees/` (§ 5), chacun sous 300 lignes. Cela fait plus d'« une aide de test » : à accepter | | E1 |
-| 5 | Lire le droit exigé par chaque route sans toucher au serveur | dans le test, `jest.unstable_mockModule` enveloppe les fabriques de `habilitationMiddleware.js` et **marque** chaque garde qu'elles rendent avec ses droits ; aucun fichier du serveur ne change. Repli, si Jest ne l'applique pas : reconnaître la garde à sa signature et lire les noms de droits écrits en clair dans `routes/` ; si aucun des deux n'est exact, je reviens vers vous (un marquage dans le serveur sortirait du périmètre) | | E1 |
-| 6 | Sévérité envers la liste | le test échoue aussi sur une entrée dont la route n'existe plus, et sur une entrée dont la route porte désormais un droit nommé : la liste ne fait que diminuer, chaque PR du lot c ou f retire ses entrées | | E1 |
-| 7 | Bloquant tout de suite ? | oui : il est dans la suite unitaire (contrôle « Test Backend » de la CI). La conception le rendait bloquant à la fin du lot c3, déjà fusionné (#580) | | — |
-| 8 | Comparer le droit de chaque route à celui de l'annexe | hors de ce test ; à proposer plus tard, à part | | — |
+| 1 | Les neuf fichiers d'ancien contrôle que la mission ne nomme pas (90 déclarations) | ils entrent eux aussi dans la liste blanche, raison « adaptateur jusqu'au lot f », dans un **groupe à part** (« relevé du 25 déc. ») pour qu'on les voie ; leur reprise reste une décision à prendre (le Studio quiz dépend de la question Q13 de l'avenant). Sans cela le test est rouge et aucune route ne doit changer | proposition retenue | E2 |
+| 2 | Les ~231 routes en session seule | une entrée **par route**, jamais par fichier, pour qu'une route nouvelle d'un fichier connu échoue ; catégorie « soi » élargie à « soi, ou objet contrôlé dans le contrôleur ou le service » (ses séances, ses classes, ses devoirs), avec une raison par groupe de routes | proposition retenue | E2 |
+| 3 | Route qu'on ne sait pas justifier en écrivant la liste | arrêt ; le détail va dans `boites\securite\`, jamais dans le dépôt ; la route se corrige d'abord sur une branche `fix/` ; le test attend. Aucune entrée avec une raison inexacte | proposition retenue | E2 |
+| 4 | La liste blanche dépasse 300 lignes (environ 380 entrées) | une aide de parcours et des **fichiers de données par catégorie** dans `tests/habilitations/routesDeclarees/` (§ 5), chacun sous 300 lignes. Cela fait plus d'« une aide de test » : à accepter | proposition retenue | E1 |
+| 5 | Lire le droit exigé par chaque route sans toucher au serveur | dans le test, `jest.unstable_mockModule` enveloppe les fabriques de `habilitationMiddleware.js` et **marque** chaque garde qu'elles rendent avec ses droits ; aucun fichier du serveur ne change. Repli, si Jest ne l'applique pas : reconnaître la garde à sa signature et lire les noms de droits écrits en clair dans `routes/` ; si aucun des deux n'est exact, je reviens vers vous (un marquage dans le serveur sortirait du périmètre) | proposition retenue | E1 |
+| 6 | Sévérité envers la liste | le test échoue aussi sur une entrée dont la route n'existe plus, et sur une entrée dont la route porte désormais un droit nommé : la liste ne fait que diminuer, chaque PR du lot c ou f retire ses entrées | proposition retenue | E1 |
+| 7 | Bloquant tout de suite ? | oui : il est dans la suite unitaire (contrôle « Test Backend » de la CI). La conception le rendait bloquant à la fin du lot c3, déjà fusionné (#580) | proposition retenue | — |
+| 8 | Comparer le droit de chaque route à celui de l'annexe | hors de ce test ; à proposer plus tard, à part | proposition retenue | — |
 
 ## 4. Solution
 
