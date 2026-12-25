@@ -1,7 +1,8 @@
 // Rôle : routes de lecture et d'application du studio de planification (EDT-09).
 import { Enseignant, Groupe, Salle } from "../models/index.js";
 import { jeuCompletDeLaSemaine } from "../services/planning/studio/jeuComplet.js";
-import { libellesDeLaSemaine } from "../services/planning/studio/libelles.js";
+import { libellesDeLaSemaine, libellesDeLEcole } from "../services/planning/studio/libelles.js";
+import { DROIT_LECTURE } from "../services/planning/studio/porteeVue.js";
 import { JOURS_MAX_INDICATEURS, lireIndicateursStudio, periodeTropLongue } from "../services/planning/studio/indicateurs.js";
 import { appliquerLot, dateValide as dateDePeriodeValide, LIMITE_OCTETS_LOT, lotTropGrand, validerCartes } from "../services/planning/studio/lots.js";
 
@@ -12,15 +13,18 @@ const dateValide = (texte) => DATE.test(texte) && new Date(`${texte}T12:00:00Z`)
 
 /**
  * Valide `vue`, `id` et `semaine` (une date de la semaine voulue) et les pose sur `req.vueStudio` :
- * 400 si l'un manque ou ne va pas. À placer avant la portée, qui les lit.
+ * 400 si l'un manque ou ne va pas. La vue `ecole` (P1-0, tableau du jour) n'a pas d'identifiant.
+ * À placer avant la portée, qui les lit.
  */
 export const validerVueSemaine = (req, res, next) => {
     const { vue, id, semaine } = req.query;
-    const identifiant = Number(id);
-    if (!Object.hasOwn(VUES, vue) || !Number.isInteger(identifiant) || identifiant <= 0 || typeof semaine !== "string" || !dateValide(semaine)) {
+    const ecole = vue === "ecole";
+    const identifiant = ecole ? null : Number(id);
+    const vueValide = ecole ? id === undefined : Object.hasOwn(VUES, vue) && Number.isInteger(identifiant) && identifiant > 0;
+    if (!vueValide || typeof semaine !== "string" || !dateValide(semaine)) {
         return res.status(400).json({
             message: "Paramètres invalides",
-            error: "Indiquez la vue (groupe, enseignant ou salle), son identifiant et une date de la semaine (AAAA-MM-JJ).",
+            error: "Indiquez la vue (groupe, enseignant ou salle) et son identifiant, ou la vue ecole seule, et une date de la semaine (AAAA-MM-JJ).",
             code: "VUE_INVALIDE",
         });
     }
@@ -28,9 +32,17 @@ export const validerVueSemaine = (req, res, next) => {
     return next();
 };
 
-/** GET /api/studio-planification/semaine : le jeu complet de la semaine, la vue et ses libellés ; 404 si l'entité n'existe pas. */
+/**
+ * GET /api/studio-planification/semaine : le jeu complet de la semaine, la vue et ses libellés ; 404 si l'entité
+ * n'existe pas. Vue `ecole` : les libellés de toute l'école dans la portée du lecteur (`req.lecteurStudio`).
+ */
 export const lireSemaine = async (req, res) => {
     const { type, id, semaine } = req.vueStudio;
+    if (type === "ecole") {
+        const jeu = await jeuCompletDeLaSemaine(semaine);
+        const libelles = await libellesDeLEcole(jeu, req.lecteurStudio ?? req.user, { droit: DROIT_LECTURE });
+        return res.json({ vue: { type, id: null }, jeu, libelles });
+    }
     if (!(await VUES[type].findByPk(id, { attributes: [VUES[type].primaryKeyAttribute] }))) {
         // Même réponse que `exigerPortee` hors portée : la route ne dit pas si l'entité existe
         return res.status(404).json({ message: "Ressource introuvable", error: "Ressource introuvable" });
