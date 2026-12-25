@@ -13,7 +13,7 @@
 
 ## Plan
 
-[adm-01-routes-declarees.md](../conception/administration/adm-01-routes-declarees.md) : en attente du visa du chef.
+[adm-01-routes-declarees.md](../conception/administration/adm-01-routes-declarees.md) : visé par le chef le 25 déc. (les huit propositions du § 3).
 
 ## Fait
 
@@ -33,7 +33,7 @@
 
 ## Questions
 
-Les questions 1 à 8 du § 3 du plan attendent le chef.
+Aucune : le chef a retenu les huit propositions du § 3.
 
 ## État laissé
 
