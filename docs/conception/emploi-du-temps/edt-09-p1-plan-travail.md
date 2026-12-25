@@ -139,9 +139,10 @@ Exportée par `tableau/index.js`, chargée à la demande (`React.lazy`) par S2 :
 | `pleinEcran`, `onPleinEcran(booléen)` | état contrôlé par S | question 4 |
 | `portee` | `{ filieres, niveaux }` ou `null` | lignes du compte limité (question 1) |
 | `estDansLaPortee(groupe)` | fonction **stable** (`useCallback`), facultative | ajout du pas 2 : le test de portée d'un groupe ; une nouvelle fonction à chaque rendu refait tout le modèle |
-| `regroupement`, `campus` | `enseignants`, `salles` (défaut), `enseignements`, `departements`, `groupes` ; `id_campus` ou `null` | ajout du pas 2, contrôlés par S jusqu'à la barre et aux préférences du pas 5 |
+| `regroupement`, `campus` | `enseignants`, `salles` (défaut), `enseignements`, `departements`, `groupes` ; `id_campus` ou `null` | ajout du pas 2, contrôlés par S jusqu'à la barre et aux préférences du pas 5. *Au code (pas 5) : ce ne sont plus que les valeurs de départ ; la barre les change, et le regroupement est retenu par personne* |
 | `marques` | `Map` `id_affectation` → `modifiee`, `conflit`, `verrouillee`, `a_verifier`, facultative | ajout du pas 2 : la marque de chaque carte, que la piste S tire du lot ; sinon, la carte dit « Reportée » ou « Réalisée » d'après le statut |
-| `zoom` | `0.75`, `1` ou `1.25` (`ZOOM`) | ajout du pas 2, ramené dans ses bornes |
+| `zoom` | `0.75`, `1` ou `1.25` (`ZOOM`) | ajout du pas 2, ramené dans ses bornes ; *depuis le pas 5, valeur de départ, puis retenue par personne* |
+| `idPersonne` | identifiant, facultatif | *ajout du pas 5* : la clé des préférences (`planner.studio.tableau.<id>`), pour que deux personnes du même poste gardent chacune les leurs ; sans elle, une clé commune au navigateur |
 
 Pas 2 : `etat` vaut `pret`, `chargement` ou `erreur` ; le jour vide se déduit du modèle (aucune séance), sans valeur à part.
 
@@ -197,6 +198,7 @@ Tous dans `frontend/src/components/studio-planification/tableau/` (dossier neuf)
 | `index.js` | créé | exporte `TableauDuJour` et `modeleTableau` | 15 |
 | `TableauDuJour.jsx` | créé | assemble barre, grille ou liste, bulle, pastille, panneau | 150 |
 | `BarreTableau.jsx` | créé | recherche, regrouper par, campus, zoom, plein écran | 130 |
+| `rechercheTableau.js` | créé (pas 5) | la recherche locale, pure : mots sans accents ni majuscules, ordre de lecture, une règle de style qui met en avant les cartes trouvées sans rendre une rangée de nouveau. Le nombre trouvé est annoncé par un `role="status"` propre à la barre (pas global) | 60 |
 | `GrilleTableau.jsx`, `RangeeTableau.jsx`, `CaseTableau.jsx`, `CarteTableau.jsx` | créés | la grille CSS, une rangée (`memo`), une case (`memo`, `data-verdict`), une carte | 150, 100, 100, 120 |
 | `ListeRessource.jsx` | créé | la forme sous 700 px | 120 |
 | `BulleTableau.jsx`, `PastilleVerdict.jsx`, `PanneauDepose.jsx` | créés | bulle unique, pastille, panneau | 80, 60, 130 |
