@@ -55,6 +55,7 @@ $if(toc)$
 \tableofcontents
 % Listes des figures et des tableaux (QUA-18 1.4, avenant du soir, § 7) : un tableau y entre
 % s'il porte une légende « Table: … » dans le Markdown.
+\renewcommand{\listfigurename}{Liste des figures}
 \listoffigures
 \listoftables
 }

@@ -96,8 +96,9 @@ Executer 'pandoc' {
     @fichiers
 }
 
-# 6. LaTeX -> PDF (deux passes : table des matières et renvois)
-$passes = 1..2
+# 6. LaTeX -> PDF (trois passes : table des matières, renvois, puis les pages que les listes des
+#    figures et des tableaux ajoutent avant la table, qui décalent ses numéros)
+$passes = 1..3
 foreach ($p in $passes) {
   Executer "xelatex, passe $p" {
     & $Xelatex -interaction=nonstopmode -halt-on-error -output-directory=build --enable-installer build/cahier-des-charges.tex | Out-Null
