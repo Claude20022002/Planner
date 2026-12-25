@@ -60,3 +60,67 @@ Aucune correction n'est faite ici. La version publiée et sa marque restent en p
 ## Bilan
 
 31 erreurs : 1 bloquante, 12 majeures, 18 mineures. Les erreurs de rendu viennent de quatre causes : la figure Mermaid (R1), les largeurs de colonnes que pandoc tire du Markdown (R2 à R4, R8 à R10), le gabarit LaTeX (R5, R7) et la taille des images (R6). Les faits périmés (F1 à F4) viennent de parties non reprises par l'avenant de la 1.4. La neutralité de F6 est à trancher par le chef.
+
+## Pointage dans la 1.4.1
+
+Relecture finale du PDF de la 1.4.1 (76 pages), généré par la coordination le 25 déc. 2026 à 13 h 13 depuis `74deade9`, avec le suivi courant. Chaque page a été lue en image (rendu à 1,35 fois) et le texte extrait en entier. Contrôles automatiques : aucun mot hors marge, 177 liens internes sans renvoi cassé, aucun reste de Markdown ; le seul « Unsupported » est la ligne 1.4.1 du suivi des révisions, qui cite l'ancienne erreur. Les pages sont celles imprimées dans ce PDF. « Fait » veut dire vu correct dans ce PDF ; « à revoir » veut dire corrigé après lui, donc à relire dans la génération suivante.
+
+| N° | État | Commit | Page (1.4.1) | Constat |
+|---|---|---|---|---|
+| R1 | [x] fait | `50f72c70` | 54 | Figure 11.1 : les huit étapes s'affichent (« Étape 1 : fondations… »). |
+| R2 | [x] fait | `50f72c70` | 57-58 | Tableau 12.1 : en-têtes séparés, « moyenne » et « Partie » dans leurs colonnes. |
+| R3 | [x] fait | `50f72c70` | 7-8 | Suivi des révisions : colonnes lisibles, « QUA-18 » entier. |
+| R4 | [x] fait | `50f72c70` | 34 | Tableau 8.1 : « Bibliothèque » et « application Laravel » séparés. |
+| R5 | [x] fait | `c8e71f8f` | toutes (ex. 10) | « Tableau 1.1 » ; la liste des tableaux dit « Tableau ». |
+| R6 | [x] fait | `98abe927`, `c8e71f8f`, `e5539ab5` | 25-28, 35, 39 | Captures recadrées et lisibles ; figure 8.1 en pleine page, couchée ; figure 8.5 agrandie (son étiquette de boucle : défaut N2). |
+| R7 | [x] fait | `c8e71f8f`, `df972c77` | 64-76 | Chapitres « Annexe A » à « Annexe E » ; en-têtes « ANNEXE D. DÉCISIONS DU CHEF DE PROJET », « ANNEXE E. ROUTES DE L'API, PAR FICHIER » ; titre de l'annexe B entier, sur deux lignes. |
+| R8 | [x] fait | `50f72c70` | 15-16 | « EP-10 » à « EP-19 » sur une ligne ; « 6. Pack « École privée » » entier. |
+| R9 | [x] fait | `c8e71f8f`, `50f72c70`, `acb48b5b` | 22, 72-76 | Plus de nom de fichier coupé ; les cellules étroites restantes coupent entre les mots. |
+| R10 | [x] fait | `50f72c70` | 22 | Tableau 6.3 : « ADM-administration.md » dans la marge. |
+| R11 | [x] fait | `50f72c70` | 37 | Figure 8.3 : stockage distant sous le cadre, étiquette sur la flèche. |
+| R12 | [x] fait | `c8e71f8f`, `50f72c70` | 25-29, 57-58 | « 6.8 État des fonctions par module » avant « 6.9 Conclusion » ; « 12.1 Les risques » puis « 12.2 Conclusion ». |
+| R13 | [x] fait | `5735aa13`, `df972c77` | 29, 71 | Tableau 6.8 et tableau E.1 légendés, dans la liste des tableaux ; colonne « Module » du tableau 6.8 lisible. |
+| R14 | [ ] en partie | `c8e71f8f` | 12, 53, 56, 63 | Pages encore presque vides : 12 (conclusion de la partie 1), 56 (conclusion de la partie 11), 63 (fin du glossaire) ; la 53 ne porte que la figure 10.1 (défaut N3). Elles dépendent de la place des tableaux et des figures ; écart déjà noté dans la fiche de session. |
+| R15 | [x] fait | `50f72c70` | 27 | Légende de la figure 6.5 : « « Impossible » » entier sur la seconde ligne. |
+| R16 | [x] fait | `c8e71f8f` | 8 | `-Suivi` en code, sans coupure. |
+| F1 | [x] fait | `50f72c70` | 11 | 100 fichiers numérotés, dernier 0129, réservé 0129, lu à `9af441bb`. |
+| F2 | [x] fait | `50f72c70` | 19, 22 | Tableaux 5.1 et 6.4 : enseignant « depuis le 23 déc. » (MOB-23 lot 1, #610, fusionné le 23 déc. à 11 h 53 : plus juste que le 24 proposé plus haut) ; « parents ensuite ». |
+| F3 | [x] fait | `50f72c70` | 43 | « Six séries existent […] E6b, E6c et les pistes de MOT-14 ont tourné sur le serveur de référence. » |
+| F4 | [x] fait | `50f72c70` | 68 | Source datée « état du 24 déc., 22 h 55, le dernier avant le point d'arrêt de 23 h 35 » ; plus de total périmé. |
+| F5 | [x] fait | `5735aa13`, `e5539ab5` | 73 | `offreStageRoutes.js` sous `/api/offres-stage`. |
+| F6 | [x] fait | `50f72c70` | 55 | Tableau 11.1, bloc A : « à côté d'un service voisin » ; le nom du service n'apparaît plus dans le PDF. |
+| F7 | [x] fait | `50f72c70` | 11 | Relevés du 19 déc., ceux du 24 déc. renvoyés à la partie 13. |
+| F8 | [x] fait | `50f72c70` | 11 | « 234, dont 53 faites, 24 en cours et 98 à faire ». |
+| F9 | [x] fait | `50f72c70` | 46 | « Le chef a décidé le passage du noyau en production […] le 21 décembre (section suivante). » |
+| F10 | [x] fait | `50f72c70` | 36, 66 | « Sans réglage, le code prend Timefold ; la production calcule avec le noyau depuis le 21 décembre » ; annexe B de même. |
+| F11 | [x] fait | `50f72c70` | 57 | R7 : « E6b (19 déc., verdict le 20) ». |
+| F12 | [x] fait | `50f72c70` | 7 | « Version courante : 1.4.1 (à publier par le chef après la fusion ; la 1.2 et la 1.4 sont publiées…) ». |
+| F13 | [x] fait | `c8e71f8f` | couverture | « État au 24 décembre 2026, 23 h 35 » sous le numéro de version. |
+| F14 | [x] fait, à revoir | `e5539ab5`, `02311703` | 24 | § 6.6.2 rempli : l'heure affichée est dite à vérifier (capture non refaite). L'heure s'imprimait « 00 :00 » : défaut N1. |
+| F15 | [ ] reporté | — | 22-28 | Captures du téléphone et du studio fusionné renvoyées à la 1.5, comme prévu par le plan. |
+
+### Les sept points non vérifiés de la fiche de session
+
+| Point | Commit | Page | Constat |
+|---|---|---|---|
+| « Chapitre A » au lieu de « Annexe A » | `df972c77` | 65 | [x] « Annexe A ». |
+| Titre de l'annexe B coupé | `df972c77` | 66 | [x] entier, sur deux lignes. |
+| En-tête de la p. 8 et de l'annexe D | `df972c77` | 8, 69 | [x] « SUIVI DES RÉVISIONS », « ANNEXE D. DÉCISIONS DU CHEF DE PROJET ». |
+| § 6.6.2 vide | `e5539ab5` | 24 | [x] rempli (défaut N1 dans son texte). |
+| Colonne « Module » du tableau 6.8 | `df972c77` | 29 | [x] lisible. |
+| Texte de la figure 8.5 | `e5539ab5` | 39 | [ ] le texte est plus grand, mais l'étiquette de boucle recouvre la marque « loop » : défaut N2. |
+| Figure 10.1 après sa conclusion | `e5539ab5` | 53 | [ ] toujours après « 10.6 Conclusion » (p. 52) : défaut N3. |
+
+### Défauts nouveaux, corrigés dans `02311703` (génération à refaire)
+
+| N° | Page | Défaut | Correction |
+|---|---|---|---|
+| N1 | 24, 32 | babel-french met une espace avant « : » dans « 00:00 » (§ 6.6.2, texte de `e5539ab5`) et « 4,5:1 » (partie 7, déjà dans la 1.4) : « 00 :00 », « 4,5 :1 ». | « la même heure, minuit (00 h 00) » ; « un contraste de 4,5 pour 1 ». |
+| N2 | 39 | Figure 8.5 : le saut de ligne dans l'étiquette de la boucle (`e5539ab5`) la fait déborder du cadre, et « [Jusqu'au » recouvre la marque « loop ». | La condition passe dans le message du solveur sur lui-même : « améliore, compte les conflits, / jusqu'au budget de temps / ou à la solution », sans cadre de boucle. |
+| N3 | 52-53 | Figure 10.1 : le tableau 10.2 se coupe entre les p. 51 et 52, et LaTeX ne pose pas de flottant sur ces pages ; la figure tombe après la conclusion. | Commentaire Mermaid `%% place: H` : le filtre `cdc.lua` encadre la figure de `\floatplacement{figure}{H}` (paquet `float`, déjà chargé), puis rétablit `!htbp`. La figure reste après le tableau 10.1, quitte à laisser du blanc en bas de la p. 51. |
+
+À relire dans la prochaine génération : les figures 8.5 et 10.1, les p. 24 et 32. Non corrigé : dans l'annexe E (p. 71), le rôle de `remisesStageRoutes.js` imprime « /api/conventions-stage/ :id ». Il vient du commentaire du fichier du serveur, hors du cahier : à reprendre en 1.5, en écrivant le chemin en code dans `routes-api.mjs`.
+
+### Bilan du pointage
+
+29 points sur 31 sont faits, dont F14, à revoir après N1. R14 est fait en partie, et F15 est reporté à la 1.5, comme le prévoit le plan. Trois défauts nouveaux (N1 à N3) sont corrigés dans `02311703` ; il faut une nouvelle génération du PDF pour les vérifier.
