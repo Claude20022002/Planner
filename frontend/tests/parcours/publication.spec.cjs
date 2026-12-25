@@ -3,9 +3,10 @@
  * emploi du temps. Un changement en masse (séance écrite à la préparation, sans envoi) attend
  * « Publier les changements ». Une création ou une suppression ponctuelle se voit aussitôt
  * (décision B du 7 décembre).
+ * UIX-03, vague 2 (page 12) : l'emploi du temps mensuel, changements en attente, passe l'audit axe-core.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(120_000);
 test.describe.configure({ mode: "serial" });
@@ -53,6 +54,7 @@ test("un changement en masse attend « Publier les changements »", async ({ bro
     await adm.goto(`/emploi-du-temps/mensuel?groupe=${fixe.id_groupe}&mois=2027-01`);
     const alerte = adm.getByRole("alert").filter({ hasText: "Changements non publiés" });
     await expect(alerte.getByRole("button", { name: `${seanceFixe.groupe} · 1 changement` })).toBeVisible();
+    await verifierAxe(adm);
     await alerte.getByRole("button", { name: "Publier les changements" }).click();
     await adm.getByRole("dialog").getByRole("button", { name: "Publier les changements" }).click();
     await expect(adm.getByText("Les étudiants voient la version à jour.")).toBeVisible();
