@@ -1,5 +1,6 @@
 // API privée des projets de filière, y compris le dépôt brut après contrôle de la portée.
-import express, { Router } from "express";
+import { Router } from "express";
+import { lireJsonProjet as lireJson } from "../middleware/lecteursCorps.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { deposerFichierProjet, lireFichierProjet, retirerFichierProjet } from "../services/vieScolaire/fichiersProjetsFiliere.js";
 import {
@@ -16,7 +17,6 @@ export const MONTAGE_PROJETS_FILIERE = "/api/projets-filiere";
 export const CHEMIN_PROJETS_FILIERE = /^\/api\/projets-filiere(?:\/|$)/i;
 const router = Router();
 const FICHIER = "/:id/fichiers/:rang";
-const lireJson = express.json({ limit: "10mb" });
 const lirePiece = lireDepot({ ...REGLES_PIECE_JOINTE, messageTypeRefuse: `Fichier : ${REGLES_PIECE_JOINTE.libelleTypes} seulement` });
 
 router.param("id", (req, res, next, valeur) => {

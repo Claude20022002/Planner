@@ -25,6 +25,7 @@ import {
     handleValidationErrors,
 } from "../middleware/index.js";
 import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
+import { plafondImportPersonnes } from "../middleware/plafondImportPersonnes.js";
 
 const router = express.Router();
 
@@ -108,6 +109,7 @@ router.post(
     "/import",
     authenticateToken,
     exigerDroit("comptes.ecrire"),
+    plafondImportPersonnes("users"),
     asyncHandler(importUsers)
 );
 
