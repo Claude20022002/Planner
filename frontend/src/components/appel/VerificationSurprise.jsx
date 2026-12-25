@@ -5,6 +5,32 @@ import { presenceAPI } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
 
 /**
+ * Une ligne de la vérification surprise : le nom, puis Présent / Absent ou le constat.
+ * Les actions suivent la ligne dans le flux, pas en `secondaryAction` : MUI place celle-ci
+ * par `right`, qui ne suit pas `dir="rtl"` (le projet n'a pas de greffon rtl).
+ */
+export function LigneVerification({ etudiant, resultat, onConstater }) {
+  const { t } = useTranslation();
+  return (
+    <ListItem disableGutters sx={{ textAlign: 'start' }}>
+      <ListItemText
+        sx={{ flex: 1, textAlign: 'start' }}
+        primary={`${etudiant.nom} ${etudiant.prenom}`}
+        primaryTypographyProps={{ fontWeight: 600 }}
+      />
+      {resultat === undefined ? (
+        <Stack direction="row" spacing={1}>
+          <Button size="small" variant="contained" color="success" onClick={() => onConstater(etudiant, true)}>{t('appel.vu')}</Button>
+          <Button size="small" variant="outlined" color="error" onClick={() => onConstater(etudiant, false)}>{t('appel.absent')}</Button>
+        </Stack>
+      ) : (
+        <Chip size="small" color={resultat ? 'success' : 'error'} label={t(resultat ? 'appel.vu' : 'appel.absent')} />
+      )}
+    </ListItem>
+  );
+}
+
+/**
  * Vérification surprise de l'appel, facultative : quelques présents par scan tirés au hasard, que
  * l'enseignant appelle à voix haute ; un absent perd sa présence et est signalé.
  * @param {{ id: string|number, ouvert: boolean, fermer: () => void, modifie?: () => void }} props
@@ -61,23 +87,14 @@ export default function VerificationSurprise({ id, ouvert, fermer, modifie }) {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('appel.verifierConsigne')}</Typography>
             {tirage.etudiants.length === 0 && <Alert severity="info">{t('appel.aucunATirer')}</Alert>}
             <List dense>
-              {tirage.etudiants.map((e) => {
-                const resultat = resultats[e.id_user];
-                return (
-                  <ListItem key={e.id_user} disableGutters secondaryAction={
-                    resultat === undefined ? (
-                      <Stack direction="row" spacing={1}>
-                        <Button size="small" variant="contained" color="success" onClick={() => constater(e, true)}>{t('appel.vu')}</Button>
-                        <Button size="small" variant="outlined" color="error" onClick={() => constater(e, false)}>{t('appel.absent')}</Button>
-                      </Stack>
-                    ) : (
-                      <Chip size="small" color={resultat ? 'success' : 'error'} label={t(resultat ? 'appel.vu' : 'appel.absent')} />
-                    )
-                  }>
-                    <ListItemText primary={`${e.nom} ${e.prenom}`} primaryTypographyProps={{ fontWeight: 600 }} />
-                  </ListItem>
-                );
-              })}
+              {tirage.etudiants.map((e) => (
+                <LigneVerification
+                  key={e.id_user}
+                  etudiant={e}
+                  resultat={resultats[e.id_user]}
+                  onConstater={constater}
+                />
+              ))}
             </List>
             {tirage.restants > 0 && (
               <Typography variant="caption" color="text.secondary">{t('appel.restants', { count: tirage.restants })}</Typography>

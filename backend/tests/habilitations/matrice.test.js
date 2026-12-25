@@ -1,6 +1,7 @@
 // ADM-01 (plan, § 8.1) : la matrice des droits nommés, seule source des droits par rôle.
 import { CODES_ROLES } from "../../services/habilitations/codes.js";
 import { DROITS, aDroit, droitSansPortee, droitsDe, porteesDuDroit, rolesDuDroit } from "../../services/habilitations/matrice.js";
+import { objetDansPortee } from "../../services/habilitations/portee.js";
 import { compte } from "./compte.js";
 
 const droitsDuRole = (role, portees) => droitsDe(compte([role], portees));
@@ -167,6 +168,18 @@ test("porteesDuDroit : seules comptent les portées des rôles qui donnent le dr
     expect(porteesDuDroit(planificateurEcole, "planning.ecrire")).toEqual([{ type: "ecole", id_filiere: null, niveau: null, cycle: null }]);
     const observateurEcole = compte(["observateur"], [portee("observateur", "ecole")]);
     expect(porteesDuDroit(observateurEcole, "observation.lire")).toEqual([{ type: "ecole", id_filiere: null, niveau: null, cycle: null }]);
+});
+
+test("porteesDuDroit : une entrée réservée à l'école ne prête pas une portée étroite (QUA-19)", () => {
+    // « planning.forcer » est écrit « resp_planification:ecole » : un planificateur limité à une
+    // filière n'a pas ce droit, et sa portée ne doit pas le lui rendre par objetDansPortee.
+    const planificateurFiliere = compte(["resp_planification"], [portee("resp_planification", "filiere", { id_filiere: 4 })]);
+    expect(aDroit(planificateurFiliere, "planning.forcer")).toBe(false);
+    expect(porteesDuDroit(planificateurFiliere, "planning.forcer")).toEqual([]);
+    expect(objetDansPortee(planificateurFiliere, [{ id_filiere: 4 }], "planning.forcer")).toBe(false);
+    // L'entrée nue (« planning.ecrire ») garde la portée de la filière
+    expect(porteesDuDroit(planificateurFiliere, "planning.ecrire")).toEqual([{ type: "filiere", id_filiere: 4, niveau: null, cycle: null }]);
+    expect(objetDansPortee(planificateurFiliere, [{ id_filiere: 4 }], "planning.ecrire")).toBe(true);
 });
 
 test("les disponibilités se lisent par le rôle 4 et s'écrivent par le rôle 9 (V13)", () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rôle : écrit routes-api.md, l'annexe D du cahier (QUA-18) : une ligne par fichier de backend/routes/,
+ * Rôle : écrit routes-api.md, l'annexe E du cahier (QUA-18) : une ligne par fichier de backend/routes/,
  * avec son préfixe, le nombre de routes par verbe HTTP, son rôle et son nom. Rien n'est réécrit à la main :
  *  - le préfixe est le premier chemin « /api… » du commentaire de tête du fichier, sinon la constante
  *    de montage qu'il exporte (export const MONTAGE_… = "/api/…") ;

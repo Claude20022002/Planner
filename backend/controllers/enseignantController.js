@@ -8,6 +8,7 @@ import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { conditionPortee } from "../services/habilitations/portee.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
@@ -239,19 +240,16 @@ export const deleteEnseignant = asyncHandler(async (req, res) => {
 export const importEnseignants = asyncHandler(async (req, res) => {
     const { enseignants } = req.body;
 
-    if (!Array.isArray(enseignants) || enseignants.length === 0) {
-        return res.status(400).json({
-            message: "Données invalides",
-            error: "Un tableau d'enseignants est requis",
-        });
-    }
-
     const results = {
         success: [],
         errors: [],
     };
 
     for (const enseignantData of enseignants) {
+        if (!formeLigneImportPersonne(enseignantData, "enseignant")) {
+            results.errors.push({ email: libelleCelluleImport(enseignantData?.email), error: "Ligne d'import invalide" });
+            continue;
+        }
         try {
             if (!enseignantData.email || !enseignantData.nom || !enseignantData.prenom) {
                 results.errors.push({

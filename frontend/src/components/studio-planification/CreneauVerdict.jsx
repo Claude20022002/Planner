@@ -6,26 +6,26 @@
 import { Box } from '@mui/material';
 import { Block, CheckCircleOutline, HourglassEmpty, PlaceOutlined, WarningAmber } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { couleurVerdict } from './couleursVerdict.js';
 
+// Couleur selon le thème : teintes foncées en clair, claires en sombre (couleursVerdict.js, A1)
 const ASPECT = {
-  // Teintes foncées : le mot garde un contraste AA sur son fond teinté (axe-core, pas 7)
-  possible: { Icone: CheckCircleOutline, couleur: 'success.dark' },
-  possible_mais: { Icone: WarningAmber, couleur: 'warning.dark' },
-  impossible: { Icone: Block, couleur: 'error.main' },
-  actuel: { Icone: PlaceOutlined, couleur: 'primary.main' },
-  calcul: { Icone: HourglassEmpty, couleur: 'text.secondary' },
+  possible: CheckCircleOutline,
+  possible_mais: WarningAmber,
+  impossible: Block,
+  actuel: PlaceOutlined,
+  calcul: HourglassEmpty,
 };
 
 export default function CreneauVerdict({ etat }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.verdict' });
-  const aspect = ASPECT[etat];
-  if (!aspect) return null;
-  const { Icone } = aspect;
+  const Icone = ASPECT[etat];
+  if (!Icone) return null;
   return (
     <Box
       sx={{
         display: 'inline-flex', alignItems: 'center', gap: 0.5, paddingInline: 0.75, paddingBlock: 0.25, borderRadius: 1,
-        typography: 'caption', fontWeight: 600, color: aspect.couleur,
+        typography: 'caption', fontWeight: 600, color: couleurVerdict(etat),
         backgroundColor: 'color-mix(in srgb, currentColor 12%, transparent)',
       }}
     >

@@ -23,7 +23,7 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E3 se code, q
 2. le verdict se calcule sur **le jeu de la semaine plus le lot** : une séance déjà déplacée dans le lot libère sa case d'origine et occupe la nouvelle ;
 3. Annuler et Refaire (boutons du bandeau, Ctrl+Z et Ctrl+Maj+Z) reprennent le lot pas à pas ; « Tout vider » vide le lot ; le lot tient dans l'onglet si la page se recharge ;
 4. la **barre de suivi** montre le nombre de changements et les commandes Annuler, Tout vider et « Appliquer *n* changements » ; le volet **Lot** liste chaque carte (avant, après, verdict) et permet d'en retirer une ;
-5. la **rangée des quatre indicateurs** (avenant, § 4.4) se recalcule à chaque pas et s'annonce en `role="status"` ;
+5. la **rangée des quatre indicateurs** (avenant, § 4.4) se recalcule à chaque pas et s'annonce par la barre d'état (résumé court des indicateurs ; coordinateur, 24 déc., 1 h 34, revue d'accessibilité A2) ;
 6. « Appliquer » envoie le lot à `POST /api/studio-planification/lots` :
    - le serveur revalide tout dans **une transaction**, écrit **sans `notifierChangementSeance`** et journalise le lot ;
    - en cas de succès : « 4 séances déplacées », plus ce qui touche l'enseignant (question 29 du plan) ;
@@ -64,6 +64,8 @@ Ce document ne change pas les plans visés. Il dit dans quel ordre E3 se code, q
 | « À placer », verrou, cartes `placer` et `retirer` | E5 |
 | Lot inverse (« Annuler ce lot »), historique, écart au publié, publication | E6 |
 | Changer la salle ou l'enseignant depuis l'écran | E4 et N-b (le serveur l'accepte dès E3, question 4) |
+
+**Point ouvert pour E4** (relevé par le parcours de l'équipe 4, 24 déc.) : en mode clic, une fois une séance choisie, un clic sur une case qui contient déjà une séance choisit cette autre séance au lieu d'y déposer la première, parce que la carte arrête l'événement. C'est le geste de choix d'E2, et il reste tel quel en E3 ; au glisser, le dépôt se fait bien sur toute la case. E4 (« Déplacer vers… », clavier) dira si un compte qui écrit, une séance déjà choisie, dépose plutôt sur la case de la carte cliquée.
 
 ## 4. Les pas, dans l'ordre
 

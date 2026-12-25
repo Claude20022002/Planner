@@ -7,7 +7,7 @@ import { bilanDesContraintes } from "../../moteur/contraintes/bilan.js";
 import { exigerValeursCoherentes } from "../../moteur/valeurs/validation.js";
 import { lirePoidsDuSolveur } from "../../moteur/valeurs/poidsDuSolveur.js";
 import { construireProbleme, pourLeSolveur } from "./probleme.js";
-import { arreterCalcul, attendreSolution, lancerCalcul } from "./solveurClient.js";
+import { arreterCalcul, attendreSolution, lancerCalcul, SolveurIndisponible } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
 import { solutionEnCours } from "./suivi.js";
 import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
@@ -140,6 +140,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
         const rapportRefus = refus ? { [error.code === "VALEURS_INVALIDES" ? "refus_valeurs" : "refus_place"]: refus } : {};
         const config = {
             ...(session.config || {}), ...rapportRefus,
+            ...(error instanceof SolveurIndisponible && { code_erreur: error.code }),
             explications: { ...explications, lignes: [...explications.lignes, ...preuvesRefus(error)] },
         };
         await session.update({ status: "failed", progress: 100, last_message: error.message.slice(0, 250), duration_ms: Date.now() - debut, config }).catch(() => {});

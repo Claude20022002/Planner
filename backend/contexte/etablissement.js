@@ -31,6 +31,13 @@ export const etablissementParDefaut = () => parDefaut;
 
 const strict = () => process.env.CONTEXTE_STRICT === "true";
 
+/**
+ * Le contexte de la requête ou de la tâche, sans repli sur l'établissement par défaut : undefined hors
+ * contexte, même mode strict éteint. Pour ce qui ne doit rien attribuer à l'école par défaut par erreur
+ * (cache de l'assistant, IAG-02 étape 3, q. 12).
+ */
+export const contexteDeLaRequete = () => stockage.getStore();
+
 /** L'établissement courant ; lève HorsContexteError s'il n'y en a pas. */
 export const contexteCourant = () => {
     const contexte = stockage.getStore() ?? (strict() ? null : parDefaut);

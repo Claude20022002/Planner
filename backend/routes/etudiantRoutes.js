@@ -17,6 +17,7 @@ import {
     handleValidationErrors,
 } from "../middleware/index.js";
 import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
+import { plafondImportPersonnes } from "../middleware/plafondImportPersonnes.js";
 
 /**
  * Fiches des étudiants (ADM-01, annexe R154 à R160) : la scolarité, la direction et la vie scolaire
@@ -72,6 +73,7 @@ router.post(
     "/import",
     authenticateToken,
     exigerDroit("etudiants.ecrire"),
+    plafondImportPersonnes("etudiants"),
     asyncHandler(importEtudiants)
 );
 

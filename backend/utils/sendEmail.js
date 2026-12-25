@@ -1,19 +1,8 @@
+// Prépare les courriels Planner à partir des modèles et de l'identité de l'école.
 import dotenv from "dotenv";
-import { noterEchecCourriel } from "../services/supervision/compteurs.js";
-import { configurationCourriel } from "./configurationCourriel.js";
+import { transmettreCourriel } from "./transportCourriel.js";
 
 dotenv.config();
-
-/** Transporteur nodemailer aux options choisies par configurationCourriel ; null sans nodemailer. */
-const createTransporter = async (options) => {
-    try {
-        const nodemailer = await import("nodemailer").then((m) => m.default);
-        return nodemailer.createTransport(options);
-    } catch {
-        // nodemailer n'est pas installé
-        return null;
-    }
-};
 
 /**
  * Envoie un email
@@ -44,70 +33,20 @@ const expediteur = (adresseServeur, nom) => {
 export const sendEmail = async (message) => {
     // Un compte sans adresse (VSC-03) ne reçoit rien : ce n'est pas une panne, rien n'est compté.
     if (!message?.to) return { success: false, message: "Destinataire sans adresse : aucun envoi" };
+    if (process.env.NODE_ENV === "test") return { success: true, message: "Email ignoré (tests)" };
     // Chargé à l'appel : l'identité lit la base, que ce module ne doit pas importer à son chargement
     const { identite, nomProduit } = await import("../services/etablissement/identite.js");
     const ecole = await identite();
     const produit = await nomProduit();
     const { subject, text, html } = personnaliserCourriel(message, { produit, ecole: ecole.nom_court });
-    const { to } = message;
-    try {
-        // Jamais d'envoi réel pendant les tests automatisés
-        if (process.env.NODE_ENV === "test") {
-            return { success: true, message: "Email ignoré (tests)" };
-        }
-
-        const configuration = configurationCourriel(process.env);
-        // Si l'envoi d'email n'est pas configuré, logger seulement
-        if (configuration.etat === "absent") {
-            console.log("📧 Email (mode développement):", {
-                to,
-                subject,
-                text,
-            });
-            return {
-                success: true,
-                message: "Email logué (mode développement)",
-            };
-        }
-        // Un compte sans serveur nommé : rien ne part (QUA-10), et le contenu n'est pas journalisé
-        if (configuration.etat === "incomplet") {
-            throw new Error(`Courriel non envoyé : un compte est réglé, mais pas le serveur (${configuration.manque.join(", ")} manque)`);
-        }
-
-        const transporter = await createTransporter(configuration.options);
-
-        // Si nodemailer n'est pas installé, logger seulement
-        if (!transporter) {
-            console.log("📧 Email (nodemailer non installé):", {
-                to,
-                subject,
-                text,
-            });
-            return {
-                success: true,
-                message: "Email logué (nodemailer non installé)",
-            };
-        }
-
-        const mailOptions = {
-            from: expediteur(process.env.EMAIL_FROM || process.env.EMAIL_USER, ecole.expediteur_nom || produit),
-            ...(ecole.adresse_reponse ? { replyTo: ecole.adresse_reponse } : {}),
-            to,
-            subject,
-            text,
-            html: html || text,
-        };
-
-        const info = await transporter.sendMail(mailOptions);
-
-        console.log("✅ Email envoyé:", info.messageId);
-        return { success: true, messageId: info.messageId };
-    } catch (error) {
-        console.error("❌ Erreur lors de l'envoi de l'email:", error);
-        // Compté pour la supervision (lot ME-21 : la « boîte d'envoi » qui n'envoie plus)
-        noterEchecCourriel();
-        throw error;
-    }
+    return transmettreCourriel({
+        from: expediteur(process.env.EMAIL_FROM || process.env.EMAIL_USER, ecole.expediteur_nom || produit),
+        ...(ecole.adresse_reponse ? { replyTo: ecole.adresse_reponse } : {}),
+        to: message.to,
+        subject,
+        text,
+        html: html || text,
+    });
 };
 
 /**
