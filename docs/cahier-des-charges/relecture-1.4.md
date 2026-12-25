@@ -96,7 +96,7 @@ Relecture finale du PDF de la 1.4.1 (76 pages), généré par la coordination le
 | F11 | [x] fait | `50f72c70` | 57 | R7 : « E6b (19 déc., verdict le 20) ». |
 | F12 | [x] fait | `50f72c70` | 7 | « Version courante : 1.4.1 (à publier par le chef après la fusion ; la 1.2 et la 1.4 sont publiées…) ». |
 | F13 | [x] fait | `c8e71f8f` | couverture | « État au 24 décembre 2026, 23 h 35 » sous le numéro de version. |
-| F14 | [x] fait, à revoir | `e5539ab5`, `02311703` | 24 | § 6.6.2 rempli : l'heure affichée est dite à vérifier (capture non refaite). L'heure s'imprimait « 00 :00 » : défaut N1. |
+| F14 | [x] fait | `e5539ab5`, `02311703` | 24 | § 6.6.2 rempli : l'heure affichée est dite à vérifier (capture non refaite). « 00 :00 » (défaut N1) devient « minuit (00 h 00) », vérifié dans le PDF de 15 h 23. |
 | F15 | [ ] reporté | — | 22-28 | Captures du téléphone et du studio fusionné renvoyées à la 1.5, comme prévu par le plan. |
 
 ### Les sept points non vérifiés de la fiche de session
@@ -108,10 +108,12 @@ Relecture finale du PDF de la 1.4.1 (76 pages), généré par la coordination le
 | En-tête de la p. 8 et de l'annexe D | `df972c77` | 8, 69 | [x] « SUIVI DES RÉVISIONS », « ANNEXE D. DÉCISIONS DU CHEF DE PROJET ». |
 | § 6.6.2 vide | `e5539ab5` | 24 | [x] rempli (défaut N1 dans son texte). |
 | Colonne « Module » du tableau 6.8 | `df972c77` | 29 | [x] lisible. |
-| Texte de la figure 8.5 | `e5539ab5` | 39 | [ ] le texte est plus grand, mais l'étiquette de boucle recouvre la marque « loop » : défaut N2. |
-| Figure 10.1 après sa conclusion | `e5539ab5` | 53 | [ ] toujours après « 10.6 Conclusion » (p. 52) : défaut N3. |
+| Texte de la figure 8.5 | `e5539ab5`, `02311703` | 38 | [x] dans le PDF de 15 h 23, après N2. |
+| Figure 10.1 après sa conclusion | `e5539ab5`, `02311703` | 52 | [x] dans le PDF de 15 h 23, après N3. |
 
-### Défauts nouveaux, corrigés dans `02311703` (génération à refaire)
+### Défauts nouveaux, corrigés dans `02311703`
+
+Pages du PDF de 13 h 13, où ils ont été relevés.
 
 | N° | Page | Défaut | Correction |
 |---|---|---|---|
@@ -119,8 +121,19 @@ Relecture finale du PDF de la 1.4.1 (76 pages), généré par la coordination le
 | N2 | 39 | Figure 8.5 : le saut de ligne dans l'étiquette de la boucle (`e5539ab5`) la fait déborder du cadre, et « [Jusqu'au » recouvre la marque « loop ». | La condition passe dans le message du solveur sur lui-même : « améliore, compte les conflits, / jusqu'au budget de temps / ou à la solution », sans cadre de boucle. |
 | N3 | 52-53 | Figure 10.1 : le tableau 10.2 se coupe entre les p. 51 et 52, et LaTeX ne pose pas de flottant sur ces pages ; la figure tombe après la conclusion. | Commentaire Mermaid `%% place: H` : le filtre `cdc.lua` encadre la figure de `\floatplacement{figure}{H}` (paquet `float`, déjà chargé), puis rétablit `!htbp`. La figure reste après le tableau 10.1, quitte à laisser du blanc en bas de la p. 51. |
 
-À relire dans la prochaine génération : les figures 8.5 et 10.1, les p. 24 et 33. Non corrigé : dans l'annexe E (p. 71), le rôle de `remisesStageRoutes.js` imprime « /api/conventions-stage/ :id ». Il vient du commentaire du fichier du serveur, hors du cahier : à reprendre en 1.5, en écrivant le chemin en code dans `routes-api.mjs`.
+### Vérification dans le PDF de 15 h 23
+
+La coordination a régénéré le PDF le 25 déc. 2026 à 15 h 23, depuis `bef2dd4a` (76 pages ; aucun mot hors marge, 177 liens sans renvoi cassé, aucun reste de Markdown). N1 à N3 y sont vérifiés :
+
+- [x] N1 : p. 24, « la même heure, minuit (00 h 00) » ; p. 33, « un contraste de 4,5 pour 1 ». Plus d'espace avant un deux-points dans le texte, hors l'annexe E (ci-dessous).
+- [x] N2 : figure 8.5 (p. 38), sans cadre de boucle ; le message du solveur sur lui-même tient sur trois lignes et ne chevauche rien.
+- [x] N3 : figure 10.1 en haut de la p. 52, dans le § 10.1, avant 10.2 ; la conclusion de la partie 10 est en p. 53. Le bas de la p. 51 est blanc, comme prévu.
+
+Reporté à la 1.5 :
+
+- Annexe E (p. 71) : le rôle de `remisesStageRoutes.js` imprime « /api/conventions-stage/ :id ». Il vient du commentaire du fichier du serveur, hors du cahier : écrire le chemin en code dans `routes-api.mjs`.
+- P. 24 : la ligne se coupe entre « 00 h » et « 00 » ; mettre des espaces insécables dans « 00 h 00 ».
 
 ### Bilan du pointage
 
-29 points sur 31 sont faits, dont F14, à revoir après N1. R14 est fait en partie, et F15 est reporté à la 1.5, comme le prévoit le plan. Trois défauts nouveaux (N1 à N3) sont corrigés dans `02311703` ; il faut une nouvelle génération du PDF pour les vérifier.
+29 points sur 31 sont faits. R14 est fait en partie, et F15 est reporté à la 1.5, comme le prévoit le plan. Les trois défauts nouveaux (N1 à N3), corrigés dans `02311703`, sont vérifiés dans le PDF de 15 h 23. Deux remarques mineures vont à la 1.5.
