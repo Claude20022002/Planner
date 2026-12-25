@@ -172,12 +172,12 @@ Le tableau **n'ajoute ni `main`, ni `banner`, ni `role="status"` global** : il p
 | Flèches gauche et droite | créneau précédent et suivant (inversées en `dir="rtl"`) |
 | Page précédente, Page suivante | jour précédent et suivant (`onChangerJour`) |
 | Début, Fin | premier et dernier créneau de la ligne ; avec Ctrl, première et dernière case du tableau |
-| Espace ou Entrée sur une carte | saisit ; les flèches vont alors de case en case et chaque pas annonce le verdict |
+| Espace ou Entrée sur une carte | saisit ; les flèches vont alors de case en case et chaque pas annonce le verdict. *Au code (pas 4) : le focus est sur la case, pas sur la carte ; Espace ou Entrée saisit la séance de la case, et Espace de nouveau, sur la même case, passe à la séance suivante de la case (deux cartes ou plus). Pendant la saisie, Espace ailleurs ne fait rien.* |
 | Entrée | dépose |
 | Échap | renonce au geste ; sinon ferme le panneau ; sinon sort du plein écran |
 | N, B, Maj+F10 | seulement avec leur rappel (question 12) ; les lettres ne valent que focus dans le tableau (WCAG 2.1.4), déclarées par `aria-keyshortcuts` |
 
-Le focus revient à la carte déplacée après la dépose, ou à la carte d'origine après un refus. Souris sans glisser : clic sur la carte, puis clic sur la case. Toucher : « toucher, puis toucher ».
+Le focus revient à la carte déplacée après la dépose, ou à la carte d'origine après un refus. *Au code (pas 4) : une dépose plus rapide que le calcul reçoit un verdict immédiat pour sa seule case (même évaluateur). Le glisser au doigt est laissé au défilement : au toucher, c'est « toucher, puis toucher ».* Souris sans glisser : clic sur la carte, puis clic sur la case. Toucher : « toucher, puis toucher ».
 
 ### 4.6 Le panneau après dépose, et les états
 
@@ -203,7 +203,7 @@ Tous dans `frontend/src/components/studio-planification/tableau/` (dossier neuf)
 | `styleTableau.js` | créé | la feuille de style du lot (verdicts, zoom, plein écran, hachure), clair et sombre | 120 |
 | `modeleTableau.js`, `regroupements.js` | créés | lignes, colonnes, cases, comptes ; règles des cinq regroupements, tri, sections, emboîtés | 150, 150 |
 | `verdictsTableau.js`, `navigationTableau.js`, `phrasesTableau.js` | créés | poses cibles et ordre des rangées ; touches ; phrases du panneau, des en-têtes et des noms accessibles | 120, 120, 100 |
-| `useVerdictsTableau.js`, `useGestesTableau.js`, `usePreferencesTableau.js` | créés | calcul par rangées ; pointeur et clavier ; zoom et regroupement retenus | 120, 180, 60 |
+| `useVerdictsTableau.js`, `useGestesTableau.js`, `usePointeurTableau.js`, `usePreferencesTableau.js` | créés | calcul par rangées ; clavier et clic puis clic ; glisser au pointeur (séparé au pas 4 pour la taille) ; zoom et regroupement retenus | 120, 180, 70, 60 |
 | `*.test.js` (un par module pur) | créés | `node --test` | — |
 | `frontend/src/i18n/studioPlanification/tableau.{fr,en,ar}.js` et leur test | créés | textes du lot (question 6) | 80 chacun |
 | `frontend/tests/parcours/studio-p1-tableau.spec.cjs` | créé | parcours du lot, vert dès S2 (question 8) | 200 |
@@ -211,7 +211,7 @@ Tous dans `frontend/src/components/studio-planification/tableau/` (dossier neuf)
 | sous-lot P1-0 : `libelles.js`, contrôleur et routes du studio, `api.js`, tests du serveur | modifiés | seulement si la question 1 le retient | S |
 | `docs/sessions/2026-12-25-feat-edt-09-p1-tableau.md` | créé | fiche de session | — |
 
-**Fichiers que P1 ne touche pas** : `ZonesStudio.jsx`, `BandeauStudio.jsx`, `BarreSuivi.jsx`, `VoletLot.jsx`, `RangeeIndicateurs.jsx`, `lotStudio.js` (piste S), ni aucun autre fichier de `studio-planification/` hors `tableau/`, que P1 **importe en lecture** : `verdictsGrille.js`, `glisser.js`, `couleursVerdict.js`, `formats.js`, `raisons.js`, `useRaisons.js`. Si l'un d'eux doit changer, je le demande au coordinateur.
+**Fichiers que P1 ne touche pas** : `ZonesStudio.jsx`, `BandeauStudio.jsx`, `BarreSuivi.jsx`, `VoletLot.jsx`, `RangeeIndicateurs.jsx`, `lotStudio.js` (piste S), ni aucun autre fichier de `studio-planification/` hors `tableau/`, que P1 **importe en lecture** : `verdictsGrille.js`, `glisser.js`, `couleursVerdict.js`, `formats.js`, `raisons.js`, `useRaisons.js`, et, depuis le pas 4, `clicApresGeste.js` (le clic qui suit un glisser, déjà réglé pour la grille de la semaine). Si l'un d'eux doit changer, je le demande au coordinateur.
 
 ## 6. Données et migration
 
