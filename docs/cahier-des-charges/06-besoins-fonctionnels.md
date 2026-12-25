@@ -104,7 +104,7 @@ Encore en PR au 24 déc. à 23 h 35, donc absents de `main` : les écrans de la 
 
 ### Le site
 
-Les figures 6.1 à 6.3 montrent la connexion, la grille des applications et le tableau de bord de la planification, sur des données fictives. Dans la figure 6.3, les « Prochains départs » affichent 00:00 pour chaque séance : la capture n'a pas été refaite pour la 1.4.1, et cet affichage reste à vérifier sur un jeu de séances qui ont leur heure.
+Les figures 6.1 à 6.3 montrent la connexion, la grille des applications et le tableau de bord de la planification, sur des données fictives. Dans la figure 6.3, les « Prochains départs » affichent la même heure, minuit (00 h 00), pour chaque séance : la capture n'a pas été refaite pour la 1.4.1, et cet affichage reste à vérifier sur un jeu de séances qui ont leur heure.
 
 ![Figure 6.1 — La connexion (données fictives, 24 déc. 2026).](images/site-connexion.png){width=85%}
 

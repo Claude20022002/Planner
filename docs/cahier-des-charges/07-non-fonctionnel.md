@@ -99,7 +99,7 @@ Table: Les exigences de performance et leur état.
 
 Cible : contraste AA et aucune violation relevée par l'outil automatique axe-core (EP-2, EP-11) ; la mesure se rejoue dans les parcours de la CI. Le français, l'anglais et l'arabe (droite à gauche) sont les trois langues d'interface, complètes à terme (EP-11). Aucun texte n'est en dur : tout texte montré (écran, message du serveur, PDF, notification) passe par la traduction, ce que la CI vérifie (EP-16, fonction UIX-08).
 
-Le 24 déc., les pages 4 à 10 ont rejoint les audits axe-core des parcours, avec leurs corrections (UIX-03, #633). Pour atteindre 4,5:1, le texte des puces d'état du thème sombre (alerte, erreur) passe du blanc au foncé sur tout le site : c'est un choix gardé par le chef le 24 déc. Les commandes désactivées restent hors de la règle de contraste, comme WCAG le prévoit.
+Le 24 déc., les pages 4 à 10 ont rejoint les audits axe-core des parcours, avec leurs corrections (UIX-03, #633). Pour atteindre un contraste de 4,5 pour 1, le texte des puces d'état du thème sombre (alerte, erreur) passe du blanc au foncé sur tout le site : c'est un choix gardé par le chef le 24 déc. Les commandes désactivées restent hors de la règle de contraste, comme WCAG le prévoit.
 
 Le soir du 24 déc., la page Mes notifications suit le sens de lecture en arabe ; un test la rend sous `dir=rtl` (#662, fin de la vague 1 d'UIX-03). Le relevé de la vague 2 est visé. Le chef a choisi de ne pas ajouter de greffon de mise en miroir automatique : chaque écart se corrige par un correctif sur sa ligne. L'inventaire des écrans par rôle (UIX-14, #652) a passé axe-core et le sens de droite à gauche sur les maquettes : 52 passages, aucune violation.
 

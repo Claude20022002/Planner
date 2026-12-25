@@ -41,7 +41,12 @@ function Blocks(blocs)
       local hauteur = b.text:match("%%%%%s*hauteur%s*:%s*(%d+%%)") or "80%"
       local image = pandoc.Image(legende, "build/figures/" .. h .. ".png", "fig:", pandoc.Attr("", {}, { width = "100%", height = hauteur }))
       local figure = pandoc.Figure({ pandoc.Plain({ image }) }, { long = { pandoc.Plain(legende) } })
+      -- « %% place: H » : la figure reste à sa place dans le texte (paquet float), au lieu de flotter
+      -- après la conclusion quand un tableau long occupe les pages suivantes (figure 10.1).
+      local fixe = b.text:match("%%%%%s*place%s*:%s*H") ~= nil
+      if fixe then table.insert(sortie, pandoc.RawBlock("latex", "\\floatplacement{figure}{H}")) end
       table.insert(sortie, figure)
+      if fixe then table.insert(sortie, pandoc.RawBlock("latex", "\\floatplacement{figure}{!htbp}")) end
     else
       table.insert(sortie, b)
     end

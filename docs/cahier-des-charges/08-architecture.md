@@ -113,9 +113,7 @@ sequenceDiagram
     A->>V: données, règles,<br/>profil de l'école
     V-->>A: refus expliqué<br/>(règle, groupe, solution)<br/>ou accord
     A->>SO: problème (séances,<br/>salles, enseignants)
-    loop jusqu'au budget de temps<br/>ou à la solution
-        SO->>SO: améliore,<br/>compte les conflits
-    end
+    SO->>SO: améliore, compte les conflits,<br/>jusqu'au budget de temps<br/>ou à la solution
     SO-->>A: placements et<br/>fautes restantes
     A->>B: affectations en brouillon
     P->>A: ajuste, puis publie
