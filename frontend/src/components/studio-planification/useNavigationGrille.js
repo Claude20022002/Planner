@@ -43,6 +43,11 @@ export default function useNavigationGrille({ modele, choisie, onChoisir, peutEc
 
   const surTouche = (e) => {
     if (e.altKey || e.metaKey || e.defaultPrevented) return;
+    if (choisie && e.key === 'Escape' && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
+      choisir(null);
+      return;
+    }
     const depuis = elements.find((x) => refs.current.get(x.cle) === e.target);
     if (!depuis) return;
     const action = actionEntree(e, depuis, choisie, peutEcrire);
@@ -54,11 +59,6 @@ export default function useNavigationGrille({ modele, choisie, onChoisir, peutEc
     if (action === 'choisir' || (!choisie && e.key === ' ' && !e.ctrlKey && !e.shiftKey)) {
       e.preventDefault();
       choisir(depuis.seance);
-      return;
-    }
-    if (choisie && e.key === 'Escape') {
-      e.preventDefault();
-      choisir(null);
       return;
     }
     if (!TOUCHES_DE_NAVIGATION.includes(e.key) || e.shiftKey || (e.ctrlKey && !['Home', 'End'].includes(e.key))) return;

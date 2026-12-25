@@ -88,7 +88,12 @@ function ContenuStudio() {
   return (
     <Stack
       spacing={2} onKeyDown={surToucheStudio} aria-keyshortcuts="F6 Shift+F6"
-      sx={{ containerType: 'inline-size', containerName: 'studio', '& [data-zone-studio] :focus-visible': { scrollMarginBlock: 2 } }}
+      sx={{
+        containerType: 'inline-size', containerName: 'studio',
+        '& [data-zone-studio]:focus-visible, & [data-zone-studio] section:focus-visible, & [data-zone-studio] [role="region"]:focus-visible': {
+          outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2,
+        },
+      }}
     >
       <Typography component="h1" variant="h5">{t('titre')}</Typography>
       {montrerGrille && studio.chiffres && (
@@ -108,7 +113,7 @@ function ContenuStudio() {
         grille={(idTitre) => (montrerGrille
           ? (
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)',
-              '@container studio (min-width: 64rem)': { gridTemplateColumns: 'minmax(0, 1fr) minmax(14rem, 18rem)' },
+              '@container studio (min-width: 66rem)': { gridTemplateColumns: 'minmax(0, 1fr) minmax(14rem, 18rem)' },
             }}>
               <Box data-zone-studio="grille" role="group" aria-labelledby={idTitre} sx={{ minInlineSize: 0 }}>
                 <VueSemaine

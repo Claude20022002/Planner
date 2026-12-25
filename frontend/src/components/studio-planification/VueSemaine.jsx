@@ -126,7 +126,7 @@ export default function VueSemaine({
           if (!onForcer(justification)) return false;
           nav.choisir(null);
           return true;
-        }} onRenoncer={onRenoncerForcage} />
+        }} onRenoncer={() => { onRenoncerForcage(); if (choisie) nav.choisir(choisie); }} />
       <DetailCreneau
         ouvert={Boolean(detail)} raisons={detail?.liste ?? []} formater={raisons.formater} onFermer={() => setDetail(null)}
         titre={detail ? titreDeLaCase(raisons.t, i18n.language, detail.laCase, detail.verdict.verdict) : ''}

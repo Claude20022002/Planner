@@ -10,20 +10,23 @@ module.exports = defineConfig({
   testDir: "./tests/parcours",
   testMatch: "**/studio-mesures.spec.cjs",
   workers: 1,
-  use: { ...devices["Desktop Chrome"], baseURL, locale: "fr-FR", viewport: { width: 1440, height: 900 } },
+  use: {
+    ...devices["Desktop Chrome"], baseURL, locale: "fr-FR", viewport: { width: 1440, height: 900 },
+    ...(process.env.STUDIO_CHROME ? { channel: process.env.STUDIO_CHROME } : {}),
+  },
   webServer: [
     {
       command: "node tests/parcours/serveur.mjs",
       url: `http://127.0.0.1:${portApi}/health`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 400_000,
       env: { NODE_ENV: "test", PARCOURS_PORT_API: portApi, PARCOURS_PORT_SITE: portSite },
     },
     {
       command: `npx --no-install vite build --outDir dist/mesures && npx --no-install vite preview --outDir dist/mesures --port ${portSite} --strictPort`,
       url: baseURL,
       reuseExistingServer: false,
-      timeout: 240_000,
+      timeout: 400_000,
       env: { ...vite, VITE_COOKIE_CSRF: "csrf_token" },
     },
   ],

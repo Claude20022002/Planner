@@ -92,3 +92,60 @@ for (const geste of ["glisser", "clavier"]) {
     console.log(JSON.stringify({ geste, n: temps.length, cpu: CPU, p50: centile(temps, 50), p95: centile(temps, 95), max: Math.max(...temps) }));
   });
 }
+
+test("Ouverture de Déplacer vers… sur une filière fictive", async ({ page }) => {
+  test.skip(process.env.STUDIO_MESURES !== "1", "Mesure locale");
+  test.setTimeout(600_000);
+  const [{ ecoleFictive }, { construireJeu }] = await Promise.all([
+    import("../../../bench/studio/jeu-fictif.mjs"),
+    import("../../../backend/services/planning/studio/semaine.js"),
+  ]);
+  const ecole = ecoleFictive(2);
+  const jeu = construireJeu(ecole);
+  const id = ecole.groupes[0].id_groupe;
+  const libelles = {
+    groupes: { [id]: { nom: "Groupe du banc" } },
+    salles: Object.fromEntries(ecole.salles.map((id) => [id, { nom: `Salle ${id}` }])),
+    cours: Object.fromEntries(jeu.seances.map((s) => [s.id_cours, { nom: "Cours du banc" }])),
+  };
+  const { motDePasse, studio } = lireDonnees();
+  await seConnecter(page, { email: studio.planificateur.email, motDePasse, role: "enseignant" });
+  await page.route("**/api/studio-planification/semaine?**", (route) => route.fulfill({
+    json: { jeu, vue: { type: "groupe", id }, libelles },
+  }));
+  await page.goto(adresse({ id, semaine: jeu.semaine.lundi }));
+  const source = grille(page).locator("[data-seance]").first();
+  await expect(source).toBeVisible({ timeout: 60_000 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+  const temps = [];
+  for (let i = 0; i < TOURS; i += 1) {
+    await source.press("Shift+F10");
+    const commande = page.getByRole("menuitem", { name: "Déplacer vers…" });
+    await expect(commande).toBeFocused();
+    await page.evaluate(() => {
+      window.__tempsStudio = new Promise((fin) => {
+        document.addEventListener("keydown", () => {
+          const debut = performance.now();
+          const observateur = new MutationObserver(() => {
+            if (!document.querySelector("dialog[open] fieldset input[type=radio]")) return;
+            clearTimeout(minuteur);
+            observateur.disconnect();
+            fin(performance.now() - debut);
+          });
+          const minuteur = setTimeout(() => { observateur.disconnect(); fin(null); }, 60_000);
+          observateur.observe(document.body, { subtree: true, childList: true });
+        }, { once: true, capture: true });
+      });
+    });
+    await page.keyboard.press("Enter");
+    temps.push(await page.evaluate(() => window.__tempsStudio));
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Déplacer vers…" })).toHaveCount(0);
+  }
+  expect(temps.every(Number.isFinite)).toBe(true);
+  console.log(JSON.stringify({
+    geste: "ouverture", n: temps.length, cpu: CPU, seances: jeu.seances.length, creneaux: jeu.creneaux.length,
+    p50: centile(temps, 50), p95: centile(temps, 95), max: Math.max(...temps),
+  }));
+});

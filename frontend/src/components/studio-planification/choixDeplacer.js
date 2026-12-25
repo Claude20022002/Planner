@@ -18,7 +18,7 @@ export const trierCreneaux = (cases, verdicts) => [...cases].map(([cle, laCase])
 export const choixDeCreneaux = async ({ index, jeu, cases, seance, salle, signal }) => {
   const aEvaluer = [...cases.values()].filter((c) => salle !== salleDe(seance) || !estLaCaseDeLaSeance(seance, c));
   const poses = posesDe(jeu, { ...seance, id_salle: salle }, aEvaluer);
-  const calcul = await evaluerGrille(index, poses.map(({ pose }) => pose), { signal, ceder: cederAuNavigateur });
+  const calcul = await evaluerGrille(index, poses.map(({ pose }) => pose), { signal, ceder: cederAuNavigateur, evaluerPose });
   if (!calcul) return null;
   const verdicts = new Map(poses.map(({ cle }, rang) => [cle, calcul.resultats[rang]]));
   for (const cle of cases.keys()) {

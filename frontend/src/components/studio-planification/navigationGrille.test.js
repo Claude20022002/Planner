@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { voisin } from './navigationGrille.js';
+import { actionEntree, voisin } from './navigationGrille.js';
+import { decisionDuDepot } from './glisser.js';
 
 // Lundi : a (ligne 0), b et b2 (ligne 1, deux séances) ; mercredi : c (ligne 1) ; jeudi : d (ligne 3)
 const el = (cle, colonne, ligne, rang = 0) => ({ cle, colonne, ligne, rang });
@@ -86,4 +87,22 @@ test('une case ne reçoit l’élément actif que s’il est le sien (la case ou
   assert.equal(cleActiveDans('s8', laCase), null);
   assert.equal(cleActiveDans('c2035-01-09|b1', laCase), null);
   assert.equal(cleActiveDans('s7', undefined), null, 'jour sans créneau');
+});
+
+test('Entrée choisit une séance ou dirige le dépôt selon le droit d’écriture', () => {
+  const e = { key: 'Enter' };
+  const seance = { id_affectation: 8 };
+  const laCase = { date: '2035-01-08', ligne: 'b1' };
+  assert.equal(actionEntree(e, { seance }, null, true), 'choisir');
+  assert.equal(actionEntree(e, { laCase }, seance, true), 'deposer');
+  assert.equal(actionEntree(e, { laCase }, seance, false), 'detail');
+  assert.equal(actionEntree({ ...e, shiftKey: true }, { laCase }, seance, true), null);
+  for (const [verdict, peutForcer, attendu] of [
+    [{ verdict: 'possible' }, false, 'poser'],
+    [{ verdict: 'impossible', violations: [{ bloquant: true, forceable: false }] }, true, 'refuser'],
+    [{ verdict: 'impossible', violations: [{ bloquant: true, forceable: true }] }, true, 'forcer'],
+  ]) {
+    assert.equal(actionEntree(e, { laCase }, seance, true), 'deposer');
+    assert.equal(decisionDuDepot({ ...verdict, peutForcer }).action, attendu);
+  }
 });

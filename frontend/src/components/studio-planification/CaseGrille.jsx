@@ -42,7 +42,7 @@ function CaseGrille({
       ref={focusable ? refDe(cle) : undefined}
       tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
-      aria-keyshortcuts={focusable ? 'Enter Shift+F10' : undefined}
+      aria-keyshortcuts={focusable ? 'Enter Shift+F10' : (peutEcrire && laCase?.seances.length ? 'Shift+F10 ContextMenu' : undefined)}
       onContextMenu={peutEcrire ? menuDeLaCarte : undefined}
       onKeyDown={(e) => {
         if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -76,8 +76,10 @@ function CaseGrille({
           onPointerDown={(e) => onSaisir?.(e, s)}
           onClick={(e) => {
             e.stopPropagation();
-            if (peutEcrire && choisie) deposerIci();
-            else choisir(s);
+            if (peutEcrire && choisie) {
+              e.currentTarget.closest('[role="gridcell"]')?.focus();
+              deposerIci();
+            } else choisir(s);
           }}
         />
       ))}
