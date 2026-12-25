@@ -6,7 +6,7 @@
 | Mission | [mob-16-l6-quiz.md](../../plan/missions/mob-16-l6-quiz.md) · feuille de route, lot L5 |
 | Branche | `feat/mob-16-6-quiz`, depuis `origin/main` (`9af441bb`) |
 | Taille | L · aucune migration, aucune route nouvelle, aucun interrupteur allumé |
-| Visa | coordination de Cursor ; voir Q8 pour la part qui revient au chef |
+| Visa | **visé par la coordination de Cursor le 25 déc. vers 11 h 25** : Q1 à Q4, Q6, Q7 et Q9 retenues ; Q5 soumise au chef (Q8). **Décision du chef sur Q5 (25 déc., vers 11 h 30)** : les sources de l'IA sont celles du site, à savoir un support de la classe, un fichier du téléphone ou un sujet écrit ; les trois sont branchées |
 
 ## 1. Ce que le lot livre
 
