@@ -27,7 +27,7 @@ export default function FeuilleRefus({ service, tx, envoi, echec, raison, onEnvo
   return (
     <Feuille titre={tx.titreRefus} fermer={fermer} clavier>
       <View className="gap-4 px-4 pb-4">
-        <Text className="font-texte text-base text-lettre-attenuee">{[nomService(service), typeService(service)].filter(Boolean).join(' · ')}</Text>
+        <Text className="font-texte text-base text-lettre-attenuee">{[nomService(service), typeService(service)].filter(Boolean).join(', ')}</Text>
         <ChampTexte
           libelle={tx.motif}
           aide={tx.motifAide}

@@ -3,13 +3,13 @@ import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
-import { dateEcrite } from '../../formulaire/ChampDate';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture from '../../ui/EtatLecture';
 import Icone from '../../ui/Icone';
 import { annoncer } from '../../ui/annoncer';
+import { duAu } from '../../quand';
 import Feuille from '../../verre/Feuille';
 import { supprimerDeclaration } from './api';
 import { cleEchec, trierDeclarations } from './regles';
@@ -17,17 +17,18 @@ import { libelleCreneau } from './textes';
 
 const introDe = (statut, tx) => (statut === 'vacataire' ? tx.introVacataire : statut === 'permanent' ? tx.introPermanent : tx.introInconnu);
 
-export const periodeDe = (d, tx, langue) => tx.periode(dateEcrite(d.date_debut, langue), dateEcrite(d.date_fin, langue));
+/** « du 5 janv. au 30 juin », ou un seul jour */
+export const periodeDe = (d, langue) => duAu(d.date_debut, d.date_fin, langue, { majuscule: true, options: { day: 'numeric', month: 'short', year: 'numeric' } });
 
 function Ligne({ declaration, tx, langue, onSupprimer }) {
   const { couleurs } = useTheme();
-  const creneau = libelleCreneau(declaration.creneau, tx);
+  const creneau = libelleCreneau(declaration.creneau, tx, langue);
   const voeu = declaration.disponible && declaration.preference !== 'neutre' ? tx.voeux[declaration.preference] : '';
   return (
     <View className="flex-row items-start gap-2 border-b border-filet px-4 py-3">
       <View className="flex-1 gap-1">
         <Text className="font-demi text-base text-lettre">{creneau}</Text>
-        <Text className="font-texte text-sm text-lettre-attenuee">{periodeDe(declaration, tx, langue)}</Text>
+        <Text className="font-texte text-sm text-lettre-attenuee">{periodeDe(declaration, langue)}</Text>
         <View className="flex-row flex-wrap items-center gap-2">
           {declaration.disponible
             ? <Text className="font-texte text-base text-lettre">{tx.disponible}</Text>
@@ -95,9 +96,9 @@ export default function PartieDisponibilites({ declarations, statut, tx, langue,
         ))}
       </View>
       {aSupprimer ? (
-        <Feuille titre={tx.supprimerQuoi(libelleCreneau(aSupprimer.creneau, tx))} fermer={() => { setASupprimer(null); setEchec(''); }}>
+        <Feuille titre={tx.supprimerQuoi(libelleCreneau(aSupprimer.creneau, tx, langue))} fermer={() => { setASupprimer(null); setEchec(''); }}>
           <View className="gap-4 px-4 pb-4">
-            <Text className="font-texte text-base leading-6 text-lettre">{tx.confirmerSuppression(libelleCreneau(aSupprimer.creneau, tx))}</Text>
+            <Text className="font-texte text-base leading-6 text-lettre">{tx.confirmerSuppression(libelleCreneau(aSupprimer.creneau, tx, langue))}</Text>
             {echec ? <ErreurAction>{echec}</ErreurAction> : null}
             <BoutonEnvoi titre={tx.supprimer} onPress={supprimer} envoi={envoi} raison={coupe ? tx.horsLigne : ''} />
             <Appui onPress={() => { setASupprimer(null); setEchec(''); }} accessibilityRole="button" accessibilityLabel={tx.annuler} className="min-h-12 items-center justify-center rounded-petit px-4">

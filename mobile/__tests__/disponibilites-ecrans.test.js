@@ -13,13 +13,15 @@ const client = require('../src/api/client');
 const MonService = require('../src/app/service/index').default;
 const NouvelleDeclaration = require('../src/app/service/disponibilite').default;
 const AbsencePeriode = require('../src/app/service/absence').default;
-const { fr } = require('../src/enseignant/service/textes');
+const { fr, libelleCreneau } = require('../src/enseignant/service/textes');
+const { deA } = require('../src/quand');
 
 const LUNDI = { id_creneau: 2, jour_semaine: 'lundi', heure_debut: '08:00:00', heure_fin: '10:00:00', variante: 'normale' };
 const DECLARATIONS = [
   { id_disponibilite: 11, disponible: false, raison_indisponibilite: 'Jury externe', preference: 'neutre', date_debut: '2027-01-05', date_fin: '2027-01-05', creneau: LUNDI },
   { id_disponibilite: 12, disponible: true, raison_indisponibilite: null, preference: 'eviter', date_debut: '2027-01-05', date_fin: '2027-06-30', creneau: { ...LUNDI, id_creneau: 3, jour_semaine: 'mardi' } },
 ];
+const NOM_LUNDI = libelleCreneau(LUNDI, fr, 'fr');
 const REPORT = { id_demande: 31, statut_demande: 'refuse', motif_decision: 'Salle prise', nouvelle_date: '2027-01-12', date_seance_origine: '2027-01-05', affectation: { cours: { nom_cours: 'Module fictif' }, groupe: { nom_groupe: 'Groupe A' } } };
 
 let refusSuppression = null;
@@ -54,16 +56,16 @@ test('les déclarations montrent le statut, la raison et le vœu', async () => {
   const rendu = await monter(MonService);
   const texte = texteEcrit(rendu);
   expect(texte).toContain(fr.introVacataire);
-  expect(texte).toContain('Lundi 08:00–10:00');
+  expect(texte).toContain(NOM_LUNDI);
   expect(texte).toContain('Jury externe');
   expect(texte).toContain(fr.voeux.eviter);
 });
 
 test('supprimer passe par la confirmation, puis appelle la route du site', async () => {
   const rendu = await monter(MonService);
-  await appuyer(rendu, fr.supprimerQuoi('Lundi 08:00–10:00'));
+  await appuyer(rendu, fr.supprimerQuoi(NOM_LUNDI));
   expect(appels('/disponibilites/11', 'DELETE')).toHaveLength(0);
-  expect(texteEcrit(rendu)).toContain(fr.confirmerSuppression('Lundi 08:00–10:00'));
+  expect(texteEcrit(rendu)).toContain(fr.confirmerSuppression(NOM_LUNDI));
   await appuyerDernier(rendu, fr.supprimer);
   expect(appels('/disponibilites/11', 'DELETE')).toHaveLength(1);
   expect(texteEcrit(rendu)).toContain(fr.supprimee);
@@ -72,7 +74,7 @@ test('supprimer passe par la confirmation, puis appelle la route du site', async
 test('le 403 de la suppression s’affiche dans la confirmation', async () => {
   refusSuppression = Object.assign(new Error('Accès interdit'), { statut: 403 });
   const rendu = await monter(MonService);
-  await appuyer(rendu, fr.supprimerQuoi('Lundi 08:00–10:00'));
+  await appuyer(rendu, fr.supprimerQuoi(NOM_LUNDI));
   await appuyerDernier(rendu, fr.supprimer);
   expect(texteEcrit(rendu)).toContain(fr.refuse403);
 });
@@ -91,7 +93,7 @@ test('une nouvelle déclaration exige un créneau, puis envoie le corps du site'
   await appuyerDernier(rendu, fr.enregistrer);
   expect(appels('/disponibilites', 'POST')).toHaveLength(0);
   expect(texteEcrit(rendu)).toContain(fr.creneauRequis);
-  await appuyer(rendu, '08:00–10:00');
+  await appuyer(rendu, deA('08:00', '10:00', 'fr', { majuscule: true }));
   await appuyer(rendu, fr.voeux.prefere);
   await appuyerDernier(rendu, fr.enregistrer);
   expect(appels('/disponibilites', 'POST')).toEqual([['/disponibilites', {

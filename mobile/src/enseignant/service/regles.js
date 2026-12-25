@@ -24,13 +24,11 @@ export const nomService = (service) => service?.enseignement?.libelle || service
 
 export const typeService = (service) => service?.enseignement?.composante?.type || '';
 
-/** « INF101 · GI · S1 » */
+/** « INF101, GI, S1 » */
 export const repereService = (service) => {
   const cours = service?.enseignement?.composante?.cours;
-  return [cours?.code_cours, cours?.filiere?.code_filiere, cours?.semestre].filter(Boolean).join(' · ');
+  return [cours?.code_cours, cours?.filiere?.code_filiere, cours?.semestre].filter(Boolean).join(', ');
 };
-
-export const hhmm = (heure) => String(heure || '').slice(0, 5);
 
 /** Les créneaux de la grille normale, groupés par jour et triés par heure (comme le sélecteur du site). */
 export const creneauxParJour = (creneaux) => {

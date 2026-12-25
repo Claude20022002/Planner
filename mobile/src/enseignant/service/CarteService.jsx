@@ -23,7 +23,7 @@ export default function CarteService({ service, tx, langue, empile, envoi, onAcc
       {repereService(service) ? <Text className="font-texte text-sm text-lettre-attenuee">{repereService(service)}</Text> : null}
       {groupes ? <Text className="font-texte text-base text-lettre">{groupes}</Text> : null}
       <Text className="font-texte text-sm text-lettre-attenuee">
-        {`${tx.heures(nombreCourt(heuresService(service), langue))} · ${tx.etudiants(effectifService(service))}`}
+        {`${tx.heures(nombreCourt(heuresService(service), langue))}, ${tx.etudiants(effectifService(service))}`}
       </Text>
       {service?.statut_service === 'refuse' && service?.motif_refus ? (
         <Text className="font-texte text-sm text-lettre-attenuee">{tx.refusParce(service.motif_refus)}</Text>

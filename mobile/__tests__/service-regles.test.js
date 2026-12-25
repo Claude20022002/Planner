@@ -4,6 +4,7 @@ import {
   periodeProposee, sectionsServices, trierDeclarations,
 } from '../src/enseignant/service/regles';
 import { fr, en, libelleCreneau } from '../src/enseignant/service/textes';
+import { deA } from '../src/quand';
 
 const service = (statut, extra = {}) => ({ id_enseignement: Math.random(), statut_service: statut, enseignement: { heures_prevues: 30, groupes: [] }, ...extra });
 
@@ -76,6 +77,8 @@ test('chaque échec a sa phrase, dans les deux langues', () => {
 test('les deux paquets de textes ont les mêmes clés', () => {
   const cles = (o) => Object.keys(o).sort();
   expect(cles(en)).toEqual(cles(fr));
-  expect(libelleCreneau({ jour_semaine: 'lundi', heure_debut: '08:00:00', heure_fin: '10:00:00' }, fr)).toBe('Lundi 08:00–10:00');
-  expect(libelleCreneau({ jour_semaine: 'lundi', heure_debut: '08:00:00', heure_fin: '10:00:00' }, en)).toBe('Monday 08:00–10:00');
+  const lundi = { jour_semaine: 'lundi', heure_debut: '08:00:00', heure_fin: '10:00:00' };
+  expect(libelleCreneau(lundi, fr, 'fr')).toBe(`Lundi ${deA('08:00', '10:00', 'fr')}`);
+  expect(libelleCreneau(lundi, en, 'en')).toBe(`Monday ${deA('08:00', '10:00', 'en')}`);
+  expect(libelleCreneau(lundi, fr, 'fr')).not.toMatch(/–/);
 });

@@ -87,7 +87,7 @@ export default function PartieServices({ services, charge, tx, langue, coupe, on
       {sections.length === 0 ? <EtatLecture etat="vide" phrase={tx.videServices} /> : null}
       {sections.map(({ statut, liste }) => (
         <View key={statut}>
-          <Text className="px-4 pb-1 pt-2 font-demi text-sm uppercase text-lettre-attenuee" accessibilityRole="header">{`${tx.sections[statut]} · ${liste.length}`}</Text>
+          <Text className="px-4 pb-1 pt-2 font-demi text-base text-lettre" accessibilityRole="header">{`${tx.sections[statut]} (${liste.length})`}</Text>
           {liste.map((service) => (
             <CarteService
               key={`${service.id_enseignement}-${service.id_user}`}

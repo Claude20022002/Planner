@@ -1,4 +1,5 @@
 // Rôle : textes de Mon service (MOB-23, lot 2), repris du site (ref.services, ref.availability, incidents) ; français, puis anglais sur le même sens.
+import { deA } from '../../quand';
 
 /** Le paquet de la langue de l'écran */
 export const textesService = (langue) => ((langue || '').startsWith('en') ? en : fr);
@@ -60,7 +61,6 @@ export const fr = {
   supprimer: 'Supprimer',
   annuler: 'Annuler',
   supprimee: 'Déclaration supprimée',
-  periode: (debut, fin) => (debut === fin ? debut : `${debut} → ${fin}`),
   creneauRequis: 'Choisissez un créneau.',
   dateRequise: 'Choisissez une date.',
   finAvantDebut: 'La fin doit suivre le début.',
@@ -141,7 +141,6 @@ export const en = {
   supprimer: 'Delete',
   annuler: 'Cancel',
   supprimee: 'Declaration deleted',
-  periode: (debut, fin) => (debut === fin ? debut : `${debut} → ${fin}`),
   creneauRequis: 'Choose a slot.',
   dateRequise: 'Choose a date.',
   finAvantDebut: 'The end must come after the start.',
@@ -167,5 +166,5 @@ export const en = {
   echec: 'Sending failed. Try again.',
 };
 
-/** « Lundi 08:00–10:00 » */
-export const libelleCreneau = (creneau, tx) => (creneau ? `${tx.jours[creneau.jour_semaine] ?? creneau.jour_semaine} ${String(creneau.heure_debut || '').slice(0, 5)}–${String(creneau.heure_fin || '').slice(0, 5)}` : '-');
+/** « Lundi de 8 h à 10 h » : l'heure passe par quand.js, comme partout dans l'application */
+export const libelleCreneau = (creneau, tx, langue) => (creneau ? [tx.jours[creneau.jour_semaine] ?? creneau.jour_semaine, deA(creneau.heure_debut, creneau.heure_fin, langue)].filter(Boolean).join(' ') : '-');

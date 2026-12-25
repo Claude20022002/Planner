@@ -58,10 +58,10 @@ test('la liste montre la charge, le compte à traiter, les sections et le motif 
   const texte = texteEcrit(rendu);
   expect(texte).toContain('Ma charge 2026-2027');
   expect(texte).toContain(fr.aTraiter(1));
-  expect(texte).toContain('À répondre · 1');
-  expect(texte).toContain('Acceptés · 1');
+  expect(texte).toContain('À répondre (1)');
+  expect(texte).toContain('Acceptés (1)');
   expect(texte).toContain(fr.refusParce('Emploi du temps plein'));
-  expect(texte).toContain('24 h · 20 étudiants');
+  expect(texte).toContain('24 h, 20 étudiants');
 });
 
 test('accepter appelle la route du site une seule fois, puis recharge', async () => {
@@ -125,6 +125,6 @@ test('en anglais, les textes viennent du paquet anglais', async () => {
   const rendu = await monter(MonService);
   const texte = texteEcrit(rendu);
   expect(texte).toContain(en.aTraiter(1));
-  expect(texte).toContain('To answer · 1');
+  expect(texte).toContain('To answer (1)');
   expect(bouton(rendu, en.accepterQuoi('Module 1, TD'))).toBeDefined();
 });

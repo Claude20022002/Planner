@@ -14,9 +14,10 @@ import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
 import { chargerAnnees, chargerCreneaux, creerDeclaration } from '../../enseignant/service/api';
 import {
-  VOEUX, cleEchec, corpsDeclaration, creneauxParJour, declarationVide, erreursDeclaration, hhmm, periodeProposee, reseauCoupe,
+  VOEUX, cleEchec, corpsDeclaration, creneauxParJour, declarationVide, erreursDeclaration, periodeProposee, reseauCoupe,
 } from '../../enseignant/service/regles';
 import { textesService } from '../../enseignant/service/textes';
+import { deA } from '../../quand';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture from '../../ui/EtatLecture';
@@ -106,7 +107,7 @@ export default function NouvelleDeclaration() {
               <Choix
                 key={jour}
                 libelle={tx.jours[jour] ?? jour}
-                options={liste.map((c) => ({ id: c.id_creneau, nom: `${hhmm(c.heure_debut)}–${hhmm(c.heure_fin)}` }))}
+                options={liste.map((c) => ({ id: c.id_creneau, nom: deA(c.heure_debut, c.heure_fin, i18n.language, { majuscule: true }) }))}
                 valeur={form.id_creneau}
                 onChoisir={changer('id_creneau')}
               />
