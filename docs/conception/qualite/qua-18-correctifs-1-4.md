@@ -13,7 +13,7 @@
 ## Décisions du chef (25 déc., vers 11 h 10)
 
 1. Les 31 points sont corrigés : la bloquante, les 12 majeures et les 18 mineures.
-2. Le tableau 11.1 dit « un service voisin ». Le nom du logiciel ne doit plus apparaître dans le dépôt. Les 75 fichiers qui le portent hors du cahier sont signalés à la coordination ; leur traitement attend la réponse du chef (configuration de production comprise).
+2. Le tableau 11.1 dit « un service voisin ». Le nom du logiciel est remplacé par « un service voisin » partout dans `docs/cahier-des-charges/`, et nulle part ailleurs (consigne corrigée par la coordination, 25 déc.). Les autres fichiers qui le portent, dont la configuration de production, et le nom de domaine de `DEPLOIEMENT.md` relèvent d'une fonction à part, soumise au chef.
 3. Les faits se corrigent d'après `main` à `9af441bb` : migrations, application mobile de l'enseignant, § 9.6.
 4. Le PDF ne se génère qu'au feu vert de la coordination, car le poste manque de mémoire. Ensuite, le nouveau PDF est relu page par page contre la liste, et la version 1.4.1 est publiée après la fusion.
 5. Aucun `git push` de la session.
