@@ -131,23 +131,26 @@ Trois précisions, reportées dans le plan (`1995b56e`) : les pages de jeux d'un
 3. **Ce qui n'est pas une garde et lit encore `user.role`** : les onglets du portail des documents (`Documents.jsx`, `PortailDocuments`). Délivrer, Registre et Modèles ne s'affichent qu'à `role === 'admin'` : un compte scolarité seul, qui a `documents.demandes.delivrer`, ne voit que l'onglet Demandes. C'est le contenu de la page, à reprendre dans le module DOC. Rien n'est corrigé dans ce lot.
 4. Le site masque, le serveur décide : aucune route du serveur n'a changé dans le lot d.
 
+**Verdict de l'équipe 6 (24 déc., 23 h 53) : conforme, sans défaut de sécurité.** Une recommandation, R1, faite le 25 déc. (`64b78fdf`, `droits.test.js`) : un test refuse toute entrée vide de `DROITS_PAGES`. Sont vides `{}`, une règle sans droits ni rôles (`{ droits: [], roles: [] }` compris) et une liste qui contient une telle règle. Une règle sans droits ni rôles ouvre en effet à tout compte connecté. Une page voulue pour tout compte passe par `connecte`, pas par une règle vide. La liste vide (`[]`) n'est pas visée : `[].some` renvoie faux, elle ferme la page. La table actuelle n'a aucune entrée vide.
+
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : d1, d2 et d3 faits ; `origin/main` fusionnée (`dea88581`) ; parcours verts ; poids +1,60 Ko par rapport à main. Relu conforme par le coordinateur de Cursor ; PR #671 ouverte (tête `37bad4fe`), en attente de la relecture de sécurité de l'équipe 6 (VS Code), sans fusion avant son verdict.**
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : **ADM-01 lot d : d1, d2 et d3 faits ; `origin/main` fusionnée (`dea88581`) ; parcours verts ; poids +1,60 Ko par rapport à main. Relu conforme par le coordinateur de Cursor, puis par l'équipe 6 (sécurité, 24 déc., 23 h 53) ; R1 fait (`64b78fdf`). PR #671 prête pour la fenêtre de fusion du 25 déc., 13 h.**
 - Branche poussée par le coordinateur de Cursor jusqu'à `37bad4fe` (PR #671). Le seul commit au-dessus est la mise à jour de cette fiche, locale : le coordinateur la pousse.
-- Le coordinateur a signalé à l'équipe 6 la règle vide `{}` (page ouverte à tout compte connecté) : voulue (« sans règle »), à regarder.
-- Base `planner_jetable_adm01d` (port 3316) gardée pour une relance. Verrou de tests rendu.
+- La règle vide `{}`, signalée à l'équipe 6, est désormais refusée par un test (R1).
+- Le 25 déc. : R1 et cette mise à jour de la fiche sont locales ; le coordinateur de Cursor les pousse ensemble.
+- Base `planner_jetable_adm01d` (port 3316) gardée jusqu'à la fusion ; le coordinateur de Cursor la supprime ensuite. Verrou de tests rendu.
 - Q-F4 est tranchée par le chef (24 déc., vers 21 h 25) : le responsable de filière reste hors de Filières, comme codé.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de sécurité de l'équipe 6 sur #671 (paragraphe ci-dessus) ; traiter ses retours dans une nouvelle session, un commit par retour, sous le plan visé.
+1. Fusion de #671 à la fenêtre de 13 h, le 25 déc. (décision P1 du chef), par le coordinateur de Cursor.
 2. Après le lot d : les onglets du portail des documents (module DOC) ; UIX-14a ; le lot e (comptes réels par rôle) remplacera les comptes fictifs de `navigationRoles`.
-3. Supprimer la base 3316 quand la PR est fusionnée (`docker rm -f planner_jetable_adm01d`).
+3. Base 3316 : le coordinateur de Cursor la supprime après la fusion (`docker rm -f planner_jetable_adm01d`).
 
 ## Commandes pour le chef de projet
 
-Aucune pour l'instant : la PR #671 est ouverte par le coordinateur de Cursor ; il pousse le commit de cette fiche. La fusion attend le verdict de l'équipe 6.
+Aucune : le coordinateur de Cursor pousse `64b78fdf` et la mise à jour de cette fiche, puis fusionne #671 à la fenêtre de 13 h.
 
 ## Prompt de reprise
 
@@ -160,9 +163,9 @@ docs/conception/administration/adm-01d-navigation.md et la fiche docs/sessions/2
 Fait : d1, d2, d3, la fusion d'origin/main (dea88581), Documents.jsx gardé par la table (2a3a8718),
 Filières fermée au responsable de filière (01bbbfe0). Parcours verts. Poids : +1,60 Ko par rapport à main.
 PR #671 ouverte (relue conforme par le coordinateur de Cursor). Q-F4 tranchée par le chef : le responsable
-de filière reste hors de Filières. Reste : les retours de la relecture de sécurité de l'équipe 6 (VS Code),
-s'il y en a ; lis-les sur #671 (gh pr view 671 --comments) ou dans ta boîte, puis un commit par retour.
-Aucune fusion avant leur verdict.
+de filière reste hors de Filières. Relecture de sécurité de l'équipe 6 : conforme ; R1 fait (64b78fdf).
+Reste : la fusion de #671 par le coordinateur de Cursor (fenêtre du 25 déc., 13 h). Vérifie avec
+gh pr view 671 qu'elle est fusionnée ; sinon, lis les retours éventuels et fais un commit par retour.
 Base jetable : planner_jetable_adm01d, port 3316. Parcours un à la fois, sous le verrou du poste
 (ajouter sa ligne au fichier, le supprimer en le rendant, laisser passer qui attend).
 Règles : code selon le plan visé ; questions avant toute supposition ; aucune donnée réelle ;
