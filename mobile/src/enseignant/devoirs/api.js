@@ -114,6 +114,13 @@ const lireRendu = (r) => (r && typeof r === 'object' ? {
   rendu_le: typeof r.rendu_le === 'string' ? r.rendu_le : null,
 } : null);
 
+/** Lien signé de la copie d'un étudiant (lot 5b) : `{ url, nom, type_mime, taille }`. */
+export const lienCopie = (id, idUser) => planner(`/devoirs/${id}/copies/${idUser}`);
+
+/** Note sur 20 et commentaire ; sans fichier déposé, le serveur enregistre un rendu papier (lot 5b). */
+export const noterCopie = (id, idUser, { note, commentaire }) =>
+  planner(`/devoirs/${id}/copies/${idUser}/note`, { method: 'PUT', body: { note, commentaire: commentaire || null } });
+
 /** Détail du devoir pour l'enseignant : en-tête, énoncé, une ligne par étudiant visé. */
 export const chargerDevoir = async (id) => {
   const r = await planner(`/devoirs/${id}/fichier`);
