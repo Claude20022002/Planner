@@ -203,6 +203,16 @@ body {
 .vide p { margin: 0 0 var(--espace-2); }
 .vide p:last-child { margin: 0; }
 
+/* Bandeau permanent d'un compte en lecture (Q16, RI-09) : portée et date de fin. */
+.bandeau-portee {
+  margin: 0;
+  padding: var(--espace-2) var(--espace-3);
+  background: var(--blanc);
+  border: 1px solid var(--gris-trait);
+  border-inline-start: 0.375rem solid var(--bleu-nuit);
+  border-radius: var(--rayon-petit);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
