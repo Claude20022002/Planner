@@ -1,7 +1,8 @@
 // VSC-15, du brouillon du responsable à la fiche publiée et au refus pour un autre étudiant.
+// UIX-03, vague 2 (complément) : la fiche publiée passe l'audit axe-core (`verifierAxe`), pas seulement la fenêtre.
 const { test, expect } = require('@playwright/test');
 const { jsPDF } = require('jspdf');
-const { lireDonnees, seConnecter, enTeteCsrf } = require('./outils.cjs');
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require('./outils.cjs');
 
 const CHEMIN = '/projets-filiere';
 const API = `/api${CHEMIN}`;
@@ -100,6 +101,7 @@ test('crée un projet, récupère un refus de validation, publie les pièces et 
     await responsable.getByRole('button', { name: 'Publier le projet' }).click();
     await responsable.getByRole('dialog').getByRole('button', { name: 'Publier le projet' }).click();
     await expect(responsable.getByText('Publié', { exact: true })).toBeVisible();
+    await verifierAxe(responsable);
     const [fiche] = await Promise.all([responsable.waitForEvent('popup'), responsable.getByRole('button', { name: 'Imprimer la fiche' }).click()]);
     await expect(fiche.getByRole('heading', { name: titre })).toBeVisible();
     await expect(fiche.getByText('Présenter le prototype')).toBeVisible();
