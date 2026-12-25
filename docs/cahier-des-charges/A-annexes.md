@@ -108,7 +108,7 @@ Table: Les décisions du chef de projet, du 9 au 24 décembre 2026, par thème.
 
 Le tableau suivant est produit par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
 
-- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
+- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte, sinon dans l'appel `app.use()` de `backend/app.js` qui le monte ; un sous-routeur prend le préfixe du routeur qui le charge ;
 - le nombre de routes par verbe HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
 - le rôle, recopié du commentaire de tête du fichier, suivi du nom du fichier.
 
