@@ -20,7 +20,9 @@ const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** Routes déclarées par le site (App.jsx et routes/), en expressions : « :id » vaut un segment. */
 const routes = () => {
   const fichiers = [path.join(src, 'App.jsx'), ...readdirSync(path.join(src, 'routes')).map((f) => path.join(src, 'routes', f))];
-  const chemins = fichiers.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/path="([^"*]+)"/g)].map((m) => m[1]));
+  // Une route s'écrit path="…", ou, dans routes/ (ADM-01 lot d), ['/…', Page] et ecran('/…', …)
+  const motif = /path="([^"*]+)"|\['(\/[^'*]*)'|(?:ecran|garde|connecte)\('(\/[^'*]*)'/g;
+  const chemins = fichiers.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(motif)].map((m) => m[1] ?? m[2] ?? m[3]));
   return chemins.map((c) => ({ chemin: c, motif: new RegExp(`^${c.replace(/:[^/]+/g, '[^/]+')}$`) }));
 };
 

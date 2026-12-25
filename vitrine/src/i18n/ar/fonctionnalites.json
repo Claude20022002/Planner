@@ -6,13 +6,18 @@
   "fermer": "",
   "categories": "",
   "applications": {
-    "planning": "",
+    "systeme": "",
+    "direction": "",
+    "scolarite": "",
     "pedagogie": "",
-    "personnes": "",
-    "etablissement": "",
-    "annonces": "",
-    "activites": "",
-    "bibliotheque": ""
+    "planification": "",
+    "salles": "",
+    "comptabilite": "",
+    "enseignant": "",
+    "bibliotheque": "",
+    "etudiant": "",
+    "vie_scolaire": "",
+    "observation": ""
   },
   "groupes": {
     "organisation": "",

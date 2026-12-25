@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { Box, Button, InputAdornment, TextField, Typography } from '@mui/material';
 import DashboardLayout from '../components/layouts/DashboardLayout';
-import { navigationFor } from '../components/layouts/navigation';
+import { applicationsDe } from '../components/layouts/navigation';
 import { useAuth } from '../contexts/AuthContext';
-import { construireApplications, filtrerApplications } from '../components/applications/catalogue';
+import { filtrerApplications } from '../components/applications/catalogue';
 import EnteteApplications from '../components/applications/EnteteApplications';
 import GrilleApplications from '../components/applications/GrilleApplications';
 import { useAccesProjets } from '../components/projets-filiere/useAccesProjets';
@@ -17,9 +17,8 @@ export default function Applications() {
   const [recherche, setRecherche] = useState('');
   const champRecherche = useRef(null);
   const accesProjets = useAccesProjets(user);
-  const navigation = navigationFor(user);
-  if (accesProjets) navigation.push({ items: [{ key: 'projetsFiliere.titre', path: '/projets-filiere' }] });
-  const catalogue = construireApplications(navigation);
+  // Les applications que ses droits ouvrent, propriétaires d'abord (ADM-01 lot d)
+  const catalogue = applicationsDe(user, { accesProjets });
   const applications = filtrerApplications(catalogue, recherche, t);
   const effacerRecherche = () => {
     setRecherche('');
