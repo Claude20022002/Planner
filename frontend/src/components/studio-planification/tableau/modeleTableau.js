@@ -53,7 +53,7 @@ export const joursOuverts = (jeu) => {
  * @param {object} jeu le jeu complet de la semaine (lot appliqué)
  * @param {object} libelles les libellés
  * @param {object} options date (AAAA-MM-JJ), regroupement, campus, estDansLaPortee(groupe)
- * @returns {object} date, jour, regroupement, colonnes, lignes, sections, cases (Map), sansColonne
+ * @returns {object} date, jour, regroupement, colonnes, lignes, sections, cases (Map), sansColonne, contexte (index du jeu)
  */
 export const modeleTableau = (jeu, libelles, { date, regroupement = REGROUPEMENT_PAR_DEFAUT, campus = null, estDansLaPortee } = {}) => {
   const nom = regroupementValide(regroupement);
@@ -104,5 +104,6 @@ export const modeleTableau = (jeu, libelles, { date, regroupement = REGROUPEMENT
     }),
     cases,
     sansColonne,
+    contexte,
   };
 };

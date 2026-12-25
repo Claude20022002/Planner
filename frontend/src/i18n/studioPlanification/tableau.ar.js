@@ -48,7 +48,11 @@ export default {
   },
   carte: {
     effectif: '{{effectif}}/{{capacite}}',
+    effectifNom: '{{effectif}} طالبًا لـ {{capacite}} مقعدًا',
     plus: '+{{count}}',
+    reste: 'وأيضًا: {{liste}}',
+    marques: { modifiee: 'معدّلة', conflit: 'في تعارض', verrouillee: 'مقفلة', a_verifier: 'للتحقق' },
+    statut: { reporte: 'مؤجلة', realise: 'منجزة' },
     pris: 'محجوز لـ {{nature}}',
     prisNom: 'محجوز لـ {{nature}} الخاص بـ {{groupe}} في هذه الفترة',
     horsPortee: 'خارج نطاق صلاحياتك',

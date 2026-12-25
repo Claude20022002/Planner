@@ -48,7 +48,11 @@ export default {
   },
   carte: {
     effectif: '{{effectif}}/{{capacite}}',
+    effectifNom: '{{effectif}} étudiants pour {{capacite}} places',
     plus: '+{{count}}',
+    reste: 'Et aussi : {{liste}}',
+    marques: { modifiee: 'Modifiée', conflit: 'En conflit', verrouillee: 'Verrouillée', a_verifier: 'À vérifier' },
+    statut: { reporte: 'Reportée', realise: 'Réalisée' },
     pris: 'pris par {{nature}}',
     prisNom: 'Pris par {{nature}} de {{groupe}} sur ce créneau',
     horsPortee: 'Hors de votre portée',

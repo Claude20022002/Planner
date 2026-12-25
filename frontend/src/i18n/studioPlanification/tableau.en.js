@@ -47,7 +47,11 @@ export default {
   },
   carte: {
     effectif: '{{effectif}}/{{capacite}}',
+    effectifNom: '{{effectif}} students for {{capacite}} seats',
     plus: '+{{count}}',
+    reste: 'Also: {{liste}}',
+    marques: { modifiee: 'Changed', conflit: 'In conflict', verrouillee: 'Locked', a_verifier: 'To be checked' },
+    statut: { reporte: 'Postponed', realise: 'Held' },
     pris: 'taken by {{nature}}',
     prisNom: 'Taken by the {{nature}} of {{groupe}} in this slot',
     horsPortee: 'Outside your scope',
