@@ -63,6 +63,15 @@ P1 est fini quand :
 | 13 | **Jour sans créneau** (dimanche) et passage d'une semaine à l'autre | Page précédente et Page suivante sautent les jours sans créneau ; au bord de la semaine, P1 appelle `onChangerJour(date)` et la piste S relit la semaine (le jeu est hebdomadaire) | | pas 4 |
 | 14 | **Les groupes emboîtés** (hypothèse de l'avenant 1, à valider au code) | dans Groupes, une séance de CM se pose sur la ligne de sa promotion (`id_groupe_parent`), et chaque ligne de TD ou de TP descendante montre sur ce créneau une hachure et le mot « CM ». La hiérarchie vient de `jeu.groupes`, déjà lue par `modeleGrille.js:21-26` | | pas 2 |
 
+**Réponses du coordinateur (25 déc., message de 12 h 54)** :
+
+- **q. 8** : accord pour `bench/studio/tableau.mjs` et pour une section à moi dans `mesures.md` (j'ajoute des lignes, je n'en change aucune) ; la PR de P1 part avec S2 ou après.
+- **q. 6** : les trois lignes de `i18n/index.js` restent à la piste S (session « Studio EDT »), qui les pose dans S1.
+- **q. 4** : la classe du plein écran sur le conteneur est posée par la piste S, dans S2.
+- **q. 1** : le sous-lot P1-0 attend l'accord explicite du chef, que le coordinateur lui présente, avant le pas 4.
+
+La piste S n'est plus tenue par Codex mais par une session Claude de VS Code (décision du chef, 12 h 17). Partout où ce plan nomme Codex pour la piste S, il s'agit de cette session.
+
 ## 4. Solution
 
 ### 4.1 Principe
