@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · correctif d'un défaut de la recette MOB-20 |
 | Branche | `fix/mob-20-n1-nom-du-champ`, depuis `origin/main` `f969fc74` |
 | Rédigé par | session Claude MOB-20, le 2026-12-25 |
-| **Validé** | à viser par le coordinateur (correctif S, sans migration, sécurité ni donnée de mineur) |
+| **Validé** | visé par la coordination de Cursor le 25 déc. vers 13 h 10 (correctif S, sans migration, sécurité ni donnée de mineur) |
 
 ## 1. Le défaut
 
