@@ -24,39 +24,50 @@
       <h2>Pourquoi ces blocs</h2>
       <p>Yanis Belkacem ouvre Planner pour sa journée, l’appel, et ce qu’il doit lire ou rendre.</p>
       <ul>
-        <li>Lire sa journée → Aujourd’hui</li>
+        <li>Savoir où est son prochain cours → Aujourd’hui</li>
+        <li>Voir ce qui a bougé → Changements</li>
+        <li>Lire ce que dit l’école → Annonces récentes</li>
+        <li>Connaître ses épreuves → Examens à venir</li>
         <li>Scanner le QR de l’appel → geste du téléphone ; sur le site, un lien (pas de bouton plein : RI-01)</li>
-        <li>Lire un support ou répondre à un sondage → À faire</li>
-        <li>Lire ses examens → Examens</li>
       </ul>
     </aside>
     <div class="actions">
-      <a class="bouton bouton-texte" href="#scan">Scanner l’appel</a>
+      <a class="bouton bouton-texte" href="#jour">Scanner l’appel</a>
       <a class="bouton bouton-texte" href="#jour">Voir la semaine</a>
     </div>
     <div class="blocs">
-      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
+      <section class="bloc" aria-labelledby="t-jour" id="jour">
         <h2 id="t-jour">Aujourd’hui</h2>
-        <p class="periode">Jeudi 15 octobre</p>
+        <p class="periode">Où est mon prochain cours ? · jeudi 15 octobre</p>
         <ul class="liste">
-          <li><div><strong>10 h 00 · Algorithmique · groupe B2</strong><div class="meta">Salle B12 · Inès Caron</div></div><span class="pastille pastille-info" id="scan">Appel ensuite</span></li>
-          <li><div><strong>14 h 00 · Travaux pratiques réseaux</strong><div class="meta">Salle B12 · salle signalée</div></div><span class="pastille pastille-attente">Salle à confirmer</span></li>
+          <li><div><strong>10 h 00 · Algorithmique · salle B12</strong><div class="meta">Inès Caron</div></div><span class="pastille pastille-info">Appel ensuite</span></li>
+          <li><div><strong>14 h 00 · Travaux pratiques réseaux · salle C03</strong><div class="meta">Omar Diallo</div></div></li>
+        </ul>
+        <p><a href="#jour">Voir mon emploi du temps</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-changements" id="changements">
+        <h2 id="t-changements">Changements</h2>
+        <p class="periode">Quelque chose a-t-il bougé ?</p>
+        <ul class="liste">
+          <li><div><strong>Travaux pratiques réseaux, jeudi 14 h</strong><div class="meta">Salle C03 au lieu de B12</div></div><span class="pastille pastille-attente">Déplacé</span></li>
         </ul>
       </section>
-      <section class="bloc" aria-labelledby="t-faire">
-        <h2 id="t-faire">À faire</h2>
-        <p class="periode">Cours</p>
+      <section class="bloc" aria-labelledby="t-annonces" id="annonces">
+        <h2 id="t-annonces">Annonces récentes</h2>
+        <p class="periode">Que dit l’école ?</p>
         <ul class="liste">
-          <li><div><strong>Sondage · Bases de données</strong><div class="meta">À répondre avant vendredi 18 h</div></div><span class="pastille pastille-attente">À répondre</span></li>
+          <li><div><strong>Fermeture du campus Nord vendredi après-midi</strong><div class="meta">Scolarité</div></div></li>
+          <li><div><strong>Réunion des délégués mardi</strong><div class="meta">Scolarité</div></div></li>
         </ul>
+        <p><a href="#annonces">Ouvrir les annonces</a></p>
       </section>
-      <section class="bloc" aria-labelledby="t-exam">
-        <h2 id="t-exam">Examens</h2>
-        <p class="periode">Les sept prochains jours</p>
-        <div class="vide">
-          <p>Aucun examen cette semaine.</p>
-          <p>Vos convocations apparaîtront ici dès qu’elles seront publiées.</p>
-        </div>
+      <section class="bloc" aria-labelledby="t-examens" id="examens">
+        <h2 id="t-examens">Examens à venir</h2>
+        <p class="periode">Quand sont mes épreuves ? · 14 prochains jours</p>
+        <ul class="liste">
+          <li><div><strong>Mardi 27 octobre · Algorithmique</strong><div class="meta">Amphi 1 · 9 h</div></div></li>
+        </ul>
+        <p><a href="#examens">Ouvrir mes examens</a></p>
       </section>
     </div>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
