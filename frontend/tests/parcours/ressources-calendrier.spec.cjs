@@ -157,11 +157,13 @@ test('Calendrier : année d’essai, semestre refusé hors de l’année puis aj
 });
 
 for (const role of ['enseignant', 'etudiant']) {
-  test('Calendrier : ' + role + ' est renvoyé vers son accueil', async ({ page }) => {
+  test('Calendrier : ' + role + ' voit le message de refus', async ({ page }) => {
     const { enseignante, etudiants, motDePasse } = lireDonnees();
     const compte = role === 'enseignant' ? enseignante : etudiants[0];
     await seConnecter(page, { email: compte.email, motDePasse, role });
+    // ADM-01 lot d, Q4 : la page fermée garde son adresse et dit pourquoi, au lieu de renvoyer à la grille
     await page.goto('/gestion/calendrier');
-    await expect(page).toHaveURL(/\/applications$/);
+    await expect(page.getByRole('heading', { name: 'Vous n’avez pas accès à cette page', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/gestion\/calendrier$/);
   });
 }

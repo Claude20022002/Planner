@@ -100,7 +100,7 @@ test('onglet par défaut, profil, liste « Déjà pris en compte », accessibili
   await seConnecterAdmin(page);
   const profil = await lire(page, '/api/moteur/contraintes/profil');
   await page.goto('/applications');
-  await page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Établissement', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Direction', exact: true }).click();
   // Depuis le menu (EP-2, critère 7) : l'entrée « Configuration », puis le choix d'une règle
   await page.getByRole('navigation', { name: 'Menu', exact: true }).getByText('Configuration', { exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Règles de génération' })).toHaveAttribute('aria-selected', 'true');

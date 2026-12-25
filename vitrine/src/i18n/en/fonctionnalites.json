@@ -6,13 +6,18 @@
   "fermer": "Close",
   "categories": "Categories",
   "applications": {
-    "planning": "Timetable",
-    "pedagogie": "Teaching",
-    "personnes": "People",
-    "etablissement": "School",
-    "annonces": "Announcements",
-    "activites": "Quizzes and games",
-    "bibliotheque": "Library"
+    "systeme": "System administration",
+    "direction": "Management",
+    "scolarite": "Registrar",
+    "pedagogie": "Academics",
+    "planification": "Scheduling",
+    "salles": "Rooms",
+    "comptabilite": "Accounting",
+    "enseignant": "Teacher space",
+    "bibliotheque": "Library",
+    "etudiant": "Student portal",
+    "vie_scolaire": "Student life",
+    "observation": "Observation"
   },
   "groupes": {
     "organisation": "Class scheduling",

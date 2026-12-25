@@ -4,10 +4,11 @@
  * étudiant de la classe retrouve le cours dans « Mes cours » et n'y voit que ce qui est publié.
  * La Bibliothèque est la fausse de fausseBibliotheque.mjs. PARCOURS_CAPTURES=<dossier> enregistre
  * des captures des écrans, pour la relecture visuelle.
+ * UIX-03, vague 2 (page 2) : « Mes cours », côté étudiant, passe l'audit axe-core une fois chargée.
  */
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, ouvrirClasse } = require("./outils.cjs");
+const { lireDonnees, seConnecter, ouvrirClasse, verifierAxe } = require("./outils.cjs");
 
 const capturer = async (page, nom) => {
   if (process.env.PARCOURS_CAPTURES) await page.screenshot({ path: path.join(process.env.PARCOURS_CAPTURES, `${nom}.png`), fullPage: true });
@@ -83,6 +84,9 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   const etu = await browser.newPage();
   await seConnecter(etu, { email: etudiants[0].email, motDePasse, role: "etudiant" });
   await etu.goto("/mes-cours");
+  await expect(etu.getByRole("button", { name: new RegExp(seance.cours) })).toBeVisible();
+  await expect(etu.locator("main .MuiSkeleton-root")).toHaveCount(0);
+  await verifierAxe(etu);
   await etu.getByRole("button", { name: new RegExp(seance.cours) }).click();
   await expect(etu.getByText("Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByText("Le modèle OSI")).toBeVisible();

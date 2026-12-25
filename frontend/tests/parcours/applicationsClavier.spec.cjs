@@ -9,14 +9,15 @@ test('administration : chercher une rubrique, l’ouvrir et revenir', async ({ p
   const recherche = page.getByRole('searchbox', { name: 'Rechercher une application ou une rubrique' });
   await recherche.fill('enseignants');
   const applications = page.getByRole('navigation', { name: 'Applications disponibles' });
-  const personnes = applications.getByRole('heading', { name: 'Personnes', exact: true }).getByRole('link');
+  // Les enseignants sont une rubrique de Pédagogie (ADM-01 lot d)
+  const pedagogie = applications.getByRole('heading', { name: 'Pédagogie', exact: true }).getByRole('link');
   await recherche.press('Tab');
-  await expect(personnes).toBeFocused();
+  await expect(pedagogie).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(applications.getByRole('link').nth(1)).toBeFocused();
   await applications.getByRole('link', { name: 'Enseignants', exact: true }).click();
   await expect(page).toHaveURL(/\/gestion\/enseignants$/);
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByText('Personnes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByText('Pédagogie', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Toutes les applications', exact: true }).last().click();
   await expect(page).toHaveURL(/\/applications$/);
   await recherche.fill('aucun-resultat');
@@ -35,7 +36,8 @@ test('grille à trois colonnes en RTL : les flèches respectent le sens visuel e
   await expect(page.getByRole('searchbox')).toHaveAttribute('placeholder', 'تطبيق أو قسم');
   const nav = page.getByRole('navigation', { name: 'التطبيقات المتاحة' });
   const liens = nav.getByRole('link');
-  await expect(liens).toHaveCount(6);
+  // Neuf applications pour le compte admin repris (huit rôles du personnel) : trois rangées pleines
+  await expect(liens).toHaveCount(9);
   await expect(nav.getByRole('list')).toHaveCSS('--colonnes-applications', '3');
   expect((await liens.nth(0).boundingBox()).x).toBeGreaterThan((await liens.nth(1).boundingBox()).x);
   const tuiles = nav.locator('[data-tuile-application]');
@@ -72,7 +74,7 @@ test('la Bibliothèque provoque une navigation complète et le filtre fonctionne
   try {
     await recherche.fill('bibliotheque');
     await expect(nav.getByRole('link', { name: 'Bibliothèque', exact: true }).first()).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Personnes', exact: true })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Administration système', exact: true })).toHaveCount(0);
   } finally {
     await context.setOffline(false);
   }
