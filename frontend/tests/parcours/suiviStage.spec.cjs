@@ -12,10 +12,12 @@
  * La convention reste en base : une signée ne se supprime pas, et la base des parcours est
  * recréée à chaque passage (serveur.mjs). Le nom d'entreprise porte un suffixe tiré au sort pour
  * qu'un --repeat-each ne mélange pas deux passages.
+ * UIX-03, vague 2 (page 6) : la page du tuteur passe l'audit axe-core, avant et après sa saisie, puis
+ * révoquée. Page sans compte, sans `main` : l'audit porte sur `body`.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, enTeteCsrf } = require("./outils.cjs");
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require("./outils.cjs");
 
 // Trois sessions à la suite : l'étudiante, l'administration, un navigateur anonyme
 test.setTimeout(120_000);
@@ -103,6 +105,7 @@ test("la présence en entreprise se déclare par l'école puis par le tuteur, et
   await expect(anonyme.getByText(entreprise, { exact: false })).toBeVisible();
   // Aucun courriel, aucun identifiant de compte : le lien ne montre que le nécessaire
   await expect(anonyme.getByText(etudiants[1].email, { exact: false })).toHaveCount(0);
+  await verifierAxe(anonyme, "body");
 
   await anonyme.getByLabel(/^Date/).fill(semaine.debut);
   await anonyme.getByLabel("Moment", { exact: true }).click();
@@ -112,6 +115,7 @@ test("la présence en entreprise se déclare par l'école puis par le tuteur, et
   // La liste porte la demi-journée ; le select « Moment », lui, affiche encore le choix précédent
   await expect(anonyme.getByRole("paragraph").filter({ hasText: "Après-midi" })).toBeVisible();
   await expect(anonyme.getByText(/100 % · 2 présence/)).toBeVisible();
+  await verifierAxe(anonyme, "body");
 
   // 5. L'apprenante lit le suivi, sans jamais pouvoir déclarer : le serveur ne lui en donne pas le droit
   await etu.goto("/conventions-stage");
@@ -128,4 +132,5 @@ test("la présence en entreprise se déclare par l'école puis par le tuteur, et
   await expect(suivi.getByText("Aucun lien actif", { exact: true })).toBeVisible();
   await anonyme.reload();
   await expect(anonyme.getByText("Ce lien de suivi n’est plus valable. Demandez-en un nouveau à l’école.")).toBeVisible();
+  await verifierAxe(anonyme, "body");
 });
