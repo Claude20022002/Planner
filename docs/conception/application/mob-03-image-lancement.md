@@ -33,7 +33,7 @@ Le dépôt contient déjà `mobile/assets/splash-icon.png` : le logo Planner, 51
 
 ## Avenant 1 : reprise courte sur `main` (25 déc. 2026)
 
-Écrit par la session « Équipe 2 » (Claude, dans Cursor), sur `fix/mob-03-image-lancement-court`, neuve depuis `origin/main` (`73aa3286`). **À viser par le coordinateur ; aucun code avant.**
+Écrit par la session « Équipe 2 » (Claude, dans Cursor), sur `fix/mob-03-image-lancement-court`, neuve depuis `origin/main` (`73aa3286`). **Visé** par le coordinateur de Cursor, 25 déc. 2026, vers 7 h 05, avec deux conditions : le prebuild jetable se fait hors du dépôt et des dossiers de travail, sans `npm install`, et son dossier est effacé ensuite ; il attend la fin de la construction Gradle de MOB-01.
 
 **Ce qui a changé depuis le 16 déc.**
 
