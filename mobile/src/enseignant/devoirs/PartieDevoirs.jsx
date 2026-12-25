@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { fuseauEcole, localeEcran } from '../../../../shared/dates.js';
+import { jourEtHeure } from '../../quand';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import Groupe from '../../ui/Groupe';
 import Appui from '../../ui/Appui';
@@ -11,15 +11,8 @@ import { annoncer } from '../../ui/annoncer';
 import { chargerDevoirsClasse, devoirsFermes } from './api';
 import FormulaireDevoir from './FormulaireDevoir';
 
-/** « 12 janv., 23:59 » à l'heure de l'école. */
-export const echeanceEcrite = (iso, langue) => {
-  const date = new Date(iso ?? '');
-  if (Number.isNaN(date.getTime())) return '';
-  const fuseau = fuseauEcole();
-  return date.toLocaleString(localeEcran(langue), {
-    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', ...(fuseau ? { timeZone: fuseau } : {}),
-  });
-};
+/** « 12 janv., 23 h 59 », écrit par quand.js comme partout dans l'application. */
+export const echeanceEcrite = (iso, langue) => jourEtHeure(iso, langue);
 
 export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
   const { t, i18n } = useTranslation();
