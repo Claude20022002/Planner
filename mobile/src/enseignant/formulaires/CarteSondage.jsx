@@ -34,7 +34,7 @@ export default function CarteSondage({ sondage, occupe = false, onClore }) {
       ))}
       {!st.visible ? <Text className="font-texte text-sm text-lettre-attenuee">{t('app.formulairesProf.cache')}</Text> : null}
       {st.ouvert ? (
-        <Appui onPress={onClore} disabled={occupe} accessibilityRole="button" accessibilityLabel={`${t('app.formulairesProf.clore')} : ${sondage.question}`} className="min-h-12 items-center justify-center self-start rounded-petit border border-filet px-4">
+        <Appui onPress={onClore} disabled={occupe} accessibilityRole="button" accessibilityLabel={`${t('app.formulairesProf.clore')} : ${sondage.question}`} exterieur="self-start" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
           <Text className="font-demi text-sm text-lettre">{t('app.formulairesProf.clore')}</Text>
         </Appui>
       ) : null}

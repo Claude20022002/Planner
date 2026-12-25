@@ -73,10 +73,10 @@ export default function MesQuiz() {
       {lecture ? <EtatLecture etat={lecture} phrase={t('app.quizProf.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
       <ScrollView keyboardShouldPersistTaps="handled">
         <View className="flex-row flex-wrap gap-2 px-4 pt-3">
-          <Appui onPress={() => setNouveau(!nouveau)} accessibilityRole="button" accessibilityState={{ expanded: nouveau }} className="min-h-12 flex-1 items-center justify-center rounded-petit bg-accent px-3">
+          <Appui onPress={() => setNouveau(!nouveau)} accessibilityRole="button" accessibilityState={{ expanded: nouveau }} exterieur="flex-1" className="min-h-12 items-center justify-center rounded-petit bg-accent px-3">
             <Text className="font-demi text-base text-sur-accent">{t('app.quizProf.nouveau')}</Text>
           </Appui>
-          <Appui onPress={() => router.push('/quiz-enseignant/generer')} accessibilityRole="button" className="min-h-12 flex-1 items-center justify-center rounded-petit border border-filet px-3">
+          <Appui onPress={() => router.push('/quiz-enseignant/generer')} accessibilityRole="button" exterieur="flex-1" className="min-h-12 items-center justify-center rounded-petit border border-filet px-3">
             <Text className="font-demi text-base text-accent">{t('app.quizProf.generer')}</Text>
           </Appui>
         </View>

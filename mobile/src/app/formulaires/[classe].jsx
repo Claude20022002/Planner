@@ -9,10 +9,12 @@ import { clore, lireSondages } from '../../enseignant/formulaires/api';
 import CarteSondage from '../../enseignant/formulaires/CarteSondage';
 import NouveauSondage from '../../enseignant/formulaires/NouveauSondage';
 import { phraseRefus } from '../../refus/phrase';
+import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import confirmer from '../../ui/confirmer';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import { couleursRoue } from '../../ui/rafraichir';
 
 const idsDe = (classe) => {
   const [cours, groupe] = String(classe ?? '').split('-').map(Number);
@@ -21,6 +23,7 @@ const idsDe = (classe) => {
 
 export default function FormulairesClasse() {
   const { t } = useTranslation();
+  const { couleurs } = useTheme();
   const router = useRouter();
   const { classe, nom } = useLocalSearchParams();
   const { idCours, idGroupe } = idsDe(classe);
@@ -72,7 +75,7 @@ export default function FormulairesClasse() {
     <Ecran titre={nom || t('app.formulairesProf.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       {lecture ? <EtatLecture etat={lecture} phrase={t('app.formulairesProf.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
       {etat ? (
-        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={rafraichir} />}>
+        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={rafraichir} {...couleursRoue(couleurs)} />}>
           {!etat.actif ? <Text className="px-4 pt-4 font-texte text-base text-lettre">{t('app.formulairesProf.fermes')}</Text> : null}
           {etat.actif && !etat.gere ? <Text className="px-4 pt-4 font-texte text-base text-lettre">{t('app.formulairesProf.nonGeree')}</Text> : null}
           {peutEcrire && !nouveau ? (

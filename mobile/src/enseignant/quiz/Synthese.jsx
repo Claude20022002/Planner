@@ -7,7 +7,7 @@ import { pourcent } from './passation';
 const Chiffre = ({ libelle, valeur }) => (
   <View className="min-w-36 flex-1 gap-1 rounded-petit bg-fond p-3" accessible accessibilityLabel={`${libelle} : ${valeur}`}>
     <Text className="font-texte text-sm text-lettre-attenuee">{libelle}</Text>
-    <Text className="font-demi text-xl text-lettre">{valeur}</Text>
+    <Text className="font-demi text-2xl text-lettre">{valeur}</Text>
   </View>
 );
 
