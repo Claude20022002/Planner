@@ -14,6 +14,10 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 11 h 51 (coordinateur de VS Code)
+
+**Avenant 2 d'EDT-09 visé par le chef** (`etude/edt-09-avenant-videos`, `1a40bc31`) : les quatre temps et le studio d'après les vidéos du chef (V1 à V10, q. 1 à 7 du § 14). Migrations **0130 à 0133 réservées**. Lots du § 12 : piste S chez Codex (E4b, S1, E7, E5, E6 ; plan de travail d'E7 lancé) ; P1 (tableau) et P2 (problèmes) à deux sessions Claude neuves ; P4 (règles) puis T6 et T7 à l'agent de Cursor après le mobile (en attente dans sa boîte) ; P6 à la session d'IAG-02. Les vidéos restent hors du dépôt.
+
 ## État au 25 décembre 2026, 10 h 36 (coordinateur de VS Code, fin de session)
 
 - **Nouveaux caps du chef** :
@@ -1057,7 +1061,11 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0127 | ~~MOB-21, lot B3~~ : **libéré** par le chef le 22 déc. à 23 h 21 (B3 se fait sans migration, avec le référent de STA-02) ; numéro libre pour la prochaine réservation | libre |
 | 0128 | MOB-22 : fiche de l'enseignant pour ses étudiants, table `FicheEnseignant` (`etude/mob-presentation`, plan `19317962`, Codex) ; réservée par le coordinateur le 22 déc. ; **validée par le chef le 22 déc. (22 h 17)** | réservée |
 | 0129 | MOB-23 lot 7a : demandes de documents de l'enseignant, migration DOC additive (`profil_demandeur`, `periode_debut`, `periode_fin`, `reference_creation` dans `DemandesDocuments` ; `code_catalogue_enseignant` dans `ModelesDocuments`) (`etude/mob-23-l7-documents-enseignant`, plan `804b0450`, Codex) ; réservée par le coordinateur et **validée par le chef le 23 déc. (2 h 02)** | réservée |
-| 0130 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0130 | EDT-09 E5, verrou des séances (`edt-09-studio-planification.md`, § 9, étape 5) ; réservée par le coordinateur le 25 déc. ; **visée par le chef le 25 déc. (11 h 51, avenant 2, q. 7)** | réservée |
+| 0131 | EDT-09 N-d, notes et signets, table `NotesPlanification` (avenant 1, § 4.7) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** | réservée |
+| 0132 | IAG-02 q. 46, report avec groupe, colonne `groupe_reajuste` (avenant 1, § 7) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** | réservée |
+| 0133 | EDT-09 T6, campagne de disponibilités : `CampagnesDisponibilites`, `ReponsesCampagne`, `Disponibilite.id_campagne` (avenant 2, § 5.5) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** ; code après la relecture des routes des disponibilités par l'équipe 6 | réservée |
+| 0134 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
