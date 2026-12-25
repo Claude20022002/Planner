@@ -7,7 +7,7 @@
 | Branche | `feat/mob-16-5-devoirs-projets`, depuis `origin/main` à `9af441bb` |
 | Rédigé par | session Claude (Cursor), le 2026-12-25 |
 | Migration | aucune. **Aucun changement du serveur** : toutes les routes existent |
-| **Validé** | **à viser par la coordination de Cursor** |
+| **Validé** | **oui, par la coordination de Cursor, le 2026-12-25 vers 11 h 35**, avec les huit propositions du § 6. Q1 : rien n'est allumé, la bascule revient au chef après la recette. Q2 : environ 5 lignes dans `app/classes/[classe].jsx` ; L2 fusionne d'abord, cette branche fusionne `main` avant sa PR. Q6 : le reste de MOB-23 lot 4 (commenter) remonte au chef. Interrupteurs mis à `true` dans le dossier de travail seulement, jamais commités |
 
 ## 1. Objet et critère de « terminé »
 
