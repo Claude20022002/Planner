@@ -12,7 +12,7 @@
 
 ## Ce qui existe
 
-- **UIX-06a (pilote fusionné, PR #185, 16 novembre)** : dernier logo mosaïque et assemblage école ; connexion/récupération et accueil/navigation harmonisés ; Comptes, Enseignants et Étudiants avec recherche nommée, filtres existants, listes téléphone, formulaires et états communs. Plan validé par le chef le 15 novembre. Six contrôles verts et 49 parcours réussis ; recette validée par le chef.
+- **UIX-06a (pilote fusionné, PR #185, 16 novembre)** : dernier logo mosaïque et assemblage école ; connexion/récupération et accueil/navigation harmonisés ; Comptes, Enseignants et Étudiants avec recherche nommée, filtres existants, listes téléphone, formulaires et états communs. Plan validé par le chef le 15 novembre. Six contrôles verts et 49 parcours réussis ; recette validée par le chef. Le complément du 25 décembre, livré sur sa branche locale, alterne deux illustrations au chargement de la connexion sur ordinateur. Le formulaire occupe la colonne de droite sur ordinateur et toute la largeur disponible sur téléphone.
 
 - **UIX-01a (PR #184 fusionnée, CI verte)** : accueil des applications après connexion, recherche FR/EN et navigation contextuelle par rôle ; conception validée par le chef le 15 novembre. Ce lot ne réalise pas la migration du socle neutre.
 

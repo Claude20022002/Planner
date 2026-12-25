@@ -1,4 +1,4 @@
-# Session du 2026-12-25 · UIX-06a · Illustrations de connexion
+# Session du 25 décembre 2026 · UIX-06a · Illustrations de connexion
 
 | | |
 |---|---|
@@ -7,16 +7,32 @@
 | Dossier | `..\travaux-planner\uix-06a-illustrations-connexion` |
 | Base | `9af441bbd` |
 
-## Fait
+## Livraison
 
-Les deux images choisies ont été retrouvées dans les propositions générées. Le panneau de connexion et son conteneur ont été repérés sur la base récente. Une conversion WebP en mémoire a mesuré le poids des deux fichiers. La conception proposée se trouve dans `docs/conception/interface/uix-06a-illustrations-connexion.md`.
+- `39b8d75bd` · Plan validé par le chef le 25 décembre. L'illustration change à chaque chargement.
+- `eb7a2aa80` · Les deux visuels choisis sont sur la colonne de gauche de la connexion. Sur téléphone, le formulaire occupe toute la largeur disponible. Le panneau existant de récupération du mot de passe est conservé.
+- Le stockage local conserve uniquement le dernier visuel choisi. Sans accès au stockage, l'étudiant sur le livre sert de valeur par défaut.
+
+## Vérifications
+
+- ESLint passé pour les trois fichiers JSX modifiés. Les deux fichiers WebP de 1 024 × 1 024 pixels ont un canal alpha.
+- Test ciblé dans Chrome avec le thème MUI. Les chargements successifs affichent les images dans l'ordre A, B, A. Aucune illustration n'est rendue sur téléphone, y compris après rechargement.
+- Choix initial et repli lorsque le stockage est inaccessible contrôlés séparément.
+- Suite unitaire initiale : 551 réussites sur 558. Les sept échecs signalaient le paquet d'icônes MUI encore en cours d'installation. La relance ciblée et la compilation finale sont en cours.
 
 ## État laissé
 
-En attente du choix d'alternance et de la validation du plan par le chef. Le plan reste en brouillon local. Le frontend est à implémenter après validation. L'état du module reste inchangé et les tests de connexion sont à lancer après l'implémentation.
+Le complément est commité localement et attend sa dernière vérification sur l'application complète. La présente fiche donne l'état à reporter par le coordinateur.
+
+## Commandes pour le chef
+
+```powershell
+git -C "..\travaux-planner\uix-06a-illustrations-connexion" push -u origin feat/uix-06a-illustrations-connexion
+gh pr create --base main --head feat/uix-06a-illustrations-connexion --title "UIX-06a : illustrations de connexion" --fill
+```
 
 ## Prompt de reprise
 
 ```text
-Reprends UIX-06a sur feat/uix-06a-illustrations-connexion, dans ..\travaux-planner\uix-06a-illustrations-connexion. Lis AGENTS.md, la fiche de session et docs/conception/interface/uix-06a-illustrations-connexion.md. Récupère le choix d'alternance et la validation du chef, consigne-les et commite le plan seul avant de toucher au frontend. Les deux sources sont 04-etudiant-2d.png et 02-planning-partage.png dans output/imagegen/planner-connexion-184109 du dépôt principal. Termine les contrôles, la documentation de module et la fiche de livraison. Aucun push par l'agent.
+Reprends UIX-06a sur feat/uix-06a-illustrations-connexion dans ..\travaux-planner\uix-06a-illustrations-connexion. Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/conception/interface/uix-06a-illustrations-connexion.md et cette fiche. Le chef a validé l'alternance à chaque chargement. Le code et les illustrations sont commités dans eb7a2aa80 et le test ciblé du composant dans Chrome est passé. Termine les contrôles encore ouverts dans cette fiche. Aucun push par l'agent.
 ```
