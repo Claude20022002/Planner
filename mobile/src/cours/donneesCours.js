@@ -1,4 +1,5 @@
 // Rôle : données pures de « Mes cours et supports » : une carte par cours, bloc de la Bibliothèque, Flux, « Nouveau » (conception mob-ab-c-cours-et-supports, § 4).
+import { fusionnerEnseignants, plusProcheSeance } from './ficheCours';
 
 /** Types de la Bibliothèque qui viennent dans le cours (Q2) ; « article » reste dans la Bibliothèque */
 export const TYPES_DU_COURS = ['cours', 'td', 'tp', 'examen', 'exercice'];
@@ -31,9 +32,13 @@ export const lireClasse = (valeur) => {
 export const regrouperParCours = (classes) => {
   const parCours = new Map();
   for (const c of classes ?? []) {
-    if (!parCours.has(c.id_cours)) parCours.set(c.id_cours, { id_cours: c.id_cours, code_cours: c.code_cours, nom_cours: c.nom_cours, classes: [] });
+    if (!parCours.has(c.id_cours)) {
+      parCours.set(c.id_cours, { id_cours: c.id_cours, code_cours: c.code_cours, nom_cours: c.nom_cours, classes: [], enseignants: [], prochaine_seance: null });
+    }
     const cours = parCours.get(c.id_cours);
     if (!cours.classes.some((k) => k.id_groupe === c.id_groupe)) cours.classes.push({ id_groupe: c.id_groupe, nom_groupe: c.nom_groupe, questions_actives: c.questions_actives === true });
+    cours.enseignants = fusionnerEnseignants([...cours.enseignants, ...(c.enseignants ?? [])]);
+    cours.prochaine_seance = plusProcheSeance(cours.prochaine_seance, c.prochaine_seance ?? null);
   }
   return [...parCours.values()].sort((a, b) => String(a.nom_cours).localeCompare(String(b.nom_cours)));
 };
@@ -92,7 +97,7 @@ const date = (valeur) => {
  * depuis `JOURS_FLUX` jours, du plus récent au plus ancien, `MAX_FLUX` au plus. Le nom du groupe
  * n'est donné que si le cours réunit plusieurs classes.
  */
-export const construireFlux = ({ espaces, documents, maintenant = new Date() }) => {
+export const construireFlux = ({ espaces, documents, annonces, maintenant = new Date() }) => {
   const depuis = maintenant.getTime() - JOURS_FLUX * JOUR_MS;
   const plusieurs = (espaces ?? []).length > 1;
   const supports = (espaces ?? []).flatMap((e) =>
@@ -101,7 +106,8 @@ export const construireFlux = ({ espaces, documents, maintenant = new Date() }) 
     )
   );
   const ajoutes = (documents ?? []).map((d) => ({ cle: `d-${d.uid}`, genre: 'document', titre: d.titre, date: date(d.depose_le), document: d, groupe: null }));
-  return [...supports, ...ajoutes]
+  const pubs = (annonces ?? []).map((a) => ({ cle: `a-${a.id}`, genre: 'annonce', titre: a.titre, date: date(a.date), annonce: a, groupe: null }));
+  return [...supports, ...ajoutes, ...pubs]
     .filter((x) => x.date !== null && x.date >= depuis && x.date <= maintenant.getTime() + JOUR_MS)
     .sort((a, b) => b.date - a.date)
     .slice(0, MAX_FLUX);

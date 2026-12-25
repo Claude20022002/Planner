@@ -34,6 +34,7 @@ jest.mock('lucide-react-native/icons/arrow-left', () => () => null);
 jest.mock('lucide-react-native/icons/file-text', () => () => null);
 jest.mock('lucide-react-native/icons/library', () => () => null);
 jest.mock('lucide-react-native/icons/link', () => () => null);
+jest.mock('lucide-react-native/icons/megaphone', () => () => null);
 jest.mock('lucide-react-native/icons/chevron-right', () => () => null);
 jest.mock('../src/theme', () => ({ useTheme: () => ({ couleurs: { accent: 'a' } }) }));
 jest.mock('../src/ui/Appui', () => {
