@@ -24,40 +24,42 @@
       <h2>Pourquoi ces blocs</h2>
       <p>Paul Rivière tient les salles : ce qui casse aujourd’hui, ce qui est réservé, ce qui est occupé.</p>
       <ul>
-        <li>Traiter un imprévu de salle → Imprévus</li>
-        <li>Gérer les réservations du jour → Aujourd’hui</li>
-        <li>Lire l’occupation → Cette semaine</li>
-        <li>Traiter l’imprévu → lien (pas de bouton plein : RI-01)</li>
+        <li>Répondre aux demandes de réservation → Réservations à traiter</li>
+        <li>Repérer les salles saturées ou vides → Occupation cette semaine</li>
+        <li>Savoir quelles salles ne sont pas utilisables → Salles indisponibles</li>
+        <li>Ouvrir les réservations → lien (pas de bouton plein : RI-01)</li>
       </ul>
     </aside>
     <div class="actions">
-      <a class="bouton bouton-texte" href="#imprevu">Traiter l’imprévu</a>
       <a class="bouton bouton-texte" href="#resa">Ouvrir les réservations</a>
+      <a class="bouton bouton-texte" href="#indispo">Déclarer une indisponibilité</a>
     </div>
     <div class="blocs">
-      <section class="bloc" aria-labelledby="t-imp" id="imprevu">
-        <h2 id="t-imp">Imprévus de salle</h2>
-        <p class="periode">Ouverts</p>
-        <ul class="liste">
-          <li><div><strong>Salle B12 · vidéoprojecteur hors service</strong><div class="meta">Séance de 14 h · Algorithmique · groupe B2</div></div><span class="pastille pastille-alerte">Urgent</span></li>
-        </ul>
-      </section>
       <section class="bloc" aria-labelledby="t-resa" id="resa">
-        <h2 id="t-resa">Réservations</h2>
-        <p class="periode">Aujourd’hui</p>
-        <div class="vide">
-          <p>Aucune réservation hors emploi du temps aujourd’hui.</p>
-          <p><a class="bouton bouton-ligne" href="#resa">Réserver une salle</a></p>
-        </div>
+        <h2 id="t-resa">Réservations à traiter</h2>
+        <p class="periode">Qui attend une réponse ?</p>
+        <ul class="liste">
+          <li><div><strong>Salle B03 · vendredi 14 h</strong><div class="meta">Demandée par un enseignant</div></div><span class="pastille pastille-attente">En attente</span></li>
+          <li><div><strong>Amphi 1 · samedi 9 h</strong><div class="meta">Demandée par le secrétariat</div></div><span class="pastille pastille-attente">En attente</span></li>
+        </ul>
+        <p><a href="#resa">Ouvrir les réservations</a></p>
       </section>
-      <section class="bloc bloc-large" aria-labelledby="t-occ">
-        <h2 id="t-occ">Occupation</h2>
-        <p class="periode">Cette semaine</p>
+      <section class="bloc" aria-labelledby="t-occupation" id="occupation">
+        <h2 id="t-occupation">Occupation cette semaine</h2>
+        <p class="periode">Quelles salles sont saturées ou vides ? · semaine du 12 au 16 octobre</p>
         <div class="chiffres">
-          <div class="chiffre"><b>18</b><span>salles ouvertes</span></div>
-          <div class="chiffre"><b>71 %</b><span>des créneaux occupés</span></div>
-          <div class="chiffre"><b>1</b><span>salle indisponible</span></div>
+          <div class="chiffre"><b>64 %</b><span>occupation moyenne</span></div>
+          <div class="chiffre"><b>3</b><span>salles presque pleines</span></div>
         </div>
+        <p><a href="#occupation">Voir les statistiques</a></p>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-indispo" id="indispo">
+        <h2 id="t-indispo">Salles indisponibles</h2>
+        <p class="periode">Quelles salles ne sont pas utilisables ?</p>
+        <ul class="liste">
+          <li><div><strong>Salle B12</strong><div class="meta">Vidéoprojecteur hors service · jusqu’à lundi</div></div><span class="pastille pastille-alerte">Indisponible</span></li>
+        </ul>
+        <p><a href="#indispo">Ouvrir les salles</a></p>
       </section>
     </div>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
