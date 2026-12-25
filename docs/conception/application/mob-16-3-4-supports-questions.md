@@ -7,7 +7,7 @@
 | Branche | `feat/mob-16-3-4-supports-questions`, depuis `origin/main` à `9af441bb` |
 | Rédigé par | session Claude (Cursor), le 2026-12-25 |
 | Migration | aucune. Aucun changement du serveur |
-| **Validé** | en attente du visa de la coordination de Cursor (fonction M, sans migration ni enjeu de sécurité) |
+| **Validé** | **oui, par la coordination de Cursor le 2026-12-25 vers 11 h 25** (avenant `013e6724`), avec les sept propositions du § 7. Condition sur la question 5 : avec cinq parties, la barre de la classe tient à 320 dp et à 200 % de texte, montré par une capture à la recette ou par un test |
 
 ## 1. Objet et critère de « terminé »
 
