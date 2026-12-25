@@ -8,7 +8,7 @@
 | Rédigé par | Claude (session de Cursor), le 25 déc. 2026 |
 | Taille | M · aucune migration côté mobile · aucune route écrite ici (le serveur est à T6) |
 | Dépend de | **T6** (routes sur `main`) ; **T8 web** (textes, états, refus) ; **MOB-23 lot 2** (onglet Disponibilités, `feat/mob-23-l2-mon-service`) |
-| **Validé** | **à viser par la coordination de Cursor** (plan seul). Aucun code avant que les routes de T6 soient sur `main` ; le contrat du § 4 se recale sur celui de T6 dès qu'il est visé |
+| **Validé** | **par la coordination de Cursor, le 25 déc. 2026 vers 12 h 05**, sur `7b96cb40`, avec une réserve : le contrat du § 4 n'est qu'une proposition, **T6 le fixe** ; le plan se recale sur T6 et sur T8 web avant tout code. Q1 autorisée ; Q2 oui, ligne posée après la fusion de L1, par accord ; Q3 et Q9 à trancher par T6 (et T8 web) ; Q4 à Q8, Q10, Q11 retenues. Aucun code avant que les routes de T6 soient sur `main` |
 
 ## 1. Objet et critère de « terminé »
 
@@ -222,7 +222,7 @@ Cibles de 48 dp ; chaque bouton nommé avec son objet.
 
 ## 11. Étapes
 
-1. Visa de ce plan et de Q1 à Q11 par la coordination de Cursor.
+1. Visa de ce plan et de Q1 à Q11 par la coordination de Cursor : **fait le 25 déc. vers 12 h 05** (voir l'en-tête).
 2. Attente : routes de T6 sur `main` et plan de T8 web visé ; recalage du § 4 et des textes (commit de plan seul, revisé si le contrat change).
 3. Code sur `feat/edt-09-t8-mobile`, depuis `origin/main` : `regles.js` et ses tests, puis l'écran, puis la feuille, puis le bandeau et `liens.js`.
 4. Jest en `--runInBand` quand Gradle ne tourne pas ; recette et captures à l'émulateur (§ 7).
