@@ -106,6 +106,7 @@ export const motsDuTableau = (t) => ({
     a_verifier: t('carte.marques.a_verifier'), reporte: t('carte.statut.reporte'), realise: t('carte.statut.realise'),
   },
   horsPortee: t('carte.horsPortee'),
+  verdict: Object.fromEntries(['possible', 'possible_mais', 'impossible', 'actuel', 'calcul', 'horsLigne'].map((v) => [v, t(`verdict.${v}`)])),
   plus: (count) => t('carte.plus', { count }),
   reste: (liste) => t('carte.reste', { liste }),
 });

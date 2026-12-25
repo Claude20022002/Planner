@@ -77,6 +77,16 @@ export const styleTableau = (theme) => {
     '& .tdj-module': { fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
     '& .tdj-details': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     ...verdicts(theme),
+    '& .tdj-verdict': { fontWeight: 600, fontSize: '0.86em' },
+    '& .tdj-case[data-verdict="actuel"] .tdj-carte': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
+    '& .tdj-enveloppe': { position: 'relative' },
+    '& .tdj-bulle, & .tdj-pastille': {
+      insetBlockStart: 0, left: 0, maxInlineSize: '18rem', padding: '0.375em 0.5em', pointerEvents: 'none',
+      backgroundColor: fond, color: theme.palette.text.primary, border: filet, borderRadius: theme.shape.borderRadius, boxShadow: theme.shadows[4],
+    },
+    // Coordonnées physiques (getBoundingClientRect) : `left` voulu, y compris en arabe
+    '& .tdj-bulle': { position: 'absolute', zIndex: 4 },
+    '& .tdj-pastille': { position: 'fixed', zIndex: theme.zIndex.tooltip, fontWeight: 600 },
     '& .tdj-case[data-verdict="horsLigne"]': { backgroundImage: hachure(alpha(theme.palette.text.disabled, 0.18)) },
     // Couleurs forcées (Windows contraste élevé) : la teinte disparaît, le contour et le mot restent
     '@media (forced-colors: active)': {

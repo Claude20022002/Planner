@@ -33,3 +33,6 @@ export const IconeCrayon = () => <Trait><path d="M10.5 3l2.5 2.5L6 12.5 3 13l.5-
 
 /** Tiret : case qui n'est pas une cible (« Pas sur cette ligne »). */
 export const IconeTiret = () => <Trait><path d="M4 8h8" /></Trait>;
+
+/** Cercle plein : la case où la séance est (« Actuel »). */
+export const IconePoint = () => <Trait><circle cx="8" cy="8" r="3" fill="currentColor" /></Trait>;
