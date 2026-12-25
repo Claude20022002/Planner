@@ -13,7 +13,7 @@ Maquettes seulement. Chaque question a une proposition, pour le chef.
 | 7 | L’intervenant et l’enseignant partagent l’espace enseignant. Deux accueils distincts ? | Oui. L’intervenant n’écrit pas le cours et n’envoie pas d’annonce aux groupes. |
 | 8 | Un seul état vide par page suffit-il pour la correction ? | Oui pour ces maquettes. Le produit montrera l’état vide de chaque bloc. |
 | 9 | Les devoirs, masqués dans le produit, apparaissent-ils sur l’accueil de l’enseignant et de l’étudiant ? | Non, tant que l’interrupteur est éteint. Une question de classe ou un support suffit. |
-| 10 | L’accueil de la scolarité traite-t-il les reports, alors que la planification les traite aussi à portée école ? | Oui pour la scolarité : c’est sa file du jour. La planification garde les reports de sa portée. Le partage exact reste à confirmer. |
+| 10 | L’accueil de la scolarité traite-t-il les reports, alors que la planification les traite aussi à portée école ? | **Tranchée par Q10 du plan UIX-14** : les demandes de report en attente vont en Scolarité, qui décide ; une fois acceptées et à replacer, en Planification. |
 
 ## Reprise sur le plan UIX-14 fusionné (24-25 déc., équipe 7)
 
@@ -34,3 +34,5 @@ Décision du chef du 24 déc. (Q-U2 = oui) : les maquettes sont reprises sur les
 | E9 · DIR sans « Écrire une annonce » (§ 4.6) | DIR | repris | `349b672f` |
 | E10 · questions 4 et 5 tranchées par Q12 et Q7 | QUESTIONS.md | repris | ce commit |
 | E11 · encart « Pourquoi ces blocs » après le `h1` | douze pages | repris | `183329ed` |
+| E12 · INT sur les blocs de l’Espace enseignant réduit | INT | repris | `66e32728` |
+| E13 · question 10 tranchée par Q10 | QUESTIONS.md | repris | ce commit |

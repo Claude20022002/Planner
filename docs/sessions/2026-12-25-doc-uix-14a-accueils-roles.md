@@ -5,7 +5,7 @@
 | Fait par | Équipe 7 (Claude, Opus 5.5, dans Cursor), sous le coordinateur « Coordination Cursor pour Planner » |
 | Chantier | UIX |
 | Dossier de travail | `..\travaux-planner\uix-14a-accueils` |
-| Dernier commit | celui de cette fiche ; les maquettes s'arrêtent à `84b4c621` |
+| Dernier commit | celui de cette fiche ; les maquettes s'arrêtent à `66e32728` |
 
 ## Objectif de la session
 
@@ -42,6 +42,11 @@ Points acceptés par le coordinateur : `.bandeau-portee` dans `commun.css` ; con
 
 Convention de E3 (acceptée) : dans les neuf applications sans bouton plein, toute la rangée d'actions passe en `bouton-texte` (lien, cible de 44 px), y compris le bouton secondaire, pour qu'il ne passe pas devant l'action. Les boutons des états vides, dans les blocs, sont laissés.
 
+Troisième passe, E12 et E13 (tranchés par le coordinateur selon la proposition) :
+
+- `66e32728` E12 : INT reprend les quatre blocs d'ENS (Aujourd'hui, Mes groupes, À faire, Mon service du mois), limités à ses séances, sans annonce ni écriture du cours.
+- Commit de cette fiche, E13 : QUESTIONS.md, question 10 tranchée par Q10 du plan ; tableau des écarts complété jusqu'à E13.
+
 ## Écart à l'inventaire
 
 - **Décompte de E2** : l'inventaire annonçait des mentions « prévu » dans huit maquettes (DIR 4, SCO 4, SAL 4, CPT 5, PLN 3, PED 2, VIE 2, OBS 1). Sa recherche comptait aussi « imprévu » et « heures prévues ». Les vrais blocs « prévu » n'étaient que dans DIR, SCO, CPT et VIE ; PED, PLN, SAL et OBS n'avaient rien à retirer. Décompte accepté par le coordinateur.
@@ -60,8 +65,9 @@ E7 à E11 : relevés en première passe, **tranchés par le coordinateur selon l
 
 | N° | Question | Proposition | État |
 |---|---|---|---|
-| E12 | INT garde ses blocs de #632 (Aujourd'hui, Service, Reports). Le plan veut l'Espace enseignant réduit : les blocs d'ENS, sans annonce ni écriture du cours (maquette 08 du plan) | Reprendre INT sur les quatre blocs d'ENS, limités à ses séances, en un commit | au coordinateur |
-| E13 | QUESTIONS.md, question 10 (reports entre SCO et PLN) : déjà tranchée par Q10 du plan (SCO décide, PLN replace) | La noter « tranchée par Q10 » | au coordinateur |
+| E12 | INT garde ses blocs de #632 (Aujourd'hui, Service, Reports). Le plan veut l'Espace enseignant réduit : les blocs d'ENS, sans annonce ni écriture du cours (maquette 08 du plan) | Reprendre INT sur les quatre blocs d'ENS, limités à ses séances, en un commit | tranchée par le coordinateur selon la proposition, reprise (`66e32728`) |
+| E13 | QUESTIONS.md, question 10 (reports entre SCO et PLN) : déjà tranchée par Q10 du plan (SCO décide, PLN replace) | La noter « tranchée par Q10 » | tranchée par le coordinateur selon la proposition, reprise (commit de cette fiche) |
+| E14 (au chef) | Les maquettes de #632 n'ont ni le menu de l'application (ses rubriques) ni le lien nommé « Applications » vers la grille, que le plan met en haut de chaque page (§ 4.1, § 4.5, RI-05) et que montrent ses maquettes ; « Tous les rôles » ne sert qu'à naviguer entre les maquettes. Non corrigé (consigne du coordinateur : pas de E14 dans cette session) | Ajouter, à la correction du chef ou dans une session suivante, le lien « Applications » et le menu de chaque application, d'après les rubriques du § 4.3 | au chef |
 | — | « Supports des cours » d'OBS | Laissé avec la note « en attente du chef » | au chef (point 4 de l'équipe 5) |
 
 ## État laissé
@@ -72,7 +78,7 @@ E7 à E11 : relevés en première passe, **tranchés par le coordinateur selon l
 ## Reste à faire, dans l'ordre
 
 1. Le coordinateur relit et pousse la branche, en une fois.
-2. Réponses du coordinateur sur E12 et E13.
+2. Réponse du chef sur E14.
 3. Réponse du chef au point 4 de l'équipe 5 (« Supports des cours » d'OBS).
 4. Correction des maquettes par le chef.
 
@@ -94,8 +100,8 @@ le plan docs/conception/interface/uix-14-ecrans-roles.md (§ 3, § 4.3, § 4.7),
 l'inventaire docs/conception/interface/uix-14/inventaire-ecrans-roles.md (§ 2),
 puis cette fiche (docs/sessions/2026-12-25-doc-uix-14a-accueils-roles.md).
 Fait : les douze maquettes de docs/maquettes/accueil-roles/ sont reprises sur les écarts E1 à E6
-(un commit par maquette, de b9a5127b à e86f68d9), puis sur E7 à E11 (de 183329ed à 84b4c621), QUESTIONS.md à jour.
-Reste : E12 (INT sur les blocs d'ENS) et E13 (question 10) attendent le coordinateur ; « Supports des cours »
+(un commit par maquette, de b9a5127b à e86f68d9), puis sur E7 à E13 (de 183329ed à 66e32728, et le commit de la fiche), QUESTIONS.md à jour.
+Reste : E12 et E13 sont repris ; E14 (menu de l'application, lien « Applications ») attend le chef ; « Supports des cours »
 d'OBS attend le chef (point 4 de l'équipe 5) ; ensuite, le chef corrige les maquettes.
 Règles : n'écrire que dans docs/maquettes/accueil-roles/ et sa fiche ; rien hors du plan validé ;
 questions numérotées avec proposition ; contrôles Playwright à 1 280 et 390 px, captures hors du dépôt,
