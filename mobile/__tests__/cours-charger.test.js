@@ -19,6 +19,11 @@ jest.mock('../src/api/donnees', () => ({
   chargerEspaceCours: jest.fn(),
   chargerSondages: jest.fn(),
   chargerDocumentsCours: jest.fn(),
+  chargerSeances: jest.fn(async () => ({ seances: [] })),
+}));
+jest.mock('../src/api/ficheCours', () => ({
+  chargerEnseignantsCours: jest.fn(async () => [{ id_user: 8, prenom: 'Ada', nom: 'Martin' }]),
+  chargerAnnoncesCours: jest.fn(async () => ({ annonces: [{ id: 9, titre: 'Salle changée', date: '2026-12-08T09:00:00Z' }] })),
 }));
 
 const { ErreurApi } = require('../src/api/client');
@@ -84,7 +89,9 @@ test('sans réseau, le cours vient de sa copie : titres et poids, sans sondage',
   const copie = await lireCours(cours, new Date('2026-12-10T10:00:00Z'));
   expect(copie.horsLigne).toBe(true);
   expect(copie.espaces[0].sections[0].supports[0]).toMatchObject({ titre: 'Support fictif', taille: 1024 });
-  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['documents', 'espaces', 'nouveaute']);
+  expect(copie.enseignants).toEqual([{ id_user: 8, prenom: 'Ada', nom: 'Martin' }]);
+  expect(copie.annonces[0].titre).toBe('Salle changée');
+  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'documents', 'enseignants', 'espaces', 'nouveaute', 'seances']);
   expect(JSON.stringify(mockMemoire.get('cours.2'))).not.toMatch(/sondage|question/i);
 });
 

@@ -8,13 +8,12 @@ import {
     Alert,
     Snackbar,
     Divider,
-    Avatar,
-    IconButton,
 } from '@mui/material';
-import { PhotoCamera } from '@mui/icons-material';
 import DashboardLayout from '../components/layouts/DashboardLayout';
 import AbonnementAgenda from '../components/agenda/AbonnementAgenda';
 import Apparence from '../components/parametres/Apparence';
+import PhotoCompte from '../components/parametres/PhotoCompte';
+import FicheEnseignant from '../components/parametres/FicheEnseignant';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -149,90 +148,16 @@ export default function Parametres() {
                             Informations personnelles
                         </Typography>
                         
-                        {/* Avatar */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                            <Avatar
-                                src={avatarPreview}
-                                sx={{ width: 100, height: 100 }}
-                            >
-                                {user?.prenom?.[0]?.toUpperCase()}
-                            </Avatar>
-                            <Box>
-                                <input
-                                    accept="image/*"
-                                    style={{ display: 'none' }}
-                                    id="avatar-upload"
-                                    type="file"
-                                    ref={fileInputRef}
-                                    onChange={(e) => {
-                                        const file = e.target.files[0];
-                                        if (file) {
-                                            // Vérifier la taille (max 2MB)
-                                            if (file.size > 2 * 1024 * 1024) {
-                                                setError('L\'image est trop grande. Taille maximale : 2MB');
-                                                return;
-                                            }
-                                            
-                                            // Vérifier le type
-                                            if (!file.type.startsWith('image/')) {
-                                                setError('Le fichier doit être une image');
-                                                return;
-                                            }
-                                            
-                                            // Compresser et convertir en base64
-                                            const reader = new FileReader();
-                                            reader.onloadend = () => {
-                                                const img = new Image();
-                                                img.onload = () => {
-                                                    // Créer un canvas pour redimensionner l'image
-                                                    const canvas = document.createElement('canvas');
-                                                    const maxWidth = 300;
-                                                    const maxHeight = 300;
-                                                    let width = img.width;
-                                                    let height = img.height;
-                                                    
-                                                    // Calculer les nouvelles dimensions en gardant le ratio
-                                                    if (width > height) {
-                                                        if (width > maxWidth) {
-                                                            height *= maxWidth / width;
-                                                            width = maxWidth;
-                                                        }
-                                                    } else {
-                                                        if (height > maxHeight) {
-                                                            width *= maxHeight / height;
-                                                            height = maxHeight;
-                                                        }
-                                                    }
-                                                    
-                                                    canvas.width = width;
-                                                    canvas.height = height;
-                                                    
-                                                    // Dessiner l'image redimensionnée
-                                                    const ctx = canvas.getContext('2d');
-                                                    ctx.drawImage(img, 0, 0, width, height);
-                                                    
-                                                    // Convertir en base64 avec compression JPEG (qualité 0.8)
-                                                    const base64String = canvas.toDataURL('image/jpeg', 0.8);
-                                                    formik.setFieldValue('avatar_url', base64String);
-                                                    setAvatarPreview(base64String);
-                                                };
-                                                img.onerror = () => {
-                                                    setError('Erreur lors du chargement de l\'image');
-                                                };
-                                                img.src = reader.result;
-                                            };
-                                            reader.readAsDataURL(file);
-                                        }
-                                    }}
-                                />
-                                <IconButton color="primary" onClick={() => fileInputRef.current?.click()} aria-label={t('common.changerPhoto')}>
-                                    <PhotoCamera />
-                                </IconButton>
-                                <Typography variant="caption" display="block" sx={{ mt: 1 }}>
-                                    Cliquez pour changer votre photo de profil
-                                </Typography>
-                            </Box>
-                        </Box>
+                        <PhotoCompte
+                            apercu={avatarPreview}
+                            prenom={user?.prenom}
+                            fichierRef={fileInputRef}
+                            onPhoto={(dataUrl) => {
+                                formik.setFieldValue('avatar_url', dataUrl);
+                                setAvatarPreview(dataUrl);
+                            }}
+                            onErreur={setError}
+                        />
                         
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 3 }}>
                             <TextField
@@ -328,6 +253,8 @@ export default function Parametres() {
                         </Box>
                     </form>
                 </Paper>
+
+                {user?.role === 'enseignant' ? <FicheEnseignant user={user} /> : null}
 
                 <Apparence />
 

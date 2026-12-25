@@ -14,6 +14,7 @@ import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
 import { sonderAbsences } from '../../etudes/justificatifsC';
 import PhotoProfil from '../../compte/PhotoProfil';
 import { textesCompte } from '../../compte/textes';
+import { textesFiche } from '../../compte/ficheTextes';
 import { changerLangue } from '../../i18n';
 import { MODES, usePreferenceTheme, useTheme } from '../../theme';
 import { ajouterAuCalendrier } from '../../agenda';
@@ -64,6 +65,7 @@ export default function Compte() {
   const router = useRouter();
   const { preference, changer } = usePreferenceTheme();
   const textes = textesCompte(i18n.language);
+  const fiche = textesFiche(i18n.language);
   const [erreurAgenda, setErreurAgenda] = useState(false);
   const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
@@ -149,7 +151,15 @@ export default function Compte() {
           <GroupeCarriere key={utilisateur?.id_user ?? 'aucun'} idUser={utilisateur?.id_user} textes={textes} langue={i18n.language} />
         </Bloc>
 
-        <Bloc rang={5}>
+        {utilisateur?.role === 'enseignant' ? (
+          <Bloc rang={5}>
+            <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+              <LigneLien titre={fiche.compteTitre} aide={fiche.compteAide} onPress={() => router.push('/compte/fiche-enseignant')} />
+            </View>
+          </Bloc>
+        ) : null}
+
+        <Bloc rang={6}>
           {absencesOuvertes ? (
             <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
               <LigneLien titre={t('app.justificatifs.compteTitre')} aide={t('app.justificatifs.compteAide')} onPress={() => router.push('/etudes/absences')} />
@@ -157,7 +167,7 @@ export default function Compte() {
           ) : null}
         </Bloc>
 
-        <Bloc rang={6}>
+        <Bloc rang={7}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <LigneLien
               titre={t('app.compte.agendaAjouter')}
@@ -168,13 +178,13 @@ export default function Compte() {
           </View>
         </Bloc>
 
-        <Bloc rang={7}>
+        <Bloc rang={8}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
           </View>
         </Bloc>
 
-        <Bloc rang={8}>
+        <Bloc rang={9}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
               <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>

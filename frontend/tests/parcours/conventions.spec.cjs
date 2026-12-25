@@ -9,10 +9,12 @@
  * La convention signée reste en base : c'est la règle du module, une signée ne se supprime pas. La
  * base des parcours est recréée à chaque passage (serveur.mjs), et le nom d'entreprise porte un
  * suffixe tiré au sort pour qu'un --repeat-each ne mélange pas deux passages.
+ * UIX-03, vague 2 (complément) : la page passe l'audit axe-core côté étudiante et côté
+ * administration, convention déposée ; monStage n'auditait que la fenêtre de déclaration.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, enTeteCsrf } = require("./outils.cjs");
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require("./outils.cjs");
 
 // Trois connexions à la suite
 test.setTimeout(120_000);
@@ -55,6 +57,7 @@ test("une convention écrite par l'étudiante est déposée, signée, et ne se m
   // Déposée, elle attend : plus de correction, plus de suppression
   await expect(carte(etu).getByRole("button", { name: "Modifier" })).toHaveCount(0);
   await expect(carte(etu).getByRole("button", { name: "Supprimer" })).toHaveCount(0);
+  await verifierAxe(etu);
 
   // 3. L'administration la retrouve et la signe
   const adm = await (await browser.newContext()).newPage();
@@ -64,6 +67,7 @@ test("une convention écrite par l'étudiante est déposée, signée, et ne se m
   await expect(carte(adm).getByText("Déposée", { exact: true })).toBeVisible();
   // L'administration voit à qui est la convention : c'est ce qui la distingue dans sa liste
   await expect(carte(adm).getByText(`Étudiant : ${etudiants[1].prenom} ${etudiants[1].nom}`, { exact: true })).toBeVisible();
+  await verifierAxe(adm);
   await carte(adm).getByRole("button", { name: "Signer", exact: true }).click();
   await expect(adm.getByText("Convention signée.")).toBeVisible();
   await expect(carte(adm).getByText("Signée", { exact: true })).toBeVisible();

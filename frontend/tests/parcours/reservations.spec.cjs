@@ -2,9 +2,10 @@
  * Parcours « réservation d'une salle » (retours du 21 octobre, lot R-5) : seule l'administration
  * réserve, d'abord pour un événement. Le formulaire part sur « Événement », la salle est
  * obligatoire, et la réservation passe du premier coup, en soirée, hors des cours.
+ * UIX-03, vague 2 (page 4) : la liste, avec la réservation créée, passe l'audit axe-core.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test("réservation : l'administration réserve une salle pour un événement", async ({ page }) => {
   const { admin, motDePasse, seanceFixe } = lireDonnees();
@@ -29,4 +30,5 @@ test("réservation : l'administration réserve une salle pour un événement", a
   // La liste s'ouvre sur « À venir », où la réservation figure
   await expect(page.getByRole("button", { name: "À venir", pressed: true })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Conférence métiers" })).toContainText(seanceFixe.salle);
+  await verifierAxe(page);
 });

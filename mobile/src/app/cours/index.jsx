@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import CarteCours from '../../cours/CarteCours';
+import { nomsEnseignants } from '../../cours/ficheCours';
 import { textesCours } from '../../cours/textes';
+import { dateLongue } from '../../etudes/format';
+import { heure } from '../../quand';
 import { useListeCours } from '../../cours/useCours';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import { useTheme } from '../../theme';
@@ -50,7 +53,17 @@ export default function MesCours() {
               {cours.map((c, index) => (
                 <Fragment key={c.id_cours}>
                   {index > 0 ? <View className="mx-4 border-t border-filet" /> : null}
-                  <CarteCours cours={c} nouveau={nouveaux.has(c.id_cours)} resume={resumes?.[c.id_cours]} tx={tx} onPress={() => ouvrir(c)} />
+                  <CarteCours
+                    cours={c}
+                    nouveau={nouveaux.has(c.id_cours)}
+                    sousTitre={[
+                      nomsEnseignants(c.enseignants).join(', '),
+                      c.prochaine_seance ? [dateLongue(c.prochaine_seance.date, i18n.language), heure(c.prochaine_seance.heure_debut, i18n.language), c.prochaine_seance.salle].filter(Boolean).join(', ') : '',
+                      resumes?.[c.id_cours] ? tx.resume(resumes[c.id_cours]) : '',
+                    ].filter(Boolean).join(' · ')}
+                    tx={tx}
+                    onPress={() => ouvrir(c)}
+                  />
                 </Fragment>
               ))}
             </View>
