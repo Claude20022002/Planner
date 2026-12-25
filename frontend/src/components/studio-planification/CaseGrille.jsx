@@ -13,7 +13,7 @@ const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 
 
 function CaseGrille({
   laCase, actif, refDe, surFocus, choisir, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail,
-  peutEcrire, saisie, onSaisir, onDeposer,
+  peutEcrire, saisie, onSaisir, onDeposer, onMenu,
 }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const cle = laCase && `c${laCase.date}|${laCase.ligne}`;
@@ -25,6 +25,15 @@ function CaseGrille({
   const deposerIci = () => {
     if (peutEcrire && choisie && laCase && onDeposer) onDeposer(laCase, verdict);
   };
+  const menuDeLaCarte = (e, auClavier = false) => {
+    if (!peutEcrire || !onMenu) return false;
+    const ancre = e.target.closest('[data-seance]');
+    const seance = ancre && laCase?.seances.find((s) => String(s.id_affectation) === ancre.dataset.seance);
+    if (!seance) return false;
+    e.preventDefault();
+    onMenu(seance, ancre, auClavier ? null : { top: e.clientY, left: e.clientX });
+    return true;
+  };
   const caseRendue = (
     <Box
       role="gridcell"
@@ -34,13 +43,17 @@ function CaseGrille({
       tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
       aria-keyshortcuts={focusable ? 'Enter Shift+F10' : undefined}
-      onKeyDown={ici.length ? (e) => {
-        if (e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+      onContextMenu={peutEcrire ? menuDeLaCarte : undefined}
+      onKeyDown={(e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const raccourciMenu = (e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu';
+        if (raccourciMenu && menuDeLaCarte(e, true)) return;
+        if (!ici.length || e.target !== e.currentTarget) return;
         if ((e.key === 'F10' && e.shiftKey) || (!peutEcrire && e.key === 'Enter' && !e.shiftKey)) {
           e.preventDefault();
           ouvrir();
         }
-      } : undefined}
+      }}
       onClick={() => {
         if (peutEcrire && choisie && laCase) deposerIci();
         else if (ici.length) ouvrir();

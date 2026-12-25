@@ -5,6 +5,7 @@
 export default {
   titre: 'Studio de planification',
   menu: 'Studio de planification',
+  menuSeance: { titre: 'Actions de la séance', deplacer: 'Déplacer vers…', salle: 'Changer de salle' },
   zones: { bandeau: 'Semaine affichée', grille: 'Grille de la semaine' },
   vue: {
     type: 'Afficher',

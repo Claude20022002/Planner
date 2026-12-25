@@ -2,6 +2,7 @@
 export default {
   titre: 'Planning studio',
   menu: 'Planning studio',
+  menuSeance: { titre: 'Session actions', deplacer: 'Move to…', salle: 'Change room' },
   zones: { bandeau: 'Week shown', grille: 'Week grid' },
   vue: {
     type: 'Show',
