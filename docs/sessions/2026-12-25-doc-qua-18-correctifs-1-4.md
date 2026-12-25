@@ -12,16 +12,16 @@
 
 | Commit | Contenu |
 |---|---|
-| `cc7d3910` | Relecture du PDF publié de la 1.4 : 31 erreurs (1 bloquante, 12 majeures, 18 mineures). |
-| `3aeba310` | Plan court des corrections. |
-| `a7c8ae0e` | Plan : le point 2 est limité au cahier. Relecture : F6 sans nom de service. |
-| `c8e71f8f` | Chaîne de génération : flottants, légendes « Tableau », annexes en chapitres d'annexe, figure 8.1 en pleine page, largeurs de colonnes lues dans le Markdown, coupures du code, état décrit sur la couverture, état des modules avant la conclusion de la partie 6. |
-| `5735aa13` | `routes-api.mjs` lit le préfixe dans `backend/app.js` et contrôle que chaque fichier monté a un préfixe (F5). Légendes des deux tableaux produits (R13). |
-| `98abe927` | Huit captures recadrées sur la partie utile de l'écran. |
-| `50f72c70` | Texte : faits lus à `9af441bb` (migrations, application mobile de l'enseignant, § 9.6, moteur, E6b, source de l'annexe D), service voisin, structure des parties 6 et 12, largeurs des tableaux, ligne 1.4.1 du suivi des révisions. |
-| `acb48b5b` | Largeurs de colonnes de l'annexe E. |
-| `df972c77` | Mise en page, après la relecture du premier PDF : titres « Annexe A », titres alignés à gauche, en-têtes des chapitres non numérotés et des annexes à titre long, hauteur d'une figure Mermaid réglable, largeurs du tableau 6.8. |
-| `e5539ab5` | Texte, après la relecture du premier PDF : section 6.6.2 et heures de la figure 6.3, messages de la figure 8.5, hauteur de la figure 10.1, préfixe lu dans `app.js` (texte de l'annexe E). |
+| `bd7471d7` | Relecture du PDF publié de la 1.4 : 31 erreurs (1 bloquante, 12 majeures, 18 mineures). |
+| `d1db7638` | Plan court des corrections. |
+| `e62b34dd` | Plan : le point 2 est limité au cahier. Relecture : F6 sans nom de service. |
+| `b9d84c4b` | Chaîne de génération : flottants, légendes « Tableau », annexes en chapitres d'annexe, figure 8.1 en pleine page, largeurs de colonnes lues dans le Markdown, coupures du code, état décrit sur la couverture, état des modules avant la conclusion de la partie 6. |
+| `a80f5e3a` | `routes-api.mjs` lit le préfixe dans `backend/app.js` et contrôle que chaque fichier monté a un préfixe (F5). Légendes des deux tableaux produits (R13). |
+| `ce5d9b80` | Huit captures recadrées sur la partie utile de l'écran. |
+| `a95469be` | Texte : faits lus à `9af441bb` (migrations, application mobile de l'enseignant, § 9.6, moteur, E6b, source de l'annexe D), service voisin, structure des parties 6 et 12, largeurs des tableaux, ligne 1.4.1 du suivi des révisions. |
+| `b9113bf2` | Largeurs de colonnes de l'annexe E. |
+| `45c8d714` | Mise en page, après la relecture du premier PDF : titres « Annexe A », titres alignés à gauche, en-têtes des chapitres non numérotés et des annexes à titre long, hauteur d'une figure Mermaid réglable, largeurs du tableau 6.8. |
+| `a613c9ae` | Texte, après la relecture du premier PDF : section 6.6.2 et heures de la figure 6.3, messages de la figure 8.5, hauteur de la figure 10.1, préfixe lu dans `app.js` (texte de l'annexe E). |
 
 ## Vérifié
 
@@ -35,7 +35,7 @@
   - aucun lien interne cassé (177) ;
   - aucun reste de Markdown ;
   - les deux légendes produites figurent dans la liste des tableaux.
-- Corrigés depuis cette relecture, mais **non vérifiés dans un PDF** (dernier lot `df972c77`, `e5539ab5`) :
+- Corrigés depuis cette relecture, mais **non vérifiés dans un PDF** (dernier lot `45c8d714`, `a613c9ae`) :
   - « Chapitre A » au lieu de « Annexe A » ;
   - titre de l'annexe B coupé ;
   - en-tête de page de la p. 8 et de l'annexe D ;
