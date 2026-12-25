@@ -74,7 +74,9 @@ export const SOI_1 = [
     },
     {
         categorie: "soi",
-        raison: "droit planning.lire exigé par exigerLectureStudio (enveloppe de exigerDroit), puis portée de la vue",
+        raison: "droit planning.lire exigé par exigerLectureStudio (enveloppe de exigerDroit), puis portée de la vue ; "
+            + "vue=ecole (EDT-09 P1-0, tableau du jour) : liste sans 404, toutes les salles, groupes, enseignants et cours "
+            + "dans la portée du lecteur (conditionPortee)",
         routes: [
             "GET /api/studio-planification/semaine",
             "GET /api/studio-planification/indicateurs",
