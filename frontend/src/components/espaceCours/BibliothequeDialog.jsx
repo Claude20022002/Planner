@@ -13,7 +13,7 @@ const ATTENTE_MS = 350;
 export function LigneBibliotheque({ document: doc, enCours, onEpingler }) {
   const { t } = useTranslation();
   return (
-    <ListItem divider sx={{ textAlign: 'start', paddingInlineEnd: 14 }}>
+    <ListItem divider sx={{ textAlign: 'start' }}>
       <ListItemText
         sx={{ flex: 1, textAlign: 'start' }}
         primary={doc.titre}

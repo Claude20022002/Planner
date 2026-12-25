@@ -45,12 +45,24 @@ const nomsDesBoutons = (html) => [...html.matchAll(/<button[^>]*aria-label="([^"
 
 test('en rtl, les actions de la Bibliothèque suivent le flux, sans ancrage physique', () => {
   const html = rendu();
-  assert.match(html, /padding-inline-end:112px/);
   for (const regle of html.match(/\{[^}]*text-align:left[^}]*\}/g) ?? []) {
     assert.ok(regle.lastIndexOf('text-align:start') > regle.lastIndexOf('text-align:left'), regle);
   }
-  // pr: 14 valait padding-right:112px ; MUI écrit encore padding-right dans les boutons.
-  for (const interdit of [/MuiListItemSecondaryAction/, /[;{]right:16px/, /padding-right:48px/, /padding-right:112px/]) {
+  // Plus de réserve pour l'action : ni 112, 72 ou 32 px, ni l'ancrage de secondaryAction.
+  // MUI écrit encore padding-right dans les styles de base des boutons.
+  for (const interdit of [
+    /MuiListItemSecondaryAction/,
+    /[;{]right:16px/,
+    /padding-right:48px/,
+    /padding-right:112px/,
+    /padding-right:72px/,
+    /padding-right:32px/,
+    /padding-inline-end:112px/,
+    /padding-inline-end:72px/,
+    /padding-inline-end:32px/,
+    /margin-right:32px/,
+    /margin-inline-end:32px/,
+  ]) {
     assert.doesNotMatch(html, interdit, String(interdit));
   }
 });
