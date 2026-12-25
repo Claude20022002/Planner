@@ -1,5 +1,5 @@
-// Rôle : une classe de l'enseignant (MOB-23, lot 1 ; MOB-16, lots 1a et 2) : Supports, Annonces, Élèves, Fil ; « accès perdu » sur 403 ou 404 ;
-// ouverte sur une partie par l'adresse (`?partie=annonces&ecrire=1`).
+// Rôle : une classe de l'enseignant (MOB-23, lot 1 ; MOB-16, lots 1a, 2 et 4) : Supports, Annonces, Élèves, Fil, et Questions si le serveur
+// laisse l'enseignant répondre ; « accès perdu » sur 403 ou 404 ; ouverte sur une partie par l'adresse (`?partie=annonces&ecrire=1`).
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -14,6 +14,8 @@ import PartieAnnoncesClasse from '../../classes/PartieAnnoncesClasse';
 import PartieEleves from '../../classes/PartieEleves';
 import PartieFil from '../../classes/PartieFil';
 import PartieSupportsEnseignant from '../../classes/PartieSupportsEnseignant';
+import { lireDroitsQuestions } from '../../enseignant/questions/api';
+import PartieQuestions from '../../enseignant/questions/PartieQuestions';
 import Parties from '../../cours/Parties';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
@@ -23,7 +25,7 @@ const idsDe = (classe) => {
   return { idCours: cours, idGroupe: groupe };
 };
 
-const PARTIES = ['supports', 'annonces', 'eleves', 'fil'];
+const PARTIES = ['supports', 'annonces', 'eleves', 'fil', 'questions'];
 
 export default function UneClasse() {
   const { t } = useTranslation();
@@ -37,6 +39,7 @@ export default function UneClasse() {
   const [toutes, setToutes] = useState([]);
   const [eleves, setEleves] = useState([]);
   const [lecture, setLecture] = useState(null);
+  const [questions, setQuestions] = useState(false);
   // Seule la dernière demande s'affiche : une réponse en retard (classe quittée, rechargement relancé) est ignorée
   const appels = useRef(dernierAppel()).current;
 
@@ -49,6 +52,11 @@ export default function UneClasse() {
     setLecture(null);
     // Les cibles disent si le groupe est publiable ; illisibles, elles ne bloquent rien (le serveur tranche à l'envoi)
     chargerCibles().then(setCibles, () => setCibles(undefined));
+    // La partie Questions n'existe que si le serveur laisse répondre ; un refus (403, 404) ou un échec la cache, sans message
+    lireDroitsQuestions(idCours, idGroupe).then(
+      (droits) => { if (appels.estDernier(numero)) setQuestions(droits?.peut_repondre === true); },
+      () => { if (appels.estDernier(numero)) setQuestions(false); },
+    );
     Promise.all([
       chargerEspace(idCours, idGroupe),
       chargerEleves(idCours, idGroupe),
@@ -69,6 +77,8 @@ export default function UneClasse() {
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   const reste = Math.max(0, PLAFOND_COURRIELS - courrielsDuJour(toutes));
+  // Questions demandées par l'adresse mais pas (ou pas encore) permises : on montre Supports
+  const vue = partie === 'questions' && !questions ? 'supports' : partie;
   const titre = espace?.classe ? `${espace.classe.nom_cours} · ${espace.classe.nom_groupe}` : t('app.classes.titre');
 
   return (
@@ -84,16 +94,18 @@ export default function UneClasse() {
               { cle: 'annonces', libelle: t('app.classes.parties.annonces') },
               { cle: 'eleves', libelle: t('app.classes.parties.eleves') },
               { cle: 'fil', libelle: t('app.classes.parties.fil') },
+              ...(questions ? [{ cle: 'questions', libelle: t('app.questionsClasse.partie') }] : []),
             ]}
-            active={partie}
+            active={vue}
             onChoisir={setPartie}
             libelle={titre}
           />
           <ScrollView>
-            {partie === 'supports' ? <PartieSupportsEnseignant idCours={idCours} idGroupe={idGroupe} espace={espace} lecture={null} onReessayer={charger} /> : null}
-            {partie === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} groupe={groupePublie(cibles, idGroupe)} nomGroupe={espace?.classe?.nom_groupe} ouvertAuDepart={ecrire === '1'} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
-            {partie === 'eleves' ? <PartieEleves eleves={eleves} lecture={null} onReessayer={charger} /> : null}
-            {partie === 'fil' ? <PartieFil espace={espace} /> : null}
+            {vue === 'supports' ? <PartieSupportsEnseignant idCours={idCours} idGroupe={idGroupe} espace={espace} lecture={null} onReessayer={charger} /> : null}
+            {vue === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} groupe={groupePublie(cibles, idGroupe)} nomGroupe={espace?.classe?.nom_groupe} ouvertAuDepart={ecrire === '1'} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
+            {vue === 'eleves' ? <PartieEleves eleves={eleves} lecture={null} onReessayer={charger} /> : null}
+            {vue === 'fil' ? <PartieFil espace={espace} /> : null}
+            {vue === 'questions' ? <PartieQuestions idCours={idCours} idGroupe={idGroupe} /> : null}
           </ScrollView>
         </>
       ) : null}
