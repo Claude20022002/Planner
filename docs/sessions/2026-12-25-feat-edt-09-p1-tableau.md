@@ -47,6 +47,15 @@ Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources �
 | 1 | P1-0 (`vue=ecole` : salles vides, département des enseignants) | le coordinateur la présente au chef | **accord explicite du chef attendu avant le pas 4** |
 | 4, 6, 8 | Plein écran, inscription i18n, banc | réponses du coordinateur (12 h 54) | réglées |
 
+## Point de sécurité à juger par l'équipe 6 (P1-0)
+
+`GET /api/studio-planification/semaine?vue=ecole&semaine=` (commits `372840ab4` et `c5bfcc50f`), lue par le coordinateur selon ADM-01, § 8.2 (message de 15 h 12) :
+
+- **La vue de l'école est une liste** : jamais de 404, et rien hors de la portée dans les libellés. On y trouve toutes les salles, même vides. Les groupes (avec leurs ancêtres), les enseignants (avec leur département) et les cours suivent la portée du lecteur (`conditionPortee`, droit `planning.lire`, rôles de `exigerLectureStudio`).
+- **Le 404 des vues groupe et enseignant ne change pas.**
+- **Le jeu en identifiants est celui de toute l'école, comme les autres vues.**
+- **À confirmer** par l'équipe 6 à sa relecture, avant la PR.
+
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 P1 → en cours. Pas 1 et 2 faits, sur 7.
