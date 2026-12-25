@@ -19,7 +19,7 @@
 - Test ciblé dans Chrome avec le thème MUI. Les chargements successifs affichent les images dans l'ordre A, B, A. Aucune illustration n'est rendue sur téléphone, y compris après rechargement.
 - Choix initial et repli lorsque le stockage est inaccessible contrôlés séparément.
 - Compilation de production réussie. Chrome, sur les fichiers compilés et avec API simulée, a vérifié le thème sombre, le mouvement réduit, la soumission de connexion et la navigation vers la récupération. Sur mobile, aucun WebP d’illustration demandé et aucun débordement horizontal.
-- Suite unitaire initiale : 551 réussites sur 558. Les sept échecs signalaient le paquet d'icônes MUI encore en cours d'installation. La compilation et la recette Chrome ci-dessus ont ensuite réussi. La relance unitaire ciblée est en cours.
+- Suite unitaire initiale : 551 réussites sur 558. Les sept échecs signalaient le paquet d'icônes MUI encore en cours d'installation. Après installation, la relance ciblée a réussi les sept tests concernés et les quatre tests de redirection, soit onze succès sur onze.
 
 ## État laissé
 
