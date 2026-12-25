@@ -44,6 +44,7 @@ const fr = {
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
       classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs élèves' },
       direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
+      service: { titre: 'Mon service', aide: 'Services proposés, disponibilités, vœux et reports' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -800,6 +801,7 @@ const en = {
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
       classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
       direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
+      service: { titre: 'My teaching', aide: 'Proposed assignments, availability, wishes and rescheduling' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
