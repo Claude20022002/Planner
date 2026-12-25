@@ -1,29 +1,58 @@
-/** Catalogue d'interface construit exclusivement depuis les rubriques déjà autorisées. */
-const GROUPES = [
-  ['planning', 'calendar', ['nav.planning']],
-  ['pedagogie', 'school', ['nav.programs', 'nav.groups', 'nav.courses', 'nav.teaching', 'nav.myClasses', 'nav.myCourses',
-    'evaluations.titreMaquette', 'evaluations.titreGestion', 'evaluations.titreJury', 'evaluations.titreSaisie', 'evaluations.titreResultats']],
-  ['personnes', 'people', ['nav.users', 'nav.securityLog', 'nav.teachers', 'nav.students']],
-  ['etablissement', 'settings', ['nav.calendar', 'nav.campus', 'nav.rooms', 'nav.slots', 'nav.planningSettings', 'nav.identity']],
-  ['annonces', 'campaign', ['nav.announcements']],
-  ['activites', 'quiz', ['nav.myQuizzes', 'nav.takeQuiz', 'nav.games']],
-  ['bibliotheque', 'library', ['nav.library']],
-  ['projets', 'school', ['projetsFiliere.titre']],
+/**
+ * Catalogue des douze applications par rôle (ADM-01 lot d, § 4.2 du plan ; UIX-14 § 4.3 et 4.6) : chaque
+ * application a son rôle propriétaire ; elle est visible si au moins une de ses rubriques l'est, et une
+ * rubrique l'est si les droits du compte ouvrent sa page (même table que la garde, DROITS_PAGES).
+ * Données et calculs seuls, sans JSX : les rubriques et leurs icônes sont dans layouts/navigation/.
+ */
+import { DROITS_PAGES } from '../layouts/navigation/droitsPages.js';
+import { aRole, regleSatisfaite } from '../../utils/droits.js';
+
+/** Les douze applications, dans l'ordre de la grille : [identifiant, rôle ou rôles propriétaires]. */
+export const APPLICATIONS = [
+  ['systeme', 'admin_systeme'],
+  ['direction', 'direction'],
+  ['scolarite', 'scolarite'],
+  ['pedagogie', 'resp_pedagogique'],
+  ['planification', 'resp_planification'],
+  ['salles', 'resp_salles'],
+  ['comptabilite', 'comptabilite'],
+  ['enseignant', ['enseignant', 'intervenant']],
+  ['bibliotheque', 'resp_pedagogique'],
+  ['etudiant', 'etudiant'],
+  ['vie_scolaire', 'vie_scolaire'],
+  ['observation', 'observateur'],
 ];
 
-/** Classe une rubrique existante, avec repli planning pour toute rubrique non spécialisée. */
-export const groupeDeRubrique = (cle) => GROUPES.find((g) => g[2].includes(cle))?.[0] ?? 'planning';
+/** Règle de la page d'une adresse : la sienne, ou celle de sa route à paramètres (« /evaluations/gestion/:id? »). */
+export const regleDeLaPage = (chemin) => {
+  const motif = Object.keys(DROITS_PAGES).find((cle) => cle === chemin || cle.startsWith(`${chemin}/:`));
+  return motif ? DROITS_PAGES[motif] : undefined;
+};
 
-/** Chaque rubrique reste présente une seule fois ; aucun rôle ou droit n'est ajouté ici. */
-export const construireApplications = (sections) => GROUPES.map(([id, icone]) => {
+/**
+ * Une rubrique est-elle visible pour ce compte ? Sa règle propre (`regle`) quand la page sert plusieurs
+ * publics, sinon celle de sa page ; `si(user, contexte)` ajoute une condition (fonction allumée, accès réel).
+ */
+export const rubriqueVisible = (user, rubrique, contexte = {}) =>
+  (!rubrique.si || rubrique.si(user, contexte)) && regleSatisfaite(user, rubrique.regle ?? regleDeLaPage(rubrique.path));
+
+/**
+ * Applications du compte : celles dont il a le rôle propriétaire d'abord, puis les autres, dans l'ordre du
+ * tableau. Une adresse n'apparaît qu'une fois dans la grille, dans la première application qui la porte.
+ * `rubriques` : liste de { app, key, path, aussi?, icon?, regle?, si? }.
+ */
+export const construireApplications = (user, rubriques, contexte = {}) => {
+  const proprietaire = ([, roles]) => [].concat(roles).some((role) => aRole(user, role));
+  const ordre = [...APPLICATIONS.filter(proprietaire), ...APPLICATIONS.filter((a) => !proprietaire(a))];
   const vues = new Set();
-  const rubriques = sections.flatMap((s) => s.items).filter((item) => {
-    if (groupeDeRubrique(item.key) !== id || vues.has(item.path)) return false;
-    vues.add(item.path);
-    return true;
-  });
-  return { id, icone, rubriques, chemin: rubriques[0]?.path };
-}).filter((app) => app.rubriques.length);
+  return ordre.map(([id]) => {
+    const liste = rubriques.filter((r) => r.app === id && !vues.has(r.path) && rubriqueVisible(user, r, contexte));
+    liste.forEach((r) => vues.add(r.path));
+    // eslint-disable-next-line no-unused-vars
+    const affichees = liste.map(({ app, regle, si, ...reste }) => reste);
+    return { id, icone: id, rubriques: affichees, chemin: affichees[0]?.path };
+  }).filter((app) => app.rubriques.length);
+};
 
 const normaliser = (texte) => String(texte ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
 

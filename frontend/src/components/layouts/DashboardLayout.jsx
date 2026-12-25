@@ -29,9 +29,10 @@ import OngletsDuBas from './OngletsDuBas';
 import MenuApplication from '../applications/MenuApplication';
 import CompteApplications from '../applications/CompteApplications';
 import DecorApplications from '../applications/DecorApplications';
-import { construireApplications, trouverApplication } from '../applications/catalogue';
-import { bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
+import { trouverApplication } from '../applications/catalogue';
+import { applicationsDe, bottomTabsFor, cleDuTitre, navigationFor } from './navigation';
 import { useAuth } from '../../contexts/AuthContext';
+import { aDroit, aRole, pageOuverte } from '../../utils/droits';
 import { notificationAPI } from '../../services/api';
 import useTitreOnglet from '../../hooks/useTitreOnglet';
 
@@ -78,14 +79,18 @@ function ContenuDashboard({ children }) {
   const [unread, setUnread] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // Ce que montre la coquille se lit dans les droits et les rôles du compte (ADM-01 lot d), jamais dans `role`
   const role = user?.role;
   const navigation = useMemo(() => navigationFor(user), [user]);
-  const applications = useMemo(() => construireApplications(navigation), [navigation]);
+  const applications = useMemo(() => applicationsDe(user), [user]);
   const application = trouverApplication(applications, location.pathname);
   const accueilApplications = location.pathname === '/applications';
-  const afficherNavigationAdmin = role === 'admin' && (accueilApplications || location.pathname === '/dashboard/admin');
-  const bottomTabs = useMemo(() => bottomTabsFor(role), [role]);
-  const showBottomTabs = !accueilApplications && !isDesktop && (role === 'etudiant' || role === 'enseignant');
+  const afficherNavigationAdmin = pageOuverte(user, '/dashboard/admin') && (accueilApplications || location.pathname === '/dashboard/admin');
+  const bottomTabs = useMemo(() => bottomTabsFor(user), [user]);
+  const showBottomTabs = !accueilApplications && !isDesktop && bottomTabs.length > 0;
+  const tableauPersonnel = aRole(user, 'enseignant') || aRole(user, 'intervenant') ? '/dashboard/enseignant' : aRole(user, 'etudiant') ? '/dashboard/etudiant' : null;
+  // La recherche globale cherche des comptes : elle s'ouvre à qui lit les comptes ou les étudiants
+  const rechercheGlobale = aDroit(user, 'comptes.lire') || aDroit(user, 'etudiants.lire');
 
   useEffect(() => {
     if (!user?.id_user) return undefined;
@@ -221,10 +226,10 @@ function ContenuDashboard({ children }) {
             <Aide aller={go} avecLibelle={accueilApplications} />
             <SelecteurEspaces role={role} avecLibelle={accueilApplications} />
             {!accueilApplications && <CompteApplications aller={go} deconnecter={handleLogout} />}
-            {accueilApplications && (role === 'etudiant' || role === 'enseignant') && (
-              <Button component={RouterLink} to={`/dashboard/${role}`}>{t('applications.tableauDeBord')}</Button>
+            {accueilApplications && tableauPersonnel && (
+              <Button component={RouterLink} to={tableauPersonnel}>{t('applications.tableauDeBord')}</Button>
             )}
-            {role === 'admin' && (accueilApplications ? (
+            {rechercheGlobale && (accueilApplications ? (
               <Button color="inherit" onClick={() => setSearchOpen(true)}>{t('applications.rechercheGlobale')}</Button>
             ) : (
               <Tooltip title={t('nav.search')}>
@@ -271,7 +276,7 @@ function ContenuDashboard({ children }) {
 
       {showBottomTabs && <OngletsDuBas onglets={bottomTabs} nonLues={unread} aller={go} />}
 
-      {role === 'admin' && <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />}
+      {rechercheGlobale && <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </Box>
   );
 }

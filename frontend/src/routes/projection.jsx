@@ -11,13 +11,13 @@ import PageSkeleton from '../components/common/PageSkeleton';
 
 const AppelProjection = lazy(() => import('../pages/AppelProjection'));
 
-const ecran = (page, roles) => (
-  <PrivateRoute requiredRole={roles}>
+const ecran = (page, cle) => (
+  <PrivateRoute page={cle}>
     <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
   </PrivateRoute>
 );
 
 /** Routes des écrans projetés, à placer telles quelles dans <Routes>. */
 export const routesProjection = () => [
-  <Route key="appel" path="/appel/:id/projection" element={ecran(<AppelProjection />, ['enseignant', 'admin'])} />,
+  <Route key="appel" path="/appel/:id/projection" element={ecran(<AppelProjection />, '/appel/:id/projection')} />,
 ];

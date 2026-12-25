@@ -107,11 +107,13 @@ test('Créneaux : réessayer réaffiche la grille réellement reçue', async ({ 
 });
 
 for (const role of ['enseignant', 'etudiant']) {
-  test('Créneaux : ' + role + ' est renvoyé vers son accueil', async ({ page }) => {
+  test('Créneaux : ' + role + ' voit le message de refus', async ({ page }) => {
     const { enseignante, etudiants, motDePasse } = lireDonnees();
     const compte = role === 'enseignant' ? enseignante : etudiants[0];
     await seConnecter(page, { email: compte.email, motDePasse, role });
+    // ADM-01 lot d, Q4 : la page fermée garde son adresse et dit pourquoi, au lieu de renvoyer à la grille
     await page.goto('/gestion/creneaux');
-    await expect(page).toHaveURL(/\/applications$/);
+    await expect(page.getByRole('heading', { name: 'Vous n’avez pas accès à cette page', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/gestion\/creneaux$/);
   });
 }
