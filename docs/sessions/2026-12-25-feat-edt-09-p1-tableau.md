@@ -4,48 +4,51 @@
 |---|---|
 | Fait par | Claude Code (Opus 5.5), session « tableau » du studio |
 | Chantier | EDT |
-| Dossier de travail | `..\travaux-planner\edt-09-p1-tableau` |
-| Dernier commit | `7cb104d0f` |
+| Dossier de travail | `C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-tableau` |
+| Dernier commit de code | `f09dafb88` (pas 5), puis `5bb4651fb` (plan) |
 
 ## Objectif de la session
 
-Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources × créneaux. Écrire le plan, le faire viser, puis faire les pas 1 et 2.
+Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources × créneaux. Écrire le plan, le faire viser, puis enchaîner les pas du § 9, P1-0 compris (consigne du coordinateur : seul un écart au plan remonte).
 
 ## Plan
 
-[edt-09-p1-plan-travail.md](../conception/emploi-du-temps/edt-09-p1-plan-travail.md), visé par le chef le 25 déc. vers 12 h 13 (propositions du § 3 retenues). Réponses du coordinateur (message de 12 h 54) inscrites avant le § 4.
+[edt-09-p1-plan-travail.md](../conception/emploi-du-temps/edt-09-p1-plan-travail.md), visé par le chef le 25 déc. vers 12 h 13. Réponses du coordinateur (12 h 54) inscrites avant le § 4 ; décision du chef sur P1-0 en tête du plan ; écarts des pas 4 et 5 inscrits en italique (« Au code »).
 
 ## Fait
 
-- `3aaa201a8` : le plan de travail, avec 14 questions.
-- `64efd131b` : la ligne de visa du chef.
-- `6aeb1fe70` : pas 1. Le modèle du tableau du jour (`modeleTableau.js`, `contexteTableau.js`), les cinq regroupements (`regroupements.js`, `lignesGroupes.js`, avec les groupes emboîtés) et les textes en trois langues.
-- `8c243e233` : les réponses du coordinateur aux questions 1, 4, 6 et 8. La piste S est passée à une session Claude.
-- `7cb104d0f` : pas 2, la grille en lecture.
-  - Composants : `TableauDuJour`, `GrilleTableau`, `RangeeTableau`, `CaseTableau`, `CarteTableau` et les icônes.
-  - Une seule feuille de style sur la racine (`styleTableau.js`), avec les phrases pures (`phrasesTableau.js`).
-  - États pris en charge : chargement, erreur et jour vide.
-  - Le plan, § 4.2, reçoit les props du pas 2 : `estDansLaPortee` (fonction stable), `regroupement`, `campus`, `marques` et `zoom`.
+| Commit | Contenu |
+|---|---|
+| `3aaa201a8`, `64efd131b` | le plan, puis le visa du chef |
+| `6aeb1fe70` | pas 1 : le modèle, les cinq regroupements, les textes en trois langues |
+| `8c243e233` | réponses du coordinateur (questions 1, 4, 6, 8) |
+| `7cb104d0f` | pas 2 : la grille en lecture (états chargement, erreur, jour vide) |
+| `2693e18d6` | décision du chef sur P1-0, en tête du plan |
+| `4657a2db6` | pas 3 : verdict de toute la vue par rangées (`useVerdictsTableau`, `verdictsTableau.js`), bulle, pastille, banc `bench/studio/tableau.mjs` |
+| `372840ab4` | P1-0 : `GET /api/studio-planification/semaine?vue=ecole` (`libellesDeLEcole`, contrôleur, routes, tests) |
+| `076db0e3d`, `c5bfcc50f` | fusion d'`origin/main`, puis raison affinée de la ligne existante de `soi-1.js` (sans ligne nouvelle) |
+| `fd2505420` | point de sécurité P1-0 dans cette fiche |
+| `7c1ee0970`, `f45db5212` | pas 4 : gestes (clavier, glisser au pointeur, clic puis clic, Échap, jours), puis les écarts au plan |
+| `f09dafb88`, `5bb4651fb` | pas 5 : la barre (recherche locale, regrouper par, campus, zoom, plein écran), le regroupement et le zoom retenus par personne ; puis les écarts au plan |
+
+Écarts mineurs, tous inscrits dans le plan :
+
+- **Pas 4** : le focus est sur la case, pas sur la carte. La dépose rapide reçoit un verdict immédiat. Au toucher, c'est « toucher, puis toucher ». `usePointeurTableau.js` est séparé, et `clicApresGeste.js` est importé en lecture.
+- **Pas 5** : nouvelle prop `idPersonne`, la clé des préférences. `regroupement`, `campus` et `zoom` ne donnent plus que le départ. `rechercheTableau.js` est ajouté. Le nombre de séances trouvées est annoncé par un `role="status"` propre à la barre.
 
 ## Vérifié
 
-- **Tests unitaires** : 31 sur 31, dans `tableau/*.test.js` et `i18n/studioPlanification/tableau.test.js`.
-- **eslint** : propre sur `tableau/` et `i18n/studioPlanification/`.
-- **Tailles** : chaque fichier fait 150 lignes au plus, chaque ligne 160 caractères au plus.
-- **verifier-neutre** : propre.
+- **Tests unitaires** : 55 sur 55 (`tableau/*.test.js`, `i18n/studioPlanification/tableau.test.js`).
+- **Tests du serveur** : `routes.declarees` et `libelles-ecole` passent, 14 sur 14. Le test de `libelles-ecole` mord : sans le filtre de portée, 3 tests échouent.
+- **eslint** : propre sur `tableau/`, `i18n/studioPlanification/` et les fichiers de P1-0.
+- **verifier-neutre** : propre à chaque commit.
 - **verifier-sensible** : propre (crochet de pré-commit).
-- **Essai de rendu**, hors du dépôt : paquet esbuild et `renderToStaticMarkup`, avec le jeu d'essai.
-  - Les cinq regroupements, en clair et en sombre, en arabe, et dans les états chargement, erreur et jour vide se rendent.
-  - On trouve une grille par vue, les sections, les cases « pris par CM », le « +n » avec son reste nommé, la marque, et le zoom borné.
-  - Le CSS produit contient `content-visibility`, la règle `[data-verdict]`, les en-têtes collants en propriétés logiques et les couleurs forcées.
-- **Pas encore vérifié** : aucun rendu dans un vrai navigateur. Ce sera le parcours du pas 7, une fois le tableau branché par S2.
-
-## Questions
-
-| N° | Question | Réponse | État |
-|---|---|---|---|
-| 1 | P1-0 (`vue=ecole` : salles vides, département des enseignants) | le coordinateur la présente au chef | **accord explicite du chef attendu avant le pas 4** |
-| 4, 6, 8 | Plein écran, inscription i18n, banc | réponses du coordinateur (12 h 54) | réglées |
+- **Rendu serveur**, hors du dépôt : les cinq regroupements, en sombre, en arabe et dans les trois états. On voit les verdicts du vrai évaluateur. La barre est présente. Le campus n'apparaît qu'en Salles. Le plein écran n'apparaît que si la piste S le gère.
+- **Banc, essai minuscule** (5 salles, pas une mesure) : 10,3 ms au 95e centile, environ 62 ms en ×6.
+- **Pas encore lancé**, en attente du verrou (ligne inscrite à 14 h 56, 7 demandes devant à 15 h 36) :
+  1. le banc à 40, 80 et 160 salles, avec sa section ajoutée à `bench/studio/mesures.md` ;
+  2. l'essai Chromium des gestes et de la barre, préparé hors du dépôt : `C:\Users\clusa\AppData\Local\Temp\claude\s\265431873056\scratchpad\navigateur-tdj\essai.mjs`, lancé par `node essai.mjs <dossier>`, page dans le même dossier ;
+  3. les intégrations `studioSemaineEcole` et `studioSemaine`, avec `--maxWorkers=2`.
 
 ## Point de sécurité à juger par l'équipe 6 (P1-0)
 
@@ -58,20 +61,22 @@ Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources �
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : EDT-09 P1 → en cours. Pas 1 et 2 faits, sur 7.
-- La piste S doit encore inscrire `studioPlanificationTableau` dans `i18n/index.js` (S1) et brancher `TableauDuJour` (S2).
+- **État de la fonction**, pour `suivi.md` (le coordinateur le reporte) : EDT-09 P1 en cours, pas 1 à 5 faits sur 7, P1-0 codé.
+- **À faire par la piste S** : inscrire `studioPlanificationTableau` dans `i18n/index.js` (S1), puis brancher `TableauDuJour` (S2). En S2, elle passe aussi `idPersonne`, `pleinEcran` et `onPleinEcran`, et pose la classe du plein écran sur son conteneur.
+- **Jonctions** hors de git, à retirer par `rmdir` avant de retirer le dossier :
+  - `frontend\node_modules` pointe vers le dépôt principal ;
+  - `backend\node_modules` pointe vers `C:\Users\clusa\Desktop\Github Project\travaux-planner\adm-01d-navigation\backend\node_modules`. Il y manquait `@aws-sdk/client-s3`.
 
 ## Reste à faire, dans l'ordre
 
-1. **Pas 3** : le verdict de toute la vue pendant le glisser (`useVerdictsTableau`, par rangées), puis le banc `bench/studio/tableau.mjs` (400 ms au 95e centile, avec sa section dans `mesures.md`).
-2. **Pas 4** : les gestes (pointeur et clavier de l'avenant 1). Il attend l'accord du chef sur P1-0.
-3. **Pas 5** : la barre (recherche, regroupement, campus, zoom, plein écran) et les préférences.
-4. **Pas 6** : le panneau après dépose, la première utilisation et la liste sous 700 px.
-5. **Pas 7** : le parcours `studio-p1-tableau.spec.cjs` et les mesures.
+1. Sous le verrou, à mon tour : le banc, l'essai Chromium, puis les deux intégrations.
+2. **Pas 6** : `PanneauDepose` (son `role="status"`, « Annuler ce déplacement », fermé par la croix ou au geste suivant), la première utilisation, les autres états, et `ListeRessource` sous 700 px.
+3. **Pas 7** : le parcours `studio-p1-tableau.spec.cjs` (vert dès S2), axe-core, les mesures, la fiche et le rapport.
+4. Relecture de P1-0 par l'équipe 6. La PR vient avec S2 ou après.
 
 ## Commandes pour le chef de projet
 
-Pousser la branche. La PR vient avec S2 ou après (réponse du coordinateur, question 8) :
+Pousser la branche (la PR vient avec S2 ou après) :
 
 ```powershell
 git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-tableau" push -u origin feat/edt-09-p1-tableau
@@ -81,19 +86,22 @@ git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-tableau"
 
 ```text
 Tu reprends EDT-09 P1 (tableau du jour du studio) du chantier EDT, sur la branche feat/edt-09-p1-tableau,
-dans le dossier ..\travaux-planner\edt-09-p1-tableau.
+dans le dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-tableau.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/equipe.md, docs/plan/suivi.md,
-la conception docs/conception/emploi-du-temps/edt-09-p1-plan-travail.md et cette fiche
-(docs/sessions/2026-12-25-feat-edt-09-p1-tableau.md).
-Fait : pas 1, le modèle, les cinq regroupements et les textes en trois langues ;
-pas 2, la grille en lecture (dernier commit 7cb104d0f), avec 31 tests verts.
-Reste : pas 3, le verdict de toute la vue et le banc ; puis les pas 4 à 7, sur l'accord du chef à chaque pas.
-Questions en attente : P1-0 (vue=ecole), dont l'accord explicite du chef est attendu avant le pas 4.
-Périmètre : frontend/src/components/studio-planification/tableau/ et ses tests, i18n/studioPlanification/tableau.*.
-Ne touche ni ZonesStudio.jsx, ni BandeauStudio.jsx, ni BarreSuivi.jsx, ni VoletLot.jsx, ni RangeeIndicateurs.jsx,
-ni lotStudio.js (piste S).
-Lint : frontend\node_modules est une jonction vers le dépôt principal ; la retirer (rmdir) avant de retirer le dossier.
-Règles : pas de code hors du plan validé ; questions avant toute supposition ; fichiers de 150 lignes visés ;
-pas de co-auteur ; verifier-neutre avant chaque commit ; tests lourds sous travaux-planner\verrou-tests.txt,
---maxWorkers=2 ; fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
+la conception docs/conception/emploi-du-temps/edt-09-p1-plan-travail.md (écarts « Au code » des pas 4 et 5)
+et cette fiche (docs/sessions/2026-12-25-feat-edt-09-p1-tableau.md).
+Fait : pas 1 à 5 et P1-0 (vue=ecole), dernier commit 5bb4651fb, 55 tests unitaires verts.
+Consigne du coordinateur : enchaîner les pas du § 9 sans feu vert à chaque pas ; seul un écart au plan remonte.
+En attente du verrou (travaux-planner\verrou-tests.txt, ma ligne « edt-09-p1-tableau ») : le banc
+(node bench/studio/tableau.mjs, section à ajouter dans bench/studio/mesures.md), l'essai Chromium du scratchpad
+(navigateur-tdj\essai.mjs, à reconstruire s'il a disparu), puis les intégrations studioSemaineEcole et studioSemaine
+(--maxWorkers=2, cache Jest à soi).
+Ensuite : pas 6 (PanneauDepose, première utilisation, ListeRessource sous 700 px), puis pas 7 (parcours, axe-core).
+P1-0 : relecture de l'équipe 6 avant la PR (phrase de la fiche à confirmer).
+Périmètre : tableau/ et ses tests, i18n/studioPlanification/tableau.*, et pour P1-0 libelles.js, le contrôleur et les
+routes du studio, api.js et leurs tests. Ne touche ni ZonesStudio.jsx, ni BandeauStudio.jsx, ni BarreSuivi.jsx,
+ni VoletLot.jsx, ni RangeeIndicateurs.jsx, ni lotStudio.js (piste S).
+Jonctions frontend\node_modules et backend\node_modules (vers adm-01d-navigation) : rmdir avant de retirer le dossier.
+Règles : pas de co-auteur ; fichiers de 300 lignes au plus ; verifier-neutre avant chaque commit ; tests lourds sous
+le verrou ; suivi.md non modifié ; jamais de git push.
 ```
