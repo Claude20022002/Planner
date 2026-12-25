@@ -10,7 +10,8 @@ const stockage = () => {
   const m = new Map();
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
 };
-const refuse = { getItem: () => { throw new Error('refusé'); }, setItem: () => { throw new Error('plein'); }, removeItem: () => { throw new Error('refusé'); } };
+const leve = () => { throw new Error('stockage refusé'); };
+const refuse = { getItem: leve, setItem: leve, removeItem: leve };
 
 test('aller-retour, puis « Ne plus ignorer » retire la clé', () => {
   const s = stockage();

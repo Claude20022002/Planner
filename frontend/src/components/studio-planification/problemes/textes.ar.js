@@ -81,7 +81,8 @@ export default {
     effectif: '{{groupe}}: {{effectif}} شخصًا لـ {{limite}} مقعدًا',
     jour: '{{jour}}: {{regle}}',
     ...pluriel('cause', six(
-      '{{cause}}: لا موعد', '{{cause}}: موعد واحد', '{{cause}}: موعدان', '{{cause}}: {{count}} مواعيد', '{{cause}}: {{count}} موعدًا', '{{cause}}: {{count}} موعد',
+      '{{cause}}: لا موعد', '{{cause}}: موعد واحد', '{{cause}}: موعدان',
+      '{{cause}}: {{count}} مواعيد', '{{cause}}: {{count}} موعدًا', '{{cause}}: {{count}} موعد',
     )),
     etat: {
       propose: 'مقترح، لم يُقبل بعد',

@@ -38,7 +38,9 @@ const SALLE = { type: 'salle', id: 1 };
 const ENS = { type: 'enseignant', id: 1000 };
 const EMT = { type: 'enseignement', id: 500 };
 const UN_PAR_SECTION = [
-  p('seances_en_conflit', 'conflit_salle', SALLE, { date: '2035-01-01', seances: [1], hors_portee: 1, sous_groupes: [{ cle: 'groupe', id: 11, seances: [1] }] }),
+  p('seances_en_conflit', 'conflit_salle', SALLE, {
+    date: '2035-01-01', seances: [1], hors_portee: 1, sous_groupes: [{ cle: 'groupe', id: 11, seances: [1] }],
+  }),
   p('seances_en_conflit', 'conflit_enseignant', ENS, { date: '2035-01-01', seances: [1] }),
   p('seances_en_conflit', 'conflit_groupe', { type: 'groupe', id: 11 }, { date: '2035-01-01', seances: [1] }),
   p('seances_sans_place', 'heures_sans_place', EMT, { heures: 3, heures_prevues: 24, creneaux: { total: 30, libres: 0 },
