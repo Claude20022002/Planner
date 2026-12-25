@@ -12,6 +12,7 @@ import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.
 import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
 import { fr as classesFr, en as classesEn } from './classes/textes.js';
 import { fr as directFr, en as directEn } from './direct/textes.js';
+import { fr as devoirsEnseignantFr, en as devoirsEnseignantEn } from './enseignant/devoirs/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -1546,7 +1547,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...devoirsEnseignantFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1562,7 +1563,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...devoirsEnseignantEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

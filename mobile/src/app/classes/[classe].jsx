@@ -14,6 +14,8 @@ import PartieAnnoncesClasse from '../../classes/PartieAnnoncesClasse';
 import PartieEleves from '../../classes/PartieEleves';
 import PartieFil from '../../classes/PartieFil';
 import PartieSupportsEnseignant from '../../classes/PartieSupportsEnseignant';
+import PartieDevoirs from '../../enseignant/devoirs/PartieDevoirs';
+import { DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
 import Parties from '../../cours/Parties';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
@@ -23,7 +25,7 @@ const idsDe = (classe) => {
   return { idCours: cours, idGroupe: groupe };
 };
 
-const PARTIES = ['supports', 'annonces', 'eleves', 'fil'];
+const PARTIES = ['supports', 'annonces', 'eleves', 'fil', ...(DEVOIRS_FICHIER_ACTIFS ? ['devoirs'] : [])];
 
 export default function UneClasse() {
   const { t } = useTranslation();
@@ -84,6 +86,7 @@ export default function UneClasse() {
               { cle: 'annonces', libelle: t('app.classes.parties.annonces') },
               { cle: 'eleves', libelle: t('app.classes.parties.eleves') },
               { cle: 'fil', libelle: t('app.classes.parties.fil') },
+              ...(DEVOIRS_FICHIER_ACTIFS ? [{ cle: 'devoirs', libelle: t('app.devoirsEnseignant.partie') }] : []),
             ]}
             active={partie}
             onChoisir={setPartie}
@@ -94,6 +97,7 @@ export default function UneClasse() {
             {partie === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} groupe={groupePublie(cibles, idGroupe)} nomGroupe={espace?.classe?.nom_groupe} ouvertAuDepart={ecrire === '1'} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
             {partie === 'eleves' ? <PartieEleves eleves={eleves} lecture={null} onReessayer={charger} /> : null}
             {partie === 'fil' ? <PartieFil espace={espace} /> : null}
+            {partie === 'devoirs' ? <PartieDevoirs idCours={idCours} idGroupe={idGroupe} nomGroupe={espace?.classe?.nom_groupe} /> : null}
           </ScrollView>
         </>
       ) : null}
