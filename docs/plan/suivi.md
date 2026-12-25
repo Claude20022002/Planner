@@ -18,6 +18,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **Avenant 2 d'EDT-09 visé par le chef** (`etude/edt-09-avenant-videos`, `1a40bc31`) : les quatre temps et le studio d'après les vidéos du chef (V1 à V10, q. 1 à 7 du § 14). Migrations **0130 à 0133 réservées**. Lots du § 12 : piste S chez Codex (E4b, S1, E7, E5, E6 ; plan de travail d'E7 lancé) ; P1 (tableau) et P2 (problèmes) à deux sessions Claude neuves ; P4 (règles) puis T6 et T7 à l'agent de Cursor après le mobile (en attente dans sa boîte) ; P6 à la session d'IAG-02. Les vidéos restent hors du dépôt.
 
+**12 h 01** : boîte de Cursor relevée (sept messages depuis 9 h 26, rangés) ; `mobile/src/enseignant/` et `semaine/` passent à Cursor pour le cap mobile ; MOB-19 (préparation, profil iOS) proposé à Cursor ; #616 à Cursor pour 13 h ; #579 tenue par VS Code. **QUA-18** : 1.4 publiée (#655, `9af441bb`, étiquette `doc-cdc-V1.4`) ; **1.4.1** : 31 corrections commitées, PDF final au prochain tour du verrou, trois points partiels dits tels quels (pages presque vides, une capture non refaite, captures du téléphone en 1.5). **MOB-01** et **MOB-03** (mesure) reportés à une application finie ; **MOB-20** : plan visé, recette sur l'émulateur à venir (ligne à créer dans `MOB-application.md`). #680 verte pour 13 h ; #671 vise 20 h.
+
 ## État au 25 décembre 2026, 10 h 36 (coordinateur de VS Code, fin de session)
 
 - **Nouveaux caps du chef** :
