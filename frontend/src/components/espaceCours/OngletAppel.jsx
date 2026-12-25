@@ -25,15 +25,15 @@ export function LigneSeanceAppel({ seance: s, derniere, ouvrable, local, prepara
   const appel = `/appel/${s.id_affectation}`;
   return (
     <ListItem disablePadding divider={!derniere} sx={{ textAlign: 'start' }}>
-      <ListItemButton disabled={!ouvrable && !local} onClick={() => navigate(appel)} sx={{ flex: 1, gap: 2, paddingInlineEnd: preparable && !local ? 9 : 4, textAlign: 'start', '&.Mui-disabled': { opacity: 1 } }}>
+      <ListItemButton disabled={!ouvrable && !local} onClick={() => navigate(appel)} sx={{ flex: 1, gap: 2, textAlign: 'start', '&.Mui-disabled': { opacity: 1 } }}>
         <ListItemText
           // Majuscule à la première lettre seulement (« Jeudi 15 octobre »)
           primary={<Box component="span" sx={{ display: 'inline-block', '&::first-letter': { textTransform: 'uppercase' } }}>{date}</Box>}
           secondary={[`${s.heure_debut}–${s.heure_fin}`, s.salle, bilan, local && t(`appelHorsLigne.${local.etat}`)].filter(Boolean).join(' · ')}
         />
-        <Chip size="small" color={COULEUR[s.appel]} variant={s.appel === 'ferme' ? 'filled' : 'outlined'} label={t(`espaceCours.appel.etats.${etat}`)} sx={{ marginInlineEnd: 4 }} />
+        <Chip size="small" color={COULEUR[s.appel]} variant={s.appel === 'ferme' ? 'filled' : 'outlined'} label={t(`espaceCours.appel.etats.${etat}`)} />
       </ListItemButton>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', paddingInline: 1 }}>
         {preparable && !local && (
           <IconButton title={t('appelHorsLigne.titre')} aria-label={t('appelHorsLigne.titre')} onClick={() => navigate(`${appel}?hors-ligne=1`)}>
             <DownloadForOffline />
