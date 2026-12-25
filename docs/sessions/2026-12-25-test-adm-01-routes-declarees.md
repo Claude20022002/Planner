@@ -50,23 +50,27 @@ Aucune en attente. Observations hors du dépôt, pour le coordinateur : `boites\
 
 ## État laissé
 
-- ADM-01 · test `routes.declarees` : **terminé**, E1 à E3 commitées, branche locale non poussée, pas de PR. À relire par le coordinateur.
+- ADM-01 · test `routes.declarees` : **terminé et relu**. PR **#682** ouverte par le chef sur `9adf3c3e`. Verdict du coordinateur à 10 h 08 : prête pour la fusion une fois « Test Backend » vert (`boites\securite\2026-12-25-1008-verdict-682-routes-declarees.md`).
+- CI de #682 sur `9adf3c3e`, lue à 10 h 26 : **« Test Backend » vert** (26 min 12 s), ainsi que tous les autres contrôles terminés ; « Parcours de démonstration » encore en attente.
+- Fusion par le chef seul, à la fenêtre de 13 h (sécurité : pas de `--admin` délégué).
+- Ce commit (fiche seule) n'est pas poussé.
 - `git status -s` vide. Verrou des tests rendu à 9 h 31.
 - Jonction `backend\node_modules` du dossier vers `mob-presentation\backend\node_modules` : à retirer, le lien seul, avant de supprimer le dossier.
 
 ## Reste à faire, dans l'ordre
 
-1. Coordinateur : relire la branche (skill `relecture-branche`).
-2. Chef : pousser la branche et ouvrir la PR ; fusion à CI verte (le test est dans « Test Backend »).
-3. Au moment de la fusion : prévenir les équipes dont une PR ajoute des routes, qui doivent les déclarer (droit nommé ou entrée justifiée). Chaque PR des lots c et f retire ses entrées de la liste.
+1. Chef : pousser ce commit de fiche (la CI repart, environ 26 min), puis fusionner #682 à CI verte.
+2. Au moment de la fusion : prévenir les équipes dont une PR ajoute des routes, qui doivent les déclarer (droit nommé ou entrée justifiée). Chaque PR des lots c et f retire ses entrées de la liste.
+3. Points du verdict, non bloquants, au chef plus tard et hors de #682 : courriel des responsables lisible par tout compte connecté (`GET /api/filieres/:id/responsables`, choix de produit) ; gardes enveloppées à exposer pour sortir de la liste blanche ; liste « adaptateur » qui doit diminuer à chaque PR des lots c et f.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\adm-01-routes-declarees" push -u origin test/adm-01-routes-declarees
-gh pr create --repo Claude20022002/Planner --base main --head test/adm-01-routes-declarees --title "ADM-01 : test routes.declarees" --fill
+git -C "C:\Users\clusa\Desktop\Github Project\travaux-planner\adm-01-routes-declarees" push
+gh pr checks 682 --repo Claude20022002/Planner --watch
+gh pr merge 682 --repo Claude20022002/Planner --squash
 ```
 
 ## Prompt de reprise
 
-> Tu es l'équipe 6, sécurité de Planner. Le test `routes.declarees` d'ADM-01 est terminé sur la branche `test/adm-01-routes-declarees` (dossier `travaux-planner\adm-01-routes-declarees`) : plan visé et son avenant du § 12 confirmé, étapes E1 à E3 commitées, non poussée. Lis AGENTS.md, le plan `docs/conception/administration/adm-01-routes-declarees.md` et cette fiche. Il ne reste que la relecture du coordinateur, puis le push et la PR par le chef. Si la relecture demande des corrections, elles restent dans le périmètre : le test, son aide et ses données sous `backend/tests/habilitations/`, le plan, la fiche ; aucune route modifiée, rien dans frontend/, pas de suivi.md ; pas de code hors du plan validé. Si `main` a reçu des routes nouvelles avant la fusion, déclare-les (droit nommé ou entrée justifiée, relue dans le code). Une route qu'on ne sait pas justifier : arrêt, détail dans `travaux-planner\boites\securite\` seulement. Tests lourds sous verrou-tests.txt, cache de Jest à toi. Jamais de git push ni de fusion ; aucun co-auteur dans les commits.
+> Tu es l'équipe 6, sécurité de Planner. Le test `routes.declarees` d'ADM-01 est terminé sur la branche `test/adm-01-routes-declarees` (dossier `travaux-planner\adm-01-routes-declarees`) : plan visé et son avenant du § 12 confirmé, étapes E1 à E3 commitées, relu par le coordinateur (10 h 08), PR #682, « Test Backend » vert. Lis AGENTS.md, le plan `docs/conception/administration/adm-01-routes-declarees.md` et cette fiche. Il ne reste que la fusion par le chef ; si « Test Backend » passe au rouge, lire l'échec et le dire au coordinateur. Si la relecture demande des corrections, elles restent dans le périmètre : le test, son aide et ses données sous `backend/tests/habilitations/`, le plan, la fiche ; aucune route modifiée, rien dans frontend/, pas de suivi.md ; pas de code hors du plan validé. Si `main` a reçu des routes nouvelles avant la fusion, déclare-les (droit nommé ou entrée justifiée, relue dans le code). Une route qu'on ne sait pas justifier : arrêt, détail dans `travaux-planner\boites\securite\` seulement. Tests lourds sous verrou-tests.txt, cache de Jest à toi. Jamais de git push ni de fusion ; aucun co-auteur dans les commits.
