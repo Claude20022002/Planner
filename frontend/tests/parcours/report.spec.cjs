@@ -8,9 +8,11 @@
  * approuvé sans date : la séance attend dans « Séances à reprogrammer », l'administration fixe
  * la date plus tard et l'enseignante l'accepte.
  * Les créneaux proposés ont déjà passé les règles de planification, qui ont leurs propres tests.
+ * UIX-03, vague 2 (page 3) : la liste de l'enseignante et celle de l'administration passent l'audit
+ * axe-core, dans le premier parcours.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 // Deux connexions et deux écrans, souvent juste après les générations qui chargent la machine
 test.setTimeout(120_000);
@@ -51,11 +53,14 @@ test("demande de report : un créneau libre choisi par l'enseignante, approuvé 
   // La date d'origine et la date demandée, chacune avec son heure
   await expect(ligne).toContainText("04/01/2027 ·");
   await expect(ligne).toContainText("11/01/2027 ·");
+  await verifierAxe(prof);
 
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
   await adm.goto("/gestion/demandes-report");
   const demande = adm.getByRole("row").filter({ hasText: enseignante.nom });
+  await expect(demande.getByRole("button", { name: "Approuver" })).toBeVisible();
+  await verifierAxe(adm);
   await demande.getByRole("button", { name: "Approuver" }).click();
   // Validée, la demande attend l'enseignante : la séance n'a pas encore bougé
   await expect(demande.getByText("À confirmer")).toBeVisible();

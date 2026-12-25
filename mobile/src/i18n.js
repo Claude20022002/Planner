@@ -12,6 +12,8 @@ import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.
 import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
 import { fr as classesFr, en as classesEn } from './classes/textes.js';
 import { fr as directFr, en as directEn } from './direct/textes.js';
+import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js';
+import { fr as formulairesProfFr, en as formulairesProfEn } from './enseignant/formulaires/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -45,6 +47,8 @@ const fr = {
       classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs élèves' },
       direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
       service: { titre: 'Mon service', aide: 'Services proposés, disponibilités, vœux et reports' },
+      quiz: { titre: 'Mes quiz', aide: 'Créer un QCM, un brouillon par l’IA, ouvrir une passation et lire ses résultats' },
+      formulaires: { titre: 'Formulaires', aide: 'Une question à choix pour une classe, et ses résultats' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -802,6 +806,8 @@ const en = {
       classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
       direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
       service: { titre: 'My teaching', aide: 'Proposed assignments, availability, wishes and rescheduling' },
+      quiz: { titre: 'My quizzes', aide: 'Create a quiz, an AI draft, open a session and read its results' },
+      formulaires: { titre: 'Forms', aide: 'A multiple-choice question for a class, and its results' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
@@ -1548,7 +1554,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1564,7 +1570,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',
@@ -1582,6 +1588,10 @@ i18n.use(initReactI18next).init({
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },
 });
+
+// Noms courts des tuiles Mes quiz et Formulaires (MOB-16 lot 6), fondus dans ceux de la feuille Applications
+i18n.addResourceBundle('fr', 'translation', { app: { applications: { noms: { quiz: 'Mes quiz', formulaires: 'Formulaires' } } } }, true, true);
+i18n.addResourceBundle('en', 'translation', { app: { applications: { noms: { quiz: 'My quizzes', formulaires: 'Forms' } } } }, true, true);
 
 /** {{ecole}}, {{nomEcole}} et {{produit}} dans tous les textes (identité lue au lancement, src/ecole.js) */
 export const nommerEcole = ({ nom, nom_court: ecole, produit }) => {

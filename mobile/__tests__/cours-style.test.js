@@ -8,7 +8,7 @@ const FICHIERS = [...jsx(path.join('app', 'cours')), ...jsx('cours')];
 const lire = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 
 test('les écrans du lot sont là', () => {
-  expect(FICHIERS.map((f) => path.basename(f))).toEqual(expect.arrayContaining(['index.jsx', '[classe].jsx', 'CarteCours.jsx', 'Parties.jsx', 'PartieFlux.jsx', 'PartieSupports.jsx', 'PartieQuestions.jsx']));
+  expect(FICHIERS.map((f) => path.basename(f))).toEqual(expect.arrayContaining(['index.jsx', '[classe].jsx', 'CarteCours.jsx', 'Parties.jsx', 'PartieFlux.jsx', 'PartieSupports.jsx', 'PartieQuestions.jsx', 'EnteteCours.jsx', 'PartieAPropos.jsx', 'CarteEnseignant.jsx']));
 });
 
 test.each(FICHIERS)('%s : ni capitales forcées, ni espacement de lettres, ni feuille de style maison', (f) => {

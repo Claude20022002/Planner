@@ -1,4 +1,4 @@
-// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2 et 7a) : routes existantes, lots non livrés absents, aucun « bientôt ».
+// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2, 5 et 7a) : routes existantes, lots non livrés absents, aucun « bientôt ».
 import fs from 'fs';
 import path from 'path';
 import { RUBRIQUES_ENSEIGNANT, rubriquesEnseignantVisibles } from '../src/navigation/rubriquesEnseignant';
@@ -13,8 +13,8 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles des lots 1, 2 et 7a sont Mes classes, Quiz et jeux, Mon service, Mes documents, Bibliothèque', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'service', 'documents', 'bibliotheque']);
+test('les tuiles des lots 1, 2, 5 et 7a sont Mes classes, Quiz et jeux, Mes quiz, Formulaires, Mon service, Mes documents, Bibliothèque', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'quiz', 'formulaires', 'service', 'documents', 'bibliotheque']);
 });
 
 test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre un écran qui existe (%s)', (_cle, chemin) => {

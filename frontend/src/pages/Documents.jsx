@@ -9,7 +9,7 @@ import PageHeader from '../design-system/components/PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import useTitreOnglet from '../hooks/useTitreOnglet';
 import { aDroit } from '../utils/droits';
-import { peutEntrerDocuments, peutLireFileEnseignant } from './documents/accesDocuments';
+import { peutLireFileEnseignant } from './documents/accesDocuments';
 
 const DocumentsDelivrance = lazy(() => import('./DocumentsDelivrance'));
 const DocumentsRegistre = lazy(() => import('./DocumentsRegistre'));
@@ -63,17 +63,10 @@ function PortailDocuments() {
   );
 }
 
+// Qui entre : la règle de '/documents' dans DROITS_PAGES (ADM-01 lot d) ; sinon, le message de refus
 export default function Documents() {
-  const { user } = useAuth();
-  if (!peutEntrerDocuments(user) && user) {
-    return (
-      <PrivateRoute requiredDroit="documents.demandes.delivrer">
-        <PortailDocuments />
-      </PrivateRoute>
-    );
-  }
   return (
-    <PrivateRoute>
+    <PrivateRoute page="/documents">
       <PortailDocuments />
     </PrivateRoute>
   );

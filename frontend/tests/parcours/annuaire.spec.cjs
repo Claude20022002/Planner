@@ -10,10 +10,11 @@
  *
  * La fiche reste retirée en fin de parcours — c'est son état normal après un retrait — et la base
  * est recréée à chaque passage (serveur.mjs).
+ * UIX-03, vague 2 (page 8) : « Ma fiche » et l'annuaire passent l'audit axe-core.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(120_000);
 
@@ -31,6 +32,7 @@ test("une fiche d'ancien ne paraît qu'avec l'accord, et le retrait la fait disp
   // 1. Pas encore de fiche : elle la remplit et donne son accord
   await page.goto("/anciens/ma-fiche");
   await expect(page.getByText("Vous n’avez pas encore de fiche.")).toBeVisible();
+  await verifierAxe(page);
   await page.getByLabel("Entreprise (facultatif)").fill(entreprise);
   await page.getByLabel("Ville (facultatif)").fill("Tanger");
   await page.getByLabel("Présentation").fill("Je travaille sur les systèmes d'information et je forme les nouvelles recrues.");
@@ -47,6 +49,7 @@ test("une fiche d'ancien ne paraît qu'avec l'accord, et le retrait la fait disp
   await expect(fiche.getByRole("heading", { name: affiche, exact: true })).toBeVisible();
   await expect(fiche.getByText("En poste", { exact: true })).toBeVisible();
   await expect(fiche.getByText(entreprise)).toBeVisible();
+  await verifierAxe(page);
   // Ni courriel ni nom complet dans la liste publique (l'en-tête, lui, montre le compte connecté)
   const liste = page.getByRole("list", { name: "Anciens élèves" });
   await expect(liste.getByText(etudiants[2].email)).toHaveCount(0);

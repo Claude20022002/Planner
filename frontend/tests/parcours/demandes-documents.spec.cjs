@@ -1,10 +1,15 @@
-// DOC-03 : parcours du site avec l’API simulée, et assertions sur le contrat envoyé.
+// DOC-03 : parcours du site avec l’API simulée, et assertions sur le contrat envoyé ; audit axe-core par rôle (UIX-03).
 const { test, expect } = require('@playwright/test');
+const { verifierAxe } = require('./outils.cjs');
 const axe = require.resolve('axe-core/axe.min.js');
 
 const DROIT = 'documents.demandes.delivrer';
 const BASE = '**/api/demandes-documents';
 const DATE = '2099-03-15T10:00:00.000Z';
+
+// Rôles d'ADM-01 de chaque compte simulé : depuis le lot d, le site garde /documents par user.roles et user.droits,
+// plus par la valeur d'ancien modèle `role` (gardée ici pour les onglets du portail)
+const ROLES = { etudiant: ['etudiant'], enseignant: ['enseignant'], admin: ['scolarite'], personnel: ['scolarite'] };
 
 async function preparer(page, role, droits = []) {
   await page.route('**/api/**', (route) => route.fulfill({ json: { data: [] } }));
@@ -12,13 +17,15 @@ async function preparer(page, role, droits = []) {
     json: { nom: 'École fictive', nom_court: 'École fictive', produit: 'Planner' },
   }));
   await page.route('**/api/auth/me', (route) => route.fulfill(role ? {
-    json: { user: { id_user: 42, role, droits, nom: 'Fictif', prenom: 'Compte' } },
+    json: { user: { id_user: 42, role, roles: ROLES[role] ?? [], droits, nom: 'Fictif', prenom: 'Compte' } },
   } : { status: 401, json: { code: 'NON_AUTHENTIFIE' } }));
   await page.route('**/api/auth/csrf-token', (route) => route.fulfill({ json: { csrfToken: 'test-local' } }));
 }
 
+const auditer = async (page) => { await expect(page.locator('main .MuiSkeleton-root')).toHaveCount(0); await verifierAxe(page); };
 for (const [role, droits, libelle] of [
-  ['admin', [], 'Délivrer'],
+  // Le compte admin repris délivre par la scolarité (documents.demandes.delivrer)
+  ['admin', [DROIT], 'Délivrer'],
   ['etudiant', [], 'Mes demandes'],
   ['personnel', [DROIT], 'Enregistrer une demande au guichet'],
 ]) {
@@ -28,6 +35,7 @@ for (const [role, droits, libelle] of [
     await expect(page).toHaveURL(/\/documents$/);
     if (role === 'personnel') await expect(page.getByRole('button', { name: libelle })).toBeVisible();
     else await expect(page.getByRole('tab', { name: libelle, exact: true })).toBeVisible();
+    await auditer(page);
   });
 }
 
@@ -39,6 +47,7 @@ test('un enseignant ouvre Mes documents', async ({ page }) => {
   await page.goto('/documents');
   await expect(page).toHaveURL(/\/documents$/);
   await expect(page.getByRole('button', { name: 'Demander un document' })).toBeVisible();
+  await auditer(page);
 });
 
 test('une alerte conserve la destination au login et un détail étranger reste inaccessible', async ({ page }) => {

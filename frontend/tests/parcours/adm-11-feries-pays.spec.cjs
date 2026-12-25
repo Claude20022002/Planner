@@ -2,9 +2,10 @@
  * ADM-11 : de l'identité de l'école au Calendrier, en français et en anglais,
  * sans pays puis avec un pays. L'année d'essai est en août 2028 (dans la couverture,
  * hors des séances des autres parcours) et elle est retirée à la fin.
+ * UIX-03, vague 2 (page 11) : l'identité de l'école passe l'audit axe-core, en français.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, enTeteCsrf } = require("./outils.cjs");
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(90_000);
 
@@ -54,6 +55,8 @@ test("français : sans pays, le Calendrier mène au réglage ; le Maroc ajoute u
     await page.goto("/gestion/identite");
     const pays = page.getByRole("combobox", { name: "Pays des jours fériés" });
     await expect(pays).toContainText("Aucun pays");
+    await expect(page.locator("main .MuiSkeleton-root")).toHaveCount(0);
+    await verifierAxe(page);
     await page.goto("/gestion/calendrier");
     await expect(page.getByRole("link", { name: "Choisir le pays des jours fériés" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Ajouter les fériés/ })).toHaveCount(0);

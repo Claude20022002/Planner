@@ -1,5 +1,7 @@
 // Rôle : lectures de « Mes cours et supports » et leur copie sur le téléphone (conception mob-ab-c-cours-et-supports, § 4 et § 6.1), sans rendu.
-import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSondages } from '../api/donnees';
+import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSeances, chargerSondages } from '../api/donnees';
+import { chargerAnnoncesCours, chargerEnseignantsCours } from '../api/ficheCours';
+import { troisProchaines } from './ficheCours';
 import { ErreurApi } from '../api/client';
 import { ecrireCache, lireCache } from '../cache';
 import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite, resumerSupports } from './donneesCours';
@@ -88,22 +90,47 @@ const lireDocuments = async (idCours) => {
  * Un cours : espaces de ses classes et documents de la Bibliothèque, copiés sur le téléphone
  * (titres, poids, dates ; jamais les questions ni les sondages). Échec : la dernière copie.
  */
+const lireFicheCours = async (cours, maintenant) => {
+  const jusqua = new Date(maintenant.getTime() + 60 * 864e5);
+  const [enseignants, annonces, emploi] = await Promise.all([
+    chargerEnseignantsCours(cours.id_cours).catch(() => []),
+    chargerAnnoncesCours(cours.id_cours).catch(() => ({ annonces: [] })),
+    chargerSeances(maintenant, jusqua).catch(() => ({ seances: [] })),
+  ]);
+  return {
+    enseignants: enseignants ?? [],
+    annonces: annonces?.annonces ?? [],
+    seances: troisProchaines(emploi?.seances, cours.id_cours, cours.code_cours, maintenant),
+  };
+};
+
+const copieCours = (donnees, le, horsLigne) => ({
+  espaces: donnees.espaces,
+  documents: donnees.documents,
+  enseignants: donnees.enseignants ?? [],
+  annonces: donnees.annonces ?? [],
+  seances: donnees.seances ?? [],
+  misAJour: le,
+  horsLigne,
+});
+
 export const lireCours = async (cours, maintenant = new Date()) => {
   try {
-    const [espaces, documentsBruts] = await Promise.all([lireEspaces(cours), lireDocuments(cours.id_cours)]);
+    const [espaces, documentsBruts, fiche] = await Promise.all([lireEspaces(cours), lireDocuments(cours.id_cours), lireFicheCours(cours, maintenant)]);
     const documents = documentsDuCours(documentsBruts, espaces);
-    await ecrireCache(cleCours(cours.id_cours), { espaces, documents, nouveaute: derniereNouveaute({ espaces, documents }) }, maintenant);
-    return { espaces, documents, misAJour: maintenant.toISOString(), horsLigne: false };
+    const paquet = { espaces, documents, nouveaute: derniereNouveaute({ espaces, documents }), ...fiche };
+    await ecrireCache(cleCours(cours.id_cours), paquet, maintenant);
+    return copieCours(paquet, maintenant.toISOString(), false);
   } catch (erreur) {
     const copie = await lireCache(cleCours(cours.id_cours));
     if (!copie) throw erreur;
-    return { espaces: copie.donnees.espaces, documents: copie.donnees.documents, misAJour: copie.le, horsLigne: true };
+    return copieCours(copie.donnees, copie.le, true);
   }
 };
 
 export const lireCoursEnCache = async (idCours) => {
   const copie = await lireCache(cleCours(idCours));
-  return copie ? { espaces: copie.donnees.espaces, documents: copie.donnees.documents, misAJour: copie.le, horsLigne: false } : null;
+  return copie ? copieCours(copie.donnees, copie.le, false) : null;
 };
 
 /**
@@ -121,7 +148,7 @@ export const lireNouveautes = async (cours, maintenant = new Date(), surResume) 
         const [espaces, sondages] = await Promise.all([lireEspaces(c), lireSondages(c)]);
         const documents = copie?.documents ?? [];
         const nouveaute = derniereNouveaute({ espaces, documents, sondages });
-        await ecrireCache(cleCours(c.id_cours), { espaces, documents, nouveaute }, maintenant);
+        await ecrireCache(cleCours(c.id_cours), { ...copie, espaces, documents, nouveaute }, maintenant);
         resultat[c.id_cours] = nouveaute;
         surResume?.(c.id_cours, resumerSupports({ espaces, documents }));
       } catch {

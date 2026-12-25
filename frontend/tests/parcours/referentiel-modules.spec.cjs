@@ -1,6 +1,6 @@
 /** Modules : filtres locaux et détails lisibles dans le rendu mobile et le tableau. */
 const { test, expect } = require('@playwright/test');
-const { lireDonnees, seConnecter } = require('./outils.cjs');
+const { lireDonnees, seConnecter, verifierAxe } = require('./outils.cjs');
 
 async function verifierAccessibilite(page, selecteur = 'main') {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -85,4 +85,29 @@ test('Modules : la recherche sans résultat ne masque pas la liste après efface
   await expect(exemple).toHaveCount(0);
   await recherche.clear();
   await expect(exemple).toBeVisible();
+});
+
+// UIX-03, vague 2 (complément) : les fenêtres de création et de modification passent l'audit axe-core
+test('Modules : les fenêtres de création et de modification passent axe-core', async ({ page }) => {
+  // Connexion, maquette et deux audits : plus que les 30 s par défaut sur un poste chargé
+  test.setTimeout(90_000);
+  const { admin, motDePasse } = lireDonnees();
+  await seConnecter(page, { email: admin.email, motDePasse, role: 'admin' });
+  await page.goto('/gestion/cours');
+  await expect(page.getByRole('status', { name: /Chargement des données/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Ajouter un module', exact: true }).click();
+  const creation = page.getByRole('dialog', { name: 'Ajouter un module' });
+  await expect(creation).toBeVisible();
+  await verifierAxe(page, '[role="dialog"]');
+  await creation.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(creation).toBeHidden();
+
+  // La maquette de démonstration porte Machine Learning
+  await page.getByRole('main').getByRole('button', { name: 'Modifier Machine Learning', exact: true }).click();
+  const modification = page.getByRole('dialog', { name: 'Modifier le module' });
+  await expect(modification).toBeVisible();
+  await verifierAxe(page, '[role="dialog"]');
+  await modification.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(modification).toBeHidden();
 });
