@@ -36,7 +36,7 @@ Documentation seule, sans code : relire le plan, le suivi, la feuille de route, 
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | L'en-tête du README nomme encore l'école d'origine (la mention de « Pour qui » est retirée). Faut-il l'anonymiser comme le cahier des charges ? | Proposition : garder l'en-tête tel quel ; le chef tranche | ouverte |
+| 1 | L'en-tête du README nomme encore l'école d'origine (la mention de « Pour qui » est retirée). Faut-il l'anonymiser comme le cahier des charges ? | Le chef, le 25 déc. : garder l'en-tête tel quel | tranchée |
 
 ## État laissé
 
@@ -62,7 +62,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md et cette fiche
 (docs/sessions/2026-12-25-doc-readme-maj.md).
 Fait : README mis à jour au 25 déc. (a01ccb0e).
 Reste : corrections demandées par le chef à la relecture, puis PR.
-Questions en attente : 1 (nom de l'école d'origine dans le README).
+Questions en attente : aucune (en-tête gardé tel quel, chef, 25 déc.).
 Règles : questions avant toute supposition ; fiche de session à jour en fin de session,
 suivi.md non modifié ; jamais de git push.
 ```
