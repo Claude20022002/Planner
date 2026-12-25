@@ -137,3 +137,12 @@ Aucune.
 - Modifier une route, reprendre un adaptateur, corriger un accès.
 - Comparer le droit de chaque route à l'annexe (question 8).
 - Les écrans, l'application mobile, les autres services (StudyLib, ClassQuiz).
+
+## 12. Avenant du 25 déc. (étape E2) : à confirmer par le chef
+
+Deux précisions apparues en écrivant la liste blanche. Elles rendent le test plus strict et ne changent aucune route.
+
+1. **Ancien contrôle** : il compte aussi `requireAdminOuResponsable` et `autoriserFiliere` de `services/planning/droits.js`, que la conception d'ADM-01 range parmi les adaptateurs du lot a (§ 5). Le relevé passe à **16 fichiers et 120 routes** : `preparationRoutes.js` (2 routes) rejoint le groupe « relevé du 25 déc. » de la question 1, et `GET /api/suivi/modules` passe de « session seule » à « adaptateur ».
+2. **Montages techniques** : dans un sous-routeur, une fonction montée sans chemin répond sous le préfixe du routeur (le fournisseur OIDC en est un) ; elle compte comme montage technique, à déclarer. Les doublons de même chemin et de même nom sont numérotés. Les intergiciels montés sans chemin sur l'app elle-même restent ignorés.
+
+Une garde de droit enveloppée dans une autre fonction (journal des refus, lecture du studio) n'est pas vue par le marquage : sa route est en catégorie « soi », avec le droit exigé écrit dans la raison.
