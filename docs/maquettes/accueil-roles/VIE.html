@@ -24,39 +24,33 @@
       <h2>Pourquoi ces blocs</h2>
       <p>Julien Roche tient les présences de toute l’école : signalements, téléphones, corrections.</p>
       <ul>
-        <li>Traiter un signalement de présence → Signalements</li>
-        <li>Traiter un changement de téléphone → Téléphones</li>
+        <li>Savoir qui attend un nouveau téléphone → Téléphones à changer</li>
         <li>Savoir quels appels manquent aujourd’hui → Séances d’aujourd’hui sans appel</li>
-        <li>Corriger un appel → lien (pas de bouton plein : RI-01)</li>
+        <li>Corriger un appel, ouvrir les signalements → liens (pas de bouton plein : RI-01)</li>
       </ul>
     </aside>
     <div class="actions">
       <a class="bouton bouton-texte" href="#corriger">Corriger un appel</a>
-      <a class="bouton bouton-texte" href="#sign">Ouvrir les signalements</a>
+      <a class="bouton bouton-texte" href="#corriger">Ouvrir les signalements</a>
     </div>
     <div class="blocs">
-      <section class="bloc" aria-labelledby="t-sign" id="sign">
-        <h2 id="t-sign">Signalements</h2>
-        <p class="periode">Ouverts</p>
+      <section class="bloc" aria-labelledby="t-tel" id="tel">
+        <h2 id="t-tel">Téléphones à changer</h2>
+        <p class="periode">Qui attend un nouveau téléphone ?</p>
         <ul class="liste">
-          <li><div><strong>Appel incomplet · Algorithmique · groupe B2</strong><div class="meta">Hier 10 h · 4 étudiants sans état</div></div><span class="pastille pastille-attente">À traiter</span></li>
-          <li><div><strong>Écart de liste · Bases de données · groupe A1</strong><div class="meta">Yanis Belkacem signalé absent puis présent</div></div><span class="pastille pastille-attente">À traiter</span></li>
+          <li><div><strong>Demande d’un étudiant du groupe A1</strong><div class="meta">Nouveau téléphone déclaré hier</div></div><span class="pastille pastille-attente">En attente</span></li>
+          <li><div><strong>Demande d’un étudiant du groupe B2</strong><div class="meta">Il y a deux jours</div></div><span class="pastille pastille-attente">En attente</span></li>
         </ul>
+        <p><a href="#tel">Traiter les demandes</a></p>
       </section>
-      <section class="bloc" aria-labelledby="t-tel">
-        <h2 id="t-tel">Téléphones d’appel</h2>
-        <p class="periode">Demandes en attente</p>
-        <ul class="liste">
-          <li><div><strong>Changement demandé · groupe A1</strong><div class="meta">Nouveau téléphone déclaré hier</div></div><span class="pastille pastille-attente">À délier</span></li>
-        </ul>
-      </section>
-      <section class="bloc bloc-large" aria-labelledby="t-corr" id="corriger">
-        <h2 id="t-corr">Séances d’aujourd’hui sans appel</h2>
+      <section class="bloc" aria-labelledby="t-corriger" id="corriger">
+        <h2 id="t-corriger">Séances d’aujourd’hui sans appel</h2>
         <p class="periode">Quels appels manquent ? · aujourd’hui</p>
         <ul class="liste">
           <li><div><strong>Bases de données · groupe A1 · 8 h 30</strong><div class="meta">Séance terminée · aucun appel enregistré</div></div><span class="pastille pastille-attente">Appel manquant</span></li>
           <li><div><strong>Algorithmique · groupe B2 · 10 h 00</strong><div class="meta">Séance en cours · appel non commencé</div></div><span class="pastille pastille-info">En cours</span></li>
         </ul>
+        <p><a href="#corriger">Corriger les appels</a></p>
       </section>
     </div>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
