@@ -6,13 +6,18 @@
   "fermer": "Fermer",
   "categories": "Catégories",
   "applications": {
-    "planning": "Emploi du temps",
-    "pedagogie": "Enseignements",
-    "personnes": "Personnes",
-    "etablissement": "Établissement",
-    "annonces": "Annonces",
-    "activites": "Quiz et jeux",
-    "bibliotheque": "Bibliothèque"
+    "systeme": "Administration système",
+    "direction": "Direction",
+    "scolarite": "Scolarité",
+    "pedagogie": "Pédagogie",
+    "planification": "Planification",
+    "salles": "Salles",
+    "comptabilite": "Comptabilité",
+    "enseignant": "Espace enseignant",
+    "bibliotheque": "Bibliothèque",
+    "etudiant": "Portail étudiant",
+    "vie_scolaire": "Vie scolaire",
+    "observation": "Observation"
   },
   "groupes": {
     "organisation": "Organisation des séances",

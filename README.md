@@ -9,14 +9,14 @@ Planner génère et tient à jour l'emploi du temps d'une école, et fait vivre 
 - quiz et jeux pédagogiques ;
 - application mobile.
 
-Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un produit pour **toute école**, plusieurs écoles sur une même installation.
+Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un **ERP scolaire modulaire** : un socle commun (comptes, rôles, établissement, journal) sur lequel chaque école active les modules dont elle a besoin.
 
 [![CI](https://github.com/Claude20022002/plan_B_projet_PACTE/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Claude20022002/plan_B_projet_PACTE/actions/workflows/ci-cd.yml)
 ![Node.js 22](https://img.shields.io/badge/Node.js-22-339933)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB)
 ![Java 21](https://img.shields.io/badge/Java-21-007396)
 ![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1)
-![Expo 57](https://img.shields.io/badge/Expo-57-000020)
+![Expo 58](https://img.shields.io/badge/Expo-58-000020)
 
 ---
 
@@ -59,9 +59,9 @@ Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un pro
 |---|---|
 | **Problème** | Dans une école, l'emploi du temps se fait à la main dans un tableur, change sans cesse, et l'information n'arrive pas : salles en double, enseignants prévenus trop tard, étudiants qui découvrent un report sur WhatsApp. Les outils existants sont datés, lourds à configurer, ou ne savent pas générer. |
 | **Réponse** | Un emploi du temps **généré** par un solveur de contraintes et **vérifié à chaque modification**, publié à tous, à jour sur le téléphone. Autour de lui, ce qui fait la séance : appel, supports, quiz, jeux. |
-| **Pour qui** | Aujourd'hui, une école du supérieur (HESTIM). Ensuite, les **écoles privées de la maternelle au lycée**, puis la **formation professionnelle** : plusieurs écoles sur une même installation, chacune isolée dans sa base. |
-| **Objectif** | Un produit qui règle ce qu'on reproche aux autres outils : mise en route sans consultant, interface sobre, chaque refus expliqué, rien à saisir deux fois, application rapide, données qui restent à l'école ([exigences EP-1 à EP-12](docs/plan/README.md), § 6). |
-| **Où on en est** (novembre 2026) | La planification, la vie de la séance et le numérique pédagogique sont mûrs et en production pour HESTIM. Le travail porte maintenant sur **plusieurs écoles sur une installation**, puis le modèle du scolaire (élèves et familles, notes, frais). **La vente est mise de côté** tant que le produit n'est pas prêt. |
+| **Pour qui** | D'abord le **supérieur, jusqu'au bout** (décision du 21 novembre). Ensuite, on descend : la formation professionnelle, le lycée, le collège, puis le primaire et la maternelle. On **conçoit pour toutes les écoles et on construit pour le supérieur** : le modèle de données et le moteur restent « par profil ». |
+| **Objectif** | Un produit qui règle ce qu'on reproche aux autres outils : mise en route sans consultant, interface sobre, chaque refus expliqué, rien à saisir deux fois, application rapide, données qui restent à l'école ([exigences EP](docs/plan/README.md), § 6). |
+| **Où on en est** (25 décembre 2026) | **Le pilote du supérieur** : une seule école, sur sa propre installation (D-01), avancé par **blocs courts** (décision du 7 décembre). Ouverts : **l'application mobile** (étudiant et enseignant, priorité), **l'école se configure seule** (rôles et droits, import, modèle du supérieur) et **l'hébergement d'une école seule** ; la planification et son studio avancent par les PR déjà commencées. Plusieurs écoles sur une installation (PLA) attendent la fin du pilote. 234 fonctions au plan : 53 faites, 24 en cours (relevé du 24 décembre). **La vente reste gelée** : aucun prix n'est fixé. |
 
 ---
 
@@ -69,44 +69,43 @@ Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un pro
 
 | Rôle | Ce qu'il peut faire |
 |---|---|
-| **Administration de l'école** | Référentiel (filières, groupes emboîtés, cours et composantes CM, TD, TP, enseignants, étudiants, import CSV), calendrier (fériés, ramadan, examens), salles et campus, grilles horaires, **génération automatique**, publication mensuelle, imprévus, réservations, examens et surveillances, suivi du réalisé et visa des séances, identité de l'école (nom, couleurs, logo), comptes et désactivation par lots, années, statistiques, journal de sécurité |
-| **Responsable de filière** | Préparer le semestre de ses filières : maquette, groupes, services des enseignants, revue des conflits |
-| **Enseignant** | Ses séances et son service, disponibilités et vœux, demandes de report, **appel par QR code** projeté, espace de cours de ses classes (supports en sections, dates d'ouverture, lien de visio, sondages), **Studio quiz** (10 types de questions, médias, quiz en direct, génération par l'IA), jeux proposés à ses classes |
-| **Étudiant** | Prochaine séance, semaine et mois (PDF au format de l'école), notifications des changements, appel en scannant le QR code, supports de cours, Bibliothèque, quiz et jeux (dont un terminal Linux de 66 défis) |
+| **Administration de l'école** | Référentiel (filières, groupes emboîtés, cours et composantes CM, TD, TP, enseignants, étudiants, import CSV), calendrier (fériés selon le pays, ramadan, horaires saisonniers, examens), salles et campus, grilles horaires, **génération automatique** avec son écran d'attente, **studio de planification** (lire la semaine, glisser une séance, appliquer un lot, indicateurs), refus et conflits expliqués, publication, imprévus, réservations, examens et surveillances, suivi du réalisé et visa des séances, panneau de configuration de l'école (identité, couleurs, logo, réglages), comptes, **douze rôles et droits nommés**, années, évaluations et relevés du supérieur (unités d'enseignement, coefficients ou crédits), projets de filière et livrables en équipe, stages et anciens élèves, catalogue de documents, demandes et diplômes vérifiables, tableau de bord, journal de sécurité |
+| **Responsable de filière** | Préparer le semestre de ses filières : maquette, groupes, services des enseignants, revue des conflits ; projets de la filière |
+| **Enseignant** | Ses séances et son service, disponibilités et vœux, demandes de report, **appel par QR code** projeté, espace de cours de ses classes (supports en sections, dates d'ouverture, lien de visio, sondages, annonces signées), **Studio quiz** (10 types de questions, médias, quiz en direct, génération par l'IA), jeux proposés à ses classes. **Sur le téléphone** : son emploi du temps, ses classes et le direct, les actions de la séance, le fil et les annonces de la classe, ses demandes de documents, sa fiche et son CV |
+| **Étudiant** | Prochaine séance, semaine et mois (PDF au format de l'école), notifications des changements, appel en scannant le QR code, supports de cours, Bibliothèque, résultats et relevés, offres de stage, demandes de documents, quiz et jeux (dont un terminal Linux de 66 défis). **Sur le téléphone** : tout cela, plus le dépôt d'un rendu de projet et l'aperçu des supports |
 
 **Ce qui distingue Planner** :
 - **Règles de planification vérifiées à chaque enregistrement** : salle, enseignant et groupe jamais en double (hiérarchie de groupes comprise), capacité, disponibilités, trajets entre campus, heures maximales. Une règle enfreinte renvoie la liste des violations ; l'administration peut forcer avec une justification tracée.
-- **Génération automatique** par [Timefold Solver](https://timefold.ai/) : la semaine type est calculée, puis déployée sur la période en sautant les dates bloquées. Chaque génération est une version que l'on peut réactiver.
+- **Génération automatique** par le solveur, avec deux moteurs au choix (`SOLVER_MOTEUR`) : [Timefold Solver](https://timefold.ai/) par défaut, ou le **noyau**, moteur écrit pour Planner (MOT-14). La semaine type est calculée, puis déployée sur la période en sautant les dates bloquées. Chaque génération est une version que l'on peut réactiver.
 - **Connexion unique** : Planner est le fournisseur d'identité. La Bibliothèque (StudyLib), le Quiz (ClassQuiz) et l'application mobile vérifient ses jetons.
 - **Neutre** : aucun nom d'école dans le code (contrôlé par la CI) ; l'identité vient de la base de chaque école.
 
-**Ce qui manque encore** pour une école privée : élèves sans compte, familles et espace parents, notes et bulletins, frais et caisse, arabe, Massar. Tout cela est planifié, module par module.
+**En cours** : l'arabe et le sens de lecture de droite à gauche (UIX-03), l'assistant de planification par l'IA (IAG-02, encore sur un client simulé), l'appel sans réseau sur le téléphone (MOB-08).
+
+**Ce qui manque encore** pour une école scolaire : élèves sans compte, familles et espace parents, notes et bulletins du scolaire, frais et caisse (plan validé, code après les entretiens de VEN-02), Massar, plusieurs écoles sur une installation. Tout cela est planifié, module par module, aux étapes qui suivent le pilote.
 
 ---
 
 ## Les modules et le plan
 
-**Le plan est dans [`docs/plan/`](docs/plan/README.md). C'est la seule référence**, depuis le 7 novembre 2026. Le projet est découpé en 15 modules. Chaque fonction a un identifiant (`MOT-03`), un critère de « terminé » et ses dépendances. Le [suivi](docs/plan/suivi.md) donne l'état de chacune.
+**Le plan est dans [`docs/plan/`](docs/plan/README.md). C'est la seule référence**, depuis le 7 novembre 2026. Le projet est découpé en **31 modules** (découpage du 4 décembre). Chaque fonction a un identifiant (`EDT-09`), un critère de « terminé » et ses dépendances. Le [suivi](docs/plan/suivi.md) donne l'état de chacune ; le [PRD par rôle](docs/plan/prd-par-role.md), ce que chaque rôle peut faire et l'état réel de chaque fonction.
 
-| Code | Module | En une ligne |
-|---|---|---|
-| [PLA](docs/plan/modules/PLA-plateforme.md) | Plateforme multi-écoles | Plusieurs écoles sur une installation, une base par école, isolation testée |
-| [EXP](docs/plan/modules/EXP-exploitation.md) | Exploitation | Conteneurs, mise en ligne en une commande, sauvegardes chiffrées, supervision |
-| [MOT](docs/plan/modules/MOT-moteur.md) | Moteur de planification | Solveur configurable par profil (primaire, collège, lycée, formation, université), 498 paramètres |
-| [EDT](docs/plan/modules/EDT-emploi-du-temps.md) | Emploi du temps | Séances, publication, reports, examens, salles, appel, PDF |
-| [ADM](docs/plan/modules/ADM-administration.md) | Administration selon les rôles | Comptes, droits, configuration, import, assistant de démarrage, années |
-| [VSC](docs/plan/modules/VSC-vie-scolaire.md) | Vie scolaire | Élèves et familles, absences prévenues, notes et bulletins, Massar |
-| [COU](docs/plan/modules/COU-espace-de-cours.md) | Espace de cours | Supports, devoirs, sondages, échanges de la classe |
-| [BIB](docs/plan/modules/BIB-bibliotheque.md) | Bibliothèque | Documents et fichiers (StudyLib) |
-| [QJE](docs/plan/modules/QJE-quiz-jeux-ia.md) | Quiz, jeux et IA | Studio quiz, jeux pédagogiques, génération par l'IA |
-| [MOB](docs/plan/modules/MOB-application.md) | Application mobile | Étudiants aujourd'hui ; enseignants et parents ensuite |
-| [UIX](docs/plan/modules/UIX-interface.md) | Interface | Socle neutre, accessibilité, arabe, vocabulaire selon l'école, ton |
-| [VIT](docs/plan/modules/VIT-site-vitrine.md) | Site vitrine | Site public du produit et contact |
-| [VEN](docs/plan/modules/VEN-vente-modules.md) | Vente et modules | Registre des modules ; abonnements (gelés avec la vente) |
-| [FIN](docs/plan/modules/FIN-finance-ecole.md) | Finance de l'école | Frais, caisse, reçus, heures des vacataires |
-| [QUA](docs/plan/modules/QUA-qualite-docs.md) | Qualité | Code, tests, documentation |
+| Groupe | Modules |
+|---|---|
+| **Socle et technique** | [PLA](docs/plan/modules/PLA-plateforme.md) plateforme multi-écoles · [EXP](docs/plan/modules/EXP-exploitation.md) déploiement, sauvegardes, supervision · [ADM](docs/plan/modules/ADM-administration.md) administration selon les rôles · [UIX](docs/plan/modules/UIX-interface.md) interface, accessibilité, langues · [QUA](docs/plan/modules/QUA-qualite-docs.md) qualité, tests, documentation · [COM](docs/plan/modules/COM-communication.md) communication et notifications |
+| **Planification** (module de base) | [EDT](docs/plan/modules/EDT-emploi-du-temps.md) planification : séances, studio, publication, reports, examens · [MOT](docs/plan/modules/MOT-moteur.md) moteur : solveur, catalogue de paramètres, profils · [RES](docs/plan/modules/RES-ressources.md) ressources : sites, salles, équipements, réservations · [SUI](docs/plan/modules/SUI-suivi.md) suivi : appel, présences, visas, heures réalisées |
+| **Pédagogie** | [COU](docs/plan/modules/COU-espace-de-cours.md) espace de cours · [BIB](docs/plan/modules/BIB-bibliotheque.md) bibliothèque (StudyLib) · [QUI](docs/plan/modules/QUI-quiz.md) quiz · [JEU](docs/plan/modules/JEU-jeux-pedagogiques.md) jeux pédagogiques · [IAG](docs/plan/modules/IAG-ia.md) IA |
+| **Scolarité** | [VSC](docs/plan/modules/VSC-vie-scolaire.md) vie scolaire : élèves, familles, évaluations, bulletins · [INS](docs/plan/modules/INS-admissions.md) admissions · [DOC](docs/plan/modules/DOC-documents-verifiables.md) documents vérifiables · [STA](docs/plan/modules/STA-stages-alternance.md) stages et alternance · [FOR](docs/plan/modules/FOR-formation-continue.md) formation continue · [ETA](docs/plan/modules/ETA-echanges-etat.md) échanges avec l'État (Massar) |
+| **Gestion** | [FIN](docs/plan/modules/FIN-finance-ecole.md) frais et caisse · [PAI](docs/plan/modules/PAI-paiements.md) paiements en ligne · [RHP](docs/plan/modules/RHP-personnel-paie.md) personnel et paie · [PIL](docs/plan/modules/PIL-pilotage.md) pilotage · [GRP](docs/plan/modules/GRP-groupes-reseaux.md) groupes d'écoles · [SER](docs/plan/modules/SER-services-annexes.md) services annexes · [STK](docs/plan/modules/STK-stocks-achats.md) stocks (rattaché à RES) |
+| **Canaux et produit** | [MOB](docs/plan/modules/MOB-application.md) application mobile · [VIT](docs/plan/modules/VIT-site-vitrine.md) site vitrine · [VEN](docs/plan/modules/VEN-vente-modules.md) registre des modules et vente · [MKT](docs/plan/modules/MKT-marketing.md) marketing |
 
-**Ordre** : étape 1, fondations (production sur le nouveau serveur, modèle du scolaire) → étape 2, plusieurs écoles → étape 3, une école scolaire se configure seule → étape 4, pack « École privée » → étape 5, durée de vie. Le détail est dans le [plan](docs/plan/README.md), § 2.
+Les fonctions `QJE-xx` (ancien module « Quiz, jeux et IA ») gardent leur numéro, réparties depuis le 27 novembre entre QUI, JEU et IAG.
+
+**Ordre** ([plan, § 2](docs/plan/README.md) et [feuille de route](docs/plan/feuille-de-route.md)) :
+- **le supérieur jusqu'au bout, puis on descend** (21 novembre) : étape 3, le supérieur ; étape 4, la formation professionnelle ; étape 5, le lycée puis le collège ; étape 6, le pack « École privée » ; étape 7, la durée de vie ;
+- **le pilote du supérieur, bloc par bloc** (7 décembre) : A. héberger une école seule ; B. l'école se configure seule ; C. la planification et son studio ; D. l'application mobile ; E. les devoirs et les supports de cours. Au plus trois blocs ouverts ; **pour l'ordre du travail, les blocs font foi**.
+
+Le [cahier des charges](docs/cahier-des-charges/README.md) (QUA-18) décrit le produit tel qu'il est construit, module par module, avec la source de chaque chiffre.
 
 ---
 
@@ -126,7 +125,7 @@ flowchart LR
     WEB -->|/biblio| BIB[StudyLib<br/>Laravel]
     CADDY -->|quiz.| QUIZ[ClassQuiz<br/>facultatif]
     CADDY -->|fichiers.| MINIO[(MinIO)]
-    API -->|jeton interne| SOLV[Solveur<br/>Java 21, Timefold]
+    API -->|jeton interne| SOLV[Solveur<br/>Java 21, Timefold ou noyau]
     API --> DB[(MySQL 8.4<br/>une base par école)]
     BIB --> DB
     BIB --> REDIS[(Redis)]
@@ -139,7 +138,8 @@ flowchart LR
 |---|---|---|
 | API Planner | [`backend/`](backend) | Node.js 22, Express 4, Sequelize 6, MySQL 8.4, migrations Umzug, Jest 30 |
 | Site | [`frontend/`](frontend) | React 19, MUI 7, Vite 7, i18next (français, anglais), Playwright |
-| Solveur | [`solver/`](solver) | Java 21, Spring Boot 4.1, Timefold Solver 1.35 |
+| Solveur | [`solver/`](solver) | Java 21, Spring Boot 4.1, Timefold Solver 1.35 ; le noyau (MOT-14) en second moteur, choisi par `SOLVER_MOTEUR` |
+| Site vitrine | [`vitrine/`](vitrine) | Astro ; rien n'est mis en ligne, construit en local ou par la CI |
 | Application mobile | [`mobile/`](mobile) | Expo SDK 58, Expo Router, React Native 0.88 |
 | Code partagé | [`shared/`](shared) | Logique des séances, quiz, jeux, couleurs, interrupteurs de fonctions |
 | Déploiement | [`deploy/`](deploy), [`docker-compose.yml`](docker-compose.yml) | Docker Compose, Caddy, nginx, scripts de mise en ligne et de sauvegarde |
@@ -164,14 +164,17 @@ backend/          API Express : routes → controllers → services (règles mé
 frontend/         site React : pages/, components/, hooks/, services/ (appels API), i18n/
   tests/parcours/ parcours Playwright de bout en bout
 mobile/           application Expo (src/app : écrans, src : client API, quiz, marque)
-solver/           service de génération Java (Timefold)
+solver/           service de génération Java (Timefold et noyau)
 shared/           code commun au site, à l'application et au serveur
+vitrine/          site vitrine du produit (Astro)
+bench/            bancs de mesure (studio, durcissement)
 deploy/           Caddyfile, nginx, initialisation MySQL, scripts du serveur (deploy/vps/)
 scripts/          contrôles et générateurs (verifier-neutre, catalogue du moteur…)
 docs/
-  plan/           LE PLAN : modules, suivi, décisions, routine de session
+  plan/           LE PLAN : modules, suivi, décisions, feuille de route, missions des agents
   conception/     conceptions et contrats en vigueur, par module
-  sessions/       comptes rendus de session
+  cahier-des-charges/  cahier des charges (QUA-18), produit en PDF par generer.ps1
+  sessions/       fiches de session, chacune avec son prompt de reprise
   recette/        scénarios de test, essais de restauration et de supervision
   etude-marche/   concurrents, arguments, registre des propositions
   presentation/   vidéo, diaporamas, discours, captures
@@ -260,6 +263,7 @@ Remarques :
 | `npm run seed` | Recharge les données de démonstration |
 | `npm run build` | Construit le site pour la production |
 | `npm run verifier:neutre` | Vérifie qu'aucun nom d'école n'est écrit en dur |
+| `cd backend && npm run premier-admin -- --email …` | Crée le premier administrateur d'une base neuve, sans le jeu de démonstration (EXP-06 ; voir [DEPLOIEMENT.md](DEPLOIEMENT.md)) |
 | `cd frontend && npm run demo` | Démonstration locale complète (voir le script) |
 | `node scripts/catalogue-moteur-doc.mjs` | Régénère les pages du catalogue du moteur depuis ses JSON |
 
@@ -298,14 +302,14 @@ convient pas. Les écrans, la sécurité et les constructions EAS sont dans
 
 | Partie | Commande | Contenu |
 |---|---|---|
-| Serveur, unitaires | `cd backend && npm test` | 566 tests, 39 fichiers : règles métier, catalogue du moteur, utilitaires, horloge de l'école |
-| Serveur, intégration | `cd backend && npm run test:integration` | 64 fichiers sur un vrai MySQL de test reconstruit par les migrations |
-| Site, unitaires | `cd frontend && npm run test:unit` | 157 tests `node --test` de la logique du site |
-| Parcours | `cd frontend && npm run test:parcours` | 37 fichiers Playwright de bout en bout (site, serveur et base réels) |
-| Application mobile | `cd mobile && npm test` | 19 fichiers, jest-expo : logique partagée, client HTTP, normalisation |
-| Solveur | `cd solver && mvn test` | 58 tests : une vérification par contrainte, résolution complète, sécurité |
+| Serveur, unitaires | `cd backend && npm test` | 153 fichiers ; 1 350 tests réussis le 19 décembre : règles métier, catalogue du moteur, droits, utilitaires, horloge de l'école |
+| Serveur, intégration | `cd backend && npm run test:integration` | 171 fichiers sur un vrai MySQL de test reconstruit par les migrations |
+| Site, unitaires | `cd frontend && npm run test:unit` | 101 fichiers `node --test` ; 375 tests réussis le 19 décembre |
+| Parcours | `cd frontend && npm run test:parcours` | 67 fichiers Playwright de bout en bout (site, serveur et base réels), avec des audits d'accessibilité axe-core |
+| Application mobile | `cd mobile && npm test` | 184 fichiers, jest-expo ; 1 229 tests réussis le 23 décembre, en 158 suites |
+| Solveur | `cd solver && mvn test` | 23 classes de test : une vérification par contrainte, résolution complète, noyau, sécurité |
 
-**Comptes du 25 novembre 2026**, donnés par la sortie de ces commandes : un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
+**Fichiers comptés le 25 décembre 2026** ; les nombres de tests sont ceux relevés à la date indiquée (sources : [cahier des charges](docs/cahier-des-charges/01-contexte.md), § « Où en est le projet », pour le serveur et le site ; [fiche du 23 décembre](docs/sessions/2026-12-23-chore-exp-audit-mobile.md) pour le mobile). Un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
 
 **Base de test rapide** pour l'intégration. Elle est en mémoire, et il faut la jeter ensuite :
 
@@ -322,7 +326,10 @@ Les valeurs par défaut sont dans [`backend/tests/integration/setupEnv.js`](back
 - le lint ;
 - le contrôle « école neutre » ;
 - le budget de requêtes SQL par route ;
-- le démarrage du README sur une base neuve (job `demarrage-readme`).
+- le démarrage du README sur une base neuve (job `demarrage-readme`) ;
+- la recherche de secrets (gitleaks).
+
+À côté : [CodeQL](.github/workflows/codeql.yml), [Dependabot](.github/dependabot.yml) et la [vitrine](.github/workflows/vitrine.yml), construite à chaque PR. `main` est protégée : les contrôles de la CI sont exigés et l'historique est linéaire (fusion en *squash*).
 
 Ne lancez pas les parcours en même temps que la suite d'intégration sur un poste chargé : la CI tranche.
 
@@ -332,15 +339,17 @@ Ne lancez pas les parcours en même temps que la suite d'intégration sur un pos
 
 **Une session = une fonction d'un module, sur sa branche, fusionnée seulement si tout est correct.**
 
-1. Ouvrir [`docs/plan/suivi.md`](docs/plan/suivi.md) et choisir une fonction « à faire » dont les dépendances sont faites.
-2. Créer son dossier de travail. Un dossier par fonction : on ne travaille jamais à deux dans le même.
+Les règles complètes sont dans [`AGENTS.md`](AGENTS.md), obligatoires pour l'équipe comme pour les agents, et leur raison dans [`organisation.md`](docs/plan/organisation.md).
+
+1. Ouvrir [`docs/plan/suivi.md`](docs/plan/suivi.md) et prendre une fonction **d'un chantier ouvert** (un bloc du pilote), dont les dépendances sont faites.
+2. Créer sa branche, nommée par son type puis son identifiant (`feat/`, `fix/`, `etude/`, `refactor/`, `test/`, `doc/`, `chore/`, `mkt/`), dans son propre dossier de travail. On ne travaille jamais à deux dans le même.
    ```powershell
-   git switch main; git pull --ff-only
-   git worktree add "..\travaux-planner\mot-03-validation" -b "mot/mot-03-validation" origin/main
+   git fetch origin
+   git worktree add "..\travaux-planner\edt-09-studio" -b "feat/edt-09-studio" origin/main
    ```
-3. Concevoir d'abord, pour toute fonction de taille M ou plus (dans `docs/conception/<module>/`, avec diagrammes). Puis coder, avec un test qui fige chaque correctif.
-4. Pousser et ouvrir la PR. Le [modèle de PR](.github/pull_request_template.md) affiche la liste « terminé ».
-5. Fusionner seulement quand la définition de « terminé » ([plan, § 4](docs/plan/README.md)) est tenue : CI verte, critère de la fonction atteint, tests, migration réservée, documentation à jour.
+3. Poser ses questions, puis écrire le **plan de conception** ([modèle](docs/plan/modeles/conception.md), dans `docs/conception/<module>/`) et le faire valider par le chef, ou par le coordinateur pour une fonction S ou M sans migration ni enjeu de sécurité. **Aucun code avant ce « validé ».** Puis coder, avec un test qui fige chaque correctif.
+4. Écrire la **fiche de session** (`docs/sessions/AAAA-MM-JJ-<branche>.md`, avec son prompt de reprise). Le chef pousse et ouvre la PR ; le [modèle de PR](.github/pull_request_template.md) affiche la liste « terminé ».
+5. Fusionner seulement quand la définition de « terminé » ([plan, § 4](docs/plan/README.md)) est tenue : CI verte, critère de la fonction atteint, tests, migration réservée auprès du coordinateur, documentation à jour.
 
 **Règles de code** :
 - un fichier, une responsabilité ;
@@ -358,15 +367,18 @@ Ne lancez pas les parcours en même temps que la suite d'intégration sur un pos
 
 Contexte à charger avant toute tâche, dans cet ordre :
 
-1. **Ce README** : produit, architecture, commandes.
-2. **[`docs/plan/README.md`](docs/plan/README.md)** : règles, routine de session, définition de « terminé ». Puis **[`docs/plan/suivi.md`](docs/plan/suivi.md)** : où en est chaque fonction.
-3. **Le fichier du module** concerné (`docs/plan/modules/<CODE>-*.md`) et sa conception (`docs/conception/<module>/`).
-4. **[`docs/plan/decisions.md`](docs/plan/decisions.md)** avant de proposer un choix : il est peut-être déjà tranché.
-5. **Le dernier compte rendu** de [`docs/sessions/`](docs/sessions/), pour l'état de la production.
+1. **[`AGENTS.md`](AGENTS.md)** : les règles obligatoires de toute session (et [`CLAUDE.md`](CLAUDE.md) pour Claude Code).
+2. **Ce README** : produit, architecture, commandes.
+3. **[`docs/plan/README.md`](docs/plan/README.md)** : modules, étapes, routine de session, définition de « terminé ». Puis **[`docs/plan/suivi.md`](docs/plan/suivi.md)** : où en est chaque fonction, chantiers ouverts, missions en cours.
+4. **La fiche de mission** reçue, s'il y en a une (`docs/plan/missions/<identifiant>.md`) : fonction, branche, dossier et fichiers que l'agent peut écrire.
+5. **Le fichier du module** concerné (`docs/plan/modules/<CODE>-*.md`) et sa conception (`docs/conception/<module>/`).
+6. **[`docs/plan/decisions.md`](docs/plan/decisions.md)** avant de proposer un choix : il est peut-être déjà tranché.
+7. **La dernière fiche de session** de la fonction dans [`docs/sessions/`](docs/sessions/).
 
 Règles qui ne se discutent pas :
 - **Le dépôt est public.** Aucune donnée réelle (noms, adresses, mots de passe), aucun secret, **aucune adresse ni aucun accès de serveur** dans un fichier versionné.
-- **Seul le chef de projet** pousse sur `main`, fusionne les PR et lance les commandes sur le serveur de production. Un agent prépare des commits et des commandes prêtes à copier.
+- **Seul le chef de projet** pousse, fusionne les PR, lance les commandes sur le serveur, ouvre ou ferme un chantier et tranche une décision. Un agent prépare des commits locaux et des commandes prêtes à copier ; il ne fait jamais `git push`.
+- **Le coordinateur**, une session Claude désignée par le chef, répartit le travail entre les agents (Claude, Codex, agent de Cursor), le relit, tient `suivi.md` et tranche ce qui est réversible à l'intérieur d'un module. Une branche de fonction ne modifie pas `suivi.md`.
 - **Une fonction par branche**, dans son propre dossier de travail (`..\travaux-planner\<id>`), avec sa propre base de test.
 - **Pas de nom d'école dans le code** (`npm run verifier:neutre`).
 - **Un test de régression avant d'annoncer** un correctif. Si le poste ne peut pas lancer les parcours, le dire : c'est la CI de la PR qui tranche.
@@ -433,11 +445,15 @@ Le pas à pas, les secrets à préparer et le retour arrière sont dans [`DEPLOI
 
 | Document | Contenu |
 |---|---|
+| [AGENTS.md](AGENTS.md) | Les règles obligatoires de toute session, pour l'équipe et les agents |
 | [docs/plan/](docs/plan/README.md) | **Le plan** : modules, suivi, décisions, routine de session |
+| [docs/plan/feuille-de-route.md](docs/plan/feuille-de-route.md) | Le pilote du supérieur, bloc par bloc |
+| [docs/plan/prd-par-role.md](docs/plan/prd-par-role.md) | Ce que chacun des douze rôles peut faire, avec l'état réel |
+| [docs/cahier-des-charges/](docs/cahier-des-charges/README.md) | Cahier des charges (QUA-18) : contexte, besoins, architecture, exploitation, recette |
 | [docs/conception/](docs/conception/README.md) | Architecture multi-écoles, moteur et catalogue, déploiement, supervision, socle neutre, modèle du scolaire, contrat des jeux |
 | [docs/README.md](docs/README.md) | Index complet de la documentation |
 | [DEPLOIEMENT.md](DEPLOIEMENT.md) | Production : installation, mise à jour, sauvegardes, supervision, retour arrière |
-| [DESIGN.md](DESIGN.md) | Charte et règles d'interface |
+| [DESIGN.md](DESIGN.md) | Charte et règles d'interface (détail : [regles-interface.md](docs/plan/regles-interface.md), [design-brief.md](docs/plan/design-brief.md)) |
 | [PRODUCT.md](PRODUCT.md) | Utilisateurs, contexte, fonctions et principes du produit |
 | [docs/etude-marche/](docs/etude-marche/README.md) | Concurrents, problèmes des écoles, arguments |
 | [docs/recette/](docs/recette/scenarios-de-test.md) | Scénarios de recette, essais de restauration et de supervision |

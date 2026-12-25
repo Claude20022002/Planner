@@ -20,36 +20,60 @@ export default {
   "effacer": "Clear search",
   "ouvrir": "Open {{nom}}",
   "retour": "All applications",
+  "accesRefuse": {
+    "titre": "You do not have access to this page",
+    "retour": "Back to applications"
+  },
   "navigation": "Available applications",
   "compte": "Your account",
   "externe": "External service",
-  "planning": {
-    "titre": "Timetable",
-    "resume": "Sessions, planning and day-to-day tracking."
+  "systeme": {
+    "titre": "System administration",
+    "resume": "Accounts, security log and school identity."
+  },
+  "direction": {
+    "titre": "Management",
+    "resume": "Today’s board, statistics and settings."
+  },
+  "scolarite": {
+    "titre": "Registrar",
+    "resume": "Student records, requests, documents and internships."
   },
   "pedagogie": {
-    "titre": "Teaching",
-    "resume": "Classes, subjects and course spaces."
+    "titre": "Academics",
+    "resume": "Programmes, groups, courses, teaching and tracking."
   },
-  "personnes": {
-    "titre": "People",
-    "resume": "Accounts, teachers and students."
+  "planification": {
+    "titre": "Scheduling",
+    "resume": "Timetables, generation, conflicts and exams."
   },
-  "etablissement": {
-    "titre": "School",
-    "resume": "Calendar, rooms and configuration."
+  "salles": {
+    "titre": "Rooms",
+    "resume": "Campuses, rooms and bookings."
   },
-  "annonces": {
-    "titre": "Announcements",
-    "resume": "Information shared with your school."
+  "comptabilite": {
+    "titre": "Accounting",
+    "resume": "Hours delivered and the visiting lecturers export."
   },
-  "activites": {
-    "titre": "Quizzes and games",
-    "resume": "Create, share and take part in activities."
+  "enseignant": {
+    "titre": "Teacher space",
+    "resume": "Timetable, groups, roll call, quizzes and workload."
   },
   "bibliotheque": {
     "titre": "Library",
     "resume": "Find documents and course materials."
+  },
+  "etudiant": {
+    "titre": "Student portal",
+    "resume": "Timetable, courses, quizzes, exams and career."
+  },
+  "vie_scolaire": {
+    "titre": "Student life",
+    "resume": "Attendance reports and phone changes."
+  },
+  "observation": {
+    "titre": "Observation",
+    "resume": "Timetables, teaching and hours, read only."
   },
   "resultats_one": "{{count}} application available",
   "resultats_other": "{{count}} applications available"

@@ -6,10 +6,10 @@ import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 
 /** `nouveau` : quelque chose est arrivé depuis ma dernière visite ; dit en texte, pas seulement en couleur (RI-20) */
-export default function CarteCours({ cours, nouveau, resume, tx, onPress }) {
+export default function CarteCours({ cours, nouveau, resume, sousTitre: sousTitreDonne, tx, onPress }) {
   const { couleurs } = useTheme();
   const libelle = nouveau ? tx.carte.replace('{{nom}}', cours.nom_cours) : cours.nom_cours;
-  const sousTitre = resume ? tx.resume(resume) : '';
+  const sousTitre = sousTitreDonne || (resume ? tx.resume(resume) : '');
   return (
     <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={[libelle, sousTitre].filter(Boolean).join(', ')} className="min-h-16 flex-row items-center gap-3 rounded-petit px-4 py-3">
       <View className="h-3 w-3 rounded-pilule" style={{ backgroundColor: lineColor(cours.code_cours) }} />

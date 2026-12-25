@@ -1,10 +1,20 @@
 // VSC-15, du brouillon du responsable à la fiche publiée et au refus pour un autre étudiant.
+// UIX-03, vague 2 (complément) : la fiche publiée passe l'audit axe-core (`verifierAxe`), pas seulement la fenêtre.
 const { test, expect } = require('@playwright/test');
 const { jsPDF } = require('jspdf');
-const { lireDonnees, seConnecter, enTeteCsrf } = require('./outils.cjs');
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require('./outils.cjs');
 
 const CHEMIN = '/projets-filiere';
 const API = `/api${CHEMIN}`;
+
+/**
+ * ADM-01 lot d : « Projets de filière » est une rubrique de Pédagogie ; la grille ne montre les liens des
+ * rubriques qu'en recherche. Rend le lien de la rubrique (absent si elle n'est pas offerte au compte).
+ */
+async function chercherRubrique(page) {
+  await page.getByRole('searchbox', { name: 'Rechercher une application ou une rubrique' }).fill('Projets de filière');
+  return page.getByRole('navigation', { name: 'Applications disponibles' }).getByRole('link', { name: 'Projets de filière', exact: true });
+}
 
 test('crée un projet, récupère un refus de validation, publie les pièces et imprime la fiche', async ({ page, browser, baseURL }) => {
   test.setTimeout(90_000);
@@ -36,7 +46,7 @@ test('crée un projet, récupère un refus de validation, publie les pièces et 
     if (!etaitResponsable) expect((await page.request.post(responsables, { headers: headersAdmin, data: { id_user: prof.id_user } })).ok()).toBeTruthy();
     await seConnecter(responsable, { email: enseignante.email, motDePasse, role: 'enseignant' });
     await responsable.goto('/applications');
-    await responsable.getByRole('link', { name: 'Projets de filière', exact: true }).click();
+    await (await chercherRubrique(responsable)).click();
     await responsable.getByRole('button', { name: 'Créer un projet', exact: true }).click();
     const formulaire = responsable.getByRole('dialog', { name: 'Créer un projet' });
     await formulaire.getByLabel(/^Filière/).selectOption(String(filiere.id_filiere));
@@ -100,6 +110,7 @@ test('crée un projet, récupère un refus de validation, publie les pièces et 
     await responsable.getByRole('button', { name: 'Publier le projet' }).click();
     await responsable.getByRole('dialog').getByRole('button', { name: 'Publier le projet' }).click();
     await expect(responsable.getByText('Publié', { exact: true })).toBeVisible();
+    await verifierAxe(responsable);
     const [fiche] = await Promise.all([responsable.waitForEvent('popup'), responsable.getByRole('button', { name: 'Imprimer la fiche' }).click()]);
     await expect(fiche.getByRole('heading', { name: titre })).toBeVisible();
     await expect(fiche.getByText('Présenter le prototype')).toBeVisible();
@@ -112,7 +123,7 @@ test('crée un projet, récupère un refus de validation, publie les pièces et 
       horsFiliere.waitForResponse((r) => new URL(r.url()).pathname === API), horsFiliere.goto('/applications'),
     ]);
     expect((await listePrivee.json()).total).toBe(0);
-    await expect(horsFiliere.getByRole('link', { name: 'Projets de filière' })).toHaveCount(0);
+    await expect(await chercherRubrique(horsFiliere)).toHaveCount(0);
     await horsFiliere.goto(`${CHEMIN}/${idProjet}`);
     await expect(horsFiliere.getByText('Ce projet est introuvable ou hors de votre accès.', { exact: false })).toBeVisible();
     expect((await horsFiliere.request.get(`${API}/${idProjet}/fichiers/1`)).status()).toBe(404);

@@ -57,7 +57,7 @@ export const SOURCES = {
     'shared/jeux/catalogue.js',
     'frontend/src/components/emploi-du-temps/TimetableExportMenu.jsx',
     'frontend/src/App.jsx',
-    'frontend/src/components/layouts/navigation.jsx',
+    'frontend/src/components/layouts/navigation/rubriques.js',
     'shared/quiz/studio/direct.js',
   ],
   sansReseau: [

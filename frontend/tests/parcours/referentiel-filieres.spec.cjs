@@ -66,7 +66,7 @@ test('Filières : réessayer réaffiche les données réellement reçues', async
 });
 
 for (const role of ['enseignant', 'etudiant']) {
-  test('Référentiel : ' + role + ' sans responsabilité est renvoyé vers son accueil', async ({ page }) => {
+  test('Référentiel : ' + role + ' sans responsabilité voit le message de refus', async ({ page }) => {
     // Les quatre routes peuvent être compilées à froid par Vite en CI.
     test.setTimeout(90_000);
     const { enseignante, etudiants, motDePasse } = lireDonnees();
@@ -74,8 +74,10 @@ for (const role of ['enseignant', 'etudiant']) {
     await seConnecter(page, { email: compte.email, motDePasse, role });
     for (const chemin of ['filieres', 'groupes', 'cours', 'enseignements']) {
       await test.step('Accès refusé depuis ' + chemin, async () => {
+        // ADM-01 lot d, Q4 : la page fermée garde son adresse et dit pourquoi, au lieu de renvoyer à la grille
         await page.goto('/gestion/' + chemin);
-        await expect(page).toHaveURL(/\/applications$/);
+        await expect(page.getByRole('heading', { name: 'Vous n’avez pas accès à cette page', exact: true })).toBeVisible();
+        await expect(page).toHaveURL(new RegExp('/gestion/' + chemin + '$'));
       });
     }
   });
@@ -102,7 +104,7 @@ test('Responsable : Filières refusé, une seule filière dans Groupes, Modules 
     const responsable = await contexte.newPage();
     await seConnecter(responsable, { email: enseignante.email, motDePasse, role: 'enseignant' });
     await responsable.goto('/gestion/filieres');
-    await expect(responsable).toHaveURL(/\/applications$/);
+    await expect(responsable.getByRole('heading', { name: 'Vous n’avez pas accès à cette page', exact: true })).toBeVisible();
     for (const chemin of ['groupes', 'cours', 'enseignements']) {
       await test.step('Filière autorisée sur ' + chemin, async () => {
         await responsable.goto('/gestion/' + chemin);
