@@ -24,39 +24,52 @@
       <h2>Pourquoi ces blocs</h2>
       <p>Inès Caron arrive pour sa journée : où elle enseigne, l’appel, ce que la classe attend.</p>
       <ul>
-        <li>Lire ses séances du jour → Aujourd’hui</li>
-        <li>Faire l’appel → action principale</li>
-        <li>Répondre aux questions de la classe → Questions</li>
-        <li>Confirmer un report ou son service → À confirmer</li>
+        <li>Savoir où, avec qui, à quelle heure → Aujourd’hui</li>
+        <li>Faire l’appel de la séance en cours → action principale</li>
+        <li>Retrouver ses groupes → Mes groupes</li>
+        <li>Rattraper ce qui est en retard → À faire</li>
+        <li>Compter ses heures → Mon service du mois</li>
       </ul>
     </aside>
     <div class="actions">
-      <a class="bouton bouton-plein" href="#appel">Faire l’appel</a>
+      <a class="bouton bouton-plein" href="#jour">Faire l’appel</a>
       <a class="bouton bouton-ligne" href="#jour">Voir la semaine</a>
     </div>
     <div class="blocs">
       <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
         <h2 id="t-jour">Aujourd’hui</h2>
-        <p class="periode">Jeudi 15 octobre</p>
+        <p class="periode">Où suis-je, avec qui, à quelle heure ? · jeudi 15 octobre</p>
         <ul class="liste">
-          <li><div><strong>8 h 30 · Bases de données · groupe A1</strong><div class="meta">Salle A04 · appel non commencé</div></div><span class="pastille pastille-attente" id="appel">Appel à faire</span></li>
-          <li><div><strong>14 h 00 · Algorithmique · groupe B2</strong><div class="meta">Salle B12 · report demandé, en attente</div></div><span class="pastille pastille-info">Report demandé</span></li>
+          <li><div><strong>8 h 30 · Bases de données · groupe A1</strong><div class="meta">Salle A04 · en cours</div></div><span class="pastille pastille-attente">Appel à faire</span></li>
+          <li><div><strong>14 h 00 · Algorithmique · groupe B2</strong><div class="meta">Salle B12</div></div><span class="pastille pastille-info">Planifiée</span></li>
         </ul>
       </section>
-      <section class="bloc" aria-labelledby="t-quest">
-        <h2 id="t-quest">Questions de la classe</h2>
-        <p class="periode">Non lues</p>
-        <div class="vide">
-          <p>Aucune question en attente.</p>
-          <p>Les questions déjà traitées restent dans chaque classe.</p>
+      <section class="bloc" aria-labelledby="t-groupes" id="groupes">
+        <h2 id="t-groupes">Mes groupes</h2>
+        <p class="periode">Quels groupes ai-je ?</p>
+        <ul class="liste">
+          <li><div><strong>Groupe A1 · Bases de données</strong><div class="meta">34 étudiants</div></div></li>
+          <li><div><strong>Groupe B2 · Algorithmique</strong><div class="meta">28 étudiants</div></div></li>
+        </ul>
+        <p><a href="#groupes">Ouvrir mes groupes</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-afaire" id="afaire">
+        <h2 id="t-afaire">À faire</h2>
+        <p class="periode">Qu’ai-je en retard ?</p>
+        <ul class="liste">
+          <li><div><strong>Une proposition de report à confirmer</strong><div class="meta">Algorithmique · groupe B2 · vendredi</div></div><span class="pastille pastille-attente">Report</span></li>
+          <li><div><strong>Disponibilités du semestre à renseigner</strong></div><span class="pastille pastille-attente">Disponibilités</span></li>
+          <li><div><strong>Surveillance mardi 20 octobre, 9 h</strong><div class="meta">Amphi 1</div></div><span class="pastille pastille-info">Surveillance</span></li>
+        </ul>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-service" id="service">
+        <h2 id="t-service">Mon service du mois</h2>
+        <p class="periode">Combien d’heures ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>24 h</b><span>faites</span></div>
+          <div class="chiffre"><b>36 h</b><span>prévues</span></div>
         </div>
-      </section>
-      <section class="bloc" aria-labelledby="t-conf">
-        <h2 id="t-conf">À confirmer</h2>
-        <p class="periode">Service et reports</p>
-        <ul class="liste">
-          <li><div><strong>Service de novembre</strong><div class="meta">Proposé · 48 h · à confirmer avant le 20 octobre</div></div><span class="pastille pastille-attente">À confirmer</span></li>
-        </ul>
+        <p><a href="#service">Ouvrir mon service</a></p>
       </section>
     </div>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
