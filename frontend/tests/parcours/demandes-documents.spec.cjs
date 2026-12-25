@@ -1,5 +1,4 @@
-// DOC-03 : parcours du site avec l’API simulée, et assertions sur le contrat envoyé.
-// UIX-03, vague 2 (complément) : la page Documents passe l'audit axe-core (`verifierAxe`) pour chaque rôle.
+// DOC-03 : parcours du site avec l’API simulée, et assertions sur le contrat envoyé ; audit axe-core par rôle (UIX-03).
 const { test, expect } = require('@playwright/test');
 const { verifierAxe } = require('./outils.cjs');
 const axe = require.resolve('axe-core/axe.min.js');
@@ -19,19 +18,15 @@ async function preparer(page, role, droits = []) {
   await page.route('**/api/auth/csrf-token', (route) => route.fulfill({ json: { csrfToken: 'test-local' } }));
 }
 
-for (const [role, droits, libelle] of [
-  ['admin', [], 'Délivrer'],
-  ['etudiant', [], 'Mes demandes'],
-  ['personnel', [DROIT], 'Enregistrer une demande au guichet'],
-]) {
+const auditer = async (page) => { await expect(page.locator('main .MuiSkeleton-root')).toHaveCount(0); await verifierAxe(page); };
+for (const [role, droits, libelle] of [['admin', [], 'Délivrer'], ['etudiant', [], 'Mes demandes'], ['personnel', [DROIT], 'Enregistrer une demande au guichet']]) {
   test('accès aux documents pour ' + role, async ({ page }) => {
     await preparer(page, role, droits);
     await page.goto('/documents');
     await expect(page).toHaveURL(/\/documents$/);
     if (role === 'personnel') await expect(page.getByRole('button', { name: libelle })).toBeVisible();
     else await expect(page.getByRole('tab', { name: libelle, exact: true })).toBeVisible();
-    await expect(page.locator('main .MuiSkeleton-root')).toHaveCount(0);
-    await verifierAxe(page);
+    await auditer(page);
   });
 }
 
@@ -43,8 +38,7 @@ test('un enseignant ouvre Mes documents', async ({ page }) => {
   await page.goto('/documents');
   await expect(page).toHaveURL(/\/documents$/);
   await expect(page.getByRole('button', { name: 'Demander un document' })).toBeVisible();
-  await expect(page.locator('main .MuiSkeleton-root')).toHaveCount(0);
-  await verifierAxe(page);
+  await auditer(page);
 });
 
 test('une alerte conserve la destination au login et un détail étranger reste inaccessible', async ({ page }) => {

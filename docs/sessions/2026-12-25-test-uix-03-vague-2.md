@@ -56,6 +56,7 @@ Une page par commit, chacune avec un appel à `verifierAxe` d'`outils.cjs`. Aucu
 
   La piste la plus probable selon la coordination est le passage de minuit UTC. La cause n'est pas cherchée, et rien n'est corrigé : le constat est parti à la coordination, qui le transmet au propriétaire.
 - Pas lancés : les tests unitaires (aucun fichier de `src` touché) et le build.
+- Après relecture (règle des fichiers courts) : `demandes-documents.spec.cjs` ramené de 306 à 300 lignes, sans rien perdre de ce qui est testé (en-tête sur une ligne, fonction locale `auditer`, liste des rôles sur une ligne). Relancé seul sous le verrou, base 3314 recréée pour l'occasion : 10 tests sur 10 (2,7 min), le 25 déc. à 07 h 01. Les deux essais précédents (01 h 24 et 01 h 30) avaient dépassé les 90 s du webServer pendant les tests de #671. Le délai n'a pas été touché.
 
 ## Écarts avec le plan
 
