@@ -14,6 +14,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 1 h 10 (coordinateur de VS Code)
+
+- **Production à `f7d75801`** depuis 1 h 09 (essai, puis mise en ligne ; sauvegarde `hestim-20261225-010908`). #658 et les correctifs QUA-19 du soir sont en ligne, avec les migrations 0125, 0126, 0128 et 0129. L'assistant reste éteint.
+- **Plan d'action du 25 déc.** en place (P1 à P4) : fusions à 13 h et à 20 h, une mise en production par jour au plus, C borné à E4, Strix après la limite des corps JSON.
+- **Codex** : #676 (plan d'ADM-03) et #677 (plan de MOB-19) au visa du chef ; plan court de la CI de main en cours.
+- **Sécurité** : #678 (limite des corps JSON) relue et prête, CI en cours ; `routes.declarees` dans une session neuve, ouverte par le chef ; #671 conforme.
+- **À la fenêtre de 13 h** : #616 (marche à pousser d'abord), #671, #678, #672, #621.
+
 ## État au 24 décembre 2026, 23 h 48 (coordinateur de VS Code)
 
 - **Fusionnées par le chef de 23 h 16 à 23 h 35** : #670, #665, #667, #642 et #615 (migration 0128). Main est à `32700bd0`, **gelé** jusqu'à la publication de ses images.
