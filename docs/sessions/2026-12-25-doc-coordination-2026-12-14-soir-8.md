@@ -59,8 +59,8 @@
 2. Au tour de Codex dans le verrou : le relancer sur `edt-09-e4a` (parcours e2, e3-reel et e4a, axe-core, mesures). Quand l'équipe 6 aura rendu son verdict sur le CSRF, le chef ouvre la PR d'E4a. Ensuite : E4b, puis S1.
 3. Relire E4b (`b23c11ca`) et S1 (`306c5e93`) une fois leurs parcours passés. Prévenir la piste S quand la tête d'E4a change.
 4. E7a : session neuve de la piste S, depuis `origin/main`. `gardes.js` attend #687. L'équipe 6 relit la garde avant la PR.
-5. Relire le rapport de MOB-19 (Codex), puis le lancer sur la suite.
-6. Plus tard : rapport IAG-02 4a (#687) ; `fix/parcours-horloge-ecole-minuit` (Cursor, en pause) ; ADM-03 ; tableaux des modules MOB, EDT et ADM (ligne MOB-20) ; ménage des dossiers ; relevé de sécurité de 11 h 22 sur les disponibilités (préalable à T6).
+5. MOB-19 : le lancement de 14 h 50 s’est arrêté par manque de mémoire (0,6 Go libre) juste avant le commit, travail intact ; Codex relancé à 15 h 17 pour relire son diff, lancer le seul test `mob-19-push` et commiter. Relire son rapport, puis le lancer sur la suite.
+6. Plus tard : rapport IAG-02 4a (#687) ; `fix/parcours-horloge-ecole-minuit` (Cursor, en pause) ; ADM-03 ; tableaux des modules MOB, EDT et ADM (ligne MOB-20) ; ménage des dossiers (**garder `adm-01d-navigation`** : ses `node_modules` du serveur sont la cible de la jonction de `edt-09-p1-tableau` depuis 15 h 15 ; `adm-01-routes-declarees` n’a qu’une jonction vers `mob-presentation`) ; relevé de sécurité de 11 h 22 sur les disponibilités (préalable à T6).
 7. Fenêtre de 20 h, puis au plus une mise en production.
 
 ## Prompt de reprise
