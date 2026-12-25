@@ -24,40 +24,42 @@
       <h2>Pourquoi ces blocs</h2>
       <p>Hugo Marchand décrit l’enseignement de sa portée et vise les séances.</p>
       <ul>
-        <li>Viser les séances et suivre les heures → À viser</li>
-        <li>Répartir un enseignement sans enseignant → Enseignements</li>
-        <li>Lire la charge des enseignants → Cette semaine</li>
+        <li>Savoir si ses filières sont prêtes pour la génération → Préparation</li>
+        <li>Repérer les enseignements en retard et les heures faites → Suivi du mois</li>
+        <li>Confirmer les séances avant la paie → Séances à vérifier</li>
         <li>Répartir les enseignements → lien (pas de bouton plein : RI-01)</li>
       </ul>
     </aside>
     <div class="actions">
-      <a class="bouton bouton-texte" href="#ens">Répartir les enseignements</a>
-      <a class="bouton bouton-texte" href="#viser">Ouvrir le suivi</a>
+      <a class="bouton bouton-texte" href="#preparation">Répartir les enseignements</a>
+      <a class="bouton bouton-texte" href="#suivi">Ouvrir le suivi</a>
     </div>
     <div class="blocs">
-      <section class="bloc" aria-labelledby="t-viser" id="viser">
-        <h2 id="t-viser">Séances à viser</h2>
-        <p class="periode">Ce mois</p>
-        <div class="vide">
-          <p>Aucune séance à viser dans votre portée.</p>
-          <p>Les heures déjà visées restent dans le suivi.</p>
+      <section class="bloc" aria-labelledby="t-preparation" id="preparation">
+        <h2 id="t-preparation">Préparation</h2>
+        <p class="periode">Mes filières sont-elles prêtes pour la génération ?</p>
+        <ul class="liste">
+          <li><div><strong>Licence Informatique, première année</strong><div class="meta">2 cours sans enseignant, dont Réseaux · groupe B2</div></div><span class="pastille pastille-attente">Incomplète</span></li>
+          <li><div><strong>Licence Informatique, deuxième année</strong><div class="meta">Tous les enseignements ont un enseignant</div></div><span class="pastille pastille-ok">Prête</span></li>
+        </ul>
+        <p><a href="#preparation">Ouvrir la préparation</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-suivi" id="suivi">
+        <h2 id="t-suivi">Suivi du mois</h2>
+        <p class="periode">Mes enseignements sont-ils en retard ? Combien d’heures réalisées ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>3</b><span>enseignements en retard</span></div>
+          <div class="chiffre"><b>286 h</b><span>heures réalisées</span></div>
         </div>
+        <p><a href="#suivi">Ouvrir le suivi</a></p>
       </section>
-      <section class="bloc" aria-labelledby="t-ens" id="ens">
-        <h2 id="t-ens">Enseignements</h2>
-        <p class="periode">Préparation en cours</p>
-        <ul class="liste">
-          <li><div><strong>Réseaux · groupe B2 · 24 h de TD</strong><div class="meta">Aucun enseignant affecté</div></div><span class="pastille pastille-attente">À répartir</span></li>
-          <li><div><strong>Bases de données · groupe A1</strong><div class="meta">Inès Caron · volume complet</div></div><span class="pastille pastille-ok">Prêt</span></li>
-        </ul>
-      </section>
-      <section class="bloc bloc-large" aria-labelledby="t-charge">
-        <h2 id="t-charge">Charge des enseignants</h2>
-        <p class="periode">Cette semaine</p>
-        <ul class="liste">
-          <li><div><strong>Inès Caron</strong><div class="meta">14 h prévues · 2 h au-dessus de sa charge habituelle</div></div><span class="pastille pastille-info">À lire</span></li>
-          <li><div><strong>Omar Diallo · intervenant</strong><div class="meta">6 h prévues · disponibilités reçues</div></div><span class="pastille pastille-ok">Dans la charge</span></li>
-        </ul>
+      <section class="bloc bloc-large" aria-labelledby="t-verifier" id="verifier">
+        <h2 id="t-verifier">Séances à vérifier</h2>
+        <p class="periode">Quelles séances confirmer avant la paie ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>6</b><span>séances sans appel validé</span></div>
+        </div>
+        <p><a href="#verifier">Les confirmer ou les écarter</a></p>
       </section>
     </div>
     <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
