@@ -4,9 +4,11 @@
  * à UTC+0 (créneau du jour de #210) : ici, seule la réponse lue par le navigateur dit UTC+1, et
  * l'horloge de la page est figée à 23 h 30 UTC. L'école est alors déjà au lendemain ; avec l'ancien
  * décalage figé à 0, la date proposée était celle du jour.
+ * UIX-03, vague 2 (page 1) : la page des disponibilités passe l'audit axe-core, fenêtre refermée. L'audit
+ * vient après la lecture des dates, pour ne pas allonger le temps entre le chargement et le clic.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 const UTC_PLUS_1 = { fuseau: "Africa/Kinshasa", decalages: [{ depuis: "2000-01-01T00:00:00.000Z", minutes: 60 }] };
 
@@ -32,5 +34,9 @@ test("à 23 h 30 UTC, une école à UTC+1 propose la date du lendemain", async (
   const fenetre = page.getByRole("dialog");
   await expect(fenetre.getByLabel("Du")).toHaveValue(lendemain);
   await expect(fenetre.getByLabel("Au")).toHaveValue(lendemain);
+  await page.keyboard.press("Escape");
+  await expect(fenetre).toBeHidden();
+  await expect(page.locator("main .MuiSkeleton-root")).toHaveCount(0);
+  await verifierAxe(page);
   await contexte.close();
 });
