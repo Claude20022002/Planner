@@ -14,6 +14,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 1 h 32 (coordinateur de VS Code)
+
+- **Main à `73aa3286`** : #674 (MOT-14, document seul) est entrée à 1 h 13, hors fenêtre. La production reste à `f7d75801`.
+- **Code lancé** (le chef veut que l'on code tout ce dont le plan est prêt) :
+  - Codex : `chore/exp-ci-main-sans-annulation`, plan visé à 1 h 24, code en cours ; ensuite la mise à jour du plan de PLA-03b, puis E4a du studio ;
+  - IAG-02 4a (serveur du report) : avenant #675 visé (q. 2 à 10 et 13 à 17), code dans la session de l'étape 3 (`feat/iag-02-i4a-report`) ; 4b attend E4a ;
+  - équipe 6 : `routes.declarees`, E2 ;
+  - Cursor : vitrine de #671 (agent de Cursor), vague 2 d'UIX-03 (#680), correctifs rtl (#679).
+- **Pour la fenêtre de 13 h** : #616 (marche à pousser d'abord), #671 (R1 et vitrine verte), #678, #672, #655 (verte), #621, la PR de la CI.
+
 ## État au 25 décembre 2026, 1 h 10 (coordinateur de VS Code)
 
 - **Production à `f7d75801`** depuis 1 h 09 (essai, puis mise en ligne ; sauvegarde `hestim-20261225-010908`). #658 et les correctifs QUA-19 du soir sont en ligne, avec les migrations 0125, 0126, 0128 et 0129. L'assistant reste éteint.
