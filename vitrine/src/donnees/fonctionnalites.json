@@ -265,7 +265,7 @@
     "description": { "fr": "Cherchez un cours ou un examen en ligne par filière et matière.", "en": "Search online for a course document or exam by programme and subject." },
     "sources": {
       "studylib": ["app/Livewire/Ui/SearchBar.php", "app/Http/Controllers/DocumentDownloadController.php"],
-      "planner": ["frontend/src/components/layouts/navigation.jsx"]
+      "planner": ["frontend/src/components/layouts/navigation/rubriques.js"]
     }
   },
   {
