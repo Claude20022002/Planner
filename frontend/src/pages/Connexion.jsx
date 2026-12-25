@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { cheminSuivantSur } from '../utils/redirection';
 import { adresseArrivee } from '../routes/arrivee';
 import EcranPublic, { TitreEcran } from '../components/auth/EcranPublic';
+import IllustrationConnexion from '../components/auth/IllustrationConnexion';
 import ChampMotDePasse from '../components/auth/ChampMotDePasse';
 
 const errorKeyFor = (message = '') => {
@@ -104,7 +105,7 @@ export default function Connexion() {
   };
 
   return (
-    <EcranPublic>
+    <EcranPublic panneau={<IllustrationConnexion />}>
       {defi ? (
         <Box component="form" onSubmit={envoyerCode} noValidate sx={{ width: '100%', maxWidth: 400 }}>
           <TitreEcran titre={t('login.mfa.title')} sousTitre={t('login.mfa.aide')} />
