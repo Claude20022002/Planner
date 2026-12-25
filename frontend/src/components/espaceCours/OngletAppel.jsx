@@ -15,6 +15,37 @@ import { aujourdhui } from '../../../../shared/dates.js';
 const COULEUR = { a_venir: 'default', a_faire: 'default', ouvert: 'info', ferme: 'success' };
 
 /**
+ * Une séance de l'onglet Appel : la date, le bilan, la puce d'état, puis préparer et imprimer.
+ * Les actions suivent la ligne dans le flux, pas en `secondaryAction` : MUI place celle-ci
+ * par `right`, qui ne suit pas `dir="rtl"` (le projet n'a pas de greffon rtl).
+ */
+export function LigneSeanceAppel({ seance: s, derniere, ouvrable, local, preparable, date, bilan, etat }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const appel = `/appel/${s.id_affectation}`;
+  return (
+    <ListItem disablePadding divider={!derniere} sx={{ textAlign: 'start' }}>
+      <ListItemButton disabled={!ouvrable && !local} onClick={() => navigate(appel)} sx={{ flex: 1, gap: 2, textAlign: 'start', '&.Mui-disabled': { opacity: 1 } }}>
+        <ListItemText
+          // Majuscule à la première lettre seulement (« Jeudi 15 octobre »)
+          primary={<Box component="span" sx={{ display: 'inline-block', '&::first-letter': { textTransform: 'uppercase' } }}>{date}</Box>}
+          secondary={[`${s.heure_debut}–${s.heure_fin}`, s.salle, bilan, local && t(`appelHorsLigne.${local.etat}`)].filter(Boolean).join(' · ')}
+        />
+        <Chip size="small" color={COULEUR[s.appel]} variant={s.appel === 'ferme' ? 'filled' : 'outlined'} label={t(`espaceCours.appel.etats.${etat}`)} />
+      </ListItemButton>
+      <Box sx={{ display: 'flex', alignItems: 'center', paddingInline: 1 }}>
+        {preparable && !local && (
+          <IconButton title={t('appelHorsLigne.titre')} aria-label={t('appelHorsLigne.titre')} onClick={() => navigate(`${appel}?hors-ligne=1`)}>
+            <DownloadForOffline />
+          </IconButton>
+        )}
+        <BoutonImprimer idAffectation={s.id_affectation} icone />
+      </Box>
+    </ListItem>
+  );
+}
+
+/**
  * Onglet « Appel » d'une classe (lot E-7, M-1) : ses séances des 7 prochains jours et passées, la plus
  * récente d'abord, avec l'état de l'appel et son bilan. Une séance s'ouvre si son appel existe (pour le
  * revoir ou le corriger), si elle a lieu aujourd'hui (pour le faire), ou si son appel non fait se
@@ -23,7 +54,6 @@ const COULEUR = { a_venir: 'default', a_faire: 'default', ouvert: 'info', ferme:
  */
 export default function OngletAppel({ idCours, idGroupe }) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const [seances, setSeances] = useState(null);
   const [erreur, setErreur] = useState(false);
   const { user } = useAuth();
@@ -57,27 +87,18 @@ export default function OngletAppel({ idCours, idGroupe }) {
           const ouvrable = s.appel === 'ouvert' || s.appel === 'ferme' || (s.appel === 'a_faire' && (s.date === aujourdhui() || s.saisie_apres_coup));
           const local = lignes?.find((l) => l.id === s.id_affectation);
           const preparable = disponible && s.appel !== 'ferme' && s.date >= aujourdhui();
-          const appel = `/appel/${s.id_affectation}`;
           return (
-            <ListItem key={s.id_affectation} disablePadding divider={i < seances.length - 1} secondaryAction={
-              <Box sx={{ display: 'flex' }}>
-                {preparable && !local && (
-                  <IconButton title={t('appelHorsLigne.titre')} aria-label={t('appelHorsLigne.titre')} onClick={() => navigate(`${appel}?hors-ligne=1`)}>
-                    <DownloadForOffline />
-                  </IconButton>
-                )}
-                <BoutonImprimer idAffectation={s.id_affectation} icone />
-              </Box>
-            }>
-              <ListItemButton disabled={!ouvrable && !local} onClick={() => navigate(appel)} sx={{ gap: 2, pr: preparable && !local ? 9 : 4, '&.Mui-disabled': { opacity: 1 } }}>
-                <ListItemText
-                  // Majuscule à la première lettre seulement (« Jeudi 15 octobre »)
-                  primary={<Box component="span" sx={{ display: 'inline-block', '&::first-letter': { textTransform: 'uppercase' } }}>{date(s)}</Box>}
-                  secondary={[`${s.heure_debut}–${s.heure_fin}`, s.salle, bilan(s), local && t(`appelHorsLigne.${local.etat}`)].filter(Boolean).join(' · ')}
-                />
-                <Chip size="small" color={COULEUR[s.appel]} variant={s.appel === 'ferme' ? 'filled' : 'outlined'} label={t(`espaceCours.appel.etats.${etat(s)}`)} sx={{ mr: 4 }} />
-              </ListItemButton>
-            </ListItem>
+            <LigneSeanceAppel
+              key={s.id_affectation}
+              seance={s}
+              derniere={i === seances.length - 1}
+              ouvrable={ouvrable}
+              local={local}
+              preparable={preparable}
+              date={date(s)}
+              bilan={bilan(s)}
+              etat={etat(s)}
+            />
           );
         })}
       </List>
