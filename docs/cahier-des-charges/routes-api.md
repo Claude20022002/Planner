@@ -1,7 +1,7 @@
 <!-- Produit par routes-api.mjs d'après backend/routes/ : ne pas modifier à la main. -->
 
 | Préfixe | Routes | Par verbe | Rôle (fichier) |
-|---|---:|---|---|
+|------------------------|--------:|----------------------|----------------------------------------------|
 | `/api` | 29 | 12 GET, 9 POST, 5 PUT, 3 DELETE | gérer les supports, sections, appels, présences et cours étudiant. (`espaceCoursRoutes.js`) |
 | `/api/.well-known/jwks.json` | 2 | 2 GET | publier les clés publiques et fournir le référentiel avec un jeton. (`integrationRoutes.js`) |
 | `/api/activites` | 1 | 1 GET | donner à l'utilisateur les activités proposées dans ses modules. (`activiteRoutes.js`) |

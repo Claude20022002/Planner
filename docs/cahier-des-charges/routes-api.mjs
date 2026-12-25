@@ -92,7 +92,8 @@ const sortie = [
   '<!-- Produit par routes-api.mjs d\'après backend/routes/ : ne pas modifier à la main. -->',
   '',
   '| Préfixe | Routes | Par verbe | Rôle (fichier) |',
-  '|---|---:|---|---|',
+  // Largeurs relatives (tirets lus par cdc.lua) : la dernière colonne doit tenir les noms de fichiers longs
+  `|${'-'.repeat(24)}|${'-'.repeat(8)}:|${'-'.repeat(22)}|${'-'.repeat(46)}|`,
   ...lignes.map((l) => `| ${cel(l).join(' | ')} |`),
   `| **Total des routes montées** | **${total.n}** | ${parVerbe(total)} | ${lignes.filter((l) => l.monte).length} fichiers montés sur ${lignes.length} |`,
   '',
