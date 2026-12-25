@@ -18,11 +18,12 @@
 - ESLint passé pour les trois fichiers JSX modifiés. Les deux fichiers WebP de 1 024 × 1 024 pixels ont un canal alpha.
 - Test ciblé dans Chrome avec le thème MUI. Les chargements successifs affichent les images dans l'ordre A, B, A. Aucune illustration n'est rendue sur téléphone, y compris après rechargement.
 - Choix initial et repli lorsque le stockage est inaccessible contrôlés séparément.
-- Suite unitaire initiale : 551 réussites sur 558. Les sept échecs signalaient le paquet d'icônes MUI encore en cours d'installation. La relance ciblée et la compilation finale sont en cours.
+- Compilation de production réussie. Chrome, sur les fichiers compilés et avec API simulée, a vérifié le thème sombre, le mouvement réduit, la soumission de connexion et la navigation vers la récupération. Sur mobile, aucun WebP d’illustration demandé et aucun débordement horizontal.
+- Suite unitaire initiale : 551 réussites sur 558. Les sept échecs signalaient le paquet d'icônes MUI encore en cours d'installation. La compilation et la recette Chrome ci-dessus ont ensuite réussi. La relance unitaire ciblée est en cours.
 
 ## État laissé
 
-Le complément est commité localement et attend sa dernière vérification sur l'application complète. La présente fiche donne l'état à reporter par le coordinateur.
+Le complément est commité localement et a passé la recette Chrome sur l'application compilée. La présente fiche donne l'état à reporter par le coordinateur.
 
 ## Commandes pour le chef
 
@@ -34,5 +35,5 @@ gh pr create --base main --head feat/uix-06a-illustrations-connexion --title "UI
 ## Prompt de reprise
 
 ```text
-Reprends UIX-06a sur feat/uix-06a-illustrations-connexion dans ..\travaux-planner\uix-06a-illustrations-connexion. Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/conception/interface/uix-06a-illustrations-connexion.md et cette fiche. Le chef a validé l'alternance à chaque chargement. Le code et les illustrations sont commités dans eb7a2aa80 et le test ciblé du composant dans Chrome est passé. Termine les contrôles encore ouverts dans cette fiche. Aucun push par l'agent.
+Reprends UIX-06a sur feat/uix-06a-illustrations-connexion dans ..\travaux-planner\uix-06a-illustrations-connexion. Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, docs/conception/interface/uix-06a-illustrations-connexion.md et cette fiche. Le chef a validé l'alternance à chaque chargement. Le code et les illustrations sont commités dans eb7a2aa80 et le test ciblé du composant dans Chrome est passé. La compilation et la recette Chrome sont validées. Le chef peut publier la branche et ouvrir la PR. Aucun push par l'agent.
 ```
