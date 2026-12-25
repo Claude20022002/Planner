@@ -2,7 +2,10 @@
 export default {
   titre: 'استوديو التخطيط',
   menu: 'استوديو التخطيط',
-  menuSeance: { titre: 'إجراءات الحصة', deplacer: 'نقل إلى…', salle: 'تغيير القاعة' },
+  menuSeance: {
+    titre: 'إجراءات الحصة', deplacer: 'نقل إلى…', salle: 'تغيير القاعة',
+    libelleSalle: 'القاعة', salleActuelle: 'القاعة الحالية', libelleCreneau: 'التوقيت', ajouter: 'إضافة إلى التغييرات',
+  },
   zones: { bandeau: 'الأسبوع المعروض', grille: 'جدول الأسبوع' },
   vue: {
     type: 'عرض',

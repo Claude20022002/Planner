@@ -69,10 +69,10 @@ function ContenuStudio() {
     setParams, type, id, semaine]);
   const surToucheStudio = useZonesStudio(changerSemaine);
 
-  const deposer = useCallback((seance, laCase, verdict) => {
+  const deposer = useCallback((seance, laCase, verdict, salle = seance.id_salle) => {
     const origine = donnees?.jeu.seances.find((s) => s.id_affectation === seance.id_affectation) ?? seance;
     const idCreneau = creneauDeLaPose(jeuAffiche, seance, laCase);
-    const decision = studio.deposer(origine, { ...laCase, id_creneau: idCreneau }, verdict);
+    const decision = studio.deposer(origine, { ...laCase, id_creneau: idCreneau, id_salle: salle ?? null }, verdict);
     if (decision.action === 'refuser') {
       const raison = verdict ? raisons.courte(verdict) : '';
       studio.setMessage([t('glisser.refuse'), raison].filter(Boolean).join(' '));

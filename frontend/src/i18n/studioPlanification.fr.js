@@ -5,7 +5,10 @@
 export default {
   titre: 'Studio de planification',
   menu: 'Studio de planification',
-  menuSeance: { titre: 'Actions de la séance', deplacer: 'Déplacer vers…', salle: 'Changer de salle' },
+  menuSeance: {
+    titre: 'Actions de la séance', deplacer: 'Déplacer vers…', salle: 'Changer de salle',
+    libelleSalle: 'Salle', salleActuelle: 'Salle actuelle', libelleCreneau: 'Créneau', ajouter: 'Ajouter aux changements',
+  },
   zones: { bandeau: 'Semaine affichée', grille: 'Grille de la semaine' },
   vue: {
     type: 'Afficher',

@@ -24,8 +24,8 @@ export default function VueSemaine({
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const { ref, etroite } = useZoneEtroite();
-  const deposerClic = (laCase, verdict = verdicts?.get(`${laCase.date}|${laCase.ligne}`)) => {
-    if (peutEcrire && choisie && onDeposer?.(choisie, laCase, verdict)?.action === 'poser') nav.choisir(null);
+  const deposerClic = (laCase, verdict = verdicts?.get(`${laCase.date}|${laCase.ligne}`), salle) => {
+    if (peutEcrire && choisie && onDeposer?.(choisie, laCase, verdict, salle)?.action === 'poser') nav.choisir(null);
   };
   const nav = useNavigationGrille({ modele, choisie, onChoisir, peutEcrire, onDeposer: deposerClic, enUneColonne: etroite });
   const choisirParNav = nav.choisir;
@@ -34,10 +34,10 @@ export default function VueSemaine({
   const [menu, setMenu] = useState(null);
   const [destination, setDestination] = useState(null);
   const ouvrirMenu = useCallback((seance, ancre, position) => setMenu({ seance, ancre, position }), []);
-  const ouvrirDestination = (seance) => {
+  const ouvrirDestination = (seance, salleSeulement = false) => {
     setMenu(null);
     nav.choisir(seance);
-    setDestination(seance);
+    setDestination({ seance, salleSeulement });
   };
   const geste = useRef(null);
   const onDetail = useCallback((laCase, verdict, liste) => setDetail({ laCase, verdict, liste }), []);
@@ -111,12 +111,15 @@ export default function VueSemaine({
         </Button>
       )}
       <Forme modele={modele} idTitre={idTitre} idAide={idAide} nav={nav} propsDeLaCase={propsDeLaCase} />
-      {peutEcrire && <MenuSeance menu={menu} onFermer={() => setMenu(null)} onDeplacer={ouvrirDestination} />}
+      {peutEcrire && <MenuSeance
+        menu={menu} onFermer={() => setMenu(null)} onDeplacer={ouvrirDestination}
+        onSalle={(seance) => ouvrirDestination(seance, true)}
+      />}
       {destination && (
         <DeplacerVers
-          jeu={jeu} modele={modele} seance={destination} raisons={raisons}
-          onFermer={() => { setDestination(null); nav.choisir(destination); }}
-          onDeposer={(laCase, verdict) => { setDestination(null); deposerClic(laCase, verdict); }}
+          jeu={jeu} libelles={libelles} modele={modele} {...destination} raisons={raisons}
+          onFermer={() => { setDestination(null); nav.choisir(destination.seance); }}
+          onDeposer={(laCase, verdict, salle) => { setDestination(null); deposerClic(laCase, verdict, salle); }}
         />
       )}
       <ForcageStudio ouvert={Boolean(forcage)} onConfirmer={(justification) => {

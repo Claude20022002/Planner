@@ -15,7 +15,7 @@ export default function MenuSeance({ menu, onFermer, onDeplacer, onSalle }) {
       slotProps={{ list: { 'aria-label': t('titre') } }}
     >
       <MenuItem onClick={() => onDeplacer(menu.seance)} sx={{ minBlockSize: 44 }}>{t('deplacer')}</MenuItem>
-      {onSalle && <MenuItem onClick={() => onSalle(menu.seance)} sx={{ minBlockSize: 44 }}>{t('salle')}</MenuItem>}
+      <MenuItem onClick={() => onSalle(menu.seance)} sx={{ minBlockSize: 44 }}>{t('salle')}</MenuItem>
     </Menu>
   );
 }
