@@ -1,7 +1,7 @@
 <!-- Produit par etat-modules.mjs d'après le suivi.md de la branche de coordination (État au 24 décembre 2026, 22 h 53) : ne pas modifier à la main. -->
 
 | Code | Module | Fonctions | Faites | En cours | À faire | Reportées ou gelées | Autre état |
-|---|---|---:|---:|---:|---:|---:|---:|
+|-------|---------------------------|-----------:|---------:|----------:|---------:|--------------:|-----------:|
 | ADM | Administration | 12 | 2 | 1 | 7 | 2 | 0 |
 | BIB | Bibliothèque | 11 | 2 | 1 | 6 | 0 | 2 |
 | COM | Communication | 5 | 0 | 0 | 5 | 0 | 0 |

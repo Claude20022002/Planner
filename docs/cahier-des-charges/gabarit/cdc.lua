@@ -37,7 +37,9 @@ function Blocks(blocs)
           if avant then table.remove(sortie) else i = i + 1 end
         end
       end
-      local image = pandoc.Image(legende, "build/figures/" .. h .. ".png", "fig:", pandoc.Attr("", {}, { width = "100%", height = "80%" }))
+      -- Hauteur maximale : 80 % de la page, ou « %% hauteur: 50% » dans le bloc (commentaire ignoré par Mermaid)
+      local hauteur = b.text:match("%%%%%s*hauteur%s*:%s*(%d+%%)") or "80%"
+      local image = pandoc.Image(legende, "build/figures/" .. h .. ".png", "fig:", pandoc.Attr("", {}, { width = "100%", height = hauteur }))
       local figure = pandoc.Figure({ pandoc.Plain({ image }) }, { long = { pandoc.Plain(legende) } })
       table.insert(sortie, figure)
     else
@@ -74,9 +76,21 @@ function Pandoc(doc)
       b.content = reste
       b.level = 1
       table.insert(sortie, b)
+      -- Titre long : l'en-tête des pages n'en garde que le début, sinon il chevauche « Planner · Cahier des charges »
+      local titre = pandoc.utils.stringify(reste)
+      if utf8.len(titre) > 45 then
+        local court = titre:match("^(.-),") or titre:match("^(.-) %(") or titre
+        table.insert(sortie, pandoc.RawBlock("latex",
+          "\\markboth{\\MakeUppercase{\\appendixname\\ \\thechapter.\\ " .. court .. "}}{}"))
+      end
     elseif enAnnexe and b.t == "Header" and b.level > 2 then
       b.level = b.level - 1
       table.insert(sortie, b)
+    elseif b.t == "Header" and b.level == 1 and b.classes:includes("unnumbered") then
+      -- Chapitre sans numéro : LaTeX garderait l'en-tête de la page précédente (« LISTE DES TABLEAUX »)
+      table.insert(sortie, b)
+      local titre = pandoc.utils.stringify(b)
+      table.insert(sortie, pandoc.RawBlock("latex", "\\markboth{\\MakeUppercase{" .. titre .. "}}{}"))
     else
       table.insert(sortie, b)
     end

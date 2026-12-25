@@ -58,7 +58,8 @@ const sortie = [
   `<!-- Produit par etat-modules.mjs d'après ${source} : ne pas modifier à la main. -->`,
   '',
   '| Code | Module | Fonctions | Faites | En cours | À faire | Reportées ou gelées | Autre état |',
-  '|---|---|---:|---:|---:|---:|---:|---:|',
+  // Largeurs relatives (tirets lus par cdc.lua) : le nom du module tient sur une ligne
+  `|${'-'.repeat(7)}|${'-'.repeat(27)}|${'-'.repeat(11)}:|${'-'.repeat(9)}:|${'-'.repeat(10)}:|${'-'.repeat(9)}:|${'-'.repeat(14)}:|${'-'.repeat(11)}:|`,
   ...corps,
   `| | **Total** | **${n}** | ${classes.map((k) => `**${total[k]}**`).join(' | ')} |`,
   '',

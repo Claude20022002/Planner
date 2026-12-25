@@ -23,7 +23,7 @@
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.25}
 \AtBeginEnvironment{longtable}{\small}
-\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{bleucdc}}{\chaptername\ \thechapter}{10pt}{\Huge}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{bleucdc}\raggedright}{\chaptertitlename\ \thechapter}{10pt}{\Huge}
 \titlespacing*{\chapter}{0pt}{0pt}{18pt}
 \pagestyle{fancy}
 \fancyhf{}
