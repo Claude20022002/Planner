@@ -5,7 +5,7 @@
 | Fait par | agent de Cursor (Grok 4.7) |
 | Chantier | EDT, bloc C |
 | Dossier de travail | `..\travaux-planner\edt-09-p4-regles` |
-| Dernier commit | `446bb0eb` |
+| Dernier commit | `daa07330` |
 
 ## Objectif de la session
 
@@ -18,6 +18,7 @@
 ## Fait
 
 - `446bb0eb` : plan de travail P4 (deux PR, fichiers, questions)
+- `daa07330` : fiche de session
 
 ## Vérifié
 
