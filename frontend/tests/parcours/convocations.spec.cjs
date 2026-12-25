@@ -4,9 +4,10 @@
  * heure dans « Mes examens » ; la liste d'émargement s'ouvre dans une fenêtre d'impression.
  * axe-core (WCAG A/AA) sur « Mes examens » et sur le menu d'impression ouvert (RI-14).
  * L'épreuve est posée par l'API, sur le groupe, le module et une salle de la séance du jeu de données.
+ * UIX-03, vague 2 (complément) : la page Examens de l'administration passe l'audit axe-core (`verifierAxe`).
  */
 const { test, expect } = require("@playwright/test");
-const { enTeteCsrf, lireDonnees, seConnecter } = require("./outils.cjs");
+const { enTeteCsrf, lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(120_000);
 
@@ -52,6 +53,7 @@ test("convocations : l'administration publie, l'étudiante lit sa place, la list
   await expect(adm.getByText("Épreuve publiée")).toBeVisible();
   const menu = ligne.getByRole("button", { name: "Impressions de l’épreuve" });
   await expect(menu).toBeVisible();
+  await verifierAxe(adm);
 
   // L'étudiante : sa salle, sa place, son heure, et l'impression de sa convocation
   const etu = await (await browser.newContext()).newPage();
