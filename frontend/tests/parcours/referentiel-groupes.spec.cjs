@@ -1,6 +1,6 @@
 /** Groupes : le changement d’année invalide une lecture précédente, même sur téléphone. */
 const { test, expect } = require('@playwright/test');
-const { lireDonnees, seConnecter } = require('./outils.cjs');
+const { lireDonnees, seConnecter, verifierAxe } = require('./outils.cjs');
 
 async function verifierAccessibilite(page, selecteur = 'main') {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -120,4 +120,29 @@ test('Groupes : l’export Excel suit la filière et l’année choisies', async
   await page.getByRole('button', { name: 'Exporter', exact: true }).click();
   await lecture;
   expect((await telechargement).suggestedFilename()).toMatch(/_Groupes_.*\.xlsx$/);
+});
+
+// UIX-03, vague 2 (complément) : les fenêtres de création et de modification passent l'audit axe-core
+test('Groupes : les fenêtres de création et de modification passent axe-core', async ({ page }) => {
+  const { admin, motDePasse } = lireDonnees();
+  await seConnecter(page, { email: admin.email, motDePasse, role: 'admin' });
+  await page.goto('/gestion/groupes');
+  await page.getByRole('combobox', { name: /^Filière(?: |$)/ }).click();
+  await page.getByRole('option', { name: /^GEN · / }).click();
+  // À 1280 px, la promotion est une ligne du tableau (un titre seulement sur téléphone)
+  await expect(page.getByRole('button', { name: 'Modifier 4A GEN', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Nouvelle promotion', exact: true }).click();
+  const creation = page.getByRole('dialog', { name: 'Nouvelle promotion' });
+  await expect(creation).toBeVisible();
+  await verifierAxe(page, '[role="dialog"]');
+  await creation.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(creation).toBeHidden();
+
+  await page.getByRole('button', { name: 'Modifier 4A GEN', exact: true }).click();
+  const modification = page.getByRole('dialog', { name: 'Modifier le groupe' });
+  await expect(modification).toBeVisible();
+  await verifierAxe(page, '[role="dialog"]');
+  await modification.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(modification).toBeHidden();
 });
