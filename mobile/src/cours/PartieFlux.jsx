@@ -1,4 +1,4 @@
-// Rôle : partie « Flux » d'un cours : sondages ouverts en tête, puis les supports et documents des 30 derniers jours ; les annonces restent dans Alertes (Q4).
+// Rôle : partie « Flux » d'un cours : sondages ouverts en tête, puis supports, documents et annonces des 30 derniers jours (MOB-22, C4).
 import { Text, View } from 'react-native';
 import Appui from '../ui/Appui';
 import LigneFlux from './LigneFlux';
@@ -13,7 +13,7 @@ function Bouton({ libelle, onPress }) {
 }
 
 /** `flux` : construireFlux(…) ; `sondages` : ouverts, toutes classes du cours */
-export default function PartieFlux({ flux, sondages, onRechargerSondages, tx, langue, onOuvrir, onVoirSupports, onAlertes }) {
+export default function PartieFlux({ flux, sondages, onRechargerSondages, tx, langue, onOuvrir, onVoirSupports }) {
   return (
     <View>
       <SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} />
@@ -25,10 +25,6 @@ export default function PartieFlux({ flux, sondages, onRechargerSondages, tx, la
             <Bouton libelle={tx.flux.voirSupports} onPress={onVoirSupports} />
           </View>
         ) : null}
-        <View className="gap-1 pt-2">
-          <Text className="font-texte text-sm text-lettre-attenuee">{tx.flux.annonces}</Text>
-          <Bouton libelle={tx.flux.ouvrirAlertes} onPress={onAlertes} />
-        </View>
       </View>
     </View>
   );
