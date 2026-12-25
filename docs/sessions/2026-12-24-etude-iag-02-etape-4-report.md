@@ -68,17 +68,17 @@
 ## État laissé
 
 - Pour `suivi.md` (le coordinateur le reporte) :
-  - IAG-02 étape 3 : PR #673 ouverte, **relue « prête » par le coordinateur**, fusion par le chef après #668, une fois la mise en production finie et la CI verte ;
-  - IAG-02 étape 4 : avenant écrit, trois questions tranchées par le chef, le reste au coordinateur, **pas poussé**.
+  - IAG-02 étape 3 : **fusionnée** par le chef le 25 déc. (`--admin`) : #668 (`4bafc75f`), puis #673 (`f7d75801`) ; ménage fait (trois dossiers retirés, jonctions d'abord) ;
+  - IAG-02 étape 4 : avenant écrit, trois questions tranchées par le chef, le reste au coordinateur ; **PR #675**, poussée par le chef.
 
 ## Reste à faire, dans l'ordre
 
-1. Le chef pousse `etude/iag-02-etape-4-report` et ouvre la PR du plan (commandes ci-dessous).
-2. Le coordinateur vise l'avenant après la mise en ligne (q. 8 d'abord). Le chef fusionne #668, puis #673 (relue « prête »), quand `main` n'est plus gelé et que la CI est verte.
+1. ~~Le chef pousse `etude/iag-02-etape-4-report` et ouvre la PR du plan~~ : fait, **#675**.
+2. Le coordinateur vise l'avenant après la mise en ligne (q. 8 d'abord). ~~Fusion de #668 puis #673~~ : faite le 25 déc.
 3. Après le visa, un commit à part sur la branche du plan pour le § 9 du plan parent (q. 6 et 7).
 4. Le code de 4a sur `feat/iag-02-i4a-report`, depuis `main` **après** la fusion de #673 ; y reprendre la remarque (1) du coordinateur sur `cache.js` si le fichier est touché.
 5. Ensuite 4b (selon la q. 8), puis 4c.
-6. Le ménage de l'étape 3 après sa fusion (fiche `2026-12-24-feat-iag-02-i3-cache.md`, point 4).
+6. ~~Ménage de l'étape 3~~ : fait le 25 déc. Les jonctions `node_modules` ont été retirées (`rmdir`), leurs cibles vérifiées intactes, puis `git worktree remove` sur `iag-02-i2-propositions-lot`, `iag-02-etape-3-cache` et `iag-02-i3-cache`. Les branches restent. La branche `sauvegarde-avant-rebase-iag02` n'existait plus.
 
 ## Commandes pour le chef de projet
 
@@ -99,9 +99,10 @@ et cette fiche (docs/sessions/2026-12-24-etude-iag-02-etape-4-report.md), puis l
 Fait : avenant 058480df ; q. 1, 11 et 12 tranchées par le chef le 24 déc. à 23 h 38 (123ea0bf) : report sur une
 demande de l'enseignant seulement (A), assistant allumé dans le serveur des parcours seul, banc DeepSeek d'abord.
 #673 relue « prête » par le coordinateur (remarque 1 sur lire() de cache.js à reprendre en 4a si touché).
+PR du plan : #675. Étape 3 fusionnée le 25 déc. (#668 4bafc75f, #673 f7d75801), dossiers de l'étape 3 retirés.
 Reste : visa du coordinateur (q. 2 à 10, 13 à 17 ; q. 8 d'abord : accroches dans StudioPlanification.jsx et
-useGlisser.js, ordre avec EDT-09 E4a) ; push et PR du plan par le chef ; fusion de #668 puis #673 (étape 3) ;
-puis § 9 du plan parent (q. 6 et 7) ; puis le code de 4a sur feat/iag-02-i4a-report depuis main après #673.
+useGlisser.js, ordre avec EDT-09 E4a) ; puis § 9 du plan parent (q. 6 et 7) ; puis le code de 4a sur
+feat/iag-02-i4a-report depuis main.
 Règles : aucun code avant le visa ; client simulé seulement, ASSISTANT_PLANIFICATION_ACTIF=non partout sauf
 le serveur des parcours (q. 11) ; aucune clé sur le poste, le banc est lancé par le chef seul ; tests lourds sous
 travaux-planner\verrou-tests.txt, DB_PORT=3313, une suite à la fois ; pas de npm install ni de conteneur ;
