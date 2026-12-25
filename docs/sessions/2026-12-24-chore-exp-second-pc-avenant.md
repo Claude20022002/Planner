@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir »), puis par une autre de 22 h 56 à 23 h 40 (§ « Diagnostic de la lenteur » et « Priorité normale ») |
+| Fait par | Claude Code (Opus 5.5), session dédiée au second PC ; reprise par une nouvelle session de 22 h 33 à 22 h 55 (§ « Reprise du soir »), puis par une autre de 22 h 56 au 25 déc., 1 h 10 (§ « Diagnostic de la lenteur », « Priorité normale » et « Essai iPhone ») |
 | Chantier | EXP (bloc A, « Héberger une école seule ») |
 | Dossier de travail | `..\travaux-planner\exp-second-pc-avenant` |
 | Dernier commit | celui de cette fiche |
@@ -157,6 +157,36 @@ Fait sur le PC, dans `C:\calculs\solveur\` seulement :
 
 **À voir hors de ce chantier** : −173 en contraintes dures sur la démonstration, alors que la génération ne signale aucun conflit. Le rapport parle de 217 enseignements incomplets : c'est un sujet du moteur (MOT) ou du jeu de démonstration, pas du PC.
 
+## Essai iPhone (24 déc., 23 h 40, au 25 déc., 0 h 59, heure du portable)
+
+Demandé par le chef après le push. Tout se passe sur le portable et dans la base jetable ; le solveur est celui du PC (sessions de génération 4 et 5).
+
+**Préparation** :
+
+| Étape | Ce qui a été fait |
+|---|---|
+| Séances visibles | Un étudiant ne voit que les mois publiés (« Publier et envoyer », décision du 21 oct.). Publication de **décembre 2026 et janvier 2027** pour la filière IIIA, par `POST /api/agenda/edt-mensuel/publier`, avec l'administrateur fictif. |
+| Courriels | Avant de publier, on a vérifié qu'aucune variable de messagerie n'existe (`.env` et environnement Windows). Les courriels aux adresses fictives sont donc seulement écrits dans le journal du serveur, et rien n'est parti. |
+| Compte | `hamza.zahir128@hestim.ma`, compte fictif du seed, groupe IIIA-3B : 12 séances la semaine du 21 déc., 40 celle du 4 janv. Le premier compte essayé (`hamza.benali0`) a un groupe sans aucune séance. |
+| Dépendances | Le `node_modules` de `essai-iphone\mobile` était incomplet (223 paquets, ni `expo` ni `@expo/cli`), et `npx expo` prenait un vieux `expo-cli` global. Après contrôle, ce n'est pas une jonction et il ne contient aucun lien : `npm ci` dans ce seul dossier (1407 paquets, 9 min). |
+| Port de Metro | **8200** : Windows réserve les ports 8011 à 8110 sur le portable (Hyper-V ou WSL), donc 8081 aussi. Lancement par `./node_modules/.bin/expo start --lan --port 8200`, avec l'adresse Wi-Fi forcée par `REACT_NATIVE_PACKAGER_HOSTNAME` (une carte VirtualBox existe aussi). L'adresse d'API passe par `EXPO_PUBLIC_API_URL`, sans aucun fichier. |
+| Pare-feu | Le chef, en administrateur : Wi-Fi passé en réseau privé, règle entrante TCP 5000 et 8200, profil privé, sous-réseau local seul. |
+
+**Résultat** :
+- l'application s'ouvre dans Expo Go (SDK 58), la connexion de l'étudiant passe, et l'emploi du temps s'affiche ;
+- tous les appels de l'étudiant répondent 200 en moins d'une demi-seconde. La seule exception est `GET /api/justificatifs/absences`, en 404, et c'est voulu : VSC-03a est éteint tant que `JUSTIFICATIFS_ACTIFS` n'est pas à `true`, et il n'a pas été allumé.
+
+**Défaut vu par le chef** : sur le calendrier de la semaine, deux séances tombent dans le même bloc, ce qui rend les informations peu lisibles.
+
+**Diagnostic**, en lecture seule :
+- `GET /api/emplois-du-temps/moi` renvoie **chaque séance deux fois** : 42 paires sur 84 séances, du 21 déc. au 10 janv. ;
+- dans chaque paire, l'une est la séance en vigueur (`planifie`, génération 5, par exemple n° 1645) et l'autre son ancienne version (`annule`, génération 4, n° 241), avec le même cours, le même créneau, la même salle et le même enseignant ;
+- la base ne contient aucune séance `planifie` en double sur un même créneau.
+
+Il y a donc deux défauts, à confier hors de ce chantier, sans code dans cette session :
+1. **Serveur**, publication du mois (`services/calendrier/envoiEdt.js`, `publierClasse`) : une première publication retient aussi les séances déjà annulées, qui n'ont jamais été publiées. L'étudiant reçoit alors des séances « annulées » qu'il n'a jamais vues. Proposition : à la publication, n'ajouter une séance annulée que si elle figurait dans la version publiée précédente.
+2. **Téléphone**, vue semaine : une séance annulée et la séance en vigueur au même créneau partagent un bloc, sans distinction lisible. Proposition : la séance annulée en retrait (barrée, ou repliée sous la séance en vigueur), conforme à la décision du 21 oct. sur l'affichage des changements.
+
 ## Écarts avec le plan
 
 - **Propriétaire** : le PC est celui de Whissy, pas du chef. Son accord est rapporté par le chef et noté dans l'avenant.
@@ -193,16 +223,18 @@ Fait sur le PC, dans `C:\calculs\solveur\` seulement :
   - les réponses aux questions 5 et 6 (chef, vers 23 h 02) : diagnostiquer d'abord, sans code ; lecture seule de la charge acceptée par Whissy, pour un essai, puis une seconde lecture validée vers 23 h 22 ;
   - la question 7 : Whissy accepte l'essai à priorité normale (chef, vers 23 h 30), puis le chef choisit la priorité normale en permanence, avec l'accord de Whissy pour la durée (vers 23 h 34).
 - **Sur le PC** : `lancer.cmd` sans `/belownormal`, sa copie `lancer.cmd.avant-normale` à côté ; le solveur tourne par la tâche, en priorité normale.
-- **Base jetable de l'essai** : les sessions de génération 2 et 3 sont en échec, les 4 et 5 réussies.
-- **Sur le portable**, ces processus tournent encore et s'arrêtent avec cette session :
-  - le serveur de l'essai (port 5000) ;
-  - le tunnel SSH 18080.
-  Le conteneur `planner_essai_iphone` reste en marche.
+- **Base jetable de l'essai** : les sessions de génération 2 et 3 sont en échec, les 4 et 5 réussies. Décembre 2026 et janvier 2027 sont publiés pour la filière IIIA.
+- **Le coordinateur doit confier** les deux défauts du § « Essai iPhone » : la publication qui retient des séances annulées jamais publiées (serveur), et la vue semaine du téléphone (application mobile).
+- **Sur le portable** :
+  - Metro est arrêté ;
+  - le serveur de l'essai (port 5000) et le tunnel SSH 18080 s'arrêtent avec cette session ;
+  - le conteneur `planner_essai_iphone` reste en marche ;
+  - **à faire par le chef**, en administrateur : retirer la règle du pare-feu « Planner essai iPhone (5000, 8200) » et remettre le Wi-Fi en réseau public.
 
 ## Reste à faire, dans l'ordre
 
 1. ~~Rouvrir le tunnel, relancer le serveur de l'essai iPhone, puis relancer la génération de la démonstration.~~ Fait à la reprise du soir : la génération échoue toujours, parce que le solveur met environ 80 s à accepter le problème. Diagnostic fait ensuite (questions 5 et 6) : la lenteur va et vient, et la charge totale ne se lit pas par SSH. Puis essai à priorité normale (question 7) : la génération du S1 passe, et la priorité normale est gardée. **Fini.**
-2. Essai iPhone du chef : ouvrir le pare-feu du portable (Wi-Fi en Privé, règle sur les ports 5000 et 8081), lancer Expo, se connecter avec un compte étudiant de démonstration.
+2. ~~Essai iPhone du chef.~~ **Fait** le 25 déc. : l'emploi du temps s'affiche. Il reste deux défauts, à confier par le coordinateur (§ « Essai iPhone »).
 3. Sur le PC : une suite d'intégration (base MySQL jetable sur `127.0.0.1`), puis les parcours ; comparer au portable sur le même commit (vérifications 9 et 10).
 4. Premier banc court (EDT-03 à 960 étudiants), puis répondre aux questions 2 et 3 avec l'équipe 3 « Solveur ».
 5. Vérifier la connexion par Tailscale depuis un autre réseau (partage de connexion du téléphone).
@@ -242,14 +274,16 @@ Pièges : un processus lancé par SSH meurt à la déconnexion ; une tâche inte
 figée ; le PC ne lance la tâche que sur secteur ; le PC affiche l'heure du Maroc, le
 portable UTC ; ne rien lire hors de C:\calculs\ sur le PC (l'accord de Whissy pour la
 charge ne valait que pour deux essais du 24 déc.) ; WMI refusé par SSH.
-Reste : l'essai iPhone du chef ; puis l'intégration et les parcours sur le PC, le banc
+Reste : l'intégration et les parcours sur le PC, le banc
 court d'EDT-03 et la vérification depuis un autre réseau. Pour l'essai : tunnel
 (ssh -N -L 18080:127.0.0.1:8080 pc-calcul), backend de l'essai
 (..\travaux-planner\essai-iphone\backend, node server.js, base jetable sur le port 3390,
 admin fictif du seed, en-tête X-Client: mobile, jeton dans access_token), génération du S1
 par POST /api/generation-automatique/generer (id_periode 1).
 Questions en attente : cœurs donnés aux bancs, mesures MOT-14 sur ce PC plutôt que sur la
-production, historique de a45613cd.
+production, historique de a45613cd. Essai iPhone fait le 25 déc. (Metro sur le port 8200, Windows
+réserve 8011-8110) ; deux défauts à confier : publication qui retient des séances annulées
+jamais publiées, et vue semaine du téléphone (§ « Essai iPhone »).
 Règles : rien sur le PC sans l'accord du chef ; pas de code hors du plan validé ;
 questions avant toute supposition ; fiche de session à jour en fin de session ;
 suivi.md non modifié ; jamais de git push ; pas de co-auteur.
