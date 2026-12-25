@@ -1,13 +1,24 @@
-// Rôle : dépôt d'un support dans une section (MOB-23, lot 1) : fichier avec progression et Arrêter, lien, brouillon, refus du serveur. Reprend renouvelerJetons, 503 et configurationSure.
+// Rôle : dépôt d'un support dans une section (MOB-23, lot 1 ; refus distingués : MOB-16, lot 3) : fichier avec progression et Arrêter, lien, brouillon, refus du serveur. Reprend renouvelerJetons, 503 et configurationSure.
 import { apiPlanner, configurationSure } from '../config';
 import { ErreurApi, entetesAuthentifies, planner, renouvelerJetons } from '../api/client';
 import { lireFichierLocal } from '../justificatifs/lecture';
 
 const TAILLE_MAX = 20 * 1024 * 1024;
 
-export const cleRefusDepot = (erreur) => {
-  if (erreur?.statut === 413) return 'app.classes.tropLourd';
-  if (erreur?.statut === 503) return 'app.classes.stockage';
+/** Réponse perdue : l'envoi a pu arriver (réseau coupé, délai, 5xx hors 503) ; relire avant un nouvel essai (MOB-16, lot 3). */
+export const reponsePerdue = (erreur) => {
+  const statut = Number(erreur?.statut ?? erreur?.status);
+  return erreur?.code === 'RESEAU' || statut === 0 || (statut >= 500 && statut !== 503);
+};
+
+/** `mode` : 'lien' ou 'fichier' ; un 400 dit alors ce qui est à corriger (§ 12 du plan MOB-16). */
+export const cleRefusDepot = (erreur, mode) => {
+  const statut = Number(erreur?.statut ?? erreur?.status);
+  if (statut === 413) return 'app.classes.tropLourd';
+  if (statut === 503) return 'app.classes.stockage';
+  if (statut === 400 && mode === 'lien') return 'app.classes.lienInvalide';
+  if ((statut === 400 || statut === 415) && mode === 'fichier') return 'app.classes.fichierRefuse';
+  if (reponsePerdue(erreur)) return 'app.classes.depotNonConfirme';
   return 'app.classes.depotEchec';
 };
 
