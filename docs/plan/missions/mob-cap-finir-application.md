@@ -29,7 +29,7 @@
 | **L4 · Devoirs et projets** | donner un devoir fichier, rendus, note et retour ; créer un projet de filière | MOB-16 lots 5a et 5b, MOB-23 lot 4 (réunis) | `devoirRoutes`, `devoirFichierRoutes`, projets | 2 | à écrire |
 | **L5 · Quiz** | lancer une passation préparée et lire ses résultats ; créer un QCM, générer par l'IA depuis un support, formulaires à un groupe | MOB-16 lot 6, MOB-23 lot 5 (réunis) | `studioQuizRoutes`, `quizIaRoutes` | 2 | à écrire |
 | **L6 · Carrière** | fiche de l'enseignant, cours et CV | MOB-23 lot 6 = MOB-22 écrans, **#616** | #615 fusionnée (0128) | 1 | relecture et fusion par la coordination |
-| **L7 · Clé d'IA personnelle** | — | MOB-23 lot 8 (Q14, plan à part) | — | ? | **question au chef** : dans le périmètre ou non |
+| **L7 · Clé d'IA personnelle** | — | MOB-23 lot 8 (Q14, plan à part) | — | après | **hors périmètre** (chef, 25 déc. vers 10 h 50 : vient après l'application finie) |
 
 Hors code, mais nécessaire à « l'application finie » :
 
@@ -40,6 +40,9 @@ Hors code, mais nécessaire à « l'application finie » :
 - **MOB-application.md** : remis à jour à la fin, en un seul commit (le tableau des fonctions est en retard sur main).
 
 ## 4. Ordre et règles de l'équipe
+
+**Échéance** (chef, 25 déc. vers 10 h 50) : l'application se finit **aujourd'hui**. Les sessions du mobile enchaînent les lots sans attendre : la session MOB-03 prend L1 après sa branche B ; L2 et L5 ont chacune une session neuve ; l'agent de Cursor fait le plan de L3 ; MOB-20 relève la preuve de #579 pendant sa recette.
+
 
 - **Vague 1** : L1 et L2 en code, chacune par une session Claude de Cursor ; L3 en plan seul ; L6 en relecture. **Vague 2** : L4, L5, L3 en code, dès que L1 et L2 sont fusionnées.
 - **Mémoire du poste** : deux sessions de code en même temps au plus. Jest du mobile en `--runInBand` ou à deux workers, jamais pendant Gradle ni l'émulateur.
