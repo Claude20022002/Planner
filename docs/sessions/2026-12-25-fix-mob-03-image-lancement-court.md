@@ -5,7 +5,7 @@
 | Fait par | session « Équipe 2 » (Claude Opus 5.5, dans Cursor) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-03-image-lancement-court` |
-| Dernier commit | code `7adcc3cd` ; la fiche est `git log -1` |
+| Dernier commit | code `7adcc3cd` ; PR #686 ; la fiche est `git log -1` |
 
 ## Objectif de la session
 
@@ -43,23 +43,23 @@ L'ancienne branche `fix/mob-03-image-lancement` (`aa79e5c6`) est remplacée : el
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Le fond de l'écran de lancement | `#17395C` (avenant 1, coordinateur, 25 déc.) | réglée |
-| 2 | Le prebuild complet bloque à « Running prebuild » sur ce poste : faut-il le comprendre avant la PR ? | non, à mon avis : la CI ne lance pas de prebuild, et l'introspection montre le bon résultat ; la vraie preuve sera l'APK de la mesure « après » | au coordinateur |
+| 2 | Le prebuild complet bloque à « Running prebuild » sur ce poste : faut-il le comprendre avant la PR ? | non : la CI ne lance pas de prebuild, et l'introspection montre le bon résultat ; la preuve sera l'APK de la mesure « après » (coordinateur, 25 déc.) | réglée |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-03, image de lancement → codée et vérifiée en local, PR à ouvrir par le coordinateur ; la mesure d'EP-3 est reportée à une application finie (`feat/mob-03-ouverture`).
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-03, image de lancement → **PR ouverte, #686** (relue et poussée par le coordinateur à `260b5c1e`, fusion à la fenêtre de 13 h ou de 20 h selon la CI) ; la mesure d'EP-3 est reportée à une application finie (`feat/mob-03-ouverture`).
 - Chantier MOB : la preuve visuelle de l'écran de lancement viendra avec la première APK qui contient ce commit.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par le coordinateur, push et PR.
+1. CI de #686, puis fusion par le coordinateur ; ce commit de fiche est à pousser avec.
 2. Sur la première APK qui contient ce commit : capture de l'écran de lancement, en clair et en sombre, et la mesure « après » de MOB-03.
 
 ## Commandes pour le chef de projet
 
 ```powershell
-git -C "..\travaux-planner\mob-03-image-lancement-court" push -u origin fix/mob-03-image-lancement-court
-gh pr create --base main --head fix/mob-03-image-lancement-court --title "MOB-03 : l'image de lancement du téléphone" --fill
+git -C "..\travaux-planner\mob-03-image-lancement-court" push origin fix/mob-03-image-lancement-court
+gh pr checks 686 --watch
 ```
 
 ## Prompt de reprise
@@ -73,8 +73,8 @@ et cette fiche (docs/sessions/2026-12-25-fix-mob-03-image-lancement-court.md).
 Fait : 7adcc3cd, bloc expo-splash-screen (splash-icon.png, 200, contain, #17395C) et son test, qui mord ;
 suite mobile verte une fois les 4 suites lentes relancées seules ; eslint src sans erreur ;
 introspection d'Expo : splashscreen_background #17395C.
-Reste : relecture, push et PR par le coordinateur ; captures et mesure « après » sur la première APK qui contient ce commit.
-Questions en attente : le prebuild complet qui bloque sur ce poste (question 2).
+PR ouverte : #686. Reste : CI et fusion ; captures et mesure « après » sur la première APK qui contient ce commit.
+Questions en attente : aucune (le blocage du prebuild sur ce poste n'est pas cherché avant la PR, coordinateur, 25 déc.).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
