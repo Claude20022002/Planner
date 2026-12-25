@@ -32,8 +32,8 @@ import { NOTE_APPEL, etatDeLaSeance } from "./visaSeances.js";
 const heureCourante = () => new Date().toLocaleTimeString("en-GB", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" });
 const heures = (creneau) => (minutes(creneau.heure_fin) - minutes(creneau.heure_debut)) / 60;
 const arrondi = (n) => Math.round(n * 10) / 10;
-// Tolérance avant de signaler un module en retard sur son rythme
-const TOLERANCE_RETARD_HEURES = 3;
+// Tolérance avant de signaler un module en retard sur son rythme (lue aussi par les problèmes du studio, EDT-09 P2)
+export const TOLERANCE_RETARD_HEURES = 3;
 
 const estPassee = (seance) => {
     const date = String(seance.date_seance).slice(0, 10);
