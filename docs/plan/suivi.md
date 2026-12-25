@@ -14,6 +14,19 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 9 h 26 (coordinateur de VS Code)
+
+- **Main à `73aa3286`**, production à `f7d75801`. Aucune fusion depuis 1 h 13.
+- **Codex** : #681 (la CI de main ne s'annule plus) ouverte, et l'annulation sur la PR est prouvée. Le plan de PLA-03b se met à jour depuis 9 h 21 (#446, au visa du chef). Ensuite, E4a du studio.
+- **Agent de Cursor** : plan court du test `horlogeEcole` (`fix/parcours-horloge-ecole-minuit`), lancé à 9 h 25.
+- **IAG-02 4a** : en code dans la session de l'étape 3. **`routes.declarees`** : E2 dans l'équipe 6.
+- **Cursor** (1 h 30) :
+  - UIX-03 : vague 2 faite (`test/uix-03-vague-2`, 18 parcours, aucune violation), PR #680 ; rtl en #679 ;
+  - #632 reprise sur E1 à E13, E14 au chef ;
+  - #671 : R1 faite (`64b78fdf`), vitrine corrigée par l'agent de Cursor (rapport de 6 h 52) ;
+  - MOB-01, MOB-03, MOB-20 : prompts de l'équipe 2 donnés au chef, sessions pas encore ouvertes.
+- **Fenêtre de 13 h**, toutes vertes à 9 h 20 : #616, #671 (deux contrôles en cours), #678, #672, #655, #621, #679, puis #681 en dernier.
+
 ## État au 25 décembre 2026, 1 h 32 (coordinateur de VS Code)
 
 - **Main à `73aa3286`** : #674 (MOT-14, document seul) est entrée à 1 h 13, hors fenêtre. La production reste à `f7d75801`.
