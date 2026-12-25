@@ -2,13 +2,16 @@
 import express from "express";
 import { jest } from "@jest/globals";
 import request from "supertest";
+import { LIMITE_FORMULAIRE, LIMITE_JSON } from "../../middleware/limitesCorps.js";
 
+// Le lecteur général est reconnu à sa limite (middleware/limitesCorps.js)
+const LIMITE_GENERALE = { json: LIMITE_JSON, urlencoded: LIMITE_FORMULAIRE };
 const lecteurs = ["json", "urlencoded"].map((nom) => {
     const creer = express[nom];
     const lire = jest.fn();
     jest.spyOn(express, nom).mockImplementation((options) => {
         const lecteur = creer(options);
-        if (options?.limit !== "10mb") return lecteur;
+        if (options?.limit !== LIMITE_GENERALE[nom]) return lecteur;
         return (req, res, next) => {
             if (req.is(nom === "json" ? "json" : "urlencoded")) lire();
             return lecteur(req, res, next);
