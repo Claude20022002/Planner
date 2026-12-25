@@ -1,7 +1,7 @@
 [
   {
     "id": "generer",
-    "application": "planning",
+    "application": "planification",
     "categorie": "organisation",
     "module": "emploiDuTemps",
     "etat": "existe",
@@ -13,7 +13,7 @@
   },
   {
     "id": "reports",
-    "application": "planning",
+    "application": "enseignant",
     "categorie": "organisation",
     "module": "emploiDuTemps",
     "etat": "existe",
@@ -25,7 +25,7 @@
   },
   {
     "id": "agenda",
-    "application": "planning",
+    "application": "etudiant",
     "categorie": "organisation",
     "module": "emploiDuTemps",
     "etat": "existe",
@@ -37,7 +37,7 @@
   },
   {
     "id": "semaine",
-    "application": "planning",
+    "application": "etudiant",
     "categorie": "organisation",
     "module": "socle",
     "etat": "existe",
@@ -50,7 +50,7 @@
   },
   {
     "id": "appel",
-    "application": "planning",
+    "application": "enseignant",
     "categorie": "presence",
     "module": "presences",
     "etat": "existe",
@@ -62,7 +62,7 @@
   },
   {
     "id": "appel-qr",
-    "application": "planning",
+    "application": "enseignant",
     "categorie": "presence",
     "module": "presences",
     "etat": "existe",
@@ -75,7 +75,7 @@
   },
   {
     "id": "corriger-presence",
-    "application": "planning",
+    "application": "enseignant",
     "categorie": "presence",
     "module": "presences",
     "etat": "existe",
@@ -123,7 +123,7 @@
   },
   {
     "id": "comptes",
-    "application": "personnes",
+    "application": "scolarite",
     "categorie": "comptes",
     "module": "socle",
     "etat": "existe",
@@ -135,7 +135,7 @@
   },
   {
     "id": "salles",
-    "application": "etablissement",
+    "application": "salles",
     "categorie": "configuration",
     "module": "socle",
     "etat": "existe",
@@ -147,7 +147,7 @@
   },
   {
     "id": "examens",
-    "application": "etablissement",
+    "application": "planification",
     "categorie": "configuration",
     "module": "emploiDuTemps",
     "etat": "existe",
@@ -159,7 +159,7 @@
   },
   {
     "id": "occupation",
-    "application": "etablissement",
+    "application": "salles",
     "categorie": "configuration",
     "module": "socle",
     "etat": "existe",
@@ -171,7 +171,7 @@
   },
   {
     "id": "familles",
-    "application": "personnes",
+    "application": "etudiant",
     "categorie": "comptes",
     "module": "vieScolaire",
     "etat": "bientot",
@@ -183,7 +183,7 @@
   },
   {
     "id": "annonces",
-    "application": "annonces",
+    "application": "scolarite",
     "categorie": "communication",
     "module": "annoncesEtMessages",
     "etat": "existe",
@@ -195,7 +195,7 @@
   },
   {
     "id": "lectures-annonces",
-    "application": "annonces",
+    "application": "scolarite",
     "categorie": "communication",
     "module": "annoncesEtMessages",
     "etat": "existe",
@@ -207,7 +207,7 @@
   },
   {
     "id": "relancer-annonces",
-    "application": "annonces",
+    "application": "scolarite",
     "categorie": "communication",
     "module": "annoncesEtMessages",
     "etat": "existe",
@@ -219,7 +219,7 @@
   },
   {
     "id": "quiz",
-    "application": "activites",
+    "application": "etudiant",
     "categorie": "jeux",
     "module": "quizEtJeux",
     "etat": "existe",
@@ -232,7 +232,7 @@
   },
   {
     "id": "quiz-ia",
-    "application": "activites",
+    "application": "enseignant",
     "categorie": "jeux",
     "module": "quizEtJeux",
     "etat": "existe",
@@ -244,7 +244,7 @@
   },
   {
     "id": "jeux",
-    "application": "activites",
+    "application": "enseignant",
     "categorie": "jeux",
     "module": "quizEtJeux",
     "etat": "existe",
