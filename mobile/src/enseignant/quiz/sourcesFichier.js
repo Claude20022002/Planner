@@ -1,8 +1,11 @@
 // Rôle : sources de l'IA tirées d'un fichier (MOB-23 lot 5) : un support d'une classe ou un fichier du téléphone, envoyés tels quels à la route du serveur (chef, Q5, 25 déc.).
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import { ErreurApi, entetesAuthentifies, renouvelerJetons } from '../../api/client';
 import { lienSupport } from '../../api/donnees';
+import { dossierApercu } from '../../apercu/dossier';
 import { apiPlanner, configurationSure } from '../../config';
+import { fichierLocal, telecharger } from '../../documents/fichiers';
 import { lireFichierLocal } from '../../justificatifs/lecture';
 import { NOMBRE_DEFAUT, langueIa } from './generation';
 
@@ -47,9 +50,33 @@ export const lancerSurFichier = async ({ uri, type, nom, octets }, { nombre = NO
   return donnees;
 };
 
-/** Un support déposé dans une classe : le téléphone le télécharge par son lien, puis l'envoie comme un fichier. */
+/** Le support vu par le moteur de téléchargement : la copie va dans le dossier isolé de l'aperçu (école, compte), comme projets/fichiers.js. */
+const docSupport = (s) => ({ id: `ia-support-${s.id_support}`, file_size: Number(s.taille) || null, mime_type: s.type_mime, dossier: dossierApercu });
+
+/** Efface la copie, le morceau `.part` et sa fiche (noms du moteur de documents/fichiers.js). */
+const effacerCopie = (doc) => {
+  const fichiers = [() => fichierLocal(doc), () => new File(dossierApercu(), `${doc.id}.part`), () => new File(dossierApercu(), `${doc.id}.reprise.json`)];
+  for (const fichier of fichiers) {
+    try {
+      const f = fichier();
+      if (f.exists) f.delete();
+    } catch {
+      // rien à effacer
+    }
+  }
+};
+
+/**
+ * Un support déposé dans une classe : téléchargé d'abord dans le cache par le moteur existant (lien signé
+ * neuf à chaque essai), puis la copie locale est envoyée comme un fichier ; elle est effacée ensuite, même en cas d'échec.
+ */
 export const lancerSurSupport = async (support, reglages) => {
   if (!supportAccepte(support)) throw new ErreurApi(415, 'Support non lisible par l’IA', 'TYPE_REFUSE');
-  const uri = await lienSupport(support.id_support);
-  return lancerSurFichier({ uri, type: support.type_mime, nom: support.titre, octets: support.taille ?? 0 }, reglages);
+  const doc = docSupport(support);
+  try {
+    const copie = await telecharger(doc, () => lienSupport(support.id_support)).promesse;
+    return await lancerSurFichier({ uri: copie.uri, type: support.type_mime, nom: support.titre, octets: copie.size ?? support.taille ?? 0 }, reglages);
+  } finally {
+    effacerCopie(doc);
+  }
 };

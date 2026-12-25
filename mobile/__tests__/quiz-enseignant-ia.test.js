@@ -16,10 +16,24 @@ jest.mock('../src/config', () => ({ apiPlanner: () => 'https://ecole.test/api', 
 jest.mock('../src/api/donnees', () => ({ lienSupport: jest.fn(async () => 'https://stockage.test/support.pdf') }));
 jest.mock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn(async (uri) => ({ lu: uri })) }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
+// La copie du support dans le cache : un faux fichier local, qu'on suit jusqu'à son effacement
+const copies = {};
+const fauxFichier = (nom) => {
+  copies[nom] ??= { uri: `file:///cache/apercu/ecole/compte/${nom}`, size: 100, exists: true, delete: jest.fn(function effacer() { this.exists = false; }) };
+  return copies[nom];
+};
+jest.mock('expo-file-system', () => ({ File: jest.fn((dossier, nom) => fauxFichier(nom)) }));
+jest.mock('../src/apercu/dossier', () => ({ dossierApercu: () => 'apercu' }));
+jest.mock('../src/documents/fichiers', () => ({
+  fichierLocal: jest.fn((doc) => fauxFichier(`${doc.id}-${doc.file_size}.pdf`)),
+  telecharger: jest.fn(),
+}));
 
 const { planner, renouvelerJetons } = require('../src/api/client');
 const { lireFichierLocal } = require('../src/justificatifs/lecture');
 const DocumentPicker = require('expo-document-picker');
+const { telecharger, fichierLocal } = require('../src/documents/fichiers');
+const { lienSupport } = require('../src/api/donnees');
 
 const PDF = 'application/pdf';
 const reponse = (status, corps) => ({ status, ok: status >= 200 && status < 300, json: async () => corps });
@@ -66,7 +80,7 @@ test('type refusé, fichier trop lourd, refus du serveur', async () => {
   await expect(lancerSurFichier({ uri: 'x', type: PDF, octets: 1 })).rejects.toMatchObject({ statut: 429, message: 'Limite atteinte' });
 });
 
-test('un support de classe : seuls PDF, Word et PowerPoint ; téléchargé par son lien puis envoyé', async () => {
+test('un support de classe : seuls PDF, Word et PowerPoint', () => {
   const espace = {
     sections: [
       { titre: 'Cours', supports: [{ id_support: 1, titre: 'Chapitre 1', type: 'fichier', type_mime: PDF, taille: 100 }, { id_support: 2, titre: 'Site', type: 'lien' }] },
@@ -75,9 +89,37 @@ test('un support de classe : seuls PDF, Word et PowerPoint ; téléchargé par s
   };
   expect(supportsLisibles(espace)).toEqual([{ id_support: 1, titre: 'Chapitre 1', type: 'fichier', type_mime: PDF, taille: 100, section: 'Cours' }]);
   expect(supportAccepte({ type: 'lien' })).toBe(false);
+});
+
+const SUPPORT = { id_support: 1, titre: 'Chapitre 1', type: 'fichier', type_mime: PDF, taille: 100 };
+
+test('un support est d’abord téléchargé dans le cache : la copie locale part, puis elle est effacée', async () => {
+  // Le moteur de téléchargement appelle le lien signé, puis rend la copie locale
+  telecharger.mockImplementationOnce((doc, obtenirUrl) => ({ promesse: obtenirUrl().then(() => fichierLocal(doc)) }));
   global.fetch.mockResolvedValueOnce(reponse(202, { id_questionnaire: 12 }));
-  await lancerSurSupport(espace.sections[0].supports[0], { nombre: 10 });
-  expect(lireFichierLocal).toHaveBeenLastCalledWith('https://stockage.test/support.pdf', 100);
+  expect(await lancerSurSupport(SUPPORT, { nombre: 10 })).toEqual({ id_questionnaire: 12 });
+  expect(lienSupport).toHaveBeenCalledWith(1);
+  const [doc] = telecharger.mock.calls[0];
+  expect(doc).toMatchObject({ id: 'ia-support-1', file_size: 100, mime_type: PDF });
+  expect(doc.dossier()).toBe('apercu');
+  const [uri] = lireFichierLocal.mock.calls.at(-1);
+  expect(uri.startsWith('file://')).toBe(true);
+  expect(uri).not.toMatch(/^https?:/);
+  expect(fichierLocal(doc).exists).toBe(false);
+  expect(fichierLocal(doc).delete).toHaveBeenCalled();
+});
+
+test('la copie du support est effacée même si l’envoi échoue', async () => {
+  for (const nom of Object.keys(copies)) delete copies[nom];
+  telecharger.mockImplementationOnce((doc) => ({ promesse: Promise.resolve(fichierLocal(doc)) }));
+  global.fetch.mockResolvedValueOnce(reponse(502, { message: 'Support illisible' }));
+  await expect(lancerSurSupport(SUPPORT, {})).rejects.toMatchObject({ statut: 502 });
+  expect(copies['ia-support-1-100.pdf'].exists).toBe(false);
+  // Un téléchargement coupé : le morceau .part et sa fiche partent aussi
+  telecharger.mockImplementationOnce(() => ({ promesse: Promise.reject(new Error('statut 403')) }));
+  await expect(lancerSurSupport(SUPPORT, {})).rejects.toThrow('statut 403');
+  expect(copies['ia-support-1.part'].delete).toHaveBeenCalled();
+  expect(copies['ia-support-1.reprise.json'].delete).toHaveBeenCalled();
 });
 
 test('choisir un fichier : renoncer rend null', async () => {
