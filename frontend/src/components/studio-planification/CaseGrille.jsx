@@ -1,7 +1,7 @@
 /**
  * Une case (jour, bande) de la grille du studio (EDT-09 E2, E3b). Avant le choix, les séances portent le focus ;
  * après, la case le porte et montre son verdict. `data-case` sert au glisser. Un dépôt ou un second clic pose la
- * séance si le compte écrit. Entrée ouvre encore le détail d'une case à raisons (E2). Case mémorisée.
+ * séance si le compte écrit. Maj+F10 donne le détail des raisons. Case mémorisée.
  */
 import { memo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
@@ -33,9 +33,16 @@ function CaseGrille({
       ref={focusable ? refDe(cle) : undefined}
       tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
-      onKeyDown={ici.length ? (e) => e.key === 'Enter' && e.target === e.currentTarget && (e.preventDefault(), ouvrir()) : undefined}
+      aria-keyshortcuts={focusable ? 'Enter Shift+F10' : undefined}
+      onKeyDown={ici.length ? (e) => {
+        if (e.target !== e.currentTarget || e.ctrlKey || e.altKey || e.metaKey) return;
+        if ((e.key === 'F10' && e.shiftKey) || (!peutEcrire && e.key === 'Enter' && !e.shiftKey)) {
+          e.preventDefault();
+          ouvrir();
+        }
+      } : undefined}
       onClick={() => {
-        if (peutEcrire && choisie && etat && etat !== 'actuel') deposerIci();
+        if (peutEcrire && choisie && laCase) deposerIci();
         else if (ici.length) ouvrir();
       }}
       sx={{ padding: 0.5, display: 'grid', gap: 0.5, alignContent: 'start', minBlockSize: 56, ...focusVisible }}
@@ -56,13 +63,14 @@ function CaseGrille({
           onPointerDown={(e) => onSaisir?.(e, s)}
           onClick={(e) => {
             e.stopPropagation();
-            choisir(s);
+            if (peutEcrire && choisie) deposerIci();
+            else choisir(s);
           }}
         />
       ))}
     </Box>
   );
-  const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t('studioPlanification.detail.ouvrir')}` : '';
+  const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t(peutEcrire ? 'studioPlanification.detail.ouvrir' : 'studioPlanification.detail.ouvrirLecture')}` : '';
   return <Tooltip title={titre} describeChild disableInteractive>{caseRendue}</Tooltip>;
 }
 

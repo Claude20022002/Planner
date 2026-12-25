@@ -8,9 +8,9 @@
  * à nouveau que si ce qui les concerne change (mesure du 23 déc., bench/studio/mesures.md).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { TOUCHES_DE_NAVIGATION, cleDeLaCaseDe, elementsCasesDe, elementsDe, enListe, voisin } from './navigationGrille.js';
+import { TOUCHES_DE_NAVIGATION, actionEntree, cleDeLaCaseDe, elementsCasesDe, elementsDe, enListe, voisin } from './navigationGrille.js';
 
-export default function useNavigationGrille({ modele, choisie, onChoisir, enUneColonne = false }) {
+export default function useNavigationGrille({ modele, choisie, onChoisir, peutEcrire, onDeposer, enUneColonne = false }) {
   const elements = useMemo(() => {
     const tous = choisie ? elementsCasesDe(modele) : elementsDe(modele);
     return enUneColonne ? enListe(tous, modele.lignes.length) : tous;
@@ -45,7 +45,13 @@ export default function useNavigationGrille({ modele, choisie, onChoisir, enUneC
     if (e.altKey || e.metaKey || e.defaultPrevented) return;
     const depuis = elements.find((x) => refs.current.get(x.cle) === e.target);
     if (!depuis) return;
-    if (!choisie && (e.key === 'Enter' || e.key === ' ')) {
+    const action = actionEntree(e, depuis, choisie, peutEcrire);
+    if (action === 'deposer') {
+      e.preventDefault();
+      onDeposer(depuis.laCase);
+      return;
+    }
+    if (action === 'choisir' || (!choisie && e.key === ' ' && !e.ctrlKey && !e.shiftKey)) {
       e.preventDefault();
       choisir(depuis.seance);
       return;

@@ -22,7 +22,10 @@ export default function VueSemaine({
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const { ref, etroite } = useZoneEtroite();
-  const nav = useNavigationGrille({ modele, choisie, onChoisir, enUneColonne: etroite });
+  const deposerClic = (laCase, verdict = verdicts?.get(`${laCase.date}|${laCase.ligne}`)) => {
+    if (peutEcrire && choisie && onDeposer?.(choisie, laCase, verdict)?.action === 'poser') nav.choisir(null);
+  };
+  const nav = useNavigationGrille({ modele, choisie, onChoisir, peutEcrire, onDeposer: deposerClic, enUneColonne: etroite });
   const choisirParNav = nav.choisir;
   const idAide = useId();
   const [detail, setDetail] = useState(null);
@@ -55,7 +58,9 @@ export default function VueSemaine({
       const cle = sous?.getAttribute('data-case');
       const laCase = cle ? modele.cases.get(cle) : null;
       const verdict = cle ? verdicts?.get(cle) : null;
-      if (laCase) onDeposer?.(g.seance, laCase, verdict);
+      if (laCase) {
+        if (onDeposer?.(g.seance, laCase, verdict)?.action === 'poser') choisirParNav(null);
+      }
       else onSaisir?.(null);
     };
     window.addEventListener('pointermove', bouger);
@@ -67,10 +72,6 @@ export default function VueSemaine({
       window.removeEventListener('pointercancel', lacher);
     };
   }, [peutEcrire, modele, verdicts, choisirParNav, onSaisir, onDeposer]);
-
-  const deposerClic = useCallback((laCase, verdict) => {
-    if (choisie) onDeposer?.(choisie, laCase, verdict);
-  }, [choisie, onDeposer]);
 
   const propsDeLaCase = (cle) => {
     const laCase = modele.cases.get(cle);
@@ -87,7 +88,11 @@ export default function VueSemaine({
         {peutEcrire ? t('aideEcrire') : t('aide')}
       </Typography>
       <Forme modele={modele} idTitre={idTitre} idAide={idAide} nav={nav} propsDeLaCase={propsDeLaCase} />
-      <ForcageStudio ouvert={Boolean(forcage)} onConfirmer={onForcer} onRenoncer={onRenoncerForcage} />
+      <ForcageStudio ouvert={Boolean(forcage)} onConfirmer={(justification) => {
+          if (!onForcer(justification)) return false;
+          nav.choisir(null);
+          return true;
+        }} onRenoncer={onRenoncerForcage} />
       <DetailCreneau
         ouvert={Boolean(detail)} raisons={detail?.liste ?? []} formater={raisons.formater} onFermer={() => setDetail(null)}
         titre={detail ? titreDeLaCase(raisons.t, i18n.language, detail.laCase, detail.verdict.verdict) : ''}

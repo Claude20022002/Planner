@@ -52,8 +52,15 @@ function ContenuStudio() {
   const choisie = studio.saisie ?? ici.seance;
   const { verdicts, lent } = useVerdictsGrille({ donnees, modele, choisie, premiere: null, jeu: jeuAffiche });
   const raisons = useRaisons({ donnees: donnees && jeuAffiche ? { ...donnees, jeu: jeuAffiche } : donnees, choisie });
-  const choisir = useCallback((seance) => setChoix({ pour: donnees, seance, caseAtteinte: null }), [donnees]);
-  const annoncer = useCallback((laCase) => setChoix((c) => ({ ...c, caseAtteinte: laCase })), []);
+  const { setMessage } = studio;
+  const choisir = useCallback((seance) => {
+    if (seance) setMessage('');
+    setChoix({ pour: donnees, seance, caseAtteinte: null });
+  }, [donnees, setMessage]);
+  const annoncer = useCallback((laCase) => {
+    setMessage('');
+    setChoix((c) => ({ ...c, caseAtteinte: laCase }));
+  }, [setMessage]);
   const changerVue = useCallback((v, nouvelId) => setParams({ vue: v, ...(nouvelId ? { id: String(nouvelId) } : {}), semaine }), [setParams, semaine]);
   const changerSemaine = useCallback((jours) => setParams({ vue: type, ...(id ? { id: String(id) } : {}), semaine: dateDuJour(semaine, jours) }), [
     setParams, type, id, semaine]);
@@ -66,6 +73,7 @@ function ContenuStudio() {
       studio.setMessage([t('glisser.refuse'), raison].filter(Boolean).join(' '));
     }
     studio.setSaisie(null);
+    return decision;
   }, [donnees, studio, raisons, t]);
 
   const message = studio.message || messageDuPas(t, i18n.language, studio.pas, studio.chiffres, type) || messageDeLaBarre(t, i18n.language, {

@@ -51,7 +51,8 @@ export default {
     solution: 'What to do: {{solution}}',
     bloquant: 'Blocks the slot',
     nonBloquant: 'Good to know',
-    ouvrir: 'Enter for details',
+    ouvrir: 'Shift+F10 for details',
+    ouvrirLecture: 'Enter for details',
     fermer: 'Close',
   },
   commandes: { annuler: 'Undo', refaire: 'Redo' },
@@ -129,7 +130,7 @@ export default {
   },
   grille: {
     aide: 'Press Enter or click to choose a session: each cell then says whether it can go there. Escape goes back to the sessions.',
-    aideEcrire: 'Drag a session, or choose it then click a slot. Escape goes back to the sessions. Nothing is saved before Apply.',
+    aideEcrire: 'Choose a session, then click or tap a slot. With the keyboard, use the arrow keys, then Enter. Escape goes back to the sessions. Apply saves the changes.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     coin: 'Hours',

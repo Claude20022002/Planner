@@ -51,7 +51,8 @@ export default {
     solution: 'ما العمل: {{solution}}',
     bloquant: 'يمنع هذه الحصة الزمنية',
     nonBloquant: 'للعلم',
-    ouvrir: 'Enter لعرض التفاصيل',
+    ouvrir: 'Shift+F10 لعرض التفاصيل',
+    ouvrirLecture: 'Enter لعرض التفاصيل',
     fermer: 'إغلاق',
   },
   commandes: { annuler: 'تراجع', refaire: 'إعادة' },
@@ -129,7 +130,7 @@ export default {
   },
   grille: {
     aide: 'اضغط Enter أو انقر لاختيار حصة: تبيّن كل خانة عندئذ هل يمكن نقلها إليها. يعيدك Escape إلى الحصص.',
-    aideEcrire: 'اسحب حصة، أو اخترها ثم انقر خانة. يعيدك Escape إلى الحصص. لا يُحفظ شيء قبل «تطبيق».',
+    aideEcrire: 'اختر حصة، ثم انقر خانة أو المسها. بلوحة المفاتيح، استخدم الأسهم ثم اضغط Enter. يعيدك Escape إلى الحصص. يحفظ «تطبيق» التغييرات.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     coin: 'الساعات',
