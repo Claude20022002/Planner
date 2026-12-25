@@ -64,7 +64,7 @@ const LISENT_LA_BASE = ["annuaire.js", "assemblageJeu.js", "cache.js", "contexte
 
 test("seuls l'annuaire, les séances choisies, le cache, les sources du jeu et le tour lisent la base ; les autres fichiers de l'assistant sont purs", () => {
     const purs = readdirSync(DOSSIER).filter((f) => f.endsWith(".js") && !LISENT_LA_BASE.includes(f));
-    expect(purs.sort()).toEqual(["consigne.js", "envoi.js", "intentions.js", "periode.js", "propositions.js", "pseudonymiser.js"]);
+    expect(purs.sort()).toEqual(["comparer.js", "consigne.js", "envoi.js", "intentions.js", "periode.js", "propositions.js", "pseudonymiser.js", "resoudre.js"]);
     for (const fichier of purs) {
         const source = readFileSync(path.join(DOSSIER, fichier), "utf8");
         expect(source).not.toMatch(/config\/db|models\/|sequelize|\.\/(annuaire|assemblageJeu|cache|contexteSeances|sourcesJeu|sourcesReferentiel|tour)\.js|studio\/jeuComplet/i);

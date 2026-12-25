@@ -44,7 +44,7 @@ const sallesOrdonnees = (jeu, idActuelle) => {
         .sort((a, b) => (b.id_campus === actuelle?.id_campus) - (a.id_campus === actuelle?.id_campus) || a.capacite - b.capacite || a.id_salle - b.id_salle);
 };
 
-const poseDe = (jeu, seance, voulu) => {
+export const poseDe = (jeu, seance, voulu) => {
     const pose = { ...seance, ...voulu };
     const creneau = jeu.creneaux.find((c) => c.id_creneau === pose.id_creneau);
     const h = creneau ? horaireDe(jeu, creneau, pose.date_seance) : seance;
@@ -57,7 +57,7 @@ const juger = (index, jeu, seance, voulu) => {
 };
 
 /** Compte les raisons des positions écartées, un code par position. */
-const compter = (ecartees) => {
+export const compter = (ecartees) => {
     const parCode = new Map();
     for (const codes of ecartees) for (const code of codes) parCode.set(code, (parCode.get(code) ?? 0) + 1);
     return [...parCode].map(([code, nombre]) => ({ code, nombre })).sort((a, b) => b.nombre - a.nombre || a.code.localeCompare(b.code));
@@ -67,7 +67,7 @@ const compter = (ecartees) => {
  * Essaie un placement (date, créneau) : la salle actuelle, puis, si seule la salle bloque, les autres.
  * @returns {{ position?: object, codes?: string[] }}
  */
-const essayer = (index, jeu, seance, voulu) => {
+export const essayer = (index, jeu, seance, voulu) => {
     const ici = juger(index, jeu, seance, voulu);
     if (!ici.bloquants.length) return { position: { voulu, ...ici, memeSalle: true } };
     if (seance.id_salle == null || ici.bloquants.some((c) => !CODES_SALLE.has(c))) return { codes: ici.bloquants };
