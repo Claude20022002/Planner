@@ -115,11 +115,11 @@ Relecture finale du PDF de la 1.4.1 (76 pages), généré par la coordination le
 
 | N° | Page | Défaut | Correction |
 |---|---|---|---|
-| N1 | 24, 32 | babel-french met une espace avant « : » dans « 00:00 » (§ 6.6.2, texte de `e5539ab5`) et « 4,5:1 » (partie 7, déjà dans la 1.4) : « 00 :00 », « 4,5 :1 ». | « la même heure, minuit (00 h 00) » ; « un contraste de 4,5 pour 1 ». |
+| N1 | 24, 33 | babel-french met une espace avant « : » dans « 00:00 » (§ 6.6.2, texte de `e5539ab5`) et « 4,5:1 » (partie 7, déjà dans la 1.4) : « 00 :00 », « 4,5 :1 ». | « la même heure, minuit (00 h 00) » ; « un contraste de 4,5 pour 1 ». |
 | N2 | 39 | Figure 8.5 : le saut de ligne dans l'étiquette de la boucle (`e5539ab5`) la fait déborder du cadre, et « [Jusqu'au » recouvre la marque « loop ». | La condition passe dans le message du solveur sur lui-même : « améliore, compte les conflits, / jusqu'au budget de temps / ou à la solution », sans cadre de boucle. |
 | N3 | 52-53 | Figure 10.1 : le tableau 10.2 se coupe entre les p. 51 et 52, et LaTeX ne pose pas de flottant sur ces pages ; la figure tombe après la conclusion. | Commentaire Mermaid `%% place: H` : le filtre `cdc.lua` encadre la figure de `\floatplacement{figure}{H}` (paquet `float`, déjà chargé), puis rétablit `!htbp`. La figure reste après le tableau 10.1, quitte à laisser du blanc en bas de la p. 51. |
 
-À relire dans la prochaine génération : les figures 8.5 et 10.1, les p. 24 et 32. Non corrigé : dans l'annexe E (p. 71), le rôle de `remisesStageRoutes.js` imprime « /api/conventions-stage/ :id ». Il vient du commentaire du fichier du serveur, hors du cahier : à reprendre en 1.5, en écrivant le chemin en code dans `routes-api.mjs`.
+À relire dans la prochaine génération : les figures 8.5 et 10.1, les p. 24 et 33. Non corrigé : dans l'annexe E (p. 71), le rôle de `remisesStageRoutes.js` imprime « /api/conventions-stage/ :id ». Il vient du commentaire du fichier du serveur, hors du cahier : à reprendre en 1.5, en écrivant le chemin en code dans `routes-api.mjs`.
 
 ### Bilan du pointage
 
