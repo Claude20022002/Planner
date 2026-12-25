@@ -43,6 +43,10 @@ Le lot d d'ADM-01 : le site lit les droits nommés au lieu de l'ancienne valeur 
 - `78a941aa`, `4c1b7489` : `creerQuiz.spec` et `studioQuiz.spec` ouvrent Mes quiz depuis l'Espace enseignant (l'ancienne tuile « Quiz et jeux » n'existe plus).
 - La ligne du module ADM, puis cette fiche.
 
+**Relecture de sécurité (25 déc., nuit)** : demande déposée dans la boîte de l'équipe 6 (24 déc., 22 h 46) ; verdict conforme (23 h 53).
+- `64b78fdf` : **R1**, un test de `droits.test.js` refuse toute entrée vide de `DROITS_PAGES`.
+- `32c33544` : cette fiche, le verdict et R1.
+
 ## Constat principal
 
 Aujourd'hui, seuls l'enseignant, l'étudiant et le compte `admin` repris peuvent travailler dans le site. Les neuf autres rôles attribuables, donnés seuls, ont la valeur de compatibilité `personnel` : ils reçoivent **le menu de l'étudiant**, et chaque page de leur métier les renvoie à la grille. Le serveur, lui, leur ouvre leurs routes depuis les lots a à c. Le lot d corrige ce décalage.
@@ -84,6 +88,8 @@ Aujourd'hui, seuls l'enseignant, l'étudiant et le compte `admin` repris peuvent
 | `f00c7987` (base du lot) | 425,71 Ko | — |
 | `origin/main` `f6ecfc11` | 437,99 Ko | +12,28 Ko (studio, documents de l'enseignant, fusionnés entre-temps) |
 | branche, après fusion | 439,59 Ko | **+1,60 Ko par rapport à main** : sous le seuil de +5 Ko |
+
+- **R1 (`64b78fdf`)** : tests unitaires du frontend, 557 passés, 0 échec ; lint, 0 erreur (17 avertissements d'autres fichiers, aucun dans `droits.test.js`) ; `verifier-neutre` propre. Aucun parcours relancé : seul un test unitaire change.
 
   Le fichier `index` seul, d'après Vite : 218,62 Ko compressés sur la base, 232,39 Ko sur la branche, dont l'essentiel vient de main.
 
