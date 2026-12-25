@@ -30,3 +30,29 @@ Le dépôt contient déjà `mobile/assets/splash-icon.png` : le logo Planner, 51
 ## Périmètre d'écriture de l'agent
 
 `mobile/app.json` (bloc `expo-splash-screen`), `mobile/__tests__/image-lancement.test.js`, la fiche de session. Rien d'autre.
+
+## Avenant 1 : reprise courte sur `main` (25 déc. 2026)
+
+Écrit par la session « Équipe 2 » (Claude, dans Cursor), sur `fix/mob-03-image-lancement-court`, neuve depuis `origin/main` (`73aa3286`). **À viser par le coordinateur ; aucun code avant.**
+
+**Ce qui a changé depuis le 16 déc.**
+
+- Sur SDK 58, `expo prebuild` crée lui-même un `splashscreen_logo` transparent : la construction ne casse plus (bilan du mobile, 22 déc., § 2). L'image de lancement n'est donc plus un correctif de construction : elle remplace un écran vide par le logo.
+- `mobile/assets/splash-icon.png` a changé avec la version C (#457) : c'est maintenant un **carré opaque** de 512 × 512 (PNG RGB, sans canal de transparence), au fond `#17395C`, logo blanc et bleu clair au centre. Le constat du plan (« fond transparent, centre blanc ») ne vaut plus.
+- L'icône adaptative de `main` a le fond `#17395C` (#558). Le fond `#FFFFFF` de la question 1 suivait l'ancienne icône blanche ; il contredit `main`.
+
+**Ce qui change dans le plan**
+
+| Point | Plan du 16 déc. | Avenant |
+|---|---|---|
+| Question 1, fond | `#FFFFFF` | **`#17395C`**, en clair comme en sombre. Sur `#FFFFFF` ou sur `#0F1A2B` (fond actuel du lancement), le carré opaque de l'image se verrait autour du logo ; sur `#17395C`, il se fond dans l'écran, comme l'icône du téléphone |
+| Étape 1 | `image`, `imageWidth` 200, `contain`, fond | même bloc, avec le fond `#17395C` ; rien d'autre dans `app.json` (le `backgroundColor` général `#0F1A2B` et l'icône adaptative ne bougent pas) |
+| Étape 2, test | exige aussi `#FFFFFF` | même test (bloc déclaré, fichier présent, PNG d'au moins 512 px), avec `#17395C` |
+| Étape 3, construction | APK dans un conteneur Linux, par le coordinateur | **pas de construction Gradle sur cette branche**. Contrôle léger : `expo prebuild --platform android --no-install` dans une copie jetable hors du dépôt, pour voir que `splashscreen_logo` vient de l'image et que la couleur du fond est `#17395C` dans `values/colors.xml` |
+| Étape 4, mesure | sur l'émulateur | **déplacée** vers la mesure « après » de MOB-03, sur un vrai téléphone, avec une APK qui contient cette image ([mob-03-mesure-ouverture.md](mob-03-mesure-ouverture.md), question 5) |
+
+**La branche du 16 déc.** (`fix/mob-03-image-lancement`, `aa79e5c6`, jamais poussée) : elle est **remplacée**, ni supprimée ni poussée. On en reprend le plan (`9fc810d3`, repris tel quel par cherry-pick) et le test de `88dd8fb6`, adapté au fond `#17395C`. On n'en reprend pas la fiche de session (`aa79e5c6`) ni sa base (`feat/mob-ab-c`, déjà fusionnée dans `main` par #457).
+
+**Vérifications** : `npm test` dans `mobile` (la suite entière, dont `image-lancement.test.js`), preuve que le test mord (sans la clé `image`, il échoue), `npx eslint src` comme la CI, `node scripts/verifier-neutre.mjs`.
+
+**Périmètre d'écriture** : `mobile/app.json` (bloc `expo-splash-screen` seulement), `mobile/__tests__/image-lancement.test.js`, ce plan, la fiche de session.
