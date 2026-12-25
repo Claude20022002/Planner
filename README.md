@@ -306,10 +306,10 @@ convient pas. Les écrans, la sécurité et les constructions EAS sont dans
 | Serveur, intégration | `cd backend && npm run test:integration` | 171 fichiers sur un vrai MySQL de test reconstruit par les migrations |
 | Site, unitaires | `cd frontend && npm run test:unit` | 101 fichiers `node --test` ; 375 tests réussis le 19 décembre |
 | Parcours | `cd frontend && npm run test:parcours` | 67 fichiers Playwright de bout en bout (site, serveur et base réels), avec des audits d'accessibilité axe-core |
-| Application mobile | `cd mobile && npm test` | 184 fichiers, jest-expo ; 956 tests réussis le 14 décembre |
+| Application mobile | `cd mobile && npm test` | 184 fichiers, jest-expo ; 1 229 tests réussis le 23 décembre, en 158 suites |
 | Solveur | `cd solver && mvn test` | 23 classes de test : une vérification par contrainte, résolution complète, noyau, sécurité |
 
-**Fichiers comptés le 25 décembre 2026** ; les nombres de tests sont ceux relevés à la date indiquée (sources : [cahier des charges](docs/cahier-des-charges/01-contexte.md), § « Où en est le projet »). Un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
+**Fichiers comptés le 25 décembre 2026** ; les nombres de tests sont ceux relevés à la date indiquée (sources : [cahier des charges](docs/cahier-des-charges/01-contexte.md), § « Où en est le projet », pour le serveur et le site ; [fiche du 23 décembre](docs/sessions/2026-12-23-chore-exp-audit-mobile.md) pour le mobile). Un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
 
 **Base de test rapide** pour l'intégration. Elle est en mémoire, et il faut la jeter ensuite :
 
