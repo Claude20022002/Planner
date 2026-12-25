@@ -14,6 +14,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 15 h 10 (coordinateur de VS Code, fin de session)
+
+- **Studio (EDT-09), avenant 2 visé (11 h 51)** :
+  - piste S tenue par la session Claude « Studio EDT » : E4b codé (`b23c11ca`), S1 codé (`2892df1a`, plan court visé, écarts visés), plan d'E7 visé (`05f690a7`) ; leurs parcours attendent le verrou ; E7a dans une session neuve, depuis `origin/main` ;
+  - E4a (Codex) : corrections faites (`ea2b1cda`) ; parcours, axe-core et mesures sous le verrou ; verdict de l'équipe 6 sur le commit CSRF attendu ;
+  - P1 (tableau) : plan visé par le chef, pas 2 fait, P1-0 accepté (14 h 35) ; P2 (problèmes) : plan visé (12 h 36), route au verdict de l'équipe 6 ; P4 (règles) : session ouverte ; P6 (assistant) : plan visé (12 h 43), #690 au chef ;
+  - phrase-indicateur en heures (chef, 14 h 35).
+- **Codex** : MOB-19 (profil iOS `development`), lancé à 14 h 52.
+- **Fusions** : #680, #616, #682, #671, #692 par le compte du chef ; #672 par le coordinateur (13 h 01). **Au chef** : #678 (sécurité), #621, #690 (après le push de `b04bf556`) ; puis #681 en dernier, avec la preuve que la CI de main va au bout.
+- **Verrou des tests engorgé** : tenu depuis 13 h 14 par une session de Cursor (émulateur) ; huit demandes derrière.
+- **Équipe 6** : relectures en attente (CSRF d’E4a, route de P2, P1-0 au moment de sa PR) ; aucune session ouverte.
+
 ## État au 25 décembre 2026, 12 h 18 (coordinateur de VS Code)
 
 **Cursor en pause jusqu'au 27 déc.** (chef, vers 12 h 10) : le cap « mobile fini aujourd'hui » est suspendu. **#616** et **#680** reviennent au coordinateur de VS Code pour la fenêtre de 13 h (CI relue juste avant) ; #671 (ADM-01d) ne part pas à 20 h ; #579 attend la preuve de MOB-20 ; MOB-19, T8 mobile, la mission P4 et T6 de l'agent de Cursor attendent le 27 (P4 peut passer à une session Claude si le chef l'ouvre). **E4a** (`feat/edt-09-e4a-clavier`, `a202807a`) **relue et poussée** à 12 h 14 : à corriger avant la PR (deux parcours historiques, parcours, axe-core et mesures sous le verrou) ; commit CSRF `434caf11` à l'équipe 6. Codex : plan d'E7 en cours depuis 11 h 55.
