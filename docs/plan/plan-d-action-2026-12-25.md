@@ -30,8 +30,8 @@ Le prochain bloc reste **F** (inscriptions, heures et frais du supérieur). Il s
 
 ## 4. Codex : une file de missions qui ne se vide pas
 
-1. **ADM-03**, plan de l'import : lancé à 0 h 07 (`doc/adm-03-plan-import`).
-2. **MOB-19**, plan de la publication sur Google Play (`doc/mob-19-plan-google-play`) : mission écrite, lancée dès la fin d'ADM-03 (un seul lancement à la fois).
+1. **ADM-03**, plan de l'import : fait à 0 h 27, poussé, **#676** (31 questions, au visa du chef).
+2. **MOB-19**, plan de la publication sur Google Play (`doc/mob-19-plan-google-play`) : lancée à 0 h 28.
 3. **`chore/exp-ci-main-sans-annulation`** : plan court, puis code.
 4. **PLA-03b** : mise à jour du plan du 7 déc. (83 migrations alors, 0129 aujourd'hui).
 
@@ -43,7 +43,7 @@ Le coordinateur relit chaque rapport, pousse après la vérification de neutrali
 - Le pourcentage est recompté chaque soir par `etat-modules.mjs`, sur une copie, et noté dans l'état du soir.
 - Une session qui a été résumée une fois écrit sa fiche, puis laisse la place à une session neuve (AGENTS.md, point 13).
 
-## 6. Décisions demandées au chef
+## 6. Décisions du chef (25 déc., vers 0 h 15) : P1 à P4 acceptées comme proposé
 
 | N° | Question | Proposition |
 |---|---|---|
