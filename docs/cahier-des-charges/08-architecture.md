@@ -6,10 +6,10 @@ Cette partie décrit une installation de Planner : ses conteneurs, les couches d
 
 Une installation de Planner est un ensemble de conteneurs Docker sur un serveur, derrière un relais HTTPS. Le schéma suivant est tiré de `docker-compose.yml` (`docs/architecture/vue-d-ensemble/`, 11 nov. 2026) ; les noms StudyLib et ClassQuiz sont des noms techniques, les écrans disent « Bibliothèque » et « Quiz ».
 
-![Figure 8.1 — Vue d'ensemble d'une installation (conteneurs, flux, services extérieurs, sauvegarde).](../architecture/vue-d-ensemble/vue-d-ensemble.png){width=100%}
+![Figure 8.1 — Vue d'ensemble d'une installation (conteneurs, flux, services extérieurs, sauvegarde).](../architecture/vue-d-ensemble/vue-d-ensemble.png){.paysage}
 
 | Bloc | Conteneurs | Rôle |
-|---|---|---|
+|---------------|---------------------------------------------|----------------------------------------|
 | Entrée | relais Caddy | HTTPS et aiguillage vers le site, les fichiers et le quiz |
 | Planner | site (React, MUI, nginx), API (Node.js, Express, Sequelize), solveur (Timefold, Java 21), MySQL 8.4 | seule l'API appelle le solveur ; nginx renvoie `/api` à l'API et `/biblio` à la Bibliothèque |
 | Bibliothèque | application Laravel (PHP 8.3), file et planificateur, MinIO, Meilisearch | sa base est dans le même MySQL que Planner |
@@ -66,8 +66,10 @@ flowchart TB
         L --> D
         Q --> P[("PostgreSQL")]
         N["Services voisins déjà présents<br/>(automatisation, base, recherche vectorielle)"]
+        D --> SA["Sauvegarde de la nuit"]
+        P --> SA
     end
-    SRV -->|"sauvegarde chiffrée GPG, rclone"| ST[("Stockage distant")]
+    SA -->|"chiffrée GPG, rclone"| ST[("Stockage distant")]
 ```
 
 Le serveur de référence partage sa machine avec des services voisins qui ne sont pas à Planner ; son relais d'entrée tient déjà les ports 80 et 443, donc le relais de Planner reste sans port public et se branche derrière lui (`docs/recette/serveur-2026-11.md`).
@@ -100,10 +102,11 @@ sequenceDiagram
 *Figure 8.5 — Génération d'un emploi du temps par le solveur.*
 
 ```mermaid
+%%{init: {"sequence": {"messageFontSize": 20, "actorFontSize": 20, "noteFontSize": 18, "actorMargin": 30}}}%%
 sequenceDiagram
-    participant P as Responsable de planification
+    participant P as Planificateur
     participant A as API
-    participant V as Validation avant calcul
+    participant V as Validation
     participant SO as Solveur
     participant B as Base
     P->>A: demande de génération
@@ -119,7 +122,7 @@ sequenceDiagram
     A->>B: publication
 ```
 
-Le service du solveur accepte deux moteurs derrière les mêmes routes : Timefold (défaut) et le noyau autonome, choisis par le réglage `SOLVER_MOTEUR` (MOT-14).
+Le service du solveur accepte deux moteurs derrière les mêmes routes : Timefold et le noyau autonome, choisis par le réglage `SOLVER_MOTEUR` (MOT-14). Sans réglage, le code prend Timefold ; la production calcule avec le noyau depuis le 21 décembre (partie 9).
 
 *Figure 8.6 — Envoi d'une notification.*
 

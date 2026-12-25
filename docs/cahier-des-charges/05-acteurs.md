@@ -7,7 +7,7 @@ Cette partie présente les douze rôles d'une école, la règle qui décide de c
 Les droits sont ceux de la conception d'administration ADM-01 (`docs/conception/administration/adm-01-roles-habilitations.md`). Un compte porte un ou plusieurs rôles, chacun avec une portée (toute l'école, une ou plusieurs filières, ses séances, avec date de fin). Le détail, rôle par rôle, est dans `docs/plan/prd-par-role.md` ; ce tableau en donne l'essentiel.
 
 | N° | Rôle | Sigle | Ce qu'il fait (extrait du PRD) | Portée |
-|---|---|---|---|---|
+|----|-----------------|-------|---------------------------------------------------------|---------------|
 | 1 | Administrateur système | SYS | tient les comptes, les rôles, la sécurité et l'identité de l'école ; sans accès aux données métier | école |
 | 2 | Direction | DIR | lit tout, valide l'emploi du temps et règle le moteur | école |
 | 3 | Secrétariat et scolarité | SCO | tient les étudiants, leurs groupes, les changements et les documents | école |
@@ -15,7 +15,7 @@ Les droits sont ceux de la conception d'administration ADM-01 (`docs/conception/
 | 5 | Enseignant | ENS | voit son emploi du temps, fait l'appel, anime ses classes et ses quiz | ses classes |
 | 6 | Responsable des salles | SAL | crée les campus et les salles, gère les réservations, traite les imprévus de salle, lit l'occupation | école |
 | 7 | Comptabilité | CPT | exporte les heures des vacataires pour la paie ; frais, échéanciers, caisse et reçus à venir (FIN) | école |
-| 8 | Étudiant | ETU | lit sa journée et sa semaine, scanne le QR de l'appel, lit ses cours, joue les quiz et les jeux, lit ses examens et ses documents ; seul rôle ayant l'application mobile | lui-même |
+| 8 | Étudiant | ETU | lit sa journée et sa semaine, scanne le QR de l'appel, lit ses cours, joue les quiz et les jeux, lit ses examens et ses documents ; a l'application mobile, comme l'enseignant depuis le 23 déc. (MOB-23, MOB-16, partie 6) | lui-même |
 | 9 | Responsable de planification | PLN | calcule, ajuste, propose et publie l'emploi du temps de sa portée | filière |
 | 10 | Intervenant | INT | comme l'enseignant pour ses séances, sans écrire le cours (vacataire) | ses séances |
 | 11 | Observateur | OBS | lecture seule, dans sa portée, avec une date de fin, sans donnée nominative d'étudiant | portée et date de fin |

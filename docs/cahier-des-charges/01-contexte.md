@@ -19,7 +19,7 @@ Son premier marché est celui des écoles privées du Maroc ; la conception ne s
 ## Origine et histoire courte
 
 | Période | Ce qui s'est passé | Source |
-|---|---|---|
+|-----------------|-------------------------------------------------------|----------------------------|
 | Octobre 2026 | Premier outil de planification (site, serveur, base de données) pour une école du supérieur ; sujet de projet d'origine | `docs/ecole/` |
 | Octobre à début novembre | Études de marché, onze concurrents lus, plans successifs | `docs/etude-marche/` |
 | 7 novembre | Un seul plan, par modules, remplace les plans d'octobre ; le dépôt est public | `docs/plan/README.md` |
@@ -41,13 +41,13 @@ Planner se déploie de trois façons, chacune avec le même code :
 Le tableau suivant donne le nombre de fonctions du plan et leur état, tel que le suivi du projet le dit à la date de la source ; la partie 6 en donne le détail par module. Une fonction est une unité de travail livrable (une branche, une revue, une fusion). L'état « autre » regroupe les états composés (par exemple « code fait, mise en service à faire ») à lire dans le suivi.
 
 | Mesure | Valeur | Provenance |
-|---|---|---|
+|------------------|----------------------------------------------------|------------------------------|
 | Modules du plan | 31 (QJE, ancien nom de trois modules, exclu) | calculé, `docs/plan/README.md` |
-| Fonctions suivies | voir le total de la partie 6 | calculé, `docs/plan/suivi.md` |
-| Migrations de la base | 96 fichiers numérotés dans `backend/migrations/` (dernier fichier : 0124) ; dernier numéro réservé : 0124, d'après le tableau des réservations du `suivi.md` du coordinateur (le `suivi.md` de `main` s'arrête à 0119) | lu, `backend/migrations/` et `docs/plan/suivi.md` de la branche de coordination (21 déc.) |
-| Tests du serveur (unitaires) | 1 350 réussis le 19 déc. | relevé du coordinateur dans `docs/plan/decisions.md` (19 déc.) |
-| Tests du site (unitaires) | 375 réussis le 19 déc. | idem (19 déc.) |
-| Tests de l'application mobile | 956 réussis, 126 suites (14 déc.) | `docs/plan/suivi.md` |
+| Fonctions suivies | 234, dont 53 faites, 24 en cours et 98 à faire (détail par module : partie 6) | calculé par `etat-modules.mjs`, `docs/plan/suivi.md` de la branche de coordination (24 déc., 22 h 53) |
+| Migrations de la base | 100 fichiers numérotés dans `backend/migrations/` (dernier fichier : 0129 ; 0120, 0123 et 0127 n'ont pas de fichier) ; dernier numéro réservé : 0129, d'après le tableau des réservations du `suivi.md` du coordinateur (le `suivi.md` de `main` s'arrête à 0119) | lu, `backend/migrations/` à `main` `9af441bb` et `docs/plan/suivi.md` de la branche de coordination (25 déc.) |
+| Tests du serveur (unitaires) | 1 350 réussis le 19 déc. ; pas de relevé plus récent sur `main` (partie 13) | relevé du coordinateur dans `docs/plan/decisions.md` (19 déc.) |
+| Tests du site (unitaires) | 375 réussis le 19 déc. sur `main` ; 427 le 24 déc. sur une branche (partie 13) | idem (19 déc.) |
+| Tests de l'application mobile | 956 réussis, 126 suites (14 déc.) ; 172 suites le 24 déc. sur une branche (partie 13) | `docs/plan/suivi.md` |
 
 Table: Le projet en nombres, avec la date de chaque source.
 

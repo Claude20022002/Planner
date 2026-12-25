@@ -12,13 +12,19 @@ Le plan est une suite d'étapes sans date : aucune date n'est promise tant que l
 
 ```mermaid
 flowchart TB
-    E0["0. Tout fusionné"] --> E1["1. Fondations<br/>serveur, mesure du solveur"]
-    E1 --> E2["2. Plusieurs écoles<br/>isolation"]
-    E2 --> E3["3. Le supérieur<br/>jusqu'au bout"]
-    E3 --> E4["4. Formation<br/>professionnelle"]
-    E4 --> E5["5. Lycée,<br/>puis collège"]
-    E5 --> E6["6. Pack<br/>École privée"]
-    E6 --> E7["7. Durée de vie<br/>passage d'année, échelle"]
+    subgraph R1[" "]
+        direction LR
+        E0["Étape 0 : tout fusionné"] --> E1["Étape 1 : fondations<br/>serveur, mesure du solveur"]
+        E1 --> E2["Étape 2 : plusieurs écoles<br/>isolation"]
+        E2 --> E3["Étape 3 : le supérieur<br/>jusqu'au bout"]
+    end
+    subgraph R2[" "]
+        direction LR
+        E4["Étape 4 : formation<br/>professionnelle"] --> E5["Étape 5 : lycée,<br/>puis collège"]
+        E5 --> E6["Étape 6 : pack<br/>École privée"]
+        E6 --> E7["Étape 7 : durée de vie<br/>passage d'année, échelle"]
+    end
+    R1 --> R2
 ```
 
 Le contenu de chaque étape est dans la partie 3 et dans `docs/plan/README.md`, § 2.
@@ -33,7 +39,7 @@ Décision du 7 décembre : une seule école du supérieur, sur sa propre install
 | B. L'école se configure seule | mise en route sans consultant | ouvert, priorité 2 | ouvert ; lot d d'ADM-01 (navigation par application) en PR (#671), en relecture de sécurité, ADM-03 et ADM-04 sans plan (bilan des modules, 24 déc.) |
 | C. Planification et son studio | calcul, ajustement et publication | en pause depuis le 10 déc. | rouvert par exception jusqu'à la fin d'E3 (chef, 24 déc., 0 h 18) ; E3 est entière sur `main` (24 déc., 15 h 43) : la fermeture du bloc revient au chef |
 | E. Devoirs et supports de cours | | pas encore ouvert | pas encore ouvert |
-| A. Héberger une école seule | installation dédiée | ouvert, en attente | EXP-02 et EXP-03 faits : production à côté de n8n depuis le 18 déc. ; reste 4 fonctions (EXP-04 en cours, EXP-05, PLA-03b, EXP-08) |
+| A. Héberger une école seule | installation dédiée | ouvert, en attente | EXP-02 et EXP-03 faits : production à côté d'un service voisin depuis le 18 déc. ; reste 4 fonctions (EXP-04 en cours, EXP-05, PLA-03b, EXP-08) |
 | F. Inscriptions, heures et frais du supérieur | RHP-01 et INS-01, puis INS-03, FIN-01, INS-02, FIN-02, FIN-04 | — | décidé le 24 déc. : s'ouvre à la fermeture de D |
 
 Table: Les blocs du pilote, à la date de la feuille de route et au 24 décembre.

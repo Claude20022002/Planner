@@ -37,7 +37,7 @@ Les points qui comptent le plus avant la première donnée de mineur : les droit
 C'est une lecture du code et des réglages, lot par lot ; le détail d'un constat reste hors du dépôt tant qu'il est ouvert. Au 24 déc., 23 h 35 :
 
 | Ce qui est en place | Où | Provenance |
-|---|---|---|
+|--------------------------------------------|----------------------|----------------------------------|
 | lot 0 : alertes de Dependabot, CodeQL, recherche de secrets (gitleaks), actions de la CI épinglées | `main`, #620 (23 déc.) | lu, `main` |
 | garde de session et lecteur de l'application mobile (deux failles hautes, avis public publié le 23 déc.) | `main`, #635 (23 déc.) | lu, `main` |
 | correctifs d'audit des dépendances (mysql2, papaparse, axios, es-toolkit, koa) | `main`, #591, #614, #630 | lu, `main` |
@@ -74,7 +74,7 @@ Les sous-traitants (hébergement, sauvegardes, IA, notifications, courriel, sond
 ## Disponibilité et reprise
 
 | Besoin | Cible ou mécanisme | Provenance |
-|---|---|---|
+|------------------|----------------------------------------------------|------------------------------|
 | Sauvegarde | chaque nuit : export des bases MySQL et PostgreSQL et des fichiers, chiffrement GPG, envoi hors du serveur, 14 jours gardés | configuré, `deploy/vps/sauvegarder.sh` |
 | Restauration | essai chaque premier dimanche du mois ; le dernier essai noté (29 oct.) a restauré 768 comptes sur 768 et 163 documents sur 163, en 2 min 30 | mesuré, `docs/recette/essais-restauration.md` |
 | Supervision | une panne simulée la nuit déclenche une alerte en moins de 5 minutes (critère ME-21) | critère ; résultats dans `docs/recette/essais-supervision.md` |
@@ -86,7 +86,7 @@ Table: Disponibilité et reprise : cibles, mécanismes et provenance.
 ## Performances
 
 | Exigence | Cible | État | Provenance |
-|---|---|---|---|
+|----------------------|--------------------------|--------------------------------|--------------------|
 | Poids d'une page du site | au plus 200 Ko transférés, hors média (EP-19) | vérifié en CI pour les pages concernées ; premier chargement de l'application web à mesurer | à mesurer |
 | Ouverture de l'application mobile | moins de 2 s sur le téléphone de référence (EP-3) | téléphone de référence à choisir (MOB-03) | à mesurer |
 | Pages de gestion | moins de 1 s (EP-10) | non mesuré à grande échelle | à mesurer |
