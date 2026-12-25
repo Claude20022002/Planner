@@ -7,7 +7,7 @@
 | Rédigé par | coordinateur de VS Code, le 2026-12-25 |
 | Taille | XL au total, découpée en lots de taille M au plus (§ 12) |
 | Plans qu'il modifie | [avenant 1](edt-09-avenant-nos.md) (§ 3, § 4.4, § 4.5, § 4.6, § 9), [EDT-09](edt-09-studio-planification.md) (§ 4, § 9), [IAG-02](../ia/iag-02-assistant-planification.md) (panneau), [génération](generation-vue-utilisateur.md) (G1, G2) |
-| **Validé** | **à viser par le chef** : les choix de produit sont tranchés (§ 2), le plan entier et ses deux migrations nouvelles attendent son visa |
+| **Validé** | **visé par le chef le 25 déc. 2026 à 11 h 51**, questions 1 à 7 du § 14 comme proposé ; migrations réservées : 0130 (verrou), 0131 (notes), 0132 (report avec groupe), 0133 (campagne) |
 
 **Règle du dépôt public.** Comme l'avenant 1, ce document décrit le produit étudié **avec nos mots** : organisation, parcours, comportements. Il ne contient ni image, ni vidéo, ni phrase de ce produit. Les vidéos et leur relevé détaillé restent **hors du dépôt** (`travaux-planner\etudes-hors-depot\nos-studio\videos-2026-12-25\`). Les exemples sont fictifs et propres à Planner.
 
@@ -330,7 +330,7 @@ Le classeur se fait sans migration (§ 6.4). Le coordinateur réserve les numér
 | Données personnelles (motifs) | « Pas de nom d'étudiant » ; motif visible par l'enseignant et les rôles de gestion seulement ; jamais envoyé à l'IA ; ligne au registre des traitements |
 | Retour arrière | chaque lot est une PR seule, et chaque écran nouveau passe derrière une clé de configuration de l'école (`planification_v2`) tant que l'essai n'a pas eu lieu ; les migrations sont additives |
 
-## 14. Questions restantes (au visa, chacune avec sa proposition)
+## 14. Questions du visa (toutes retenues comme proposé, chef, 25 déc., 11 h 51)
 
 1. **Ouverture du studio** : sur Tableau, ou sur Problèmes quand un conflit bloquant existe ? *Proposition : oui, sur Problèmes s'il y a un bloquant, sinon sur Tableau.*
 2. **Rappels de la campagne** : *proposition : à J−3 et le matin de la date limite, dans Planner et par courriel ; « Relancer » à la main à tout moment.*
