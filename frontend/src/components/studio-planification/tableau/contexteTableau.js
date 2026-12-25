@@ -80,3 +80,12 @@ export const ancetresDe = (contexte, idGroupe) => {
   }
   return sortie;
 };
+
+/** Les campus qui ont au moins une salle, par nom (le filtre de campus de la barre, en Salles). */
+export const campusDesSalles = (libelles) => {
+  const avecSalle = new Set(Object.values(libelles?.salles ?? {}).map((s) => Number(s?.id_campus)).filter(Number.isInteger));
+  return Object.entries(libelles?.campus ?? {})
+    .map(([id, c]) => ({ id: Number(id), nom: c?.nom ?? '' }))
+    .filter((c) => avecSalle.has(c.id))
+    .sort((a, b) => comparerNoms(a.nom, b.nom));
+};

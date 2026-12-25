@@ -159,5 +159,5 @@ export default function useGestesTableau({
     if (seance) saisir(seance, cle);
   };
 
-  return { cleActive, saisie, premiere, pointeur, refus, surTouche, surFocus, surPointeurBas, surClic, renoncer };
+  return { cleActive, saisie, premiere, pointeur, refus, aller, surTouche, surFocus, surPointeurBas, surClic, renoncer };
 }

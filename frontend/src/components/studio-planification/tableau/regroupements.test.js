@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ancetresDe, comparerNoms, contexteDe, descendantsDe } from './contexteTableau.js';
+import { ancetresDe, campusDesSalles, comparerNoms, contexteDe, descendantsDe } from './contexteTableau.js';
 import { CLE_SANS_SALLE, REGROUPEMENTS, REGROUPEMENT_PAR_DEFAUT, regleDe, regroupementValide } from './regroupements.js';
 import { horsFiliere3, jeuEssai, libellesEssai } from './jeuTableauEssai.js';
 
@@ -91,4 +91,12 @@ test('tri des noms et lignée des groupes, protégée contre une boucle', () => 
   const boucle = contexteDe(jeu, {});
   assert.deepEqual(ancetresDe(boucle, 4), [2, 1]);
   assert.deepEqual(descendantsDe(boucle, 1).sort(), [2, 3, 4]);
+});
+
+test('campus de la barre : ceux qui ont une salle, par nom', () => {
+  assert.deepEqual(campusDesSalles(libellesEssai()), [{ id: 2, nom: 'Centre' }, { id: 1, nom: 'Nord' }]);
+  const l = libellesEssai();
+  l.campus[3] = { nom: 'Annexe' };
+  assert.equal(campusDesSalles(l).length, 2);
+  assert.deepEqual(campusDesSalles({}), []);
 });

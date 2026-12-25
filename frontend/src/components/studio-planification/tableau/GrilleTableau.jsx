@@ -1,14 +1,15 @@
 /**
- * Grille du tableau du jour (EDT-09 P1, pas 2 et 3) : rôle `grid`, une rangée d'en-têtes collante (les créneaux du
- * jour et leur compte), puis les rangées des ressources, avec les lignes de titre des sections. Tous les textes sont
- * calculés une fois par modèle et par langue ; chaque rangée reçoit la table de verdicts de sa ligne, qui ne change
- * d'objet que si une tranche la touche. Pendant un choix, la seule bulle du tableau suit la case survolée ou
- * atteinte (écoute déléguée sur l'enveloppe, aucune par case). Le zoom passe par `--tdj-zoom` sur la racine.
+ * Grille du tableau du jour (EDT-09 P1, pas 2 à 5) : rôle `grid`, une rangée d'en-têtes collante (les créneaux du
+ * jour et leur compte), puis les rangées des ressources, avec les lignes de titre des sections. Les textes et les
+ * rangées viennent du tableau (calculés une fois par modèle et par langue, partagés avec la recherche) ; chaque
+ * rangée reçoit la table de verdicts de sa ligne, qui ne change d'objet que si une tranche la touche. Pendant un
+ * choix, la seule bulle du tableau suit la case survolée ou atteinte (écoute déléguée sur l'enveloppe, aucune par
+ * case). Le zoom passe par `--tdj-zoom` sur la racine.
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import BulleTableau from './BulleTableau.jsx';
 import RangeeTableau, { SectionTableau } from './RangeeTableau.jsx';
-import { enteteDeColonne, motsDuTableau, rangeesDe, textesDuJour } from './phrasesTableau.js';
+import { enteteDeColonne, motsDuTableau } from './phrasesTableau.js';
 import { gabaritColonnes } from './styleTableau.js';
 import { AVEC_BULLE, texteDuVerdict } from './verdictsTableau.js';
 
@@ -18,10 +19,8 @@ const SANS_GESTE = { cleActive: null };
 
 export default function GrilleTableau({
   modele, marques, t, langue, idTitre, verdicts = SANS_VERDICT, raisonCourte, gestes = SANS_GESTE, enveloppe: refEnveloppe,
-  peutEcrire = false, raccourcis,
+  peutEcrire = false, raccourcis, textes, rangees,
 }) {
-  const textes = useMemo(() => textesDuJour(modele, { t }), [modele, t]);
-  const rangees = useMemo(() => rangeesDe(modele, t), [modele, t]);
   const mots = useMemo(() => motsDuTableau(t), [t]);
   const refInterne = useRef(null);
   const enveloppe = refEnveloppe ?? refInterne;
