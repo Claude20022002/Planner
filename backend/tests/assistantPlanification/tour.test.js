@@ -18,7 +18,8 @@ jest.unstable_mockModule("../../services/planning/affectationRules.js", () => ({
 jest.unstable_mockModule("../../services/annees/annees.js", () => ({ anneeCourante: async () => ({ date_debut: "2034-09-01", date_fin: "2035-07-31" }) }));
 jest.unstable_mockModule("../../services/assistantPlanification/annuaire.js", () => ({ lireAnnuaire: async () => ANNUAIRE }));
 jest.unstable_mockModule("../../services/assistantPlanification/contexteSeances.js", () => ({ MAX_SEANCES: 5, lireSeancesChoisies: choisies }));
-jest.unstable_mockModule("../../services/planning/studio/jeuComplet.js", () => ({ jeuCompletDeLaSemaine: lireJeu }));
+// Étape 3 : le tour lit le jeu par le cache
+jest.unstable_mockModule("../../services/assistantPlanification/cache.js", () => ({ jeuParLeCache: async (date) => ({ jeu: await lireJeu(date), compteur: {} }) }));
 const { default: sequelize } = await import("../../config/db.js");
 const { definirClientIa } = await import("../../services/ia/client.js");
 const { apercu, message, empreinteDe, quotaParJour } = await import("../../services/assistantPlanification/tour.js");
@@ -96,6 +97,16 @@ describe("l'envoi", () => {
         expect(parti).toContain("ENS-1");
         expect(parti).not.toMatch(/4217|\b101\b|\b301\b|\b501\b/);
         for (const nom of NOMS_DE_PERSONNES) expect(parti).not.toMatch(new RegExp(`\\b${nom}\\b`, "i"));
+    });
+
+    test("étape 3 : le jeu servi par le cache ne change rien à ce qui part chez le fournisseur", async () => {
+        lireJeu.mockImplementationOnce(async () => ({ ...jeuFictif(), marque: "MARQUE-DU-CACHE-987654" }));
+        await envoyer();
+        await envoyer();
+        expect(lireJeu).toHaveBeenCalledTimes(2);
+        expect(envois).toHaveLength(2);
+        expect(envois[1]).toEqual(envois[0]);
+        expect(JSON.stringify(envois)).not.toContain("987654");
     });
 
     test("un fournisseur qui attend 5 s : aucune transaction, et aucune lecture pendant l'attente", async () => {

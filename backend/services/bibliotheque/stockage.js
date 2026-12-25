@@ -1,3 +1,4 @@
+// Rôle : ranger les fichiers privés de chaque école dans MinIO.
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { contexteCourant } from "../../contexte/etablissement.js";
@@ -12,8 +13,11 @@ import { ErreurMetier } from "../planning/enseignements.js";
  * l'école (D-01). Sans configuration, le stockage répond 503 sans rien tenter (échec fermé).
  */
 
-/** Domaines rangés dans le stockage. `devoirs` : COU-02 (énoncés et copies) ; `stages` : photos d'avis (STA-03) ; `justificatifs` : VSC-03a (lus par le serveur, jamais par lien signé). */
-export const DOMAINES = ["bibliotheque", "devoirs", "stages", "justificatifs"];
+/** Domaine privé des CV d'enseignants (MOB-22). */
+export const DOMAINE_CV = "cv-enseignants";
+const domainesSansLien = ["justificatifs", DOMAINE_CV];
+/** Domaines rangés dans le stockage, dont les énoncés et copies et les photos d'avis de stage. */
+export const DOMAINES = ["bibliotheque", "devoirs", "stages", ...domainesSansLien];
 export const DUREE_LIEN_SECONDES = 300;
 const FORME_ECOLE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const FORME_RESTE = new RegExp(`^(${DOMAINES.join("|")})/(${FORME_UID.source.slice(1, -1)})$`);
@@ -53,11 +57,12 @@ export const definirEnvoiS3 = (fn) => {
     envoiRemplace = fn ?? null;
 };
 
-const envoyer = async (commande) => {
+const envoyer = async (commande, { absenceEn404 = false } = {}) => {
     const { interne } = clients();
     try {
         return await (envoiRemplace ? envoiRemplace(commande) : interne.send(commande));
-    } catch {
+    } catch (erreur) {
+        if (absenceEn404 && erreur.name === "NoSuchKey") throw new ErreurMetier("Fichier introuvable", 404);
         throw new ErreurMetier("Le stockage des fichiers ne répond pas, réessayez dans un instant", 502);
     }
 };
@@ -105,8 +110,8 @@ export const deposerObjet = async (domaine, uid, { contenu, type_mime: typeMime,
  */
 export const lienSigne = async (cle, { nom, type_mime: typeMime }) => {
     exigerCleDeLEcole(cle);
-    // Les justificatifs d'absence (données de santé possibles) se lisent par le serveur seulement, jamais par un lien
-    if (cle.slice(prefixeEcole().length).startsWith("justificatifs/")) throw new ErreurMetier("Document introuvable", 404);
+    const domaine = cle.slice(prefixeEcole().length).split("/", 1)[0];
+    if (domainesSansLien.includes(domaine)) throw new ErreurMetier("Document introuvable", 404);
     const { seau, publique } = clients();
     const commande = new GetObjectCommand({
         Bucket: seau,
@@ -126,13 +131,13 @@ export const supprimerObjet = async (cle) => {
 
 /**
  * Lit un objet de l'école courante et rend son flux. Pour les fichiers qu'aucun lien ne doit
- * désigner (justificatifs d'absence, VSC-03a) : le serveur contrôle le droit, puis relaie le
+ * désigner (justificatifs d'absence, CV) : le serveur contrôle le droit, puis relaie le
  * contenu ; MinIO n'est jamais atteint par le client.
  */
-export const lireObjet = async (cle) => {
+export const lireObjet = async (cle, options) => {
     exigerCleDeLEcole(cle);
     const { seau } = clients();
-    const reponse = await envoyer(new GetObjectCommand({ Bucket: seau, Key: cle }));
+    const reponse = await envoyer(new GetObjectCommand({ Bucket: seau, Key: cle }), options);
     if (!reponse?.Body) throw new ErreurMetier("Fichier introuvable", 404);
     return reponse.Body;
 };
