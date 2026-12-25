@@ -138,7 +138,7 @@ Aucune.
 - Comparer le droit de chaque route à l'annexe (question 8).
 - Les écrans, l'application mobile, les autres services (StudyLib, ClassQuiz).
 
-## 12. Avenant du 25 déc. (étape E2) : à confirmer par le chef
+## 12. Avenant du 25 déc. (étape E2) : confirmé par le chef le 25 déc. (« avenant confirmé »)
 
 Deux précisions apparues en écrivant la liste blanche. Elles rendent le test plus strict et ne changent aucune route.
 
