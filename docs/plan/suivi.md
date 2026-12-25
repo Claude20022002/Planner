@@ -14,6 +14,20 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 25 décembre 2026, 10 h 28 (coordinateur de VS Code)
+
+- **Main à `9af441bb`** (#679 et #655 entrées hors fenêtre), production à `f7d75801`.
+- **Visés par le chef vers 10 h 08** : #677 (MOB-19) et #676 (ADM-03). Consigne de 10 h 10 : les essais simples du mobile se font sur l'émulateur.
+- **En code** :
+  - Codex : E4a du studio (`feat/edt-09-e4a-clavier`), puis la préparation de MOB-19 ;
+  - agent de Cursor : `fix/parcours-horloge-ecole-minuit` ;
+  - session de l'étape 3 : IAG-02 4a ;
+  - Cursor : MOB-01 sur le téléphone et l'émulateur.
+- **ADM-03** : prêt à coder, proposé à Cursor.
+- **#682** relue, prête une fois « Test Backend » vert.
+- **Fenêtre de 13 h** : #616, #671, #678, #672, #682, #680, #621, puis #681.
+- **Mémoire du poste** : environ 0,8 Go libre vers 10 h. Les tests lourds passent un par un, sous le verrou.
+
 ## État au 25 décembre 2026, 9 h 26 (coordinateur de VS Code)
 
 - **Main à `73aa3286`**, production à `f7d75801`. Aucune fusion depuis 1 h 13.
