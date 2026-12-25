@@ -7,7 +7,7 @@
 | Rédigé par | session Claude « tableau » (VS Code, Opus 5.5), le 2026-12-25 |
 | Taille | M (plus un sous-lot serveur de taille S si la question 1 le retient) |
 | Dépend de | E2 (faite, sur `main`) ; **visa du chef sur l'avenant 2**, puis visa de ce plan |
-| **Validé** | en attente : visa du coordinateur (taille M, sans migration) ; **visa du chef** pour le sous-lot serveur s'il est retenu (portée, question 1) |
+| **Validé** | **par Claude20022002 le 2026-12-25 vers 12 h 13** (« le plan est visé, commence le pas 1 »), sans réponse écrite aux questions : **les propositions du § 3 valent réponses**. Le sous-lot serveur P1-0 (question 1, portée) demandera son accord explicite avant le pas 4 |
 
 ## 1. Objet et critère de « terminé »
 
