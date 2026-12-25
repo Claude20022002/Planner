@@ -28,6 +28,7 @@ import emploiDuTempsRoutes from "./routes/emploiDuTempsRoutes.js";
 import statistiquesRoutes from "./routes/statistiquesRoutes.js";
 import generationAutomatiqueRoutes from "./routes/generationAutomatiqueRoutes.js";
 import studioPlanificationRoutes from "./routes/studioPlanificationRoutes.js";
+import assistantPlanificationRoutes from "./routes/assistantPlanificationRoutes.js";
 import campusRoutes from "./routes/campusRoutes.js";
 import calendrierRoutes from "./routes/calendrierRoutes.js";
 import evenementRoutes from "./routes/evenementRoutes.js";
@@ -90,7 +91,6 @@ import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 // Import des middlewares
 import {
     logger,
-    errorLogger,
     securityHeaders,
     customSecurityHeaders,
     apiRateLimiter,
@@ -99,6 +99,7 @@ import {
     optionalAuth,
 } from "./middleware/index.js";
 import { choisirEtablissement } from "./middleware/etablissementMiddleware.js";
+import { creerQuotaLecture } from "./middleware/quotaLecture.js";
 import { authenticateToken } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -139,6 +140,7 @@ app.use(
     })
 );
 
+app.use(creerQuotaLecture());
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
 app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
@@ -226,6 +228,7 @@ app.use("/api/emplois-du-temps", emploiDuTempsRoutes);
 app.use("/api/statistiques", statistiquesRoutes);
 app.use("/api/generation-automatique", generationAutomatiqueRoutes);
 app.use("/api/studio-planification", studioPlanificationRoutes);
+app.use("/api/assistant-planification", assistantPlanificationRoutes);
 app.use("/api/campus", campusRoutes);
 app.use("/api/calendrier", calendrierRoutes);
 app.use("/api/evenements", evenementRoutes);
@@ -300,11 +303,8 @@ app.get("/health", (req, res) => {
 // Route non trouvée (404)
 app.use(notFound);
 
-// Logger d'erreurs
+// Gestion des erreurs
 app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
-app.use(errorLogger);
-
-// Gestionnaire d'erreurs global
 app.use(errorHandler);
 
 export default app;

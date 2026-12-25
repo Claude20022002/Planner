@@ -48,7 +48,7 @@ export const creerRecetteSolveur = (placer) => {
             if (id && req.method === "GET") {
                 return repondre(200, { id, statut: "NOT_SOLVING", secondes: 1, score: "0hard/0medium/-3soft", dur: 0, moyen: 0, souple: -3, lecons: resultats.get(id) ?? [], violations: [], leconsEnConflit: [] });
             }
-            if (id && req.method === "DELETE") return repondre(200, { id });
+            if (id && req.method === "DELETE") return repondre(200, { id, statut: "ARRET_DEMANDE" });
             return repondre(404, {});
         });
         await new Promise((resolve, reject) => serveur.once("error", reject).listen(0, "127.0.0.1", resolve));

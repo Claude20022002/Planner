@@ -13,6 +13,7 @@ import { aDroit, porteesDuDroit } from "../habilitations/matrice.js";
 import { conditionPortee } from "../habilitations/portee.js";
 import { idCompte } from "../oidc/provider.js";
 import { appelerClassQuiz, cheminSigne, definirClientClassQuiz, signatureClassQuiz } from "./clientClassQuiz.js";
+import { sansBalises } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Devoirs notés (phase Q). L'enseignant donne l'un de ses quiz ClassQuiz en devoir dans un module
@@ -59,7 +60,7 @@ export const quizDisponibles = async (user) => {
 
 // ── Correction ────────────────────────────────────────────────────────────
 
-const texteSimple = (v) => String(v ?? "").replace(/<[^>]*>/g, "").trim();
+const texteSimple = (v) => sansBalises(v).trim();
 
 /**
  * Corrige une réponse. Formats attendus : ABCD → indice ; CHECK → liste d'indices ;

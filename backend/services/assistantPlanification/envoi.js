@@ -14,17 +14,18 @@ import { lireIntentions } from "./intentions.js";
 import { pseudonymiser } from "./pseudonymiser.js";
 
 /**
- * @param {{ demande: string, annuaire: object, aujourdhui: string, annee: { debut: string, fin: string } }} p
+ * @param {{ demande: string, annuaire: object, aujourdhui: string, annee: { debut: string, fin: string },
+ *   semaine?: { lundi: string, dimanche: string }, seances?: number[] }} p semaine affichée et séances choisies (étape 2)
  * @returns {object} `{ bloque: true, raisons, evenement }` ou `{ bloque: false, envoi, apercu, table, jetons, retires }`
  */
-export const preparerEnvoi = ({ demande, annuaire, aujourdhui, annee }) => {
-    const p = pseudonymiser(demande, annuaire);
+export const preparerEnvoi = ({ demande, annuaire, aujourdhui, annee, semaine, seances = [] }) => {
+    const p = pseudonymiser(demande, annuaire, { seances });
     if (p.bloque) {
         // Ce qui se journalise d'un envoi bloqué : la raison et la longueur, jamais le texte
         const evenement = { evenement: "assistant_envoi_bloque", details: { raisons: p.raisons, longueur: demande.length } };
         return { bloque: true, raisons: p.raisons, evenement };
     }
-    const envoi = { systeme: consigneSysteme(), utilisateur: messageUtilisateur({ demande: p.texte, aujourdhui, annee, jetons: p.jetons }) };
+    const envoi = { systeme: consigneSysteme(), utilisateur: messageUtilisateur({ demande: p.texte, aujourdhui, annee, semaine, jetons: p.jetons }) };
     return { bloque: false, envoi, apercu: envoi.utilisateur, table: p.table, jetons: new Set(p.jetons.map((j) => j.jeton)), retires: p.retires };
 };
 

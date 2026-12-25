@@ -31,13 +31,14 @@ describe("configurationCourriel", () => {
         const c = configurationCourriel({ SMTP_USER: "compte@exemple.test", SMTP_PASSWORD: "secret", SMTP_HOST: "smtp.exemple.test", SMTP_PORT: "465", SMTP_SECURE: "true" });
         expect(c).toEqual({
             etat: "pret",
-            options: { host: "smtp.exemple.test", port: "465", secure: true, auth: { user: "compte@exemple.test", pass: "secret" } },
+            options: { host: "smtp.exemple.test", port: "465", secure: true, requireTLS: false, tls: { rejectUnauthorized: true }, auth: { user: "compte@exemple.test", pass: "secret" } },
             manque: [],
         });
         expect(destinationCourriel(c)).toBe("smtp.exemple.test");
     });
 
-    test("SMTP_HOST réglé, port absent : 587 non chiffré, comme avant", () => {
-        expect(configurationCourriel({ SMTP_USER: "c", SMTP_HOST: "smtp.exemple.test" }).options).toMatchObject({ port: 587, secure: false });
+    test("SMTP sur le port 587 exige STARTTLS et vérifie le certificat", () => {
+        expect(configurationCourriel({ SMTP_USER: "c", SMTP_HOST: "smtp.exemple.test" }).options)
+            .toMatchObject({ port: 587, secure: false, requireTLS: true, tls: { rejectUnauthorized: true } });
     });
 });

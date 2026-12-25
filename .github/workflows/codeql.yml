@@ -44,6 +44,9 @@ jobs:
           languages: ${{ matrix.langage }}
           build-mode: none
           queries: security-extended
+          # js/missing-rate-limiting est exclue (chef, 24 déc. 2026) : le limiteur global de l'API est
+          # monté dans app.js par une fonction que CodeQL ne reconnaît pas, et les limiteurs des routes
+          # sensibles sont faits par createRateLimiter ; grille ASVS, exigence 2.4.1.
           config: |
             paths-ignore:
               - docs/**
@@ -52,6 +55,9 @@ jobs:
               - reports/**
               - "**/target/**"
               - "**/dist/**"
+            query-filters:
+              - exclude:
+                  id: js/missing-rate-limiting
 
       - name: Analyser
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

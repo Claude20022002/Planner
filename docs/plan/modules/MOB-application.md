@@ -6,6 +6,7 @@
 
 ## Ce qui existe
 
+- **MOB-22, lot serveur en recette**. La fiche de l'enseignant est accessible depuis ses cours. L'enseignant peut partager une photo de 40 Ko au plus et déposer, remplacer ou retirer un CV PDF de 5 Mo au plus. L'étudiant autorisé télécharge le CV depuis le cours. [Conception MOB-22](../../conception/application/mob-22-fiche-enseignant-et-cours.md)
 - **Technique** : Expo SDK 58 (`^58.1.2`, décision du chef du 9 déc. 2026) avec Expo Router 58 et React Native 0.88.
 - **Écrans** :
   - onglets `index` (Aujourd’hui), `semaine` (Planning), `scan`, `etudes`, `ressources` ; `compte`, `bibliotheque` et les activités (`jeux`) sont des pages de la pile, la dernière joignable par une notification de quiz (un onglet caché n’est plus joignable en expo-router 58) ;
