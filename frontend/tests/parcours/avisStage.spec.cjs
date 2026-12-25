@@ -8,10 +8,11 @@
  *  - Son retrait le fait disparaître de la liste, et « Annuler » le remet en ligne.
  *
  * L'avis reste publié en fin de parcours ; la base est recréée à chaque passage (serveur.mjs).
+ * UIX-03, vague 2 (page 7) : la liste des avis, avec l'avis publié, passe l'audit axe-core.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter, enTeteCsrf } = require("./outils.cjs");
+const { lireDonnees, seConnecter, enTeteCsrf, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(120_000);
 
@@ -54,6 +55,7 @@ test("un avis ne paraît qu'avec l'accord de son auteur, et son retrait s'annule
   await expect(carte).toBeVisible();
   await expect(carte.getByText("Stage rémunéré", { exact: true })).toBeVisible();
   await expect(carte.getByText("Anonyme", { exact: true })).toBeVisible();
+  await verifierAxe(page);
 
   // 3. Le détail donne le texte entier, et le retrait part sans boîte de confirmation
   await carte.click();

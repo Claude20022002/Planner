@@ -8,10 +8,12 @@
  *
  * L'offre est supprimée en fin de parcours : la base est recréée à chaque passage (serveur.mjs),
  * mais un rejeu local sur la même base ne doit pas laisser d'offre derrière lui.
+ * UIX-03, vague 2 (page 5) : la fiche publique passe l'audit axe-core, ouverte puis fermée. Une page
+ * sans compte n'a pas la mise en page de l'application, donc pas de `main` : l'audit porte sur `body`.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 // Deux contextes : l'administration qui publie, puis un visiteur sans compte
 test.setTimeout(120_000);
@@ -56,6 +58,7 @@ test("une offre partagée se lit sans compte, et une offre fermée ne s'y lit pl
   // Aucune action de gestion ne suit le lien : le jeton ne donne que la lecture
   await expect(fiche.getByRole("button", { name: "Fermer l'offre" })).toHaveCount(0);
   await expect(fiche.getByRole("button", { name: "Modifier l'offre" })).toHaveCount(0);
+  await verifierAxe(fiche, "body");
 
   // 3. Fermée, l'offre ne se lit plus par son jeton — et la page le dit sans détour
   await adm.getByRole("button", { name: "Fermer l'offre", exact: true }).first().click();
@@ -63,6 +66,7 @@ test("une offre partagée se lit sans compte, et une offre fermée ne s'y lit pl
   await fiche.reload();
   await expect(fiche.getByText("Cette offre n'existe pas ou n'est plus disponible.")).toBeVisible();
   await expect(fiche.getByRole("heading", { name: titre, exact: true })).toHaveCount(0);
+  await verifierAxe(fiche, "body");
 
   // 4. L'administration supprime l'offre close, et la base reste comme avant le parcours
   await adm.getByRole("button", { name: "Supprimer", exact: true }).first().click();

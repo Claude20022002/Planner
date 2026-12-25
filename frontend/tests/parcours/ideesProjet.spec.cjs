@@ -7,10 +7,11 @@
  *  - Le panneau de l'IA dit ce qui part — la filière, le niveau, les centres d'intérêt — et rien d'autre.
  *
  * L'idée reste publiée en fin de parcours ; la base est recréée à chaque passage (serveur.mjs).
+ * UIX-03, vague 2 (page 9) : la liste, avec l'idée trouvée, passe l'audit axe-core.
  */
 const { randomUUID } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test.setTimeout(120_000);
 
@@ -41,6 +42,7 @@ test("une idée proposée se retrouve dans la liste, et son retrait s'annule", a
   await expect(carte.getByText("6 semaines", { exact: true })).toBeVisible();
   await expect(carte.getByText("Intermédiaire", { exact: true })).toBeVisible();
   await expect(carte.getByText("Proposée par un étudiant", { exact: true })).toBeVisible();
+  await verifierAxe(page);
 
   // 3. Le détail donne le texte entier, et le retrait part sans boîte de confirmation
   await carte.click();
