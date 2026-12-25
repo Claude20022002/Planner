@@ -25,15 +25,15 @@
       <p>Hélène Aubry lit, sans rien modifier, et sans aucun nom d’étudiant.</p>
       <ul>
         <li>Savoir sur quoi elle peut regarder, et jusqu’à quand → Votre accès, et le bandeau permanent (Q16)</li>
-        <li>Lire l’emploi du temps de sa portée → Aujourd’hui</li>
-        <li>Lire les heures réalisées → Cette semaine</li>
-        <li>Lire les supports des cours → Supports</li>
+        <li>Lire les volumes par filière → Enseignements</li>
+        <li>Savoir si les heures prévues sont faites → Heures réalisées</li>
+        <li>Lire les supports des cours → Supports (en attente du chef)</li>
         <li>Ouvrir l’emploi du temps → lien (pas de bouton plein : RI-01)</li>
       </ul>
     </aside>
     <p class="bandeau-portee" role="status"><strong>Lecture seule · Portée : Licence Informatique · Votre accès prend fin le 30 novembre.</strong> Aucun nom d’étudiant n’est affiché.</p>
     <div class="actions">
-      <a class="bouton bouton-texte" href="#jour">Ouvrir l’emploi du temps</a>
+      <a class="bouton bouton-texte" href="#enseignements">Ouvrir l’emploi du temps</a>
     </div>
     <div class="blocs">
       <section class="bloc bloc-large" aria-labelledby="t-acces">
@@ -45,21 +45,22 @@
           <li><div><strong>Les noms des étudiants</strong><div class="meta">Aucune page ne les affiche</div></div><span class="pastille pastille-info">Masqué</span></li>
         </ul>
       </section>
-      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
-        <h2 id="t-jour">Aujourd’hui</h2>
-        <p class="periode">Séances de la portée · lecture seule</p>
-        <ul class="liste">
-          <li><div><strong>8 h 30 · Bases de données · groupe A1 · salle A04</strong><div class="meta">Enseignant : Inès Caron</div></div><span class="pastille pastille-info">Planifiée</span></li>
-          <li><div><strong>16 h 00 · Réseaux · TD · groupe A1 · salle C03</strong><div class="meta">Intervenant : Omar Diallo</div></div><span class="pastille pastille-info">Planifiée</span></li>
-        </ul>
-      </section>
       <section class="bloc" aria-labelledby="t-heures">
         <h2 id="t-heures">Heures réalisées</h2>
-        <p class="periode">Cette semaine · totaux de la portée</p>
+        <p class="periode">Les heures prévues sont-elles faites ? · cette semaine, totaux de la portée</p>
         <div class="chiffres">
           <div class="chiffre"><b>86 h</b><span>prévues</span></div>
           <div class="chiffre"><b>64 h</b><span>réalisées</span></div>
         </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-ens" id="enseignements">
+        <h2 id="t-ens">Enseignements</h2>
+        <p class="periode">Quels volumes par filière ?</p>
+        <ul class="liste">
+          <li><div><strong>Licence Informatique, première année</strong><div class="meta">9 enseignements · 412 h</div></div></li>
+          <li><div><strong>Licence Informatique, deuxième année</strong><div class="meta">8 enseignements · 376 h</div></div></li>
+        </ul>
+        <p><a href="#enseignements">Ouvrir les enseignements</a></p>
       </section>
       <section class="bloc" aria-labelledby="t-vol">
         <h2 id="t-vol">Supports des cours</h2>
