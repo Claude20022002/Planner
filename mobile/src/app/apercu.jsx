@@ -12,6 +12,7 @@ import Ecran, { Message } from '../board/Ecran';
 import { copieAnnonce, dejaGardes, dejaLa, decrireLien, lancerLien, telechargerAnnonce } from '../apercu/charge';
 import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement/fichiers';
 import { copieFichierProjet, telechargerFichierProjet } from '../projets/fichiers';
+import { SOURCE_COPIE_ETUDIANT, copieEtudiantGardee, telechargerCopieEtudiant } from '../enseignant/devoirs/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
 import { fichierLocalAutorise, mimeDeNature, natureDuFichier } from '../apercu/fichierLocal';
@@ -29,13 +30,15 @@ const texte = (valeur) => (typeof valeur === 'string' ? valeur : '');
 const issueDuTransfert = (e) => (e?.message === 'taille' || /^statut 4\d\d$/.test(e?.message) ? 'ouverture' : 'coupure');
 
 /** Fichier déjà sur le téléphone, lu au premier rendu (pas dans un effet). */
-const copieExistante = (source, id, uri, mime, taille, rang) => {
+const copieExistante = (source, id, uri, mime, taille, rang, etudiant) => {
   try {
     if (source === 'local' && uri) return fichierLocalAutorise(uri);
     // Copies du dossier isolé par école et par compte (avenant 6, lot 13i)
     if (source === 'annonce' && id) return copieAnnonce(id, taille, mime);
     if (source === 'evenement' && id && rang) return copieFichierEvenement(id, rang, taille, mime);
     if (source === 'projet' && id && rang) return copieFichierProjet(id, rang, taille, mime);
+    // Copie d'un étudiant lue par l'enseignant (MOB-16, lot 5b) : seulement depuis le dossier isolé
+    if (source === SOURCE_COPIE_ETUDIANT && id && etudiant) return copieEtudiantGardee(id, etudiant, taille, mime);
     if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
   } catch {
     return null;
@@ -53,6 +56,7 @@ export default function Apercu() {
   const id = texte(params.id);
   const uri = texte(params.uri);
   const rang = texte(params.rang);
+  const etudiant = texte(params.etudiant);
   const [meta, setMeta] = useState(() => {
     const local = source === 'local' && uri ? copieExistante(source, id, uri, '', '') : null;
     return {
@@ -62,7 +66,7 @@ export default function Apercu() {
       nom: texte(params.nom),
     };
   });
-  const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille), rang));
+  const [fichier, setFichier] = useState(() => copieExistante(source, id, uri, texte(params.mime), texte(params.taille), rang, etudiant));
   const [progression, setProgression] = useState(null);
   const [lecture, setLecture] = useState(false);
   const [erreur, setErreur] = useState(null);
@@ -146,7 +150,9 @@ export default function Apercu() {
           ? telechargerFichierEvenement(id, rang, meta.taille, meta.mime, setProgression)
           : source === 'projet'
             ? telechargerFichierProjet(id, rang, meta.taille, meta.mime, setProgression)
-            : lancerLien(source, id, meta.mime, meta.taille);
+            : source === SOURCE_COPIE_ETUDIANT
+              ? telechargerCopieEtudiant(id, etudiant, meta.taille, meta.mime, setProgression)
+              : lancerLien(source, id, meta.mime, meta.taille);
       annulation.current = cours.annuler;
       coupure.current = cours.interrompre;
       const local = await cours.promesse;

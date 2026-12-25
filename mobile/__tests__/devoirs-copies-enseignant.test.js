@@ -1,4 +1,4 @@
-// Rôle : copies d'un devoir côté enseignant (MOB-16, lot 5b), interrupteur allumé pour le test : états des copies, note sur 20 (virgule, bornes), effet écrit avant « Publier la note », rendu papier noté sans fichier, refus et réponse perdue, ouverture d'une copie par son lien signé.
+// Rôle : copies d'un devoir côté enseignant (MOB-16, lot 5b), interrupteur allumé pour le test : états des copies, note sur 20 (virgule, bornes), effet écrit avant « Publier la note », rendu papier noté sans fichier, refus et réponse perdue, ouverture d'une copie par l'aperçu, jamais par le navigateur.
 import { AccessibilityInfo, Linking } from 'react-native';
 import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 
@@ -92,8 +92,8 @@ describe('fiche du devoir : copies', () => {
   test('chaque étudiant avec son état, sa note et le poids de sa copie', async () => {
     const texte = texteEcrit(await ouvrir());
     expect(texte).toContain(`${TX.etats.rendu}`);
-    expect(texte).toContain(`${TX.etats.retard} · 15,5 / 20`);
-    expect(texte).toContain(`${TX.etats.nonRendu} · ${TX.sansFichier}`);
+    expect(texte).toContain(`${TX.etats.retard}, 15,5 / 20`);
+    expect(texte).toContain(`${TX.etats.nonRendu}, ${TX.sansFichier}`);
     expect(texte).toContain('Télécharger (1,0 Mo)');
     expect(texte).not.toContain(TX.aucuneCopie);
   });
@@ -105,15 +105,16 @@ describe('fiche du devoir : copies', () => {
     expect(texteEcrit(await ouvrir())).toContain(TX.aucunEtudiant);
   });
 
-  test('ouvrir une copie passe par son lien signé ; un lien illisible donne l’erreur', async () => {
+  test('ouvrir une copie passe par l’aperçu de l’application, jamais par le navigateur', async () => {
     detail = { ...detail, copies: [ALICE, BRUNO] };
     const rendu = await ouvrir();
     await appuyer(rendu, 'Télécharger (1,0 Mo)');
-    expect(client.planner).toHaveBeenCalledWith('/devoirs/77/copies/11');
-    expect(Linking.openURL).toHaveBeenCalledWith('https://stockage.exemple/copie.pdf?signature=fictive');
-    lien = () => Promise.reject(ErreurApi(404, 'Devoir introuvable'));
-    await appuyer(rendu, 'Télécharger (1,0 Mo)');
-    expect(texteEcrit(rendu)).toContain(TX.copieEchec);
+    expect(routeur.push).toHaveBeenCalledWith({
+      pathname: '/apercu',
+      params: { source: 'devoir-copie-etudiant', id: '77', etudiant: '11', titre: 'copie.pdf', nom: 'copie.pdf', mime: 'application/pdf', taille: '1048576' },
+    });
+    expect(Linking.openURL).not.toHaveBeenCalled();
+    expect(client.planner).not.toHaveBeenCalledWith('/devoirs/77/copies/11');
   });
 });
 

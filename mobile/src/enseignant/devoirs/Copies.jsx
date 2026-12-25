@@ -1,14 +1,13 @@
-// Rôle : copies d'un devoir (MOB-16, lot 5b) : une ligne par étudiant visé avec son état et sa note ; « Ouvrir la copie » avec son poids (lien signé, lecteur du téléphone) ; « Noter la copie », rendu papier compris ; reçu de la note.
+// Rôle : copies d'un devoir (MOB-16, lot 5b) : une ligne par étudiant visé avec son état et sa note ; « Ouvrir la copie » avec son poids, dans l'aperçu commun depuis le dossier isolé (jamais dans le navigateur) ; « Noter la copie », rendu papier compris ; reçu de la note.
 import { useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import EtatLecture from '../../ui/EtatLecture';
 import Appui from '../../ui/Appui';
-import ErreurAction from '../../ui/ErreurAction';
 import { annoncer } from '../../ui/annoncer';
 import { formaterPoids } from '../../apercu/signatures';
-import { adresseOuverte } from '../../espaces/ouvrir';
-import { lienCopie } from './api';
+import { routeApercuCopie } from './fichiers';
 import { copiesRecues, etatCopie, noteEcrite, trierCopies } from './etats';
 import NoterCopie from './NoterCopie';
 
@@ -32,19 +31,7 @@ export default function Copies({ idDevoir, copies, onNotee }) {
   const { t, i18n } = useTranslation();
   const [ouverte, setOuverte] = useState(null);
   const [recu, setRecu] = useState('');
-  const [echec, setEchec] = useState(null);
-
-  const ouvrir = async (copie) => {
-    setEchec(null);
-    try {
-      const lien = await lienCopie(idDevoir, copie.id_user);
-      if (!adresseOuverte(lien?.url)) throw new Error('lien');
-      await Linking.openURL(lien.url);
-    } catch {
-      setEchec(copie.id_user);
-      annoncer(t('app.devoirsEnseignant.copieEchec'));
-    }
-  };
+  const router = useRouter();
 
   const notee = () => {
     const phrase = t('app.devoirsEnseignant.notePubliee');
@@ -69,15 +56,14 @@ export default function Copies({ idDevoir, copies, onNotee }) {
           <View key={c.id_user} className="gap-2 rounded-commande border border-filet p-3">
             <Text className="font-demi text-base text-lettre">{nomDe(c)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">
-              {[t(`app.devoirsEnseignant.etats.${etat}`), c.fichier ? null : t('app.devoirsEnseignant.sansFichier'), note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, i18n.language) }) : null].filter(Boolean).join(' · ')}
+              {[t(`app.devoirsEnseignant.etats.${etat}`), c.fichier ? null : t('app.devoirsEnseignant.sansFichier'), note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, i18n.language) }) : null].filter(Boolean).join(', ')}
             </Text>
             {c.rendu?.commentaire ? <Text className="font-texte text-sm text-lettre">{c.rendu.commentaire}</Text> : null}
-            {echec === c.id_user ? <ErreurAction compact>{t('app.devoirsEnseignant.copieEchec')}</ErreurAction> : null}
             {ouverte === c.id_user ? (
               <NoterCopie idDevoir={idDevoir} copie={c} onPubliee={notee} onAnnuler={() => setOuverte(null)} />
             ) : (
               <View className="gap-2">
-                {c.fichier ? <Bouton libelle={poids ? t('app.devoirsEnseignant.telecharger', { poids }) : t('app.devoirsEnseignant.ouvrirCopie')} onPress={() => ouvrir(c)} /> : null}
+                {c.fichier ? <Bouton libelle={poids ? t('app.devoirsEnseignant.telecharger', { poids }) : t('app.devoirsEnseignant.ouvrirCopie')} onPress={() => router.push(routeApercuCopie(idDevoir, c))} /> : null}
                 <Bouton principal libelle={t('app.devoirsEnseignant.noterCopieDe', { nom: nomDe(c) })} onPress={() => { setRecu(''); setOuverte(c.id_user); }} />
               </View>
             )}
