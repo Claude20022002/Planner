@@ -4,14 +4,24 @@
  * en comptant les lignes de docs/plan/suivi.md. Règle de classement, d'après le premier mot de la
  * colonne « État » : fait (« fait », « fusionnée »), en cours (« en cours », « PR ouverte »),
  * à faire, reporté ou gelé, autre (état composé : à lire dans le suivi).
- * Lancement : node etat-modules.mjs (depuis n'importe quel dossier)
+ * Lancement : node etat-modules.mjs (depuis n'importe quel dossier). Option --suivi <chemin> : lire un autre
+ * suivi.md (celui de la branche de coordination, qui porte l'état du jour) ; sa source est alors écrite dans l'en-tête.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dossier = path.dirname(fileURLToPath(import.meta.url));
-const suivi = fs.readFileSync(path.join(dossier, '..', 'plan', 'suivi.md'), 'utf8').replace(/\r\n/g, '\n');
+const option = process.argv.indexOf('--suivi');
+const cheminSuivi = option > 0 ? path.resolve(process.argv[option + 1] ?? '') : path.join(dossier, '..', 'plan', 'suivi.md');
+const suivi = fs.readFileSync(cheminSuivi, 'utf8').replace(/\r\n/g, '\n');
+// En-tête de la source : le plus récent des « État au <jour> <mois> <année>, <h> h <mm> » du suivi lu
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const etats = [...suivi.matchAll(/^## (État au (\d{1,2}) (\S+) (\d{4}), (\d{1,2}) h (\d{2}))/gm)]
+  .map((m) => ({ texte: m[1], cle: Date.UTC(+m[4], MOIS.indexOf(m[3]), +m[2], +m[5], +m[6]) }))
+  .filter((e) => !Number.isNaN(e.cle));
+const etatDuJour = etats.sort((a, b) => b.cle - a.cle)[0]?.texte;
+const source = option > 0 ? `le suivi.md de la branche de coordination${etatDuJour ? ` (${etatDuJour})` : ''}` : 'docs/plan/suivi.md';
 const lignes = suivi.split('\n').filter((l) => /^\| \[[A-Z]{3}-\d+/.test(l));
 const NOMS = {
   PLA: 'Plateforme multi-écoles', EXP: 'Exploitation', MOT: 'Moteur de planification', EDT: 'Emploi du temps',
@@ -45,7 +55,7 @@ const corps = Object.entries(parModule).sort().map(([code, m]) => {
 });
 const n = classes.reduce((s, k) => s + total[k], 0);
 const sortie = [
-  '<!-- Produit par etat-modules.mjs d\'après docs/plan/suivi.md : ne pas modifier à la main. -->',
+  `<!-- Produit par etat-modules.mjs d'après ${source} : ne pas modifier à la main. -->`,
   '',
   '| Code | Module | Fonctions | Faites | En cours | À faire | Reportées ou gelées | Autre état |',
   '|---|---|---:|---:|---:|---:|---:|---:|',

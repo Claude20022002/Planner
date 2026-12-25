@@ -10,6 +10,8 @@ import PastilleOuverture from './PastilleOuverture';
 /**
  * Un support dans sa section. Toute la ligne ouvre le support ; le menu « ⋮ » (auteur ou
  * administration seulement) renomme, masque, déplace, publie dans la Bibliothèque ou retire.
+ * Les actions suivent la ligne dans le flux, pas en `secondaryAction` : MUI place celle-ci
+ * par `right`, qui ne suit pas `dir="rtl"` (le projet n'a pas de greffon rtl).
  */
 export default function LigneSupport({ support, gere, sections, idSection, premier, dernier, onOuvrir, onAction }) {
   const { t, i18n } = useTranslation();
@@ -32,17 +34,8 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
   const autresSections = sections.filter((s) => s.id_section !== idSection);
 
   return (
-    <ListItem
-      disablePadding
-      secondaryAction={
-        gere && support.modifiable ? (
-          <IconButton edge="end" aria-label={t('espaceCours.actionsSupport', { titre: support.titre })} onClick={(e) => setAncre(e.currentTarget)}>
-            <MoreVert />
-          </IconButton>
-        ) : null
-      }
-    >
-      <ListItemButton onClick={() => onOuvrir(support)} sx={{ borderRadius: 1, opacity: support.visible && ['libre', 'ouvert'].includes(etatOuverture(support).etat) ? 1 : 0.6 }}>
+    <ListItem disablePadding sx={{ textAlign: 'start' }}>
+      <ListItemButton onClick={() => onOuvrir(support)} sx={{ flex: 1, borderRadius: 1, textAlign: 'start', opacity: support.visible && ['libre', 'ouvert'].includes(etatOuverture(support).etat) ? 1 : 0.6 }}>
         <ListItemIcon sx={{ minWidth: 44, color: 'primary.main' }}>
           <Icone aria-hidden="true" />
         </ListItemIcon>
@@ -62,6 +55,11 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
           secondary={details}
         />
       </ListItemButton>
+      {gere && support.modifiable ? (
+        <IconButton aria-label={t('espaceCours.actionsSupport', { titre: support.titre })} onClick={(e) => setAncre(e.currentTarget)}>
+          <MoreVert />
+        </IconButton>
+      ) : null}
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
         <MenuItem onClick={action('renommer')}>{t('espaceCours.renommer')}</MenuItem>
         <MenuItem onClick={action('visibilite')}>{t(support.visible ? 'espaceCours.masquer' : 'espaceCours.afficher')}</MenuItem>
