@@ -1,5 +1,6 @@
 import { body, param, validationResult } from "express-validator";
 import { LONGUEUR_MIN } from "../utils/passwordHelper.js";
+import { LIMITE_JSON } from "./limitesCorps.js";
 import {
     TYPES_SALLE,
     RESERVABLE_PAR,
@@ -114,7 +115,7 @@ export const validateUserUpdate = [
     body("avatar_url")
         .optional({ nullable: true })
         .isString()
-        .isLength({ max: 10000000 }) // Limite de ~10MB pour les images base64
+        .isLength({ max: LIMITE_JSON }) // Pas plus que le corps qui la porte (QUA-19, proposition 4)
         .withMessage("L'avatar doit être une chaîne de caractères valide"),
     body("password")
         .optional({ values: "falsy" })

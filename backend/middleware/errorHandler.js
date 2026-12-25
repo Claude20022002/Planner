@@ -18,6 +18,8 @@ const champs = (err) => err.errors.map((e) => ({ champ: e.path, message: e.messa
  * Erreurs connues (Sequelize, jetons) : rend [statut, message, options] au format commun, ou null.
  */
 const erreurConnue = (err) => {
+    // Corps au-delà de la limite de son lecteur (middleware/lecteursCorps.js)
+    if (err.type === "entity.too.large") return [413, "Le contenu envoyé dépasse la taille permise.", { code: "CORPS_TROP_GRAND" }];
     switch (err.name) {
         case "SequelizeValidationError":
             return [400, "Erreur de validation", { code: "VALIDATION", violations: champs(err) }];

@@ -13,6 +13,7 @@ import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
 import { fr as classesFr, en as classesEn } from './classes/textes.js';
 import { fr as directFr, en as directEn } from './direct/textes.js';
 import { fr as devoirsEnseignantFr, en as devoirsEnseignantEn } from './enseignant/devoirs/textes.js';
+import { fr as questionsClasseFr, en as questionsClasseEn } from './enseignant/questions/textes.js';
 import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js';
 import { fr as formulairesProfFr, en as formulairesProfEn } from './enseignant/formulaires/textes.js';
 
@@ -1553,7 +1554,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...devoirsEnseignantFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1569,7 +1570,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...devoirsEnseignantEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

@@ -32,6 +32,7 @@ jest.mock('../src/ui/EtatLecture', () => {
 jest.mock('../src/ui/ProgressionEnvoi', () => () => null);
 jest.mock('../src/classes/api', () => ({
   creerSection: jest.fn(),
+  chargerEspace: jest.fn(),
   lecteursDuSupport: jest.fn(async () => []),
   TITRES_SECTIONS: ['Cours', 'TP', 'TD'],
   publierSupport: jest.fn(),
@@ -43,6 +44,7 @@ jest.mock('../src/classes/choix', () => ({
 }));
 jest.mock('../src/classes/depot', () => ({
   cleRefusDepot: () => 'app.classes.depotEchec',
+  reponsePerdue: () => false,
   deposerFichier: jest.fn(),
   deposerLien: jest.fn(),
 }));
@@ -79,9 +81,9 @@ beforeEach(() => {
   publierSupport.mockResolvedValue({ id_support: 12, visible: false });
 });
 
-test('Ajouter propose Fichier et Lien, sans Photo', async () => {
+test('Ajouter un support propose Fichier et Lien, sans Photo', async () => {
   const rendu = await monter();
-  await toucher(rendu, 'Ajouter');
+  await toucher(rendu, 'Ajouter un support');
   const vus = textes(rendu);
   expect(vus).toEqual(expect.arrayContaining(['Fichier', 'Lien']));
   expect(vus).not.toContain('Photo');
@@ -91,11 +93,11 @@ test('un brouillon dont le masquage échoue se dit, et Réessayer rejoue le PUT'
   const echec = Object.assign(new Error('brouillon'), { name: 'BrouillonNonMasque', id_support: 12 });
   deposerFichier.mockRejectedValueOnce(echec);
   const rendu = await monter();
-  await toucher(rendu, 'Ajouter');
+  await toucher(rendu, 'Ajouter un support');
   await toucher(rendu, 'Fichier');
   await toucher(rendu, 'Cours');
   await toucher(rendu, 'Garder en brouillon');
-  await toucher(rendu, 'Déposer');
+  await toucher(rendu, 'Enregistrer le brouillon');
   expect(textes(rendu).join(' ')).toContain('Le support est publié : il n’a pas pu être gardé en brouillon.');
   await toucher(rendu, 'Réessayer');
   expect(publierSupport).toHaveBeenCalledWith(12, false);
