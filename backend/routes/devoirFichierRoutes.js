@@ -1,7 +1,10 @@
+// Rôle : routes des devoirs fichier (/api/devoirs) : créer, lister, déposer, lire et noter les énoncés et les copies.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js";
-import { TAILLE_MAX_DEVOIR } from "../services/devoirs/fichiers.js";
+import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce, noterCopie } from "../services/devoirs/rendusFichier.js";
 
@@ -28,9 +31,7 @@ const idDe = (req) => {
     return Number.isInteger(id) && id > 0 ? id : -1;
 };
 
-const corpsBrut = express.raw({ type: () => true, limit: TAILLE_MAX_DEVOIR + 1024 });
-const lireCorps = (req, res, next) =>
-    corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Fichier trop volumineux : 20 Mo au plus" : "Fichier illisible" }) : next()));
+const lireCorps = lireDepot({ types: TYPES_FICHIER_DEVOIR, tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus" });
 
 const fichierDe = (req) => ({ contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type"), nom: req.query.nom });
 
@@ -40,9 +41,9 @@ router.get("/fichiers", garde, planification(async (req, res) => {
 
 router.post("/", (req, res, next) => {
     if ((req.body ?? {}).type !== "fichier") return next();
-    return garde(req, res, () => planification(async (req2, res2) => {
+    return exigerDroit("devoirs.ecrire")(req, res, () => garde(req, res, () => planification(async (req2, res2) => {
         res2.status(201).json(await creerDevoirFichier(req2.user, req2.body ?? {}));
-    })(req, res, next));
+    })(req, res, next)));
 });
 
 router.get("/:id/fichier", garde, planification(async (req, res) => {

@@ -1,7 +1,9 @@
 import crypto from "crypto";
 import { UniqueConstraintError } from "sequelize";
-import { Affectation, MediaQuiz, QuestionQuiz, SessionQuiz, TentativeQuiz, Users } from "../../models/index.js";
+import { versionsPourEnseignant } from "../planning/seancesDeLEnseignant.js";
+import { Affectation, MediaQuiz, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { estQuestionnaire, exigerOuvertSiQuestionnaire, refuserSessionReelle } from "./natureQuestionnaire.js";
 import { mesClasses } from "../planning/mesClasses.js";
 import { champCsv } from "../planning/suivi.js";
 import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
@@ -35,6 +37,32 @@ const lireDate = (brut, libelle) => {
     return date;
 };
 
+/** Date civile AAAA-MM-JJ, sans l'heure ni les règles de 14c. */
+const lireJour = (brut) => {
+    if (brut === undefined || brut === null || brut === "") return null;
+    const jour = String(brut);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) throw new ErreurMetier("Date de fin : AAAA-MM-JJ", 400);
+    const [annee, mois, quantieme] = jour.split("-").map(Number);
+    const date = new Date(Date.UTC(annee, mois - 1, quantieme));
+    if (date.getUTCFullYear() !== annee || date.getUTCMonth() !== mois - 1 || date.getUTCDate() !== quantieme) throw new ErreurMetier("Date de fin : AAAA-MM-JJ", 400);
+    return jour;
+};
+
+const copieQuestion = (q) => ({
+    id_question: q.id_question,
+    type: q.type,
+    enonce: q.enonce,
+    points: q.points,
+    explication: q.explication,
+    id_media: q.id_media,
+    extrait: q.extrait,
+    duree_s: q.duree_s ?? null,
+    donnees: q.donnees,
+    id_section: q.id_section ?? null,
+    obligatoire: q.obligatoire === true,
+    sauts: q.sauts ?? {},
+});
+
 /** Le groupe visé doit être l'une des classes de l'enseignant (ou l'un de leurs sous-groupes). */
 export const verifierGroupe = async (user, idGroupe) => {
     if (idGroupe === undefined || idGroupe === null || idGroupe === "") return null;
@@ -47,8 +75,10 @@ export const verifierGroupe = async (user, idGroupe) => {
 /** La séance visée doit être l'une de celles de l'enseignant. */
 export const verifierSeance = async (user, idAffectation) => {
     if (idAffectation === undefined || idAffectation === null || idAffectation === "") return null;
-    const seance = await Affectation.findOne({ where: { id_affectation: Number(idAffectation) || 0, id_user_enseignant: user.id_user }, attributes: ["id_affectation"] });
-    if (!seance) throw new ErreurMetier("Cette séance n'est pas l'une des vôtres", 403);
+    const travail = await Affectation.findByPk(Number(idAffectation) || 0);
+    const [seance] = travail ? await versionsPourEnseignant([travail]) : [];
+    if (!seance) throw new ErreurMetier("Séance introuvable", 404);
+    if (seance.id_user_enseignant !== user.id_user) throw new ErreurMetier("Cette séance n'est pas l'une des vôtres", 403);
     return seance.id_affectation;
 };
 
@@ -65,6 +95,9 @@ export const vueSession = (s, compteurs = null) => ({
     fermeture: s.fermeture,
     id_groupe: s.id_groupe,
     id_affectation: s.id_affectation,
+    nature: s.nature ?? "quiz",
+    anonyme: s.anonyme === true,
+    close_le: s.close_le ?? null,
     nb_questions: (s.questions ?? []).length,
     cree_le: s.createdAt,
     ...(compteurs ?? {}),
@@ -74,8 +107,10 @@ export const vueSession = (s, compteurs = null) => ({
  * Ouvre une passation. Refusée tant qu'une question proposée par l'IA n'a pas été relue (sauf pour
  * l'aperçu de l'enseignant) : un quiz généré n'atteint jamais un étudiant sans relecture.
  */
-export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ouverture, fermeture, id_groupe, id_affectation, essai = false } = {}) => {
+export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ouverture, fermeture, id_groupe, id_affectation, essai = false, close_le } = {}) => {
     const quiz = await questionnaireDe(user, idQuestionnaire);
+    await exigerOuvertSiQuestionnaire(quiz);
+    refuserSessionReelle(quiz, essai);
     if (quiz.generation_statut === "en_cours") throw new ErreurMetier("L'IA écrit encore les questions de ce quiz", 409);
     const questions = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] });
     if (!questions.length) throw new ErreurMetier("Ajoutez au moins une question avant d'ouvrir le quiz", 400);
@@ -84,11 +119,16 @@ export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ou
     const debut = lireDate(ouverture, "Ouverture");
     const fin = lireDate(fermeture, "Fermeture");
     if (fin && fin <= (debut ?? new Date())) throw new ErreurMetier("La fermeture doit suivre l'ouverture", 400);
+    const lignesSections = await SectionQuestionnaire.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_section", "ASC"]], raw: true });
     const donnees = {
         id_questionnaire: quiz.id_questionnaire,
         id_user: user.id_user,
+        nature: quiz.nature ?? "quiz",
+        anonyme: quiz.anonyme === true,
+        sections: lignesSections.map((s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite })),
+        close_le: estQuestionnaire(quiz) ? lireJour(close_le) : null,
         titre: essai ? `Aperçu : ${quiz.titre}`.slice(0, 200) : lireTitre(titre, { requis: false }) || quiz.titre,
-        questions: questions.map((q) => ({ id_question: q.id_question, type: q.type, enonce: q.enonce, points: q.points, explication: q.explication, id_media: q.id_media, extrait: q.extrait, duree_s: q.duree_s ?? null, donnees: q.donnees })),
+        questions: questions.map(copieQuestion),
         reglages: essai ? { ...lireReglages(reglages, quiz.reglages), tentatives_max: 0 } : lireReglages(reglages, quiz.reglages),
         ouverture: essai ? null : debut,
         fermeture: essai ? null : fin,

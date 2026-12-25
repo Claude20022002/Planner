@@ -1,4 +1,5 @@
-import sequelize from "../config/db.js";
+// Rôle : traiter les requêtes sur les fiches, compétences et charges des enseignants.
+import { enTransaction } from "../models/acces.js";
 import { Campus, CompetenceEnseignant, Cours, Creneau, Enseignant, Users } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
@@ -7,6 +8,10 @@ import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
+import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
+import { conditionPortee } from "../services/habilitations/portee.js";
+import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 
 /**
@@ -30,7 +35,10 @@ const introuvable = (res, id) =>
 
 // 📊 Charge de chaque enseignant sur l'année (active par défaut) face à son service dû
 export const getChargesEnseignants = asyncHandler(async (req, res) => {
-    res.json(await chargesEnseignants({ idAnnee: req.query.id_annee || null }));
+    const droit = "enseignants.charges";
+    // La direction conserve la charge de tous les enseignants, y compris ceux sans service.
+    const porteeCours = aRole(req.user, "direction") ? undefined : await conditionPortee(req.user, { droit });
+    res.json(await chargesEnseignants({ idAnnee: req.query.id_annee || null, porteeCours }));
 });
 
 // 📊 Charge d'un enseignant (l'enseignant lui-même ou l'administration)
@@ -61,7 +69,7 @@ export const setCompetences = asyncHandler(async (req, res) => {
     if ((await Cours.count({ where: { id_cours: ids } })) !== ids.length) {
         return res.status(400).json({ message: "Erreur de validation", error: "Module introuvable" });
     }
-    await sequelize.transaction(async (transaction) => {
+    await enTransaction(async (transaction) => {
         await CompetenceEnseignant.destroy({ where: { id_user: enseignant.id_user }, transaction });
         await CompetenceEnseignant.bulkCreate(ids.map((id_cours) => ({ id_user: enseignant.id_user, id_cours })), { transaction });
     });
@@ -70,6 +78,8 @@ export const setCompetences = asyncHandler(async (req, res) => {
 
 // 🕐 Disponibilité sur un créneau à une date (règle permanent / vacataire)
 export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
+    const idUser = Number(req.params.id) || 0;
+    if (!(await aUnServiceDansPortee(req.user, idUser))) return introuvable(res, req.params.id);
     const { date, id_creneau } = req.query;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !id_creneau) {
         return res.status(400).json({ message: "Erreur de validation", error: "Paramètres date (AAAA-MM-JJ) et id_creneau requis" });
@@ -77,7 +87,7 @@ export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
     if (!(await Creneau.findByPk(id_creneau))) {
         return res.status(404).json({ message: "Créneau non trouvé", error: `Aucun créneau avec l'ID ${id_creneau}` });
     }
-    res.json(await disponibiliteEnseignant({ idUser: Number(req.params.id), date, idCreneau: Number(id_creneau) }));
+    res.json(await disponibiliteEnseignant({ idUser, date, idCreneau: Number(id_creneau) }));
 });
 
 const campusInconnu = async (data) =>
@@ -139,6 +149,10 @@ export const createEnseignant = asyncHandler(async (req, res) => {
             message: "Utilisateur non trouvé",
             error: `Aucun utilisateur trouvé avec l'ID ${req.body.id_user}`,
         });
+    }
+
+    if (!aRole(await avecRoles(user), "enseignant")) {
+        return res.status(409).json({ message: "Le compte doit avoir le rôle enseignant", code: "role_enseignant_requis" });
     }
 
     // Vérifier que l'utilisateur n'est pas déjà un enseignant
@@ -226,19 +240,16 @@ export const deleteEnseignant = asyncHandler(async (req, res) => {
 export const importEnseignants = asyncHandler(async (req, res) => {
     const { enseignants } = req.body;
 
-    if (!Array.isArray(enseignants) || enseignants.length === 0) {
-        return res.status(400).json({
-            message: "Données invalides",
-            error: "Un tableau d'enseignants est requis",
-        });
-    }
-
     const results = {
         success: [],
         errors: [],
     };
 
     for (const enseignantData of enseignants) {
+        if (!formeLigneImportPersonne(enseignantData, "enseignant")) {
+            results.errors.push({ email: libelleCelluleImport(enseignantData?.email), error: "Ligne d'import invalide" });
+            continue;
+        }
         try {
             if (!enseignantData.email || !enseignantData.nom || !enseignantData.prenom) {
                 results.errors.push({
@@ -269,6 +280,15 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 continue;
             }
 
+            // Les changements de rôle passent par l'attribution (ADM-01, § 4.6).
+            if (user && !aRole(await avecRoles(user), "enseignant")) {
+                const error = (await estCompteGere(user.id_user))
+                    ? "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles"
+                    : "Le compte existant doit avoir le rôle enseignant";
+                results.errors.push({ email: enseignantData.email, error });
+                continue;
+            }
+
             const compteNouveau = !user;
             let password_hash = null;
             if (compteNouveau) {
@@ -286,7 +306,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 }
             }
 
-            // Compte, rôle existant et fiche : une transaction par ligne. L'invitation attend la validation.
+            // Nouveau compte et fiche : une transaction par ligne. L'invitation attend la validation.
             let lien = null;
             const fiche = {
                 id_user: null,
@@ -296,7 +316,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 bureau: enseignantData.bureau || null,
                 ...ligne.colonnes,
             };
-            await sequelize.transaction(async (transaction) => {
+            await enTransaction(async (transaction) => {
                 if (!user) {
                     user = await Users.create({
                         nom: enseignantData.nom, prenom: enseignantData.prenom, email: enseignantData.email,
@@ -304,8 +324,6 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                         actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
                         password_hash, must_change_password: true,
                     }, { transaction });
-                } else if (user.role !== "enseignant") {
-                    await user.update({ role: "enseignant" }, { transaction });
                 }
                 if (await Enseignant.findByPk(user.id_user, { transaction })) throw new Error("Enseignant déjà existant");
                 fiche.id_user = user.id_user;

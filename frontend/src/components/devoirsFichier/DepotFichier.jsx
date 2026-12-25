@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Typography } from '@mui/material';
-import { avisFichier, poidsLisible } from './phrases';
+import { avisFichier, cleErreurDepot, poidsLisible } from './phrases';
 
 const cible = { minHeight: 44 };
 
@@ -39,7 +39,7 @@ export default function DepotFichier({ existant, bloque, envoyer, onFini, libell
       setErreur(null);
       onFini?.();
     } catch (e) {
-      if (!e?.arrete) setErreur(e?.status === 413 ? 'tropLourd' : e?.status === 415 ? 'refuse' : e?.status === 409 ? 'dejaNotee' : 'echecEnvoi');
+      if (!e?.arrete) setErreur(cleErreurDepot(e?.status));
     } finally {
       setProgres(null);
       setCoupe(null);

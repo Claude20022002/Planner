@@ -11,6 +11,9 @@ import { dansEtablissement } from "../../contexte/etablissement.js";
 import { etablissementsServis } from "../../middleware/etablissementMiddleware.js";
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
+import { purgerJustificatifs } from "../absences/conservation.js";
+import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
+import { purgerRemisesStage } from "../stages/conservation.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -43,6 +46,15 @@ const aSonTour = (travail) => {
     const tour = file.then(travail, travail);
     file = tour.catch(() => {});
     return tour;
+};
+
+/** VSC-15 : passage dans chaque école, y compris pour les projets encore en brouillon. */
+export const purgerProjetsFiliereDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-projets-filiere", () => dansEtablissement(ecole, () =>
+            purgerProjetsFiliere(maintenant).catch(() => { throw new Error("purge des projets de filière indisponible"); })
+        ), (n) => n ? `projets de filière expirés supprimés (${n})` : null, ecole.sequelize);
+    }
 };
 
 /**
@@ -86,5 +98,23 @@ export const purgerQuestionsDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-questions-classe", () => dansEtablissement(ecole, () =>
             purgerQuestionsClasse(maintenant).catch(() => { throw new Error("purge des questions indisponible"); })
         ), ({ fils, signalements }) => fils || signalements ? `fils expirés : ${fils}, signalements expirés : ${signalements}` : null, ecole.sequelize);
+    }
+};
+
+/** STA-05 : fichiers, reçus et fil, 90 jours après la clôture, école par école. */
+export const purgerRemisesStageDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-remises-stage", () => dansEtablissement(ecole, () =>
+            purgerRemisesStage(maintenant).catch(() => { throw new Error("purge des remises de stage indisponible"); })
+        ), (n) => n ? `remises de stage expirées effacées (${n})` : null, ecole.sequelize);
+    }
+};
+
+/** VSC-03a : les fichiers de justificatifs partent 12 mois après la décision, même fonction fermée. */
+export const purgerJustificatifsDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-justificatifs", () => dansEtablissement(ecole, () =>
+            purgerJustificatifs(maintenant).catch(() => { throw new Error("purge des justificatifs indisponible"); })
+        ), (n) => n ? `fichiers de justificatifs effacés (${n})` : null, ecole.sequelize);
     }
 };

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Pictogramme MOB-17, dessin original Planner. Objet : horloge. -->
+<circle cx="32" cy="35" r="21" fill="#A6CAEE"/>
+<circle cx="32" cy="35" r="16.5" fill="#FFFFFF" stroke="#17395C" stroke-width="2.5"/>
+<path d="M32 35V23" stroke="#17395C" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M32 35h11" stroke="#2A679F" stroke-width="3.2" stroke-linecap="round"/>
+<rect x="28.5" y="8" width="7" height="8" rx="3.5" fill="#17395C"/>
+</svg>

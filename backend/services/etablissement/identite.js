@@ -1,3 +1,6 @@
+// Lit et met à jour l'identité, le logo et les réglages publics de chaque école.
+import { detecterType, normaliserType, TYPES_IMAGES, verifierFichier } from "../../utils/fichiers.js";
+import { contexteCourant } from "../../contexte/etablissement.js";
 import { ConfigurationEtablissement } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { verifierCouleur } from "../../../shared/couleurs.js";
@@ -9,35 +12,42 @@ import { horlogeDeLEcole } from "./horloge.js";
  * court, couleurs, logo, expéditeur des courriels, modèle de l'EDT du mois. Tout ce que Planner
  * affiche du nom de l'école passe par ici (courriels, agenda, PDF, écrans), au lieu de « HESTIM »
  * écrit en dur. Lecture gardée en mémoire ; tout changement la renouvelle.
- *
- * Une seule école par installation aujourd'hui : la clé du cache sera celle de l'établissement
- * quand il y en aura plusieurs (D-03 : tout état en mémoire est rangé par établissement).
  */
 
 // Valeurs d'une base qui n'aurait pas encore sa ligne (la migration 0055 la crée)
-const DEFAUT = { nom: "Planner", nom_court: "Planner", couleur_principale: "#1D4ED8", couleur_accent: "#0E7490", modele_edt: "planner", expediteur_nom: null, adresse_reponse: null, logo_type: null, logo_maj_le: null, pays_feries: null };
+const DEFAUT = {
+    nom: "Planner", nom_court: "Planner", couleur_principale: "#1D4ED8", couleur_accent: "#0E7490",
+    modele_edt: "planner", mode_affichage_resultats: "credits", expediteur_nom: null, adresse_reponse: null,
+    logo_type: null, logo_maj_le: null, pays_feries: null,
+};
 
 export const MODELES_EDT = ["planner", "hestim"];
-const TYPES_LOGO = ["image/png", "image/jpeg", "image/webp"];
+export const TYPES_LOGO = TYPES_IMAGES;
 export const TAILLE_LOGO_MAX = 512 * 1024;
 const COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-let cache = null;
+const cache = new WeakMap();
 
 /** Identité de l'école (objet simple, sans le logo). */
 export const identite = async () => {
-    if (!cache) {
-        const ligne = await ConfigurationEtablissement.findByPk(1);
-        cache = ligne ? ligne.get({ plain: true }) : { ...DEFAUT };
+    const ecole = contexteCourant();
+    let lecture = cache.get(ecole);
+    if (!lecture) {
+        lecture = ConfigurationEtablissement.findByPk(1).then((ligne) => ligne ? ligne.get({ plain: true }) : { ...DEFAUT });
+        cache.set(ecole, lecture);
     }
-    return cache;
+    try {
+        return await lecture;
+    } catch (erreur) {
+        if (cache.get(ecole) === lecture) cache.delete(ecole);
+        throw erreur;
+    }
 };
 
+const produitDe = (nomCourt) => nomCourt === "Planner" ? "Planner" : `${nomCourt} Planner`;
+
 /** Nom du produit tel que l'école le voit : « HESTIM Planner », « EMSI Planner ». */
-export const nomProduit = async () => {
-    const { nom_court: nomCourt } = await identite();
-    return nomCourt === "Planner" ? "Planner" : `${nomCourt} Planner`;
-};
+export const nomProduit = async () => produitDe((await identite()).nom_court);
 
 /** Ce que tout visiteur peut lire, avant même de se connecter (page de connexion, application). */
 export const identitePublique = async () => {
@@ -45,10 +55,11 @@ export const identitePublique = async () => {
     return {
         nom: i.nom,
         nom_court: i.nom_court,
-        produit: await nomProduit(),
+        produit: produitDe(i.nom_court),
         couleur_principale: i.couleur_principale,
         couleur_accent: i.couleur_accent,
         modele_edt: i.modele_edt,
+        mode_affichage_resultats: i.mode_affichage_resultats ?? DEFAUT.mode_affichage_resultats,
         // La version change avec le logo : les navigateurs et l'application rechargent l'image
         logo: i.logo_type ? { version: new Date(i.logo_maj_le ?? 0).getTime() } : null,
         // L'heure de l'école, changements d'heure compris (M-10) : le site et l'application ne
@@ -65,7 +76,7 @@ export const identiteComplete = async () => {
 
 /** Oublie la lecture gardée en mémoire (après une modification, et dans les tests). */
 export const oublierIdentite = () => {
-    cache = null;
+    cache.delete(contexteCourant());
 };
 
 const texte = (valeur, { min = 1, max, champ }) => {
@@ -88,12 +99,20 @@ export const modifierIdentite = async (donnees = {}) => {
     if ("expediteur_nom" in donnees) champs.expediteur_nom = donnees.expediteur_nom ? texte(donnees.expediteur_nom, { max: 100, champ: "Nom de l'expéditeur" }) : null;
     if ("adresse_reponse" in donnees) {
         const adresse = String(donnees.adresse_reponse ?? "").trim();
-        if (adresse && !COURRIEL.test(adresse)) throw new ErreurMetier("Adresse de réponse invalide", 400);
+        // 254 caractères au plus (RFC 5321), vérifiés avant l'expression
+        if (adresse && (adresse.length > 254 || !COURRIEL.test(adresse))) throw new ErreurMetier("Adresse de réponse invalide", 400);
         champs.adresse_reponse = adresse || null;
     }
     if ("modele_edt" in donnees) {
         if (!MODELES_EDT.includes(donnees.modele_edt)) throw new ErreurMetier(`Modèle d'EDT : ${MODELES_EDT.join(" ou ")}`, 400);
         champs.modele_edt = donnees.modele_edt;
+    }
+    if ("mode_affichage_resultats" in donnees) {
+        const mode = donnees.mode_affichage_resultats;
+        if (mode !== "credits" && mode !== "coefficients") {
+            throw new ErreurMetier("Choisissez Crédits ou Coefficients pour l’affichage des résultats.", 400, "MODE_AFFICHAGE_RESULTATS_INVALIDE");
+        }
+        champs.mode_affichage_resultats = mode;
     }
     if ("pays_feries" in donnees) {
         try {
@@ -108,14 +127,6 @@ export const modifierIdentite = async (donnees = {}) => {
     await ligne.update(champs);
     oublierIdentite();
     return identitePublique();
-};
-
-/** Type réel d'une image d'après ses premiers octets (jamais d'après son nom ni ce que dit le client). */
-const typeReel = (octets) => {
-    if (octets.length >= 8 && octets.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-    if (octets.length >= 3 && octets[0] === 0xff && octets[1] === 0xd8 && octets[2] === 0xff) return "image/jpeg";
-    if (octets.length >= 12 && octets.subarray(0, 4).toString("latin1") === "RIFF" && octets.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
-    return null;
 };
 
 /**
@@ -133,11 +144,11 @@ const dateSuivante = (precedente) => {
  * Remplace le logo. PNG, JPEG ou WebP, 512 Ko au plus. Le SVG est refusé : il peut contenir du
  * script, et un logo s'affiche sur toutes les pages.
  */
-export const enregistrerLogo = async (octets) => {
-    if (!Buffer.isBuffer(octets) || !octets.length) throw new ErreurMetier("Envoyez une image (PNG, JPEG ou WebP)", 400);
-    if (octets.length > TAILLE_LOGO_MAX) throw new ErreurMetier("Logo trop lourd : 512 Ko au plus", 413);
-    const type = typeReel(octets);
-    if (!TYPES_LOGO.includes(type)) throw new ErreurMetier("Format refusé : PNG, JPEG ou WebP seulement", 415);
+export const enregistrerLogo = async (octets, typeDeclare = "application/octet-stream") => {
+    const annonce = normaliserType(typeDeclare);
+    const typeReel = annonce === "application/octet-stream" ? detecterType(octets, TYPES_LOGO) : annonce;
+    const type = typeReel ?? TYPES_LOGO[0];
+    verifierFichier({ contenu: octets, type }, { types: TYPES_LOGO, tailleMax: TAILLE_LOGO_MAX, libelleTypes: "PNG, JPEG ou WebP", tailleLisible: "512 Ko" });
     const [ligne] = await ConfigurationEtablissement.findOrCreate({ where: { id: 1 }, defaults: { id: 1, ...DEFAUT } });
     await ligne.update({ logo: octets, logo_type: type, logo_maj_le: dateSuivante(ligne.logo_maj_le) });
     oublierIdentite();

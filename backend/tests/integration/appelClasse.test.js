@@ -107,9 +107,9 @@ describe("Historique de la classe", () => {
         expect(res.status).toBe(200);
         expect(res.headers["content-type"]).toContain("text/csv");
         const lignes = res.text.replace(/^\uFEFF/, "").trim().split("\r\n");
-        expect(lignes[0]).toMatch(/^Nom;Prénom;Présences;Retards;Absences;Taux \(%\);2026-09-07 \d\d:\d\d;2026-09-14/);
-        expect(lignes).toContain("Alami;Sara;1;1;0;100;P;R");
-        expect(lignes.find((l) => l.includes("Piège"))).toMatch(/^"'=HYPERLINK\(""x""\)";Piège;0;0;2;0;A;A$/);
+        expect(lignes[0]).toMatch(/^Nom;Prénom;Présences;Retards;Absences;Dont justifiées;Taux \(%\);2026-09-07 \d\d:\d\d;2026-09-14/);
+        expect(lignes).toContain("Alami;Sara;1;1;0;0;100;P;R");
+        expect(lignes.find((l) => l.includes("Piège"))).toMatch(/^"'=HYPERLINK\(""x""\)";Piège;0;0;2;0;0;A;A$/);
         expect(await JournalSecurite.count({ where: { evenement: "presences_exportees" } })).toBe(1);
     });
 

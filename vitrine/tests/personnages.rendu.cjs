@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 const racine = resolve(__dirname, '../dist');
-const pages = ['', 'comparer', 'applications/emploi-du-temps'];
+const pages = ['', 'comparer', 'applications/planification'];
 
 for (const langue of ['fr', 'en']) {
   test(`les personnages sont absents des pages construites en ${langue}`, () => {

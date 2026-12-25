@@ -1,0 +1,62 @@
+% Gabarit pandoc du cahier des charges (QUA-18). Il remplace le gabarit par défaut de pandoc, qui
+% demande des paquets (footnote, bookmark, lua-ul…) absents d'une installation MiKTeX de base.
+% Seuls des paquets présents sur le poste sont chargés ; XeLaTeX.
+\documentclass[$fontsize$,a4paper]{report}
+\usepackage{fontspec}
+\usepackage[$lang$]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{graphicx}
+\usepackage{fancyvrb}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=bleucdc,urlcolor=bleucdc,pdftitle={Planner : cahier des charges},pdfauthor={Équipe Planner}]{hyperref}
+\usepackage{url}
+\definecolor{bleucdc}{HTML}{1F3A5F}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\AtBeginEnvironment{longtable}{\small}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{bleucdc}}{\chaptername\ \thechapter}{10pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Planner · Cahier des charges}
+\fancyhead[R]{\small \leftmark}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small \thepage}\renewcommand{\headrulewidth}{0pt}}
+\floatplacement{figure}{H}
+\setcounter{secnumdepth}{3}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\def\fps@figure{H}
+\setkeys{Gin}{keepaspectratio}
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+\begin{document}
+$for(include-before)$
+$include-before$
+$endfor$
+$if(toc)$
+{
+\hypersetup{linkcolor=black}
+\setcounter{tocdepth}{$toc-depth$}
+\tableofcontents
+}
+$endif$
+$body$
+$for(include-after)$
+$include-after$
+$endfor$
+\end{document}

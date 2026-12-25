@@ -1,7 +1,9 @@
+// Rôle : routes des annonces (/api/annonces) : lire, publier, relancer, supprimer et joindre des fichiers aux annonces.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { enTetesTelechargement } from "../utils/fichiers.js";
+import { LIBELLE_TYPES_IMAGES_PDF, enTetesTelechargement } from "../utils/fichiers.js";
 import {
     TAILLE_MAX_PIECE,
     TYPES_PIECE,
@@ -23,7 +25,7 @@ import {
  *  - GET    /api/annonces                    mes annonces reçues et le nombre de non-lues
  *  - GET    /api/annonces/cibles             portées, publics, campus, filières et groupes que je peux viser
  *  - GET    /api/annonces/envoyees           annonces que j'ai envoyées (toutes pour l'administration), avec les lus
- *  - POST   /api/annonces                    { titre, corps, portee, id_cible, niveau, public, envoyer_email }
+ *  - POST   /api/annonces                    { titre, corps, portee, id_cible, niveau, public, envoyer_email, id_signature? }
  *  - GET    /api/annonces/:id                l'annonce (destinataire, auteur ou administration)
  *  - POST   /api/annonces/:id/lue            accusé de lecture
  *  - GET    /api/annonces/:id/lecteurs       qui a lu, qui n'a pas lu (auteur)
@@ -54,9 +56,9 @@ router.get("/envoyees", planification(async (req, res) => {
 }));
 
 router.post("/", planification(async (req, res) => {
-    const { titre, corps, portee, niveau, envoyer_email } = req.body ?? {};
+    const { titre, corps, portee, niveau, envoyer_email, id_signature } = req.body ?? {};
     const idCible = req.body?.id_cible === null || req.body?.id_cible === undefined ? null : Number(req.body.id_cible);
-    res.status(201).json(await publierAnnonce(req.user, { titre, corps, portee, id_cible: idCible, niveau, public: req.body?.public, envoyer_email }));
+    res.status(201).json(await publierAnnonce(req.user, { titre, corps, portee, id_cible: idCible, niveau, public: req.body?.public, envoyer_email, id_signature }));
 }));
 
 router.get("/:id", planification(async (req, res) => {
@@ -76,10 +78,15 @@ router.post("/:id/relancer", planification(async (req, res) => {
 }));
 
 // Corps brut limité à 5 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const corpsBrut = express.raw({ type: TYPES_PIECE, limit: TAILLE_MAX_PIECE + 1024 });
+const lirePiece = lireDepot({
+    types: TYPES_PIECE,
+    tailleMax: TAILLE_MAX_PIECE,
+    libelle: "pièce jointe de 5 Mo au plus",
+    messageTypeRefuse: `Fichier : ${LIBELLE_TYPES_IMAGES_PDF} seulement`,
+});
 router.put(
     "/:id/piece-jointe",
-    (req, res, next) => corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Pièce jointe : 5 Mo au plus" : "Fichier illisible" }) : next())),
+    lirePiece,
     planification(async (req, res) => {
         const contenu = Buffer.isBuffer(req.body) ? req.body : null;
         res.json(await deposerPieceJointe(req.user, idAnnonce(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));

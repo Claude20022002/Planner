@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Publier (maquette EDT-09)</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Fenêtre de publication : résumé par filière et par mois, mention de l'installation d'essai */
+.fond { min-height: 100vh; background: rgb(15 26 43 / 55%); display: grid; place-items: center; padding: 24px; }
+.fenetre { background: var(--blanc); border-radius: 1.25rem; max-width: 640px; width: 100%; padding: 22px 24px; display: grid; gap: 14px; box-shadow: var(--ombre-carte); }
+.fenetre h1 { margin: 0; font-size: 1.375rem; color: var(--bleu-nuit); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: start; padding: 8px; border-block-end: 1px solid var(--gris-trait); }
+th { color: var(--gris-texte); font-weight: 600; font-size: 0.82rem; }
+td.n { font-variant-numeric: tabular-nums; text-align: end; }
+.mention { background: var(--alerte-fond); color: var(--alerte); border-radius: var(--rayon-commande); padding: 10px 12px; font-weight: 600; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="fond">
+  <div class="fenetre" role="dialog" aria-modal="true" aria-labelledby="t">
+    <h1 id="t">Publier les changements de janvier</h1>
+    <table>
+      <caption class="visuellement-cache">Ce qui sera publié, par filière</caption>
+      <thead><tr><th scope="col">Filière</th><th scope="col">Mois</th><th scope="col" class="n">Séances</th><th scope="col" class="n">Enseignants</th><th scope="col" class="n">Étudiants</th></tr></thead>
+      <tbody>
+        <tr><td>Informatique</td><td>janvier</td><td class="n">2</td><td class="n">2</td><td class="n">62</td></tr>
+        <tr><td>Gestion</td><td>janvier</td><td class="n">1</td><td class="n">1</td><td class="n">45</td></tr>
+      </tbody>
+    </table>
+    <p class="aide" style="margin:0">Chaque enseignant reçoit un seul message avec la liste de ses changements. Aucun conflit ne reste.</p>
+    <p class="mention" role="note">Installation d'essai : personne ne recevra de courriel ni de notification sur son téléphone. Les notifications restent visibles dans Planner.</p>
+    <div class="actions">
+      <button class="btn">Garder sans publier</button>
+      <button class="btn plein">Publier 3 séances</button>
+    </div>
+  </div>
+</div>
+<aside class="note-maquette"><strong>Maquette EDT-09 (avenant nOS, § 4.8 et § 8), données fictives.</strong> La fenêtre de publication du plan d'EDT-09, avec la mention de l'installation d'essai (N7). <a href="index.html">Sommaire</a></aside>
+</body>
+</html>

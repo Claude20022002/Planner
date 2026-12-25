@@ -1,10 +1,13 @@
+// Rôle : retrouver les classes d'un compte à partir de ses services et séances.
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { Op } from "sequelize";
 import { Affectation, AppelSeance, Appartenir, Cours, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, Groupe, Salle } from "../../models/index.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { avecRoles } from "../habilitations/roles.js";
 import { STATUTS_ACTIFS, aujourdhui, minutes } from "./affectationRules.js";
 import { descendants } from "./groupes.js";
 import { peutGererFiliere } from "./droits.js";
-import { horairesSurPlage } from "./ramadan.js";
+import { seancesDeLEnseignant } from "./seancesDeLEnseignant.js";
 
 /**
  * Classes d'un enseignant : les couples (module, groupe) qu'il enseigne réellement, d'après
@@ -33,7 +36,7 @@ const decaler = (date, jours) => {
  *   séance en cours d'abord, puis par prochaine séance, puis par module et groupe
  */
 export const mesClasses = async (user, { jour = aujourdhui(), heure = heureCourante() } = {}) => {
-    if (user?.role !== "enseignant") return [];
+    if (!aDroit(await avecRoles(user), "presences.saisir")) return [];
 
     // 1. Services : enseignement → module (composante) et groupes
     const services = await EnseignementEnseignant.findAll({
@@ -54,12 +57,7 @@ export const mesClasses = async (user, { jour = aujourdhui(), heure = heureCoura
     // 2. Emploi du temps : séances de l'enseignant
     const seances = await Affectation.findAll({
         where: { id_user_enseignant: user.id_user, statut: STATUTS_ACTIFS, date_seance: { [Op.between]: [decaler(jour, -JOURS_AVANT), decaler(jour, JOURS_APRES)] } },
-        attributes: ["id_affectation", "id_cours", "id_groupe", "date_seance", "statut", "id_creneau", "id_salle"],
-        include: [
-            { model: Creneau, as: "creneau" },
-            { model: Salle, as: "salle", attributes: ["nom_salle"] },
-        ],
-        order: [["date_seance", "ASC"]],
+        attributes: ["id_cours", "id_groupe"],
     });
 
     // Couples (module, groupe) et leur provenance
@@ -76,12 +74,16 @@ export const mesClasses = async (user, { jour = aujourdhui(), heure = heureCoura
     if (!couples.size) return [];
 
     // Prochaine séance (ou séance en cours) par couple, aux horaires du jour (Ramadan compris)
-    const horaires = await horairesSurPlage(jour, decaler(jour, JOURS_APRES));
+    const seancesVisibles = await seancesDeLEnseignant({
+        idUser: user.id_user, du: jour, au: decaler(jour, JOURS_APRES),
+        include: [{ model: Creneau, as: "creneau" }, { model: Salle, as: "salle" }],
+    });
     const prochaine = new Map();
-    for (const s of seances) {
+    for (const s of seancesVisibles) {
+        if (!STATUTS_ACTIFS.includes(s.statut)) continue;
         const date = String(s.date_seance).slice(0, 10);
         if (date < jour) continue;
-        const creneau = horaires(s.creneau, date);
+        const creneau = s.creneau;
         const fin = String(creneau?.heure_fin ?? "23:59").slice(0, 5);
         if (date === jour && fin <= heure) continue;
         const cle = `${s.id_cours}:${s.id_groupe}`;

@@ -1,3 +1,4 @@
+// Rôle : lister les conventions et ouvrir les actions de l’étudiant et du personnel.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -26,6 +27,7 @@ import CarteConvention from './CarteConvention';
 import DialogueRefus from './DialogueRefus';
 import DialogueSuivi from './DialogueSuivi';
 import FormulaireConvention from './FormulaireConvention';
+import MonStage from './MonStage';
 
 /**
  * Conventions de stage (STA-02) : une page, deux usages. L'étudiant écrit sa convention, la dépose
@@ -49,6 +51,7 @@ export default function Conventions() {
   const [aSupprimer, setASupprimer] = useState(null);
   const [aRefuser, setARefuser] = useState(null);
   const [avecSuivi, setAvecSuivi] = useState(null);
+  const [avecMonStage, setAvecMonStage] = useState(null);
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -134,6 +137,8 @@ export default function Conventions() {
 
   /** Les actions d'une carte viennent du rôle et du statut ; le serveur tranche de toute façon. */
   const actionsDe = (convention) => {
+    // Vue limitée du référent hors filière : seul « Ouvrir Mon stage »
+    if (convention.role_vue === 'referent') return [];
     // Le suivi ne s'ouvre que sur une convention signée : avant, il n'y a rien à constater
     const suivre =
       convention.statut === 'signee'
@@ -231,8 +236,8 @@ export default function Conventions() {
 
       {!erreur && conventions && conventions.length === 0 && (
         <EmptyState
-          title={t('conventions.liste.aucun')}
-          description={estEtudiant ? t('conventions.liste.aucunDescription') : t('conventions.liste.aucun')}
+          title={user?.role === 'enseignant' ? t('conventions.liste.aucunAssigne') : t('conventions.liste.aucun')}
+          description={estEtudiant ? t('conventions.liste.aucunDescription') : user?.role === 'enseignant' ? t('conventions.liste.aucunAssigne') : t('conventions.liste.aucun')}
           actionLabel={estEtudiant ? t('conventions.liste.nouvelle') : undefined}
           onAction={estEtudiant ? () => setFormulaire({ convention: null }) : undefined}
         />
@@ -249,7 +254,8 @@ export default function Conventions() {
           </Typography>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.5 }}>
             {visibles.map((convention) => (
-              <CarteConvention key={convention.id} convention={convention} actions={actionsDe(convention)} personnel={personnel} />
+              <CarteConvention key={convention.id} convention={convention} actions={actionsDe(convention)} personnel={personnel}
+                onMonStage={(estEtudiant && convention.id_user_etudiant === user?.id_user) || convention.statut === 'signee' || convention.role_vue === 'referent' ? setAvecMonStage : undefined} />
             ))}
           </Box>
         </>
@@ -283,6 +289,7 @@ export default function Conventions() {
 
       {aRefuser && <DialogueRefus convention={aRefuser} onFermer={() => setARefuser(null)} onRefuser={refuser} />}
       {avecSuivi && <DialogueSuivi convention={avecSuivi} estAdmin={user?.role === 'admin'} onFermer={() => setAvecSuivi(null)} />}
+      {avecMonStage && <MonStage convention={avecMonStage} estEtudiant={estEtudiant} onFermer={() => setAvecMonStage(null)} />}
     </DashboardLayout>
   );
 }

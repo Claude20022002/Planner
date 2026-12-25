@@ -1,3 +1,4 @@
+// Rôle : préparer le problème à résoudre à partir de la période et des ressources de l'école.
 import { Op } from "sequelize";
 import {
     Affectation,
@@ -22,6 +23,7 @@ import { bornesSalle, evaluerCapaciteSalle, lireMargeSalle } from "../../plannin
 import { groupesLies, ligneesDe } from "../../planning/groupes.js";
 import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
+import { decrireExclusion, groupeVise } from "./preuvesGeneration.js";
 import { tousLesComptages } from "./comptagesFins.js";
 
 /**
@@ -100,16 +102,9 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         const composante = e.composante;
         const cours = composante.cours;
         const principal = e.services.find((s) => s.role === "principal" && s.statut_service === "accepte");
-        if (dejaPlanifies.has(e.id_enseignement)) {
-            exclus.push({ id_enseignement: e.id_enseignement, module: cours.nom_cours, type: composante.type, raison: "deja_planifie" });
-            continue;
-        }
-        if (!principal) {
-            exclus.push({ id_enseignement: e.id_enseignement, module: cours.nom_cours, type: composante.type, raison: "sans_enseignant" });
-            continue;
-        }
-        if (!e.groupes.length) {
-            exclus.push({ id_enseignement: e.id_enseignement, module: cours.nom_cours, type: composante.type, raison: "sans_groupe" });
+        const raison = dejaPlanifies.has(e.id_enseignement) ? "deja_planifie" : !principal ? "sans_enseignant" : !e.groupes.length ? "sans_groupe" : null;
+        if (raison) {
+            exclus.push(decrireExclusion(e, principal, raison));
             continue;
         }
         const enseignants = [...new Set([principal.id_user, ...e.services.filter((s) => s.role === "co_enseignant" && s.statut_service === "accepte").map((s) => s.id_user)])];
@@ -141,7 +136,13 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
                 distanciel: composante.modalite === "distanciel",
                 epinglee: false,
             });
-            index[id] = { id_enseignement: e.id_enseignement, id_cours: cours.id_cours, id_groupe: directs[0], id_user_enseignant: principal.id_user, heures_prevues: e.heures_prevues, semaine_debut: composante.semaine_debut, semaine_fin: composante.semaine_fin, seances_par_semaine: nombre, longueur: Math.max(1, Math.min(2, composante.creneaux_par_seance || 2)), module: cours.nom_cours, type: composante.type, distanciel: composante.modalite === "distanciel" };
+            index[id] = {
+                id_enseignement: e.id_enseignement, id_cours: cours.id_cours, id_groupe: directs[0], id_user_enseignant: principal.id_user,
+                heures_prevues: e.heures_prevues, semaine_debut: composante.semaine_debut, semaine_fin: composante.semaine_fin,
+                seances_par_semaine: nombre, longueur: Math.max(1, Math.min(2, composante.creneaux_par_seance || 2)),
+                module: cours.nom_cours, type: composante.type, distanciel: composante.modalite === "distanciel",
+                groupes: e.groupes.map(groupeVise),
+            };
             enseignants.forEach((x) => enseignantsUtilises.add(x));
             directs.forEach((x) => groupesUtilises.add(x));
         }
@@ -265,7 +266,8 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     return {
         periode,
         index,
-        exclus,
+        exclus: exclus.map(({ cibles, ...resume }) => resume),
+        exclusionsDetaillees: exclus, selectionVide: enseignements.length === 0,
         avertissements,
         probleme: {
             dureeSecondes,

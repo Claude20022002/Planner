@@ -19,6 +19,12 @@ const PAR_STATUT = {
 /** Clé de traduction d'une erreur. Jamais un code HTTP. */
 export const cleErreur = (status) => PAR_STATUT[status] || 'echecEnvoi';
 
+/** Les refus d'un fichier gardent le même message depuis le nouveau contrôle serveur. */
+export const cleErreurDepot = (statut) => {
+  if (statut === 400 || statut === 415) return 'refuse';
+  return statut === 409 || statut === 413 ? cleErreur(statut) : 'echecEnvoi';
+};
+
 /** Garde tous les champs déjà saisis et pose la clé d'erreur. */
 export const appliquerErreur = (saisie, status, cleForcee) => ({ ...saisie, erreur: cleForcee || cleErreur(status) });
 

@@ -1,9 +1,12 @@
+// Dépôt de fichiers de devoirs et garde de la migration associée.
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import sequelize from "../../config/db.js";
 import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-minio.js";
+import { remplacerRoles } from "../../services/habilitations/attribution.js";
 
 /**
  * COU-02, lot a : devoir fichier (MinIO, taille, signature, isolation, retard, note papier).
@@ -11,7 +14,6 @@ import { down as descendre0101 } from "../../migrations/0101-devoirs-fichier-min
  */
 
 const PDF = Buffer.from("%PDF-1.7\n%dossier-2099\n");
-const EXE = Buffer.from("MZ\x90\x00\x03\x00\x00\x00");
 const demain = () => new Date(Date.now() + 24 * 3600 * 1000).toISOString();
 
 let enseignant;
@@ -31,7 +33,7 @@ beforeAll(async () => {
     drapeauAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
     process.env.DEVOIRS_FICHIER_ACTIFS = "true";
     retirerConfiguration = configurerS3DeTest();
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
     const admin = await createUser("admin");
     enseignant = await createUser("enseignant");
     autreEnseignant = await createUser("enseignant");
@@ -89,6 +91,11 @@ describe("devoir fichier", () => {
     test("l'enseignant le crée dans sa classe ; un autre enseignant non", async () => {
         expect((await (await loginAs(autreEnseignant)).send("post", "/api/devoirs", corps())).status).toBe(403);
         expect((await (await loginAs(etudiant)).send("post", "/api/devoirs", corps())).status).toBe(403);
+        // ADM-01 (R87) : le rôle 4 lit, il ne donne pas
+        const admin = await createUser("admin");
+        const ped = await createUser("enseignant");
+        await remplacerRoles(admin, ped.id_user, { roles: ["resp_pedagogique"], portees: [{ role: "resp_pedagogique", type: "ecole" }] });
+        expect((await (await loginAs(ped)).send("post", "/api/devoirs", corps())).status).toBe(403);
         const res = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
         expect(res.status).toBe(201);
         expect(res.body.devoir).toMatchObject({ titre: "Dossier 2099", type: "fichier", id_cours: fixture.cours.id_cours });
@@ -100,9 +107,10 @@ describe("devoir fichier", () => {
 
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, EXE, "application/pdf", "piege.pdf")).status).toBe(415);
-        const trop = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 - PDF.length + 1)]);
-        expect((await deposer(prof, `/api/devoirs/${idDevoir}/enonce`, trop)).status).toBe(413);
+        const eleve = await loginAs(etudiant);
+        const tailleMax = 20 * 1024 * 1024;
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, "/api/devoirs/" + idDevoir + "/enonce", contenu, type, nom), { tailleMax });
+        await verifierRefusDepot((contenu, type, nom) => deposer(eleve, "/api/devoirs/" + idDevoir + "/copie", contenu, type, nom), { tailleMax });
         expect(await FichierDevoir.count({ where: { id_devoir: idDevoir } })).toBe(0);
     });
 

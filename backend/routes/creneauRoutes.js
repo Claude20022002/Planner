@@ -1,3 +1,4 @@
+// Rôle : routes des créneaux (/api/creneaux) : lire les créneaux et permettre à l'administration de les créer, modifier ou supprimer.
 import express from "express";
 import {
     getAllCreneaux,
@@ -8,12 +9,12 @@ import {
 } from "../controllers/index.js";
 import {
     authenticateToken,
-    requireAdmin,
     asyncHandler,
     validateCreneauCreation,
     validateCreneauUpdate,
     handleValidationErrors,
 } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 
 const router = express.Router();
 
@@ -23,30 +24,33 @@ router.get("/", authenticateToken, asyncHandler(getAllCreneaux));
 // 🔍 Récupérer un créneau par ID (Tous les utilisateurs authentifiés)
 router.get("/:id", authenticateToken, asyncHandler(getCreneauById));
 
-// ➕ Créer un créneau (Admin seulement — les enseignants choisissent parmi les créneaux existants)
+// ⏕ Écriture : responsable de planification à portée école (ADM-01, R69 à R71 ; les enseignants
+// choisissent parmi les créneaux existants). Une portée plus étroite reçoit 403, sans portée sur
+// un créneau : le droit de calendrier s'entend à l'échelle de l'école.
+const ecriture = exigerDroit("calendrier.ecrire");
 router.post(
     "/",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     validateCreneauCreation,
     handleValidationErrors,
     asyncHandler(createCreneau)
 );
 
-// ✏️ Mettre à jour un créneau (Admin seulement)
+// ✏️ Mettre à jour un créneau (responsable de planification à portée école)
 router.put(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     validateCreneauUpdate,
     asyncHandler(updateCreneau)
 );
 
-// 🗑️ Supprimer un créneau (Admin seulement)
+// 🗑️ Supprimer un créneau (responsable de planification à portée école)
 router.delete(
     "/:id",
     authenticateToken,
-    requireAdmin,
+    ecriture,
     asyncHandler(deleteCreneau)
 );
 

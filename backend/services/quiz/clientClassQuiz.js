@@ -50,6 +50,7 @@ let client = async (chemin, corps = null) => {
             headers: texte === null ? entetes : { ...entetes, "Content-Type": "application/json" },
             ...(texte === null ? {} : { body: texte }),
             signal: AbortSignal.timeout(texte === null ? 8000 : 15000),
+            redirect: "error",
         });
     } catch {
         throw new ErreurMetier("Le service de quiz est injoignable", 502);

@@ -1,4 +1,6 @@
+// Rôle : routes de la bibliothèque (/api/bibliotheque) : lister, déposer, télécharger, modérer et noter les documents.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
@@ -66,14 +68,7 @@ router.get("/documents/:uid/telechargement", planification(async (req, res) => {
 }));
 
 // ── Dépôt ──────────────────────────────────────────────────────────────
-// Corps brut limité à 20 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const corpsBrut = express.raw({ type: TYPES_FICHIER_DOCUMENT, limit: TAILLE_MAX_DOCUMENT + 1024 });
-const lireCorps = (req, res, next) =>
-    corpsBrut(req, res, (err) => {
-        if (!err) return next();
-        const trop = err.status === 413;
-        return res.status(trop ? 413 : 400).json({ message: trop ? "Document : 20 Mo au plus" : "Fichier illisible", code: trop ? "TROP_VOLUMINEUX" : "REQUETE_INVALIDE" });
-    });
+const lireCorps = lireDepot({ types: TYPES_FICHIER_DOCUMENT, tailleMax: TAILLE_MAX_DOCUMENT, libelle: "document de 20 Mo au plus" });
 
 router.post(
     "/documents",

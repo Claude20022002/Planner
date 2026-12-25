@@ -140,7 +140,7 @@ flowchart LR
 | API Planner | [`backend/`](backend) | Node.js 22, Express 4, Sequelize 6, MySQL 8.4, migrations Umzug, Jest 30 |
 | Site | [`frontend/`](frontend) | React 19, MUI 7, Vite 7, i18next (français, anglais), Playwright |
 | Solveur | [`solver/`](solver) | Java 21, Spring Boot 4.1, Timefold Solver 1.35 |
-| Application mobile | [`mobile/`](mobile) | Expo SDK 57, Expo Router, React Native 0.86 |
+| Application mobile | [`mobile/`](mobile) | Expo SDK 58, Expo Router, React Native 0.88 |
 | Code partagé | [`shared/`](shared) | Logique des séances, quiz, jeux, couleurs, interrupteurs de fonctions |
 | Déploiement | [`deploy/`](deploy), [`docker-compose.yml`](docker-compose.yml) | Docker Compose, Caddy, nginx, scripts de mise en ligne et de sauvegarde |
 | Bibliothèque | dépôt voisin `../StudyLib` | Laravel 13, Livewire 4 |
@@ -241,7 +241,8 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 Les autres variables sont facultatives : `JWT_PRIVATE_KEY` (clé éphémère sans elle), `SOLVER_URL` et
 `SOLVER_TOKEN` (sans elles, pas de génération automatique), `SMTP_*` (sans compte, les courriels sont
 écrits dans le journal), `IA_*` (sans clé, la génération de quiz est masquée), `S3_*` (sans clé, la
-Bibliothèque répond « pas encore configurée »), `STUDYLIB_API_URL` (par défaut le réseau Docker) et
+Bibliothèque répond « pas encore configurée »), `STUDYLIB_API_URL` (par défaut le réseau Docker),
+`SUPPORTS_COURS_STOCKAGE` (fichiers des supports de cours : `studylib` par défaut) et
 `EXPO_ACCESS_TOKEN` (notifications push). [`backend/.env.example`](backend/.env.example) dit ce que
 fait chacune.
 
@@ -451,4 +452,4 @@ Le pas à pas, les secrets à préparer et le retour arrière sont dans [`DEPLOI
 - Terminal Quest (MIT), pour les défis du terminal Linux ;
 - ClassQuiz (MPL 2.0, voir le [FORK.md](https://github.com/Claude20022002/ClassQuiz/blob/hestim/FORK.md)).
 
-Licence du projet : à définir par l'équipe.
+Licence du projet : tous droits réservés, voir [LICENSE](LICENSE).

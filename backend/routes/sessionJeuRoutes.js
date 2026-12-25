@@ -1,5 +1,7 @@
+// Rôle : routes des sessions de jeu (/api/sessions-jeu) : lancer, suivre, piloter, rejoindre et répondre aux sessions de jeu en classe.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { changerDefi, ecarterProposition, jouerCommande, jouerProgrammeClasse, lancerSession, sessionsOuvertes, suiviSession, terminerSession } from "../services/jeux/sessions.js";
@@ -27,6 +29,9 @@ import { proposer, rejoindreSession, vueEtudiant } from "../services/jeux/sessio
  */
 const router = express.Router();
 router.use(authenticateToken);
+// Droit nommé (ADM-01, annexe R312 à R322) : enseignant, intervenant, étudiant. Qui anime et qui
+// rejoint se décide dans les services (l'élève ne lit que sa session, l'animateur que les siennes).
+router.use(exigerDroit("jeux.jouer"));
 
 // Relire le tableau toutes les 3 s pendant 15 min : 300 requêtes ; la limite laisse de la marge
 router.use(

@@ -5,7 +5,7 @@ import app from "../../app.js";
 import sequelize from "../../config/db.js";
 import { closeDatabase, createUser, PASSWORD, resetDatabase } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Cours, DocumentBibliotheque, Filiere, NoteDocument, TelechargementDocument } from "../../models/index.js";
+import { ConfigurationEtablissement, Cours, DocumentBibliotheque, Filiere, NoteDocument, TelechargementDocument } from "../../models/index.js";
 import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { migrateurPour } from "../../migrations/migrator.js";
 import { dansEtablissement, etablissementParDefaut } from "../../contexte/etablissement.js";
@@ -80,6 +80,8 @@ beforeAll(async () => {
     await migrateurPour(connexionB).up();
 
     ecoleB = creerEtablissement("b", connexionB);
+    // resetDatabase ouvre la Bibliothèque dans A seulement. Les migrations la laissent fermée dans B.
+    await dansB(() => ConfigurationEtablissement.update({ bibliotheque_active: true }, { where: { id: 1 } }));
     enregistrerEtablissement(HOTE_A, etablissementParDefaut());
     enregistrerEtablissement(HOTE_B, ecoleB);
 
@@ -115,6 +117,19 @@ beforeEach(async () => {
 });
 
 afterEach(() => faux?.retirer());
+
+test("la Bibliothèque fermée dans B reste ouverte dans A", async () => {
+    const liste = "/api/bibliotheque/documents";
+    const statutAAvant = (await comptes.A.etudiant.get(liste)).status;
+    await dansB(() => ConfigurationEtablissement.update({ bibliotheque_active: false }, { where: { id: 1 } }));
+    try {
+        expect(statutAAvant).toBe(200);
+        expect((await comptes.B.etudiant.get(liste)).status).toBe(503);
+        expect((await comptes.A.etudiant.get(liste)).status).toBe(200);
+    } finally {
+        await dansB(() => ConfigurationEtablissement.update({ bibliotheque_active: true }, { where: { id: 1 } }));
+    }
+});
 
 describe("dépôt et liste", () => {
     test("chaque école écrit dans sa base et sous son préfixe ; aucune liste ne voit l'autre", async () => {

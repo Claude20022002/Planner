@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Annonce, AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, Notification, Periode, ResponsableFiliere } from "../../models/index.js";
@@ -34,7 +35,7 @@ beforeAll(async () => {
     etudiantTp = await createUser("etudiant");
     etranger = await createUser("etudiant");
     fixture = await createPlanningFixture({ admin, enseignant, etudiant });
-    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
+    tp = await Groupe.create({ nom_groupe: "TP1", niveau: "3A", effectif: 12, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere, id_groupe_parent: fixture.groupe.id_groupe, type_groupe: "tp" });
     await Appartenir.bulkCreate([
         { id_user_etudiant: etudiantTp.id_user, id_groupe: tp.id_groupe },
         { id_user_etudiant: etranger.id_user, id_groupe: fixture.autreGroupe.id_groupe },
@@ -101,7 +102,7 @@ describe("Publier", () => {
         expect((await (await loginAs(etudiant)).send("post", "/api/annonces", { titre: "x", corps: "y", portee: "etablissement" })).status).toBe(403);
         const adm = await loginAs(admin);
         expect((await adm.send("post", "/api/annonces", { titre: " ", corps: "y", portee: "etablissement" })).status).toBe(400);
-        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: "2026-2027", id_filiere: fixture.filiere.id_filiere });
+        const vide = await Groupe.create({ nom_groupe: "VIDE", niveau: "5A", effectif: 0, annee_scolaire: fixture.groupe.annee_scolaire, id_filiere: fixture.filiere.id_filiere });
         expect((await adm.send("post", "/api/annonces", { titre: "x", corps: "y", portee: "groupe", id_cible: vide.id_groupe })).status).toBe(422);
     });
 
@@ -174,8 +175,11 @@ describe("Pièce jointe", () => {
 
     test("refus : autre type, contenu qui ne correspond pas, autre auteur", async () => {
         const prof = await loginAs(enseignant);
-        expect((await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain")).status).toBe(415);
-        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(415);
+        const typeRefuse = await deposer(prof, idAnnonceGroupe, Buffer.from("bonjour"), "text/plain");
+        expect(typeRefuse.status).toBe(400);
+        expect(typeRefuse.body.message).toBe("Fichier : PDF, PNG, JPEG ou WebP seulement");
+        expect((await deposer(prof, idAnnonceGroupe, PDF, "image/png", "faux.png")).status).toBe(400);
+        await verifierRefusDepot((contenu, type, nom) => deposer(prof, idAnnonceGroupe, contenu, type, nom), { tailleMax: 5 * 1024 * 1024 });
         expect((await deposer(await loginAs(autreEnseignant), idAnnonceGroupe, PDF, "application/pdf")).status).toBe(403);
     });
 });

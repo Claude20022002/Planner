@@ -1,72 +1,105 @@
-import { Pressable, Text, View } from 'react-native';
+// Rôle : carte d'une séance du Planning (avenant 2, § 10) : teinte légère de la couleur du cours, cours, lieu et enseignant, heures à droite ; l'état seulement s'il sort de l'ordinaire. Pour l'enseignant, un bouton ouvre les actions de la séance (MOB-16, lot 1b) sans changer le parcours étudiant : il est à côté de la zone touchable de la carte, dans la même rangée et le même cadre, pour que le lecteur d'écran l'atteigne.
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { estChangee } from '../../../shared/session.js';
-import { couleurStatut, creerStyles, lineColor, useTheme } from '../theme';
+import { useAuth } from '../auth/AuthContext';
+import ActionsSeance from '../enseignant/seance/ActionsSeance';
+import { textesSeance, titreSeance } from '../enseignant/seance/textes';
+import { deA, heure } from '../quand';
+import useMaintenant from '../hooks/useMaintenant';
+import { CIBLE_TACTILE, couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import Icone from '../ui/Icone';
+import { estEnCours, lieuSeance } from './lieu';
 
 /**
- * Séance en carte d'agenda : barre de la couleur du cours à gauche, heures de début et de fin,
- * cours et type (sur deux lignes si besoin), salle et campus, puis enseignant en dessous pour ne pas
- * rogner le titre ; le statut n'apparaît à droite que s'il sort de l'ordinaire.
+ * La séance en cours est cernée de la couleur d'action et porte une pastille « En cours » ; une
+ * séance annulée est barrée et pâlie. `groupee` : une ligne d'un Groupe (accueil), qui porte l'arrondi et les filets ;
+ * la pastille dit seule « En cours », et la teinte du cours est plus légère pour laisser la vedette en premier (avenant 5,
+ * § 3.3). Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
-export default function CarteSeance({ seance: s, onPress }) {
-  const { t } = useTranslation();
+/** Opacité de la teinte du cours, en hexadécimal : plus légère dans un Groupe de l'accueil, où la vedette doit dominer */
+const teinte = (annule, sombre, groupee) => {
+  if (annule) return groupee ? '0A' : '14';
+  if (groupee) return sombre ? '1A' : '0C';
+  return sombre ? '33' : '18';
+};
+
+export default function CarteSeance({ seance: s, onPress, groupee = false }) {
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const styles = useStyles();
+  const { couleurs } = theme;
+  const { role } = useAuth() ?? {};
+  const enseignant = role === 'enseignant';
+  const tx = textesSeance(i18n.language);
+  const [actions, setActions] = useState(false);
   const annule = s.status === 'annule';
   const special = estChangee(s.status);
-  const lieu = s.distanciel ? [t('app.distanciel'), s.mention].filter(Boolean).join(' · ') : [s.room, s.building].filter(Boolean).join(' · ');
+  const enCours = estEnCours(s, useMaintenant([s]));
+  const lieu = lieuSeance(s, t);
+  // Le cadre (teinte, filet, arrondi) porte la rangée ; la marge intérieure est dans la zone touchable de la carte
+  const cadre = groupee ? '' : `mx-4 mb-2 rounded-petit border ${enCours ? 'border-accent' : 'border-transparent'}`;
+  const marge = groupee ? 'px-4 py-3' : 'p-3';
+  const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
-    <Pressable
+    <>
+    <View className={`flex-row items-center ${cadre}`} style={{ borderCurve: 'continuous', backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}>
+    <Appui
       onPress={onPress}
-      style={({ pressed }) => [styles.carte, pressed && styles.presse]}
       accessibilityRole="button"
-      accessibilityLabel={`${s.startLabel}–${s.endLabel}, ${s.course}${s.courseType ? ` ${s.courseType}` : ''}, ${lieu}${s.teacher ? `, ${s.teacher}` : ''}${special ? `, ${t(`status.${s.status}`)}` : ''}`}
+      accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.courseType ? `, ${s.courseType}` : ''}${lieu ? `, ${lieu}` : ''}${s.teacher ? `, ${s.teacher}` : ''}${etat ? `, ${etat}` : ''}`}
+      exterieur="flex-1"
+      className={`min-h-[72px] flex-row items-center gap-3 ${marge}`}
     >
-      <View style={[styles.barre, { backgroundColor: lineColor(s.courseCode) }, annule && styles.attenue]} />
-      <View style={styles.heures}>
-        <Text style={[styles.debut, annule && styles.barreTexte]}>{s.startLabel}</Text>
-        <Text style={styles.fin}>{s.endLabel}</Text>
-      </View>
-      <View style={styles.centre}>
-        <Text style={[styles.cours, annule && styles.barreTexte]} numberOfLines={2}>
+      <View className="flex-1 gap-1">
+        <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
           {s.course}
-          {s.courseType ? <Text style={styles.type}>  {s.courseType}</Text> : null}
         </Text>
-        <Text style={styles.lieu} numberOfLines={1}>{lieu}</Text>
-        {s.teacher ? <Text style={styles.enseignant} numberOfLines={1}>{s.teacher}</Text> : null}
+        {s.courseType ? <Text className="font-texte text-sm text-lettre-attenuee">{s.courseType}</Text> : null}
+        {lieu ? <Ligne icone={MapPin} texte={lieu} couleur={couleurs.lettreAttenuee} /> : null}
+        {s.teacher ? <Ligne icone={UserRound} texte={s.teacher} couleur={couleurs.lettreAttenuee} /> : null}
       </View>
-      {special ? (
-        <View style={styles.droite}>
-          <Text style={[styles.statut, { color: couleurStatut(theme, s.status) }]}>{t(`status.${s.status}`)}</Text>
-        </View>
+      {/* Heures à droite (chef, 9 déc.), l'état éventuel dessous */}
+      <View className="items-end self-start gap-1">
+        <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{heure(s.startLabel, i18n.language)}</Text>
+        <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{heure(s.endLabel, i18n.language)}</Text>
+        {etat ? (
+          <View className={special ? 'mt-1 rounded-pilule px-2 py-1' : 'mt-1 rounded-pilule bg-accent px-2 py-1'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
+            <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>
+              {etat}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </Appui>
+      {/* Actions de la séance (MOB-16, lot 1b) : un bouton nommé, à côté de la zone de la carte et non dedans (M1) */}
+      {enseignant ? (
+        <Appui
+          onPress={() => setActions(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${tx.actions}, ${titreSeance(s)}`}
+          style={{ width: CIBLE_TACTILE, height: CIBLE_TACTILE }}
+          className="items-center justify-center rounded-pilule"
+          exterieur="me-1"
+        >
+          <Icone de={EllipsisVertical} taille={20} couleur={couleurs.lettreAttenuee} />
+        </Appui>
       ) : null}
-    </Pressable>
+    </View>
+    {enseignant && actions ? <ActionsSeance seance={s} fermer={() => setActions(false)} /> : null}
+    </>
   );
 }
 
-const useStyles = creerStyles((t) => ({
-  carte: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 64,
-    paddingRight: 14,
-    backgroundColor: t.couleurs.cellule,
-    borderBottomWidth: 1,
-    borderBottomColor: t.couleurs.filet,
-  },
-  presse: { opacity: 0.7 },
-  barre: { alignSelf: 'stretch', width: 5 },
-  attenue: { opacity: 0.35 },
-  heures: { width: 56, paddingVertical: 10 },
-  debut: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 14, fontVariant: ['tabular-nums'] },
-  fin: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, fontVariant: ['tabular-nums'], marginTop: 2 },
-  centre: { flex: 1, paddingVertical: 10 },
-  cours: { color: t.couleurs.lettre, fontFamily: t.polices.texteGras, fontSize: 16 },
-  type: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13 },
-  lieu: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 13, marginTop: 2 },
-  droite: { alignItems: 'flex-end' },
-  statut: { fontFamily: t.polices.texteGras, fontSize: 12 },
-  enseignant: { color: t.couleurs.lettreAttenuee, fontFamily: t.polices.texte, fontSize: 12, marginTop: 2 },
-  barreTexte: { textDecorationLine: 'line-through', color: t.couleurs.lettreAttenuee },
-}));
+function Ligne({ icone, texte, couleur }) {
+  return (
+    <View className="flex-row items-center gap-1">
+      <Icone de={icone} taille={14} couleur={couleur} />
+      <Text className="flex-1 font-texte text-sm text-lettre-attenuee" numberOfLines={1}>{texte}</Text>
+    </View>
+  );
+}

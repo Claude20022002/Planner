@@ -1,4 +1,6 @@
+// Point d’entrée des fixtures d’intégration, des clients API de test et du reset de la base.
 import request from "supertest";
+import { anneeScolaire, dateSeanceDeLaFixture } from "./calendrierEssai.js";
 import app from "../../../app.js";
 import sequelize from "../../../config/db.js";
 import {
@@ -16,38 +18,19 @@ import {
 } from "../../../models/index.js";
 import { hashPassword } from "../../../utils/passwordHelper.js";
 import { resetRateLimiters } from "../../../middleware/rateLimiterMiddleware.js";
-import { runMigrations } from "../../../migrations/migrator.js";
+import { remettreBaseAZero } from "./remiseAZeroBase.js";
 import { oublierIdentite } from "../../../services/etablissement/identite.js";
 
 export const PASSWORD = "Hestim@2026";
 
-/**
- * Vide la base puis la reconstruit par les migrations versionnées : les tests
- * valident ainsi le même schéma que la production. Refuse de s'exécuter hors
- * d'une base de test, pour qu'une mauvaise configuration ne puisse jamais vider une vraie base.
- * Les migrations ne créent plus aucun campus dans une base sans comptes (PLA-03) : les deux campus
- * fictifs des tests sont créés ici. Avec { neuve: true }, la base reste telle que les migrations
- * la laissent.
- */
+// Les migrations ne créent pas de campus sur une installation neuve (PLA-03).
 export const CAMPUS_DE_TEST = [
     { code: "N", nom: "Campus Nord" },
     { code: "S", nom: "Campus Sud" },
 ];
 
-export const resetDatabase = async ({ neuve = false } = {}) => {
-    const dbName = sequelize.getDatabaseName();
-    if (!dbName?.endsWith("_test")) {
-        throw new Error(`Refus de réinitialiser "${dbName}" : seule une base *_test est autorisée`);
-    }
-    const [tables] = await sequelize.query(
-        "SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
-    );
-    await sequelize.query("SET FOREIGN_KEY_CHECKS = 0");
-    for (const { name } of tables) {
-        await sequelize.query(`DROP TABLE IF EXISTS \`${name}\``);
-    }
-    await sequelize.query("SET FOREIGN_KEY_CHECKS = 1");
-    await runMigrations();
+export const resetDatabase = async ({ neuve = false, reconstruire = false } = {}) => {
+    await remettreBaseAZero({ reconstruire: neuve || reconstruire });
     oublierIdentite();
     resetRateLimiters();
     if (neuve) return;
@@ -65,16 +48,18 @@ export const resetDatabase = async ({ neuve = false } = {}) => {
 export const closeDatabase = () => sequelize.close();
 
 let userCounter = 0;
+let jeuCounter = 0;
 
 /**
  * Crée un compte (et son profil enseignant/étudiant) avec le mot de passe de test.
  */
 export const createUser = async (role, overrides = {}) => {
-    userCounter += 1;
+    const numero = ++userCounter;
+    // Le compteur ne doit pas être relu après un await.
     const user = await Users.create({
-        nom: `Nom${userCounter}`,
-        prenom: `Prenom${userCounter}`,
-        email: `${role}${userCounter}@hestim.test`,
+        nom: `Nom${numero}`,
+        prenom: `Prenom${numero}`,
+        email: `${role}${numero}@hestim.test`,
         role,
         actif: true,
         password_hash: await hashPassword(PASSWORD),
@@ -85,7 +70,7 @@ export const createUser = async (role, overrides = {}) => {
         await Enseignant.create({ id_user: user.id_user, specialite: "Informatique", departement: "Informatique" });
     }
     if (role === "etudiant") {
-        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + userCounter}`, niveau: "3A" });
+        await Etudiant.create({ id_user: user.id_user, numero_etudiant: `E${1000 + numero}`, niveau: "3A" });
     }
     return user;
 };
@@ -129,27 +114,30 @@ export const anonymous = () => request(app);
  * une salle, un créneau, un cours et une séance pour l'enseignant fourni.
  */
 export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}) => {
+    const numero = ++jeuCounter;
+    // Le compteur ne doit pas être relu après un await.
     const scoped = (Model, data) => Model.create(data);
+    const dateSeance = dateSeanceDeLaFixture();
 
-    const filiere = await scoped(Filiere, { code_filiere: `IIA${userCounter}`, nom_filiere: "Informatique & IA" });
+    const filiere = await scoped(Filiere, { code_filiere: `IIA${numero}`, nom_filiere: "Informatique & IA" });
     const groupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3A-${userCounter}`,
+        nom_groupe: `IIA-3A-${numero}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     const autreGroupe = await scoped(Groupe, {
-        nom_groupe: `IIA-3B-${userCounter}`,
+        nom_groupe: `IIA-3B-${numero}`,
         niveau: "3A",
         effectif: 25,
-        annee_scolaire: "2026-2027",
+        annee_scolaire: anneeScolaire(dateSeance),
         id_filiere: filiere.id_filiere,
     });
     // Campus Nord : créé par resetDatabase
     const nord = await Campus.findOne({ where: { code: "N" } });
     const salle = await scoped(Salle, {
-        nom_salle: `N-10${userCounter}`,
+        nom_salle: `N-10${numero}`,
         type_salle: "Salle de cours",
         capacite: 40,
         id_campus: nord.id_campus,
@@ -161,7 +149,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
         duree_minutes: 105,
     });
     const cours = await scoped(Cours, {
-        code_cours: `INF${userCounter}`,
+        code_cours: `INF${numero}`,
         nom_cours: "Algorithmique",
         niveau: "3A",
         volume_horaire: 30,
@@ -173,7 +161,7 @@ export const createPlanningFixture = async ({ admin, enseignant, etudiant } = {}
     let affectation = null;
     if (enseignant) {
         affectation = await scoped(Affectation, {
-            date_seance: "2027-01-04", // un lundi
+            date_seance: dateSeance,
             statut: "planifie",
             id_cours: cours.id_cours,
             id_groupe: groupe.id_groupe,

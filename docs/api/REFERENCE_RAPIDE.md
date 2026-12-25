@@ -111,6 +111,20 @@ PUT    /api/affectations/:id
 DELETE /api/affectations/:id
 ```
 
+Pour un compte enseignant, `GET /api/affectations/enseignant/:id_enseignant` utilise
+`date_from` et `date_to`. `GET /api/emplois-du-temps/enseignant/:id` utilise
+`date_debut` et `date_fin`. Sans date de début, les deux routes utilisent les
+dates inclusives de l’année scolaire en cours. Le serveur choisit l’année
+marquée active, puis l’année qui contient la date du jour si aucune année
+n’est active. Sans année en cours, la liste est vide.
+
+`POST /api/affectations` renvoie HTTP 201 après l’enregistrement de la séance.
+Le champ `publication` indique l’issue de la mise à jour de l’emploi du temps publié.
+
+- `faite` quand la séance figure dans le mois publié.
+- `sans_objet` quand le mois n’a pas été publié pour les classes de la séance.
+- `echec` quand la publication a échoué. La séance reste enregistrée et aucune alerte de création n’est envoyée.
+
 ### Demandes de Report
 
 ```
@@ -145,6 +159,7 @@ GET    /api/notifications/user/:id_user
 GET    /api/notifications/user/:id_user/non-lues
 POST   /api/notifications
 PUT    /api/notifications/:id
+PATCH  /api/notifications/lire
 PATCH  /api/notifications/:id/lire
 DELETE /api/notifications/:id
 ```

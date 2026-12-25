@@ -24,6 +24,8 @@
 - **Bibliothèque reconstruite, socle (BIB-05, branche `feat/bib-05-modele-stockage`)** : migration 0087 (`DocumentsBibliotheque` avec `uid`, `NotesDocuments`, `TelechargementsDocuments` sans IP), modèles dans `models/bibliotheque.js` ; `services/bibliotheque/` : `fichiers.js` (PDF, DOC, DOCX, PPT, PPTX, 20 Mo, signature du contenu), `stockage.js` (MinIO par `@aws-sdk/client-s3`, seau `planner`, clé `ecoles/<école>/bibliotheque/<uid>`, liens signés de 5 minutes, toute clé hors de l'école refusée), `documents.js` (service interne, sans route). Variables `S3_*` facultatives ; sans clé, 503. [Conception](../../conception/bibliotheque/bib-05-modele-stockage.md).
 - **Isolation** : StudyLib n'existe aujourd'hui que pour HESTIM. Les canaux I-4 (jetons sans école) et I-5 (une seule base et un seul seau) restent ouverts. **Une seconde école n'a pas de Bibliothèque** jusqu'à BIB-02.
 
+- **Liens de l'école (S3, version C)** : liste HTTPS filtrée par public, gestion sur le site par droit ADM-01 et consultation authentifiée par établissement. Contrat dans [l'API de la Bibliothèque](../../api/bibliotheque.md#liens-de-lécole-s3). La migration 0114 ajoute une table vide. L'application les lit par `GET /api/bibliotheque/liens` en tête de la Bibliothèque (section 14 de [mob-ab-c](../../conception/application/mob-ab-c-bibliotheque-stage.md)).
+
 ## Fonctions
 
 | ID | Fonction | Ancien nom | Étape | Taille | Dépend de | État |
@@ -34,7 +36,8 @@
 | BIB-04 | Quiz généré par l'IA à partir d'un document de la Bibliothèque | IA-6 | 3 | M | QJE-07 | à faire |
 | BIB-05 | Modèle et stockage (lots B1, B2) : documents, notes, téléchargements, avec `uid` ; fichiers dans MinIO par `@aws-sdk/client-s3`, rangés par école ; liens signés | — | 3 | M + M | — | à faire : session Claude « BIB » ([fiche](../missions/bib-reconstruction.md)) ; migration 0087 réservée ; plan au chef |
 | BIB-06 | API des documents (lot B3) : liste, filtres, recherche, dépôt, modération, note, téléchargement ; contrat d'API d'abord | — | 3 | L | BIB-05 | **livré** le 6 déc., branche `feat/bib-06-api-documents`, en attente de fusion : contrat [docs/api/bibliotheque.md](../../api/bibliotheque.md) écrit et commité seul d'abord, puis `backend/routes/bibliothequeRoutes.js` monté sur `/api/bibliotheque` (9 routes) et 25 tests d'intégration, dont un test à deux écoles sur chaque route ; aucune migration, le numéro 0107 reste libre |
-| BIB-07 | Espace de cours sur le service interne (lot B5) : `services/cours/studylib.js` disparaît | — | 3 | M | BIB-06 | à faire : session « BIB » ; plan au coordinateur |
+| BIB-07a | Supports de cours par le service interne sur une installation neuve sans StudyLib (lot B5) | — | 3 | M | BIB-06 | plan visé le 11 déc. ([conception](../../conception/bibliotheque/bib-07-cours-service-interne.md)) ; contrat ([espace-cours.md](../../api/espace-cours.md)), chemin natif, reprise du téléchargement sur le site, recette sur MinIO et borne de 2 dépôts natifs en cours faits ; délai natif (120 s d'inactivité, 600 s au total) codé le 12 déc., à relire et à vérifier sur le trajet de recette ; réglage `SUPPORTS_COURS_STOCKAGE` (StudyLib par défaut), activation par le chef |
+| BIB-07b | Reprise des supports StudyLib et bascule école par école (lot B5) | — | 3 | à estimer | BIB-07a et BIB-08 | reportée, à instruire avec BIB-08 |
 | BIB-08 | Reprise des données de l'école pilote (lot B7), lancée par le chef | — | 3 | M | BIB-06, volumes de l'étude (§ 3.2) | à faire : session « BIB » ; plan au chef |
 | BIB-09 | Écrans web de la Bibliothèque, à la charte (lot B4) | — | 3 | L | contrat d'API de BIB-06 | à faire : Claude de VS Code ([fiche](../missions/bib-09-ecrans.md)) ; plan au chef |
 | BIB-10 | Bibliothèque de l'application mobile sur l'API de Planner (lot B6) | — | 3 | M | BIB-06, UIX-10d | à faire : Claude de VS Code, après UIX-10d ([fiche](../missions/bib-10-mobile.md)) ; plan au coordinateur |
@@ -45,7 +48,8 @@
 
 - **BIB-05** : les tables des documents, des notes et des téléchargements existent, chaque document avec son `uid` ; les fichiers vont dans MinIO, rangés par école ; un lien signé est court et ne vaut que pour son fichier ; un test à deux écoles prouve qu'une école ne lit ni ne signe le fichier de l'autre (PLA-04).
 - **BIB-06** : le contrat d'API est écrit et testé d'abord ; l'API reprend les règles de StudyLib (dépôt PDF, Word ou PowerPoint de 20 Mo au plus, modération des dépôts d'étudiants, publication directe pour l'enseignant et l'administration, note de 1 à 5, lien signé) ; 404 hors de l'école ; le test à deux écoles couvre chaque route.
-- **BIB-07** : chaque `SupportCours.id_document` existant se résout ; un support se dépose sur une installation sans StudyLib.
+- **BIB-07a** : une installation neuve sans StudyLib permet de déposer, ouvrir, rechercher, épingler, publier et retirer un support par le service interne. La recette vérifie les droits de classe et l’isolation sur deux écoles. Une installation avec historique conserve son chemin existant jusqu’à BIB-07b.
+- **BIB-07b** : avec BIB-08, chaque référence historique se résout vers le fichier attendu. Le rapport vérifie les empreintes et la reprise rejouable avant le visa de chaque bascule par le chef.
 - **BIB-08** : comptes égaux par table, empreinte SHA-256 de chaque fichier égale, chaque `SupportCours.id_document` résolu ; premier passage sur une copie, rapport au chef ; aucune donnée réelle dans le dépôt.
 - **BIB-09** : les cinq écrans (liste et recherche, détail, dépôt, « Mes dépôts », modération) pour les trois rôles, à la charte, sans couleur en dur ; axe-core sans violation à 390 et 1280 px.
 - **BIB-10** : les appels de la Bibliothèque de l'application mobile lisent l'API de Planner ; un téléchargement coupé reprend.

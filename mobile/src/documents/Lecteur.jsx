@@ -1,25 +1,23 @@
+// Rôle : affichage d'un document déjà téléchargé (PDF natif sur iPhone, pdf.js sur Android, image zoomable).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { creerStyles, useTheme } from '../theme';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '../theme';
+import { Squelette } from '../ui/Squelette';
+import { chargerPdfJs } from './pdfjs';
 
 /**
  * Affichage d'un document téléchargé, dans l'application :
  *  - PDF sur iPhone : moteur natif de WebKit (net, zoom au pincement) ;
  *  - PDF sur Android : la WebView ne sait pas afficher un PDF ; pdf.js (Mozilla) dessine les pages
- *    au fil du défilement, à partir du fichier local transmis par message (rien ne part en ligne
- *    hormis le chargement de pdf.js) ;
+ *    au fil du défilement, à partir du fichier local transmis par message. pdf.js est embarqué
+ *    dans l'application (pdfjs.js, MOB-09) : rien ne part en ligne ;
  *  - image : centrée sur le fond de l'application, zoomable.
  */
 
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
-// Empreintes publiées par cdnjs (vérifiées sur les fichiers) : un fichier modifié sur le CDN n'est pas exécuté
-const SRI = {
-  lib: 'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==',
-  worker: 'sha512-BbrZ76UNZq5BhH7LL7pn9A4TKQpQeNCHOo65/akfelcIBbcVvYWOFQKPXIrykE3qZxYjmDX573oa4Ywsc7rpTw==',
-};
-
-const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="utf-8">
+// Le texte de pdf.js est inséré tel quel : il ne contient aucun « </script » (vérifié par pdfjs.test.js)
+const pagePdfJs = (fond, filet, pdfjs) => `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <style>
   html, body { margin: 0; background: ${fond}; }
@@ -27,19 +25,16 @@ const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="ut
   .page { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 1px 4px ${filet}; }
   .page canvas { display: block; width: 100%; height: 100%; }
 </style>
-<script src="${PDFJS}/pdf.min.js" integrity="${SRI.lib}" crossorigin="anonymous"></script></head>
+<script>${pdfjs.bibliotheque}</script>
+<script type="text/plain" id="travailleur">${pdfjs.travailleur}</script></head>
 <body><div id="pages"></div>
 <script>
   const envoyer = (message) => window.ReactNativeWebView.postMessage(JSON.stringify(message));
-  // Le worker est vérifié lui aussi (fetch avec empreinte), puis servi depuis une adresse blob
-  const travailleur = window.pdfjsLib && fetch('${PDFJS}/pdf.worker.min.js', { integrity: '${SRI.worker}' })
-    .then((reponse) => {
-      if (!reponse.ok) throw new Error('pdf.js indisponible');
-      return reponse.blob();
-    })
-    .then((blob) => {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-    });
+  // Le worker, embarqué comme texte dans la page, est servi depuis une adresse blob
+  const travailleur = window.pdfjsLib && Promise.resolve().then(() => {
+    const texte = document.getElementById('travailleur').textContent;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([texte], { type: 'text/javascript' }));
+  });
   const ouvrir = async (base64) => {
     try {
       await travailleur;
@@ -83,32 +78,68 @@ const pagePdfJs = (fond, filet) => `<!doctype html><html><head><meta charset="ut
   const recevoir = (evenement) => ouvrir(evenement.data);
   document.addEventListener('message', recevoir);
   window.addEventListener('message', recevoir);
-  // pdf.js absent (hors ligne, ou empreinte refusée) : l'écran le dit au lieu d'attendre sans fin
+  // pdf.js absent (page mal formée) : l'écran le dit au lieu d'attendre sans fin
   envoyer(window.pdfjsLib ? { charge: true } : { erreur: 'pdf.js indisponible' });
 </script></body></html>`;
 
-const pageImage = (fond, mime, base64) => `<!doctype html><html><head><meta charset="utf-8">
+const TYPES_IMAGE = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp', 'image/png': 'image/png', 'image/jpeg': 'image/jpeg', 'image/jpg': 'image/jpeg', 'image/webp': 'image/webp' };
+
+/** Type écrit dans la page image : uniquement l’un des trois types d’image. */
+export const typeImage = (mime) => TYPES_IMAGE[String(mime ?? '').split(';')[0].trim().toLowerCase()] ?? null;
+
+const pageImage = (fond, mime, base64) => {
+  const type = typeImage(mime);
+  if (!type) return null;
+  return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=6, user-scalable=yes">
 <style>html, body { margin: 0; height: 100%; background: ${fond}; } body { display: flex; align-items: center; justify-content: center; }
 img { max-width: 100%; max-height: 100%; }</style></head>
-<body><img src="data:${mime};base64,${base64}" alt=""></body></html>`;
+<body><img src="data:${type};base64,${base64}" alt=""></body></html>`;
+};
+
+const navigationInterne = (url, fichierUri, pdfNatif) => {
+  if (typeof url !== 'string' || !url) return false;
+  if (url === 'about:blank' || url.startsWith('about:blank')) return true;
+  if (pdfNatif && fichierUri && (url === fichierUri || url.startsWith(`${fichierUri}`))) return true;
+  return false;
+};
 
 /** `surErreur` doit être stable (useCallback) : elle relancerait sinon la lecture de l'image. */
 export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   const { couleurs } = useTheme();
-  const styles = useStyles();
+  const { t } = useTranslation();
   const vue = useRef(null);
   const [htmlImage, setHtmlImage] = useState(null);
   const [pret, setPret] = useState(false);
+  const [pdfjs, setPdfjs] = useState(null);
   const pdfNatif = lecture === 'pdf' && Platform.OS === 'ios';
-  const htmlPdf = useMemo(() => (lecture === 'pdf' && !pdfNatif ? pagePdfJs(couleurs.fond, couleurs.filet) : null), [lecture, pdfNatif, couleurs.fond, couleurs.filet]);
+  const pdfjsUtile = lecture === 'pdf' && !pdfNatif;
+  const htmlPdf = useMemo(() => (pdfjsUtile && pdfjs ? pagePdfJs(couleurs.fond, couleurs.filet, pdfjs) : null), [pdfjsUtile, pdfjs, couleurs.fond, couleurs.filet]);
   const html = htmlPdf ?? htmlImage;
+
+  // pdf.js est lu dans les ressources de l'application, une fois (gardé en mémoire ensuite)
+  useEffect(() => {
+    if (!pdfjsUtile) return undefined;
+    let actif = true;
+    chargerPdfJs().then(
+      (textes) => actif && setPdfjs(textes),
+      (e) => actif && surErreur(e)
+    );
+    return () => {
+      actif = false;
+    };
+  }, [pdfjsUtile, surErreur]);
 
   useEffect(() => {
     if (lecture !== 'image') return undefined;
     let actif = true;
     fichier.base64().then(
-      (b64) => actif && setHtmlImage(pageImage(couleurs.fond, mime, b64)),
+      (b64) => {
+        if (!actif) return;
+        const page = pageImage(couleurs.fond, mime, b64);
+        if (!page) surErreur(new Error('lecture'));
+        else setHtmlImage(page);
+      },
       (e) => actif && surErreur(e)
     );
     return () => {
@@ -117,6 +148,8 @@ export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   }, [fichier, mime, lecture, couleurs.fond, surErreur]);
 
   const message = async ({ nativeEvent }) => {
+    const origine = nativeEvent?.url;
+    if (origine && origine !== 'about:blank' && !String(origine).startsWith('about:blank')) return;
     let donnees;
     try {
       donnees = JSON.parse(nativeEvent.data);
@@ -130,24 +163,40 @@ export default function Lecteur({ fichier, mime, lecture, surErreur }) {
   };
 
   const attente = !pret && !pdfNatif && lecture === 'pdf';
+  const fond = { flex: 1, backgroundColor: couleurs.fond };
   return (
-    <View style={styles.cadre}>
+    <View className="flex-1 bg-fond">
       {pdfNatif ? (
-        <WebView source={{ uri: fichier.uri }} originWhitelist={['*']} allowingReadAccessToURL={fichier.parentDirectory?.uri ?? fichier.uri} allowFileAccess style={styles.vue} onError={() => surErreur(new Error('lecture'))} />
+        <WebView
+          source={{ uri: fichier.uri }}
+          originWhitelist={['about:blank', 'file://']}
+          allowingReadAccessToURL={fichier.parentDirectory?.uri ?? fichier.uri}
+          allowFileAccess
+          javaScriptEnabled={false}
+          onShouldStartLoadWithRequest={({ url }) => navigationInterne(url, fichier.uri, true)}
+          style={fond}
+          onError={() => surErreur(new Error('lecture'))}
+        />
       ) : html ? (
-        <WebView ref={vue} source={{ html }} originWhitelist={['*']} onMessage={message} style={styles.vue} setBuiltInZoomControls setDisplayZoomControls={false} />
+        <WebView
+          ref={vue}
+          source={{ html }}
+          originWhitelist={['about:blank']}
+          javaScriptEnabled={pdfjsUtile}
+          onShouldStartLoadWithRequest={({ url }) => navigationInterne(url, fichier.uri, false)}
+          onMessage={message}
+          style={fond}
+          setBuiltInZoomControls
+          setDisplayZoomControls={false}
+        />
       ) : null}
       {attente || (!pdfNatif && !html) ? (
-        <View style={styles.attente} pointerEvents="none">
-          <ActivityIndicator color={couleurs.lettre} />
+        <View className="absolute inset-0 items-center justify-center gap-3 px-10" pointerEvents="none" accessible accessibilityRole="progressbar" accessibilityLabel={t('app.commun.chargement')}>
+          <Squelette className="h-4 w-full" />
+          <Squelette className="h-4 w-4/5" />
+          <Squelette className="h-4 w-3/5" />
         </View>
       ) : null}
     </View>
   );
 }
-
-const useStyles = creerStyles((t) => ({
-  cadre: { flex: 1, backgroundColor: t.couleurs.fond },
-  vue: { flex: 1, backgroundColor: t.couleurs.fond },
-  attente: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-}));

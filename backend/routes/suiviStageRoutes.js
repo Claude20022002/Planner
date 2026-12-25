@@ -1,3 +1,4 @@
+// Rôle : routes du suivi de stage (/api/conventions-stage/:id) : suivre les présences et jalons, choisir le référent et gérer le lien du tuteur.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";

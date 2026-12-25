@@ -2,6 +2,7 @@
  * Service API centralisé pour communiquer avec le backend
  */
 import { fetchAll } from '../utils/fetchAll';
+import { envoyerRenduXHR } from './rendusProjet';
 
 // Même origine que le frontend : proxy Vite en dev, nginx en production
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -145,7 +146,7 @@ export async function request(endpoint, options = {}) {
             throw error;
         }
 
-        return data;
+        return options.avecEntetes ? { donnees: data, entetes: response.headers } : data;
     } catch (error) {
         // Gérer les erreurs de connexion réseau
         if (error.message === 'Failed to fetch' || error.name === 'TypeError') {
@@ -159,7 +160,7 @@ export async function request(endpoint, options = {}) {
         // Logger les autres erreurs
         if (error.status !== 0) {
             console.error('API Error:', {
-                endpoint,
+                endpoint: endpoint.startsWith('/evaluations/') ? '/evaluations' : endpoint,
                 method: config.method,
                 status: error.status,
                 message: error.message,
@@ -205,6 +206,10 @@ export const userAPI = {
     importBulk: (data) => request('/users/import', { method: 'POST', body: data }),
     // Téléphone perdu : retire la double authentification du compte et ferme ses sessions
     reinitialiserMfa: (id) => request(`/users/${id}/mfa`, { method: 'DELETE' }),
+    // Rôles et portées d'un compte (ADM-01) : lecture, puis remplacement d'un bloc ; le serveur
+    // renvoie les rôles écrits, le catalogue des règles et les portées
+    getRoles: (id) => request(`/users/${id}/roles`),
+    setRoles: (id, corps) => request(`/users/${id}/roles`, { method: 'PUT', body: corps }),
     // Désactivation (ME-17) : aperçu de ce qu'elle touche, puis désactivation immédiate ou programmée
     apercuDesactivation: (id, date) => request(`/users/${id}/desactivation${date ? `?date=${encodeURIComponent(date)}` : ''}`),
     desactiver: (id, corps) => request(`/users/${id}/desactivation`, { method: 'POST', body: corps }),
@@ -223,12 +228,12 @@ export const userAPI = {
 export const enseignantAPI = {
     // Mes classes (module × groupe) d'après mes services et mon emploi du temps, séance en cours d'abord
     mesClasses: () => request('/enseignants/mes-classes'),
-    getAll: (params) => {
+    getAll: (params, signal) => {
         const query = new URLSearchParams(params).toString();
-        return request(`/enseignants${query ? `?${query}` : ''}`);
+        return request(`/enseignants${query ? `?${query}` : ''}`, { signal });
     },
     // Toutes les pages (le serveur en rend au plus 100 éléments à la fois) : un tableau
-    getTous: (params) => fetchAll(enseignantAPI.getAll, params),
+    getTous: (params, signal) => fetchAll((page) => enseignantAPI.getAll(page, signal), params),
     getById: (id) => request(`/enseignants/${id}`),
     create: (data) => request('/enseignants', { method: 'POST', body: data }),
     update: (id, data) => request(`/enseignants/${id}`, { method: 'PUT', body: data }),
@@ -262,12 +267,12 @@ export const etudiantAPI = {
 
 // ==================== FILIÈRES ====================
 export const filiereAPI = {
-    getAll: (params) => {
+    getAll: (params, signal) => {
         const query = new URLSearchParams(params).toString();
-        return request(`/filieres${query ? `?${query}` : ''}`);
+        return request(`/filieres${query ? `?${query}` : ''}`, { signal });
     },
     // Toutes les pages (le serveur en rend au plus 100 éléments à la fois) : un tableau
-    getTous: (params) => fetchAll(filiereAPI.getAll, params),
+    getTous: (params, signal) => fetchAll((page) => filiereAPI.getAll(page, signal), params),
     getById: (id) => request(`/filieres/${id}`),
     create: (data) => request('/filieres', { method: 'POST', body: data }),
     update: (id, data) => request(`/filieres/${id}`, { method: 'PUT', body: data }),
@@ -279,12 +284,12 @@ export const filiereAPI = {
 
 // ==================== GROUPES ====================
 export const groupeAPI = {
-    getAll: (params) => {
+    getAll: (params, signal) => {
         const query = new URLSearchParams(params).toString();
-        return request(`/groupes${query ? `?${query}` : ''}`);
+        return request(`/groupes${query ? `?${query}` : ''}`, { signal });
     },
     // Toutes les pages (le serveur en rend au plus 100 éléments à la fois) : un tableau
-    getTous: (params) => fetchAll(groupeAPI.getAll, params),
+    getTous: (params, signal) => fetchAll((page) => groupeAPI.getAll(page, signal), params),
     getById: (id) => request(`/groupes/${id}`),
     create: (data) => request('/groupes', { method: 'POST', body: data }),
     update: (id, data) => request(`/groupes/${id}`, { method: 'PUT', body: data }),
@@ -330,7 +335,7 @@ export const campusAPI = {
 
 // ==================== CALENDRIER ACADÉMIQUE ====================
 export const calendrierAPI = {
-    getAnnees: () => request('/calendrier/annees'),
+    getAnnees: (signal) => request('/calendrier/annees', { signal }),
     createAnnee: (data) => request('/calendrier/annees', { method: 'POST', body: data }),
     updateAnnee: (id, data) => request(`/calendrier/annees/${id}`, { method: 'PUT', body: data }),
     deleteAnnee: (id) => request(`/calendrier/annees/${id}`, { method: 'DELETE' }),
@@ -350,6 +355,59 @@ export const evenementAPI = {
     update: (id, data) => request(`/evenements/${id}`, { method: 'PUT', body: data }),
     confirmer: (id, data = {}) => request(`/evenements/${id}/confirmer`, { method: 'PATCH', body: data }),
     delete: (id) => request(`/evenements/${id}`, { method: 'DELETE' }),
+    fichiers: (id, signal) => request(`/evenements/${id}/fichiers`, { signal }),
+    deposerFichier: (id, rang, fichier, signal) => request(
+        `/evenements/${id}/fichiers/${rang}?${new URLSearchParams({ nom: fichier.name })}`,
+        { method: 'PUT', body: fichier, headers: { 'Content-Type': fichier.type }, signal },
+    ),
+    retirerFichier: (id, rang) => request(`/evenements/${id}/fichiers/${rang}`, { method: 'DELETE' }),
+    lienFichier: (id, rang) => `${API_BASE_URL}/evenements/${id}/fichiers/${rang}`,
+};
+
+const cheminProjet = (id) => `/projets-filiere/${id}`;
+const cheminRendu = (id, jalon) => `${cheminProjet(id)}/jalons/${jalon}`;
+
+async function envoyerRendu(id, jalon, corps, entetes, signal, surProgression) {
+    const url = `${API_BASE_URL}${cheminRendu(id, jalon)}/mon-rendu`;
+    const envoyer = async () => envoyerRenduXHR(url, corps, entetes, await ensureCsrfToken(), signal, surProgression);
+    signal?.throwIfAborted();
+    try {
+        return await envoyer();
+    } catch (erreur) {
+        if (signal?.aborted || erreur.status !== 401 || !REFRESH_CODES.has(erreur.code)) throw erreur;
+        await request('/auth/refresh', { method: 'POST', signal });
+        return envoyer();
+    }
+}
+
+// Projets de filière, pièces privées et livrables par jalon.
+export const projetsFiliere = {
+    liste: ({ page = 1, limite = 20 } = {}, signal) =>
+        request(`/projets-filiere?${new URLSearchParams({ page, limite })}`, { signal }),
+    detail: (id, signal) => request(`/projets-filiere/${id}`, { signal }),
+    creer: (body) => request('/projets-filiere', { method: 'POST', body }),
+    modifier: (id, body) => request(`/projets-filiere/${id}`, { method: 'PATCH', body }),
+    retirer: (id) => request(`/projets-filiere/${id}`, { method: 'DELETE' }),
+    deposerFichier: (id, rang, fichier) => request(
+        `/projets-filiere/${id}/fichiers/${rang}?${new URLSearchParams({ nom: fichier.name })}`,
+        { method: 'PUT', body: fichier, headers: { 'Content-Type': fichier.type } },
+    ),
+    retirerFichier: (id, rang) => request(`/projets-filiere/${id}/fichiers/${rang}`, { method: 'DELETE' }),
+    lienFichier: (id, rang) => `${API_BASE_URL}/projets-filiere/${id}/fichiers/${rang}`,
+    configurerLivrables: (id, body) => request(`${cheminProjet(id)}/configuration-livrables`, { method: 'PATCH', body }),
+    eligibles: (id, params, signal) => request(`${cheminProjet(id)}/etudiants-eligibles?${new URLSearchParams(params)}`, { signal }),
+    monEquipe: (id, signal) => request(`${cheminProjet(id)}/mon-equipe`, { signal }),
+    enregistrerEquipe: (id, body) => request(`${cheminProjet(id)}/mon-equipe`, { method: 'PUT', body }),
+    equipe: (id, equipe, signal) => request(`${cheminProjet(id)}/equipes/${equipe}`, { signal }),
+    corrigerEquipe: (id, equipe, body) => request(`${cheminProjet(id)}/equipes/${equipe}`, { method: 'PATCH', body }),
+    monRendu: async (id, jalon, signal) => {
+        const { donnees, entetes } = await request(`${cheminRendu(id, jalon)}/mon-rendu`, { signal, avecEntetes: true });
+        return { ...donnees, etag: donnees.rendu ? entetes.get('ETag') : null };
+    },
+    envoyerRendu,
+    rendus: (id, jalon, params, signal) => request(`${cheminRendu(id, jalon)}/rendus?${new URLSearchParams(params)}`, { signal }),
+    attesterPapier: (id, jalon, body) => request(`${cheminRendu(id, jalon)}/rendus-papier`, { method: 'PUT', body }),
+    lienRendu: (id, jalon, rendu) => `${API_BASE_URL}${cheminRendu(id, jalon)}/rendus/${rendu}/fichier`,
 };
 
 // ==================== PARAMÈTRES DE PLANIFICATION ====================
@@ -360,12 +418,12 @@ export const parametrePlanningAPI = {
 
 // ==================== COURS ====================
 export const coursAPI = {
-    getAll: (params) => {
+    getAll: (params, signal) => {
         const query = new URLSearchParams(params).toString();
-        return request(`/cours${query ? `?${query}` : ''}`);
+        return request(`/cours${query ? `?${query}` : ''}`, { signal });
     },
     // Toutes les pages (le serveur en rend au plus 100 éléments à la fois) : un tableau
-    getTous: (params) => fetchAll(coursAPI.getAll, params),
+    getTous: (params, signal) => fetchAll((page) => coursAPI.getAll(page, signal), params),
     getById: (id) => request(`/cours/${id}`),
     create: (data) => request('/cours', { method: 'POST', body: data }),
     update: (id, data) => request(`/cours/${id}`, { method: 'PUT', body: data }),
@@ -565,6 +623,14 @@ export const statistiquesAPI = {
         const query = new URLSearchParams(params || {}).toString();
         return request(`/statistiques/activite/pics${query ? `?${query}` : ''}`);
     },
+};
+
+// ==================== STUDIO DE PLANIFICATION (EDT-09) ====================
+export const studioPlanificationAPI = {
+    // { vue: 'groupe' | 'enseignant' | 'salle', id, semaine: 'AAAA-MM-JJ' } → { vue, jeu, libelles }
+    semaine: (params) => request(`/studio-planification/semaine?${new URLSearchParams(params).toString()}`),
+    appliquerLot: (corps) => request('/studio-planification/lots', { method: 'POST', body: corps }),
+    indicateurs: (params, signal) => request(`/studio-planification/indicateurs?${new URLSearchParams(params).toString()}`, { signal }),
 };
 
 // ==================== GÉNÉRATION AUTOMATIQUE ====================

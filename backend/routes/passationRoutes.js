@@ -1,5 +1,7 @@
+// Rôle : routes des passations (/api/passations) : rejoindre un quiz, suivre les tentatives, enregistrer les réponses, rendre la copie et lire les médias.
 import express from "express";
 import { authenticateToken } from "../middleware/index.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { diffuserMedia } from "../services/studio/medias.js";
@@ -17,6 +19,9 @@ import { commencer, enregistrerReponse, mediaDeTentative, mesTentatives, rejoind
  */
 const router = express.Router();
 router.use(authenticateToken);
+// Droit nommé (ADM-01, annexe R244 à R250) : étudiant, et l'enseignant ou l'intervenant sur son
+// propre quiz d'aperçu. La classe et la tentative se vérifient dans services/studio/tentatives.js.
+router.use(exigerDroit("jeux.jouer"));
 
 // Un code se devine en essayant : 20 essais par quart d'heure et par compte
 const limiteCodes = createRateLimiter({

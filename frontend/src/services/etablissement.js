@@ -15,7 +15,10 @@ const CLE = 'planner.ecole';
 const ATTENTE_MAX_MS = 2500;
 
 // Avant toute réponse : Planner, sans école (aucun nom d'école inventé)
-export const IDENTITE_PLANNER = { nom: 'Planner', nom_court: 'Planner', produit: 'Planner', couleur_principale: null, couleur_accent: null, modele_edt: 'planner', logo: null };
+export const IDENTITE_PLANNER = {
+  nom: 'Planner', nom_court: 'Planner', produit: 'Planner', couleur_principale: null, couleur_accent: null,
+  modele_edt: 'planner', mode_affichage_resultats: 'credits', logo: null,
+};
 
 let courante = IDENTITE_PLANNER;
 
@@ -74,7 +77,7 @@ export const adresseLogo = (identite = courante) => (identite.logo ? `${API_BASE
 
 // Panneau de configuration (administration)
 export const etablissementAPI = {
-  lireConfiguration: () => request('/etablissement/configuration'),
+  lireConfiguration: (signal) => request('/etablissement/configuration', { signal }),
   modifier: (donnees) => request('/etablissement', { method: 'PUT', body: donnees }),
   envoyerLogo: (fichier) => request('/etablissement/logo', { method: 'PUT', body: fichier, headers: { 'Content-Type': fichier.type || 'application/octet-stream' } }),
   retirerLogo: () => request('/etablissement/logo', { method: 'DELETE' }),

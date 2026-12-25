@@ -1,17 +1,25 @@
+// Journal HTTP et masquage des données privées dans les adresses enregistrées.
 import morgan from "morgan";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-/**
- * Adresse journalisée sans ses secrets : le jeton de l'agenda ICS (/api/agenda/<jeton>.ics, qui
- * suffit à lire l'emploi du temps d'un compte), le code à usage unique de la passerelle web et
- * les jetons de réinitialisation ou de vérification passés en paramètre.
- */
+// Les deux relais Nginx reprennent les mêmes libellés pour les familles de liens.
+const LIENS_JOURNAL = /^(\/(?:api\/(?:auth\/(?:passerelle|reset-password|verify-email)|offres-stage\/publiques|suivi-stage\/p|push-tokens|documents\/verification)|(?:offres-stage|suivi-stage)\/p|reset-password|reinitialiser-mot-de-passe|verify-email|verifier-document))(?:[/?#].*)?$/i;
+const AGENDA_ICS = /^\/api\/agenda\/[^/?#]+\.ics(?:[/?#].*)?$/i;
+
+const CHEMIN_DEPOT = /^\/api\/(?:bibliotheque\/documents|devoirs\/[^/?]+\/(?:enonce|copie)|annonces\/[^/?]+\/piece-jointe|avis-stage\/[^/?]+\/photo|quiz-ia\/generations|studio-quiz\/(?:medias|ia\/generations))(?:\?|$)/i;
+
+const CHEMIN_EVALUATIONS = /^\/api\/evaluations(?:[/?].*)?$/i;
+
 export const urlMasquee = (url = "") =>
-    String(url)
+    (CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&](?:n|%6e)(?:o|%6f)(?:m|%6d)=)[^&#]*/gi, "$1***") : String(url))
+        .replace(AGENDA_ICS, "/api/agenda/***.ics")
+        .replace(LIENS_JOURNAL, "$1")
+        .replace(CHEMIN_EVALUATIONS, "/api/evaluations")
         .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
-        .replace(/(\/api\/agenda\/)[^/?#]+(\.ics)/i, "$1***$2")
+        .replace(/^(\/api\/evenements\/[^/?]+\/fichiers\/[^/?]+\/?)\?.*$/i, "$1")
+        .replace(/^(\/api\/projets-filiere(?:\/\d+)?(?:\/fichiers\/\d+)?)(?:[/?].*)?$/i, "$1")
         .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");
 
 // Remplace le jeton « :url » de morgan pour tous les formats
@@ -49,21 +57,22 @@ export const logger = morgan(
     }
 );
 
-/**
- * Logger personnalisé pour les erreurs
- */
-export const errorLogger = (err, req, res, next) => {
-    console.error("❌ Erreur:", {
+export const journaliserErreurHttp = (req, statut, err) => {
+    console.error("Erreur HTTP", {
         timestamp: new Date().toISOString(),
         method: req.method,
-        url: urlMasquee(req.originalUrl),
-        ip: req.ip,
+        url: urlMasquee(req.originalUrl || req.url),
+        statut,
         etablissement: etablissementDe(req),
-        user: req.user ? req.user.id_user : "non authentifié",
-        error: err.message,
-        stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
+        ...(statut >= 500 && {
+            erreur: {
+                nom: err.name,
+                ...(err.code != null && { code: err.code }),
+                message: err.message,
+                pile: err.stack,
+            },
+        }),
     });
-    next(err);
 };
 
 /**
@@ -71,11 +80,7 @@ export const errorLogger = (err, req, res, next) => {
  */
 export const requestLogger = (req, res, next) => {
     if (process.env.NODE_ENV === "development") {
-        console.log(`📥 ${req.method} ${req.originalUrl}`, {
-            body: req.body,
-            params: req.params,
-            query: req.query,
-        });
+        console.log(`📥 ${req.method} ${urlMasquee(req.originalUrl || req.url)}`);
     }
     next();
 };

@@ -43,7 +43,7 @@ export const mediaConfigure = (nature) => {
 const appeler = async (url, options, delaiMs) => {
     let reponse;
     try {
-        reponse = await fetch(url, { ...options, signal: AbortSignal.timeout(delaiMs) });
+        reponse = await fetch(url, { ...options, redirect: "error", signal: AbortSignal.timeout(delaiMs) });
     } catch (erreur) {
         if (erreur.name === "TimeoutError") throw new ErreurMetier("Le service d'IA met trop de temps à répondre : réessayez", 504);
         throw new ErreurMetier("Le service d'IA est injoignable", 502);

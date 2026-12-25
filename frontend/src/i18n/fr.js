@@ -305,23 +305,10 @@ const fr = {
     programs: 'Filières',
     programsHelp: 'Aucune sélection : toutes les filières de la période.',
     start: 'Lancer la génération',
-    stop: 'Arrêter et garder',
     emptyTitle: 'Aucune génération',
     emptyBody: 'Choisissez une période, puis lancez la génération.',
     lastRun: 'Génération du {{date}}',
-    done: 'Génération terminée : le résumé est affiché.',
     status: { running: 'En cours', completed: 'Terminée', failed: 'Échouée' },
-    wait: {
-      steps: { preparation: 'Préparation', calcul: 'Calcul de la semaine type', placement: 'Placement sur les dates' },
-      now: {
-        preparation: 'Préparation des enseignements, des salles et des disponibilités…',
-        calcul: 'Calcul de la semaine type : chaque séance cherche son créneau et sa salle…',
-        placement: 'Placement des séances sur les semaines du semestre…',
-      },
-      since: 'Lancée il y a {{duree}}',
-      progress: 'Avancement de la génération',
-      help: 'Le calcul dure de 30 secondes à 4 minutes selon le nombre de séances. Vous pouvez quitter la page : la génération continue, et vous la retrouverez ici.',
-    },
     report: {
       created: 'séances créées',
       complete: 'enseignements complets',
@@ -583,6 +570,14 @@ const fr = {
   // Espace de cours d'une classe (docs/archives/plans/espace-de-cours.md)
   espaceCours: {
     titrePage: 'Espace de cours',
+    telechargement: {
+      interrompu: 'Le téléchargement a été interrompu plusieurs fois. Vérifiez la connexion, puis réessayez.',
+      incomplet: 'Le fichier reçu est incomplet. Réessayez le téléchargement.',
+      ongletBloque: 'Votre navigateur a bloqué l’ouverture du document.',
+      ouvrir: 'Ouvrir le document',
+      ouvrirNom: 'Ouvrir le document « {{titre}} » dans un nouvel onglet',
+      lienExpire: 'Ce lien a expiré. Cliquez de nouveau sur le document pour l’ouvrir.',
+    },
     mesCours: 'Mes cours',
     mesCoursAide: 'Les supports que vos enseignants partagent avec vos classes.',
     aucunCours: 'Aucun support pour l’instant',
@@ -1570,6 +1565,8 @@ const fr = {
     aucune: 'Aucune notification pour le moment',
     ouvrir: 'Ouvrir l’élément concerné',
     marquerLu: 'Marquer comme lu',
+    ouvrirTitre: 'Ouvrir : {{titre}}',
+    marquerLuTitre: 'Marquer comme lu : {{titre}}',
     erreurChargement: 'Vos notifications n’ont pas pu s’afficher. Réessayez dans un instant.',
     erreurMaj: 'La modification n’a pas été enregistrée. Réessayez.',
     types: { success: 'Succès', warning: 'Avertissement', error: 'Erreur', info: 'Info' },

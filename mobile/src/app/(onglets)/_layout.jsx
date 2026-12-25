@@ -1,92 +1,94 @@
+import { useEffect } from 'react';
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppState, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../auth/AuthContext';
+import { deciderGarde } from '../../auth/garde';
+import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
-import { espace, useTheme } from '../../theme';
-import { HAUTEUR_ONGLETS, Verre } from '../../verre/Verre';
+import BarreOnglets from '../../navigation/BarreOnglets';
+import FeuilleApplications from '../../navigation/FeuilleApplications';
+import { animationOnglets } from '../../navigation/barre';
+import { ouvrirApplications } from '../../navigation/applications';
+import { useTheme } from '../../theme';
+import { prechargerSemaines } from '../../semaine/prechargement';
 
 /**
- * Cinq onglets : Tableau · Semaine · Scanner · Bibliothèque · Compte. Le scan est au milieu, sous
- * le pouce : c'est par lui que l'étudiant pointe et qu'il rejoint un quiz, comme sur Wooclap
- * (décision du 11 octobre 2026). L'onglet pose l'écran /scanner par-dessus les onglets.
- * Pas d'onglet Activités (décision du 21 octobre 2026, R-10) : un quiz ou un jeu se rejoint par le
- * scanner. La page jeux.jsx reste joignable par une notification de quiz.
- * Une icône par onglet ; onglet actif en couleur d'action (école ou charte), avec une barre de 2 px,
- * les autres atténués. La barre est en verre dépoli : le contenu défile dessous (chaque onglet garde
- * une marge, useMargeOnglets).
+ * Cinq entrées (avenant 5, § 3.1, chef, 13 déc.) : Aujourd'hui · Planning · Scanner · Applications · Compte.
+ * Le scan reste au milieu, sous le pouce : il pointe la présence et rejoint un quiz ou un jeu (décisions
+ * du 11 et du 21 octobre 2026) ; l'onglet pose l'écran /scanner par-dessus les onglets. Applications
+ * ouvre une feuille par-dessus l'onglet courant, comme Outlook : Études et Ressources y sont rangées.
+ * Le compte est un onglet ; la bibliothèque et les jeux sont des pages de la pile.
+ * La barre est une pilule flottante en verre (§ 10, validé le 9 déc.) : voir navigation/BarreOnglets.jsx.
+ * Au changement d'onglet, l'écran se décale légèrement et la pastille glisse (chef, 9 déc. : « une
+ * animation fluide »), sauf si le téléphone demande moins de mouvement.
+ *
+ * L'enseignant (MOB-23) a Aujourd'hui, Semaine, Applications et Compte. Le scan reste un écran
+ * d'étudiant. Les routes demeurent déclarées pour ne pas casser les liens reçus.
  */
-const ICONES = { index: 'view-dashboard-outline', semaine: 'calendar-week', scan: 'qrcode-scan', bibliotheque: 'bookshelf', compte: 'account-circle-outline' };
-
 export default function Onglets() {
   const { t } = useTranslation();
-  const { etat } = useAuth();
-  const theme = useTheme();
-  const { couleurs, polices } = theme;
-  const actif = couleurs.accent;
-  const marges = useSafeAreaInsets();
+  const { etat, role: roleSession } = useAuth();
+  const { couleurs } = useTheme();
   const router = useRouter();
-  if (etat === 'chargement') return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
-  // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
-  if (etat === 'motDePasseAChanger') return <Redirect href="/changer-mot-de-passe" />;
-  // Sans adresse d'école, son écran d'abord (MOB-07)
-  if (etat !== 'connecte') return <Redirect href={origine() ? '/connexion' : '/installation'} />;
+  const reduire = useReducedMotion();
+  // Hors réseau au démarrage, le rôle gardé de la dernière connexion (sinon l'enseignant retomberait étudiant)
+  const role = roleSession ?? 'etudiant';
+  const enseignant = role === 'enseignant';
+  // Posé pendant le rendu : les écrans enfants lisent le rôle de leur première requête
+  poserRoleDuCompte(role);
 
-  const options = (nom, titre) => ({
-    title: titre,
-    tabBarIcon: ({ color, focused }) => (
-      <View style={{ alignItems: 'center' }}>
-        {/* Barre de 2 px au-dessus de l'onglet actif */}
-        <View style={{ width: 28, height: 2, marginBottom: 4, borderRadius: 1, backgroundColor: focused ? actif : 'transparent' }} />
-        <MaterialCommunityIcons name={ICONES[nom]} size={24} color={color} />
-      </View>
-    ),
-    tabBarAccessibilityLabel: titre,
-  });
+  // MOB-06 : précharger les semaines à l'ouverture, puis au retour au premier plan
+  useEffect(() => {
+    if (etat !== 'connecte') return undefined;
+    prechargerSemaines({ forcer: true });
+    const abonnement = AppState.addEventListener('change', (prochain) => {
+      if (prochain === 'active') prechargerSemaines();
+    });
+    return () => abonnement.remove();
+  }, [etat]);
+
+  const garde = deciderGarde({ etat, chemin: '/', aOrigine: Boolean(origine()) });
+  if (garde.rien) return <View style={{ flex: 1, backgroundColor: couleurs.fond }} />;
+  // Mot de passe provisoire : rien d'autre tant qu'il n'est pas changé (MOB-11)
+  if (garde.vers) return <Redirect href={garde.vers} />;
 
   return (
     <>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: actif,
-          tabBarInactiveTintColor: couleurs.lettreAttenuee,
-          tabBarStyle: {
-            position: 'absolute',
-            backgroundColor: 'transparent',
-            borderTopColor: theme.verre.bord,
-            borderTopWidth: StyleSheet.hairlineWidth,
-            elevation: 0,
-            height: HAUTEUR_ONGLETS + marges.bottom,
-            paddingBottom: marges.bottom,
-          },
-          tabBarBackground: () => <Verre style={StyleSheet.absoluteFill} opacite={0.62} />,
-          tabBarLabelStyle: { fontFamily: polices.panneau, fontSize: 11, textTransform: theme.capitales, letterSpacing: espace(theme, 0.8) },
-          tabBarItemStyle: { minHeight: 48 },
-        }}
-      >
-        <Tabs.Screen name="index" options={options('index', t('app.onglets.tableau'))} />
-        <Tabs.Screen name="semaine" options={options('semaine', t('app.onglets.semaine'))} />
+      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire) }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
+        <Tabs.Screen name="index" options={{ title: t('app.onglets.aujourdhui') }} />
+        <Tabs.Screen name="semaine" options={{ title: t('app.onglets.planning') }} />
         {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
             changer d'onglet. Le bouton Fermer et le retour d'Android ramènent ainsi à l'onglet d'où l'on vient. */}
+        {enseignant ? null : (
+          <Tabs.Screen
+            name="scan"
+            options={{ title: t('app.onglets.scanner') }}
+            listeners={{
+              tabPress: (evenement) => {
+                evenement.preventDefault();
+                router.push('/scanner');
+              },
+            }}
+          />
+        )}
+        {/* Même principe : la feuille s'ouvre sur l'onglet courant, la fermer y ramène */}
         <Tabs.Screen
-          name="scan"
-          options={options('scan', t('app.onglets.scanner'))}
+          name="applications"
+          options={{ title: t('app.onglets.applications') }}
           listeners={{
             tabPress: (evenement) => {
               evenement.preventDefault();
-              router.push('/scanner');
+              ouvrirApplications();
             },
           }}
         />
-        {/* Sans onglet (href nul) : la page reste joignable par une notification de quiz */}
-        <Tabs.Screen name="jeux" options={{ href: null }} />
-        <Tabs.Screen name="bibliotheque" options={options('bibliotheque', t('app.onglets.bibliotheque'))} />
-        <Tabs.Screen name="compte" options={options('compte', t('app.onglets.compte'))} />
+        <Tabs.Screen name="compte" options={{ title: t('app.onglets.compte') }} />
       </Tabs>
+      {/* Feuille Applications, par-dessus l'onglet courant : Études et Ressources, ou les tuiles de l'enseignant */}
+      <FeuilleApplications />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
       <PropositionAlertes />
     </>

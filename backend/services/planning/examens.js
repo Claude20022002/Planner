@@ -5,6 +5,7 @@ import {
     Creneau,
     Disponibilite,
     Groupe,
+    RoleCompte,
     Salle,
     SessionExamen,
     SessionExamenGroupe,
@@ -19,13 +20,19 @@ import { lireParametre } from "./referentiel.js";
 import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
+import { aDroit } from "../habilitations/matrice.js";
+import { ROLES_PERSONNEL } from "../habilitations/codes.js";
+import { aUnRoleDuPersonnel, inclureHabilitations } from "../habilitations/roles.js";
 import { accorder } from "../../../shared/accords.js";
+import { poserPlacements } from "./placements.js";
+import { notifierConvocations } from "./convocations.js";
 
 /**
  * Examens (phase P5) : une épreuve d'un module pour des groupes, répartie sur des salles en
  * capacité d'examen, avec des surveillants par salle. Les surveillants sont toujours du personnel
- * de l'administration (comptes administrateurs) : à HESTIM, les enseignants ne surveillent pas
- * (10 octobre 2026). La charge est équilibrée (le moins sollicité d'abord). Deux natures :
+ * de l'administration (rôles du personnel : direction, scolarité, responsables, salles, vie
+ * scolaire…) : à HESTIM, les enseignants ne surveillent pas (10 octobre 2026). La charge est
+ * équilibrée (le moins sollicité d'abord). Deux natures :
  *  - examen : épreuve de la session d'examens ;
  *  - controle : contrôle d'un module. Il peut se tenir pendant une séance du même module : cette
  *    séance n'est pas un conflit.
@@ -38,7 +45,8 @@ export const INCLUDES_EXAMEN = [
     { model: Surveillance, as: "surveillances", include: [{ model: Users, as: "surveillant", attributes: ["id_user", "nom", "prenom"] }] },
 ];
 
-const placesExamen = async (salle) => salle.capacite_examen ?? Math.floor(salle.capacite * (await lireParametre("ratio_capacite_examen")));
+/** Places d'examen d'une salle : sa capacité d'examen, sinon une part de sa capacité. */
+export const placesExamen = async (salle) => salle.capacite_examen ?? Math.floor(salle.capacite * (await lireParametre("ratio_capacite_examen")));
 const nomComplet = (u) => (u ? `${u.prenom ?? ""} ${u.nom ?? ""}`.trim() : "");
 
 /** Répartit l'effectif entre les salles, au prorata de leurs places d'examen. */
@@ -147,7 +155,7 @@ export const enregistrerExamen = async ({ id = null, donnees, groupes, salles, u
 
         const { violations } = await validerExamen(examen, { transaction });
         if (violations.some((v) => v.bloquant)) {
-            if (violations.some((v) => v.forceable === false) || !forcer || user.role !== "admin") throw new ViolationsBloquantes(violations);
+            if (violations.some((v) => v.forceable === false) || !forcer || !aDroit(user, "examens.gerer")) throw new ViolationsBloquantes(violations);
             if (!String(justification || "").trim()) throw new ErreurMetier("Indiquez pourquoi l'épreuve est enregistrée malgré les règles", 400);
         }
 
@@ -190,7 +198,13 @@ export const affecterSurveillants = async (id) =>
             transaction,
         });
 
-        const personnel = await Users.findAll({ where: { role: "admin", actif: true }, attributes: ["id_user", "nom", "prenom"], transaction });
+        // Le personnel de l'administration : tout compte portant l'un des rôles du personnel
+        const personnel = await Users.findAll({
+            where: { actif: true },
+            attributes: ["id_user", "nom", "prenom"],
+            include: [{ model: RoleCompte, as: "rolesComptes", required: true, where: { role: { [Op.in]: ROLES_PERSONNEL } } }],
+            transaction,
+        });
         // Charge de surveillance : nombre d'épreuves surveillées sur la même période (ou toutes, sans période)
         const autres = await Surveillance.findAll({
             include: [{ model: SessionExamen, as: "session", attributes: [], where: { statut: { [Op.ne]: "annulee" }, id_session: { [Op.ne]: examen.id_session }, ...(examen.id_periode ? { id_periode: examen.id_periode } : {}) } }],
@@ -198,7 +212,9 @@ export const affecterSurveillants = async (id) =>
         });
         const charge = new Map();
         autres.forEach((x) => charge.set(x.id_user, (charge.get(x.id_user) || 0) + 1));
-        const candidats = personnel.filter((u) => !prises.has(u.id_user)).sort((a, b) => (charge.get(a.id_user) || 0) - (charge.get(b.id_user) || 0) || a.id_user - b.id_user);
+        const candidats = personnel
+            .filter((u) => aUnRoleDuPersonnel(u) && !prises.has(u.id_user))
+            .sort((a, b) => (charge.get(a.id_user) || 0) - (charge.get(b.id_user) || 0) || a.id_user - b.id_user);
 
         const besoin = examen.salles.length * minimum;
         await Surveillance.destroy({ where: { id_session: examen.id_session }, transaction });
@@ -218,31 +234,50 @@ export const definirSurveillants = async ({ id, surveillances, user, forcer = fa
         if (!examen) throw new ErreurMetier("Épreuve non trouvée", 404);
         if (surveillances.some((s) => !examen.salles.some((x) => x.id_salle === s.id_salle))) throw new ErreurMetier("Un surveillant est placé dans une salle qui n'est pas celle de l'épreuve", 400);
         const ids = [...new Set(surveillances.map((s) => s.id_user))];
-        const personnel = await Users.count({ where: { id_user: ids, role: "admin" }, transaction });
-        if (personnel !== ids.length) throw new ErreurMetier("Seul le personnel de l'administration surveille les épreuves", 400);
+        const duPersonnel = await Users.findAll({ where: { id_user: ids }, include: inclureHabilitations(), transaction });
+        if (duPersonnel.length !== ids.length || !duPersonnel.every(aUnRoleDuPersonnel)) {
+            throw new ErreurMetier("Seul le personnel de l'administration surveille les épreuves", 400);
+        }
         const { violations } = await validerExamen(
             { ...examen.get({ plain: true }), groupes: examen.groupes.map((g) => g.id_groupe), salles: examen.salles, surveillances },
             { transaction }
         );
         const bloquantes = violations.filter((v) => v.bloquant && v.code === "surveillant_pris");
-        if (bloquantes.length && !(forcer && user.role === "admin" && String(justification || "").trim())) throw new ViolationsBloquantes(violations);
+        if (bloquantes.length && !(forcer && aDroit(user, "examens.gerer") && String(justification || "").trim())) throw new ViolationsBloquantes(violations);
         await Surveillance.destroy({ where: { id_session: examen.id_session }, transaction });
         await Surveillance.bulkCreate(surveillances.map((s) => ({ id_session: examen.id_session, id_salle: s.id_salle, id_user: s.id_user })), { transaction });
         return { examen: await charger(examen.id_session, transaction), violations };
     });
 
-/** Publie l'épreuve : surveillants et étudiants des groupes sont prévenus. */
+/** Salles d'une épreuve, avec leur effectif prévu (quota) et leurs places d'examen, pour le placement. */
+const sallesAPlacer = async (examen) => Promise.all(examen.salles.map(async (s) => ({ id_salle: s.id_salle, quota: s.effectif, places: await placesExamen(s.salle) })));
+
+/**
+ * Publie l'épreuve : surveillants et étudiants sont prévenus. Un examen donne à chaque étudiant sa salle et
+ * sa place (EDT-06) : la publication est refusée (409 PLACES_INSUFFISANTES) s'il en manque. Un contrôle
+ * n'a pas de place : ses groupes reçoivent la liste des salles, comme avant.
+ */
 export const publierExamen = async (id) => {
     const examen = await charger(id);
     if (!examen) throw new ErreurMetier("Épreuve non trouvée", 404);
     if (examen.statut === "annulee") throw new ErreurMetier("Cette épreuve est annulée", 400);
-    await examen.update({ statut: "publiee" });
+    const republication = examen.statut === "publiee";
+    const avecPlaces = examen.nature !== "controle";
+    const placement = await sequelize.transaction(async (transaction) => {
+        const resultat = avecPlaces ? await poserPlacements({ idSession: examen.id_session, idGroupes: examen.groupes.map((g) => g.id_groupe), salles: await sallesAPlacer(examen), transaction }) : null;
+        if (resultat?.manquants) {
+            throw new ErreurMetier(`« ${examen.titre} » : ${accorder(resultat.manquants, "place d'examen manque", "places d'examen manquent")}. Ajoutez une salle ou des places, puis publiez de nouveau.`, 409, "PLACES_INSUFFISANTES");
+        }
+        await examen.update({ statut: "publiee" }, { transaction });
+        return resultat;
+    });
     const quand = `le ${examen.date} de ${String(examen.heure_debut).slice(0, 5)} à ${String(examen.heure_fin).slice(0, 5)}`;
     const surveillants = [...new Set(examen.surveillances.map((s) => s.id_user))];
     if (surveillants.length) {
         await creerNotificationsMultiples({ id_users: surveillants, titre: examen.nature === "controle" ? "Contrôle à surveiller" : "Surveillance d'examen", message: `Vous surveillez « ${examen.titre} » ${quand}.`, type_notification: "info", lien: "/mes-examens" }).catch(() => {});
     }
-    if (examen.groupes.length) {
+    if (placement) await notifierConvocations(examen, placement, republication);
+    else if (examen.groupes.length) {
         await notifierChangementSeance({
             affectation: { id_groupe: examen.groupes[0].id_groupe, id_user_enseignant: examen.id_createur },
             idGroupes: examen.groupes.map((g) => g.id_groupe),

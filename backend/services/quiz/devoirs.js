@@ -1,5 +1,6 @@
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import crypto from "crypto";
+import { Op } from "sequelize";
 import { Appartenir, Cours, Devoir, DevoirRendu, Groupe, Users } from "../../models/index.js";
 import { butEtNotion } from "../activites/but.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -7,8 +8,12 @@ import { groupesANotifier } from "../planning/seances.js";
 import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDansModule } from "../jeux/jeux.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
+import { coupleDuModule, dansSaPortee } from "../cours/droits.js";
+import { aDroit, porteesDuDroit } from "../habilitations/matrice.js";
+import { conditionPortee } from "../habilitations/portee.js";
 import { idCompte } from "../oidc/provider.js";
 import { appelerClassQuiz, cheminSigne, definirClientClassQuiz, signatureClassQuiz } from "./clientClassQuiz.js";
+import { sansBalises } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Devoirs notés (phase Q). L'enseignant donne l'un de ses quiz ClassQuiz en devoir dans un module
@@ -55,7 +60,7 @@ export const quizDisponibles = async (user) => {
 
 // ── Correction ────────────────────────────────────────────────────────────
 
-const texteSimple = (v) => String(v ?? "").replace(/<[^>]*>/g, "").trim();
+const texteSimple = (v) => sansBalises(v).trim();
 
 /**
  * Corrige une réponse. Formats attendus : ABCD → indice ; CHECK → liste d'indices ;
@@ -165,8 +170,15 @@ const estVise = async (devoir, user) => {
     return (await modulesDuJoueur(user)).includes(devoir.id_cours);
 };
 
-const peutGerer = async (user, devoir) =>
-    devoir.id_user_enseignant === user.id_user || (user.role === "enseignant" && (await peutProposerDansModule(user, await Cours.findByPk(devoir.id_cours))));
+/**
+ * Le compte gère le devoir : il l'a donné, il enseigne dans le module, ou il est responsable
+ * pédagogique du module dans sa portée (ADM-01, annexe R90 et R91, « PED* »).
+ */
+const peutGerer = async (user, devoir) => {
+    if (devoir.id_user_enseignant === user.id_user) return true;
+    if (dansSaPortee(user, "devoirs.lire", await coupleDuModule(devoir.id_cours))) return true;
+    return user.role === "enseignant" && (await peutProposerDansModule(user, await Cours.findByPk(devoir.id_cours)));
+};
 
 const devoirOuErreur = async (id) => {
     const n = Number(id);
@@ -196,7 +208,9 @@ const enTete = (d) => ({
  */
 export const creerDevoir = async (user, donnees = {}) => {
     const { quiz_id: quizId, id_cours: idCours, id_groupe: idGroupe = null, date_limite: dateLimite, type = "quiz" } = donnees;
-    if (user.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
+    // ADM-01 (R87) : le droit nommé d'abord, les rôles du compte relus à chaque requête ; Users.role
+    // n'est qu'une image de compatibilité, et le rôle 4 lit sans donner
+    if (!aDroit(user, "devoirs.ecrire")) throw new ErreurMetier("Réservé aux enseignants", 403, "droit_requis");
     const cours = await coursOuErreur(idCours);
     // Module de ses services, ou dont il a une classe à son emploi du temps (remplacement)
     const classes = await mesClasses(user);
@@ -247,12 +261,20 @@ export const creerDevoir = async (user, donnees = {}) => {
     return { devoir: enTete(await devoirOuErreur(devoir.id_devoir)), notifies: etudiants.length };
 };
 
+/** Modules qu'un responsable pédagogique suit, dans la portée de son rôle (annexe R86). */
+const modulesDansLaPortee = async (user) =>
+    (await Cours.findAll({ where: (await conditionPortee(user, { droit: "devoirs.lire" })) ?? {}, attributes: ["id_cours"], raw: true })).map((c) => c.id_cours);
+
 /** Devoirs d'un utilisateur : à rendre et rendus (étudiant), donnés avec leurs statistiques (enseignant) */
 export const devoirsDe = async (user) => {
     const include = [{ model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] }, { model: Groupe, as: "groupe", attributes: ["id_groupe", "nom_groupe"] }];
     if (user.role === "admin") return [];
-    if (user.role === "enseignant") {
-        const devoirs = await Devoir.findAll({ where: { id_user_enseignant: user.id_user, type: "quiz" }, include, order: [["date_limite", "DESC"]], limit: 50 });
+    const donne = user.role === "enseignant";
+    // Responsable pédagogique à portée : les devoirs des modules qu'il suit (ADM-01, annexe R86)
+    const modulesPortee = Array.isArray(user?.porteesRoles) && porteesDuDroit(user, "devoirs.lire").length ? await modulesDansLaPortee(user) : [];
+    if (donne || modulesPortee.length) {
+        const filtre = donne && modulesPortee.length ? { [Op.or]: [{ id_user_enseignant: user.id_user }, { id_cours: modulesPortee }] } : donne ? { id_user_enseignant: user.id_user } : { id_cours: modulesPortee };
+        const devoirs = await Devoir.findAll({ where: { ...filtre, type: "quiz" }, include, order: [["date_limite", "DESC"]], limit: 50 });
         const rendus = devoirs.length ? await DevoirRendu.findAll({ where: { id_devoir: devoirs.map((d) => d.id_devoir) }, attributes: ["id_devoir", "note"] }) : [];
         return devoirs.map((d) => {
             const copies = rendus.filter((r) => r.id_devoir === d.id_devoir);
@@ -284,10 +306,15 @@ export const devoirsDe = async (user) => {
 
 /**
  * Sujet d'un devoir pour un étudiant visé : les questions sans les réponses ; après la date
- * limite, s'il a rendu sa copie, la correction question par question.
+ * limite, s'il a rendu sa copie, la correction question par question. L'enseignant qui le donne,
+ * et le responsable pédagogique du module, lisent le même sujet avec les réponses attendues
+ * (annexe R88).
  */
 export const sujetDuDevoir = async (user, id) => {
     const devoir = await devoirOuErreur(id);
+    if (await peutGerer(user, devoir)) {
+        return { devoir: enTete(devoir), questions: devoir.questions.map((q, i) => ({ ...sujet(q, i, `${devoir.id_devoir}.${user.id_user}`), attendue: attendue(q) })), rendu: null };
+    }
     if (!(await estVise(devoir, user))) throw new ErreurMetier("Devoir introuvable", 404);
     const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: user.id_user } });
     const enTeteDevoir = enTete(devoir);
@@ -333,10 +360,11 @@ export const rendreDevoir = async (user, id, reponses) => {
     return { note: Number(rendu.note), bonnes, notees };
 };
 
-/** Résultats d'un devoir (enseignant du module) : notes, non rendus, moyennes par groupe */
+/** Résultats d'un devoir (enseignant du module, ou responsable pédagogique dans sa portée) */
 export const resultatsDuDevoir = async (user, id) => {
     const devoir = await devoirOuErreur(id);
-    if (!(await peutGerer(user, devoir))) throw new ErreurMetier("Résultats réservés aux enseignants du module", 403);
+    // Hors de ses devoirs : introuvable (ADM-01, § 4.10 : un objet hors portée ne se distingue pas d'un objet absent)
+    if (!(await peutGerer(user, devoir))) throw new ErreurMetier("Devoir introuvable", 404);
     const ids = await etudiantsVises(devoir);
     const [etudiants, rendus] = await Promise.all([
         ids.length ? Users.findAll({ where: { id_user: ids, actif: true }, attributes: ["id_user", "nom", "prenom"] }) : [],
@@ -376,10 +404,10 @@ const renduVu = (r) => ({
     rendu_le: r.rendu_le,
 });
 
-/** Supprimer un devoir (et ses copies) */
+/** Supprimer un devoir (et ses copies) : son auteur, ou le responsable pédagogique dans sa portée */
 export const supprimerDevoir = async (user, id) => {
     const devoir = await devoirOuErreur(id);
-    if (!(await peutGerer(user, devoir))) throw new ErreurMetier("Suppression réservée aux enseignants du module", 403);
+    if (!(await peutGerer(user, devoir))) throw new ErreurMetier("Devoir introuvable", 404);
     await devoir.destroy();
     return { supprime: true };
 };

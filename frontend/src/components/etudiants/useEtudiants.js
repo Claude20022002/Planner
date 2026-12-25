@@ -1,5 +1,10 @@
-/** Chargement, formulaire et import étudiants existants, indépendants de la présentation. */
-import { useState, useEffect, useCallback } from 'react';
+/**
+ * Chargement, formulaire et import étudiants existants, indépendants de la présentation.
+ * La recherche passe par le serveur et porte sur toute la liste, dans la portée du compte
+ * (fix-recherche-comptes) : une recherche nouvelle revient en page 1, une réponse dépassée est ignorée.
+ */
+import { useState, useEffect, useCallback, useRef } from 'react';
+import useRechercheDifferee from '../../hooks/useRechercheDifferee';
 import { useTranslation } from 'react-i18next';
 import { useFormik } from 'formik';
 import { etudiantAPI, userAPI, groupeAPI } from '../../services/api';
@@ -47,25 +52,36 @@ export default function useEtudiants() {
         }
     }, []);
 
+    // Recherche envoyée 300 ms après la dernière frappe ; une recherche nouvelle revient en page 1
+    const q = useRechercheDifferee(search);
+    const [qAppliquee, setQAppliquee] = useState(q);
+    if (q !== qAppliquee) {
+        setQAppliquee(q);
+        setPage(0);
+    }
+    const derniere = useRef(0);
+
     const loadEtudiants = useCallback(async () => {
+        const demande = ++derniere.current;
         setLoading(true);
         setErreurChargement('');
         try {
-            const data = await etudiantAPI.getAll({
-                page: page + 1,
-                limit: rowsPerPage,
-            });
+            const data = await etudiantAPI.getAll({ page: page + 1, limit: rowsPerPage, ...(qAppliquee && { q: qAppliquee }) });
+            if (demande !== derniere.current) return;
             setEtudiants(data.data || []);
             setTotal(data.pagination?.total || 0);
         } catch (error) {
+            if (demande !== derniere.current) return;
             console.error('Erreur:', error);
             setErreurChargement(t('etudiants.erreurChargement'));
         } finally {
-            setLoading(false);
+            if (demande === derniere.current) setLoading(false);
         }
-    }, [page, rowsPerPage, t]);
+    }, [page, rowsPerPage, qAppliquee, t]);
 
-    useEffect(() => { loadEtudiants(); loadUsers(); }, [loadEtudiants, loadUsers]);
+    // Deux effets : une recherche recharge la page des étudiants, pas la liste complète des comptes
+    useEffect(() => { loadEtudiants(); }, [loadEtudiants]);
+    useEffect(() => { loadUsers(); }, [loadUsers]);
 
     const formik = useFormik({
         initialValues: {
@@ -182,12 +198,8 @@ export default function useEtudiants() {
     // « 4A IIIA » restent distincts dans le menu
     const libelleGroupe = (g) => (String(g.id_annee) === String(valeurAnnee) ? g.nom_groupe : nomEtAnnee(g));
 
-    const filteredEtudiants = etudiants.filter(
-        (etu) =>
-            etu.user?.nom?.toLowerCase().includes(search.toLowerCase()) ||
-            etu.user?.prenom?.toLowerCase().includes(search.toLowerCase()) ||
-            etu.numero_etudiant?.toLowerCase().includes(search.toLowerCase())
-    );
+    // La page renvoyée par le serveur, déjà cherchée
+    const filteredEtudiants = etudiants;
 
-    return { t, loading, erreurChargement, loadEtudiants, etudiants, users, page, setPage, rowsPerPage, setRowsPerPage, total, open, setOpen, editing, setEditing, search, setSearch, error, setError, success, setSuccess, importOuvert, setImportOuvert, annees, valeurAnnee, choisirAnnee, formik, handleEdit, handleDelete, importer, handleExport, groupesProposes, libelleGroupe, filteredEtudiants };
+    return { t, loading, erreurChargement, loadEtudiants, etudiants, users, page, setPage, rowsPerPage, setRowsPerPage, total, open, setOpen, editing, setEditing, search, setSearch, rechercheActive: Boolean(qAppliquee), error, setError, success, setSuccess, importOuvert, setImportOuvert, annees, valeurAnnee, choisirAnnee, formik, handleEdit, handleDelete, importer, handleExport, groupesProposes, libelleGroupe, filteredEtudiants };
 }

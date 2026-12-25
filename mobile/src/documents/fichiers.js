@@ -44,11 +44,24 @@ const dossierCache = () => {
   return dossier;
 };
 
-/** Fichier local d'un document : l'identifiant et la taille changent si le document est remplacé. */
-export const fichierLocal = (doc) => new File(dossierCache(), `${doc.id}-${doc.file_size ?? 0}.${formatDe(doc.mime_type).extension}`);
+/** Le dossier du document : `cache/bibliotheque`, ou celui que fournit `doc.dossier()` (aperçu isolé, avenant 6). */
+const dossierDe = (doc) => (typeof doc.dossier === 'function' ? doc.dossier() : dossierCache());
 
-const fichierMorceau = (doc) => new File(dossierCache(), `${doc.id}.part`);
-const fichierFiche = (doc) => new File(dossierCache(), `${doc.id}.reprise.json`);
+/** Efface les copies, `.part` et fiches de reprise : à la déconnexion, téléphone prêté ou partagé (avenant 6, lot 13l). */
+export const viderCopiesDocuments = () => {
+  try {
+    const dossier = new Directory(Paths.cache, 'bibliotheque');
+    if (dossier.exists) dossier.delete();
+  } catch {
+    // rien à effacer
+  }
+};
+
+/** Fichier local d'un document : l'identifiant et la taille changent si le document est remplacé. */
+export const fichierLocal = (doc) => new File(dossierDe(doc), `${doc.id}-${doc.file_size ?? 0}.${formatDe(doc.mime_type).extension}`);
+
+const fichierMorceau = (doc) => new File(dossierDe(doc), `${doc.id}.part`);
+const fichierFiche = (doc) => new File(dossierDe(doc), `${doc.id}.reprise.json`);
 
 /** La copie lisible, si elle est là ; jamais le `.part`, même non vide. */
 export const dejaTelecharge = (doc) => {
@@ -98,8 +111,9 @@ export const octetsGardes = (doc) => {
   }
 };
 
-const ecrireFiche = (doc, etat) => {
-  fichierFiche(doc).write(JSON.stringify(ficheReprise(etat, doc.file_size)));
+const ecrireFiche = async (doc, etat) => {
+  // SDK 58 : File.write est async (writeSync pour l'ancien comportement).
+  await fichierFiche(doc).write(JSON.stringify(ficheReprise(etat, doc.file_size)));
 };
 
 const annoncer = (surProgression, octets, total) => {
@@ -120,7 +134,7 @@ const ecrireCorps = async (fichier, corps, ajout, surRecu) => {
       const { done, value } = await lecteur.read();
       if (done) return recu;
       if (!value?.byteLength) continue;
-      fichier.write(bloc(value), { append: suite });
+      await fichier.write(bloc(value), { append: suite });
       suite = true;
       recu += value.byteLength;
       surRecu(recu);
@@ -149,7 +163,17 @@ const lacher = async (reponse) => {
   }
 };
 
-const transferer = async (doc, obtenirUrl, surProgression, controle) => {
+/**
+ * En-têtes d'une demande : ceux de la session (`entetes`, relus à chaque fois), la plage, et `If-Range`
+ * quand la source le sert (`siPlage`, fichiers d'un événement) et qu'un ETag est gardé.
+ */
+const entetesDe = (options, etat, sansPlage) => ({
+  ...(options.entetes?.() ?? {}),
+  ...(sansPlage ? {} : { Range: plageDemandee(etat.octets) }),
+  ...(options.siPlage && !sansPlage && etat.octets > 0 && etat.etag ? { 'If-Range': etat.etag } : {}),
+});
+
+const transferer = async (doc, obtenirUrl, surProgression, controle, options) => {
   let etat = lireReprise(doc);
   if (etat.octets === 0) effacerMorceau(doc);
   const total = () => Number(doc.file_size) || 0;
@@ -157,14 +181,21 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
   let url = await obtenirUrl();
   let sansPlage = false;
   let relances = 0;
+  let renouvele = false;
 
   while (!controle.annule) {
     if (relances > RELANCES_MAX) throw new Error('relances');
     const abandon = new AbortController();
     controle.abandon = abandon;
-    const headers = sansPlage ? {} : { Range: plageDemandee(etat.octets) };
-    const reponse = await demanderFlux(url, { headers, signal: abandon.signal });
+    const reponse = await demanderFlux(url, { headers: entetesDe(options, etat, sansPlage), signal: abandon.signal });
     if (controle.annule) break;
+    // Jeton expiré pendant une longue coupure : renouvelé une fois, puis la même demande repart (question 4)
+    if (reponse.status === 401 && options.renouveler && !renouvele) {
+      renouvele = true;
+      await lacher(reponse);
+      if (await options.renouveler()) continue;
+      throw new Error('statut 401');
+    }
     const entete = {
       octetsGardes: etat.octets,
       etagGarde: etat.etag,
@@ -198,7 +229,7 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
     const ajout = avant.action === 'ajouter';
     if (!ajout) effacerMorceau(doc);
     const depart = ajout ? etat.octets : 0;
-    ecrireFiche(doc, { octets: depart, etag: avant.etag });
+    await ecrireFiche(doc, { octets: depart, etag: avant.etag });
     const recu = await ecrireCorps(fichierMorceau(doc), reponse.body, depart > 0, (n) => annoncer(surProgression, depart + n, avant.total || total()));
     if (controle.annule) break;
 
@@ -217,7 +248,7 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
     if (apres.terminer) return publier(doc, apres.total);
     relances = apres.octets > depart ? 0 : relances + 1;
     etat = { octets: apres.octets, etag: apres.etag };
-    ecrireFiche(doc, etat);
+    await ecrireFiche(doc, etat);
     sansPlage = false;
   }
   throw new Error('annulé');
@@ -226,11 +257,12 @@ const transferer = async (doc, obtenirUrl, surProgression, controle) => {
 /**
  * Télécharge le document dans le cache, avec la progression (0 à 1). `obtenirUrl` rend une adresse
  * signée neuve (route d'ouverture) : au premier essai et après un `403`. `annuler` efface le morceau,
- * `interrompre` (fermeture de la fiche) le garde, comme une coupure.
+ * `interrompre` (fermeture de la fiche) le garde, comme une coupure. `options` (avenant 6) : `entetes`,
+ * `siPlage` et `renouveler`, pour les fichiers servis par Planner avec la session.
  */
-export const telecharger = (doc, obtenirUrl, surProgression) => {
+export const telecharger = (doc, obtenirUrl, surProgression, options = {}) => {
   const controle = { annule: false, effacer: false, abandon: null };
-  const promesse = transferer(doc, obtenirUrl, surProgression, controle).catch((erreur) => {
+  const promesse = transferer(doc, obtenirUrl, surProgression, controle, options).catch((erreur) => {
     if (controle.effacer) effacerMorceau(doc);
     throw controle.annule ? new Error('annulé') : erreur;
   });

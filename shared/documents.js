@@ -1,6 +1,7 @@
 /**
  * Règles pures des documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md, § 4 ;
- * DOC-02, docs/conception/documents/doc-02-diplomes.md, § 4.4).
+ * DOC-02, docs/conception/documents/doc-02-diplomes.md, § 4.4 ; DOC-03, demandes et leur suivi,
+ * docs/conception/documents/doc-03-demandes.md, § 4).
  * Importées par les trois étages — serveur, site, application — pour qu'un code de vérification, un
  * type ou un statut soient reconnus au même endroit, et que le contenu figé d'un document soit lu
  * exactement de la même façon partout.
@@ -11,6 +12,8 @@
 
 /** Les types délivrés : certificats de DOC-01, puis le diplôme (DOC-02, Q2). */
 export const TYPES_DOCUMENT = ["certificat_scolarite", "attestation", "releve", "diplome"];
+export const TYPE_ATTESTATION_TRAVAIL = "attestation_travail";
+export const PROFILS_DEMANDE = ["etudiant", "enseignant"];
 
 /**
  * États d'un document délivré. `remplace` : un document corrigé a pris sa suite ; l'ancien reste.
@@ -30,7 +33,7 @@ export const CODE_CARACTERES = CODE_GROUPE * CODE_GROUPES;
 const FORME_CODE = /^[A-Z0-9]{4}(-[A-Z0-9]{4}){2}$/;
 
 /** Variables qu'un modèle peut utiliser dans son corps ({{nom}}, {{niveau}}…). */
-export const VARIABLES_MODELE = ["nom", "prenom", "numero_etudiant", "niveau", "filiere", "mention", "annee", "date_delivrance", "ecole", "titre"];
+export const VARIABLES_MODELE = ["nom", "prenom", "numero_etudiant", "niveau", "filiere", "mention", "annee", "semestre", "date_delivrance", "ecole", "titre"];
 
 /** Bornes des modèles et des champs saisis à la délivrance. */
 export const LIMITES_DOCUMENT = {
@@ -43,6 +46,8 @@ export const LIMITES_DOCUMENT = {
     motifMax: 500,
     mentionMax: 100,
     filiereMax: 150,
+    // Délai indicatif d'un modèle demandable, en jours (DOC-03, Q8)
+    delaiJoursMax: 365,
 };
 
 /** Met un code saisi (QR, papier, guichet) sous sa forme canonique, ou rend null s'il est illisible. */
@@ -109,6 +114,7 @@ export const CLES_PUBLIQUES = [
     "filiere",
     "mention",
     "annee",
+    "semestre",
     "delivre_le",
     "code",
     "texte",
@@ -121,6 +127,7 @@ const VARIABLES_IMPRIMEES = {
     filiere: "filiere",
     mention: "mention",
     annee: "annee",
+    semestre: "semestre",
 };
 
 /**
@@ -151,6 +158,7 @@ export const champsPublies = (contenu, autorisees = null) => {
     const champs = {};
     for (const cle of voulues) {
         if (!imprimees.includes(cle) || !CLES_PUBLIQUES.includes(cle)) continue;
+        if (contenu.releve_academique && cle === "texte") continue;
         const valeur = valeurDeCle(contenu, cle);
         if (valeur === null || valeur === undefined || valeur === "") continue;
         champs[cle] = valeur;
@@ -175,16 +183,77 @@ export const verifierChampsPublics = (valeur) => {
     return null;
 };
 
+const joursHorsBornes = (valeur, max) => {
+    if (valeur === null || valeur === undefined || valeur === "") return false;
+    const jours = Number(valeur);
+    return !Number.isInteger(jours) || jours < 1 || jours > max;
+};
+
 /** Valide un modèle avant écriture ; rend la clé du premier manque, ou null. */
-export const verifierModele = ({ code_type: codeType, titre, corps_modele: corps, validite_jours: validite, champs_publics: champsPublics } = {}) => {
+export const verifierModele = ({ code_type: codeType, titre, corps_modele: corps, validite_jours: validite, delai_jours: delai, champs_publics: champsPublics } = {}) => {
     const titrePropre = String(titre ?? "").trim();
     const corpsPropre = String(corps ?? "").trim();
     if (!TYPES_DOCUMENT.includes(codeType)) return "type";
     if (titrePropre.length < LIMITES_DOCUMENT.titreMin || titrePropre.length > LIMITES_DOCUMENT.titreMax) return "titre";
     if (corpsPropre.length < LIMITES_DOCUMENT.corpsMin || corpsPropre.length > LIMITES_DOCUMENT.corpsMax) return "corps";
-    if (validite !== null && validite !== undefined && validite !== "") {
-        const jours = Number(validite);
-        if (!Number.isInteger(jours) || jours < 1 || jours > LIMITES_DOCUMENT.validiteJoursMax) return "validite";
-    }
+    if (joursHorsBornes(validite, LIMITES_DOCUMENT.validiteJoursMax)) return "validite";
+    if (joursHorsBornes(delai, LIMITES_DOCUMENT.delaiJoursMax)) return "delai";
     return verifierChampsPublics(champsPublics);
+};
+
+// ── Demandes (DOC-03) ────────────────────────────────────────────────────
+
+/**
+ * États d'une demande (DOC-03, Q1). `envoyee`, `en_cours` et `bloquee` sont ouvertes ; `prete`
+ * (document délivré et lié), `refusee` et `retiree` (par l'étudiant) sont finales.
+ */
+export const ETATS_DEMANDE = ["envoyee", "en_cours", "bloquee", "prete", "refusee", "retiree"];
+export const ETATS_DEMANDE_OUVERTS = ["envoyee", "en_cours", "bloquee"];
+
+/** Motifs d'un blocage ou d'un refus, choisis par la scolarité (Q6). Jamais un montant (Q7). */
+export const MOTIFS_BLOCAGE = ["situation_administrative", "situation_financiere", "piece_manquante", "autre"];
+
+export const LIBELLES_MOTIF_BLOCAGE = {
+    situation_administrative: "Situation administrative",
+    situation_financiere: "Situation financière",
+    piece_manquante: "Pièce manquante",
+    autre: "Autre",
+};
+
+/** Bornes d'une demande (Q3, Q5) et du texte de la scolarité. */
+export const LIMITES_DEMANDE = {
+    usageMax: 300,
+    ouvertesMax: 5,
+    texteMin: 5,
+    texteMax: 500,
+};
+
+/**
+ * Passages permis (plan § 4, schéma des états). Une demande bloquée reprend `en_cours`, jamais à
+ * zéro (critère 4). Le retrait n'est permis qu'en `envoyee` ou `bloquee` (précision du chef, § 3).
+ */
+const TRANSITIONS_DEMANDE = {
+    envoyee: ["en_cours", "bloquee", "refusee", "retiree"],
+    en_cours: ["bloquee", "prete", "refusee"],
+    bloquee: ["en_cours", "refusee", "retiree"],
+    prete: [],
+    refusee: [],
+    retiree: [],
+};
+
+/** Vrai si une demande peut passer de l'état `de` à l'état `vers`. */
+export const transitionPermise = (de, vers) => Boolean(TRANSITIONS_DEMANDE[de]?.includes(vers));
+
+/** Vrai si la demande est encore ouverte (elle compte dans la limite de 5, Q5). */
+export const demandeOuverte = (etat) => ETATS_DEMANDE_OUVERTS.includes(etat);
+
+/**
+ * Peut-on ouvrir une demande pour ce modèle (Q5) ? `ouvertes` : les demandes ouvertes de l'étudiant,
+ * avec leur `id_modele`. Rend « doublon » (une est déjà ouverte pour ce modèle), « trop » (déjà 5),
+ * ou null.
+ */
+export const limiteDemande = (ouvertes, idModele) => {
+    if (ouvertes.some((demande) => Number(demande.id_modele) === Number(idModele))) return "doublon";
+    if (ouvertes.length >= LIMITES_DEMANDE.ouvertesMax) return "trop";
+    return null;
 };

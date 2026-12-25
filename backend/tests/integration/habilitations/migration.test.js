@@ -1,4 +1,5 @@
-// ADM-01, lot a (plan, § 8.3) : montée, descente et reprise de la migration 0108.
+// ADM-01, lot a (plan, § 8.3) : montée, descente et reprise des migrations 0108 puis 0112 (avenant
+// des douze rôles).
 import sequelize from "../../../config/db.js";
 import { migrator } from "../../../migrations/migrator.js";
 import { Enseignant, Etudiant, Filiere, ResponsableFiliere, Users } from "../../../models/index.js";
@@ -29,11 +30,11 @@ const compteAncien = async (role, { actif = true, mfa = false } = {}) => {
 const lignes = async (sql, replacements = {}) => (await sequelize.query(sql, { replacements }))[0];
 // Tri en JavaScript : ORDER BY sur un ENUM suit l'ordre de l'énumération, pas l'alphabet
 const rolesDe = async (idUser) => (await lignes("SELECT role FROM RolesComptes WHERE id_user = :idUser", { idUser })).map((l) => l.role).sort();
-const porteesDe = async (idUser) => lignes("SELECT type, id_filiere FROM PorteesRoles WHERE id_user = :idUser ORDER BY type, id_filiere", { idUser });
+const porteesDe = async (idUser) => (await lignes("SELECT role, type, id_filiere FROM PorteesRoles WHERE id_user = :idUser", { idUser })).map((p) => [p.role, p.type, p.id_filiere]).sort();
 const tableExiste = async (nom) => (await lignes("SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :nom", { nom }))[0].n > 0;
 
 beforeEach(async () => {
-    await resetDatabase();
+    await resetDatabase({ reconstruire: true });
 });
 
 afterAll(async () => {
@@ -60,17 +61,40 @@ test("montée : rôles et portées repris, journal, avis V1, aucun compte actif 
 
     for (const a of [admin, adminSansMfa]) {
         expect(await rolesDe(a.id_user)).toEqual([...ROLES_PERSONNEL].sort());
-        expect(await porteesDe(a.id_user)).toEqual([{ type: "ecole", id_filiere: null }]);
+        // A15 : les comptes `admin` repris portent les rôles 4 et 9 à portée école
+        expect(await porteesDe(a.id_user)).toEqual([
+            ["resp_pedagogique", "ecole", null],
+            ["resp_planification", "ecole", null],
+        ]);
     }
-    expect(await rolesDe(resp1.id_user)).toEqual(["enseignant", "resp_pedagogique"]);
-    expect(await porteesDe(resp1.id_user)).toEqual([{ type: "filiere", id_filiere: f1.id_filiere }, { type: "filiere", id_filiere: f2.id_filiere }]);
-    expect(await rolesDe(resp2.id_user)).toEqual(["enseignant", "resp_pedagogique"]);
+    expect(await rolesDe(resp1.id_user)).toEqual(["enseignant", "resp_pedagogique", "resp_planification"]);
+    expect(await porteesDe(resp1.id_user)).toEqual([
+        ["resp_pedagogique", "filiere", f1.id_filiere],
+        ["resp_pedagogique", "filiere", f2.id_filiere],
+        ["resp_planification", "filiere", f1.id_filiere],
+        ["resp_planification", "filiere", f2.id_filiere],
+    ]);
+    expect(await rolesDe(resp2.id_user)).toEqual(["enseignant", "resp_pedagogique", "resp_planification"]);
+    expect(await porteesDe(resp2.id_user)).toEqual([
+        ["resp_pedagogique", "filiere", f2.id_filiere],
+        ["resp_planification", "filiere", f2.id_filiere],
+    ]);
     expect(await rolesDe(enseignant.id_user)).toEqual(["enseignant"]);
     expect(await rolesDe(etudiant.id_user)).toEqual(["etudiant"]);
     expect(await rolesDe(inactif.id_user)).toEqual(["enseignant"]);
     // Valeur de compatibilité inchangée pour les comptes repris
     expect((await Users.findByPk(resp1.id_user)).role).toBe("enseignant");
     expect((await Users.findByPk(admin.id_user)).role).toBe("admin");
+
+    // Avenant : les deux énumérations passent à treize codes, la date de fin de l'observateur existe
+    for (const table of ["RolesComptes", "PorteesRoles"]) {
+        const [colonne] = await lignes("SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND COLUMN_NAME = 'role'", { table });
+        expect(colonne.t.split(",")).toHaveLength(13);
+        expect(colonne.t).toContain("'resp_planification'");
+        expect(colonne.t).toContain("'vie_scolaire'");
+    }
+    const [finLe] = await lignes("SELECT IS_NULLABLE AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'RolesComptes' AND COLUMN_NAME = 'fin_le'");
+    expect(finLe.n).toBe("YES");
 
     // Le dernier : resetDatabase a déjà écrit le sien, sur une base vide
     const [journal] = await lignes("SELECT details FROM JournalSecurite WHERE evenement = 'roles_repris' ORDER BY id_evenement DESC LIMIT 1");
@@ -101,7 +125,7 @@ test("descente puis remontée sans attribution : même résultat, Users.role et 
     const filiere = await Filiere.create({ code_filiere: "ALR", nom_filiere: "Aller-retour" });
     await ResponsableFiliere.create({ id_user: resp.id_user, id_filiere: filiere.id_filiere });
     const avant = { admin: await rolesDe(admin.id_user), resp: await rolesDe(resp.id_user), portees: await porteesDe(resp.id_user) };
-    expect(avant.resp).toEqual(["enseignant", "resp_pedagogique"]);
+    expect(avant.resp).toEqual(["enseignant", "resp_pedagogique", "resp_planification"]);
 
     await descendre();
     expect(await tableExiste("PorteesRoles")).toBe(false);
@@ -123,6 +147,16 @@ test("descente refusée après une attribution hors migration : message, rien n'
     await expect(descendre()).rejects.toThrow(/attribués? hors de la migration/);
     expect(await tableExiste("RolesComptes")).toBe(true);
     expect(await rolesDe(comptable.id_user)).toEqual(["comptabilite"]);
+});
+
+test("descente de 0112 refusée après un rôle d'avenant attribué ou une date de fin posée", async () => {
+    const admin = await createUser("admin");
+    const observateur = await createUser("enseignant");
+    await remplacerRoles(admin, observateur.id_user, { roles: ["observateur"], portees: [{ role: "observateur", type: "ecole" }], fin_le: new Date(Date.now() + 86400000) });
+
+    await expect(descendre()).rejects.toThrow(/rôle d'avenant attribué/);
+    expect(await tableExiste("RolesComptes")).toBe(true);
+    expect(await rolesDe(observateur.id_user)).toEqual(["observateur"]);
 });
 
 test("une session ouverte avant la montée reste valide après", async () => {

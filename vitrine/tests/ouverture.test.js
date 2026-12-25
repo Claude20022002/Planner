@@ -38,14 +38,18 @@ for (const langue of ['fr', 'en']) {
   });
 }
 
-test('accueil : le titre parle du supérieur, l\'accroche et les rôles du 19 nov. restent', () => {
+test('accueil : titre court et phrase de VIT-31, rôles du 19 nov. inchangés', () => {
   const fr = charger('fr', 'accueil').ouverture;
   const en = charger('en', 'accueil').ouverture;
   assert.equal(fr.surtitre, 'Planner');
-  assert.equal(fr.titre, "Planner calcule l'emploi du temps des établissements du supérieur.");
-  assert.equal(fr.relief, 'établissements du supérieur');
-  assert.equal(en.titre, 'Planner calculates the timetable for higher education.');
-  assert.equal(en.relief, 'higher education');
+  assert.equal(fr.titre, "L'emploi du temps, selon vos règles.");
+  assert.equal(fr.relief, 'selon vos règles');
+  assert.equal(fr.accroche, "Pour le supérieur et la formation professionnelle, Planner place les cours, les TD et les TP selon les règles de l'établissement ; le collège et le lycée arrivent bientôt.");
+  assert.equal(fr.capture, "La semaine d'un groupe montre un cours, un TD et un TP.");
+  assert.equal(en.titre, 'The timetable, from your rules.');
+  assert.equal(en.relief, 'from your rules');
+  assert.equal(en.accroche, "For higher education and vocational training, Planner places lectures, tutorials and labs according to the school's rules; lower and upper secondary schools are coming soon.");
+  assert.equal(en.capture, 'The week of a group shows a lecture, a tutorial and a lab.');
   assert.deepEqual(Object.values(fr.roles), ['Vous êtes :', 'Direction', 'Scolarité', 'Enseignant', 'Étudiant']);
   assert.deepEqual(Object.values(en.roles), ['You are:', 'Leadership', 'Registrar', 'Teacher', 'Student']);
 });

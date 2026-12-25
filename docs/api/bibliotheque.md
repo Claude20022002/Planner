@@ -1,5 +1,22 @@
 # Bibliothèque — contrat d'API des documents (BIB-06, lot B3)
 
+## Liens de l'école (S3)
+
+Toutes les opérations demandent une session de l'école. La consultation affiche les liens actifs de toute l'école et ceux des publics correspondant aux rôles métier actifs du compte. Le public enseignants inclut les intervenants. La Bibliothèque éteinte répond 503 aux comptes autorisés. Les réponses sont privées et ne sont pas mises en cache.
+
+| Opération | Succès | Accès |
+|---|---|---|
+| `GET /api/bibliotheque/liens` | 200 et liste paginée des liens actifs du public | Compte connecté |
+| `GET /api/bibliotheque/gestion/liens` | 200 et liste paginée de tous les liens de l'école | Droit `bibliotheque.liens.ecrire` |
+| `POST /api/bibliotheque/gestion/liens` | 201 et lien créé, publié | Même droit et CSRF web |
+| `PATCH /api/bibliotheque/gestion/liens/:uid` | 200 et lien mis à jour | Même droit et CSRF web |
+
+Les listes trient par titre, puis par `uid`. `page` et `limit` sont des entiers positifs. La première page contient jusqu'à 25 éléments par défaut, avec un maximum de 50 par page. La réponse contient `data` et `pagination` (`page`, `limit`, `total`, `totalPages`, `hasNext`, `hasPrev`). Le total de consultation tient compte du public.
+
+La consultation expose `uid`, `titre`, `adresse`, `description` et `public_vise`. La gestion ajoute `actif`, `cree_le` et `modifie_le`. Le POST attend un titre (200 caractères au plus), une adresse HTTPS absolue (2 048 caractères au plus) et le public `tous`, `etudiants` ou `enseignants`. La description est facultative (2 000 caractères au plus). Le PATCH modifie les champs fournis et accepte aussi `actif` (booléen) pour retirer ou réactiver un lien.
+
+Une entrée invalide répond 400, une session absente ou expirée 401, et un droit manquant 403. Un `uid` absent de la base courante répond 404. L'école provient de la session et du contexte de la requête. Le client affiche le domaine et ouvre l'adresse à la demande.
+
 **Objet** : l'API HTTP des documents de la Bibliothèque. Le contrat est écrit **avant** le serveur, comme l'impose la règle « le contrat d'abord » ([plan/README.md](../plan/README.md), § 5) : les écrans web (BIB-09), l'application (BIB-10) et l'import (BIB-11) écrivent contre ce document, pas contre le code.
 
 **État** : BIB-05 (fusionné) a livré les trois tables (`DocumentsBibliotheque`, `NotesDocuments`, `TelechargementsDocuments`), les modèles de `backend/models/bibliotheque.js` et le stockage MinIO par école (`backend/services/bibliotheque/`). BIB-06 apporte le routeur `backend/routes/bibliothequeRoutes.js`, monté sur `/api/bibliotheque`, et les règles de droits. **Aucune migration** : le modèle de BIB-05 porte déjà le statut de modération (`statut`, `id_user_moderateur`, `modere_le`, `motif_refus`) et la note agrégée (`note_moyenne`, `nombre_notes`) ; le numéro 0107 réservé n'est pas employé.
@@ -141,8 +158,8 @@ Le corps est **le fichier seul**. Planner n'a pas de lecteur multipart : les mé
 | `description` | non | 2 000 caractères au plus |
 | `annee_concernee` | non | entier de 2000 à 2100 |
 
-- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`), reconnu par le `Content-Type` **et** par la signature des premiers octets. Un autre type, ou un contenu qui ne correspond pas au type annoncé : 415.
-- **Taille** : 20 Mo au plus (règle de StudyLib). Au-delà de 20 Mo + 1 Ko, `express.raw` répond 413 « Document : 20 Mo au plus » ; entre 20 Mo et 20 Mo + 1 Ko, la vérification du fichier répond le même 413. Message identique dans les deux cas.
+- **Type de fichier** : PDF, Word (`.doc`, `.docx`) ou PowerPoint (`.ppt`, `.pptx`). Le serveur vérifie la déclaration et la famille réelle du fichier, dont la structure des conteneurs Office. Un type de fichier refusé ou un contenu incohérent donne 400.
+- **Taille** : 20 Mo au plus. La limite de lecture du corps et la validation du service appliquent le même plafond (413).
 - **Statut** : `publie` pour l'administration et l'enseignant, `en_attente` pour l'étudiant (modération).
 - **Portée** : toujours `ecole`. Un paramètre `portee` est ignoré ; le dépôt d'une classe passe par l'espace de cours (BIB-07).
 - **Débit** : 30 dépôts par heure et par compte, puis 429.
@@ -234,7 +251,8 @@ Le serveur n'a donc rien de plus à faire pour la reprise ; ce qui reste, c'est 
 | rôle sans droit sur la route (file, décision) | 403 | `INTERDIT` |
 | document absent, d'une autre école, d'une portée `classe`, ou non lisible | 404 | `INTROUVABLE` |
 | champ manquant, type inconnu, entier attendu, note hors de 1 à 5 | 400 | `REQUETE_INVALIDE` |
-| type de fichier refusé, contenu qui ne correspond pas au type annoncé | 415 | `REQUETE_INVALIDE` |
+| corps vide, format connu hors liste ou contenu incohérent | 400 | `REQUETE_INVALIDE` |
+| type de fichier refusé | 400 | `REQUETE_INVALIDE` |
 | fichier au-delà de 20 Mo | 413 | `TROP_VOLUMINEUX` |
 | décision sur un document qui n'attend plus | 409 | `CONFLIT` |
 | note sur son propre document, ou sur un document non publié | 409 | `CONFLIT` |

@@ -9,7 +9,9 @@ import { TYPES, validerQuestion } from "../../../shared/quiz/studio/types.js";
 import { LANGUES, consigneStudio, depuisIa, difficulteConnue, messageStudio, transcriptionMinutee, typesDemandes } from "./iaConsigne.js";
 import { genererImage, genererVoix, mediaDisponible, transcrire } from "./iaFournisseurs.js";
 import { creerQuestionnaire, exigerEnseignant, insererQuestions, questionnaireDe, vueQuestion } from "./questionnaires.js";
+import { refuserHorsQuizNote } from "./natureQuestionnaire.js";
 import { detailMedia, enregistrerMedia, mediaDe } from "./medias.js";
+import { avantNettoyage, sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
  * Génération par l'IA dans le Studio quiz. Les questions arrivent « à relire » dans l'éditeur :
@@ -144,7 +146,7 @@ const executer = async (user, quiz, usage, preparee, reglages, contexte) => {
         if (!valides.length) throw new ErreurMetier("L'IA n'a proposé aucune question valide : réessayez ou précisez la demande", 502);
         let idMedia = preparee.media?.id_media ?? null;
         if (preparee.source === "ecoute") {
-            const script = String(reponse.donnees?.script ?? "").replace(/<[^>]*>/g, "").trim().slice(0, SCRIPT_MAX);
+            const script = sansBalises(avantNettoyage(reponse.donnees?.script, SCRIPT_MAX)).trim().slice(0, SCRIPT_MAX);
             if (!script) throw new ErreurMetier("L'IA n'a pas écrit de script d'écoute : réessayez", 502);
             idMedia = (await creerVoix(user, { texte: script, nom: `ecoute-${quiz.id_questionnaire}.mp3` }, contexte)).id_media;
         }
@@ -182,6 +184,7 @@ export const lancerGenerationStudio = async (user, { id_questionnaire, titre, et
     const quiz = id_questionnaire
         ? await questionnaireDe(user, id_questionnaire)
         : await questionnaireDe(user, (await creerQuestionnaire(user, { titre: titre || sujet || preparee.nom?.replace(/\.[a-z0-9]{1,5}$/i, "") || preparee.media?.nom || "Quiz généré", etiquettes })).id_questionnaire);
+    await refuserHorsQuizNote(quiz, "L'IA ne génère pas un questionnaire");
     const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "quiz", id_questionnaire: quiz.id_questionnaire, reglages: { ...reglages, source: preparee.source, sujet: sujet ?? null, id_media: preparee.media?.id_media ?? null }, contexte: preparee.support ?? null });
     await quiz.update({ generation_statut: "en_cours", generation_erreur: null, id_usage_ia: usage.id_usage });
     enTache(executer(user, quiz, usage, preparee, reglages, contexte));
@@ -194,6 +197,7 @@ export const regenererQuestion = async (user, idQuestion, contexte = null) => {
     const question = await QuestionQuiz.findByPk(Number(idQuestion) || 0);
     const quiz = question ? await questionnaireDe(user, question.id_questionnaire) : null;
     if (!question || !quiz) throw new ErreurMetier("Question introuvable", 404);
+    await refuserHorsQuizNote(quiz, "L'IA ne génère pas un questionnaire");
     if (!estConfigure()) throw new ErreurMetier("La génération par IA n'est pas configurée sur ce serveur", 503);
     await verifierQuota(user, "question");
     const origine = quiz.id_usage_ia ? await UsageIaQuiz.findByPk(quiz.id_usage_ia) : null;
@@ -224,7 +228,8 @@ export const regenererQuestion = async (user, idQuestion, contexte = null) => {
 /** Voix de synthèse : un texte lu, rangé parmi les médias (transcription = le texte lu). */
 export const creerVoix = async (user, { texte, voix, nom } = {}, contexte = null) => {
     exigerEnseignant(user);
-    const propre = String(texte ?? "").replace(/<[^>]*>/g, "").trim();
+    if (tropLongPourNettoyer(texte, SCRIPT_MAX)) throw new ErreurMetier(`Texte à lire : de 2 à ${SCRIPT_MAX} caractères`, 400);
+    const propre = sansBalises(texte).trim();
     if (propre.length < 2 || propre.length > SCRIPT_MAX) throw new ErreurMetier(`Texte à lire : de 2 à ${SCRIPT_MAX} caractères`, 400);
     if (!mediaDisponible("voix")) throw new ErreurMetier("La voix de synthèse n'est pas configurée sur ce serveur", 503);
     await verifierQuota(user, "voix");
@@ -250,9 +255,10 @@ export const illustrerQuestion = async (user, idQuestion, { consigne } = {}, con
     exigerEnseignant(user);
     const question = await QuestionQuiz.findByPk(Number(idQuestion) || 0);
     if (!question || !(await questionnaireDe(user, question.id_questionnaire))) throw new ErreurMetier("Question introuvable", 404);
+    await refuserHorsQuizNote(await questionnaireDe(user, question.id_questionnaire), "L'IA ne génère pas un questionnaire");
     if (!mediaDisponible("image")) throw new ErreurMetier("La génération d'images n'est pas configurée sur ce serveur", 503);
     await verifierQuota(user, "image");
-    const demande = String(consigne ?? "").replace(/<[^>]*>/g, "").trim().slice(0, 600);
+    const demande = sansBalises(avantNettoyage(consigne, 600)).trim().slice(0, 600);
     const prompt = `Illustration pédagogique claire et sobre, style schéma ou photo réaliste, sans aucun texte ni lettre ni chiffre, pour accompagner cette question d'examen : « ${question.enonce.slice(0, 500)} ».${demande ? ` Précision de l'enseignant : ${demande}` : ""} Ne montre pas la réponse.`;
     const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "image", id_questionnaire: question.id_questionnaire });
     try {

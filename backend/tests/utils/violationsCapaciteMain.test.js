@@ -51,3 +51,11 @@ test.each([
     const { violations } = await validerAffectation(seance, { cache });
     expect(violations).toEqual([salleIndisponible, ...capacite, dateBloquee, voeu]);
 });
+
+test("le déploiement peut lire la preuve de capacité et conserve les mêmes violations", async () => {
+    const { violations } = await validerAffectation(seance, { cache: cacheDe(41), avecPreuves: true });
+    expect(violations.map((v) => v.code)).toEqual(["salle_indisponible", "capacite", "evenement", "voeu_eviter"]);
+    expect(violations.find((v) => v.code === "capacite").preuve).toEqual({
+        cibles: [{ type: "salle", id: 3, libelle: "Salle A" }], effectif: 41, limite: 40,
+    });
+});

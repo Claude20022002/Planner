@@ -1,6 +1,6 @@
 /** Régressions réelles du pilote : listes, recherche, formulaires et téléphone. Aucun serveur simulé. */
 const { test, expect } = require('@playwright/test');
-const { lireDonnees, seConnecter } = require('./outils.cjs');
+const { lireDonnees, seConnecter, verifierAxe } = require('./outils.cjs');
 
 for (const mode of ['light', 'dark']) {
   for (const largeur of [390, 1280]) {
@@ -17,6 +17,7 @@ for (const mode of ['light', 'dark']) {
         await page.goto('/gestion/' + chemin);
         await expect(page.getByRole('status', { name: 'Chargement des personnes' })).toHaveCount(0);
         await expect(page.getByRole('button', { name: ajouter, exact: true })).toBeVisible();
+        await verifierAxe(page);
         const recherche = page.getByRole('searchbox');
         expect(await recherche.evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Inter');
         await recherche.fill('aucune-personne-uix');
@@ -73,8 +74,9 @@ test('Comptes : une lecture réseau échouée propose de réessayer', async ({ p
   const tableau = page.getByRole('table');
   await expect(tableau.getByRole('row')).toHaveCount(comptes.length + 1);
   for (const compte of comptes) {
-    // La table montre l'identifiant et l'adresse (VSC-03, Q-20) : pour un compte de reprise, les
-    // deux cellules portent le même texte, d'où `first()`.
-    await expect(tableau.getByRole('cell', { name: compte.email, exact: true }).first()).toBeVisible();
+    // Sans adresse, la table affiche l'identifiant (VSC-03, Q-20). Les deux cellules peuvent
+    // porter le même texte pour un compte de reprise, d'où `first()`.
+    const nomCellule = compte.email ?? compte.identifiant;
+    await expect(tableau.getByRole('cell', { name: nomCellule, exact: true }).first()).toBeVisible();
   }
 });

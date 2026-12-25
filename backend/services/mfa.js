@@ -9,9 +9,11 @@ import { nomProduit } from "./etablissement/identite.js";
 import { aUnRoleDuPersonnel, codesRoles } from "./habilitations/roles.js";
 
 /**
- * Double authentification (TOTP) : obligatoire pour les six rôles du personnel (ADM-01, § 4.8 ;
- * variable MFA_ADMINS_OBLIGATOIRE, « true » par défaut), possible pour l'enseignant, fermée à
- * l'étudiant et au parent. Les rôles sont ceux chargés avec le compte (services/habilitations).
+ * Double authentification (TOTP) : obligatoire pour les **huit rôles du personnel** et pour
+ * l'observateur, qui n'est pas du personnel mais porte un compte extérieur (A12, V18 ; ADM-01, § 4.8 ;
+ * variable MFA_ADMINS_OBLIGATOIRE, « true » par défaut), possible pour l'enseignant et l'intervenant,
+ * fermée à l'étudiant et au parent. Les rôles sont ceux chargés avec le compte
+ * (services/habilitations).
  *
  * Inscription : un secret est créé (chiffré en base), l'utilisateur le scanne dans son application
  * d'authentification puis confirme avec un premier code ; il reçoit alors 10 codes de secours à
@@ -19,7 +21,7 @@ import { aUnRoleDuPersonnel, codesRoles } from "./habilitations/roles.js";
  * (5 essais) attend le code ou un code de secours ; la session n'est ouverte qu'avec lui.
  */
 
-const mfaPossible = (user) => aUnRoleDuPersonnel(user) || codesRoles(user).includes("enseignant");
+const mfaPossible = (user) => aUnRoleDuPersonnel(user) || codesRoles(user).some((r) => ["enseignant", "intervenant", "observateur"].includes(r));
 const NB_CODES_SECOURS = 10;
 const DEFI_MS = 5 * 60 * 1000;
 const DEFI_ESSAIS = 5;
@@ -31,7 +33,8 @@ const ALPHABET_SECOURS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const sha256 = (v) => crypto.createHash("sha256").update(v).digest("hex");
 
-export const mfaObligatoire = (user) => Boolean(user) && aUnRoleDuPersonnel(user) && process.env.MFA_ADMINS_OBLIGATOIRE !== "false";
+export const mfaObligatoire = (user) =>
+    Boolean(user) && (aUnRoleDuPersonnel(user) || codesRoles(user).includes("observateur")) && process.env.MFA_ADMINS_OBLIGATOIRE !== "false";
 export const mfaAConfigurer = (user) => mfaObligatoire(user) && !user.mfa_active;
 
 // ── Chiffrement du secret (AES-256-GCM) ─────────────────────────────────
@@ -131,7 +134,7 @@ export const etatMfa = async (user) => ({
 
 /** Étape 1 : nouveau secret (non actif tant qu'un premier code n'est pas confirmé). */
 export const demarrerInscription = async (user) => {
-    if (!mfaPossible(user)) throw new ErreurMetier("Double authentification réservée au personnel", 403);
+    if (!mfaPossible(user)) throw new ErreurMetier("Double authentification réservée aux rôles qui peuvent la porter", 403);
     if (user.mfa_active) throw new ErreurMetier("La double authentification est déjà active", 409);
     const secret = nouveauSecret();
     await Users.update({ mfa_secret: chiffrer(secret), mfa_dernier_pas: null }, { where: { id_user: user.id_user } });

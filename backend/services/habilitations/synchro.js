@@ -26,15 +26,22 @@ export const recopierDepuisAncien = async (m, idUser, transaction) => {
     const responsabilites = user.role === "etudiant" ? [] : await ResponsableFiliere.findAll({ where: { id_user: idUser }, attributes: ["id_filiere"], transaction });
     const roles = new Set(rolesDepuisAncien(user.role));
     const portees = [];
-    if (roles.has("resp_pedagogique")) portees.push({ type: "ecole" });
-    if (responsabilites.length) roles.add("resp_pedagogique");
-    for (const r of responsabilites) portees.push({ type: "filiere", id_filiere: r.id_filiere });
+    // Un compte `admin` repris porte les huit rôles du personnel : ses rôles 4 et 9 ont la portée école
+    for (const role of ["resp_pedagogique", "resp_planification"]) {
+        if (roles.has(role)) portees.push({ role, type: "ecole", id_filiere: null, niveau: null, cycle: null });
+    }
+    // Un responsable de filière porte les rôles 4 et 9 à portée filière (A1, réponse 2)
+    for (const role of ["resp_pedagogique", "resp_planification"]) {
+        if (!responsabilites.length) break;
+        roles.add(role);
+        for (const r of responsabilites) portees.push({ role, type: "filiere", id_filiere: r.id_filiere, niveau: null, cycle: null });
+    }
 
     await PorteeRole.destroy({ where: { id_user: idUser }, transaction });
     await RoleCompte.destroy({ where: { id_user: idUser }, transaction });
     const maintenant = new Date();
     await RoleCompte.bulkCreate([...roles].map((role) => ({ id_user: idUser, role, attribue_par: null, attribue_le: maintenant })), { transaction });
-    if (portees.length) await PorteeRole.bulkCreate(portees.map((p) => ({ id_user: idUser, role: "resp_pedagogique", ...p })), { transaction });
+    if (portees.length) await PorteeRole.bulkCreate(portees.map((p) => ({ id_user: idUser, ...p })), { transaction });
 };
 
 const gere = (options) => Boolean(options?.habilitationsGerees);

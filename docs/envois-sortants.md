@@ -42,6 +42,20 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Pour l'éteindre | laisser `IA_CLE` vide |
 | Code | `backend/services/ia/client.js`, `backend/services/stages/idees.js` |
 
+### Assistant de planification par IA (IAG-02, pas encore activé)
+
+| | |
+|---|---|
+| Déclenché par | le responsable de planification qui écrit une demande dans l'assistant du studio, puis l'envoie après avoir vu l'aperçu |
+| Actif | **pas encore** : le code prépare l'envoi et le teste sur un client simulé. Il faut **`ASSISTANT_PLANIFICATION_ACTIF=oui`** (`non` par défaut et dans tous les fichiers d'exemple ; toute autre valeur l'éteint), en plus de `IA_CLE`, `IA_MODELE` et `IA_URL` ; sans fournisseur réglé, chaque demande répond 503 et rien ne part. Le démarrage du serveur dit s'il est allumé. Cette variable du serveur sera remplacée par l'interrupteur de l'école (QJE-16) ; le fournisseur reste à choisir (QJE-07) |
+| Destinataire | `IA_URL` (ou `api.anthropic.com` si `IA_FOURNISSEUR=anthropic`) |
+| Données | la demande **après pseudonymisation** : noms d'enseignants, de groupes et de filières remplacés par des repères (ENS-1, GRP-1, FIL-1), courriels et téléphones retirés ; la date du jour, les bornes de l'année, la liste des repères cités. Depuis l'étape 2 : la **semaine affichée** dans le studio (« Semaine affichée : du AAAA-MM-JJ au AAAA-MM-JJ ») et un **repère par séance choisie** (SEA-1 à SEA-5, cinq au plus), sans son identifiant, son groupe, sa salle ni son cours. Le reste de la phrase part tel quel : l'aperçu le dit avant l'envoi, et l'envoi n'a lieu que si son empreinte est celle de l'aperçu relu. 2 000 caractères au plus |
+| Ne part pas | un nom ou un identifiant d'étudiant (une demande qui en contient est **bloquée** : rien ne part) ; un nom d'enseignant ; le motif d'une indisponibilité saisi dans Planner ; l'emploi du temps et les séances (identifiant, date, salle, groupe, cours) : les propositions se calculent sur le serveur ; la table des repères ; la clé |
+| Raison | comprendre la demande ; les calculs et les propositions se font sur le serveur de Planner. Depuis l'étape 3, le jeu de la semaine est gardé dans un **cache en mémoire du serveur** (`IA_ASSISTANT_CACHE_ENTREES` semaines par école, `IA_ASSISTANT_CACHE_MINUTES` sans usage) : il ne part jamais chez le fournisseur et ne garde ni nom, ni titre, ni texte libre |
+| Quota | `IA_ASSISTANT_PAR_JOUR` demandes par compte et par 24 heures (20 par défaut), comptées sur `UsagesIaQuiz` (nature `assistant`) ; l'aperçu ne compte pas, une demande bloquée non plus |
+| Pour l'éteindre | `ASSISTANT_PLANIFICATION_ACTIF=non` (puis l'interrupteur de l'école, QJE-16), ou laisser `IA_CLE` vide |
+| Code | `backend/services/assistantPlanification/` (`pseudonymiser.js`, `consigne.js`, `envoi.js`, `tour.js` ; le cache : `cache.js`, `sourcesJeu.js`), `backend/routes/assistantPlanificationRoutes.js`, `backend/services/ia/client.js` |
+
 ### Images, voix et transcription par l'IA (Studio)
 
 | | |
@@ -61,7 +75,7 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Déclenché par | **chaque** notification de Planner (annonce, séance annulée ou reportée, changement de salle, examen, devoir, quiz, demande à valider…) destinée à une personne qui a installé l'application |
 | Actif | **par défaut**, sans réglage. Seul `PUSH_DISABLED=true` le coupe |
 | Destinataire | le service Expo, qui transmet à Google (FCM, Android) ou à Apple (APNs, iPhone) |
-| Données | le jeton du téléphone et le lien interne. Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
+| Données | le jeton du téléphone, le lien interne et `badge` (un entier : le nombre de notifications non lues du compte, compté à l'envoi ; les notifications de devoirs masquées n'y entrent pas ; ni un nom ni un motif). Par défaut, le titre est le nom du produit et le texte est « Nouvelle alerte. Ouvrez l'application pour la lire. » Avec `PUSH_CONTENU=complet`, Expo reçoit le titre (120 caractères au plus) et le texte de la notification (240 au plus), qui peuvent contenir un nom ou un motif d’absence |
 | Raison | faire sonner le téléphone ; une application ne peut pas recevoir de notification sans passer par Google ou Apple |
 | Pour l'éteindre | `PUSH_DISABLED=true` sur le serveur ; ou, pour une personne, refuser les notifications sur son téléphone |
 | Code | `backend/services/push.js`, `backend/models/definitions.js` (chaque notification créée part aussi en push) |
@@ -89,7 +103,6 @@ Ces envois partent du navigateur ou du téléphone de la personne, pas du serveu
 | Envoi | Destinataire | Données | Quand | Code |
 |---|---|---|---|---|
 | Inscription aux notifications | Expo | le jeton du téléphone, l'identifiant du projet | à la connexion dans l'application, si la personne accepte les notifications | `mobile/src/push.js` |
-| Lecteur de PDF (Android) | `cdnjs.cloudflare.com` | aucune donnée de l'école : le téléphone télécharge le programme pdf.js (contrôle d'intégrité). Le document reste sur le téléphone | à l'ouverture d'un PDF | `mobile/src/documents/Lecteur.jsx` |
 | Bouton « Google Agenda » | Google | l'**adresse secrète** de l'agenda personnel ; Google lit ensuite l'emploi du temps de la personne, et ses mises à jour | **seulement si** la personne clique | `frontend/src/components/agenda/AbonnementAgenda.jsx` |
 
 Le site ne charge aucun script, aucune police ni aucune image d'un autre domaine.

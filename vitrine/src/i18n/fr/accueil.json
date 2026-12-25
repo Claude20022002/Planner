@@ -5,9 +5,9 @@
   },
   "ouverture": {
     "surtitre": "Planner",
-    "titre": "Planner calcule l'emploi du temps des établissements du supérieur.",
-    "relief": "établissements du supérieur",
-    "accroche": "Pour l'enseignement supérieur et la formation professionnelle, Planner calcule l'emploi du temps et accompagne chaque séance. Le collège et le lycée arrivent bientôt.",
+    "titre": "L'emploi du temps, selon vos règles.",
+    "relief": "selon vos règles",
+    "accroche": "Pour le supérieur et la formation professionnelle, Planner place les cours, les TD et les TP selon les règles de l'établissement ; le collège et le lycée arrivent bientôt.",
     "capture": "La semaine d'un groupe montre un cours, un TD et un TP.",
     "decouvrir": "Découvrir",
     "contact": "Nous contacter",
@@ -20,7 +20,7 @@
     }
   },
   "emploi": {
-    "surtitre": "Emploi du temps",
+    "surtitre": "Planification",
     "titre": "Planner place les cours, les TD et les TP du semestre.",
     "texte": "Salles, enseignants, groupes, disponibilités, trajets entre campus : Planner place chaque séance en respectant vos règles strictes et souples. Cours, TD et TP suivent leurs groupes.",
     "refus": "Quand une séance ne trouve pas sa place, Planner dit ce qui la bloque, et où le corriger.",

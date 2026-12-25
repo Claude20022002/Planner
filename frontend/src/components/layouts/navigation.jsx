@@ -14,6 +14,7 @@ import {
   Checklist,
   AutoAwesome,
   Event,
+  EventBusy,
   Hub,
   Tune,
   Palette,
@@ -40,8 +41,10 @@ import {
   Diversity3,
   Quiz as QuizIcon,
 } from '@mui/icons-material';
-import { estResponsable } from '../../utils/droits';
-import { ANNONCES_ENSEIGNANTS_ACTIVES, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
+import { aDroit, entreesJustificatifsPour, estResponsable } from '../../utils/droits';
+import { entreesEvaluations, titresEvaluations } from '../evaluations/navigation';
+import { CHEMIN_STUDIO, voitLEntreeStudio } from '../studio-planification/entreeStudio.js';
+import { ANNONCES_ENSEIGNANTS_ACTIVES, JUSTIFICATIFS_ACTIFS, SURVEILLANCES_ACTIVES } from '../../../../shared/fonctions.js';
 
 /*
  * Navigation de Planner, par rôle : le menu latéral, les onglets du bas sur téléphone, et le titre
@@ -49,7 +52,7 @@ import { ANNONCES_ENSEIGNANTS_ACTIVES, SURVEILLANCES_ACTIVES } from '../../../..
  */
 
 /** Navigation par rôle : sections (libellé) et entrées (icône, chemin, clé de traduction) */
-export const navigationFor = (user) => {
+const navigationParRole = (user) => {
   const role = user?.role;
   if (role === 'admin') {
     return [
@@ -119,13 +122,10 @@ export const navigationFor = (user) => {
           // Annonces aux classes : pas d'entrée tant que l'envoi est fermé (lot EC-5), sauf pour le
           // responsable de filière, qui écrit à sa filière même envoi fermé (relecture de A)
           ...(ANNONCES_ENSEIGNANTS_ACTIVES || estResponsable(user) ? [{ key: 'nav.announcements', icon: <Campaign />, path: '/annonces' }] : []),
-          // Offres de stage et conventions : les responsables de filière publient et signent (STA-01, STA-02)
-          ...(estResponsable(user)
-            ? [
-                { key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' },
-                { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
-              ]
-            : []),
+          // Offres de stage : les responsables de filière publient (STA-01)
+          ...(estResponsable(user) ? [{ key: 'nav.offerStages', icon: <BusinessCenter />, path: '/offres-stage' }] : []),
+          // Conventions et Mon stage : le responsable signe ; le référent suit les stages qui lui sont assignés (STA-05)
+          { key: 'nav.conventions', icon: <Description />, path: '/conventions-stage' },
           { key: 'nav.timetable', icon: <ViewWeek />, path: '/emploi-du-temps/enseignant' },
           { key: 'nav.myClasses', icon: <Groups />, path: '/mes-classes' },
           { key: 'nav.myQuizzes', icon: <QuizIcon />, path: '/studio-quiz' },
@@ -182,6 +182,38 @@ export const navigationFor = (user) => {
   ];
 };
 
+/**
+ * Justificatifs d'absence (VSC-03a) : l'entrée de la scolarité et celle de l'étudiant se lisent dans les droits
+ * nommés du compte (ADM-01), pas dans son rôle d'ancien modèle. Absentes tant que la fonction est éteinte.
+ * Le serveur applique les mêmes droits : masquer une entrée n'est pas une protection.
+ */
+const ICONES_JUSTIFICATIFS = { scolarite: <FactCheck />, absences: <EventBusy /> };
+const entreesJustificatifs = (user) =>
+  entreesJustificatifsPour(user, JUSTIFICATIFS_ACTIFS).map((e) => ({ key: e.cle, icon: ICONES_JUSTIFICATIFS[e.icone], path: e.chemin, ...(e.aussi.length ? { aussi: e.aussi } : {}) }));
+
+/**
+ * Navigation du compte : celle de son rôle, puis les entrées que ses droits ouvrent (justificatifs), puis les liens
+ * de l'école quand l'école a ouvert sa Bibliothèque (S3).
+ */
+export const navigationFor = (user) => {
+  let sections = navigationParRole(user);
+  const entrees = [...entreesJustificatifs(user), ...entreesEvaluations(user).map((item) => ({ ...item, icon: <FactCheck /> }))];
+  if (voitLEntreeStudio(user)) entrees.push({ key: 'studioPlanification.menu', icon: <ViewWeek />, path: CHEMIN_STUDIO });
+  if (['admin', 'etudiant', 'enseignant'].includes(user?.role) || aDroit(user, 'documents.demandes.delivrer')
+    || aDroit(user, 'documents.enseignants.demandes.lire') || aDroit(user, 'documents.enseignants.demandes.traiter')) {
+    entrees.push({ key: 'documents.titre', icon: <Description />, path: '/documents', aussi: ['/demandes'] });
+  }
+  if (entrees.length) {
+    const [premiere, ...reste] = sections;
+    sections = [{ ...premiere, items: [...premiere.items, ...entrees] }, ...reste];
+  }
+  if (!user?.bibliotheque_active) return sections;
+  const items = [{ key: 'liensEcole.titre', icon: <LocalLibrary />, path: '/bibliotheque/liens' }];
+  if (user.droits?.includes('bibliotheque.liens.ecrire')) {
+    items.push({ key: 'liensEcole.gestion', icon: <Book />, path: '/gestion/liens-ecole' });
+  }
+  return [...sections, { items }];
+};
 /** Onglets du bas sur téléphone (étudiant et enseignant) */
 export const bottomTabsFor = (role) => {
   const base = role === 'enseignant' ? 'enseignant' : 'etudiant';
@@ -197,9 +229,8 @@ export const bottomTabsFor = (role) => {
   );
   return tabs;
 };
-
 // Rubriques dont les sous-pages gardent le titre et l'entrée de menu active
-export const RUBRIQUES_PARENTES = ['/jeux', '/annonces', '/mes-classes', '/mes-cours'];
+export const RUBRIQUES_PARENTES = ['/demandes', '/jeux', '/annonces', '/mes-classes', '/mes-cours', '/gestion/justificatifs', '/projets-filiere', ...Object.keys(titresEvaluations)];
 
 const TITLE_KEYS = {
   '/applications': 'applications.titre',
@@ -218,17 +249,23 @@ const TITLE_KEYS = {
   '/gestion/conflits': 'nav.conflicts',
   '/gestion/demandes-report': 'nav.reports',
   '/gestion/generation-automatique': 'nav.generation',
+  [CHEMIN_STUDIO]: 'studioPlanification.titre',
   '/gestion/emplois-du-temps': 'nav.timetables',
   '/gestion/campus': 'nav.campus',
   '/gestion/calendrier': 'nav.calendar',
   '/gestion/parametres-planning': 'nav.planningSettings',
   '/gestion/configuration': 'nav.planningSettings',
   '/gestion/identite': 'nav.identity',
+  '/gestion/signatures': 'signaturesAnnonce.titre',
+  '/bibliotheque/liens': 'liensEcole.titre',
+  '/gestion/liens-ecole': 'liensEcole.gestion',
   '/gestion/enseignements': 'nav.teaching',
   '/statistiques': 'nav.statistics',
   '/notifications': 'nav.notifications',
   '/presence': 'nav.presence',
   '/annonces': 'nav.announcements',
+  '/projets-filiere': 'projetsFiliere.titre',
+  ...titresEvaluations,
   '/offres-stage': 'nav.offerStages',
   '/conventions-stage': 'nav.conventions',
   '/avis-stage': 'nav.reviews',
@@ -249,6 +286,10 @@ const TITLE_KEYS = {
   '/gestion/suivi': 'nav.tracking',
   '/gestion/signalements-presence': 'nav.attendanceReports',
   '/gestion/journal-securite': 'nav.securityLog',
+  '/gestion/justificatifs': 'justificatifs.navScolarite',
+  '/mes-absences': 'justificatifs.navMesAbsences',
+  '/documents': 'documents.titre',
+  '/demandes': 'documents.onglets.mesDemandes',
   '/gestion/preparation': 'nav.preparation',
   '/emploi-du-temps/mensuel': 'nav.monthly',
   '/disponibilites': 'nav.myService',

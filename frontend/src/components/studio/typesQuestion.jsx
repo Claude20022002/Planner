@@ -1,4 +1,4 @@
-import { AdsClick, CheckBox, CompareArrows, FormatListNumbered, Notes, Numbers, RadioButtonChecked, ShortText, TextFields, ToggleOn } from '@mui/icons-material';
+import { AdsClick, ArrowDropDownCircle, CheckBox, CompareArrows, FormatListNumbered, LinearScale, Notes, Numbers, RadioButtonChecked, ShortText, TableChart, TextFields, ToggleOn } from '@mui/icons-material';
 
 /** Icône de chaque type de question du Studio quiz (libellés : studio.types.<type>.nom). */
 const ICONES_TYPES = {
@@ -12,6 +12,9 @@ const ICONES_TYPES = {
   ordre: FormatListNumbered,
   zone_image: AdsClick,
   reponse_libre: Notes,
+  liste_deroulante: ArrowDropDownCircle,
+  echelle_lineaire: LinearScale,
+  grille_choix: TableChart,
 };
 
 export function IconeType({ type, ...props }) {

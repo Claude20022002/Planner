@@ -58,6 +58,7 @@ import PasserelleWeb from "./PasserelleWeb.js";
 import Annonce from "./Annonce.js";
 import AnnonceDestinataire from "./AnnonceDestinataire.js";
 import AnnoncePieceJointe from "./AnnoncePieceJointe.js";
+import EvenementFichier from "./EvenementFichier.js";
 import OffreStage from "./OffreStage.js";
 // Cycle volontaire : services/push.js n'utilise les modèles qu'à l'appel, jamais au chargement
 import { planifierPush } from "../services/push.js";
@@ -81,13 +82,20 @@ import ResponsableFiliere from "./ResponsableFiliere.js";
 import RoleCompte from "./RoleCompte.js";
 import PorteeRole from "./PorteeRole.js";
 import { relierHabilitations } from "../services/habilitations/synchro.js";
-import { MediaQuiz, Questionnaire, QuestionQuiz, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
+import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
-import { DocumentBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
+import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
 import { AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve, TuteurStage, ConventionStage, PresenceStage, JalonStage, relierStages } from "./stages.js";
+import { RemiseStage, FichierRemiseStage, MessageStage, relierRemisesStage } from "./remisesStage.js";
 // Documents vérifiables (migration 0094, DOC-01)
-import { ModeleDocument, DocumentDelivre, relierDocuments } from "./documents.js";
+import { ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument, relierDocuments } from "./documents.js";
+import { JustificatifAbsence, JustificatifSeance, relierJustificatifs } from "./justificatifs.js";
+import { ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere } from "./projetsFiliere.js";
+import {
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere, relierLivrablesProjets,
+} from "./livrablesProjetsFiliere.js";
+import { modelesEvaluation, relierEvaluationsParDefaut } from "./evaluations/definitions.js";
 
 // ==================== RELATIONS USER ====================
 
@@ -647,13 +655,20 @@ relierQuizDirect({ Users, SessionQuiz });
 relierBibliotheque({ Users, Cours }); // Bibliothèque reconstruite (migration 0087, BIB-05)
 // Avis de stage, idées de projet (0103, STA-03), anciens élèves (0104, STA-04), conventions (0105, STA-02), présences et jalons (0106, STA-02)
 relierStages({ Users, Filiere, OffreStage });
+relierRemisesStage({ ConventionStage });
 
 // Modèles et registre des documents délivrés (0094, DOC-01)
 relierDocuments({ Users });
 
+// Justificatifs d'absence (migration 0115, VSC-03a)
+relierJustificatifs({ Users, Affectation });
+
+CibleProjetFiliere.belongsTo(ProjetFiliere, { as: "projet", foreignKey: "id_projet", constraints: false });
+relierLivrablesProjets({ ProjetFiliere, JalonProjetFiliere });
+relierEvaluationsParDefaut();
+
 // Rôles et portées (migration 0108, ADM-01)
 relierHabilitations({ Users, ResponsableFiliere, RoleCompte, PorteeRole, Filiere });
-
 // Export de tous les modèles
 export {
     Users,
@@ -736,8 +751,10 @@ export {
     Annonce,
     AnnonceDestinataire,
     AnnoncePieceJointe,
+    EvenementFichier,
     OffreStage,
     Questionnaire,
+    SectionQuestionnaire,
     QuestionQuiz,
     MediaQuiz,
     SessionQuiz,
@@ -748,8 +765,12 @@ export {
     PropositionJeu,
     JoueurDirect,
     ReponseDirect,
-    DocumentBibliotheque, NoteDocument, TelechargementDocument,
+    DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument,
     AvisStage, IdeeProjet, DemandeIdeeProjet, AncienEleve,
     TuteurStage, ConventionStage, PresenceStage, JalonStage,
-    ModeleDocument, DocumentDelivre,
+    RemiseStage, FichierRemiseStage, MessageStage,
+    ModeleDocument, DocumentDelivre, DemandeDocument, EtapeDemandeDocument, FichierDemandeDocument, ReglageCatalogueDemandeDocument,
+    JustificatifAbsence, JustificatifSeance,
+    ProjetFiliere, JalonProjetFiliere, CibleProjetFiliere, FichierProjetFiliere, modelesEvaluation,
+    EquipeProjetFiliere, MembreEquipeProjetFiliere, RenduProjetFiliere, FichierRenduProjetFiliere,
 };

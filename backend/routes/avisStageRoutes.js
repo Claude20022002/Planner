@@ -1,4 +1,6 @@
+// Rôle : routes des avis de stage (/api/avis-stage) : lire, publier, retirer les avis et gérer leurs photos.
 import express from "express";
+import { lireDepot } from "../utils/depotFichier.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { avisPublies, deposerAvis, detailAvis, retirerAvis } from "../services/stages/avis.js";
@@ -36,10 +38,10 @@ router.get("/:id", planification(async (req, res) => {
 }));
 
 // Corps brut limité à 2 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const corpsBrut = express.raw({ type: TYPES_PHOTO, limit: TAILLE_MAX_PHOTO + 1024 });
+const lirePhoto = lireDepot({ types: TYPES_PHOTO, tailleMax: TAILLE_MAX_PHOTO, libelle: "photo de 2 Mo au plus" });
 router.put(
     "/:id/photo",
-    (req, res, next) => corpsBrut(req, res, (err) => (err ? res.status(err.status === 413 ? 413 : 400).json({ message: err.status === 413 ? "Photo : 2 Mo au plus" : "Fichier illisible" }) : next())),
+    lirePhoto,
     planification(async (req, res) => {
         const contenu = Buffer.isBuffer(req.body) ? req.body : null;
         res.json(await deposerPhoto(req.user, idAvis(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));

@@ -1,5 +1,9 @@
+// Rôle : routes des documents (/api/documents, /api/documents/verification/:code) : gérer les modèles et le registre, puis vérifier sans session par code.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
+import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { delivrerReleveAcademique } from "../services/documents/relevesAcademiques.js";
+import { ErreurMetier } from "../services/planning/enseignements.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { creerModele, detailDocument, emettreDocument, listeDocuments, listeModeles, modifierModele } from "../services/documents/delivrance.js";
@@ -16,6 +20,7 @@ import { contexteDe } from "../services/journalSecurite.js";
  *  - PUT  /api/documents/modeles/:id    modification d'un modèle
  *  - GET  /api/documents                le registre (administration : tout ; étudiant : le sien)
  *  - POST /api/documents                { id_modele, id_user, filiere?, mention? } délivre
+ *  - POST /api/documents/releves-academiques délivre le relevé d’une publication (scolarité)
  *  - GET  /api/documents/:id            un document (administration, ou la personne concernée)
  *  - POST /api/documents/:id/revocation { motif } révoque (administration, définitif)
  *  - POST /api/documents/:id/archive    dépose ou redépose l'archive HTML (administration)
@@ -26,6 +31,10 @@ import { contexteDe } from "../services/journalSecurite.js";
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use((_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+});
 
 const idDe = (req) => {
     const id = Number(req.params.id);
@@ -52,11 +61,21 @@ router.post("/", planification(async (req, res) => {
     res.status(201).json(await emettreDocument(req.user, req.body ?? {}));
 }));
 
+router.post("/releves-academiques", exigerDroit("notes.releve.delivrer"), planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    try {
+        res.status(201).json(await delivrerReleveAcademique(req.user, req.body));
+    } catch (erreur) {
+        if (erreur instanceof ErreurMetier) throw erreur;
+        throw new Error("Le service des relevés académiques est indisponible.");
+    }
+}));
+
 router.get("/:id", planification(async (req, res) => {
     res.json(await detailDocument(req.user, idDe(req)));
 }));
 
-// Révocation (DOC-02, Q4) : l'administration seule, avec un motif qui va au journal de sécurité
+// Révocation DOC-02 : le registre choisit le droit selon le type de document.
 router.post("/:id/revocation", planification(async (req, res) => {
     res.json(await revoquerDocument(req.user, idDe(req), req.body ?? {}, contexteDe(req)));
 }));
@@ -77,7 +96,6 @@ router.get("/:id/archive", planification(async (req, res) => {
     res.set("Content-Disposition", `attachment; filename="document-${idDe(req)}.html"`);
     res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
     res.set("X-Content-Type-Options", "nosniff");
-    res.set("Cache-Control", "no-store");
     res.send(html);
 }));
 

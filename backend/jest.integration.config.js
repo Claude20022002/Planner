@@ -6,7 +6,9 @@ export default {
     testEnvironment: "node",
     transform: {},
     testMatch: ["**/tests/integration/**/*.test.js"],
-    setupFiles: ["<rootDir>/tests/integration/setupEnv.js"],
+    setupFiles: ["<rootDir>/tests/integration/setupEnv.js", "<rootDir>/tests/integration/setupHorloge.js"],
+    globalSetup: "<rootDir>/tests/integration/helpers/preparerBaseTest.js",
+    globalTeardown: "<rootDir>/tests/integration/helpers/nettoyerBaseTest.js",
     // Une seule base partagée : les fichiers s'exécutent l'un après l'autre
     maxWorkers: 1,
     testTimeout: 30000,

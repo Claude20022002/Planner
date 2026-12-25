@@ -88,6 +88,8 @@ services:
       QUIZ_API_INTERNE: http://quiz-api
       # Espace de cours : la Bibliothèque garde les fichiers des classes (réseau interne)
       STUDYLIB_API_URL: http://studylib:8080/api
+      # Supports de cours : studylib (défaut) ou bibliotheque (MinIO de Planner), BIB-07a
+      SUPPORTS_COURS_STOCKAGE: ${SUPPORTS_COURS_STOCKAGE:-studylib}
       # Bibliothèque reconstruite (BIB-05) : fichiers dans MinIO, seau unique, un préfixe par école.
       # Clé propre à Planner, limitée au seau (pas la clé root) ; sans elle, la Bibliothèque répond 503
       S3_ENDPOINT: http://minio:9000
@@ -122,6 +124,7 @@ services:
     environment:
       SOLVER_TOKEN: ${SOLVER_TOKEN:?SOLVER_TOKEN requis dans .env.docker}
       SOLVER_MOTEUR: ${SOLVER_MOTEUR:-timefold}
+      SOLVER_DIAGNOSTIC: ${SOLVER_DIAGNOSTIC:-oui}
       JAVA_OPTS: -XX:MaxRAMPercentage=75
     # Calcul gourmand en CPU : borné pour ne pas affamer l'API et la base
     deploy:

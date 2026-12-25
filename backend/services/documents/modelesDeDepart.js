@@ -20,7 +20,7 @@ const MODELE_ASSIDUITE = `L'établissement {{ecole}} atteste que {{prenom}} {{no
 
 Attestation délivrée le {{date_delivrance}}.`;
 
-const MODELE_RELEVE = `Relevé de l'année {{annee}} — {{prenom}} {{nom}}, numéro {{numero_etudiant}}, niveau {{niveau}}, établissement {{ecole}}.
+export const MODELE_RELEVE_INSCRIPTION = `Relevé de l'année {{annee}} — {{prenom}} {{nom}}, numéro {{numero_etudiant}}, niveau {{niveau}}, établissement {{ecole}}.
 
 Ce relevé ne porte pas le détail des notes ; il atteste la période couverte et l'inscription.`;
 
@@ -43,7 +43,7 @@ const depart = ({ code_type, titre, corps_modele, validite_jours = null }) => ({
 export const MODELES_DE_DEPART = [
     depart({ code_type: "certificat_scolarite", titre: "Certificat de scolarité", corps_modele: MODELE_CERTIFICAT }),
     depart({ code_type: "attestation", titre: "Attestation d'assiduité", corps_modele: MODELE_ASSIDUITE }),
-    depart({ code_type: "releve", titre: "Relevé d'inscription", corps_modele: MODELE_RELEVE }),
+    depart({ code_type: "releve", titre: "Relevé d'inscription", corps_modele: MODELE_RELEVE_INSCRIPTION }),
     // Pas d'expiration métier pour un diplôme (plan DOC-02, Q7)
     depart({ code_type: "diplome", titre: "Diplôme de fin de cycle", corps_modele: MODELE_DIPLOME }),
 ];
@@ -53,17 +53,21 @@ export const MODELES_DE_DEPART = [
  * deuxième ouverture ne double rien. Le verrou de lecture retient deux ouvertures simultanées ; un
  * échec ne bloque jamais la lecture, les modèles restent à créer à la prochaine ouverture.
  */
-export const assurerModelesDeDepart = async () => {
+async function poserModeles(transaction) {
+    const existant = await ModeleDocument.findOne({
+        where: { code_catalogue_enseignant: null },
+        attributes: ["id_modele"],
+        lock: Transaction.LOCK.UPDATE,
+        transaction,
+    });
+    if (existant) return;
+    await ModeleDocument.bulkCreate(MODELES_DE_DEPART, { transaction });
+}
+
+export const assurerModelesDeDepart = async ({ transaction } = {}) => {
+    if (transaction) return poserModeles(transaction);
     try {
-        await ModeleDocument.sequelize.transaction(async (transaction) => {
-            const existant = await ModeleDocument.findOne({
-                attributes: ["id_modele"],
-                lock: Transaction.LOCK.UPDATE,
-                transaction,
-            });
-            if (existant) return;
-            await ModeleDocument.bulkCreate(MODELES_DE_DEPART, { transaction });
-        });
+        await ModeleDocument.sequelize.transaction(poserModeles);
     } catch (erreur) {
         console.error("Modèles de départ :", erreur.message);
     }

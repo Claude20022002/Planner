@@ -1,6 +1,8 @@
 // ADM-01, lot a (plan, § 4.6 à § 4.8 et § 8.4) : /auth/me, miroir de l'ancien chemin, attribution,
-// dernier administrateur système, double authentification.
+// dernier administrateur système, double authentification. Avenant des douze rôles : huit rôles du
+// personnel, rôle 9 du responsable de filière, observateur à date de fin.
 import { Filiere, JournalSecurite, PorteeRole, RoleCompte, Users } from "../../../models/index.js";
+import { ROLES_PERSONNEL } from "../../../services/habilitations/codes.js";
 import { remplacerRoles, verifierDernierAdminSysteme } from "../../../services/habilitations/attribution.js";
 import { verifierCible } from "../../../services/desactivation/regles.js";
 import { avecRoles } from "../../../services/habilitations/roles.js";
@@ -25,12 +27,12 @@ afterAll(async () => {
 });
 
 describe("/api/auth/me", () => {
-    test("un admin repris : six rôles, portée école, droits ; role reste « admin »", async () => {
+    test("un admin repris : huit rôles, portées école des rôles 4 et 9 ; role reste « admin »", async () => {
         const res = await (await loginAs(admin)).get("/api/auth/me");
         expect(res.status).toBe(200);
         expect(res.body.user.role).toBe("admin");
-        expect(res.body.user.roles.sort()).toEqual(["admin_systeme", "comptabilite", "direction", "resp_pedagogique", "resp_salles", "scolarite"]);
-        expect(res.body.user.portees).toEqual([{ type: "ecole", id_filiere: null, niveau: null, cycle: null }]);
+        expect(res.body.user.roles.sort()).toEqual([...ROLES_PERSONNEL].sort());
+        expect(res.body.user.portees.map((p) => `${p.role}:${p.type}`).sort()).toEqual(["resp_pedagogique:ecole", "resp_planification:ecole"]);
         expect(res.body.user.droits).toEqual(expect.arrayContaining(["comptes.roles", "planning.generer", "planning.valider"]));
         expect(res.body.user).not.toHaveProperty("rolesComptes");
     });
@@ -44,12 +46,15 @@ describe("/api/auth/me", () => {
 });
 
 describe("miroir de l'ancien chemin d'écriture", () => {
-    test("nommer puis retirer un responsable de filière donne puis retire le rôle 4 à portée filière", async () => {
+    test("nommer puis retirer un responsable de filière donne puis retire les rôles 4 et 9 à portée filière", async () => {
         const enseignant = await createUser("enseignant");
         const client = await loginAs(admin);
         expect((await client.send("post", `/api/filieres/${filiere.id_filiere}/responsables`, { id_user: enseignant.id_user })).status).toBe(201);
-        expect(await roles(enseignant.id_user)).toEqual(["enseignant", "resp_pedagogique"]);
-        expect((await PorteeRole.findAll({ where: { id_user: enseignant.id_user } })).map((p) => [p.type, p.id_filiere])).toEqual([["filiere", filiere.id_filiere]]);
+        expect(await roles(enseignant.id_user)).toEqual(["enseignant", "resp_pedagogique", "resp_planification"]);
+        expect((await PorteeRole.findAll({ where: { id_user: enseignant.id_user } })).map((p) => [p.role, p.type, p.id_filiere]).sort()).toEqual([
+            ["resp_pedagogique", "filiere", filiere.id_filiere],
+            ["resp_planification", "filiere", filiere.id_filiere],
+        ]);
         expect((await client.get("/api/auth/me")).status).toBe(200);
 
         expect((await client.send("delete", `/api/filieres/${filiere.id_filiere}/responsables/${enseignant.id_user}`)).status).toBe(200);
@@ -60,7 +65,7 @@ describe("miroir de l'ancien chemin d'écriture", () => {
     test("un changement de Users.role par l'ancien chemin recalcule les rôles", async () => {
         const compte = await createUser("enseignant");
         await compte.update({ role: "admin" });
-        expect((await roles(compte.id_user)).length).toBe(6);
+        expect((await roles(compte.id_user)).length).toBe(ROLES_PERSONNEL.length);
         await Users.update({ role: "enseignant" }, { where: { id_user: compte.id_user } });
         expect(await roles(compte.id_user)).toEqual(["enseignant"]);
     });
@@ -85,15 +90,31 @@ describe("attribution", () => {
         expect(await PorteeRole.count({ where: { id_user: compte.id_user } })).toBe(0);
     });
 
-    test("refus : soi-même, sans être administrateur système, étudiant cumulé, parent, filière inconnue", async () => {
+    test("refus : soi-même, sans être administrateur système, étudiant ou observateur cumulé, parent, filière inconnue", async () => {
         const autre = await createUser("enseignant");
         const etudiant = await createUser("etudiant");
         await expect(remplacerRoles(admin, admin.id_user, { roles: ["direction"] })).rejects.toMatchObject({ status: 403, code: "soi_meme" });
         await expect(remplacerRoles(autre, etudiant.id_user, { roles: ["etudiant"] })).rejects.toMatchObject({ status: 403, code: "droit_requis" });
-        await expect(remplacerRoles(admin, etudiant.id_user, { roles: ["etudiant", "enseignant"] })).rejects.toMatchObject({ status: 409, code: "etudiant_seul" });
+        await expect(remplacerRoles(admin, etudiant.id_user, { roles: ["etudiant", "enseignant"] })).rejects.toMatchObject({ status: 409, code: "role_seul" });
+        await expect(remplacerRoles(admin, autre.id_user, { roles: ["observateur", "direction"], portees: [{ role: "observateur", type: "ecole" }], fin_le: new Date(Date.now() + 86400000) })).rejects.toMatchObject({ status: 409, code: "role_seul" });
         await expect(remplacerRoles(admin, autre.id_user, { roles: ["parent"] })).rejects.toMatchObject({ status: 409, code: "role_non_attribuable" });
         await expect(remplacerRoles(admin, autre.id_user, { roles: ["resp_pedagogique"], portees: [{ type: "filiere", id_filiere: 99999 }] })).rejects.toMatchObject({ code: "portee_invalide" });
         expect(await roles(autre.id_user)).toEqual(["enseignant"]);
+    });
+
+    test("un compte géré ne change pas Users.role par l'ancien formulaire (409 role_gere)", async () => {
+        const compte = await createUser("enseignant");
+        await remplacerRoles(admin, compte.id_user, {
+            roles: ["enseignant", "resp_planification"],
+            portees: [{ role: "resp_planification", type: "ecole" }],
+        });
+        const client = await loginAs(admin);
+        const change = await client.send("put", `/api/users/${compte.id_user}`, { nom: "Nouveau", role: "admin" });
+        expect([change.status, change.body.code]).toEqual([409, "role_gere"]);
+        expect((await Users.findByPk(compte.id_user)).role).toBe("enseignant");
+        // Un rôle identique reste accepté : le formulaire renvoie l'objet entier
+        const identique = await client.send("put", `/api/users/${compte.id_user}`, { nom: "Nouveau", role: "enseignant" });
+        expect(identique.status).toBe(200);
     });
 
     test("le dernier administrateur système actif est gardé (409 dernier_admin_systeme)", async () => {
@@ -110,6 +131,25 @@ describe("attribution", () => {
         await remplacerRoles(admin, second.id_user, { roles: ["admin_systeme"] });
         await Users.update({ actif: false }, { where: { id_user: second.id_user } });
         await expect(verifierDernierAdminSysteme(admin.id_user)).rejects.toMatchObject({ code: "dernier_admin_systeme" });
+    });
+
+    test("l'observateur : date de fin à venir obligatoire, puis rôle échu ferme la session (A11)", async () => {
+        const observateur = await createUser("enseignant");
+        const portee = [{ role: "observateur", type: "ecole" }];
+        await expect(remplacerRoles(admin, observateur.id_user, { roles: ["observateur"], portees: portee })).rejects.toMatchObject({ status: 400, code: "date_fin_requise" });
+        await remplacerRoles(admin, observateur.id_user, { roles: ["observateur"], portees: portee, fin_le: new Date(Date.now() + 86400000) });
+
+        const client = await loginAs(observateur);
+        const ouvert = await client.get("/api/auth/me");
+        expect(ouvert.status).toBe(200);
+        expect(ouvert.body.user.roles).toEqual(["observateur"]);
+        expect(ouvert.body.user.droits).toContain("observation.lire");
+
+        // Mandat écoulé : le rôle ne donne plus rien et la session se ferme à la requête suivante
+        await RoleCompte.update({ fin_le: new Date(Date.now() - 86400000) }, { where: { id_user: observateur.id_user } });
+        const ferme = await client.get("/api/auth/me");
+        expect(ferme.status).toBe(401);
+        expect(ferme.body.code).toBe("role_echu");
     });
 });
 

@@ -7,6 +7,8 @@ import sallesFr from './ressources/salles.fr.js';
 import campusFr from './ressources/campus.fr.js';
 import creneauxFr from './ressources/creneaux.fr.js';
 import calendrierFr from './ressources/calendrier.fr.js';
+import { fr as fichiersEvenementFr, en as fichiersEvenementEn, ar as fichiersEvenementAr } from './ressources/fichiersEvenement.js';
+import horairesFr from './ressources/horaires.fr.js';
 import gestionEn from './referentiel.en.js';
 import filieresEn from './referentiel/filieres.en.js';
 import groupesEn from './referentiel/groupes.en.js';
@@ -16,6 +18,7 @@ import sallesEn from './ressources/salles.en.js';
 import campusEn from './ressources/campus.en.js';
 import creneauxEn from './ressources/creneaux.en.js';
 import calendrierEn from './ressources/calendrier.en.js';
+import horairesEn from './ressources/horaires.en.js';
 import personnesFr from './personnes.fr.js';
 import personnesEn from './personnes.en.js';
 import questionsClasseFr from './questionsClasse.fr.js';
@@ -24,6 +27,15 @@ import questionsClasseAr from './questionsClasse.ar.js';
 import avisStageFr from './avisStage.fr.js';
 import avisStageEn from './avisStage.en.js';
 import avisStageAr from './avisStage.ar.js';
+import convocationsFr from './convocations.fr.js';
+import convocationsEn from './convocations.en.js';
+import convocationsAr from './convocations.ar.js';
+import studioPlanificationFr from './studioPlanification.fr.js';
+import studioPlanificationEn from './studioPlanification.en.js';
+import studioPlanificationAr from './studioPlanification.ar.js';
+import explicationsFr from './planification/explications.fr.js';
+import explicationsEn from './planification/explications.en.js';
+import explicationsAr from './planification/explications.ar.js';
 import annuaireFr from './annuaire.fr.js';
 import annuaireEn from './annuaire.en.js';
 import annuaireAr from './annuaire.ar.js';
@@ -33,6 +45,14 @@ import conventionsAr from './conventions.ar.js';
 import suiviStageFr from './suiviStage.fr.js';
 import suiviStageEn from './suiviStage.en.js';
 import suiviStageAr from './suiviStage.ar.js';
+import monStageFr from './monStage.fr.js';
+import monStageEn from './monStage.en.js';
+import monStageAr from './monStage.ar.js';
+import attenteGenerationFr from './attenteGeneration.fr.js';
+import attenteGenerationEn from './attenteGeneration.en.js';
+import attenteGenerationAr from './attenteGeneration.ar.js';
+import { fr as liensFr, en as liensEn, ar as liensAr } from './liensEcole.js';
+import { fr as signaturesFr, en as signaturesEn, ar as signaturesAr } from './signaturesAnnonce.js';
 import { LANGUES_ECRITES, directionDe } from './langues.js';
 /**
  * Internationalisation FR / EN.
@@ -44,9 +64,17 @@ import { initReactI18next } from 'react-i18next';
 import fr from './fr.js';
 import applicationsFr from './applications.fr.js';
 import applicationsEn from './applications.en.js';
+import applicationsAr from './applications.ar.js';
+import projetsFiliereFr from './projetsFiliere.fr.js';
+import projetsFiliereEn from './projetsFiliere.en.js';
+import projetsFiliereAr from './projetsFiliere.ar.js';
+import evaluationsFr from './evaluations.fr.js';
+import evaluationsEn from './evaluations.en.js';
+import evaluationsAr from './evaluations.ar.js';
 import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
+import studioAr from './studio.ar.js';
 import sessionsJeuFr from './sessionsJeu.fr.js';
 import sessionsJeuEn from './sessionsJeu.en.js';
 import directFr from './direct.fr.js';
@@ -57,17 +85,26 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import justificatifsFr from './justificatifs.fr.js';
+import justificatifsEn from './justificatifs.en.js';
+import justificatifsAr from './justificatifs.ar.js';
+import publicationSeanceFr from './publicationSeance.fr.js';
+import publicationSeanceEn from './publicationSeance.en.js';
+import publicationSeanceAr from './publicationSeance.ar.js';
 import offresStageFr from './offresStage.fr.js';
 import offresStageEn from './offresStage.en.js';
 import documentsFr from './documents.fr.js';
 import documentsEn from './documents.en.js';
+import documentsAr from './documents.ar.js';
+import notifsAr from './notifs.ar.js';
+import rolesFr from './ressources/roles.fr.js';
+import rolesEn from './ressources/roles.en.js';
 import { fr as appelHorsLigneFr, en as appelHorsLigneEn } from './appelHorsLigne.js';
 import { fr as simulationsFr, en as simulationsEn } from '../../../shared/simulations/i18n.js';
 
 export const LANGUAGES = [
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
-  { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
 const STORAGE_KEY = 'hp.lang';
@@ -89,6 +126,9 @@ i18n.use(initReactI18next).init({
     fr: {
         translation: {
             ...fr,
+            fichiersEvenement: fichiersEvenementFr,
+            liensEcole: liensFr,
+            signaturesAnnonce: signaturesFr,
             gestion: {
                 ...gestionFr,
                 filieres: filieresFr,
@@ -99,29 +139,44 @@ i18n.use(initReactI18next).init({
                 campus: campusFr,
                 creneaux: creneauxFr,
                 calendrier: calendrierFr,
+                horaires: horairesFr,
             },
             personnes: personnesFr,
-            applications: applicationsFr,
+            applications: { ...applicationsFr, projets: projetsFiliereFr },
+            projetsFiliere: projetsFiliereFr,
+            evaluations: evaluationsFr,
             studio: studioFr,
             sessionsJeu: sessionsJeuFr,
             direct: directFr,
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            justificatifs: justificatifsFr,
+            publicationSeance: publicationSeanceFr,
             appelHorsLigne: appelHorsLigneFr,
             offresStage: offresStageFr,
             simulations: simulationsFr,
             questionsClasse: questionsClasseFr,
             avisStage: avisStageFr,
+            convocations: convocationsFr,
+            studioPlanification: studioPlanificationFr,
+            planification: { explications: explicationsFr },
             annuaire: annuaireFr,
             conventions: conventionsFr,
             documents: documentsFr,
             suiviStage: suiviStageFr,
+            monStage: monStageFr,
+            attenteGeneration: attenteGenerationFr,
+            // Les treize rôles (ADM-01) complètent les trois valeurs de compatibilité de fr.js
+            roles: { ...fr.roles, ...rolesFr },
         },
     },
     en: {
         translation: {
             ...en,
+            fichiersEvenement: fichiersEvenementEn,
+            liensEcole: liensEn,
+            signaturesAnnonce: signaturesEn,
             gestion: {
                 ...gestionEn,
                 filieres: filieresEn,
@@ -132,24 +187,35 @@ i18n.use(initReactI18next).init({
                 campus: campusEn,
                 creneaux: creneauxEn,
                 calendrier: calendrierEn,
+                horaires: horairesEn,
             },
             personnes: personnesEn,
-            applications: applicationsEn,
+            applications: { ...applicationsEn, projets: projetsFiliereEn },
+            projetsFiliere: projetsFiliereEn,
+            evaluations: evaluationsEn,
             studio: studioEn,
             sessionsJeu: sessionsJeuEn,
             direct: directEn,
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            justificatifs: justificatifsEn,
+            publicationSeance: publicationSeanceEn,
             appelHorsLigne: appelHorsLigneEn,
             offresStage: offresStageEn,
             simulations: simulationsEn,
             questionsClasse: questionsClasseEn,
             avisStage: avisStageEn,
+            convocations: convocationsEn,
+            studioPlanification: studioPlanificationEn,
+            planification: { explications: explicationsEn },
             annuaire: annuaireEn,
             conventions: conventionsEn,
             documents: documentsEn,
             suiviStage: suiviStageEn,
+            monStage: monStageEn,
+            attenteGeneration: attenteGenerationEn,
+            roles: { ...en.roles, ...rolesEn },
         },
     },
     // L'arabe n'est pas encore proposé au choix (LANGUAGES) : les écrans de STA-03 et de STA-02 sont
@@ -158,11 +224,27 @@ i18n.use(initReactI18next).init({
     // entière est traduite, il suffit de l'ajouter à LANGUAGES.
     ar: {
         translation: {
+            fichiersEvenement: fichiersEvenementAr,
+            liensEcole: liensAr,
+            signaturesAnnonce: signaturesAr,
+            applications: { ...applicationsAr, projets: projetsFiliereAr },
+            projetsFiliere: projetsFiliereAr,
+            evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
+            justificatifs: justificatifsAr,
+            publicationSeance: publicationSeanceAr,
             avisStage: avisStageAr,
+            convocations: convocationsAr,
+            studioPlanification: studioPlanificationAr,
+            planification: { explications: explicationsAr },
             annuaire: annuaireAr,
             conventions: conventionsAr,
             suiviStage: suiviStageAr,
+            monStage: monStageAr,
+            attenteGeneration: attenteGenerationAr,
+            documents: documentsAr,
+            studio: studioAr,
+            notifs: notifsAr,
         },
     },
   },

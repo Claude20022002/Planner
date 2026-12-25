@@ -85,7 +85,7 @@ export const doubleAuthentification = async (contexte) => {
   await expect(codes).toHaveCount(10);
   await page.getByLabel("J’ai rangé ces codes en lieu sûr").check();
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/admin$/);
-  await expect(page.getByRole("heading", { name: "Tableau de bord", level: 1 })).toBeVisible();
-  return "Clé affichée en clair, code accepté, 10 codes de secours ; arrivée sur le tableau de bord de l'administration.";
+  await expect(page).toHaveURL(/\/applications$/);
+  await expect(page.getByRole("heading", { name: "Applications", level: 1 })).toBeVisible();
+  return "Clé affichée en clair, code accepté, 10 codes de secours ; arrivée sur la grille des applications.";
 };

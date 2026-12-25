@@ -16,10 +16,13 @@ export const repondreErreurPlanning = (res, error) => {
     throw error;
 };
 
-/** Enveloppe un contrôleur de planification : erreurs métier traduites, le reste propagé. */
+/**
+ * Enveloppe un contrôleur de planification : erreurs métier traduites, le reste propagé. `next` est
+ * transmis pour un contrôle placé avant la lecture d'un corps (dépôt des fichiers d'un événement).
+ */
 export const planification = (fn) => async (req, res, next) => {
     try {
-        await fn(req, res);
+        await fn(req, res, next);
     } catch (error) {
         try {
             repondreErreurPlanning(res, error);

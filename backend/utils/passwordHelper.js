@@ -47,26 +47,31 @@ const COURANTS = new Set([
 
 const sansAccents = (texte) => String(texte ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Règles locales (sans réseau) ; `user` : { nom, prenom, identifiant, email } du compte s'il est connu. */
-export const reglesMotDePasse = (password, user = null) => {
-    const erreurs = [];
+/** Refus locaux dans l'ordre de validation. `user` est le compte, s'il est connu. */
+const refusLocaux = (password, user) => {
     if (typeof password !== "string" || password.length < LONGUEUR_MIN) {
-        erreurs.push(`Le mot de passe doit contenir au moins ${LONGUEUR_MIN} caractères (une phrase de passe convient)`);
-        return erreurs;
+        return [{
+            code: "MOT_DE_PASSE_TROP_COURT",
+            message: `Le mot de passe doit contenir au moins ${LONGUEUR_MIN} caractères (une phrase de passe convient)`,
+        }];
     }
+    const refus = [];
     if (password.length > LONGUEUR_MAX || Buffer.byteLength(password, "utf8") > OCTETS_MAX) {
-        erreurs.push(`Le mot de passe doit contenir au plus ${LONGUEUR_MAX} caractères`);
+        refus.push({ code: "MOT_DE_PASSE_TROP_LONG", message: `Le mot de passe doit contenir au plus ${LONGUEUR_MAX} caractères` });
     }
     const normalise = sansAccents(password);
     if (COURANTS.has(normalise) || /^(.)\1+$/.test(password) || normalise.includes("hestim")) {
-        erreurs.push("Ce mot de passe est trop courant : choisissez-en un moins prévisible");
+        refus.push({ code: "MOT_DE_PASSE_COURANT", message: "Ce mot de passe est trop courant : choisissez-en un moins prévisible" });
     }
     const personnels = [user?.nom, user?.prenom, user?.identifiant, String(user?.email ?? "").split("@")[0]].map(sansAccents).filter((m) => m.length >= 4);
     if (personnels.some((mot) => normalise.includes(mot))) {
-        erreurs.push("Le mot de passe ne doit contenir ni votre nom, ni votre prénom, ni votre identifiant");
+        refus.push({ code: "MOT_DE_PASSE_PERSONNEL", message: "Le mot de passe ne doit contenir ni votre nom, ni votre prénom, ni votre identifiant" });
     }
-    return erreurs;
+    return refus;
 };
+
+/** Phrases des refus locaux, sans vérification réseau. */
+export const reglesMotDePasse = (password, user = null) => refusLocaux(password, user).map(({ message }) => message);
 
 /**
  * Le mot de passe figure-t-il dans une fuite connue ? Have I Been Pwned, par k-anonymat : seuls
@@ -92,11 +97,15 @@ export const estDivulgue = async (password, { fetchImpl = globalThis.fetch, dela
     }
 };
 
-/** Vérification complète : { valid, errors } (règles locales, puis fuites connues). */
+/** Vérification complète : `code` identifie le premier refus et `errors` garde toutes les phrases. */
 export const verifierMotDePasse = async (password, { user = null, fetchImpl } = {}) => {
-    const errors = reglesMotDePasse(password, user);
-    if (!errors.length && (await estDivulgue(password, { fetchImpl }))) {
-        errors.push("Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre");
+    const refus = refusLocaux(password, user);
+    if (!refus.length && (await estDivulgue(password, { fetchImpl }))) {
+        refus.push({
+            code: "MOT_DE_PASSE_DIVULGUE",
+            message: "Ce mot de passe figure dans une fuite de données connue : choisissez-en un autre",
+        });
     }
-    return { valid: errors.length === 0, errors };
+    if (!refus.length) return { valid: true, errors: [] };
+    return { valid: false, errors: refus.map(({ message }) => message), code: refus[0].code };
 };

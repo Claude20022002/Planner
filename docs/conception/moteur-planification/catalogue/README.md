@@ -4,12 +4,12 @@
 
 | Mesure | Nombre |
 |---|---|
-| Paramètres | 501 |
+| Paramètres | 502 |
 | Règles | 134 |
 | dont strictes | 48 |
 | dont souples | 86 |
 | dont tenues par le solveur aujourd'hui | 21 |
-| Données | 267 |
+| Données | 268 |
 | Pilotage du moteur | 22 |
 | Indicateurs | 30 |
 | Gestion après publication | 16 |
@@ -29,7 +29,7 @@
 | [RES](RES.md) | Ressources humaines complémentaires et matérielles | 16 | 2 | 13 |
 | [REG](REG.md) | Réglementation | 15 | 2 | 15 |
 | [LOG](LOG.md) | Logistique et géographie | 19 | 3 | 15 |
-| [EXA](EXA.md) | Examens et évaluations | 24 | 9 | 11 |
+| [EXA](EXA.md) | Examens et évaluations | 25 | 9 | 11 |
 | [PRF](PRF.md) | Préférences et qualité de vie | 14 | 14 | 11 |
 | [OPT](OPT.md) | Pilotage du moteur | 34 | 1 | 21 |
 | [IMP](IMP.md) | Imprévus et gestion dynamique | 16 | 0 | 3 |

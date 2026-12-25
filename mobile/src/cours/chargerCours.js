@@ -1,0 +1,135 @@
+// Rôle : lectures de « Mes cours et supports » et leur copie sur le téléphone (conception mob-ab-c-cours-et-supports, § 4 et § 6.1), sans rendu.
+import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSondages } from '../api/donnees';
+import { ErreurApi } from '../api/client';
+import { ecrireCache, lireCache } from '../cache';
+import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite, resumerSupports } from './donneesCours';
+
+/**
+ * Le bloc « De la Bibliothèque » reste caché tant que la fiche d'un document ne lit pas la
+ * Bibliothèque de Planner (Q14, Cursor) et que l'espace ne rend pas `id_document` (S6).
+ */
+export const BIBLIOTHEQUE_DANS_COURS = false;
+
+const PAGES_BIBLIOTHEQUE = 4;
+const EN_PARALLELE = 3;
+const CLE_LISTE = 'cours.liste';
+const CLE_VUS = 'cours.vus';
+export const cleCours = (idCours) => `cours.${idCours}`;
+
+/** Échec du réseau : la copie s'affiche avec son heure */
+export const horsLigne = (erreur) => erreur instanceof ErreurApi && erreur.code === 'RESEAU';
+
+/** Mes cours, une carte par cours ; en cas d'échec, la dernière copie, sinon l'erreur */
+export const lireListe = async (maintenant = new Date()) => {
+  try {
+    const cours = regrouperParCours(await chargerMesCours());
+    await ecrireCache(CLE_LISTE, cours, maintenant);
+    await ecrireCache(CLE_VUS, reperesDeVisite((await lireCache(CLE_VUS))?.donnees, cours, maintenant), maintenant);
+    return { cours, misAJour: maintenant.toISOString(), horsLigne: false };
+  } catch (erreur) {
+    const copie = await lireCache(CLE_LISTE);
+    if (!copie) throw erreur;
+    return { cours: copie.donnees, misAJour: copie.le, horsLigne: true };
+  }
+};
+
+export const lireListeEnCache = async () => {
+  const copie = await lireCache(CLE_LISTE);
+  return copie ? { cours: copie.donnees, misAJour: copie.le, horsLigne: false } : null;
+};
+
+/** Dates de dernière visite, par cours */
+export const lireVus = async () => (await lireCache(CLE_VUS))?.donnees ?? {};
+
+export const lireResumeEnCache = async (idCours) => {
+  const copie = (await lireCache(cleCours(idCours)))?.donnees;
+  return copie ? resumerSupports(copie) : null;
+};
+
+export const marquerVu = async (idCours, maintenant = new Date()) => {
+  const vus = await lireVus();
+  await ecrireCache(CLE_VUS, { ...vus, [idCours]: maintenant.toISOString() }, maintenant);
+};
+
+/**
+ * Les espaces des classes du cours ; une classe refusée est sautée, toutes refusées : l'erreur.
+ * Chaque espace garde le nom et le code du cours rendus par le serveur (lien de notification sans nom).
+ */
+const lireEspaces = async (cours) => {
+  const lus = await Promise.allSettled(cours.classes.map((c) => chargerEspaceCours(cours.id_cours, c.id_groupe)));
+  const espaces = lus.flatMap((r, i) => (r.status === 'fulfilled' && r.value ? [{ classe: { ...cours.classes[i], nom_groupe: r.value.classe?.nom_groupe || cours.classes[i].nom_groupe }, cours: { nom_cours: r.value.classe?.nom_cours ?? null, code_cours: r.value.classe?.code_cours ?? null }, sections: r.value.sections ?? [] }] : []));
+  if (!espaces.length && lus.length) throw lus[0].reason;
+  return espaces;
+};
+
+/** Sondages ouverts des classes, réunis ; interrupteur éteint ou échec : aucun (le cours s'affiche quand même) */
+export const lireSondages = async (cours) => {
+  const lus = await Promise.all(cours.classes.map((c) => chargerSondages(cours.id_cours, c.id_groupe).catch(() => null)));
+  return lus.flatMap((d) => (d?.actif ? d.sondages : []));
+};
+
+/** Documents de la Bibliothèque du module, quelques pages ; Bibliothèque fermée (503) ou en échec : aucun */
+const lireDocuments = async (idCours) => {
+  if (!BIBLIOTHEQUE_DANS_COURS) return [];
+  const documents = [];
+  try {
+    for (let page = 1; page <= PAGES_BIBLIOTHEQUE; page += 1) {
+      const reponse = await chargerDocumentsCours(idCours, page);
+      documents.push(...(reponse?.data ?? []));
+      if (!reponse?.pagination?.hasNext) break;
+    }
+  } catch {
+    // La Bibliothèque fermée par l'école cache le bloc, sans message
+  }
+  return documents;
+};
+
+/**
+ * Un cours : espaces de ses classes et documents de la Bibliothèque, copiés sur le téléphone
+ * (titres, poids, dates ; jamais les questions ni les sondages). Échec : la dernière copie.
+ */
+export const lireCours = async (cours, maintenant = new Date()) => {
+  try {
+    const [espaces, documentsBruts] = await Promise.all([lireEspaces(cours), lireDocuments(cours.id_cours)]);
+    const documents = documentsDuCours(documentsBruts, espaces);
+    await ecrireCache(cleCours(cours.id_cours), { espaces, documents, nouveaute: derniereNouveaute({ espaces, documents }) }, maintenant);
+    return { espaces, documents, misAJour: maintenant.toISOString(), horsLigne: false };
+  } catch (erreur) {
+    const copie = await lireCache(cleCours(cours.id_cours));
+    if (!copie) throw erreur;
+    return { espaces: copie.donnees.espaces, documents: copie.donnees.documents, misAJour: copie.le, horsLigne: true };
+  }
+};
+
+export const lireCoursEnCache = async (idCours) => {
+  const copie = await lireCache(cleCours(idCours));
+  return copie ? { espaces: copie.donnees.espaces, documents: copie.donnees.documents, misAJour: copie.le, horsLigne: false } : null;
+};
+
+/**
+ * Pour les pastilles « Nouveau » de la liste : relit en arrière-plan l'espace et les sondages de
+ * chaque cours, trois à la fois, et garde la date la plus récente (la copie sert aussi hors ligne).
+ * Rend { idCours: nouveauté ISO }. Un cours en échec garde sa dernière valeur.
+ */
+export const lireNouveautes = async (cours, maintenant = new Date(), surResume) => {
+  const resultat = {};
+  const file = [...(cours ?? [])];
+  const suivant = async () => {
+    for (let c = file.shift(); c; c = file.shift()) {
+      const copie = (await lireCache(cleCours(c.id_cours)))?.donnees;
+      try {
+        const [espaces, sondages] = await Promise.all([lireEspaces(c), lireSondages(c)]);
+        const documents = copie?.documents ?? [];
+        const nouveaute = derniereNouveaute({ espaces, documents, sondages });
+        await ecrireCache(cleCours(c.id_cours), { espaces, documents, nouveaute }, maintenant);
+        resultat[c.id_cours] = nouveaute;
+        surResume?.(c.id_cours, resumerSupports({ espaces, documents }));
+      } catch {
+        resultat[c.id_cours] = copie?.nouveaute ?? null;
+        if (copie) surResume?.(c.id_cours, resumerSupports(copie));
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(EN_PARALLELE, file.length) }, suivant));
+  return resultat;
+};

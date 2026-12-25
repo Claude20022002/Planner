@@ -7,7 +7,7 @@
  *    s'ouvre dans Planner (le dépôt lui-même est vérifié par espaceCours.spec.cjs).
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 // Trois connexions à la suite
 test.setTimeout(120_000);
@@ -56,8 +56,10 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     const etu = await (await browser.newContext()).newPage();
     await seConnecter(etu, { email: etudiants[0].email, motDePasse, role: "etudiant" });
     await etu.goto("/notifications");
+    await expect(etu.locator("#contenu").getByRole("heading", { name: "Mes notifications", exact: true })).toBeVisible();
     await expect(etu.getByText("Séance modifiée").first()).toBeVisible();
     await expect(etu.getByText(nouvelle.nom_salle).first()).toBeVisible();
+    await verifierAxe(etu);
     // La semaine de la séance, pas la semaine en cours : préparée un dimanche avant minuit, la « séance
     // du jour » est la veille du lundi où le test tourne, donc dans la semaine précédente (CI du 6 déc.)
     await etu.goto(`/emploi-du-temps/etudiant?date=${seance.date}`);
@@ -87,7 +89,10 @@ test("Mes classes : les supports de cours s'ouvrent dans l'espace de la classe",
 
   await page.getByRole("button", { name: "Supports de cours" }).first().click();
   await expect(page).toHaveURL(/\/mes-classes\/\d+\/\d+$/);
-  await expect(page.getByRole("heading", { name: seance.cours, exact: true })).toBeVisible({ timeout: 15_000 });
+  // Le titre de l'espace de la classe est un titre de niveau 2 ; les cartes de « Mes classes » portent
+  // le même nom de module en niveau 3 (IIA-3A et IIA-3B : deux classes d'Algorithmique). Sans le niveau,
+  // l'attente se résolvait sur deux éléments et échouait en mode strict (CI du 7 déc.).
+  await expect(page.getByRole("heading", { name: seance.cours, exact: true, level: 2 })).toBeVisible({ timeout: 15_000 });
 });
 
 test("Paramètres : un seul thème ; une préférence StudyLib ancienne est ignorée, clair et sombre changent le menu", async ({ page }) => {

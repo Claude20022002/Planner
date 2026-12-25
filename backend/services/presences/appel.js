@@ -3,8 +3,10 @@ import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import crypto from "crypto";
 import { Affectation, AppareilEtudiant, AppelSeance, Appartenir, Cours, Creneau, Enseignement, EnseignementEnseignant, Groupe, Presence, Salle, SignalementPresence, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { versionsPourEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { avecDescendants } from "../planning/groupes.js";
 import { journaliser } from "../journalSecurite.js";
+import { justifieesParmi } from "../absences/etatAbsence.js";
 import { avecAppelVerrouille, avancerRevision } from "./transactionAppel.js";
 
 /**
@@ -62,14 +64,20 @@ export const seanceOuErreur = async (id, transaction) => {
     return seance;
 };
 
-/** Enseignant principal ou co-enseignant de la séance, ou administration. */
-const peutFaireAppel = (user, seance) =>
+/**
+ * Enseignant principal ou co-enseignant de la séance, ou administration.
+ * Exportée : l'emploi du temps de l'enseignant (MOB-02) en tire `peut_appeler` par séance, plutôt
+ * que de recopier la règle dans une seconde fonction.
+ */
+export const peutFaireAppel = (user, seance) =>
     user.role === "admin" ||
     (user.role === "enseignant" &&
         (seance.id_user_enseignant === user.id_user || (seance.enseignement?.services ?? []).some((s) => s.id_user === user.id_user && s.role === "co_enseignant" && s.statut_service !== "refuse")));
 
 export const seanceDeLEnseignant = async (user, id, transaction) => {
-    const seance = await seanceOuErreur(id, transaction);
+    const travail = await seanceOuErreur(id, transaction);
+    const [seance] = user.role === "enseignant" ? await versionsPourEnseignant([travail], { transaction }) : [travail];
+    if (!seance) throw new ErreurMetier("Séance introuvable", 404);
     if (!peutFaireAppel(user, seance)) throw new ErreurMetier("Réservé aux enseignants de la séance", 403);
     return seance;
 };
@@ -134,7 +142,7 @@ export const codeDeLAppel = async (user, id, maintenant = new Date()) => {
 /** Liste d'appel : attendus, présents (et comment), état de l'appel. */
 export const listeDAppel = async (user, id) => {
     const seance = await seanceDeLEnseignant(user, id);
-    const [attendus, presences, appel, signalements] = await Promise.all([
+    const [attendus, presences, appel, signalements, justifiees] = await Promise.all([
         etudiantsAttendus(seance),
         Presence.findAll({ where: { id_affectation: seance.id_affectation } }),
         AppelSeance.findByPk(seance.id_affectation),
@@ -143,6 +151,8 @@ export const listeDAppel = async (user, id) => {
             include: [{ model: Users, as: "lie", attributes: ["nom", "prenom"] }],
             order: [["createdAt", "ASC"], ["id_signalement", "ASC"]],
         }),
+        // Absences que la scolarité a justifiées (VSC-03a) : l'enseignant ne voit que cet état
+        justifieesParmi([seance.id_affectation]),
     ]);
     const parEtudiant = new Map(presences.map((p) => [p.id_user, p]));
     const signalesDe = (idUser) => signalements.filter((s) => s.id_user === idUser).map((s) => ({ motif: s.motif, lie: nomComplet(s.lie) }));
@@ -158,6 +168,7 @@ export const listeDAppel = async (user, id) => {
             prenom: e.prenom,
             present: parEtudiant.has(e.id_user),
             statut: parEtudiant.get(e.id_user)?.statut ?? "absent",
+            justifiee: !parEtudiant.has(e.id_user) && justifiees.has(`${seance.id_affectation}:${e.id_user}`),
             motif: parEtudiant.get(e.id_user)?.motif ?? null,
             source: parEtudiant.get(e.id_user)?.source ?? null,
             marque_le: parEtudiant.get(e.id_user)?.marque_le ?? null,
@@ -207,13 +218,20 @@ export const verifierEtudiant = (user, id, idEtudiant, present, maintenant = new
     return { present: false };
 });
 
+/** La clôture conserve un changement de statut de travail qui attend sa publication. */
+export const marquerSeanceRealisee = async (seance, transaction) => {
+    if (STATUTS_FERMABLES.includes(seance.statut) && STATUTS_FERMABLES.includes(seance.statutTravail ?? seance.statut)) {
+        await seance.update({ statut: "realise" }, { transaction });
+    }
+};
+
 /** Fermer l'appel : les codes ne passent plus, la séance est marquée réalisée. */
 export const fermerAppel = (user, id, maintenant = new Date()) => avecAppelVerrouille(id, async (transaction) => {
     const seance = await seanceDeLEnseignant(user, id, transaction);
     const appel = await AppelSeance.findByPk(seance.id_affectation, { transaction });
     if (!appel) throw new ErreurMetier("Aucun appel pour cette séance", 404);
     await appel.update({ ferme_le: maintenant }, { transaction });
-    if (STATUTS_FERMABLES.includes(seance.statut)) await seance.update({ statut: "realise" }, { transaction });
+    await marquerSeanceRealisee(seance, transaction);
     await avancerRevision(seance.id_affectation, transaction);
     return { presents: await Presence.count({ where: { id_affectation: seance.id_affectation }, transaction }), statut: seance.statut };
 });

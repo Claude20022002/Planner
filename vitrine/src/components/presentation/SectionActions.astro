@@ -1,12 +1,13 @@
 ---
-// Les gestes montrés sur le vrai écran de Planner, avec une boucle par geste.
+// Les gestes montrés sur le vrai écran de Planner, avec une boucle par geste ; sous le texte d'un geste, ses étapes
+// facultatives (VIT-30 : les étapes du guide de la page Planification).
 import Boucle from './Boucle.astro';
 import Section from '../socle/Section.astro';
 import Titre from '../socle/Titre.astro';
 
 interface Props {
   titre: string;
-  actions: { id: string; titre: string; description: string; image: string; media: string }[];
+  actions: { id: string; titre: string; description: string; image: string; media: string; etapes?: string[] }[];
   lire: string;
   pause: string;
 }
@@ -16,11 +17,12 @@ const { titre, actions, lire, pause } = Astro.props;
 <Section id="actions-emploi" ton="gris" large etiquette="actions-emploi-titre">
   <Titre id="actions-emploi-titre" taille="moyen">{titre}</Titre>
   <div class="actions">
-    {actions.map(({ id, titre, description, image, media }) => (
+    {actions.map(({ id, titre, description, image, media, etapes = [] }) => (
       <div class="action">
         <div class="action-texte">
           <h3>{titre}</h3>
           <p>{description}</p>
+          {etapes.length > 0 && <ol class="etapes">{etapes.map((etape) => <li>{etape}</li>)}</ol>}
         </div>
         <Boucle id={`video-emploi-${id}`} video={media + '.mp4'} image={media + '.webp'}
           alt={image} lire={lire} pause={pause} />
@@ -41,6 +43,7 @@ const { titre, actions, lire, pause } = Astro.props;
   .action-texte { min-inline-size: 0; }
   h3 { margin: 0 0 var(--espace-1); color: var(--module-fonce); }
   p { max-inline-size: 40ch; margin: 0; color: var(--gris-texte); }
+  .etapes { display: grid; gap: var(--espace-1); max-inline-size: 40ch; margin: var(--espace-2) 0 0; padding-inline-start: 1.25rem; color: var(--gris-texte); }
 
   @media (min-width: 56rem) {
     .action { grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); gap: var(--espace-5); }

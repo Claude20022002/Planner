@@ -1,3 +1,4 @@
+// Rôle : routes des activités (/api/activites) : donner à l'utilisateur les activités proposées dans ses modules.
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";

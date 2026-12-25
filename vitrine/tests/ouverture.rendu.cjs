@@ -17,7 +17,7 @@ const ouverture = (html) => {
 // Adresse → image attendue (plan § 4.3), ou null pour une page seulement resserrée
 const ATTENDU = {
   '': 'planning',
-  'applications/emploi-du-temps/': 'planning',
+  'applications/planification/': 'planning',
   'applications/presences/': 'presences',
   'applications/espace-de-cours/': 'cours',
   'applications/quiz-et-jeux/': 'activites',
@@ -54,6 +54,11 @@ for (const langue of ['fr', 'en']) {
         assert.match(capture, /height="900"/);
         assert.match(capture, /loading="eager"/);
         assert.equal(capture.includes('alt=""'), false);
+        const srcset = section.match(/srcset="([^"]+)"/);
+        const largeurs = [...srcset[1].matchAll(/(\d+)w/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+        assert.deepEqual(largeurs, [720, 1440], 'le candidat de 1 440 px reste le plus large du srcset');
+        assert.match(section, /class="[^"]*\bempilee\b/);
+        assert.equal(section.includes('data-apparition'), false);
         return;
       }
       if (!image) return assert.equal(imgs.length, 0);
@@ -74,10 +79,18 @@ for (const langue of ['fr', 'en']) {
     }
   });
 
-  test(`${langue} · l'accueil : « Planner » en surtitre et quatre liens de rôle`, () => {
-    const section = ouverture(page(`/${langue}/`));
+  test(`${langue} · l'accueil : « Planner » en surtitre, les rôles dans la section d'après`, () => {
+    const html = page(`/${langue}/`);
+    const section = ouverture(html);
     assert.match(section, /class="surtitre"[^>]*>Planner</);
-    const roles = section.slice(section.indexOf('class="roles'));
+    assert.equal(section.includes('class="roles'), false);
+    const fin = html.indexOf('</section>', html.indexOf('<section', html.indexOf('</header>')));
+    const roles = html.slice(fin, html.indexOf('</section>', fin + 1));
     for (const role of ['direction', 'scolarite', 'enseignants', 'etudiants']) assert.match(roles, new RegExp(`href="/${langue}/${role}/"`));
+  });
+
+  test(`${langue} · la page du module n'est pas empilée`, () => {
+    const section = ouverture(page(`/${langue}/applications/emploi-du-temps/`));
+    assert.equal(/\bempilee\b/.test(section), false);
   });
 }

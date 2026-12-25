@@ -1,3 +1,4 @@
+import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { jest } from "@jest/globals";
 import { anonymous, closeDatabase, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
@@ -23,13 +24,13 @@ let cours;
 let coursAutre;
 const comptes = {};
 
-const deposer = (client, { nom = "cours.pdf", titre = "Support", type = "cours", id_cours = cours.id_cours, ...autres } = {}, contenu = PDF) => {
+const deposer = (client, { nom = "cours.pdf", titre = "Support", type = "cours", id_cours = cours.id_cours, ...autres } = {}, contenu = PDF, typeMime = "application/pdf") => {
     const parametres = new URLSearchParams({ nom, titre, type, id_cours: String(id_cours) });
     for (const [cle, valeur] of Object.entries(autres)) parametres.set(cle, String(valeur));
     return client.agent
         .post(`/api/bibliotheque/documents?${parametres}`)
         .set("X-CSRF-Token", client.csrf)
-        .set("Content-Type", "application/pdf")
+        .set("Content-Type", typeMime)
         .send(contenu);
 };
 
@@ -95,7 +96,7 @@ describe("dépôt", () => {
         expect(liste.data).toEqual([]);
     });
 
-    test("champs invalides : 400 ; fichier d'un autre type ou faux PDF : 415 ; au-delà de 20 Mo : 413", async () => {
+    test("champs invalides, type refusé ou faux format : 400 ; au-delà de 20 Mo : 413", async () => {
         const sansTitre = await deposer(comptes.enseignant, { titre: "  " });
         expect(sansTitre.status).toBe(400);
         expect(sansTitre.body.code).toBe("REQUETE_INVALIDE");
@@ -109,9 +110,10 @@ describe("dépôt", () => {
             .set("X-CSRF-Token", comptes.enseignant.csrf)
             .set("Content-Type", "text/plain")
             .send("du texte");
-        expect(mauvaisType.status).toBe(415);
+        expect(mauvaisType.status).toBe(400);
 
-        expect((await deposer(comptes.enseignant, {}, Buffer.from("pas un pdf"))).status).toBe(415);
+        expect((await deposer(comptes.enseignant, {}, Buffer.from("pas un pdf"))).status).toBe(400);
+        await verifierRefusDepot((contenu, typeMime, nom) => deposer(comptes.enseignant, { nom }, contenu, typeMime), { tailleMax: 20 * 1024 * 1024 });
 
         const gros = await deposer(comptes.enseignant, { titre: "Énorme" }, TROP_GROS);
         expect(gros.status).toBe(413);

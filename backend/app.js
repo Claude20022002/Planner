@@ -27,9 +27,14 @@ import authRoutes from "./routes/authRoutes.js";
 import emploiDuTempsRoutes from "./routes/emploiDuTempsRoutes.js";
 import statistiquesRoutes from "./routes/statistiquesRoutes.js";
 import generationAutomatiqueRoutes from "./routes/generationAutomatiqueRoutes.js";
+import studioPlanificationRoutes from "./routes/studioPlanificationRoutes.js";
+import assistantPlanificationRoutes from "./routes/assistantPlanificationRoutes.js";
 import campusRoutes from "./routes/campusRoutes.js";
 import calendrierRoutes from "./routes/calendrierRoutes.js";
 import evenementRoutes from "./routes/evenementRoutes.js";
+import { CHEMIN_FICHIERS_EVENEMENT } from "./routes/evenementFichiersRoutes.js";
+import evaluationRoutes, { CHEMIN_EVALUATIONS, MONTAGE_EVALUATIONS, evaluationsPrivees } from "./routes/evaluationRoutes.js";
+import projetsFiliereRoutes, { CHEMIN_PROJETS_FILIERE, MONTAGE_PROJETS_FILIERE } from "./routes/projetsFiliereRoutes.js";
 import parametrePlanningRoutes from "./routes/parametrePlanningRoutes.js";
 import moteurValeursRoutes from "./routes/moteurValeursRoutes.js";
 import moteurContraintesRoutes from "./routes/moteurContraintesRoutes.js";
@@ -74,15 +79,18 @@ import ancienRoutes from "./routes/ancienRoutes.js";
 import conventionStageRoutes from "./routes/conventionStageRoutes.js";
 // Documents vérifiables (DOC-01, docs/conception/documents/doc-01-certificats.md)
 import documentRoutes, { documentsPubliques } from "./routes/documentRoutes.js";
+// Demandes de documents et leur suivi (DOC-03, docs/conception/documents/doc-03-demandes.md)
+import demandeDocumentRoutes from "./routes/demandeDocumentRoutes.js";
+import justificatifRoutes from "./routes/justificatifRoutes.js";
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
 import bibliothequeRoutes from "./routes/bibliothequeRoutes.js";
+import liensBibliothequeRoutes from "./routes/liensBibliothequeRoutes.js";
 import { mesurerRequetes } from "./middleware/mesureMiddleware.js";
 import { MONTAGE as OIDC_MONTAGE } from "./services/oidc/provider.js";
 
 // Import des middlewares
 import {
     logger,
-    errorLogger,
     securityHeaders,
     customSecurityHeaders,
     apiRateLimiter,
@@ -91,6 +99,7 @@ import {
     optionalAuth,
 } from "./middleware/index.js";
 import { choisirEtablissement } from "./middleware/etablissementMiddleware.js";
+import { creerQuotaLecture } from "./middleware/quotaLecture.js";
 import { authenticateToken } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -131,6 +140,7 @@ app.use(
     })
 );
 
+app.use(creerQuotaLecture());
 // Établissement de la requête (D-03, essai de ME-3a) : avant tout accès à la base
 app.use(CHEMIN_QUESTIONS_CLASSE, sansCacheQuestions);
 app.use(choisirEtablissement);
@@ -142,8 +152,16 @@ app.use(OIDC_MONTAGE, apiRateLimiter, oidcRoutes);
 app.use("/api/quiz/webhook", apiRateLimiter, webhookQuiz);
 
 // Body parser - Augmenter la limite pour permettre l'upload d'images en base64
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+const lireCorpsStructure = express.Router().use(
+    express.json({ limit: "10mb" }),
+    express.urlencoded({ extended: true, limit: "10mb" }),
+);
+// Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
+const CHEMIN_FICHIER_REMISE_STAGE = /^\/api\/conventions-stage\/\d+\/remises\/(?:rapport|presentation)\/fichier$/i;
+app.use((req, res, next) => (CHEMIN_EVALUATIONS.test(req.path) || CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
+    || (req.method === "PUT" && CHEMIN_FICHIER_REMISE_STAGE.test(req.path))
+    ? next()
+    : lireCorpsStructure(req, res, next)));
 app.use(parseCookies);
 
 // Le compte d'abord : le limiteur global compte par compte connecté, par adresse IP sinon
@@ -174,6 +192,9 @@ app.use("/api/suivi-stage/p", suiviStagePubliques);
 // les routes d'authentification publiques sont exemptées dans le middleware.
 // Authenticate solution requests first; this does not exempt authenticated writes from CSRF.
 app.post('/api/jeux/:code/defis/:idDefi/solution', authenticateToken);
+app.put(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
+app.delete(CHEMIN_FICHIERS_EVENEMENT, authenticateToken);
+app.use([MONTAGE_PROJETS_FILIERE, MONTAGE_EVALUATIONS], evaluationsPrivees, authenticateToken);
 app.use(csrfProtection);
 
 // Mot de passe provisoire ou invitation : rien d'autre tant qu'il n'est pas changé
@@ -206,9 +227,13 @@ app.use("/api/appartenances", appartenirRoutes);
 app.use("/api/emplois-du-temps", emploiDuTempsRoutes);
 app.use("/api/statistiques", statistiquesRoutes);
 app.use("/api/generation-automatique", generationAutomatiqueRoutes);
+app.use("/api/studio-planification", studioPlanificationRoutes);
+app.use("/api/assistant-planification", assistantPlanificationRoutes);
 app.use("/api/campus", campusRoutes);
 app.use("/api/calendrier", calendrierRoutes);
 app.use("/api/evenements", evenementRoutes);
+app.use(MONTAGE_PROJETS_FILIERE, projetsFiliereRoutes);
+app.use(MONTAGE_EVALUATIONS, evaluationRoutes);
 app.use("/api/parametres-planning", parametrePlanningRoutes);
 app.use("/api/moteur", moteurValeursRoutes);
 app.use("/api/moteur", moteurContraintesRoutes);
@@ -246,10 +271,13 @@ app.use("/api/idees-projet", ideeProjetRoutes);
 app.use("/api/anciens", ancienRoutes);
 app.use("/api/conventions-stage", conventionStageRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/demandes-documents", demandeDocumentRoutes);
+// Justificatifs d'absence (VSC-03a) : éteints par défaut, JUSTIFICATIFS_ACTIFS
+app.use("/api/justificatifs", justificatifRoutes);
 // Suivi de la convention : chemins à deux segments après l'identifiant, ils ne recouvrent pas /:id
 app.use("/api/conventions-stage", suiviStageRoutes);
 // Bibliothèque : l'API des documents (BIB-06, docs/api/bibliotheque.md)
-app.use("/api/bibliotheque", bibliothequeRoutes);
+app.use("/api/bibliotheque", liensBibliothequeRoutes, bibliothequeRoutes);
 
 app.get("/", (req, res) => {
     res.json({
@@ -275,11 +303,8 @@ app.get("/health", (req, res) => {
 // Route non trouvée (404)
 app.use(notFound);
 
-// Logger d'erreurs
+// Gestion des erreurs
 app.use(CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions);
-app.use(errorLogger);
-
-// Gestionnaire d'erreurs global
 app.use(errorHandler);
 
 export default app;

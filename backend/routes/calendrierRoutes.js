@@ -1,3 +1,4 @@
+// Rôle : routes du calendrier (/api/calendrier) : lire les années universitaires et permettre à l'administration de gérer les années, périodes et jours fériés.
 import express from "express";
 import {
     getAnnees,

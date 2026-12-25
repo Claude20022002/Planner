@@ -1,7 +1,7 @@
 import { ErreurMetier } from "../planning/enseignements.js";
 
 /**
- * Ce que la délivrance, la révocation et l'archive des documents partagent (DOC-02, plan § 4.5) :
+ * Ce que la délivrance, la révocation, l'archive et les demandes (DOC-03) partagent (DOC-02, plan § 4.5) :
  * les droits, l'erreur d'un document absent, la vue du registre. Un 404 ne distingue jamais
  * « inexistant » de « pas à vous » (plan DOC-01, § 5).
  */
@@ -11,7 +11,8 @@ export const exigerAdmin = (user) => {
     if (user?.role !== "admin") throw new ErreurMetier("Réservé à l'administration", 403);
 };
 
-export const documentIntrouvable = () => new ErreurMetier("Document introuvable", 404);
+/** 404 d'un document, ou d'une demande (DOC-03) : `quoi` nomme ce qui manque, la réponse ne dit jamais à qui il est. */
+export const documentIntrouvable = (quoi = "Document") => new ErreurMetier(`${quoi} introuvable`, 404);
 
 export const enDate = (valeur) => {
     if (!valeur) return null;
