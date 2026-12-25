@@ -15,9 +15,9 @@ import { estConfigure } from "../ia/client.js";
 import { contexteDe, journaliser } from "../journalSecurite.js";
 import { aujourdhui } from "../planning/affectationRules.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { jeuCompletDeLaSemaine } from "../planning/studio/jeuComplet.js";
 import { datesDeLaSemaine } from "../planning/studio/semaine.js";
 import { lireAnnuaire } from "./annuaire.js";
+import { jeuParLeCache } from "./cache.js";
 import { lireSeancesChoisies } from "./contexteSeances.js";
 import { envoyerAuFournisseur, preparerEnvoi } from "./envoi.js";
 import { lireDate } from "./periode.js";
@@ -60,12 +60,15 @@ export const apercu = async (corps, user, req) => {
     return { apercu: preparation.apercu, empreinte: empreinteDe(preparation.envoi), reperes: reperesDe(preparation.table), gardes: gardesDe(seances) };
 };
 
-/** Jeux complets lus une fois par semaine pendant la requête (après l'appel au fournisseur). */
+/**
+ * Jeux complets lus une fois par semaine pendant la requête (après l'appel au fournisseur), par le cache
+ * du jeu (étape 3) : il ne relit que ce qui a changé depuis le tour précédent.
+ */
 const lecteurDeJeux = () => {
     const jeux = new Map();
     return (date) => {
         const [lundi] = datesDeLaSemaine(date);
-        if (!jeux.has(lundi)) jeux.set(lundi, jeuCompletDeLaSemaine(lundi));
+        if (!jeux.has(lundi)) jeux.set(lundi, jeuParLeCache(lundi).then(({ jeu }) => jeu));
         return jeux.get(lundi);
     };
 };
