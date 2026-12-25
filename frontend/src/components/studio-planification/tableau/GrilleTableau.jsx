@@ -14,11 +14,17 @@ import { AVEC_BULLE, texteDuVerdict } from './verdictsTableau.js';
 
 const SANS_VERDICT = { parLigne: new Map(), actif: false, verdictDe: () => null };
 
-export default function GrilleTableau({ modele, marques, t, langue, idTitre, verdicts = SANS_VERDICT, raisonCourte }) {
+const SANS_GESTE = { cleActive: null };
+
+export default function GrilleTableau({
+  modele, marques, t, langue, idTitre, verdicts = SANS_VERDICT, raisonCourte, gestes = SANS_GESTE, enveloppe: refEnveloppe,
+  peutEcrire = false, raccourcis,
+}) {
   const textes = useMemo(() => textesDuJour(modele, { t }), [modele, t]);
   const rangees = useMemo(() => rangeesDe(modele, t), [modele, t]);
   const mots = useMemo(() => motsDuTableau(t), [t]);
-  const enveloppe = useRef(null);
+  const refInterne = useRef(null);
+  const enveloppe = refEnveloppe ?? refInterne;
   const idBulle = useId();
   const [visee, setVisee] = useState(null);
   const colonnes = modele.colonnes;
@@ -36,16 +42,19 @@ export default function GrilleTableau({ modele, marques, t, langue, idTitre, ver
     setVisee({ cle: element.dataset.case, x: r.left - a.left, y: r.bottom - a.top + 4 });
   };
   const verdictVise = visee ? verdicts.verdictDe(visee.cle) : null;
+  const ligneActive = modele.cases.get(gestes.cleActive)?.cleLigne ?? null;
   const texteBulle = verdictVise && AVEC_BULLE.includes(verdictVise.verdict) ? texteDuVerdict(verdictVise, mots, raisonCourte) : null;
 
   return (
-    <div ref={enveloppe} className="tdj-enveloppe" onPointerOver={viser} onFocus={viser}
-      onPointerLeave={() => setVisee(null)} onBlur={() => setVisee(null)}>
+    <div ref={enveloppe} className="tdj-enveloppe" onPointerOver={viser} onPointerLeave={() => setVisee(null)} onBlur={() => setVisee(null)}
+      onFocus={(e) => { viser(e); gestes.surFocus?.(e); }} onKeyDown={gestes.surTouche} onPointerDown={gestes.surPointeurBas}
+      onClick={gestes.surClic}>
       <div className="tdj-defile" tabIndex={-1} onScroll={visee ? () => setVisee(null) : undefined}>
         <div
           role="grid"
           aria-labelledby={idTitre}
-          aria-readonly="true"
+          aria-readonly={peutEcrire ? undefined : 'true'}
+          aria-keyshortcuts={raccourcis || undefined}
           aria-rowcount={rangees.length + 1}
           aria-colcount={colonnes.length + 1}
           style={{ '--tdj-colonnes': gabaritColonnes(colonnes.length) }}
@@ -66,7 +75,7 @@ export default function GrilleTableau({ modele, marques, t, langue, idTitre, ver
             ? <SectionTableau key={r.cle} texte={r.texte} colonnes={colonnes.length} />
             : (
               <RangeeTableau key={r.cle} ligne={r.ligne} entete={r.entete} cases={r.cases} textes={textes} marques={marques} mots={mots}
-                verdicts={verdicts.parLigne.get(r.cle)} actif={verdicts.actif} />
+                verdicts={verdicts.parLigne.get(r.cle)} actif={verdicts.actif} caseActive={r.cle === ligneActive ? gestes.cleActive : null} />
             )))}
         </div>
       </div>

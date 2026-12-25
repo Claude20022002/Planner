@@ -80,6 +80,9 @@ export const styleTableau = (theme) => {
     '& .tdj-verdict': { fontWeight: 600, fontSize: '0.86em' },
     '& .tdj-case[data-verdict="actuel"] .tdj-carte': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
     '& .tdj-enveloppe': { position: 'relative' },
+    // Focus itinérant : un contour net, au-dessus des cases voisines (WCAG 2.4.7, 2.4.11)
+    '& .tdj-case:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2, position: 'relative', zIndex: 1 },
+    '& [role="grid"]:not([aria-readonly]) .tdj-carte:not([data-hors-portee])': { cursor: 'grab', touchAction: 'manipulation' },
     '& .tdj-bulle, & .tdj-pastille': {
       insetBlockStart: 0, left: 0, maxInlineSize: '18rem', padding: '0.375em 0.5em', pointerEvents: 'none',
       backgroundColor: fond, color: theme.palette.text.primary, border: filet, borderRadius: theme.shape.borderRadius, boxShadow: theme.shadows[4],

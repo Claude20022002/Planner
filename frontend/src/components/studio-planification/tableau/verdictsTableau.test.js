@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { indexerJeu } from '../../../../../shared/planning/verdict/index.js';
 import { cleDeCase, modeleTableau } from './modeleTableau.js';
 import {
-  AVEC_BULLE, calculerVerdictsTableau, fusionnerVerdicts, lignesCibles, ordreDesLignes, posesDuTableau, texteDuVerdict,
+  AVEC_BULLE, calculerVerdictsTableau, fusionnerVerdicts, lignesCibles, ordreDesLignes, posesDuTableau, poseVers, texteDuVerdict,
 } from './verdictsTableau.js';
 import { MARDI, jeuEssai, libellesEssai } from './jeuTableauEssai.js';
 
@@ -97,4 +97,12 @@ test('texte de la bulle et de la pastille : le mot, puis la raison courte s’il
   assert.equal(texteDuVerdict({ verdict: 'possible', violations: [] }, mots, raison), 'Libre');
   assert.equal(texteDuVerdict(null, mots, raison), null);
   assert.ok(AVEC_BULLE.includes('horsLigne') && !AVEC_BULLE.includes('possible'));
+});
+
+test('pose vers une case : date et créneau de la case ; salle de la ligne dans Salles seulement', () => {
+  const salles = modele('salles');
+  assert.deepEqual(poseVers(jeu, salles, cm, cleDeCase('salle:11', MARDI, '10:30-12:15')), { date_seance: MARDI, id_creneau: 2, id_salle: 11 });
+  assert.deepEqual(poseVers(jeu, salles, cm, cleDeCase('salle:aucune', MARDI, '13:00-14:45')), { date_seance: MARDI, id_creneau: 4, id_salle: null });
+  assert.deepEqual(poseVers(jeu, modele('enseignants'), cm, cleDeCase('enseignant:7', MARDI, '10:30-12:15')), { date_seance: MARDI, id_creneau: 2 });
+  assert.equal(poseVers(jeu, salles, cm, 'inconnue'), null);
 });

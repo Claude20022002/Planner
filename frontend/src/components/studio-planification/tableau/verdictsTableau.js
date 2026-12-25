@@ -80,6 +80,23 @@ export const posesDuTableau = (jeu, modele, seance, premiere = null) => {
 };
 
 /**
+ * La pose d'une séance vers une case, telle que `onDeposer` la donne à la piste S : date et créneau de la case (celui du
+ * régime du groupe), et dans Salles la salle de la ligne (`null` sur la ligne « Sans salle »). Null hors du modèle.
+ */
+export const poseVers = (jeu, modele, seance, cle) => {
+  const laCase = modele.cases.get(cle);
+  if (!laCase) return null;
+  const pose = {
+    date_seance: laCase.date,
+    id_creneau: creneauDeLaPose(jeu, seance, { jour: modele.jour, ligne: laCase.bande, id_creneau: laCase.id_creneaux[0] }),
+  };
+  if (modele.regroupement === 'salles') {
+    pose.id_salle = laCase.cleLigne === CLE_SANS_SALLE ? null : modele.lignes.find((l) => l.cle === laCase.cleLigne)?.id ?? null;
+  }
+  return pose;
+};
+
+/**
  * Range des verdicts arrivés dans la table par ligne : seules les lignes touchées changent d'objet, les autres
  * gardent le leur (leurs rangées mémorisées ne se rendent pas à nouveau).
  */
