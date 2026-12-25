@@ -12,7 +12,7 @@ export default function useZonesStudio(onSemaine) {
 
   const surTouche = (e) => {
     const { currentTarget, target } = e;
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !currentTarget.contains(target)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !currentTarget.contains(target) || target.closest('dialog, [role="dialog"]')) return;
     if ((e.key === 'PageUp' || e.key === 'PageDown') && !e.shiftKey && !target.closest(EDITABLE)) {
       e.preventDefault();
       onSemaine(e.key === 'PageUp' ? -7 : 7);

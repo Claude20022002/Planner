@@ -75,7 +75,7 @@ export default {
     region: 'Changements, {{count}}',
     titre: 'Changements ({{count}})',
     vide: 'Vos changements apparaîtront ici. Rien n’est enregistré avant « Appliquer ».',
-    seance: 'Séance {{id}}',
+    seance: 'Séance',
     avant: 'Avant : {{valeur}}',
     apres: 'Après : {{valeur}}',
     sansSalle: 'sans salle',

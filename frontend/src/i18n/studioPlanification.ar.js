@@ -69,7 +69,7 @@ export default {
     region: 'التغييرات، {{count}}',
     titre: 'التغييرات ({{count}})',
     vide: 'ستظهر تغييراتك هنا. لا يُحفظ شيء قبل «تطبيق».',
-    seance: 'الحصة {{id}}',
+    seance: 'الحصة',
     avant: 'قبل: {{valeur}}',
     apres: 'بعد: {{valeur}}',
     sansSalle: 'دون قاعة',

@@ -69,7 +69,7 @@ export default {
     region: 'Changes, {{count}}',
     titre: 'Changes ({{count}})',
     vide: 'Your changes will appear here. Nothing is saved before Apply.',
-    seance: 'Session {{id}}',
+    seance: 'Session',
     avant: 'Before: {{valeur}}',
     apres: 'After: {{valeur}}',
     sansSalle: 'no room',

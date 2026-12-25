@@ -43,10 +43,10 @@ export default function VueSemaine({
   const onDetail = useCallback((laCase, verdict, liste) => setDetail({ laCase, verdict, liste }), []);
 
   const saisir = useCallback((e, seance) => {
-    if (!peutEcrire || e.button !== 0) return;
+    if (!peutEcrire || e.button !== 0 || (etroite && e.pointerType === 'touch')) return;
     geste.current = { seance, x: e.clientX, y: e.clientY, id: e.pointerId, actif: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
-  }, [peutEcrire]);
+  }, [peutEcrire, etroite]);
 
   useEffect(() => {
     if (!peutEcrire) return undefined;
@@ -73,13 +73,18 @@ export default function VueSemaine({
       }
       else onSaisir?.(null);
     };
+    const annuler = (e) => {
+      if (geste.current?.id !== e.pointerId) return;
+      if (geste.current.actif) onSaisir?.(null);
+      geste.current = null;
+    };
     window.addEventListener('pointermove', bouger);
     window.addEventListener('pointerup', lacher);
-    window.addEventListener('pointercancel', lacher);
+    window.addEventListener('pointercancel', annuler);
     return () => {
       window.removeEventListener('pointermove', bouger);
       window.removeEventListener('pointerup', lacher);
-      window.removeEventListener('pointercancel', lacher);
+      window.removeEventListener('pointercancel', annuler);
     };
   }, [peutEcrire, modele, verdicts, choisirParNav, onSaisir, onDeposer]);
 
