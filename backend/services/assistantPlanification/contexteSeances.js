@@ -3,6 +3,8 @@
  * et gardes, **avant** tout envoi au fournisseur et hors de toute transaction. Une séance hors de la
  * portée du compte pour `planning.ecrire` rend la demande entière introuvable (404, comme le lot du
  * studio) ; une séance que l'assistant ne doit pas toucher garde son repère, avec la raison de la garde.
+ * Chaque séance porte aussi sa demande de report en cours (étape 4, q. 16 de l'avenant) : le report de
+ * l'assistant la lit, les trois intentions de l'étape 2 gardent la garde « report en cours ».
  */
 import { Affectation, AppelSeance, DemandeReport, Enseignement, Filiere, Groupe } from "../../models/index.js";
 import { objetDansPortee } from "../habilitations/portee.js";
@@ -45,7 +47,8 @@ const gardeDe = (s, { aujourdhui, appels, reports }) => {
  * @param {number[]} ids identifiants des séances choisies, déjà contrôlés (entiers, uniques, 5 au plus)
  * @param {object} user le compte connecté
  * @param {{ aujourdhui: string }} jour date du jour de l'école
- * @returns {Promise<{ id_affectation: number, date_seance: string, garde: string|null }[]>} dans l'ordre reçu
+ * @returns {Promise<{ id_affectation: number, date_seance: string, garde: string|null,
+ *   demande: { id: number, statut: string, nouvelle_date: string }|null }[]>} dans l'ordre reçu
  */
 export const lireSeancesChoisies = async (ids, user, { aujourdhui }) => {
     if (!ids.length) return [];
@@ -58,8 +61,12 @@ export const lireSeancesChoisies = async (ids, user, { aujourdhui }) => {
     if (couples.some((c) => !objetDansPortee(user, c, DROIT_ECRITURE))) throw introuvable();
     const [appels, reports] = await Promise.all([
         AppelSeance.findAll({ where: { id_affectation: ids }, attributes: ["id_affectation"] }),
-        DemandeReport.findAll({ where: { id_affectation: ids, statut_demande: REPORT_EN_COURS }, attributes: ["id_affectation"] }),
+        DemandeReport.findAll({ where: { id_affectation: ids, statut_demande: REPORT_EN_COURS },
+            attributes: ["id_affectation", "id_demande", "statut_demande", "nouvelle_date"] }),
     ]);
-    const etat = { aujourdhui, appels: new Set(appels.map((a) => a.id_affectation)), reports: new Set(reports.map((r) => r.id_affectation)) };
-    return seances.map((s) => ({ id_affectation: s.id_affectation, date_seance: s.date_seance, garde: gardeDe(s, etat) }));
+    // Une seule demande en cours par séance : la création en refuse une seconde (demandeReportController.js)
+    const demandes = new Map(reports.map(plat).map((r) => [r.id_affectation, { id: r.id_demande, statut: r.statut_demande, nouvelle_date: r.nouvelle_date }]));
+    const etat = { aujourdhui, appels: new Set(appels.map((a) => a.id_affectation)), reports: demandes };
+    return seances.map((s) => ({ id_affectation: s.id_affectation, date_seance: s.date_seance, garde: gardeDe(s, etat),
+        demande: demandes.get(s.id_affectation) ?? null }));
 };

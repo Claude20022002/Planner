@@ -197,6 +197,25 @@ describe("quota, fournisseur, interrupteur", () => {
         expect(journal.create).not.toHaveBeenCalled();
     });
 
+    test("report sans aucune option le jour demandé : dates proches, la fenêtre lit au plus cinq semaines, chacune une fois (étape 4)", async () => {
+        const DIMANCHE = "2035-01-21"; // aucun créneau le dimanche ; la fenêtre du 14 janvier au 11 février couvre 5 semaines
+        choisies.mockImplementation(async (ids) => ids.map((id) => ({ id_affectation: id, date_seance: SEANCE.date_seance, garde: null,
+            demande: { id: 9, statut: "en_attente", nouvelle_date: DIMANCHE } })));
+        repondre([{ type: "reporter_seance", seance: "SEA-1" }]);
+        try {
+            const { reports: [report] } = await envoyer();
+            expect(report).toMatchObject({ demande: 9, date_demandee: DIMANCHE, options: [] });
+            expect(report.dates_proches.length).toBeGreaterThan(0);
+            expect(report.dates_proches.length).toBeLessThanOrEqual(4);
+            for (const o of report.dates_proches) expect(o.place.date > "2035-01-08" && o.place.date !== DIMANCHE).toBe(true);
+            const semaines = lireJeu.mock.calls.map(([lundi]) => lundi);
+            expect([...new Set(semaines)].sort()).toEqual(["2035-01-08", "2035-01-15", "2035-01-22", "2035-01-29", "2035-02-05"]);
+            expect(semaines).toHaveLength(5);
+        } finally {
+            choisies.mockImplementation(async (ids) => ids.map((id) => ({ id_affectation: id, date_seance: SEANCE.date_seance, garde: null })));
+        }
+    });
+
     test.each([[undefined, 403], ["non", 403], ["oui", null]])("ASSISTANT_PLANIFICATION_ACTIF=%s", (valeur, statut) => {
         if (valeur === undefined) delete process.env.ASSISTANT_PLANIFICATION_ACTIF;
         else process.env.ASSISTANT_PLANIFICATION_ACTIF = valeur;
