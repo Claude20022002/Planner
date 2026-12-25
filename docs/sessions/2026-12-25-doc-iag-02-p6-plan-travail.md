@@ -36,11 +36,13 @@ Celles du § 5 du plan, au visa du coordinateur ; les q. 7 et 9 vont au chef.
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : IAG-02 → lot P6, plan de travail écrit (`doc/iag-02-p6-plan-travail`, commits locaux non poussés), à viser par le coordinateur ; aucun code.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : IAG-02 → lot P6, plan de travail **visé par le coordinateur le 25 déc. à 12 h 43** (PR #690) ; q. 7 et 9 tranchées par le chef vers 12 h 14 ; avenant 2 visé par le chef à 11 h 51. Aucun code.
+- Le commit du visa (`5c900169`) est local : le coordinateur ne fusionne pas #690 avant qu'il soit poussé.
+- La piste S (session « Studio EDT ») pose dans S1 l'emplacement du panneau, le bouton « Assistant » et `ouvrirChangements()` ; elle m'envoie le plan court de S1 avant son visa, pour relire ce contrat.
 
 ## Reste à faire, dans l'ordre
 
-1. Le visa du coordinateur sur le plan ; les q. 7 et 9 vont au chef. Le visa de l'avenant 2 par le chef est un préalable.
+1. Pousser `5c900169` sur #690 (le chef) ; relire le contrat de l'emplacement dans le plan court de S1.
 2. 4b, puis S1, puis P6a ; ensuite P6b (après P4) et P6c.
 
 ## Commandes pour le chef de projet
@@ -59,7 +61,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le plan de trava
 docs/conception/ia/iag-02-p6-panneau-plan-travail.md, le § 9 de
 docs/conception/emploi-du-temps/edt-09-avenant-videos.md (branche etude/edt-09-avenant-videos)
 et cette fiche (docs/sessions/2026-12-25-doc-iag-02-p6-plan-travail.md).
-Vérifie le visa du coordinateur sur le plan, les réponses du chef aux questions 7 et 9, le visa de l'avenant 2,
-et l'état de 4b (#687 pour 4a) et de S1. Aucun code avant ces visas. P6a se code après 4b et S1,
+Le plan est visé (coordinateur, 25 déc., 12 h 43) ; q. 7 et 9 tranchées par le chef. Vérifie que #690 est fusionnée
+et l'état de 4b (#687 pour 4a) et de S1. Aucun code avant que 4b et S1 soient fusionnées. P6a se code après 4b et S1,
 dans les seuls fichiers d'IAG-02 (§ 3 du plan), sur une branche feat/iag-02-p6a-panneau.
 ```
