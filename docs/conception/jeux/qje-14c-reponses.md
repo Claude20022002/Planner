@@ -122,12 +122,18 @@ sequenceDiagram
   "questions": [
     { "id_question": 1, "type": "choix_unique", "enonce": "…", "reponses": 18, "etat": "visible",
       "options": [{ "id": "o1", "texte": "Oui", "nombre": 11 }] },
-    { "id_question": 4, "type": "echelle_lineaire", "enonce": "…", "reponses": 2, "etat": "pas_assez" }
+    { "id_question": 4, "type": "echelle_lineaire", "enonce": "…", "etat": "pas_assez" },
+    { "id_question": 5, "type": "grille_choix", "enonce": "…", "reponses": 18, "etat": "visible",
+      "lignes": [
+        { "id": "l1", "texte": "Salle", "etat": "visible", "colonnes": [{ "id": "c1", "texte": "Bien", "nombre": 12 }, { "id": "c2", "texte": "Mal", "nombre": 6 }] },
+        { "id": "l2", "texte": "Matériel", "etat": "pas_assez" }
+      ] }
   ]
 }
 ```
 
 - `etat` de la passation : `visible`, `apres_fermeture` (anonyme encore ouvert) ou `pas_assez` (moins de 3 réponses anonymes). Hors `visible`, `questions` est absent : le client n'a rien à cacher.
+- `etat` d'une question, et d'une ligne de grille : `visible` ou `pas_assez`. En anonyme, une question ou une ligne qui a 1 ou 2 réponses est `pas_assez` et ne porte **aucun nombre**, pas même `reponses` (question 4 du § 3).
 - Par type : un nombre par option (choix, liste), par note (échelle) ou par ligne et colonne (grille) ; minimum, médiane, maximum et répartition (nombre) ; les textes, sans nom, en nominatif.
 - La synthèse ne lit jamais les participations avec les réponses. `effectif` compte la classe ; aucune route ne donne la liste de ceux qui ont répondu ou non en anonyme.
 
@@ -166,6 +172,9 @@ Refus codés (EP-4) : `QUESTIONNAIRES_FERMES`, `QUIZ_AUTRE_CLASSE` (403), `QUEST
 | `backend/models/studio.js`, `definitions.js`, `index.js` | modifiés | deux modèles, `id_cours` | ajouts courts |
 | `shared/quiz/studio/reponsesQuestionnaire.js` | créé | vérifier une réponse par type, vue de l'étudiant | 160 lignes |
 | `shared/quiz/studio/sections.js` | modifié | réponse présente : grille complète, texte non vide (E4) | + 10 |
+| `shared/quiz/studio/datesQuestionnaire.js` | créé | date proposée, limite de 6 mois, date d'effacement | 50 lignes |
+| `backend/services/studio/classeQuestionnaire.js` | créé | étudiants et groupes de l'année en cours (E7) | 25 lignes |
+| `backend/tests/habilitations/routesDeclarees/adaptateurs.js` | modifié | la route de la synthèse | + 1 |
 | `backend/services/studio/passationQuestionnaire.js` | créé | ouvrir, dates, fermer, rouvrir | 180 lignes |
 | `backend/services/studio/reponsesQuestionnaire.js` | créé | accès, « À remplir », envoi, modification, médias | 250 lignes |
 | `backend/services/studio/syntheseQuestionnaire.js` | créé | synthèse et seuils | 150 lignes |
