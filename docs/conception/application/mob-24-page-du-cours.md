@@ -7,7 +7,7 @@
 | Rédigé par | coordination de Cursor (session Claude), le 2026-12-26, après l'essai du chef sur son iPhone |
 | Maquette | [maquette.html](mob-24/maquette.html), [image](mob-24/maquette.png) |
 | Migration | une, au lot B ; numéro à réserver auprès de la coordination de VS Code (0135 si libre) |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef (Claude20022002), le 2026-12-26 : « Oui les propositions », les sept questions du § 3 comme proposé, migration comprise |
 
 ## 1. Objet et critère de « terminé »
 
@@ -39,13 +39,13 @@ C'est terminé quand :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Où vont les projets ? | Tous dans « Projets », en deux groupes : « Projets de vos cours » et « Projets de l'année ». Le cours garde une ligne qui ouvre la même fiche. | | A |
-| 2 | La disposition de la maquette convient-elle ? | Oui, sans onglet, dans l'ordre demandé. | | A |
-| 3 | Quels titres, et qui les choisit ? | M., Mme, Dr, Pr, PhD, un seul à la fois. L'enseignant le choisit dans sa fiche. Sans choix, le nom s'affiche seul. Le titre n'est jamais deviné. | | B |
-| 4 | Qui écrit les séances et leurs objectifs ? | L'enseignant, une fois par module, sur le site ou le téléphone, avec une copie vers ses autres groupes. Une phrase par objectif, 300 caractères au plus. | | B |
-| 5 | La migration du § 6 ? | D'accord : quatre colonnes facultatives, aucune donnée modifiée. | | B |
-| 6 | Quand ouvrir le dépôt des comptes rendus de TP et de TD ? | Après la recette R2, par l'interrupteur `DEVOIRS_FICHIER_ACTIFS`. | | D |
-| 7 | Une bibliothèque de composants ? | Aucune nouvelle. Voir § 4.4. | | A |
+| 1 | Où vont les projets ? | Tous dans « Projets », en deux groupes : « Projets de vos cours » et « Projets de l'année ». Le cours garde une ligne qui ouvre la même fiche. | oui, comme proposé (26 déc.) | A |
+| 2 | La disposition de la maquette convient-elle ? | Oui, sans onglet, dans l'ordre demandé. | oui, comme proposé (26 déc.) | A |
+| 3 | Quels titres, et qui les choisit ? | M., Mme, Dr, Pr, PhD, un seul à la fois. L'enseignant le choisit dans sa fiche. Sans choix, le nom s'affiche seul. Le titre n'est jamais deviné. | oui, comme proposé (26 déc.) | B |
+| 4 | Qui écrit les séances et leurs objectifs ? | L'enseignant, une fois par module, sur le site ou le téléphone, avec une copie vers ses autres groupes. Une phrase par objectif, 300 caractères au plus. | oui, comme proposé (26 déc.) | B |
+| 5 | La migration du § 6 ? | D'accord : quatre colonnes facultatives, aucune donnée modifiée. | oui, comme proposé (26 déc.) | B |
+| 6 | Quand ouvrir le dépôt des comptes rendus de TP et de TD ? | Après la recette R2, par l'interrupteur `DEVOIRS_FICHIER_ACTIFS`. | oui, comme proposé (26 déc.) | D |
+| 7 | Une bibliothèque de composants ? | Aucune nouvelle. Voir § 4.4. | oui, comme proposé (26 déc.) | A |
 
 ## 4. Solution
 
