@@ -50,6 +50,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), tests à passer.
 - **Un test échoue exprès** : `questionnairesAnonymat.test.js`, « supprimer une passation ou un questionnaire anonyme déjà rempli est refusé ». La garde vient de QJE-19 lot 1a (`services/studio/participations.js`) ; il faudra y compter les réponses anonymes. **14c ne fusionne pas avant.**
 - Écarts avec le plan : le § 5 est à jour des fichiers ajoutés. « À remplir » se filtre par module seul, sans filtre de groupe (le groupe est déjà celui de l'étudiant).
+- Vu en passant, antérieur à 14c et non corrigé ici : dans `frontend/src/pages/studio/Quiz.jsx`, le fond des lignes de « Mes résultats » dépasse des coins arrondis du cadre. La coordination le met dans un correctif d'écran à part.
 - Jonction `backend\node_modules` vers `adm-01d-navigation` : la retirer (`cmd /c rmdir`) avant de supprimer le dossier.
 
 ## Reste à faire, dans l'ordre
