@@ -7,7 +7,7 @@
 | Branche | `feat/mob-23-l3-stages-encadres`, depuis `origin/main` à `a613c75af` |
 | Rédigé par | session Claude « L3 stages encadrés » (Cursor), le 2026-12-26 |
 | Migration | aucune. Aucun changement du serveur |
-| **Validé** | en attente de la coordination de Cursor. **La question 1 conditionne le lot** |
+| **Validé** | **oui, par la coordination de Cursor le 26 déc. 2026** (plan `e7bb77a6`), questions 1 à 9 comme proposé, avec cinq conditions : (1) après l'envoi, le reçu dit « Message envoyé à l'étudiant », jamais « Rapport commenté » ; (2) question 2 : les e-mails se comparent sans tenir compte de la casse ni des espaces, et une convention que ni `role_vue`, ni l'e-mail, ni l'identifiant ne tranche n'est pas montrée ; (3) question 5 : l'effacement des copies ne porte que sur cette convention, prouvé par un test ; (4) le test du jeton du tuteur cherche sa valeur dans la sortie de `api.js`, dans l'écran rendu et dans toute écriture du stockage local ; (5) question 9 : les données de recette sont notées dans la fiche de session à leur création, avec la façon de les retirer. La lecture du fil par l'étudiant sur son téléphone et la notification remontent au chef comme lot à part |
 
 ## 1. Objet et critère de « terminé »
 
