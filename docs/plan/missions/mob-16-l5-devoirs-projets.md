@@ -65,3 +65,4 @@ Quand tu as fini, dis-le à la coordination : elle relit ta branche, puis pousse
 |---|---|---|
 | 2026-12-25 | mission ouverte | — |
 | 2026-12-26 | lot 5a sur `main` (#691) ; 5b et projets repris sur `feat/mob-16-5b-copies-projets`, `353d18ab` relu : `git range-diff` identique hors des conflits prévus, 200 tests ciblés sur la parole de la session, suite complète laissée à la CI | prête pour la PR ; recette R2 à faire |
+| 2026-12-26 | correctif `ff40c2a3` sur #698 : un jalon sans livrable demandé le dit, au lieu d'annoncer une panne. Diff lu en entier, `projets-enseignant.test.js` relancé par la coordination (16 sur 16), 204 tests ciblés sur la parole de la session | prête ; fusion si la CI de cette version est verte |

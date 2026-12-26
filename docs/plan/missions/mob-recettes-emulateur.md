@@ -58,3 +58,4 @@ R1 réunit trois lots parce que Metro, le serveur et l'émulateur sont ce qui co
 |---|---|---|
 | 2026-12-26 | mission ouverte | — |
 | 2026-12-26 | ordre changé : **R3, R1, R2** (R3 n'a besoin ni de Docker ni de Metro). La preuve de l'envoi de #579 demande deux séances du jour pour l'enseignant fictif, publiées, à l'appel jamais ouvert. Préparation de R1 acceptée (`78e317e0`) | en attente du verrou, de la mémoire et des séances |
+| 2026-12-26 | préparations de R1 (`170868ba`) et de R2 acceptées. Serveur de démo lancé avec `PUSH_DISABLED=true`, bloc « Envois sortants » lu avant toute écriture. R2 : l'énoncé et la copie s'ouvrent par une modification locale jamais commitée (lien `http` de l'émulateur), notés « passés avec une modification locale » ; l'ouverture en `https` reste à voir sur l'installation d'essai | en attente du verrou, de la mémoire et des séances |
