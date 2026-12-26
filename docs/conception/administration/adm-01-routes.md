@@ -197,9 +197,9 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
 | R92 | `GET /api/disponibilites` | admin | PLN-é |  |
-| R93 | `GET /api/disponibilites/enseignant/:id_enseignant` | enseignant, admin | ENS, INT (soi), PLN-é |  |
-| R94 | `GET /api/disponibilites/enseignant/:id_enseignant/indisponibilites` | enseignant, admin | ENS, INT (soi), PLN-é |  |
-| R95 | `GET /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
+| R93 | `GET /api/disponibilites/enseignant/:id_enseignant` | enseignant, admin | ENS, INT (soi), PLN-é, PED* |  |
+| R94 | `GET /api/disponibilites/enseignant/:id_enseignant/indisponibilites` | enseignant, admin | ENS, INT (soi), PLN-é, PED* |  |
+| R95 | `GET /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é, PED* |  |
 | R96 | `POST /api/disponibilites` | enseignant, admin | ENS, INT (soi), PLN-é |  |
 | R97 | `PUT /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
 | R98 | `DELETE /api/disponibilites/:id` | enseignant, admin | ENS, INT (soi), PLN-é |  |
