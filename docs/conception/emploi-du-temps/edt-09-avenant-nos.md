@@ -6,8 +6,9 @@
 | Branche | `etude/edt-09-studio-nos` (depuis `origin/main`, `de18c364`) |
 | Mission | [edt-09-studio-nos](../../plan/missions/edt-09-studio-nos.md) (branche `doc/coordination-2026-12-14-soir`) |
 | Rédigé par | session Claude Code, le 2026-12-20 |
-| Taille | XL au total (l'avenant ajoute cinq étapes au plan d'EDT-09 ; aucune au-dessus de M) |
+| Taille | XL au total (l'avenant ajoute sept étapes au plan d'EDT-09, N-a à N-g ; aucune au-dessus de M) |
 | **Validé** | **visé par le chef le 21 déc. 2026 à 10 h 17** (outil de questions), après la relecture du coordinateur |
+| **Complété** | le 23 déc. 2026 par l'[étude des options de nOS](edt-09-options-nos.md) (#604), visée par le chef le 23 déc. à 1 h 33 avec toutes ses propositions (Q1 à Q15). Elle apporte la nature `ignore` (§ 4.7), l'étape N-g, les ajouts M1 à M6 dans leurs étapes, l'ordre et les routes (§ 9). Ce report est fait sur `doc/edt-09-avenant-604` |
 | Plans qu'il modifie | [EDT-09](edt-09-studio-planification.md) (§ 4, § 5, § 6, § 9), [vision](studio-planification.md) (§ 3.1, § 3.15), [IAG-02](../ia/iag-02-assistant-planification.md) (questions 6, 42, 46 ; cas 1), MOT-13c (étape c1), [génération vue de l'utilisateur](generation-vue-utilisateur.md) (G2) |
 
 **Règle du dépôt public.** Ce document décrit nOS **avec nos mots** : son organisation, ses parcours, ses comportements. Il ne contient ni capture, ni vidéo, ni image, ni phrase de nOS. Le relevé détaillé, avec les renvois aux pages et aux minutes, reste **hors du dépôt** (`travaux-planner\etudes-hors-depot\nos-studio\releve-nos-studio.md`). Les maquettes sont dessinées avec la charte de Planner, sur des données fictives.
@@ -227,8 +228,9 @@ Chez nOS, un ajout **donne quelque chose de neuf** à l'emploi du temps (une sec
 | **Planner** | une **note** se pose sur une **séance**, une **case** du tableau (ressource, date, créneau) ou une **ligne des Problèmes** ; un **signet** marque une **vue** (jour, regroupement, filtres) ou une **séance**, pour y revenir. **Partagés entre les planificateurs de l'école** ; listés à l'accueil (« Notes ouvertes (3) ») et dans « Plus › Notes et signets » ; une note se coche **« Fait »** (qui, quand) |
 | **Sur le tableau** | une carte ou une case qui porte une note montre un petit signe « note » avec un mot au focus (« 1 note ») ; la note s'ouvre au clic ou par Entrée sur le signe |
 | **Clavier** | **N** : nouvelle note sur la case ou la carte qui a le focus ; **B** : signet sur la vue ou la séance. Ces lettres n'agissent **que lorsque le focus est dans le tableau** (WCAG 2.1.4 permet une touche simple active seulement au focus d'un composant) ; partout ailleurs : le menu de la séance (Maj+F10) et la palette (Ctrl+K, « Nouvelle note ») |
-| **Données** | **une table nouvelle** (migration, numéro à demander au coordinateur) : `NotesPlanification` : `id`, `nature` (`note` ou `signet`), `cible_type` (`seance`, `case`, `probleme`, `vue`), `cible` (JSON court : identifiant, ou ressource, date et créneau, ou code et clé du problème, ou paramètres de la vue), `texte` (500 caractères au plus ; facultatif pour un signet), `id_auteur`, `fait`, `fait_par`, `fait_le`, horodatages. Étendre seulement : table neuve, rien n'est modifié ailleurs |
-| **Droits** | lire : `planning.lire` ; écrire, cocher : `planning.ecrire` ; supprimer : l'auteur, ou un compte à portée école ; portée : une note sur une séance hors portée n'est pas visible (404) |
+| **Données** | **une table nouvelle** (migration, numéro à demander au coordinateur) : `NotesPlanification` : `id`, `nature` (`note`, `signet` ou `ignore`), `cible_type` (`seance`, `case`, `probleme`, `vue`), `cible` (JSON court : identifiant, ou ressource, date et créneau, ou code et clé du problème, ou paramètres de la vue), `texte` (500 caractères au plus ; facultatif pour un signet), `id_auteur`, `fait`, `fait_par`, `fait_le`, horodatages. Étendre seulement : table neuve, rien n'est modifié ailleurs |
+| **Problème ignoré** (#604, M2, Q6) | la nature `ignore` garde un problème mis de côté dans l'onglet Problèmes de N-b : `cible_type` vaut `probleme`, sans texte. La ligne passe en bas, grisée, avec l'auteur et la date, et se rétablit d'un geste (la ligne de la table est supprimée). La migration de N-d prévoit cette valeur **dès sa création** : pas de migration de plus. Tant que N-d n'est pas livrée, « Ignorer » ne dure que la session du navigateur |
+| **Droits** | lire : `planning.lire` ; écrire, cocher, ignorer : `planning.ecrire` ; supprimer : l'auteur, ou un compte à portée école ; portée : une note sur une séance hors portée n'est pas visible (404) |
 | **Données personnelles** | le texte est libre : l'écran rappelle « Pas de nom d'étudiant » ; **il ne part jamais à l'IA** (IAG-02 : le contexte du modèle ne lit pas cette table) ; ligne à ajouter au registre des traitements ; **durée de garde : jusqu'à la fin de l'année de l'école, puis effacement** ; une note cochée « fait » reste lisible jusque-là (chef, 20 déc., 18 h 02, question N15) |
 
 ### 4.8 Publier
@@ -333,20 +335,46 @@ Chez nOS, un ajout **donne quelque chose de neuf** à l'emploi du temps (une sec
 
 ## 9. Étapes et ordre
 
-Les étapes d'EDT-09 gardent leurs numéros et leur ordre (1, 2, 9, 3, 4, 7, 5, 6, puis 8). L'avenant en ajoute cinq, de taille M au plus :
+Les étapes d'EDT-09 gardent leurs numéros (1 à 9). L'avenant en ajoute sept, de taille M au plus ; N-g vient de l'étude des options de nOS (#604, M5, Q2) :
 
 | Étape | Contenu | Dépend de | Migration |
 |---|---|---|---|
-| **N-a. Tableau du jour** | grille par ressource, regroupements, couche clavier (flèches, jours), verdict sur les cases ; semaine d'une entité en vue seconde | E2 (verdict) | non |
-| **N-b. Problèmes et Séance** | onglet Problèmes (le calcul « À signaler » d'IAG-02, sans IA), onglet Séance (options classées, recommandée) | E3, E7 | non |
+| **N-a. Tableau du jour** | grille par ressource, regroupements, couche clavier (flèches, jours), verdict sur les cases ; semaine d'une entité en vue seconde. **+ M1** : quatrième regroupement, **par module** (une ligne par module de la portée), sans route | E2 (verdict) | non |
+| **N-b. Problèmes et Séance** | onglet Problèmes (le calcul « À signaler » d'IAG-02, sans IA), onglet Séance (options classées, recommandée). **+ M2** : en tête des Problèmes, « Ce qui débloque le plus » (trois corrections au plus, calculées **sans IA** par l'évaluateur unique, utilisables pendant l'essai) ; « Ignorer » un problème, gardé par la nature `ignore` de N-d (§ 4.7) | E3, E7 | non |
 | **N-c. Règles et ajouts** | onglet Règles (composant de MOT-13c, liste « Retirées », effet chiffré, Réajuster ces séances) ; les trois ajouts, objets `groupe` et `enseignement` dans le lot | MOT-13c c1 et c2, E3, E7 | non |
-| **N-d. Notes et signets** | table, routes, signes sur le tableau, liste à l'accueil | N-a | **oui** |
-| **N-e. Accueil et quatre temps** | accueil, Recueillir (état), fil des temps ; branche G1 et G2 | G1, G2, N-a | non |
+| **N-d. Notes et signets** | table, routes, signes sur le tableau, liste à l'accueil ; la nature `ignore` prévue dès la migration | N-a | **oui** |
+| **N-e. Accueil et quatre temps** | accueil, Recueillir (état), fil des temps ; branche G1 et G2. « Reprendre » (la dernière vue) se garde dans le navigateur (Q13) | G1, G2, N-a | non |
+| **N-g. Exporter et imprimer** (S) | la vue en cours en tableur (`.xlsx`, SheetJS en import dynamique), en CSV ou à l'impression (`@media print`). Le fichier se construit dans le navigateur à partir du jeu de la semaine et de ses libellés. Les changements en attente sont exclus sauf si une case les ajoute. Rien n'est envoyé : le PDF officiel reste celui d'EDT-04. Détail : étude, § 5.5 | N-a | non |
 | **N-f. Installation d'essai** | `STUDIO_SEUL`, routes fermées, bandeau, plan court des commandes pour le chef | toutes les autres | non |
+
+**Ajouts dans d'autres étapes** (#604, détail dans l'étude, § 5) :
+
+| Manque | Étape | Ce qui s'ajoute |
+|---|---|---|
+| **M3** | G1 ([génération vue de l'utilisateur](generation-vue-utilisateur.md)) | au-dessus de « Générer », une ligne toujours visible qui résume le calcul : période, filières, séances à placer et verrouillées, durée annoncée. Elle n'ouvre aucune fenêtre de confirmation (RI-07, Q11) et ne demande aucune route |
+| **M4** | G2 | dans Résultats, deux tableaux repliés : charge des enseignants et occupation des salles, chacun avec « Voir dans le studio ». Les charges viennent de `GET /api/suivi/enseignants` ; l'occupation est un champ `occupation` de `GET /api/generation-automatique/sessions/:id`, sans route nouvelle |
+| **M6** | E4 (EDT-09) | « Échanger avec… » dans le menu de la séance : un groupe de deux cartes `deplacer`, défait en un seul pas par Ctrl+Z, sans route nouvelle (Q14). S'y ajoute le **plein écran** par « Plus » et la palette, sans raccourci propre, non proposé sous 700 px (Q12) |
+| M7 | hors du studio | import revu avant d'entrer : avenant court d'ADM-03, **après l'essai** (Q10) |
 
 **Question 46** (§ 7) : une étape d'IAG-02 (E7 du report avec groupe), avec la migration de la voie (a).
 
-**Ordre proposé** : 1, 2, 9, 3, 4, **N-a**, 7, 5, 6, **N-b**, MOT-13c c1 et c2, **N-c**, G1, G2, G3, **N-d**, **N-e**, report avec groupe (IAG-02), **N-f** ; puis l'essai ; E8 quand MOT-14 E4 est fusionnée ; l'assistant quand QJE-07 est tranché.
+**Ordre** (étude des options de nOS, § 6, visée le 23 déc.) : 1, 2, 9, 3, 4 (**+ M6**), **N-a** (**+ M1**), 7, 5, 6, **N-b** (**+ M2**), MOT-13c c1 et c2, **N-c**, G1 (**+ M3**), G2 (**+ M4**), G3, **N-d**, **N-e**, report avec groupe (IAG-02), **N-g**, **N-f** ; puis l'essai ; E8 quand MOT-14 E4 est fusionnée ; l'assistant quand le modèle prévu par QJE-07 est posé.
+
+**Les routes des étapes** (étude, § 5.8, visée le 23 déc.). Toutes sont sous `/api/studio-planification/*`, avec `exigerDroit` et `exigerPortee` (jamais `requireAdmin`), 404 hors portée et le limiteur de débit. Chacune se valide avec le plan de travail de son étape, comme celle d'E2.
+
+| Étape | Route | Droit | Ce qu'elle rend ou fait |
+|---|---|---|---|
+| N-a | aucune nouvelle : `GET /semaine` (E1, E2) | `planning.lire` | le tableau du jour est une vue du jeu de la semaine |
+| E3 (indicateurs) | `GET /indicateurs?debut=&fin=&portee=` | `planning.lire` | le volume prévu de la période et les plafonds de charge ; le navigateur recalcule les quatre indicateurs à chaque pas |
+| N-b | `GET /problemes?portee=&semaine=` | `planning.lire` | la liste « À signaler » (le `signaler.js` d'IAG-02, un seul calcul) et le bloc `leviers` de M2 (trois au plus) |
+| N-b | `POST /problemes/:cle/ignorer`, `DELETE /problemes/:cle/ignorer` | `planning.ecrire` | « Ignorer » de M2 (nature `ignore`, § 4.7) |
+| N-b | `GET /seances/:id/options?semaine=` | `planning.lire` | créneaux possibles classés, l'un « recommandé » avec sa raison. Les critères viennent de `comparer.js`, à écrire à l'étape 3 d'IAG-02 ; si N-b passe avant, N-b l'écrit et IAG-02 le reprend |
+| N-c | `GET /enseignements/:id/enseignants-possibles` | `planning.ecrire` et rôle 4 | enseignants compétents et libres, du moins au plus chargé (logique de `remplacantsPossibles`) |
+| N-c | `POST /lots` (existe en E3) | selon chaque carte | accepte `objet: groupe` et `objet: enseignement` (§ 4.6) |
+| N-c | règles : routes existantes de MOT-13 (`/api/moteur/versions`, `/apercu`, `/:id/appliquer`, `GET /versions/:id`) et celle de l'effet chiffré de c2 | celles de MOT-13c | aucune route du studio |
+| N-d | `GET /notes?cible_type=&cible=`, `POST /notes`, `PATCH /notes/:id` (texte, fait), `DELETE /notes/:id` | lire `planning.lire` ; écrire `planning.ecrire` ; supprimer : l'auteur ou un compte à portée école | § 4.7 |
+| N-e | `GET /accueil` | `planning.lire` | les comptes des quatre temps et les notes ouvertes ; « Reprendre » se lit dans le navigateur |
+| N-g | aucune | `planning.lire` | M5 : la direction et l'observateur exportent ce qu'ils lisent |
 
 **Ce qui ne change pas** : aucun code d'« Appliquer » avant l'étape 9 ; aucun code avant le visa du chef sur la vision, sur EDT-09 et sur cet avenant, le lot c2 d'ADM-01, #391 et EDT-03.
 
