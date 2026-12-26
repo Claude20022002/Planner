@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert, Box, Button, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { deposerMonCv, lireMaFiche, retirerMonCv } from '../../services/ficheEnseignantApi';
-import { cleErreurCv, dateDepotCv, deposerCvApresAvis, retirerCvPuisRelire } from './cvFiche';
+import { cleErreurCv, dateDepotCv, deposerCvApresAvis, retirerCvPuisRelire } from './cvFiche.js';
 
 export default function CvFiche({ cv, onCv }) {
   const { t, i18n } = useTranslation();

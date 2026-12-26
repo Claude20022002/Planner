@@ -10,7 +10,7 @@ import EtatLecture from './EtatLecture';
 import ModulesMaquette from './ModulesMaquette';
 import UnitesMaquette from './UnitesMaquette.jsx';
 import { dateCivileLocale } from './notesEtudiant';
-import { formaterUnites, metadonneesEpreuve, nouvelleUnite } from './unitesMaquette';
+import { formaterUnites, metadonneesEpreuve, nouvelleUnite } from './unitesMaquette.js';
 import { nouveauModule } from './modele';
 import { decimalMaquette, formaterNombreEvaluation } from './nombres';
 import RetourAction from './RetourAction';
