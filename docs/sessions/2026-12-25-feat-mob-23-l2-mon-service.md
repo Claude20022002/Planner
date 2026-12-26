@@ -24,6 +24,7 @@ Les deux commits du plan ont été réunis en un seul (`git reset --soft 9af441b
 - `3bec657a6` : tests `service-regles`, `service-ecrans`, `disponibilites-ecrans` ; tuile ajoutée à `rubriques-enseignant.test.js` ; ligne du lot dans `MOB-application.md`.
 - `24d921865` : heures et dates par `quand.js` (`deA`, `duAu`, `jour`), sans point médian ni capitales (leçon de la CI de #692).
 - `73346e927` : fusion de main (MOB-23 lot 5 et MOB-16 lot 6 arrivés). Conflits sur `i18n.js`, `logosModules.js`, `rubriquesEnseignant.js` et `rubriques-enseignant.test.js` : les deux côtés gardés. Ordre des tuiles : classes, direct, quiz, formulaires, service, documents, bibliotheque.
+- `40a86b3aa` (26 déc., session de la recette R1) : fusion de main à `a613c75a` (lots 3, 4 et 5a de MOB-16), sans conflit. Aucun test relancé après cette fusion.
 - Aucun changement du serveur, aucune migration.
 
 Écarts au plan, tous dans le périmètre :
@@ -80,6 +81,74 @@ Les deux commits du plan ont été réunis en un seul (`git reset --soft 9af441b
 1. Recette sous le verrou, quand le poste a environ 1,5 Go libres : serveur `node server.js` depuis `backend/` (port 5000), Metro `EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 CI=1 npx expo start --port 8195 --go`. Construire le paquet depuis le poste avant d'ouvrir Expo Go, sinon le téléphone abandonne. Compte enseignant de la démo, tuile ouverte depuis Applications, accepter et refuser un service, ajouter puis supprimer une déclaration, absence, hors réseau ; captures à 320 dp et à 200 %, sans donnée réelle.
 2. Compléter « Vérifié » et la grille (points 2, 12, 14) dans cette fiche.
 3. Message à la coordination avec le SHA final ; elle relit et pousse.
+
+## Préparation de la recette R1 (26 déc.)
+
+Une seule séance d'émulateur pour L1, L2 et L5, depuis ce dossier. Ordre fixé par la coordination : N1, R3, **R1**, R2. Rien n'est lancé avant son signal. Tout ce qui suit vient de la lecture du code : la base n'a pas été ouverte, les points « à lire » restent à constater.
+
+### Avant le premier écran
+
+1. Prendre le verrou, puis relever la mémoire libre avant Docker, après Docker, après l'émulateur. Moins de 1,5 Go juste avant Metro : ne pas le lancer.
+2. Relever les valeurs de l'émulateur : taille, densité, `font_scale`, trois échelles d'animation, TalkBack, thème, mode avion.
+3. Copier la base **avant de démarrer le serveur** (il peut migrer et journaliser) : `mysqldump` de `planner_mobabc` dans `..\travaux-planner\hors-depot\recette-r1\`, jamais dans le dépôt. Lister aussi les objets du seau MinIO `planner`.
+4. Lire et noter les réglages dont la recette dépend, puis les lignes à changer (tableau « Données »).
+
+### Ordre des écrans
+
+Compte : enseignant 765, sauf mention contraire. À chaque écran : la vue normale en français, puis 320 dp (densité 540), puis 200 % (`font_scale` 2.0, densité 420) ; en anglais pour les écrans neufs.
+
+| N° | Lot | Écran | Gestes et résultat attendu |
+|---|---|---|---|
+| 1 | L1 | Applications, tuile « Mon service » | la tuile est dans Mon travail et ouvre l'onglet Services |
+| 2 | L1 | Services | charge et sections ; accepter le service A : « accepté », il change de section |
+| 3 | L1 | Refus du service B | sans motif, rien ne part ; avec un motif, il passe dans Refusés avec ce motif |
+| 4 | L1 | Disponibilités, Déclarer | contrôle des champs vides ; une déclaration ajoutée se voit dans la liste |
+| 5 | L1 | Suppression | Annuler garde la ligne ; Supprimer l'enlève |
+| 6 | L1 | Déclarer une absence | motif exigé ; reçu avec le nombre de séances |
+| 7 | L1 | Reports | liste lue seule, ou son texte vide |
+| 8 | L1 | Hors réseau | mode avion : les trois onglets, un envoi essayé ; l'écran le dit et la base ne change pas |
+| 9 | L2 | Mes classes, cours 23 et groupe 10, Supports | un lien, puis un petit PDF fictif dans « TP » : reçu « Support publié dans « TP ». » |
+| 10 | L2 | Barre des cinq parties | capture à 320 dp et à 200 % : « Questions » s'atteint en faisant défiler |
+| 11 | L2 | Questions, côté étudiant | l'étudiant pose une question, puis on revient au compte enseignant |
+| 12 | L2 | Répondre | champ vide refusé ; mode avion pendant l'envoi : texte gardé, rien n'est créé ; réseau rétabli : « Réponse publiée. », une seule réponse en base |
+| 13 | L5 | Mes quiz, Nouveau QCM | un quiz et deux questions écrites à la main |
+| 14 | L5 | Ouvrir une passation | fermeture dans 1 h, groupe 10 ; le code s'affiche |
+| 15 | L5 | Formulaires | un formulaire de deux choix au groupe 10 ; statistiques cachées sous trois réponses ; clôture |
+| 16 | L5 | Générer avec l'IA | `IA_CLE` est vide dans `backend/.env` : lire ce que dit l'écran, noter la génération « non passée », ne pas demander de clé |
+| 17 | L2, L5 | Compte étudiant | il lit la réponse de l'enseignant (12) et rend une copie du quiz (14) |
+| 18 | L5 | Synthèse, retour au compte enseignant | une copie comptée, moyenne, analyse par question, aucun nom ; puis fermer la passation |
+
+Les changements de compte sont groupés : enseignant (1 à 10), étudiant (11), enseignant (12 à 16), étudiant (17), enseignant (18).
+
+### Données et remise en état
+
+Chaque création porte le préfixe « Recette R1 ». Les identifiants créés sont notés au fur et à mesure ; la remise en état ne vise que ces identifiants.
+
+| Donnée | À faire avant | Remise en état |
+|---|---|---|
+| `Users` 765 | noter le hash, poser un mot de passe temporaire (accord donné, fiche de L2) | remettre le hash noté |
+| Compte étudiant du groupe 10 | à lire : le 763 en fait-il partie (`Appartenir`) ? Son mot de passe ne m'est pas connu : **question R1-1** | remettre le hash noté, s'il a été changé |
+| `Groupes.questions_classe_eligibles` | le groupe 10 **et tous ses sous-groupes** à 1 : `droits.js` exige toute la descendance | remettre la valeur notée, groupe par groupe |
+| `questions_classe_actives`, `sondages_actifs` (`ConfigurationEtablissement`) | à lire ; s'ils sont éteints : **question R1-2** | remettre la valeur notée |
+| `EnseignementEnseignants` de 765 | à lire : il faut deux services « proposé » (A et B). S'il en manque : **question R1-3** | remettre `statut_service` et `motif_refus` notés, et `updatedAt` |
+| `Disponibilites` : une déclaration | rien | supprimée à l'étape 5 ; vérifier |
+| `Disponibilites` : l'absence | choisir une journée. Le serveur écrit **une ligne par créneau de l'école**, pas une seule | supprimer les lignes de 765 dont la raison est « Absence : Recette R1 » |
+| `Notifications` | le refus prévient les responsables de la filière, ou les administrateurs s'il n'y en a pas ; l'absence prévient les administrateurs si une séance est touchée ; le formulaire prévient les étudiants de la classe | supprimer celles créées pendant la recette, par identifiant |
+| `SupportsCours` et l'objet MinIO | rien | retirer les deux supports par `DELETE /api/supports-cours/:id`, qui s'occupe aussi du fichier ; vérifier le seau |
+| `QuestionsClasse`, `ReponsesQuestionClasse` | rien | supprimer la réponse, puis la question |
+| `Questionnaires`, `QuestionsQuestionnaire`, `SessionsQuiz`, `TentativesQuiz` | rien | par SQL, de la copie vers le quiz : l'API refuse (409) de supprimer une passation qui a une copie |
+| `Sondages`, `SondagesChoix` | rien | supprimer le formulaire ; ses choix suivent |
+| `AuthSessions`, `JournalSecurite`, `CompteursDebit`, `PushTokens`, `LecturesSupportsCours` | rien | supprimer les lignes nées pendant la recette |
+
+Contrôle final : arrêter le serveur, refaire un `mysqldump`, le comparer au premier. Seuls les compteurs `AUTO_INCREMENT` peuvent différer ; tout autre écart est corrigé ou écrit ici. Les deux copies contiennent des hash : elles sont supprimées ensuite. Puis émulateur remis et relu, Metro, serveur, émulateur et conteneurs lancés pour R1 arrêtés, verrou rendu.
+
+### Questions à trancher avant de lancer
+
+| N° | Question | Proposition | État |
+|---|---|---|---|
+| R1-1 | L'accord sur le mot de passe temporaire ne nomme que l'enseignant 765. Vaut-il pour l'étudiant fictif du groupe 10 ? | Oui, le temps de la recette, puis l'ancien hash est remis | ouverte |
+| R1-2 | Si les questions de classe ou les formulaires sont éteints pour l'école de démo, puis-je les allumer ? | Oui, puis la valeur d'origine est remise | ouverte |
+| R1-3 | Si 765 a moins de deux services « proposé », puis-je en repasser deux à « proposé » par SQL ? | Oui, puis l'état d'origine est remis | ouverte |
 
 ## Commandes pour le chef de projet
 
