@@ -23,7 +23,7 @@
 \setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.25}
 \AtBeginEnvironment{longtable}{\small}
-\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{bleucdc}}{\chaptername\ \thechapter}{10pt}{\Huge}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{bleucdc}\raggedright}{\chaptertitlename\ \thechapter}{10pt}{\Huge}
 \titlespacing*{\chapter}{0pt}{0pt}{18pt}
 \pagestyle{fancy}
 \fancyhf{}
@@ -32,10 +32,15 @@
 \fancyfoot[C]{\small \thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small \thepage}\renewcommand{\headrulewidth}{0pt}}
-\floatplacement{figure}{H}
+% Figures flottantes (1.4.1, point R14) : une grande figure ne laisse plus une page à moitié vide.
+\floatplacement{figure}{!htbp}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
 \setcounter{secnumdepth}{3}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\def\fps@figure{H}
+\def\fps@figure{!htbp}
 \setkeys{Gin}{keepaspectratio}
 $if(highlighting-macros)$
 $highlighting-macros$
@@ -45,6 +50,8 @@ $header-includes$
 $endfor$
 
 \begin{document}
+% En français, un tableau se nomme « Tableau » (1.4.1, point R5) ; babel-french dit « Table ».
+\renewcommand{\tablename}{Tableau}
 $for(include-before)$
 $include-before$
 $endfor$

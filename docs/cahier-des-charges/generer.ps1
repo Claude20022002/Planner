@@ -48,6 +48,9 @@ Executer 'verifier.mjs' { node (Join-Path $Ici 'verifier.mjs') }
 $revisions = Get-Content (Join-Path $Ici '00-revisions.md') -Raw -Encoding UTF8
 if ($revisions -notmatch 'Version courante : \*\*([0-9][0-9.]*)\*\*') { throw 'Version courante absente de 00-revisions.md' }
 $Version = $Matches[1]
+# L'état décrit (date et heure du point d'arrêt) va sur la couverture ; la date de production, en petit
+if ($revisions -notmatch 'État décrit : \*\*([^*]+)\*\*') { throw 'État décrit absent de 00-revisions.md' }
+$Etat = $Matches[1]
 $Date = (Get-Date).ToString('dd/MM/yyyy')
 
 # 3. Diagrammes Mermaid -> PNG (échelle 3) (un rendu par figure nouvelle)
@@ -72,7 +75,9 @@ $couverture = @"
 {\large Plateforme de planification et de gestion pour les \'etablissements d'enseignement\par}
 \vspace{2cm}
 {\large Version $Version\par}
-{\large $Date\par}
+{\large \'Etat au $Etat\par}
+\vspace{0.3cm}
+{\small Produit le $Date\par}
 \vfill
 {\small Document technique et chiffr\'e. Aucune donn\'ee d'une \'ecole r\'eelle.\par}
 \end{titlepage}
@@ -81,9 +86,18 @@ Set-Content (Join-Path $Build 'couverture.tex') $couverture -Encoding UTF8
 
 # 5. Markdown -> LaTeX (pandoc en Docker : la racine du dépôt est montée, pour les images du dépôt)
 $fichiers = @(Get-ChildItem $Ici -Filter *.md | Where-Object { $_.Name -match '^(\d\d|A)-' } | Sort-Object Name | ForEach-Object { $_.Name })
-# Le tableau de l'état des modules (produit par etat-modules.mjs) suit la partie 6
+# Le tableau de l'état des modules (produit par etat-modules.mjs) entre dans la partie 6, à la place
+# du marqueur « <!-- etat-modules.md », avant la conclusion : la partie est coupée en deux fichiers de build
 $i6 = [array]::FindIndex($fichiers, [Predicate[string]]{ param($n) $n.StartsWith('06-') })
-if ($i6 -ge 0) { $fichiers = $fichiers[0..$i6] + 'etat-modules.md' + $fichiers[($i6 + 1)..($fichiers.Count - 1)] }
+if ($i6 -ge 0) {
+  $texte6 = Get-Content (Join-Path $Ici $fichiers[$i6]) -Raw -Encoding UTF8
+  $m6 = $texte6.IndexOf('<!-- etat-modules.md')
+  if ($m6 -lt 0) { throw "Marqueur de l'état des modules absent de $($fichiers[$i6])" }
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+  [IO.File]::WriteAllText((Join-Path $Build '06-avant.md'), $texte6.Substring(0, $m6), $utf8)
+  [IO.File]::WriteAllText((Join-Path $Build '06-apres.md'), $texte6.Substring($m6), $utf8)
+  $fichiers = $fichiers[0..($i6 - 1)] + 'build/06-avant.md' + 'etat-modules.md' + 'build/06-apres.md' + $fichiers[($i6 + 1)..($fichiers.Count - 1)]
+}
 # La table des routes (produite par routes-api.mjs) clôt l'annexe E, dernière section de A-annexes.md
 $fichiers += 'routes-api.md'
 $racineDocker = ($Racine -replace '\\', '/')
