@@ -5,6 +5,7 @@ import { Alert, Box, Button, Chip, List, ListItemButton, ListItemText, Paper, St
 import { CheckCircleOutline, CancelOutlined, Timer, Repeat, Quiz as IconeQuiz } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import PageHeader from '../../design-system/components/PageHeader';
+import ARemplir from '../../components/studio/ARemplir';
 import { passationAPI } from '../../services/studioApi';
 import ZoneDevoirsFichier from '../../components/devoirsFichier/ZoneDevoirsFichier';
 import { sessionsJeuAPI } from '../../services/api';
@@ -74,6 +75,11 @@ export default function Quiz() {
     setErreur(null);
     try {
       const s = await passationAPI.rejoindre(valeur);
+      // Questionnaire non noté : sa propre page
+      if (s.nature === 'questionnaire') {
+        navigate(`/quiz/questionnaire/${s.id_session}`, { replace: Boolean(codeLien) });
+        return;
+      }
       // Quiz en direct : on rejoint la partie de la classe
       if (s.mode === 'direct') {
         navigate(`/quiz/direct/${s.id_session}`, { replace: Boolean(codeLien) });
@@ -147,6 +153,8 @@ export default function Quiz() {
         </Paper>
 
         {session && <Consignes session={session} onCommencer={commencer} envoi={envoi} />}
+
+        <ARemplir />
 
         <Box>
           <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
