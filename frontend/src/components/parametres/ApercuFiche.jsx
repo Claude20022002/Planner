@@ -2,7 +2,7 @@
 import { Avatar, Box, Link, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { photoAffichable } from '../../utils/reduirePhoto';
-import { champsApercu } from './ficheEnseignant';
+import { champsApercu } from './ficheEnseignant.js';
 
 const nomComplet = (prenom, nom) => [prenom, nom].filter(Boolean).join(' ');
 

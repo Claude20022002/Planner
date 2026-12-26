@@ -13,7 +13,7 @@ import DashboardLayout from '../components/layouts/DashboardLayout';
 import AbonnementAgenda from '../components/agenda/AbonnementAgenda';
 import Apparence from '../components/parametres/Apparence';
 import PhotoCompte from '../components/parametres/PhotoCompte';
-import FicheEnseignant from '../components/parametres/FicheEnseignant';
+import FicheEnseignant from '../components/parametres/FicheEnseignant.jsx';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
