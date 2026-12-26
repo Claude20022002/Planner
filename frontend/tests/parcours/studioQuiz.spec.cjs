@@ -28,7 +28,7 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
   await page.getByRole("link", { name: "Toutes les applications", exact: true }).last().click();
   // ADM-01 lot d : les quiz sont une rubrique de l'Espace enseignant
   await page.getByRole("navigation", { name: "Applications disponibles" }).getByRole("heading", { name: "Espace enseignant", exact: true }).getByRole("link").click();
-  await page.getByRole("navigation", { name: "Menu", exact: true }).getByText("Mes quiz", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Menu", exact: true }).getByText("Quiz", { exact: true }).click();
   await expect(page).toHaveURL(/\/studio-quiz$/);
 
   await page.getByRole("button", { name: "Créer un quiz" }).first().click();
@@ -105,17 +105,17 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
   await page.getByRole("button", { name: "Résultats" }).click();
   await expect(page.getByRole("row").filter({ hasText: "Réussi" })).toHaveCount(2);
 
-  // Diffuser directement depuis « Mes quiz », sans passer par l'éditeur
+  // Diffuser directement depuis « Quiz », sans passer par l'éditeur
   await page.goto("/studio-quiz");
   await page.getByRole("button", { name: "Diffuser" }).first().click();
   const depuisListe = page.getByRole("dialog", { name: "Diffuser ce quiz" });
   await depuisListe.getByRole("button", { name: "Ouvrir", exact: true }).click();
   await expect(page.getByRole("img", { name: /QR code menant au quiz/ })).toBeVisible();
 
-  // Page Activités : plus de quiz (SC-3) ; « Mes quiz » est dans le menu et diffuse en direct ou au rythme de chacun
+  // Page Activités : plus de quiz (SC-3) ; « Quiz » est dans le menu et diffuse en direct ou au rythme de chacun
   await page.goto("/jeux");
   await expect(page.getByRole("heading", { name: "Activités", level: 2 })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("region", { name: "Mes quiz" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Quiz", exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Quiz en direct" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Lancer un quiz" })).toHaveCount(0);
 });
@@ -124,7 +124,7 @@ test("studio quiz : aperçu local, import v1 et impression sans correction", asy
   const { enseignante, motDePasse } = lireDonnees();
   await seConnecter(page, { email: enseignante.email, motDePasse, role: "enseignant" });
   await page.goto("/studio-quiz");
-  await expect(page.locator("#contenu").getByRole("heading", { name: "Mes quiz" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#contenu").getByRole("heading", { name: "Quiz", exact: true })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("heading", { name: "Réseaux, contrôle 1" }).click();
   await expect(page.getByRole("heading", { name: "Réseaux, contrôle 1" })).toBeVisible();

@@ -38,7 +38,7 @@ const axeSansViolation = async (page, selecteur) => {
 
 const ouvrirBanque = async (page) => {
   await page.goto("/studio-quiz");
-  await expect(page.locator("#contenu").getByRole("heading", { name: /Mes quiz|My quizzes|اختباراتي/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#contenu").getByRole("heading", { name: /^(Quiz|Quizzes|الاختبارات)$/ })).toBeVisible({ timeout: 20_000 });
 };
 
 const creerQuestionnaire = async (page, titre) => {
