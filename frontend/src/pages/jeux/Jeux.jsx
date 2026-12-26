@@ -5,35 +5,28 @@ import {
   Alert,
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   LinearProgress,
   Link,
-  MenuItem,
   Skeleton,
-  TextField,
   Typography,
 } from '@mui/material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import PageHeader from '../../design-system/components/PageHeader';
 import Panneau, { Capitales, LignePanneau } from '../../components/jeux/Panneau';
 import SceneJoueur from '../../components/jeux/SceneJoueur';
-import ResultatsQuiz from '../../components/jeux/ResultatsQuiz';
+import ModulesJeux from '../../components/jeux/ModulesJeux';
+import HistoriqueJeux from '../../components/jeux/HistoriqueJeux';
 import ZoneQuizEtDevoirs from '../../components/jeux/ZoneQuizEtDevoirs';
 import ZoneDevoirsFichier from '../../components/devoirsFichier/ZoneDevoirsFichier';
 import PanneauSessions from '../../components/jeux/session/PanneauSessions';
 import LancerJeuDialog from '../../components/jeux/session/LancerJeuDialog';
-import SuiviModuleDialog from '../../components/jeux/session/SuiviModuleDialog';
-import { boutonPanneau, boutonPanneauPlein } from '../../components/jeux/styles';
+import { boutonPanneauPlein } from '../../components/jeux/styles';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { jeuxAPI } from '../../services/api';
-import useClassQuiz from '../../hooks/useClassQuiz';
 import { ds } from '../../design-system/tokens';
 import { libelle } from '../../../../shared/jeux/catalogue.js';
-import { CONTEXTE_DEVOIRS, DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
+import { CONTEXTE_DEVOIRS } from '../../../../shared/fonctions.js';
 
 /**
  * Espace Jeux : les jeux proposés dans mes modules et tous les jeux de la plateforme avec ma
@@ -51,14 +44,7 @@ export default function Jeux() {
 
   const [accueil, setAccueil] = useState(null);
   const [erreur, setErreur] = useState(false);
-  const [suivi, setSuivi] = useState(null); // { module, etudiants } | { chargement: true }
-  const [proposition, setProposition] = useState(null); // { module, jeu, but, notion } : fenêtre « proposer »
-  const [historiqueProf, setHistoriqueProf] = useState(null); // enseignant : quiz, devoirs, défis
-  const [resultats, setResultats] = useState(null); // id de la partie affichée
   const [lancement, setLancement] = useState(null); // jeu à lancer en classe (enseignant)
-  // Parties du service de quiz : retirées de l'historique quand l'école ne l'a pas (lot ME-0c)
-  const { actif: classQuiz } = useClassQuiz();
-  const historique = historiqueProf && historiqueProf.filter((e) => classQuiz || e.type !== 'quiz');
 
   const charger = useCallback(() => {
     jeuxAPI.getAccueil()
@@ -73,27 +59,6 @@ export default function Jeux() {
     charger();
   }, [charger]);
 
-  useEffect(() => {
-    if (!enseignant) return undefined;
-    let actif = true;
-    // Devoirs masqués (lot D-1) : ceux déjà donnés ne remontent plus dans l'historique
-    jeuxAPI.getHistorique()
-      .then((r) => actif && setHistoriqueProf((r?.data ?? []).filter((e) => DEVOIRS_ACTIFS || e.type !== 'devoir')))
-      .catch(() => actif && setHistoriqueProf([]));
-    return () => {
-      actif = false;
-    };
-  }, [enseignant]);
-
-  const detailHistorique = (e) => {
-    if (e.type === 'quiz') return t('jeux.historiqueProf.quiz', { count: e.nb_joueurs ?? 0, moyenne: e.moyenne ?? 0 });
-    if (e.type === 'devoir') {
-      const rendus = t('jeux.historiqueProf.devoir', { count: e.rendus ?? 0 });
-      return e.moyenne == null ? rendus : `${rendus} · ${t('jeux.historiqueProf.devoirMoyenne', { moyenne: e.moyenne })}`;
-    }
-    return `${t('jeux.historiqueProf.defis', { count: e.nb_defis })} ${t('jeux.historiqueProf.etudiants', { count: e.nb_etudiants })}`;
-  };
-
   const jouer = (jeu) => navigate(`/jeux/${jeu}`);
 
   const choisirAvatar = async (avatar) => {
@@ -107,48 +72,6 @@ export default function Jeux() {
     }
   };
 
-  // But et notion déjà choisis pour un jeu dans un module
-  const detailDe = (module, code) => (module.details ?? []).find((d) => d.code === code);
-
-  const basculer = async (module, jeu) => {
-    if (!module.jeux.includes(jeu.code)) {
-      // Proposer : l'enseignant choisit d'abord le but et, s'il le souhaite, la notion
-      setProposition({ module, jeu, but: 'entrainer', notion: '' });
-      return;
-    }
-    try {
-      await jeuxAPI.retirer(jeu.code, module.id_cours);
-      toast.success(t('jeux.modules.retire', { module: module.nom }));
-      charger();
-    } catch (e) {
-      toast.error(e?.message || t('jeux.erreurAction'));
-    }
-  };
-
-  const enregistrerProposition = async () => {
-    const { module, jeu, but, notion } = proposition;
-    const nouveau = !module.jeux.includes(jeu.code);
-    try {
-      await jeuxAPI.proposer(jeu.code, module.id_cours, { but, notion: notion.trim() });
-      toast.success(nouveau ? t('jeux.modules.propose', { module: module.nom }) : t('jeux.modules.modifie'));
-      setProposition(null);
-      charger();
-    } catch (e) {
-      toast.error(e?.message || t('jeux.erreurAction'));
-    }
-  };
-
-  const ouvrirSuivi = async (module, code) => {
-    setSuivi({ chargement: true, module });
-    try {
-      setSuivi(await jeuxAPI.getSuivi(code, module.id_cours));
-    } catch (e) {
-      setSuivi(null);
-      toast.error(e?.message || t('jeux.erreurAction'));
-    }
-  };
-
-  const titreJeu = (code) => libelle(accueil?.jeux.find((j) => j.code === code)?.titre, i18n.language) || code;
   const modules = accueil?.modules ?? [];
 
   return (
@@ -173,77 +96,7 @@ export default function Jeux() {
         {accueil && <ZoneQuizEtDevoirs enseignant={enseignant} />}
         {accueil && <ZoneDevoirsFichier enseignant={enseignant} />}
 
-        {/* ── Jeux de mes modules ─────────────────────────────────────── */}
-        {(enseignant || modules.length > 0) && (
-          <Panneau titre={t(enseignant ? 'jeux.modules.titreEnseignant' : 'jeux.modules.titre')} titreId="modules-titre">
-            {!accueil && <Skeleton variant="rectangular" height={64} sx={{ bgcolor: ds.board.cell }} />}
-            {accueil && modules.length === 0 && (
-              <LignePanneau premier>
-                <Typography variant="body2" sx={{ color: ds.board.letterDim }}>{t('jeux.modules.aucun')}</Typography>
-              </LignePanneau>
-            )}
-            {modules.map((m, i) =>
-              enseignant ? (
-                (accueil?.jeux ?? []).map((jeu, j) => {
-                  const propose = m.jeux.includes(jeu.code);
-                  return (
-                    <LignePanneau
-                      key={`${m.id_cours}-${jeu.code}`}
-                      premier={i === 0 && j === 0}
-                      lampe={propose ? ds.board.live : null}
-                      action={
-                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                          {propose && (
-                            <Button size="small" variant="outlined" sx={boutonPanneau} onClick={() => ouvrirSuivi(m, jeu.code)}>
-                              {t('jeux.modules.suivi')}
-                            </Button>
-                          )}
-                          {propose && (
-                            <Button size="small" variant="outlined" sx={boutonPanneau} onClick={() => setProposition({ module: m, jeu, but: detailDe(m, jeu.code)?.but ?? 'entrainer', notion: detailDe(m, jeu.code)?.notion ?? '' })}>
-                              {t('jeux.modules.modifier')}
-                            </Button>
-                          )}
-                          <Button size="small" variant={propose ? 'outlined' : 'contained'} sx={propose ? boutonPanneau : boutonPanneauPlein} onClick={() => basculer(m, jeu)}>
-                            {propose ? t('jeux.modules.retirer') : t('jeux.modules.proposer')}
-                          </Button>
-                        </Box>
-                      }
-                    >
-                      <Capitales sx={{ display: 'block', fontSize: '1rem' }}>{m.code} · {m.nom}</Capitales>
-                      <Box sx={{ fontSize: '0.875rem', color: ds.board.letterDim }}>
-                        {propose
-                          ? [libelle(jeu.titre, i18n.language), t(`jeux.buts.${detailDe(m, jeu.code)?.but ?? 'entrainer'}`), detailDe(m, jeu.code)?.notion].filter(Boolean).join(' · ')
-                          : `${libelle(jeu.titre, i18n.language)} (${t('jeux.modules.nonPropose')})`}
-                      </Box>
-                    </LignePanneau>
-                  );
-                })
-              ) : (
-                m.jeux.map((code, j) => (
-                  <LignePanneau
-                    key={`${m.id_cours}-${code}`}
-                    premier={i === 0 && j === 0}
-                    lampe={ds.board.live}
-                    action={
-                      <Button
-                        size="small"
-                        variant="contained"
-                        sx={boutonPanneauPlein}
-                        aria-label={t('jeux.jouerNom', { jeu: titreJeu(code) })}
-                        onClick={() => jouer(code)}
-                      >
-                        {t('jeux.jouer')}
-                      </Button>
-                    }
-                  >
-                    <Capitales sx={{ display: 'block', fontSize: '1rem' }}>{titreJeu(code)}</Capitales>
-                    <Box sx={{ fontSize: '0.875rem', color: ds.board.letterDim }}>{t('jeux.modules.proposePar', { module: `${m.code} · ${m.nom}` })}</Box>
-                  </LignePanneau>
-                ))
-              )
-            )}
-          </Panneau>
-        )}
+        <ModulesJeux enseignant={enseignant} accueil={accueil} jouer={jouer} recharger={charger} />
 
         {/* ── Tous les jeux ───────────────────────────────────────────── */}
         <Panneau titre={t('jeux.catalogue')} titreId="catalogue-titre">
@@ -317,64 +170,11 @@ export default function Jeux() {
           </LignePanneau>
         </Panneau>
 
-        {/* ── Enseignant : petit historique (quiz terminés, devoirs, défis réussis dans ses modules) ── */}
-        {enseignant && (
-          <Panneau titre={t('jeux.historiqueProf.titre')} titreId="historique-titre">
-            {historique === null && <Skeleton variant="rectangular" height={64} sx={{ bgcolor: ds.board.cell }} />}
-            {historique?.length === 0 && (
-              <LignePanneau premier>
-                <Typography variant="body2" sx={{ color: ds.board.letterDim }}>{t('jeux.historiqueProf.vide', { context: CONTEXTE_DEVOIRS })}</Typography>
-              </LignePanneau>
-            )}
-            {(historique ?? []).map((e, i) => (
-              <LignePanneau
-                key={e.id}
-                premier={i === 0}
-                action={
-                  e.type === 'quiz' ? (
-                    <Button size="small" variant="outlined" sx={boutonPanneau} onClick={() => setResultats(e.id_partie)}>
-                      {t('jeux.resultats.voir')}
-                    </Button>
-                  ) : null
-                }
-              >
-                <Capitales sx={{ display: 'block', fontSize: '0.75rem', color: ds.board.letterDim, letterSpacing: '0.12em' }}>
-                  {t(`jeux.historiqueProf.types.${e.type}`)} · {new Date(e.date).toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' })}
-                </Capitales>
-                <Box sx={{ fontWeight: 600 }}>{e.type === 'defis' ? libelle(e.titre, i18n.language) : e.titre}</Box>
-                <Box sx={{ fontSize: '0.875rem', color: ds.board.letterDim }}>
-                  {[e.module ? `${e.module.code} · ${e.module.nom}` : null, detailHistorique(e)].filter(Boolean).join(' · ')}
-                </Box>
-              </LignePanneau>
-            ))}
-          </Panneau>
-        )}
+        {enseignant && <HistoriqueJeux />}
       </Box>
 
-      <ResultatsQuiz idPartie={classQuiz ? resultats : null} onClose={() => setResultats(null)} />
       <LancerJeuDialog jeu={lancement} modules={modules} onFermer={() => setLancement(null)} />
 
-      {/* Proposer un jeu dans un module : but et notion visée */}
-      <Dialog open={Boolean(proposition)} onClose={() => setProposition(null)} fullWidth maxWidth="xs">
-        <DialogTitle>{proposition ? t('jeux.modules.proposerTitre', { jeu: libelle(proposition.jeu.titre, i18n.language), module: proposition.module.nom }) : ''}</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'grid', gap: 2, pt: 1 }}>
-            <TextField select label={t('jeux.modules.but')} value={proposition?.but ?? 'entrainer'} onChange={(e) => setProposition((p) => ({ ...p, but: e.target.value }))}>
-              <MenuItem value="verifier">{t('jeux.buts.verifier')}</MenuItem>
-              <MenuItem value="entrainer">{t('jeux.buts.entrainer')}</MenuItem>
-            </TextField>
-            <TextField label={t('jeux.modules.notion')} value={proposition?.notion ?? ''} onChange={(e) => setProposition((p) => ({ ...p, notion: e.target.value }))} inputProps={{ maxLength: 120 }} helperText={t('jeux.modules.notionAide')} />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setProposition(null)}>{t('common.cancel')}</Button>
-          <Button variant="contained" onClick={enregistrerProposition}>
-            {proposition && !proposition.module.jeux.includes(proposition.jeu.code) ? t('jeux.modules.proposer') : t('jeux.modules.modifier')}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <SuiviModuleDialog suivi={suivi} onClose={() => setSuivi(null)} />
     </DashboardLayout>
   );
 }
