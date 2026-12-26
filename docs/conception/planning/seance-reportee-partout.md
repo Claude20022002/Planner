@@ -6,7 +6,7 @@
 | Branche | `fix/seance-reportee-partout`, depuis `origin/main` `cd2acd4f` |
 | Rédigé par | session Claude « Recette R1 mobile », le 2026-12-26 |
 | À côté | #701 (`fix/mob-seance-reportee`), encore ouverte, fait la même chose sur le téléphone ; ses mots sont repris ici |
-| **Validé** | en attente du visa de la coordination de Cursor |
+| **Validé** | visé par la coordination de Cursor le 26 déc. 2026 (`596319230`, correctif S, sans migration) ; corrections A et B reportées ici, réponses et conditions au § 5 |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 
@@ -31,10 +31,10 @@ Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 | même fichier, `:61` (erreur) | … ou choisissez de les annuler | … ou choisissez de les reporter |
 | `services/desactivation/programmation.js:79` | … à confier à un remplaçant ou à annuler | … à confier à un remplaçant ou à reporter |
 | `services/calendrier/envoiEdt.js:69` (courriel et notification du mois) | Annulé : {jour} · {cours} | Reporté : {jour} · {cours} (question 2) |
-| même fichier, `:75` | Reporté, date à venir : {jour} · {cours} | Reporté : {jour} · {cours} (question 2) |
+| même fichier, `:75` (`a_reprogrammer`) | Reporté, date à venir : {jour} · {cours} | inchangé (correction B) |
 | même fichier, `:91` | Annulé ou retiré : {jour} · {cours} | Retiré : {jour} · {cours} (question 3) |
-| `services/calendrier/ics.js:142` (titre d'agenda) | Annulé : {cours} ; Reporté, date à venir : {cours} | Reporté : {cours} |
-| même fichier, `:148` (description) | Séance annulée. | Séance reportée : la nouvelle date vous sera communiquée. |
+| `services/calendrier/ics.js:142` (titre d'agenda de `annule`) | Annulé : {cours} | Reporté : {cours} ; `a_reprogrammer` garde « Reporté, date à venir » (correction B) |
+| même fichier, `:148` (description de `annule`) | Séance annulée. | Séance reportée. Sa nouvelle date apparaît dans votre emploi du temps dès qu'elle est fixée. (correction A) |
 | `services/presences/appel.js:117`, `apresCoup.js:66` (refus 409) | Séance annulée | Séance reportée |
 | `utils/sendEmail.js:208` (courriel que rien n'appelle aujourd'hui) | Les étudiants ont été notifiés de l'annulation de l'ancienne séance. | Les étudiants ont été prévenus de la nouvelle date. |
 | `demo/edtFichier.js:96` (démo) | Séance annulée : {cours} | Séance reportée : {cours} |
@@ -107,10 +107,17 @@ Une séance déplacée à une date connue (`reporte`) garde sa carte normale et 
 | 1 | Dans la liste « Statut » de l'administration et dans le studio, `annule` et `reporte` porteraient le même mot. On ne saurait plus lequel choisir. | Y préciser : « Reportée, date à venir » et « Reportée, nouvelle date fixée ». Partout ailleurs, « Reportée » seul. |
 | 2 | Le courriel et la notification du mois listent aussi les séances qu'une régénération a remplacées, car elles sont `annule` en base. La nouvelle date est alors dans le même message, à la ligne « Ajout ». « Date à venir » y serait faux. | « Reporté : {jour} · {cours} », sans parler de la date. |
 | 3 | « Annulé ou retiré » s'applique à une séance qui a disparu de la base, par suppression. | « Retiré : … ». La notification « Séance supprimée » reste aussi telle quelle : une suppression ne promet pas de nouvelle date. |
-| 4 | Dans l'agenda, une séance remplacée par une régénération dirait « la nouvelle date vous sera communiquée », alors que la nouvelle séance est déjà dans l'agenda. L'ancienne a `STATUS:CANCELLED` ; selon l'application, elle disparaît ou reste marquée. #701 a laissé ces doublons à part. | Garder la phrase et noter la limite. Retirer ces doublons serait un autre correctif, avec `retirerRemplacees` de #701. |
+| 4 | Dans l'agenda, une séance remplacée par une régénération dirait « la nouvelle date vous sera communiquée », alors que la nouvelle séance est déjà dans l'agenda. L'ancienne a `STATUS:CANCELLED` ; selon l'application, elle disparaît ou reste marquée. #701 a laissé ces doublons à part. | Garder la phrase et noter la limite. Retirer ces doublons serait un autre correctif, avec `retirerRemplacees` de #701. **Réponse : correction A**, une phrase vraie dans les deux cas ; les doublons restent hors de ce lot. |
 | 5 | L'historique et le commentaire enregistrent « Annulée : {motif} » et « Annulée : enseignant parti ». C'est un texte, mais écrit en base, et l'administration le lit dans la fiche de la séance. | Écrire « Reportée : … » pour les nouvelles lignes, sans toucher aux anciennes. |
 | 6 | Les deux refus 409 de l'appel disent « Séance annulée ». La mission dit que les réponses des routes ne changent pas. | Changer la phrase, garder le code 409 et le mode `annulee`. |
 | 7 | Le document du mois ne montre pas du tout les séances `annule`, mais montre `a_reprogrammer`. | Ne pas y toucher : ce serait un changement de contenu, pas de mot. |
+
+**Réponses de la coordination, 26 déc. :** oui aux questions 1, 2, 3, 5, 6 et 7 ; correction A pour la 4 ; correction B sur `a_reprogrammer` dans l'agenda et le courriel du mois. Conditions :
+
+1. Avant la question 5, vérifier qu'aucun code ne lit le texte « Annulée : ».
+2. Vérifier que les examens, les réservations et les rendez-vous n'utilisent pas les pastilles changées dans `tokens.js` ; sinon, les séparer.
+3. `16-imprevus.json` : les textes seulement ; si un test fige le catalogue, prévenir avant de le modifier.
+4. Chercher aussi « annulée » dans `frontend/tests`, parcours et simulations.
 
 ## 6. Tests, un par canal
 
