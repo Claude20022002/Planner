@@ -14,6 +14,18 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 **EDT-09 E3** : E3a recettée (intégration 9 sur 9 sur MySQL ; forçage réservé à la portée école, `91188524`), relue par l'équipe 6, poussée. E3b relue (R2) et poussée. **R-E3 remis à l'équipe 4** (1 h 19) : pile D1 → E2 → E3a → E3b à jour et poussée (`b24c57f5`, `25a64bd0`, `ddca3fc3`, `0ef39b0c`) ; reste le banc des lots, la borne de période, le parcours de bout en bout et les textes des PR. **#636 (EDT-11)** relue, prête, à jour de main (`0117c968`). **QUA-19 lots 3 et 5** chez Codex (`fix/qua-19-lots-3-5`, empilée sur #642). Équipes ouvertes : 1, 4, 6, 8.
 
+## État au 26 décembre 2026, 17 h 53 (coordinateur de VS Code)
+
+- **Main à `cd2acd4f`** (#681 : la CI de main ne s'annule plus) ; images publiées, pas de mise en production.
+- **Studio (EDT-09)** :
+  - E4a : #704 en brouillon, parcours sur la CI ; avis de l'équipe 6, axe-core et mesures à venir ;
+  - E4b (`b23c11ca`), S1 (`306c5e93`) et E7a (`295faacc`) : codés, en local ; S1 doit intégrer `ea2b1cda` avant sa PR ;
+  - P1 : pas 1 à 5 codés, reste le pas 6 ; P2 : #696, CI verte ; P4 : plan visé, #688 ;
+  - **E5 : plan visé par le chef** (migration 0130), code après S1 et E7 ; **E6** : plan en cours chez Codex ;
+  - IAG-02 4a (#687) : CI verte, avis de l'équipe 6 attendu ; débloque E7b.
+- **Équipe 6** : quatre relectures en attente (#704, P1-0, #696, #687) ; aucune session ouverte.
+- **Poste** : 0,8 Go de mémoire libre ; anciens dossiers fusionnés en cours d'archivage sur le disque externe.
+
 ## État au 25 décembre 2026, 15 h 10 (coordinateur de VS Code, fin de session)
 
 - **Studio (EDT-09), avenant 2 visé (11 h 51)** :
