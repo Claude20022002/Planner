@@ -3,6 +3,7 @@ import { resetDatabase, closeDatabase, createUser, loginAs, anonymous, createPla
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, Notification, PushToken, Users } from "../../models/index.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
+import { dateLisible } from "../../services/planning/reports.js";
 import { appliquerProgrammees, envoyerPreavis } from "../../services/desactivation/programmation.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 
@@ -95,7 +96,8 @@ describe("Enseignant qui a des séances à venir", () => {
         // Les étudiants lisent un report, jamais une annulation (chef, 26 déc.)
         const avis = await Notification.findAll({ where: { id_user: etudiant.id_user } });
         expect(avis.map((a) => a.titre)).toEqual(["Séance reportée"]);
-        expect(avis[0].message).toMatch(/est reportée : la nouvelle date vous sera communiquée\.$/);
+        expect(avis[0].message).toBe(`« Algorithmique » du ${dateLisible(affectation.date_seance)} est reportée : la nouvelle date vous sera communiquée.`);
+        expect(avis[0].message).toMatch(/ du \p{L}+ \d{1,2} \p{L}+ \d{4} est/u);
     });
 });
 

@@ -17,6 +17,7 @@ import { ErreurMetier } from "./enseignements.js";
 import { STATUTS_ACTIFS, seChevauchent, validerAffectation } from "./affectationRules.js";
 import { occupationsDuJour } from "./occupations.js";
 import { disponibiliteEnseignant } from "./enseignants.js";
+import { messageSeanceReportee } from "./reports.js";
 import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
 import { notifierAdministrateurs } from "../../utils/notificationHelper.js";
 import { accorder } from "../../../shared/accords.js";
@@ -186,7 +187,7 @@ export const annulerJournee = async ({ date, motif, id_filiere = null, user }) =
         await notifierChangementSeance({
             affectation: seance,
             titre: "Séance reportée",
-            message: `${seance.cours?.nom_cours ?? "Une séance"} du ${date} est reportée (${motif.trim()}) : la nouvelle date vous sera communiquée.`,
+            message: messageSeanceReportee({ cours: seance.cours?.nom_cours, date, motif: motif.trim() }),
         });
         annulees.push(seance.id_affectation);
     }

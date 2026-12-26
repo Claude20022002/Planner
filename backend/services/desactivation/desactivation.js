@@ -1,7 +1,8 @@
-import { AuthSession, Desactivation, PasswordResetToken, PushToken } from "../../models/index.js";
+import { AuthSession, Cours, Desactivation, PasswordResetToken, PushToken } from "../../models/index.js";
 import sequelize from "../../config/db.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aujourdhui } from "../planning/affectationRules.js";
+import { messageSeanceReportee } from "../planning/reports.js";
 import { enregistrerSeance, notifierChangementSeance } from "../planning/seances.js";
 import { journaliser } from "../journalSecurite.js";
 import { compteOuErreur, dateEffet, motifValide, seancesFutures, verifierCible } from "./regles.js";
@@ -36,7 +37,7 @@ const annulerSeances = async (seances, acteur) => {
         await notifierChangementSeance({
             affectation: affectation.get({ plain: true }),
             titre: "Séance reportée",
-            message: `La séance du ${s.date_seance} est reportée : la nouvelle date vous sera communiquée.`,
+            message: messageSeanceReportee({ cours: s.cours?.nom_cours, date: s.date_seance }),
             notifierEnseignant: false,
         });
     }
@@ -56,7 +57,7 @@ export const desactiver = async (acteur, idUser, { motif, date, preavis = true, 
     if (user.anonymise_le) throw new ErreurMetier("Ce compte est anonymisé", 409, "ANONYMISE");
     await verifierCible(acteur, user);
 
-    const futures = user.role === "enseignant" ? await seancesFutures(user.id_user, effet) : [];
+    const futures = user.role === "enseignant" ? await seancesFutures(user.id_user, effet, { include: [{ model: Cours, as: "cours", attributes: ["nom_cours"] }] }) : [];
     if (futures.length && seances !== "annuler") {
         throw new ErreurMetier(`${accorder(futures.length, "séance à venir", "séances à venir")} de cet enseignant : confiez-les à un remplaçant ou choisissez de les reporter`, 409, "SEANCES_A_TRAITER");
     }

@@ -22,12 +22,12 @@ Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 | Fichier | Avant | Après |
 |---|---|---|
 | `controllers/affectationController.js:146` (titre) | Séance annulée | Séance reportée |
-| même fichier, `:148` (message) | {cours} du {date} est annulée. | {cours} du {date} est reportée : la nouvelle date vous sera communiquée. |
+| même fichier, `:148` (message) | {cours} du {date} est annulée. | « {cours} » du {date en toutes lettres} est reportée : la nouvelle date vous sera communiquée. |
 | `services/planning/imprevus.js:188` (titre) | Séance annulée | Séance reportée |
-| même fichier, `:189` (message) | {cours} du {date} est annulée ({motif}). Un rattrapage sera proposé. | {cours} du {date} est reportée ({motif}) : la nouvelle date vous sera communiquée. |
+| même fichier, `:189` (message) | {cours} du {date} est annulée ({motif}). Un rattrapage sera proposé. | « {cours} » du {date en toutes lettres} est reportée ({motif}) : la nouvelle date vous sera communiquée. |
 | même fichier, `:181` (erreur) | Indiquez le motif de l'annulation | Indiquez le motif du report |
 | `services/desactivation/desactivation.js:38` (titre) | Séance annulée | Séance reportée |
-| même fichier, `:39` (message) | La séance du {date} est annulée. Un rattrapage sera proposé. | La séance du {date} est reportée : la nouvelle date vous sera communiquée. |
+| même fichier, `:39` (message) | La séance du {date} est annulée. Un rattrapage sera proposé. | « {cours} » du {date en toutes lettres} est reportée : la nouvelle date vous sera communiquée. Sans cours : « Séance ». |
 | même fichier, `:61` (erreur) | … ou choisissez de les annuler | … ou choisissez de les reporter |
 | `services/desactivation/programmation.js:79` | … à confier à un remplaçant ou à annuler | … à confier à un remplaçant ou à reporter |
 | `services/calendrier/envoiEdt.js:69` (courriel et notification du mois) | Annulé : {jour} · {cours} | Reporté : {jour} · {cours} (question 2) |
@@ -42,7 +42,7 @@ Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 | `catalogue/parametres/16-imprevus.json`, `ANNULATION` | Annulation d'un cours. La séance reste visible comme annulée. | Report d'un cours sans date. La séance reste visible, marquée « Reportée ». |
 | même fichier, `FERMETURE` | Journée annulée : toutes les séances du jour sont à reprogrammer. | Journée sans cours : toutes les séances du jour sont à reprogrammer. |
 
-Le titre « Séance reportée » existe déjà : le téléphone le reconnaît (`mobile/src/alertes/bandeau.js:8`) et lui donne la pastille du report. Rien à changer de ce côté. Les notifications déjà enregistrées gardent leur texte.
+Le titre « Séance reportée » existe déjà : le téléphone le reconnaît (`mobile/src/alertes/bandeau.js:8`) et lui donne la pastille du report. **Correction C (coordination, 26 déc.)** : sous ce titre, le bandeau « aujourd'hui / demain » ne lit le jour que dans « « Cours » du mardi 15 décembre 2026 est reportée ». Les trois messages ci-dessus prennent donc cette forme, écrite une seule fois (`messageSeanceReportee`, `services/planning/reports.js`) ; `bandeau.js` ne change pas, et les applications déjà installées en profitent. Les notifications déjà enregistrées gardent leur texte.
 
 ## 3. Textes du site
 
@@ -123,10 +123,11 @@ Une séance déplacée à une date connue (`reporte`) garde sa carte normale et 
 
 | Canal | Test | Où il tourne |
 |---|---|---|
-| Notification | `integration/imprevus.test.js:163`, `regles.test.js:241` : titre « Séance reportée » ; le message contient la phrase de la nouvelle date ; `desactivation.test.js` : une vérification ajoutée | CI (base MySQL) |
+| Notification | `integration/imprevus.test.js:163`, `regles.test.js:241` : titre « Séance reportée » ; la phrase entière, avec le cours et la date en toutes lettres ; `desactivation.test.js` : même vérification ajoutée | CI (base MySQL) |
 | Courriel | `integration/agenda.test.js:169` et `:183`, `reportPlusTard.test.js:119` : lignes « Reporté : » et « Retiré : » | CI (base MySQL) |
 | Agenda | `integration/agenda.test.js:87` : `SUMMARY:Reporté : …`, et `STATUS:CANCELLED` toujours présent | CI (base MySQL) |
 | Refus de l'appel | `integration/appelApresCoup.test.js:88` : `/reportée/`, code 409 inchangé | CI (base MySQL) |
+| Bandeau du téléphone | `mobile/__tests__/bandeau-changements.test.js` : les phrases exactes du serveur, aujourd'hui et demain, avec et sans motif (test seul, code inchangé) | CI |
 | Démo | `demo/edtFichier.test.js` | en local |
 | Site | test neuf : mots de `status` et de `mesSeances` en français et en anglais, distinction de la question 1, aucun « annulée » pour une séance ; test neuf de `nAPasLieu` | en local, `test:unit` |
 

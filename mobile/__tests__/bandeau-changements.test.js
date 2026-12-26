@@ -104,6 +104,19 @@ test('report sans nouveau créneau, à la date d’origine écrite par le serveu
   ]);
 });
 
+// Phrases exactes de messageSeanceReportee (backend/services/planning/reports.js), lien sans date
+test.each([
+  ['retirée à la main', '« Cours d’essai » du dimanche 13 décembre 2026 est reportée : la nouvelle date vous sera communiquée.', 'aujourdhui', '2026-12-13'],
+  ['journée sans cours, avec un motif', '« Cours d’essai » du lundi 14 décembre 2026 est reportée (Fête confirmée) : la nouvelle date vous sera communiquée.', 'demain', '2026-12-14'],
+  ['journée sans cours, aujourd’hui', '« Cours d’essai » du dimanche 13 décembre 2026 est reportée (Fête confirmée) : la nouvelle date vous sera communiquée.', 'aujourdhui', '2026-12-13'],
+  ['enseignant désactivé, cours inconnu', '« Séance » du lundi 14 décembre 2026 est reportée : la nouvelle date vous sera communiquée.', 'demain', '2026-12-14'],
+])('séance reportée sans nouvelle date, %s', (_cas, message, jour, date) => {
+  const report = { ...reportDemo, titre: 'Séance reportée', message, lien: '/emploi-du-temps/etudiant' };
+  expect(changementsProches([report], maintenant)).toEqual([
+    expect.objectContaining({ type: 'report', jour, date, message, ecran: '/semaine?date=' + date }),
+  ]);
+});
+
 test('écarte hier, après-demain, les dates de réception et les avis sans lien de planning', () => {
   const alertes = [
     { ...salle, message: 'TD d’essai du 2026-12-12 à 09:00 a lieu en salle Démo.' },
