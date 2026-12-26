@@ -140,15 +140,17 @@ Chaque création porte le préfixe « Recette R1 ». Les identifiants créés so
 | `Sondages`, `SondagesChoix` | rien | supprimer le formulaire ; ses choix suivent |
 | `AuthSessions`, `JournalSecurite`, `CompteursDebit`, `PushTokens`, `LecturesSupportsCours` | rien | supprimer les lignes nées pendant la recette |
 
-Contrôle final : arrêter le serveur, refaire un `mysqldump`, le comparer au premier. Seuls les compteurs `AUTO_INCREMENT` peuvent différer ; tout autre écart est corrigé ou écrit ici. Les deux copies contiennent des hash : elles sont supprimées ensuite. Puis émulateur remis et relu, Metro, serveur, émulateur et conteneurs lancés pour R1 arrêtés, verrou rendu.
+Contrôle final : arrêter le serveur, refaire un `mysqldump`, le comparer au premier. Seuls les compteurs `AUTO_INCREMENT` peuvent différer ; tout autre écart est corrigé ou écrit ici. Les deux copies contiennent des hash : elles restent hors du dépôt et de tout dossier synchronisé, et ne sont supprimées que si la comparaison est sans écart. S'il reste un écart, elles sont gardées et la coordination est prévenue. Puis émulateur remis et relu, Metro, serveur, émulateur et conteneurs lancés pour R1 arrêtés, verrou rendu.
 
-### Questions à trancher avant de lancer
+### Questions, tranchées par la coordination le 26 déc.
 
-| N° | Question | Proposition | État |
+Pour la base de démo locale `planner_mobabc` seulement.
+
+| N° | Question | Réponse | État |
 |---|---|---|---|
-| R1-1 | L'accord sur le mot de passe temporaire ne nomme que l'enseignant 765. Vaut-il pour l'étudiant fictif du groupe 10 ? | Oui, le temps de la recette, puis l'ancien hash est remis | ouverte |
-| R1-2 | Si les questions de classe ou les formulaires sont éteints pour l'école de démo, puis-je les allumer ? | Oui, puis la valeur d'origine est remise | ouverte |
-| R1-3 | Si 765 a moins de deux services « proposé », puis-je en repasser deux à « proposé » par SQL ? | Oui, puis l'état d'origine est remis | ouverte |
+| R1-1 | L'accord sur le mot de passe temporaire ne nomme que l'enseignant 765. Vaut-il pour l'étudiant fictif du groupe 10 ? | Oui, si la base montre que le compte est fictif (nom et adresse inventés). Un doute : prendre un autre compte ou s'arrêter. Les deux hash d'origine sont remis et relus | tranchée |
+| R1-2 | Si les questions de classe ou les formulaires sont éteints pour l'école de démo, puis-je les allumer ? | Oui, valeur d'origine notée avant et remise après | tranchée |
+| R1-3 | Si 765 a moins de deux services « proposé », puis-je en repasser deux à « proposé » par SQL ? | Oui, identifiants et statuts d'origine notés avant, puis remis | tranchée |
 
 ## Commandes pour le chef de projet
 
