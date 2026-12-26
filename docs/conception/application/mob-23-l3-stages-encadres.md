@@ -102,7 +102,7 @@ sequenceDiagram
 
 - **Liste** (`/stages-encadres`) : une ligne par stage, avec l'étudiant, l'entreprise, la période et le statut. États : chargement, vide, hors ligne, échec avec Réessayer.
 - **Fiche** (`/stages-encadres/[id]`) : `mon-stage` est lu en premier. Son 404 affiche « Ce stage ne vous est pas confié. » et rien d'autre, même si la liste était ancienne. Viennent ensuite le résumé, les remises, puis `SuiviStage`. Les trois jalons sont toujours montrés : l'API ne rend que ceux déjà créés, les autres sont complétés « sans date ».
-- **Échanges** (`/stages-encadres/echanges`) : le serveur trie du plus ancien au plus récent. L'écran lit la première page pour connaître le total, puis la dernière, et propose « Messages précédents ». Le champ n'apparaît que si `capacites.ecrire_message` est vrai.
+- **Échanges** (`/stages-encadres/echanges`) : le serveur trie du plus ancien au plus récent. L'écran lit la première page pour connaître le total, puis la dernière, et propose « Messages précédents ». Le champ disparaît quand le fil rend `lecture_seule: true` : pour un stage signé, le serveur le calcule d'après la même clôture que `capacites.ecrire_message`, et l'écran évite une requête.
 - **Envoi** : hors connexion, rien ne part. Après une réponse perdue, le texte reste et la même `cle_client` repart ; le serveur rend alors le même message.
 - **Fichier** : bouton présent si `capacites.telecharger` et `remise.fichier`. L'identité locale porte la version de la remise : un rapport remplacé n'ouvre pas l'ancien. Le PDF se lit dans l'application ; le PPTX passe par « Ouvrir avec… », comme les autres PPTX.
 
