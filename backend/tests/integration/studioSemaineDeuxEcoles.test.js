@@ -1,7 +1,7 @@
 // EDT-09 E2, plan de travail § 8 et plan d'EDT-09 (isolation, EP-12) : GET /api/studio-planification/semaine sur
 // deux écoles, chacune dans sa base et sous son nom d'hôte, avec les mêmes identifiants. Chaque planificateur lit la
 // semaine de sa seule école ; un jeton d'une école est refusé chez l'autre ; un groupe qui n'existe que dans l'autre
-// école répond 404, comme une entité hors portée.
+// école répond 404, comme une entité hors portée. La vue de l'école (EDT-09 P1-0) ne nomme que l'école de la requête.
 import { jest } from "@jest/globals";
 import { Sequelize } from "sequelize";
 import request from "supertest";
@@ -102,4 +102,31 @@ test("un groupe qui n'existe que dans l'autre école répond 404", async () => {
     const vue = { id: seul.id_groupe, date: beta.semaine };
     await semaine(HOTE_A, await jeton(HOTE_A, alpha.planificateur), vue).expect(200);
     await semaine(HOTE_B, await jeton(HOTE_B, beta.planificateur), vue).expect(404);
+});
+
+const ecole = (hote, cle, date) => request(serveur)
+    .get(`/api/studio-planification/semaine?vue=ecole&semaine=${date}`)
+    .set("Host", hote).set("Authorization", `Bearer ${cle}`);
+
+test("vue de l'école (P1-0) : chaque école ne nomme que ses salles et ses groupes, jamais ceux de l'autre", async () => {
+    const alpha = await preparer(ecoleA, "Salle Alpha 3");
+    const beta = await preparer(ecoleB, "Salle Bêta 3");
+    await dansEtablissement(ecoleA, () => alpha.fixture.groupe.update({ nom_groupe: "GROUPE-ALPHA-3" }));
+    await dansEtablissement(ecoleB, () => beta.fixture.groupe.update({ nom_groupe: "GROUPE-BETA-3" }));
+    const cleAlpha = await jeton(HOTE_A, alpha.planificateur);
+    const cleBeta = await jeton(HOTE_B, beta.planificateur);
+
+    const { body: lueAlpha } = await ecole(HOTE_A, cleAlpha, alpha.semaine).expect(200);
+    const { body: lueBeta } = await ecole(HOTE_B, cleBeta, beta.semaine).expect(200);
+    expect(lueAlpha.vue).toEqual({ type: "ecole", id: null });
+    expect(lueAlpha.libelles.salles[alpha.fixture.salle.id_salle].nom).toBe("Salle Alpha 3");
+    expect(lueBeta.libelles.salles[beta.fixture.salle.id_salle].nom).toBe("Salle Bêta 3");
+    expect(lueAlpha.libelles.groupes[alpha.fixture.groupe.id_groupe].nom).toBe("GROUPE-ALPHA-3");
+    expect(lueBeta.libelles.groupes[beta.fixture.groupe.id_groupe].nom).toBe("GROUPE-BETA-3");
+    for (const mot of ["Bêta", "GROUPE-BETA"]) expect(JSON.stringify(lueAlpha)).not.toContain(mot);
+    for (const mot of ["Alpha", "GROUPE-ALPHA"]) expect(JSON.stringify(lueBeta)).not.toContain(mot);
+
+    // Le jeton d'une école ne vaut rien sous le nom d'hôte de l'autre, pour cette vue aussi
+    await ecole(HOTE_B, cleAlpha, beta.semaine).expect(401);
+    await ecole(HOTE_A, cleBeta, alpha.semaine).expect(401);
 });
