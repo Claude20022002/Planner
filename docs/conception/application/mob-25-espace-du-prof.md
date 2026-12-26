@@ -27,6 +27,7 @@ C'est terminé quand :
 ## 2. Ce qui existe
 
 - **Deux tuiles pour les quiz.** `/direct` lance un quiz ou un jeu ; `/quiz-enseignant` crée, génère et donne. Les deux listent les mêmes quiz. L'écran `/direct` demande la classe tout en bas de la page, après tous les jeux.
+- **Relance.** Le serveur rend les 200 dernières passations (`GET /studio-quiz/sessions`), avec leur classe et leur mode. Le téléphone ne montre que celles qui sont ouvertes, et « Mes quiz » du site n'en montre que le nombre. Rien ne permet de relancer un quiz depuis son historique.
 - **Logos.** `mobile/src/navigation/logosModules.js` donne `activites.svg` à la fois à `direct` et à `formulaires`.
 - **Page d'une classe.** `mobile/src/cours/Parties.jsx` est une barre qui défile de côté. Elle n'a ni `flexGrow: 0` ni `flexShrink: 0` : la hauteur se comprime et la liste des étudiants, sans marge haute, passe dessus. C'est un défaut.
 - **Fil d'une classe.** Il montre les supports ouverts des 30 derniers jours, déjà présents dans Supports.
@@ -48,6 +49,8 @@ C'est terminé quand :
 | 7 | Lancer QJE-14c, qui ouvre les réponses des étudiants ? | Oui, avec la migration 0085 déjà réservée. Son plan court vous sera soumis avant le code. D'ici là, le sondage à une question reste. | oui, comme proposé (26 déc.) | E |
 | 8 | Le logo de Formulaires ? | Celui de la maquette en attendant ; le dessin de Fahd le remplacera. | oui, comme proposé (26 déc.) | A |
 
+Précision du chef, 26 déc. : « les quiz sont vraiment inspirés de Wooclap, c'est notre propre Wooclap ». Le prof écrit de petits quiz pour sa classe et les relance depuis son historique. « Mes quiz » n'est pas un doublon et reste sur le site. L'historique et la relance entrent donc dans les lots A (téléphone) et F (site).
+
 ## 4. Solution
 
 ### 4.1 Applications et Quiz
@@ -67,6 +70,8 @@ flowchart LR
 
 - « Nouveau quiz » propose « Écrire les questions » ou « Avec l'IA ».
 - « En cours » montre les quiz ouverts, avec la classe et le nombre de copies. Cette partie disparaît quand aucun quiz n'est ouvert.
+- « Déjà donnés » est l'historique : le quiz, la classe, la date, le nombre de copies et la réussite moyenne, du plus récent au plus ancien. Une ligne ouvre les résultats.
+- « Relancer » ouvre « Donner aux étudiants » avec la même classe et le même mode, que le prof peut changer. Il crée une nouvelle passation avec un nouveau code et les questions actuelles du quiz. Les anciens résultats restent. Si le quiz a été supprimé, la ligne garde ses résultats et n'a pas de « Relancer ».
 - « Donner aux étudiants » demande la classe, puis « En direct » ou « À faire seul ». Le direct ne prend qu'une classe. À faire seul, chaque classe a sa propre ouverture, comme le serveur le fait déjà.
 - L'adresse `/direct` ouvre « Quiz ». Les adresses `/direct/quiz/[id]` et `/direct/jeu/[id]` restent, pour les parties en cours.
 
@@ -112,17 +117,18 @@ Les images font 512 px. La une les affiche à 400 px : elles seront un peu douce
 
 ### 4.7 Composants et textes
 
-Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au skill unslop : « Nouveau quiz », « Écrire les questions », « Avec l'IA », « En cours », « Mes quiz », « Donner aux étudiants », « En direct, pendant le cours », « À faire seul », « Touchez le rond de la bonne réponse. », « Ajouter une réponse », « Expliquer la réponse », « Un support de vos classes », « Un fichier du téléphone », « Un lien », « Un sujet », « Créer les questions », « Réponses anonymes », « Vous ne saurez pas qui a répondu quoi. », « Chercher un nom », « Reprendre ».
+Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au skill unslop : « Nouveau quiz », « Écrire les questions », « Avec l'IA », « En cours », « Mes quiz », « Déjà donnés », « Relancer », « Donner aux étudiants », « En direct, pendant le cours », « À faire seul », « Touchez le rond de la bonne réponse. », « Ajouter une réponse », « Expliquer la réponse », « Un support de vos classes », « Un fichier du téléphone », « Un lien », « Un sujet », « Créer les questions », « Réponses anonymes », « Vous ne saurez pas qui a répondu quoi. », « Chercher un nom », « Reprendre ».
 
 ## 5. Lots et fichiers
 
 | Lot | Contenu | Serveur | Dépend de |
 |---|---|---|---|
-| **A** | une tuile Quiz, logo de Formulaires, page d'une classe, étudiants, jeux retirés du téléphone du prof, « Donner aux étudiants » | non | questions 1, 2, 3, 8 |
+| **A** | une tuile Quiz, logo de Formulaires, page d'une classe, étudiants, jeux retirés du téléphone du prof, « Donner aux étudiants », « Déjà donnés » et « Relancer » | non | questions 1, 2, 3, 8 |
 | **B** | éditeur de quiz sur une page | non | A, question 5 |
 | **C** | catalogue des jeux sur le site | non | question 4 |
 | **D** | un lien comme source de l'IA, téléphone et site | oui | question 6 |
 | **E** | formulaires sur le téléphone | par QJE-14c et 14d | B, question 7, migration 0085 |
+| **F** | « Déjà donnés » et « Relancer » dans « Mes quiz » du site | non | A, pour garder les mêmes règles |
 
 A et C n'écrivent pas les mêmes fichiers et peuvent avancer en même temps. COU-15 et le lot C de MOB-24 touchent aussi la page d'une classe : ils passent après le lot A.
 
@@ -134,6 +140,7 @@ A et C n'écrivent pas les mêmes fichiers et peuvent avancer en même temps. CO
 | `mobile/src/app/quiz-enseignant/[id].jsx`, `mobile/src/enseignant/quiz/EditeurQuestion.jsx`, `CarteQuestion.jsx`, `question.js` | B | éditeur |
 | `frontend/src/pages/jeux/Jeux.jsx`, `frontend/src/components/jeux/CatalogueJeux.jsx`, `JeuALaUne.jsx`, `RayonJeux.jsx`, `FicheJeu.jsx` (créés) | C | catalogue |
 | `backend/services/ia/lireLien.js` (créé), `backend/services/studio/iaGeneration.js`, `backend/routes/studioQuizRoutes.js`, `mobile/src/enseignant/quiz/ChoixSource.jsx`, le dialogue d'IA du site | D | lecture d'un lien |
+| `frontend/src/pages/studio/MesQuiz.jsx`, `frontend/src/components/studio/QuizDonnes.jsx` (créé) | F | historique et relance |
 | `mobile/src/app/formulaires/**`, `mobile/src/enseignant/formulaires/**` | E | formulaires |
 
 ## 6. Données et migration
@@ -161,6 +168,7 @@ Aucune table ni colonne dans les lots A à D. Le lot E lit les tables de QJE-14c
 - Applications : trois tuiles dans « Enseigner », aucun logo en double entre deux tuiles (test sur toute la liste).
 - Régression : la page d'une classe n'a plus de barre qui défile ; à 320 dp et à 200 %, aucune ligne n'en recouvre une autre.
 - Quiz : créer, dupliquer, supprimer, marquer la bonne réponse au toucher et au lecteur d'écran, envoi refusé puis repris, une et deux classes, direct avec une seule classe, quiz non relu refusé.
+- Relance : même classe et même mode proposés, nouveau code, anciens résultats intacts, quiz supprimé, quiz modifié depuis, questions de l'IA non relues refusées.
 - Anciennes adresses : `/direct`, `partie=fil`, `partie=annonces&ecrire=1`, partie de jeu en cours.
 - Téléphone : aucun écran du prof ne liste un jeu ; le QR d'un jeu ouvre toujours la partie chez l'étudiant.
 - Catalogue : l'étudiant est toujours renvoyé vers « Quiz » ; chaque jeu du catalogue a une image et paraît dans son rayon ; recherche sans résultat ; clavier ; mouvement réduit ; une de la semaine stable pour une même date.
