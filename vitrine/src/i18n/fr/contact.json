@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "titre": "Contact · Planner",
+    "description": "Écrivez-nous pour voir Planner, poser une question sur votre école ou proposer un partenariat."
+  },
+  "entete": {
+    "surtitre": "Contact",
+    "titre": "Parlons de votre école.",
+    "relief": "votre école",
+    "accroche": "Nous lisons chaque message et répondons par le canal que vous avez utilisé."
+  },
+  "ecrire": {
+    "surtitre": "Nous écrire",
+    "titre": "Votre message, en quelques lignes."
+  },
+  "canal": {
+    "titre": "Par e-mail",
+    "texte": "Pour toute demande, écrivez directement à cette adresse."
+  },
+  "parcours": {
+    "titre": "Comment nous pouvons vous aider",
+    "liste": [
+      {
+        "titre": "Voir une démonstration",
+        "texte": "Planner sur une école fictive, avec les règles de votre établissement."
+      },
+      {
+        "titre": "Une question sur votre école",
+        "texte": "Dites-nous votre type d'établissement et ce que vous avez déjà ; nous vous disons ce que Planner fait aujourd'hui."
+      },
+      {
+        "titre": "Un partenariat",
+        "texte": "Vous accompagnez des écoles ou formez des enseignants ? Parlons de ce que nous pourrions faire ensemble."
+      },
+      {
+        "titre": "Signaler une faille",
+        "texte": "Écrivez-nous sans la publier, par le {signalement}."
+      }
+    ],
+    "signalement": "signalement privé de GitHub",
+    "avant": "Avant d'écrire, vous pouvez parcourir les {solutions} ou les {faq}.",
+    "solutions": "solutions par type d'établissement",
+    "faq": "questions fréquentes"
+  },
+  "formulaire": {
+    "nom": "Votre nom",
+    "email": "Votre adresse e-mail",
+    "motif": "Le sujet de votre message",
+    "motifChoisir": "Choisissez un sujet",
+    "motifs": [
+      {
+        "valeur": "demonstration",
+        "texte": "Voir une démonstration",
+        "objet": "Démonstration de Planner"
+      },
+      {
+        "valeur": "ecole",
+        "texte": "Une question sur mon école",
+        "objet": "Question sur mon établissement"
+      },
+      {
+        "valeur": "partenariat",
+        "texte": "Un partenariat",
+        "objet": "Partenariat"
+      },
+      {
+        "valeur": "faille",
+        "texte": "Signaler une faille de sécurité",
+        "objet": ""
+      },
+      {
+        "valeur": "autre",
+        "texte": "Autre",
+        "objet": "Autre demande"
+      }
+    ],
+    "message": "Votre message",
+    "messageAide": "Votre type d'établissement, ce que vous avez déjà, ce que vous cherchez.",
+    "compteur": "{n} / 2 000 caractères",
+    "consentement": "J'accepte que ces informations servent seulement à répondre à ma demande ({confidentialite}).",
+    "confidentialite": "confidentialité",
+    "envoyer": "Préparer mon e-mail",
+    "note": "Votre messagerie s'ouvre avec votre message déjà écrit. Il part quand vous l'envoyez : ce site ne garde rien.",
+    "corps": "Nom : {nom}\nE-mail : {email}\n\n{message}",
+    "erreurs": {
+      "nom": "Écrivez votre nom, pour que nous sachions à qui répondre.",
+      "emailVide": "Écrivez votre adresse e-mail : c'est à elle que nous répondrons.",
+      "emailFaux": "Cette adresse e-mail est incomplète : vérifiez l'arobase et la fin de l'adresse, par exemple « .fr » ou « .com ».",
+      "motif": "Choisissez un sujet dans la liste ; si aucun ne convient, prenez « Autre ».",
+      "message": "Écrivez votre message : quelques lignes suffisent.",
+      "consentement": "Cochez la case pour que nous puissions utiliser ces informations et vous répondre."
+    },
+    "faille": {
+      "titre": "Une faille se signale en privé",
+      "texte": "Pour qu'elle ne soit lue que par l'équipe, passez par le signalement privé de GitHub. Nous accusons réception sous 7 jours.",
+      "lien": "Signaler la faille en privé"
+    }
+  },
+  "etapes": {
+    "surtitre": "Et ensuite",
+    "titre": "Ce qui se passe après votre message.",
+    "cartes": [
+      {
+        "titre": "Nous lisons et répondons",
+        "texte": "Nous lisons votre message et vous répondons."
+      },
+      {
+        "titre": "Un court échange",
+        "texte": "Pour comprendre votre école : son type, ses règles, ce qu'elle a déjà."
+      },
+      {
+        "titre": "Une démonstration",
+        "texte": "Planner sur une école fictive, avec vos règles."
+      },
+      {
+        "titre": "Vous décidez",
+        "texte": "Vous choisissez la suite, sans engagement."
+      }
+    ]
+  },
+  "video": {
+    "titre": "Voir Planner avant d'écrire",
+    "texte": "La vidéo de l'accueil montre Planner en une minute et demie.",
+    "bouton": "Voir la vidéo"
+  }
+}

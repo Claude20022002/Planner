@@ -1,0 +1,96 @@
+---
+// Page Contact (VIT-16) : le formulaire qui prépare un e-mail (VIT-02, lot 1), l'adresse e-mail du site, les parcours (la faille
+// passe par le signalement privé de GitHub, comme dans SECURITY.md), les étapes après le message et la vidéo de l'accueil.
+// Aucun délai chiffré, aucun réseau social (VIT-16 R2, R3).
+import { Mail, Presentation, School, Handshake, ShieldAlert, MailOpen, MessagesSquare, MonitorPlay, CircleCheck } from 'lucide-react';
+import Gabarit from '../../components/socle/Gabarit.astro';
+import EnTetePage from '../../components/fonctions/EnTetePage.astro';
+import GrilleCartes from '../../components/fonctions/GrilleCartes.astro';
+import Section from '../../components/socle/Section.astro';
+import Titre from '../../components/socle/Titre.astro';
+import BoutonPrincipal from '../../components/socle/BoutonPrincipal.astro';
+import FormulaireContact from '../../components/contact/FormulaireContact.astro';
+import { traductions } from '../../i18n/index.js';
+import { cheminsLangues, chemin } from '../../i18n/langues.js';
+
+export const getStaticPaths = cheminsLangues;
+
+/** Signalement privé d'une faille : la même adresse que SECURITY.md */
+const SIGNALEMENT = 'https://github.com/Claude20022002/Planner/security/advisories/new';
+
+const { lang } = Astro.params;
+const t = traductions(lang, 'contact');
+const email = traductions(lang, 'commun')('contact.email');
+const parcours = (t('parcours.liste') as { titre: string; texte: string }[]).map((p) => ({ ...p, morceaux: p.texte.split('{signalement}') }));
+const iconesParcours = [Presentation, School, Handshake, ShieldAlert];
+const [avantSolutions, reste] = t('parcours.avant').split('{solutions}');
+const [entreLiens, apresFaq] = reste.split('{faq}');
+---
+<Gabarit langue={lang} page="contact" titre={t('meta.titre')} description={t('meta.description')}>
+  <EnTetePage ton="sombre" surtitre={t('entete.surtitre')} titre={t('entete.titre')} relief={t('entete.relief')} accroche={t('entete.accroche')} />
+
+  <Section id="ecrire" ton="gris" large etiquette="ecrire-titre">
+    <Titre id="ecrire-titre" taille="moyen" surtitre={t('ecrire.surtitre')}>{t('ecrire.titre')}</Titre>
+    <div class="disposition">
+      <FormulaireContact t={t} email={email} confidentialite={chemin(lang, 'confidentialite')} signalement={SIGNALEMENT} />
+      <div class="cote">
+        <div class="canal">
+          <Mail aria-hidden="true" size={28} strokeWidth={1.5} />
+          <div>
+            <h3>{t('canal.titre')}</h3>
+            <a class="adresse" href={`mailto:${email}`}>{email}</a>
+            <p>{t('canal.texte')}</p>
+          </div>
+        </div>
+        <h3 class="sous-titre">{t('parcours.titre')}</h3>
+        <ul class="parcours">
+          {parcours.map((p, i) => {
+            const Icone = iconesParcours[i];
+            return (
+              <li>
+                <Icone aria-hidden="true" size={22} strokeWidth={1.5} />
+                <div>
+                  <strong>{p.titre}</strong>
+                  <span>{p.morceaux.length > 1 ? <>{p.morceaux[0]}<a href={SIGNALEMENT}>{t('parcours.signalement')}</a>{p.morceaux[1]}</> : p.texte}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="avant">
+          {avantSolutions}<a href={chemin(lang, 'solutions')}>{t('parcours.solutions')}</a>{entreLiens}<a href={chemin(lang, 'faq')}>{t('parcours.faq')}</a>{apresFaq}
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <GrilleCartes id="etapes" surtitre={t('etapes.surtitre')} titre={t('etapes.titre')} cartes={t('etapes.cartes')}
+    icones={[MailOpen, MessagesSquare, MonitorPlay, CircleCheck]} />
+
+  <Section id="video" ton="sombre" etiquette="video-titre">
+    <Titre id="video-titre" taille="moyen">{t('video.titre')}</Titre>
+    <p class="video-texte">{t('video.texte')}</p>
+    <BoutonPrincipal href={chemin(lang, 'accueil', 'presentation')}>{t('video.bouton')}</BoutonPrincipal>
+  </Section>
+</Gabarit>
+
+<style>
+  :global(#etapes .cartes) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  @media (min-width: 64rem) { :global(#etapes .cartes) { grid-template-columns: repeat(4, 1fr); } :global(#etapes .cartes > li:last-child) { grid-column: auto; } }
+  .disposition { display: grid; gap: var(--espace-4); inline-size: 100%; align-items: start; }
+  @media (min-width: 60rem) { .disposition { grid-template-columns: 1.35fr 1fr; } }
+  .cote { display: grid; gap: var(--espace-3); text-align: start; }
+  .canal { display: grid; grid-template-columns: auto 1fr; gap: var(--espace-2); padding: var(--espace-3); border-radius: var(--rayon-grand); background: var(--bleu-nuit); color: var(--blanc); }
+  .canal :global(svg) { color: var(--bleu-clair); }
+  .canal h3 { font-size: 1.125rem; font-weight: 650; }
+  .canal p { color: var(--bleu-pale); font-size: 0.95rem; }
+  .adresse { display: inline-block; margin-block: 0.25rem; color: var(--blanc); font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; text-underline-offset: 0.2em; }
+  .sous-titre { font-size: 1.25rem; font-weight: 650; }
+  .parcours { display: grid; gap: var(--espace-2); }
+  .parcours li { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; }
+  .parcours :global(svg) { color: var(--bleu); margin-block-start: 0.15rem; }
+  .parcours div { display: grid; gap: 0.15rem; }
+  .parcours span { color: var(--gris-texte); font-size: 0.95rem; }
+  .avant { color: var(--gris-texte); font-size: 0.95rem; }
+  .parcours a, .avant a { color: var(--bleu); text-decoration: underline; text-underline-offset: 0.15em; }
+</style>
