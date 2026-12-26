@@ -24,12 +24,17 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - `f601b9e7d` : effacement à 12 mois et à l'anonymisation d'un compte.
 - `ec8cb2641` : contrat de la synthèse précisé (§ 4.4), § 5 complété.
 - Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
+- `042180d8c` : réouverture bornée par la limite de six mois, nombres dans la langue, participation sans pluriel.
 
 ## Vérifié
 
 - Syntaxe de tous les fichiers (`node --check` ; esbuild pour le JSX) et contrôle du hook de commit : aucune erreur.
 - Relecture du serveur par la coordination à `f601b9e7d` : aucun défaut trouvé.
-- **Non lancés, faute de mémoire (0,9 Go libre, seuil de 1,5) :** Jest, `node:test`, ESLint, compilation du site. **Non lancés, au signal seulement (Docker) :** intégration, migration 0084 et 0085, Playwright. La CI de la PR en brouillon les passe.
+- Cette session n'a lancé aucun test, faute de mémoire (0,9 Go libre, seuil de 1,5). La coordination a lancé `questionnaires.test.js` et `repondreQuestionnaire.test.js` : 10 sur 10.
+- **CI de #709 à `be7bf59ad`**, lue par la coordination : unitaires du serveur 2150 sur 2150 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, **1 échec, attendu** (la garde de suppression) ; site, mobile et compilation verts.
+- **Le lot 3 d'intégration n'a pas tourné** : le job s'arrête au premier lot en échec. Ses suites ne sont pas vertes ; on le saura une fois la garde en place, après la fusion de #710.
+- Parcours Playwright, `questionnaire.spec.cjs` compris : encore en cours, résultat pas encore connu.
+- `042180d8c` (trois retouches demandées à la relecture du site) : syntaxe seulement, pas encore passé en CI.
 - Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
 
 ## Questions
@@ -48,7 +53,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 ## Reste à faire, dans l'ordre
 
 1. Corriger ce que la CI signale.
-2. Après la fusion de QJE-19 lot 1a : prendre `main`, compter les réponses anonymes dans la garde.
+2. Après la fusion de QJE-19 lot 1a (#710) : prendre `main` (conflit certain dans `sessions.js`, garder les deux côtés), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI.
 3. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
 4. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 5. Relecture de sécurité, puis fusion par le chef.
