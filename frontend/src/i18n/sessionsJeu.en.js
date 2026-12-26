@@ -13,7 +13,6 @@ const sessionsJeu = {
     },
   },
   lancer: {
-    bouton: 'Launch in class',
     titre: 'Launch “{{jeu}}” in class',
     module: 'Module',
     moduleAide: 'Only students of this module can join the session.',

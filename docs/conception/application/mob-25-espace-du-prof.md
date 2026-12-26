@@ -1,0 +1,173 @@
+# MOB-25 · L'espace du prof : quiz, formulaires, classe et jeux — conception
+
+| | |
+|---|---|
+| Module | [MOB](../../plan/modules/MOB-application.md), avec QUI pour les quiz et les formulaires, JEU pour le catalogue |
+| Branche | `etude/mob-25-espace-du-prof` (ce plan) ; une branche par lot ensuite |
+| Rédigé par | coordination de Cursor (session Claude), le 2026-12-26, après l'essai du chef sur son iPhone |
+| Maquette | [maquette.html](mob-25/maquette.html), [image](mob-25/maquette.png) : dix écrans |
+| Migration | aucune dans ce plan ; le lot E attend la 0085, réservée à QJE-14c |
+| Public | **les profs seulement** (chef, 26 déc.) ; les écrans de l'étudiant relèvent de [MOB-24](mob-24-page-du-cours.md) |
+| **Validé** | par le chef (Claude20022002), le 2026-12-26 : « Tu as mon accord », les huit propositions du § 3, avec la précision « pour les profs uniquement » |
+
+## 1. Objet et critère de « terminé »
+
+Demande du chef du 26 décembre, quatre captures à l'appui : « Quiz » et « Mes quiz » font double emploi ; Quiz et Formulaires ont le même logo ; la liste des étudiants passe sur les boutons de la classe, et rien ne dit que ces boutons défilent ; les jeux ne s'affichent que sur ordinateur, comme dans un magasin de jeux ; le formulaire ressemble à celui de Google ; le quiz aussi, avec la même structure ; l'IA part d'un fichier, d'un lien ou d'un support déjà déposé.
+
+C'est terminé quand :
+
+- le prof a une seule application « Quiz », et Formulaires a son propre logo ;
+- la page d'une classe se lit sans rien faire défiler de côté, et aucune liste ne recouvre un bouton, à 320 dp et avec un texte à 200 % ;
+- un prof écrit un quiz de trois questions, le donne à deux classes et lit les copies sans quitter « Quiz » ;
+- l'IA crée des questions depuis un support, un fichier, un lien ou un sujet ;
+- aucun écran du prof sur le téléphone ne liste de jeu, et le site lui montre le catalogue avec les images ;
+- un formulaire de plusieurs questions, anonyme ou non, part vers une classe et ses réponses se lisent sur le téléphone ;
+- les tests du § 8 passent, et le chef a vu les écrans sur son iPhone.
+
+## 2. Ce qui existe
+
+- **Deux tuiles pour les quiz.** `/direct` lance un quiz ou un jeu ; `/quiz-enseignant` crée, génère et donne. Les deux listent les mêmes quiz. L'écran `/direct` demande la classe tout en bas de la page, après tous les jeux.
+- **Logos.** `mobile/src/navigation/logosModules.js` donne `activites.svg` à la fois à `direct` et à `formulaires`.
+- **Page d'une classe.** `mobile/src/cours/Parties.jsx` est une barre qui défile de côté. Elle n'a ni `flexGrow: 0` ni `flexShrink: 0` : la hauteur se comprime et la liste des étudiants, sans marge haute, passe dessus. C'est un défaut.
+- **Fil d'une classe.** Il montre les supports ouverts des 30 derniers jours, déjà présents dans Supports.
+- **Éditeur de question.** La bonne réponse se marque en touchant un carré numéroté, sans aucune explication.
+- **IA.** Le téléphone propose déjà un sujet, un support d'une classe et un fichier (PDF, Word, PowerPoint, 20 Mo). Il manque le lien, côté téléphone et côté serveur.
+- **Formulaires.** Le téléphone n'a que le sondage à une question (EC-9). Le Studio du site écrit déjà un questionnaire de plusieurs questions (QJE-14a et 14b). **Les étudiants ne peuvent pas encore y répondre** : le serveur refuse avec `REPONSE_NON_OUVERTE` jusqu'à QJE-14c.
+- **Jeux.** Onze jeux et onze images existent (`shared/jeux/`). Le site les liste sans image. Depuis le 21 octobre, l'étudiant n'a plus de catalogue sur le site : il rejoint une partie par son code.
+
+## 3. Questions et réponses
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 1 | Une seule application « Quiz » ? | Oui : écrire, créer avec l'IA, donner en direct ou à faire seul, lire les copies. | oui, comme proposé (26 déc.) | A |
+| 2 | La page d'une classe de la maquette convient-elle ? | Oui : une ligne par partie, chacune ouvre son écran. Le Fil disparaît, car il répète Supports. On écrit « Étudiants ». | oui, comme proposé (26 déc.) | A |
+| 3 | Un étudiant sans ordinateur peut-il encore rejoindre le jeu lancé en classe ? | Oui, en scannant le QR affiché au tableau. Le téléphone du prof ne liste plus aucun jeu, et il ne lance un jeu que depuis un ordinateur. | oui (26 déc.) ; l'écran de l'étudiant ne change pas | A |
+| 4 | Qui voit le catalogue sur ordinateur ? | Proposé : le prof et l'étudiant. | **le prof seulement**, d'après la précision du chef (26 déc.) ; la décision du 21 octobre reste pour l'étudiant | C |
+| 5 | Quels types de question sur le téléphone ? | Choix unique, cases à cocher, vrai ou faux, réponse courte. Les autres types restent sur le site ; le téléphone les affiche sans les modifier. | oui, comme proposé (26 déc.) | B |
+| 6 | Quels liens pour l'IA ? | Une page web ou un PDF public, en `https`. Ni YouTube, ni Drive, ni page qui demande un compte. Le serveur va lire une adresse donnée par un utilisateur : votre accord vaut pour les protections du § 7. | oui, comme proposé (26 déc.) | D |
+| 7 | Lancer QJE-14c, qui ouvre les réponses des étudiants ? | Oui, avec la migration 0085 déjà réservée. Son plan court vous sera soumis avant le code. D'ici là, le sondage à une question reste. | oui, comme proposé (26 déc.) | E |
+| 8 | Le logo de Formulaires ? | Celui de la maquette en attendant ; le dessin de Fahd le remplacera. | oui, comme proposé (26 déc.) | A |
+
+## 4. Solution
+
+### 4.1 Applications et Quiz
+
+« Enseigner » garde trois tuiles : Mes classes, Quiz, Formulaires.
+
+```mermaid
+flowchart LR
+    Q[Quiz] --> N[Nouveau quiz]
+    N --> M[Écrire les questions]
+    N --> I[Quiz avec l'IA] --> R[Relire] --> M
+    Q --> M
+    M --> D[Donner aux étudiants]
+    D --> L[En direct] --> P[Pilotage]
+    D --> S[À faire seul] --> C[Copies et résultats]
+```
+
+- « Nouveau quiz » propose « Écrire les questions » ou « Avec l'IA ».
+- « En cours » montre les quiz ouverts, avec la classe et le nombre de copies. Cette partie disparaît quand aucun quiz n'est ouvert.
+- « Donner aux étudiants » demande la classe, puis « En direct » ou « À faire seul ». Le direct ne prend qu'une classe. À faire seul, chaque classe a sa propre ouverture, comme le serveur le fait déjà.
+- L'adresse `/direct` ouvre « Quiz ». Les adresses `/direct/quiz/[id]` et `/direct/jeu/[id]` restent, pour les parties en cours.
+
+### 4.2 Écrire un quiz
+
+- Une page : le titre, puis une carte par question. Une seule carte est ouverte ; les autres se lisent en deux lignes.
+- Le type est un menu, à la place des boutons.
+- « Touchez le rond de la bonne réponse. » reste écrit au-dessus des réponses. La bonne réponse a une coche et un texte en gras : la couleur n'est pas seule à le dire.
+- « Expliquer la réponse » ouvre le champ à la demande.
+- En bas : « Question » en ajoute une, « Donner aux étudiants » termine.
+- Chaque carte s'enregistre quand on la quitte. Si l'envoi échoue, la carte reste ouverte avec ce qui est écrit et la raison.
+
+### 4.3 Quiz avec l'IA
+
+Quatre sources, chacune sur une ligne : un support de vos classes, un fichier du téléphone, un lien, un sujet. Le nombre et la difficulté sont dessous. Les questions arrivent « à relire », comme aujourd'hui, et un quiz non relu ne part pas.
+
+Pour un support déjà déposé, le prof choisit la classe, puis le document. Un support qui est lui-même un lien passe par la même lecture que « Un lien ».
+
+### 4.4 Formulaires
+
+Même page que le quiz, sans bonne réponse, avec « Obligatoire » par question et « Réponses anonymes » pour tout le formulaire. Types : choix unique, cases à cocher, liste déroulante, échelle, nombre ; réponse écrite en nominatif seulement (QJE-14, réponse 6). Les sections et les sauts s'écrivent sur le site ; le téléphone les affiche.
+
+Les réponses se lisent par question, en barres avec leur nombre. Rien ne s'affiche sous 3 réponses anonymes. L'interrupteur de l'école, `questionnaires_actifs`, reste éteint par défaut.
+
+### 4.5 Une classe
+
+- Quatre lignes : Étudiants, Supports, Annonces, Questions ; « Devoirs » s'ajoute quand il est ouvert. Chacune dit son nombre et ce qui attend le prof, par exemple « 2 sans réponse ».
+- « Un support » et « Une annonce » ouvrent directement la saisie.
+- « Étudiants » a une recherche et un tri par nom de famille. Il ne montre ni courriel ni téléphone, comme aujourd'hui.
+- Une notification avec `partie=…` ouvre l'écran de cette partie ; `partie=fil` ouvre Supports.
+
+### 4.6 Les jeux, sur ordinateur
+
+- L'écran est celui du prof. L'étudiant qui ouvre `/jeux` va toujours vers « Quiz », comme depuis le 21 octobre.
+- Un jeu à la une avec sa grande image, « Reprendre » pour les jeux commencés, puis un rayon par domaine. Recherche et filtre par domaine en haut.
+- Le jeu à la une change chaque semaine, dans l'ordre du catalogue. Aucune note, aucun nombre de joueurs : nous n'avons pas ces chiffres.
+- Au survol ou au clavier, l'image grandit un peu et la fiche du jeu devient cliquable en entier. Rien ne bouge si l'ordinateur demande moins d'animations. La une ne défile pas toute seule.
+- La fiche d'un jeu montre l'image, ce qu'on y apprend, ses défis, sa source, « Jouer » et « Lancer avec une classe ».
+- Un jeu ajouté au catalogue avec son image apparaît seul dans son rayon.
+- Sous 900 px de large, l'écran dit : « Les jeux s'ouvrent sur un ordinateur. » Une partie rejointe par QR ou par code s'ouvre quand même.
+
+Les images font 512 px. La une les affiche à 400 px : elles seront un peu douces sur un écran à haute densité.
+
+### 4.7 Composants et textes
+
+Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au skill unslop : « Nouveau quiz », « Écrire les questions », « Avec l'IA », « En cours », « Mes quiz », « Donner aux étudiants », « En direct, pendant le cours », « À faire seul », « Touchez le rond de la bonne réponse. », « Ajouter une réponse », « Expliquer la réponse », « Un support de vos classes », « Un fichier du téléphone », « Un lien », « Un sujet », « Créer les questions », « Réponses anonymes », « Vous ne saurez pas qui a répondu quoi. », « Chercher un nom », « Reprendre ».
+
+## 5. Lots et fichiers
+
+| Lot | Contenu | Serveur | Dépend de |
+|---|---|---|---|
+| **A** | une tuile Quiz, logo de Formulaires, page d'une classe, étudiants, jeux retirés du téléphone du prof, « Donner aux étudiants » | non | questions 1, 2, 3, 8 |
+| **B** | éditeur de quiz sur une page | non | A, question 5 |
+| **C** | catalogue des jeux sur le site | non | question 4 |
+| **D** | un lien comme source de l'IA, téléphone et site | oui | question 6 |
+| **E** | formulaires sur le téléphone | par QJE-14c et 14d | B, question 7, migration 0085 |
+
+A et C n'écrivent pas les mêmes fichiers et peuvent avancer en même temps. COU-15 et le lot C de MOB-24 touchent aussi la page d'une classe : ils passent après le lot A.
+
+| Fichier | Lot | Rôle |
+|---|---|---|
+| `mobile/src/navigation/rubriquesEnseignant.js`, `logosModules.js`, `shared/icones/modules/formulaires.svg` et `formulaires-petit.svg` (créés) | A | tuiles et logo |
+| `mobile/src/app/quiz-enseignant/index.jsx`, `donner/[id].jsx` (créé), `mobile/src/app/direct/index.jsx` (renvoi) | A | Quiz unique |
+| `mobile/src/app/classes/[classe]/index.jsx`, `eleves.jsx`, `supports.jsx`, `annonces.jsx`, `questions.jsx`, `devoirs.jsx` (créés à partir de `[classe].jsx`) | A | un écran par partie |
+| `mobile/src/app/quiz-enseignant/[id].jsx`, `mobile/src/enseignant/quiz/EditeurQuestion.jsx`, `CarteQuestion.jsx`, `question.js` | B | éditeur |
+| `frontend/src/pages/jeux/Jeux.jsx`, `frontend/src/components/jeux/CatalogueJeux.jsx`, `JeuALaUne.jsx`, `RayonJeux.jsx`, `FicheJeu.jsx` (créés) | C | catalogue |
+| `backend/services/ia/lireLien.js` (créé), `backend/services/studio/iaGeneration.js`, `backend/routes/studioQuizRoutes.js`, `mobile/src/enseignant/quiz/ChoixSource.jsx`, le dialogue d'IA du site | D | lecture d'un lien |
+| `mobile/src/app/formulaires/**`, `mobile/src/enseignant/formulaires/**` | E | formulaires |
+
+## 6. Données et migration
+
+Aucune table ni colonne dans les lots A à D. Le lot E lit les tables de QJE-14c (`ReponsesAnonymes`, `ParticipationsAnonymes`, migration 0085), dont le plan sera validé à part.
+
+## 7. Sécurité, isolation et exigences produit
+
+- **Lien lu par le serveur (lot D).** Le serveur n'ouvre qu'une adresse `https` publique, sur le port 443, sans identifiant dans l'adresse. Il refuse toute adresse privée, locale ou réservée, en IPv4 et en IPv6. Il se connecte à l'adresse qu'il vient de contrôler et refait le contrôle à chaque redirection, trois au plus. Il s'arrête à 10 secondes ou 20 Mo, n'accepte que du HTML ou du PDF, n'exécute aucun script et n'envoie ni cookie ni nom d'école. Le message d'échec ne décrit pas ce que le serveur a trouvé. Quota et plafond de l'IA inchangés. La relecture de sécurité est faite avant la fusion, et la fusion revient au chef.
+- **Contenu lu.** Le texte d'une page est une donnée pour l'IA, jamais une consigne. Chaque question reste à relire par le prof.
+- **Droit d'auteur.** L'écran dit au prof de n'utiliser que des documents qu'il a le droit d'utiliser.
+- **Droits.** Une classe, un quiz ou un formulaire d'un autre prof répond 404, comme aujourd'hui.
+- **Mineurs.** Les réponses 5 à 8 de QJE-14 s'appliquent : anonymat par construction, effacement après 12 mois, avis d'un juriste avant d'allumer chez une école de mineurs.
+
+## 7 ter. EP-18 : tous les contextes
+
+| Contexte | Ce que fait la fonction | Preuve ou test |
+|---|---|---|
+| **A. Élève sans téléphone** | il répond au quiz ou au formulaire depuis le site ; le quiz s'imprime (QUI-M2a) | parcours existants |
+| **B. Connexion lente ou coupée** | la carte en cours d'écriture reste à l'écran si l'envoi échoue ; les images du catalogue pèsent 15 Ko au plus chacune | test hors ligne |
+| **C. Ordinateur et projecteur, ou rien** | le jeu se lance depuis l'ordinateur et se rejoint par QR | parcours de la partie |
+
+## 8. Tests
+
+- Applications : trois tuiles dans « Enseigner », aucun logo en double entre deux tuiles (test sur toute la liste).
+- Régression : la page d'une classe n'a plus de barre qui défile ; à 320 dp et à 200 %, aucune ligne n'en recouvre une autre.
+- Quiz : créer, dupliquer, supprimer, marquer la bonne réponse au toucher et au lecteur d'écran, envoi refusé puis repris, une et deux classes, direct avec une seule classe, quiz non relu refusé.
+- Anciennes adresses : `/direct`, `partie=fil`, `partie=annonces&ecrire=1`, partie de jeu en cours.
+- Téléphone : aucun écran du prof ne liste un jeu ; le QR d'un jeu ouvre toujours la partie chez l'étudiant.
+- Catalogue : l'étudiant est toujours renvoyé vers « Quiz » ; chaque jeu du catalogue a une image et paraît dans son rayon ; recherche sans résultat ; clavier ; mouvement réduit ; une de la semaine stable pour une même date.
+- Lien : chaque refus du § 7, dont une redirection vers une adresse interdite et un nom qui change d'adresse entre le contrôle et la lecture ; page trop lourde, page vide, PDF.
+- Formulaires : obligatoire, anonyme sous 3 réponses, interrupteur éteint.
+- Accessibilité : contraste en clair et en sombre, droite à gauche, TalkBack et VoiceOver, les sept suites de règles d'interface.
+
+## 9. Retour arrière
+
+Chaque lot se retire en revenant sur son commit, sans donnée à reprendre. Le lien de l'IA a un interrupteur dans la configuration du serveur, éteint tant que la relecture de sécurité n'est pas faite.

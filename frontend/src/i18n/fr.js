@@ -1314,12 +1314,9 @@ const fr = {
     erreurAction: 'L’opération n’a pas abouti. Réessayez.',
     horsLigne: 'Votre progression n’a pas pu être chargée : vous pouvez jouer, les réussites seront enregistrées au retour de la connexion.',
     nonPropose: 'Vos enseignants ne proposent pas encore ce jeu dans vos modules. Vous pouvez vous entraîner, mais vos réussites ne seront pas enregistrées.',
-    catalogue: 'Tous les jeux',
     jouer: 'Jouer',
-    continuer: 'Continuer',
     // Nom accessible du bouton : le catalogue a un bouton par jeu, « Jouer » seul ne les distingue pas
     jouerNom: 'Jouer à « {{jeu}} »',
-    continuerNom: 'Continuer « {{jeu}} »',
     tous: 'Tous les jeux',
     points_one: '{{count}} point',
     points_other: '{{count}} points',
@@ -1327,7 +1324,6 @@ const fr = {
     progression_other: '{{count}} défis réussis sur {{total}} · {{points}} points',
     source: 'D’après {{nom}} de {{auteur}} (licence {{licence}}).',
     voirSource: 'Voir la source',
-    bientot: 'D’autres jeux arrivent pour les autres modules : SQL, Git, réseaux…',
     joueur: {
       titre: 'Votre joueur',
       changer: 'Changer de personnage',

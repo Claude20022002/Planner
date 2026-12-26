@@ -32,6 +32,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - dix simulations, trente défis (branche `jeux-pedagogique` fusionnée par QJE-04, #196) ;
   - **Robot Route se joue aussi au tableau** (EP-18) : session collective, programme de classe saisi par l'enseignant ; les élèves ne rejoignent pas par le code (409) ;
   - **unité des défis** (M-11, #283, fusionnée) : les consignes et les bilans comptent en crédits. Les montants ne changent pas.
+- **Catalogue du prof, sur ordinateur** (MOB-25 lot C, [plan](../../conception/application/mob-25-espace-du-prof.md), § 4.6 ; codé, pas encore fusionné) : sur `/jeux`, un jeu de la semaine, « Reprendre », un rayon par domaine, une recherche et une fiche par jeu. Un jeu ajouté au catalogue avec son image `shared/jeux/images/<code>.webp` paraît seul dans son rayon ; son accroche s'écrit dans `shared/jeux/accroches.js`, commun au téléphone et au site. L'étudiant reste renvoyé vers « Quiz ».
 - **Vue par module** : `activiteRoutes` (`GET /api/activites`) regroupe encore les quiz en cours, les devoirs et les jeux par module. Seul l'écran mobile « Activités » la lit. QJE-17 la garde telle quelle jusqu'à l'étape 17g.
 - **Encore mêlé aux quiz** jusqu'aux étapes 17c à 17g de QJE-17 : la page web « Activités » (`/jeux`), l'écran mobile « Activités », la page « Quiz et jeux » du site et son onglet « Bibliothèque des jeux », le logo `activites`.
 

@@ -1314,12 +1314,9 @@ const en = {
     erreurAction: 'The operation failed. Try again.',
     horsLigne: 'Your progress could not be loaded: you can still play, successes will be saved once you are back online.',
     nonPropose: 'Your teachers do not offer this game in your modules yet. You can practise, but your successes will not be saved.',
-    catalogue: 'All games',
     jouer: 'Play',
-    continuer: 'Continue',
     // Accessible name: the catalogue has one button per game, "Play" alone does not tell them apart
     jouerNom: 'Play “{{jeu}}”',
-    continuerNom: 'Continue “{{jeu}}”',
     tous: 'All games',
     points_one: '{{count}} point',
     points_other: '{{count}} points',
@@ -1327,7 +1324,6 @@ const en = {
     progression_other: '{{count}} of {{total}} challenges solved · {{points}} points',
     source: 'Based on {{nom}} by {{auteur}} ({{licence}} licence).',
     voirSource: 'View source',
-    bientot: 'More games are coming for other modules: SQL, Git, networks…',
     joueur: {
       titre: 'Your player',
       changer: 'Change character',
