@@ -1,32 +1,37 @@
-// Rôle : rangée de « Mes cours », avec le nombre de supports, leurs auteurs et l'état de nouveauté.
-import { I18nManager, Text, View } from 'react-native';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { lineColor, useTheme } from '../theme';
+// Rôle : rangée de « Mes cours » (MOB-24) : la date de la prochaine séance, le nom du cours, l'enseignant, l'heure et la salle, puis une nouveauté au plus.
+import { Text, View } from 'react-native';
+import { dateLongue } from '../etudes/format';
+import { heure, jour } from '../quand';
 import Appui from '../ui/Appui';
-import Icone from '../ui/Icone';
+import { nomsEnseignants } from './ficheCours';
+import { Chevron } from './Partie';
 
-/** `nouveau` : quelque chose est arrivé depuis ma dernière visite ; dit en texte, pas seulement en couleur (RI-20) */
-export default function CarteCours({ cours, nouveau, resume, sousTitre: sousTitreDonne, tx, onPress }) {
-  const { couleurs } = useTheme();
-  const libelle = nouveau ? tx.carte.replace('{{nom}}', cours.nom_cours) : cours.nom_cours;
-  const sousTitre = sousTitreDonne || (resume ? tx.resume(resume) : '');
+/** « lun. 28 déc. » sur trois lignes ; l'étiquette de la rangée dit la date entière */
+function DateSeance({ date, langue }) {
   return (
-    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={[libelle, sousTitre].filter(Boolean).join(', ')} className="min-h-16 flex-row items-center gap-3 rounded-petit px-4 py-3">
-      <View className="h-3 w-3 rounded-pilule" style={{ backgroundColor: lineColor(cours.code_cours) }} />
+    <View className="min-w-12 items-center">
+      <Text className="font-texte text-xs text-lettre-attenuee">{jour(date, langue, { weekday: 'short' })}</Text>
+      <Text className="font-demi text-2xl text-accent">{Number(date.slice(8, 10))}</Text>
+      <Text className="font-texte text-xs text-lettre-attenuee">{jour(date, langue, { month: 'short' })}</Text>
+    </View>
+  );
+}
+
+/** `seance` : la prochaine séance, ou rien ; `nouveaute` : la phrase à montrer, dite en texte (RI-20) */
+export default function CarteCours({ cours, seance, nouveaute, langue, onPress }) {
+  const noms = nomsEnseignants(cours.enseignants).join(', ');
+  const lieu = seance ? [heure(seance.heure_debut, langue), seance.salle].filter(Boolean).join(', ') : '';
+  const lu = [cours.nom_cours, noms, seance && dateLongue(seance.date, langue), lieu, nouveaute].filter(Boolean).join(', ');
+  return (
+    <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={lu} className="min-h-16 flex-row items-center gap-4 px-4 py-3">
+      {seance ? <DateSeance date={seance.date} langue={langue} /> : null}
       <View className="flex-1 gap-1">
         <Text className="font-demi text-base text-lettre" numberOfLines={2}>{cours.nom_cours}</Text>
-        {sousTitre ? <Text className="font-texte text-sm text-lettre-attenuee">{sousTitre}</Text> : null}
-        {nouveau ? (
-          <View className="flex-row">
-            <View className="rounded-pilule bg-fond px-2 py-1">
-              <Text className="font-gras text-xs text-accent">{tx.nouveau}</Text>
-            </View>
-          </View>
-        ) : null}
+        {noms ? <Text className="font-texte text-sm text-lettre-attenuee">{noms}</Text> : null}
+        {lieu ? <Text className="font-texte text-sm text-lettre-attenuee">{lieu}</Text> : null}
+        {nouveaute ? <Text className="font-demi text-sm text-accent">{nouveaute}</Text> : null}
       </View>
-      <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icone de={ChevronRight} taille={20} couleur={couleurs.lettreAttenuee} />
-      </View>
+      <Chevron />
     </Appui>
   );
 }

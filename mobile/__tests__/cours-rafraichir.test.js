@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 
-const mockCharger = { lireCours: jest.fn(), lireCoursEnCache: jest.fn(async () => null), lireSondages: jest.fn(async () => []), marquerVu: jest.fn() };
+const mockCharger = { lireCours: jest.fn(), lireCoursEnCache: jest.fn(async () => null), lireSondages: jest.fn(async () => []), lireVus: jest.fn(async () => ({})), marquerVu: jest.fn() };
 jest.mock('../src/cours/chargerCours', () => mockCharger);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const { useEspaceCours } = require('../src/cours/useCours');

@@ -3,8 +3,10 @@ import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSean
 import { chargerAnnoncesCours, chargerEnseignantsCours } from '../api/ficheCours';
 import { troisProchaines } from './ficheCours';
 import { ErreurApi } from '../api/client';
+import { chargerProjets } from '../projets/api';
+import { projetsDuCours } from '../projets/lire';
 import { ecrireCache, lireCache } from '../cache';
-import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite, resumerSupports } from './donneesCours';
+import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite } from './donneesCours';
 
 /**
  * Le bloc « De la Bibliothèque » reste caché tant que la fiche d'un document ne lit pas la
@@ -14,6 +16,8 @@ export const BIBLIOTHEQUE_DANS_COURS = false;
 
 const PAGES_BIBLIOTHEQUE = 4;
 const EN_PARALLELE = 3;
+// Le plus que le serveur accepte : la liste des projets n'a pas encore de filtre par cours (MOB-24, lot B)
+const PROJETS_LUS = 100;
 const CLE_LISTE = 'cours.liste';
 const CLE_VUS = 'cours.vus';
 export const cleCours = (idCours) => `cours.${idCours}`;
@@ -43,10 +47,7 @@ export const lireListeEnCache = async () => {
 /** Dates de dernière visite, par cours */
 export const lireVus = async () => (await lireCache(CLE_VUS))?.donnees ?? {};
 
-export const lireResumeEnCache = async (idCours) => {
-  const copie = (await lireCache(cleCours(idCours)))?.donnees;
-  return copie ? resumerSupports(copie) : null;
-};
+export const lireEspacesEnCache = async (idCours) => (await lireCache(cleCours(idCours)))?.donnees?.espaces ?? [];
 
 export const marquerVu = async (idCours, maintenant = new Date()) => {
   const vus = await lireVus();
@@ -92,15 +93,17 @@ const lireDocuments = async (idCours) => {
  */
 const lireFicheCours = async (cours, maintenant) => {
   const jusqua = new Date(maintenant.getTime() + 60 * 864e5);
-  const [enseignants, annonces, emploi] = await Promise.all([
+  const [enseignants, annonces, emploi, projets] = await Promise.all([
     chargerEnseignantsCours(cours.id_cours).catch(() => []),
     chargerAnnoncesCours(cours.id_cours).catch(() => ({ annonces: [] })),
     chargerSeances(maintenant, jusqua).catch(() => ({ seances: [] })),
+    chargerProjets(1, PROJETS_LUS).catch(() => ({ projets: [] })),
   ]);
   return {
     enseignants: enseignants ?? [],
     annonces: annonces?.annonces ?? [],
     seances: troisProchaines(emploi?.seances, cours.id_cours, cours.code_cours, maintenant),
+    projets: projetsDuCours(projets?.projets, cours.id_cours),
   };
 };
 
@@ -110,6 +113,7 @@ const copieCours = (donnees, le, horsLigne) => ({
   enseignants: donnees.enseignants ?? [],
   annonces: donnees.annonces ?? [],
   seances: donnees.seances ?? [],
+  projets: donnees.projets ?? [],
   misAJour: le,
   horsLigne,
 });
@@ -136,9 +140,10 @@ export const lireCoursEnCache = async (idCours) => {
 /**
  * Pour les pastilles « Nouveau » de la liste : relit en arrière-plan l'espace et les sondages de
  * chaque cours, trois à la fois, et garde la date la plus récente (la copie sert aussi hors ligne).
- * Rend { idCours: nouveauté ISO }. Un cours en échec garde sa dernière valeur.
+ * Rend { idCours: nouveauté ISO }. Un cours en échec garde sa dernière valeur. `surEspaces(idCours, espaces)`
+ * est appelé dès qu'un cours est lu, pour compter ses nouveaux supports.
  */
-export const lireNouveautes = async (cours, maintenant = new Date(), surResume) => {
+export const lireNouveautes = async (cours, maintenant = new Date(), surEspaces) => {
   const resultat = {};
   const file = [...(cours ?? [])];
   const suivant = async () => {
@@ -148,12 +153,14 @@ export const lireNouveautes = async (cours, maintenant = new Date(), surResume) 
         const [espaces, sondages] = await Promise.all([lireEspaces(c), lireSondages(c)]);
         const documents = copie?.documents ?? [];
         const nouveaute = derniereNouveaute({ espaces, documents, sondages });
-        await ecrireCache(cleCours(c.id_cours), { ...copie, espaces, documents, nouveaute }, maintenant);
+        // Relue ici : la page du cours a pu écrire la sienne pendant l'attente, avec les enseignants et les projets
+        const recente = (await lireCache(cleCours(c.id_cours)))?.donnees;
+        await ecrireCache(cleCours(c.id_cours), { ...recente, espaces, documents, nouveaute }, maintenant);
         resultat[c.id_cours] = nouveaute;
-        surResume?.(c.id_cours, resumerSupports({ espaces, documents }));
+        surEspaces?.(c.id_cours, espaces);
       } catch {
         resultat[c.id_cours] = copie?.nouveaute ?? null;
-        if (copie) surResume?.(c.id_cours, resumerSupports(copie));
+        if (copie?.espaces) surEspaces?.(c.id_cours, copie.espaces);
       }
     }
   };

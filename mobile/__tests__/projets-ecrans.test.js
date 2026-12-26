@@ -45,6 +45,7 @@ describe('liste', () => {
     const rendu = await monter(Projets);
     expect(texteEcrit(rendu)).toContain('Projet annuel : Robotique');
     expect(texteEcrit(rendu)).toContain('Aucun jalon à venir');
+    expect(texteEcrit(rendu)).toMatch(/Projets de vos cours .*Capteur de température.* Projets de l’année .*Robot suiveur/);
     const carte = parEtiquette(rendu, /^Capteur de température\. Électronique numérique\. Prochain jalon : Présenter le prototype, /);
     expect(carte).toHaveLength(1);
     await act(async () => appuyable(rendu, /^Capteur de température\. /).props.onPress());

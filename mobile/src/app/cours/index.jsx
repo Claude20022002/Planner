@@ -1,20 +1,19 @@
-// Rôle : liste groupée de « Mes cours », sur le réseau et hors ligne.
-import { Fragment } from 'react';
+// Rôle : « Mes cours » (MOB-24) : les cours par prochaine séance, puis ceux qui n'en ont pas ; sur le réseau et hors ligne.
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { aujourdhui } from '../../../../shared/dates.js';
 import CarteCours from '../../cours/CarteCours';
-import { nomsEnseignants } from '../../cours/ficheCours';
-import { textesCours } from '../../cours/textes';
-import { dateLongue } from '../../etudes/format';
-import { heure } from '../../quand';
+import { classerParSeance } from '../../cours/donneesCours';
+import { direNouveaux, textesCours } from '../../cours/textes';
 import { useListeCours } from '../../cours/useCours';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import Groupe from '../../ui/Groupe';
 import { couleursRoue } from '../../ui/rafraichir';
 
 export default function MesCours() {
@@ -23,9 +22,13 @@ export default function MesCours() {
   const { couleurs } = useTheme();
   const tx = textesCours(i18n.language);
   const marges = useSafeAreaInsets();
-  const { donnees, nouveaux, resumes, etat, recharger, tirer } = useListeCours();
+  const { donnees, nouveaux, supportsNouveaux, etat, recharger, tirer } = useListeCours();
   const cours = donnees?.cours ?? [];
   const vide = Boolean(donnees) && !etat.chargement && cours.length === 0;
+
+  const { avec, sans } = classerParSeance(cours, aujourdhui());
+  // Une seule nouveauté par cours : les supports comptés, sinon « Nouveau » (un sondage)
+  const nouveaute = (c) => direNouveaux(tx, supportsNouveaux?.[c.id_cours] ?? 0) || (nouveaux.has(c.id_cours) ? tx.nouveau : '');
 
   const ouvrir = (c) => router.push({ pathname: '/cours/[classe]', params: { classe: String(c.id_cours), nom: c.nom_cours, ligne: c.code_cours ?? '' } });
   const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
@@ -38,7 +41,7 @@ export default function MesCours() {
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
         <Text className="px-4 pb-3 font-gras text-3xl text-lettre" accessibilityRole="header">{tx.titre}</Text>
-        <View className="gap-3 px-4 pt-2">
+        <View className="gap-3 px-4 pb-2">
           <EtatsEcran etat={etat} donnees={donnees} tx={tx} langue={i18n.language} onReessayer={recharger} />
           {vide ? (
             <View className="gap-2">
@@ -48,27 +51,18 @@ export default function MesCours() {
               </Appui>
             </View>
           ) : null}
-          {cours.length ? (
-            <View className="rounded-carte bg-cellule">
-              {cours.map((c, index) => (
-                <Fragment key={c.id_cours}>
-                  {index > 0 ? <View className="mx-4 border-t border-filet" /> : null}
-                  <CarteCours
-                    cours={c}
-                    nouveau={nouveaux.has(c.id_cours)}
-                    sousTitre={[
-                      nomsEnseignants(c.enseignants).join(', '),
-                      c.prochaine_seance ? [dateLongue(c.prochaine_seance.date, i18n.language), heure(c.prochaine_seance.heure_debut, i18n.language), c.prochaine_seance.salle].filter(Boolean).join(', ') : '',
-                      resumes?.[c.id_cours] ? tx.resume(resumes[c.id_cours]) : '',
-                    ].filter(Boolean).join(' · ')}
-                    tx={tx}
-                    onPress={() => ouvrir(c)}
-                  />
-                </Fragment>
-              ))}
-            </View>
-          ) : null}
         </View>
+        <Groupe>
+          {avec.map((c) => <CarteCours key={c.id_cours} cours={c} seance={c.prochaine_seance} nouveaute={nouveaute(c)} langue={i18n.language} onPress={() => ouvrir(c)} />)}
+        </Groupe>
+        {sans.length ? (
+          <>
+            <Text className="px-4 pb-2 pt-6 font-demi text-lg text-lettre" accessibilityRole="header">{tx.sansSeance}</Text>
+            <Groupe>
+              {sans.map((c) => <CarteCours key={c.id_cours} cours={c} nouveaute={nouveaute(c)} langue={i18n.language} onPress={() => ouvrir(c)} />)}
+            </Groupe>
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );
