@@ -188,7 +188,10 @@ Refus codés (EP-4) : `QUESTIONNAIRES_FERMES`, `QUIZ_AUTRE_CLASSE` (403), `QUEST
 | `frontend/src/components/studio/reponses/ReponsesQuestionnaire.jsx` | créé | liste, échelle et grille, sorties de l'aperçu, qui les réutilise | 100 lignes |
 | `frontend/src/components/studio/ARemplir.jsx` | créé | page Quiz et espace de la classe | 90 lignes |
 | `frontend/src/components/studio/editeur/OuvrirQuestionnaireDialog.jsx`, `resultats/SyntheseQuestionnaire.jsx` | créés | ouvrir ; lire la synthèse en liste | 150 et 140 lignes |
-| `EditeurQuiz.jsx`, `OngletsQuiz.jsx`, `Quiz.jsx`, `routes/etudiant.jsx`, `studioApi.js`, `i18n/studio.{fr,en,ar}.js` | modifiés | branchements et textes | ajouts courts |
+| `frontend/src/components/studio/editeur/PassationsQuestionnaire.jsx` | créé | onglet « Réponses » de l'auteur : date de fin, fermeture, synthèse (à la place d'un ajout à `OngletsQuiz.jsx`) | 190 lignes |
+| `frontend/src/components/studio/joueur/repondreQuestionnaire.js`, `brouillonQuestionnaire.js` | créés | pages du chemin et contrôles ; brouillon de l'onglet | 60 et 50 lignes |
+| `frontend/src/i18n/questionnaires.{fr,en,ar}.js` | créés | textes de 14c (`studio.fr.js` a déjà 478 lignes) | 90 lignes |
+| `EditeurQuiz.jsx`, `ApercuEditeur.jsx`, `Quiz.jsx`, `EspaceClasse.jsx`, `AuthContext.jsx`, `routes/etudiant.jsx`, `droitsPages.js`, `studioApi.js`, `i18n/index.js`, `i18n/studio.{fr,en,ar}.js` | modifiés | branchements, oubli des brouillons à la déconnexion, phrase d'anonymat | ajouts courts |
 | `mobile/src/cours/QuestionnairesOuverts.jsx`, l'écran du cours, `api/donnees.js`, les textes | créé, modifiés | « À remplir », page du site | 80 lignes |
 
 L'écran du cours passe après MOB-24 lot A (#702 ; ordre fixé par la coordination le 26 déc.). `mobile/src/enseignant/formulaires/**` reste au lot E.

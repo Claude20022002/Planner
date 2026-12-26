@@ -28,13 +28,14 @@ const finDuJour = (jour) => instantLocal(ajouterJours(jour, 1), "00:00");
 /** Jour où la passation et ses réponses disparaissent (§ 4.7). */
 export const jourEffacement = (fermeture) => dateEffacement(jourEcole(new Date(new Date(fermeture).getTime() - 1)));
 
-const vuePassation = (session) => ({
-    ...vueSession(session),
+const champsPropres = (session) => ({
     ouverte: estOuvert(session),
     modifiable: estModifiable(session),
     efface_le: session.fermeture ? jourEffacement(session.fermeture) : null,
     close_le_max: session.ouverture ? dateMaximale(jourEcole(new Date(session.ouverture))) : null,
 });
+
+const vuePassation = (session) => ({ ...vueSession(session), ...champsPropres(session) });
 
 const verifierDateDeFin = (closeLe, options) => {
     const refus = refusDateDeFin(closeLe, options);
@@ -137,6 +138,6 @@ export const listerPassations = async (user, filtres) => {
         .map((s) => {
             if (!estQuestionnaire(s)) return s;
             const reponses = s.anonyme ? nombres.get(s.id_session) ?? 0 : s.copies_rendues;
-            return { ...s, ouverte: estOuvert(s), efface_le: s.fermeture ? jourEffacement(s.fermeture) : null, reponses, copies_rendues: reponses, copies_en_cours: 0, moyenne: null };
+            return { ...s, ...champsPropres(s), reponses, copies_rendues: reponses, copies_en_cours: 0, moyenne: null };
         });
 };
