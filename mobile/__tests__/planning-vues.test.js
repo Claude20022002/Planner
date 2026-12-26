@@ -54,13 +54,14 @@ describe('carte de séance', () => {
     expect(lieuSeance({ distanciel: true, room: 'B12' }, t)).toBe('À distance');
   });
 
-  test('en cours : du début (compris) à la fin (exclue), pas si annulée', () => {
+  test('en cours : du début (compris) à la fin (exclue), pas si elle n\'a pas lieu', () => {
     const s = { start: new Date(2026, 11, 9, 8, 30), end: new Date(2026, 11, 9, 10, 0), status: 'confirme' };
     expect(estEnCours(s, new Date(2026, 11, 9, 8, 29))).toBe(false);
     expect(estEnCours(s, new Date(2026, 11, 9, 8, 30))).toBe(true);
     expect(estEnCours(s, new Date(2026, 11, 9, 9, 59))).toBe(true);
     expect(estEnCours(s, new Date(2026, 11, 9, 10, 0))).toBe(false);
     expect(estEnCours({ ...s, status: 'annule' }, new Date(2026, 11, 9, 9, 0))).toBe(false);
+    expect(estEnCours({ ...s, status: 'a_reprogrammer' }, new Date(2026, 11, 9, 9, 0))).toBe(false);
     expect(estEnCours({ status: 'confirme' }, new Date())).toBe(false);
   });
 });

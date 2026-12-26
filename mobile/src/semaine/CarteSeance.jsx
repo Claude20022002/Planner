@@ -11,20 +11,19 @@ import ActionsSeance from '../enseignant/seance/ActionsSeance';
 import { textesSeance, titreSeance } from '../enseignant/seance/textes';
 import { deA, heure } from '../quand';
 import useMaintenant from '../hooks/useMaintenant';
-import { CIBLE_TACTILE, couleurStatut, fondStatut, lineColor, useTheme } from '../theme';
+import { CIBLE_TACTILE, couleurStatut, fondStatut, fondTeinte, lineColor, useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
-import { estEnCours, lieuSeance } from './lieu';
+import { estEnCours, lieuSeance, nAPasLieu } from './lieu';
 
 /**
  * La séance en cours est cernée de la couleur d'action et porte une pastille « En cours » ; une
- * séance annulée est barrée et pâlie. `groupee` : une ligne d'un Groupe (accueil), qui porte l'arrondi et les filets ;
+ * séance qui n'a pas lieu à sa date est grisée et dite « Reportée », ni barrée ni rouge (chef, 26 déc.). `groupee` : une ligne d'un Groupe (accueil), qui porte l'arrondi et les filets ;
  * la pastille dit seule « En cours », et la teinte du cours est plus légère pour laisser la vedette en premier (avenant 5,
  * § 3.3). Le texte de l'étiquette d'accessibilité dit tout, l'état compris.
  */
 /** Opacité de la teinte du cours, en hexadécimal : plus légère dans un Groupe de l'accueil, où la vedette doit dominer */
-const teinte = (annule, sombre, groupee) => {
-  if (annule) return groupee ? '0A' : '14';
+const teinte = (sombre, groupee) => {
   if (groupee) return sombre ? '1A' : '0C';
   return sombre ? '33' : '18';
 };
@@ -37,7 +36,10 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const enseignant = role === 'enseignant';
   const tx = textesSeance(i18n.language);
   const [actions, setActions] = useState(false);
-  const annule = s.status === 'annule';
+  const grisee = nAPasLieu(s);
+  // La pastille d'une carte grisée est neutre ; celle d'un report à une date connue garde sa couleur
+  const couleurPastille = grisee ? couleurs.lettreAttenuee : couleurStatut(theme, s.status);
+  const fondPastille = grisee ? couleurs.cellule : fondStatut(theme, s.status);
   const special = estChangee(s.status);
   const enCours = estEnCours(s, useMaintenant([s]));
   const lieu = lieuSeance(s, t);
@@ -47,7 +49,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
   const etat = special ? t(`status.${s.status}`) : enCours ? t('app.semaine.enCours') : null;
   return (
     <>
-    <View className={`flex-row items-center ${cadre}`} style={{ borderCurve: 'continuous', backgroundColor: `${lineColor(s.courseCode)}${teinte(annule, theme.sombre, groupee)}` }}>
+    <View className={`flex-row items-center ${cadre}`} style={{ borderCurve: 'continuous', backgroundColor: grisee ? fondTeinte(theme, couleurs.lettreAttenuee) : `${lineColor(s.courseCode)}${teinte(theme.sombre, groupee)}` }}>
     <Appui
       onPress={onPress}
       accessibilityRole="button"
@@ -56,7 +58,7 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
       className={`min-h-[72px] flex-row items-center gap-3 ${marge}`}
     >
       <View className="flex-1 gap-1">
-        <Text className={annule ? 'font-demi text-base text-lettre-attenuee line-through' : 'font-demi text-base text-lettre'} numberOfLines={2}>
+        <Text className={grisee ? 'font-demi text-base text-lettre-attenuee' : 'font-demi text-base text-lettre'} numberOfLines={2}>
           {s.course}
         </Text>
         {s.courseType ? <Text className="font-texte text-sm text-lettre-attenuee">{s.courseType}</Text> : null}
@@ -65,11 +67,11 @@ export default function CarteSeance({ seance: s, onPress, groupee = false }) {
       </View>
       {/* Heures à droite (chef, 9 déc.), l'état éventuel dessous */}
       <View className="items-end self-start gap-1">
-        <Text className={annule ? 'font-gras text-base text-lettre-attenuee line-through' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{heure(s.startLabel, i18n.language)}</Text>
+        <Text className={grisee ? 'font-gras text-base text-lettre-attenuee' : 'font-gras text-base text-lettre'} style={{ fontVariant: ['tabular-nums'] }}>{heure(s.startLabel, i18n.language)}</Text>
         <Text className="font-texte text-sm text-lettre-attenuee" style={{ fontVariant: ['tabular-nums'] }}>{heure(s.endLabel, i18n.language)}</Text>
         {etat ? (
-          <View className={special ? 'mt-1 rounded-pilule px-2 py-1' : 'mt-1 rounded-pilule bg-accent px-2 py-1'} style={special ? { backgroundColor: fondStatut(theme, s.status) } : null}>
-            <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurStatut(theme, s.status) } : null} maxFontSizeMultiplier={1.3}>
+          <View className={special ? 'mt-1 rounded-pilule px-2 py-1' : 'mt-1 rounded-pilule bg-accent px-2 py-1'} style={special ? { backgroundColor: fondPastille } : null}>
+            <Text className={special ? 'font-demi text-xs' : 'font-demi text-xs text-sur-accent'} style={special ? { color: couleurPastille } : null} maxFontSizeMultiplier={1.3}>
               {etat}
             </Text>
           </View>
