@@ -5,7 +5,7 @@
 | Fait par | Claude Code (Opus 5.5), session « tableau » du studio |
 | Chantier | EDT |
 | Dossier de travail | `C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-tableau` |
-| Dernier commit de code | `f09dafb88` (pas 5), puis `5bb4651fb` (plan) |
+| Dernier commit de code | `0a3f006d0` (réserves de l'équipe 6 sur P1-0), le 26 déc. |
 
 ## Objectif de la session
 
@@ -30,22 +30,27 @@ Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources �
 | `fd2505420` | point de sécurité P1-0 dans cette fiche |
 | `7c1ee0970`, `f45db5212` | pas 4 : gestes (clavier, glisser au pointeur, clic puis clic, Échap, jours), puis les écarts au plan |
 | `f09dafb88`, `5bb4651fb` | pas 5 : la barre (recherche locale, regrouper par, campus, zoom, plein écran), le regroupement et le zoom retenus par personne ; puis les écarts au plan |
+| `8fa08136a` | fiche à jour (25 déc.) |
+| `1251f2ca2`, `bc510fa14` | pas 6 (26 déc.) : panneau après dépose, aide de la première utilisation, jour vide et jour suivant, liste d'une ressource sous 700 px, place gardée pour l'épingle d'E5 ; puis la règle de P1-0 confirmée par le chef et les écarts au plan |
+| `38f142421`, `576167c18`, `72c31b177`, `0a3f006d0` | relecture de P1-0 par l'équipe 6 : réserve 3, les deux défauts antérieurs de la lecture de la semaine (chacun avec son test), puis réserve 2 (cas à deux écoles, pour la CI) |
 
 Écarts mineurs, tous inscrits dans le plan :
 
 - **Pas 4** : le focus est sur la case, pas sur la carte. La dépose rapide reçoit un verdict immédiat. Au toucher, c'est « toucher, puis toucher ». `usePointeurTableau.js` est séparé, et `clicApresGeste.js` est importé en lecture.
+- **Pas 6** : `EtatsTableau.jsx` et `phrasesPanneau.js` séparés pour la taille ; phrase de réserve quand la case n'était pas libre ; l'aide de première utilisation est retenue avec les préférences ; le panneau se place au-dessus de `--studio-barre-changements` (posée par la piste S).
 - **Pas 5** : nouvelle prop `idPersonne`, la clé des préférences. `regroupement`, `campus` et `zoom` ne donnent plus que le départ. `rechercheTableau.js` est ajouté. Le nombre de séances trouvées est annoncé par un `role="status"` propre à la barre.
 
 ## Vérifié
 
-- **Tests unitaires** : 55 sur 55 (`tableau/*.test.js`, `i18n/studioPlanification/tableau.test.js`).
-- **Tests du serveur** : `routes.declarees` et `libelles-ecole` passent, 14 sur 14. Le test de `libelles-ecole` mord : sans le filtre de portée, 3 tests échouent.
+- **Tests unitaires** : 60 sur 60 (`tableau/*.test.js`, `i18n/studioPlanification/tableau.test.js`).
+- **Tests du serveur** : `routes.declarees`, `libelles-ecole` et `semaine-controleur` passent, 18 sur 18. Chaque test nouveau de `semaine-controleur` a d'abord échoué sur le code d'avant sa correction. Le test de `libelles-ecole` mord : sans le filtre de portée, 3 tests échouent.
 - **eslint** : propre sur `tableau/`, `i18n/studioPlanification/` et les fichiers de P1-0.
 - **verifier-neutre** : propre à chaque commit.
 - **verifier-sensible** : propre (crochet de pré-commit).
+- **Rendu serveur du pas 6**, hors du dépôt : l'aide de première fois, le panneau et son annonce (`role="status"` vide sans dépôt), les boutons donnés seulement, le jour vide et son bouton du jour suivant, le squelette, la liste d'une ressource.
 - **Rendu serveur**, hors du dépôt : les cinq regroupements, en sombre, en arabe et dans les trois états. On voit les verdicts du vrai évaluateur. La barre est présente. Le campus n'apparaît qu'en Salles. Le plein écran n'apparaît que si la piste S le gère.
 - **Banc, essai minuscule** (5 salles, pas une mesure) : 10,3 ms au 95e centile, environ 62 ms en ×6.
-- **Pas encore lancé**, en attente du verrou (ligne inscrite à 14 h 56, 7 demandes devant à 15 h 36) :
+- **Pas encore lancé** (consigne du coordinateur du 26 déc. : pas de banc, de Chromium ni d'intégration sur le poste tant que la mémoire est pleine ; l'intégration passera sur la CI, en PR brouillon) :
   1. le banc à 40, 80 et 160 salles, avec sa section ajoutée à `bench/studio/mesures.md` ;
   2. l'essai Chromium des gestes et de la barre, préparé hors du dépôt : `C:\Users\clusa\AppData\Local\Temp\claude\s\265431873056\scratchpad\navigateur-tdj\essai.mjs`, lancé par `node essai.mjs <dossier>`, page dans le même dossier ;
   3. les intégrations `studioSemaineEcole` et `studioSemaine`, avec `--maxWorkers=2`.
@@ -57,22 +62,22 @@ Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources �
 - **La vue de l'école est une liste** : jamais de 404, et rien hors de la portée dans les libellés. On y trouve toutes les salles, même vides. Les groupes (avec leurs ancêtres), les enseignants (avec leur département) et les cours suivent la portée du lecteur (`conditionPortee`, droit `planning.lire`, rôles de `exigerLectureStudio`).
 - **Le 404 des vues groupe et enseignant ne change pas.**
 - **Le jeu en identifiants est celui de toute l'école, comme les autres vues.**
-- **À confirmer** par l'équipe 6 à sa relecture, avant la PR.
+- **Verdict de l'équipe 6 (26 déc.)** : prêt avec réserves. Réserves 2 et 3 et deux défauts antérieurs levés dans les commits ci-dessus ; la réserve 1 (intégration jamais lancée) se lève sur la CI. Le chef a confirmé la règle le 26 déc. vers 18 h 03 : elle est inscrite en tête du plan.
 
 ## État laissé
 
-- **État de la fonction**, pour `suivi.md` (le coordinateur le reporte) : EDT-09 P1 en cours, pas 1 à 5 faits sur 7, P1-0 codé.
-- **À faire par la piste S** : inscrire `studioPlanificationTableau` dans `i18n/index.js` (S1), puis brancher `TableauDuJour` (S2). En S2, elle passe aussi `idPersonne`, `pleinEcran` et `onPleinEcran`, et pose la classe du plein écran sur son conteneur.
+- **État de la fonction**, pour `suivi.md` (le coordinateur le reporte) : EDT-09 P1 en cours, pas 1 à 6 faits sur 7, P1-0 relu par l'équipe 6 et ses réserves levées (sauf l'intégration, sur la CI).
+- **À faire par la piste S** : inscrire `studioPlanificationTableau` dans `i18n/index.js` (S1), puis brancher `TableauDuJour` (S2). En S2, elle passe aussi `idPersonne`, `pleinEcran`, `onPleinEcran`, `dernierDepot`, `onFermerPanneau`, `onAnnulerDepot` (et, si elle les a, `onOuvrirSeance`, `onDemanderAssistant`), pose la classe du plein écran et `--studio-barre-changements` sur son conteneur.
 - **Jonctions** hors de git, à retirer par `rmdir` avant de retirer le dossier :
   - `frontend\node_modules` pointe vers le dépôt principal ;
   - `backend\node_modules` pointe vers `C:\Users\clusa\Desktop\Github Project\travaux-planner\adm-01d-navigation\backend\node_modules`. Il y manquait `@aws-sdk/client-s3`.
 
 ## Reste à faire, dans l'ordre
 
-1. Sous le verrou, à mon tour : le banc, l'essai Chromium, puis les deux intégrations.
-2. **Pas 6** : `PanneauDepose` (son `role="status"`, « Annuler ce déplacement », fermé par la croix ou au geste suivant), la première utilisation, les autres états, et `ListeRessource` sous 700 px.
+1. Ouvrir la PR en brouillon (chef), pour que l'intégration tourne sur la CI ; corriger s'il le faut.
+2. Quand la mémoire le permet, sous le verrou : le banc, puis l'essai Chromium.
 3. **Pas 7** : le parcours `studio-p1-tableau.spec.cjs` (vert dès S2), axe-core, les mesures, la fiche et le rapport.
-4. Relecture de P1-0 par l'équipe 6. La PR vient avec S2 ou après.
+4. La PR sort du brouillon avec S2 ou après.
 
 ## Commandes pour le chef de projet
 
@@ -90,14 +95,12 @@ dans le dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-p1-
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/equipe.md, docs/plan/suivi.md,
 la conception docs/conception/emploi-du-temps/edt-09-p1-plan-travail.md (écarts « Au code » des pas 4 et 5)
 et cette fiche (docs/sessions/2026-12-25-feat-edt-09-p1-tableau.md).
-Fait : pas 1 à 5 et P1-0 (vue=ecole), dernier commit 5bb4651fb, 55 tests unitaires verts.
+Fait : pas 1 à 6 et P1-0 (vue=ecole), relu par l'équipe 6, réserves levées (dernier commit 0a3f006d0) ; 60 tests unitaires verts.
 Consigne du coordinateur : enchaîner les pas du § 9 sans feu vert à chaque pas ; seul un écart au plan remonte.
-En attente du verrou (travaux-planner\verrou-tests.txt, ma ligne « edt-09-p1-tableau ») : le banc
-(node bench/studio/tableau.mjs, section à ajouter dans bench/studio/mesures.md), l'essai Chromium du scratchpad
-(navigateur-tdj\essai.mjs, à reconstruire s'il a disparu), puis les intégrations studioSemaineEcole et studioSemaine
-(--maxWorkers=2, cache Jest à soi).
-Ensuite : pas 6 (PanneauDepose, première utilisation, ListeRessource sous 700 px), puis pas 7 (parcours, axe-core).
-P1-0 : relecture de l'équipe 6 avant la PR (phrase de la fiche à confirmer).
+Intégration : sur la CI de la PR brouillon, pas sur le poste. Plus tard, sous le verrou (travaux-planner\verrou-tests.txt) et
+quand la mémoire le permet : le banc (node bench/studio/tableau.mjs, section à ajouter dans bench/studio/mesures.md),
+puis l'essai Chromium du scratchpad (navigateur-tdj\essai.mjs, à reconstruire s'il a disparu).
+Ensuite : pas 7 (parcours studio-p1-tableau.spec.cjs, axe-core).
 Périmètre : tableau/ et ses tests, i18n/studioPlanification/tableau.*, et pour P1-0 libelles.js, le contrôleur et les
 routes du studio, api.js et leurs tests. Ne touche ni ZonesStudio.jsx, ni BandeauStudio.jsx, ni BarreSuivi.jsx,
 ni VoletLot.jsx, ni RangeeIndicateurs.jsx, ni lotStudio.js (piste S).
