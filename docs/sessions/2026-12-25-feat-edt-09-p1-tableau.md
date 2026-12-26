@@ -72,12 +72,21 @@ Lot P1 du studio (avenant 2, § 8.3 et § 12) : le tableau du jour, ressources �
   - `frontend\node_modules` pointe vers le dépôt principal ;
   - `backend\node_modules` pointe vers `C:\Users\clusa\Desktop\Github Project\travaux-planner\adm-01d-navigation\backend\node_modules`. Il y manquait `@aws-sdk/client-s3`.
 
+## Demande de S2 (26 déc., visée par le coordinateur)
+
+Avant S2b, ajouter à `TableauDuJour` deux propriétés **facultatives** ; sans elles, le tableau se comporte comme aujourd'hui. Détail : `edt-09-s2-plan-court.md`, § 3, question 8, dans le dossier `C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-s2`.
+
+- `demande: { type: 'montrer' | 'saisir', id_affectation, n }`, sur le modèle de `commandes.demande` de la grille de la semaine : montrer une séance (action `ouvrir_tableau`) ou la saisir (`voir_creneaux`) ; `n` change à chaque demande.
+- `onVoirSemaine(type, id)`, depuis le nom d'une ligne (« Voir la semaine de… », avenant 1, § 4.5.2).
+- Un test unitaire pour chacune. C'est un ajout à l'interface du § 4.2 : l'inscrire dans le plan, en commit à part.
+
 ## Reste à faire, dans l'ordre
 
-1. Ouvrir la PR en brouillon (chef), pour que l'intégration tourne sur la CI ; corriger s'il le faut.
-2. Quand la mémoire le permet, sous le verrou : le banc, puis l'essai Chromium.
-3. **Pas 7** : le parcours `studio-p1-tableau.spec.cjs` (vert dès S2), axe-core, les mesures, la fiche et le rapport.
-4. La PR sort du brouillon avec S2 ou après.
+1. **Demande de S2** ci-dessus (`demande`, `onVoirSemaine`), avant S2b.
+2. Ouvrir la PR en brouillon (chef), pour que l'intégration tourne sur la CI ; corriger s'il le faut.
+3. Quand la mémoire le permet, sous le verrou : le banc, puis l'essai Chromium.
+4. **Pas 7** (il attend S2b) : le parcours `studio-p1-tableau.spec.cjs` (vert dès S2), axe-core, les mesures, la fiche et le rapport.
+5. La PR sort du brouillon avec S2 ou après.
 
 ## Commandes pour le chef de projet
 
@@ -100,7 +109,12 @@ Consigne du coordinateur : enchaîner les pas du § 9 sans feu vert à chaque pa
 Intégration : sur la CI de la PR brouillon, pas sur le poste. Plus tard, sous le verrou (travaux-planner\verrou-tests.txt) et
 quand la mémoire le permet : le banc (node bench/studio/tableau.mjs, section à ajouter dans bench/studio/mesures.md),
 puis l'essai Chromium du scratchpad (navigateur-tdj\essai.mjs, à reconstruire s'il a disparu).
-Ensuite : pas 7 (parcours studio-p1-tableau.spec.cjs, axe-core).
+D'abord, demande de S2 visée par le coordinateur (section « Demande de S2 » de la fiche) : ajouter à TableauDuJour
+deux propriétés facultatives, demande: { type: 'montrer' | 'saisir', id_affectation, n } (modèle : commandes.demande
+de la grille de la semaine) et onVoirSemaine(type, id) depuis le nom d'une ligne ; sans elles, rien ne change ;
+un test unitaire pour chacune ; l'ajout inscrit au § 4.2 du plan. Lire edt-09-s2-plan-court.md, § 3, q. 8, dans le
+dossier C:\Users\clusa\Desktop\Github Project\travaux-planner\edt-09-s2. Envoyer la tête au coordinateur.
+Ensuite : pas 7 (parcours studio-p1-tableau.spec.cjs, axe-core), qui attend S2b.
 Périmètre : tableau/ et ses tests, i18n/studioPlanification/tableau.*, et pour P1-0 libelles.js, le contrôleur et les
 routes du studio, api.js et leurs tests. Ne touche ni ZonesStudio.jsx, ni BandeauStudio.jsx, ni BarreSuivi.jsx,
 ni VoletLot.jsx, ni RangeeIndicateurs.jsx, ni lotStudio.js (piste S).
