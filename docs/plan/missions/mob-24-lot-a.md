@@ -34,3 +34,7 @@ Sans le lot B, le serveur ne donne ni titre, ni objectif, ni nature. **Ne rien i
 - Un worker, une commande lourde à la fois ; ni Docker, ni émulateur, ni les ports 5000 et 8200 : le chef essaie l'application.
 - Fichiers de moins de 300 lignes ; pas de co-auteur ; pas de push ; `suivi.md` non modifié.
 - À la fin : fiche de session, SHA et chiffres à la coordination de Cursor.
+
+## Relecture du 26 déc. : prête pour la PR
+
+`54470c295`, tout le code lu. Relancés par la coordination : 5 suites, 41 tests verts. Crus sur parole : les 228 tests des cours et des projets, à confirmer par la CI. Acceptés : `cibles-roles.test.js`, les textes ajoutés, les quatre premières sections au-delà de cinq, le correctif de `chargerCours.js`. **Reste avant la fusion** : `main` fusionnée après 20 h, CI verte, et la vue à l'écran (recette du chef).

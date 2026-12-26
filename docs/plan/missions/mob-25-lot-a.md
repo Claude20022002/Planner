@@ -29,3 +29,7 @@ L'éditeur de question est le lot B : ne pas le commencer.
 - Fichiers de moins de 300 lignes ; pas de co-auteur ; pas de push ; `suivi.md` non modifié.
 - Si le code contredit le plan : s'arrêter et écrire à la coordination de Cursor.
 - À la fin : fiche de session, SHA et chiffres à la coordination de Cursor.
+
+## Ajout du chef, 26 déc.
+
+Les quiz sont « notre propre Wooclap » : le prof relance un quiz depuis son historique. Faire « Déjà donnés » et « Relancer » (§ 4.1 du plan, mis à jour sur `etude/mob-25-espace-du-prof`), avec les tests du § 8. Aucune route nouvelle : `GET /studio-quiz/sessions` suffit.

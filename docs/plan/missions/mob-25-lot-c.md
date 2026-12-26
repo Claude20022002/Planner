@@ -32,3 +32,5 @@ Le § 4.6 : jeu à la une de la semaine, « Reprendre », un rayon par domaine, 
 2. **Reste de la page** : rien n'est retiré. Parties en cours, puis catalogue, puis le reste dessous.
 3. **Taille** : `ModulesJeux.jsx`, `HistoriqueJeux.jsx` et `rayons.js` avec son test entrent dans le périmètre. L'extraction se fait dans un commit à part, sans changement de comportement.
 4. **Sous 900 px** : le message remplace le catalogue seulement.
+
+**« Mes quiz » reste** (chef, 26 déc.) : ce sont les petits quiz du prof pour sa classe, « notre propre Wooclap ». Ce n'est pas un doublon ; aucune question à poser.
