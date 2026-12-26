@@ -78,7 +78,7 @@ Les deux commits du plan ont été réunis en un seul (`git reset --soft 9af441b
 
 ## Reste à faire, dans l'ordre
 
-1. Recette sous le verrou, quand le poste a environ 1,5 Go libres : serveur `node server.js` depuis `backend/` (port 5000), Metro `EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 CI=1 npx expo start --port 8195 --go`. Construire le paquet depuis le poste avant d'ouvrir Expo Go, sinon le téléphone abandonne. Compte enseignant de la démo, tuile ouverte depuis Applications, accepter et refuser un service, ajouter puis supprimer une déclaration, absence, hors réseau ; captures à 320 dp et à 200 %, sans donnée réelle.
+1. Recette sous le verrou, quand le poste a environ 1,5 Go libres : serveur depuis `backend/` (port 5000) avec la commande de « Avant le premier écran », point 4, jamais `node server.js` seul, Metro `EXPO_PUBLIC_API_URL=http://10.0.2.2:5000 CI=1 npx expo start --port 8195 --go`. Construire le paquet depuis le poste avant d'ouvrir Expo Go, sinon le téléphone abandonne. Compte enseignant de la démo, tuile ouverte depuis Applications, accepter et refuser un service, ajouter puis supprimer une déclaration, absence, hors réseau ; captures à 320 dp et à 200 %, sans donnée réelle.
 2. Compléter « Vérifié » et la grille (points 2, 12, 14) dans cette fiche.
 3. Message à la coordination avec le SHA final ; elle relit et pousse.
 
@@ -91,7 +91,25 @@ Une seule séance d'émulateur pour L1, L2 et L5, depuis ce dossier. Ordre fixé
 1. Prendre le verrou, puis relever la mémoire libre avant Docker, après Docker, après l'émulateur. Moins de 1,5 Go juste avant Metro : ne pas le lancer.
 2. Relever les valeurs de l'émulateur : taille, densité, `font_scale`, trois échelles d'animation, TalkBack, thème, mode avion.
 3. Copier la base **avant de démarrer le serveur** (il peut migrer et journaliser) : `mysqldump` de `planner_mobabc` dans `..\travaux-planner\hors-depot\recette-r1\`, jamais dans le dépôt. Lister aussi les objets du seau MinIO `planner`.
-4. Lire et noter les réglages dont la recette dépend, puis les lignes à changer (tableau « Données »).
+4. Lancer le serveur **sans envoi sortant**, depuis `backend/`, sans toucher au `.env` :
+
+   ```bash
+   PUSH_DISABLED=true S3_ADRESSE_PUBLIQUE=http://10.0.2.2:9000 node server.js
+   ```
+
+   `PUSH_DISABLED` n'est pas dans le `.env`. Sans lui, chaque notification créée part chez Expo vers les jetons de la base, donc peut-être vers de vrais téléphones (`services/push.js`). Une variable déjà posée n'est pas remplacée par `dotenv`.
+5. **Avant toute écriture**, lire le bloc « Envois sortants » du démarrage. Il doit dire « push : désactivé » et « courriel : désactivé » (attendu ici : « désactivé (écrit dans le journal) », car aucun compte de courriel n'est réglé). Sinon : arrêter ce serveur et prévenir la coordination. À refaire à chaque relance du serveur.
+6. Lire et noter les réglages dont la recette dépend, puis les lignes à changer (tableau « Données »).
+
+### Fichiers : aucun écran de R1 n'en ouvre un
+
+L'aperçu exige un lien en `https` (`mobile/src/apercu/charge.js:49`), et le MinIO local signe en `http` : un fichier ne s'y ouvrira pas. Lu dans le code, étape par étape :
+
+- étape 9 : le dépôt va du téléphone au serveur, puis du serveur à MinIO ; il ne passe pas par un lien signé. La liste des supports de l'enseignant (`ListeSupports.jsx`) n'a rien à toucher : elle montre le titre, l'état et les lecteurs ;
+- étape 16 : l'envoi d'un support à l'IA lit un lien signé, sans ce contrôle, mais il n'est pas passé, faute de clé ;
+- les autres étapes n'ont pas de fichier.
+
+Le seul chemin voisin est l'onglet Fil de la classe (`PartieFil.jsx`), qui ouvre un support dans l'aperçu. Il est hors de R1 : dans la barre des cinq parties, il se regarde sans ouvrir de fichier. **Aucune modification locale n'est donc faite** à `charge.js`. L'ouverture d'un support dans l'aperçu s'écrit « non passée ». Si la coordination la veut, elle a donné son accord pour le préfixe exact `http://10.0.2.2:9000/` à la ligne 49 : dans ce dossier seulement, build de développement, jamais commité, `git restore` à la fin, `git status` vide montré, et le résultat noté « passée avec une modification locale ».
 
 ### Ordre des écrans
 
@@ -171,6 +189,7 @@ la conception docs/conception/application/mob-23-l2-mon-service.md et cette fich
 (docs/sessions/2026-12-25-feat-mob-23-l2-mon-service.md).
 Fait : plan visé (7662aa6b), code (da25e3cc), tests (3bec657a), quand.js (24d92186), fusion de main (73346e92) ;
 Jest ciblé vert (95 tests). La recette a échoué faute de mémoire : voir « Vérifié » (port 8195, jonctions).
+Serveur : jamais sans PUSH_DISABLED=true (« Préparation de la recette R1 », points 4 et 5).
 Reste : recette à l'émulateur sous le verrou (..\travaux-planner\verrou-tests.txt), captures 320 dp et 200 %,
 compléter la fiche, SHA final à « Coordination Cursor pour Planner ».
 Questions en attente : aucune.
