@@ -4,6 +4,7 @@ import { authenticateToken } from "../middleware/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { exigerDroit, exigerPortee } from "../middleware/habilitationMiddleware.js";
 import { appliquerLotStudio, lireIndicateurs, lireSemaine, validerVueSemaine } from "../controllers/studioPlanificationController.js";
+import { lireProblemes } from "../controllers/studioProblemesController.js";
 import { DROIT_ECRITURE } from "../services/planning/studio/lots.js";
 import { DROIT_LECTURE, couplesDeLaVue } from "../services/planning/studio/porteeVue.js";
 
@@ -31,5 +32,6 @@ const exigerPorteeDeLaVue = (req, res, next) =>
 router.get("/semaine", exigerLectureStudio, validerVueSemaine, exigerPorteeDeLaVue, asyncHandler(lireSemaine));
 router.post("/lots", exigerDroit(DROIT_ECRITURE), asyncHandler(appliquerLotStudio));
 router.get("/indicateurs", exigerLectureStudio, asyncHandler(lireIndicateurs));
+router.get("/problemes", exigerLectureStudio, asyncHandler(lireProblemes));
 
 export default router;
