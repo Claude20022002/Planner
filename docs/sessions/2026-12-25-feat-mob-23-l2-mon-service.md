@@ -86,6 +86,26 @@ Les deux commits du plan ont été réunis en un seul (`git reset --soft 9af441b
 
 Une seule séance d'émulateur pour L1, L2 et L5, depuis ce dossier. Ordre fixé par la coordination : N1, R3, **R1**, R2. Rien n'est lancé avant son signal. Tout ce qui suit vient de la lecture du code : la base n'a pas été ouverte, les points « à lire » restent à constater.
 
+### Essai du 26 déc., 15 h 17 à 15 h 25 : arrêté avant Metro
+
+Aucune des 18 étapes n'est passée. Ni le serveur ni Metro n'ont été lancés.
+
+| Moment | Mémoire libre |
+|---|---|
+| 15 h 16, avant Docker | 2,26 Go |
+| Docker et les deux conteneurs, juste après la copie de la base | 0,20 Go (la machine de Docker occupe 3,4 Go, dont 2,6 Go de cache disque) |
+| Cache de cette machine vidé | 1,95 Go |
+| Émulateur démarré (`-memory 1536 -no-window -no-audio -no-snapshot`) | 0,27 Go |
+| Cache vidé de nouveau, cinq mesures en une minute | 0,79 à 0,91 Go, sous le seuil de 1,5 Go |
+| 15 h 24, tout arrêté | 4,47 Go |
+
+L'émulateur occupe environ 2,8 Go sur le poste, même réglé à 1,5 Go. La base n'a pas changé : deux `mysqldump`, au début et à la fin, identiques à l'octet près, puis supprimés. L'émulateur est resté à ses valeurs d'origine (1080 × 2400, densité 420, `font_scale` 1.0, animations 1.0, 1.0 et non réglée, TalkBack éteint, thème clair, mode avion éteint).
+
+À savoir pour la reprise :
+
+- vider le cache de la machine de Docker après la copie de la base : `wsl.exe -d docker-desktop -- sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'` ;
+- les données de MinIO sont dans son conteneur sous `C:/Program Files/Git/data`, et ce conteneur n'a ni `find` ni `grep` : lister le seau avec `ls -R`.
+
 ### Avant le premier écran
 
 1. Prendre le verrou, puis relever la mémoire libre avant Docker, après Docker, après l'émulateur. Moins de 1,5 Go juste avant Metro : ne pas le lancer.
