@@ -1,6 +1,7 @@
 import { aDroit, droitSansPortee } from "../services/habilitations/matrice.js";
 import { objetDansPortee } from "../services/habilitations/portee.js";
 import { aUnRoleDuPersonnel } from "../services/habilitations/roles.js";
+import { identifiantInvalide, lireIdentifiant } from "../utils/identifiantAdresse.js";
 
 /**
  * Contrôle d'une requête par droit nommé et par portée (ADM-01, § 4.10 du plan). Les rôles et les
@@ -42,11 +43,11 @@ export const exigerDroitParmi = (...droits) => (req, res, next) => {
  * un droit manquant : la réponse ne dit pas si l'objet existe. Aucun droit ne l'exprime —
  * `compte.soi` vaut pour tout le monde et ouvrirait la route à tous les comptes. À placer après
  * exigerDroit("compte.soi") ou exigerDroit("notifications.soi"). (repris de c1a, Destroya2)
+ * L'identifiant est lu strictement (utils/identifiantAdresse.js) : illisible, il n'est jamais « soi ».
  */
 export const exigerSoi = (idParam = "id") => (req, res, next) => {
     if (!req.user) return nonConnecte(res);
-    const id = Number.parseInt(req.params[idParam], 10);
-    if (Number.isInteger(id) && id === req.user.id_user) return next();
+    if (lireIdentifiant(req.params[idParam]) === req.user.id_user) return next();
     return res.status(403).json({ message: "Accès refusé", error: "Vous ne pouvez accéder qu'à vos propres ressources", code: "DROIT_REQUIS" });
 };
 
@@ -56,17 +57,19 @@ export const exigerSoi = (idParam = "id") => (req, res, next) => {
  * enseignant ou d'un étudiant ; demandes d'un enseignant). L'identifiant est lu UNIQUEMENT dans
  * l'URL : le corps est contrôlé par le client. Pose `req.estSoi`, que exigerPortee honore : la
  * ressource de soi-même n'a pas de portée. (c1a, c2c et c3a l'écrivaient chacun, réunis à R0)
+ * Un identifiant illisible n'est jamais « soi » (403) ; avec le droit, il répond 400.
  */
 export const exigerDroitOuSoi = (droit, idParam = "id") => (req, res, next) => {
     if (!req.user) return nonConnecte(res);
-    const id = Number.parseInt(req.params[idParam], 10);
-    if (Number.isInteger(id) && id === req.user.id_user) {
+    const id = lireIdentifiant(req.params[idParam]);
+    if (id !== null && id === req.user.id_user) {
         req.estSoi = true;
         return next();
     }
     if (!aDroit(req.user, droit)) {
         return res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
     }
+    if (id === null) return identifiantInvalide(res);
     return next();
 };
 
