@@ -16,6 +16,9 @@ export const groupesDe = (classes) => {
   return [...groupes.values()];
 };
 
+/** Paramètre d'adresse qui garde la classe d'où l'on vient, d'un écran de quiz au suivant ; rien sans classe. */
+export const classeSuivie = (groupe) => (groupe ? { groupe: String(groupe) } : {});
+
 /** Fin du jour choisi, à l'heure de l'école ; sans jour, le quiz reste ouvert. */
 export const finDuJour = (jour) => (jour ? instantEcole(jour, '23:59').toISOString() : null);
 

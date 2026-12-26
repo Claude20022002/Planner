@@ -1,5 +1,6 @@
 // Rôle : ce que chaque ligne de la page d'une classe annonce (MOB-25, lot A) : son nombre, sa dernière date, ce qui attend l'enseignant.
 import { chargerFilsQuestions } from '../api/donnees';
+import { statistiques } from '../enseignant/formulaires/api';
 import { lireDroitsQuestions } from '../enseignant/questions/api';
 
 /** La plus récente de ces dates ISO, ou null */
@@ -36,3 +37,7 @@ export const resumerQuestions = async (idCours, idGroupe) => {
     return { total: null, attente: null };
   }
 };
+
+/** Sondages de la classe : null si l'école les a fermés ou si la classe n'est pas à cet enseignant. */
+export const resumerSondages = ({ actif, gere, sondages }) =>
+  (actif && gere ? { nombre: sondages.length, ouverts: sondages.filter((s) => statistiques(s).ouvert).length } : null);

@@ -1,4 +1,4 @@
-// Rôle : donner un quiz (MOB-25, lot A) : quelle classe, puis en direct (une seule classe) ou à faire seul (une passation par classe, date facultative). « Relancer » arrive ici avec la classe et le mode d'avant.
+// Rôle : donner un quiz (MOB-25, lot A) : quelle classe, puis en direct (une seule classe) ou à faire seul (une passation par classe, date facultative). « Relancer » arrive ici avec la classe et le mode d'avant, « Créer » avec la classe.
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import Ecran from '../../../board/Ecran';
 import { chargerMesClasses } from '../../../classes/api';
 import { listerPassations, lireQuiz } from '../../../enseignant/quiz/api';
 import { compte } from '../../../enseignant/quiz/compte';
-import { donnerQuiz, groupesDe } from '../../../enseignant/quiz/donner';
+import { classeSuivie, donnerQuiz, groupesDe } from '../../../enseignant/quiz/donner';
 import LigneChoix from '../../../enseignant/quiz/LigneChoix';
 import { estRefusRelecture, phraseNonPret } from '../../../enseignant/quiz/passation';
 import RecusQuiz from '../../../enseignant/quiz/RecusQuiz';
@@ -102,7 +102,7 @@ export default function DonnerQuiz() {
         {lu && !fini && nonPret ? (
           <View className="gap-3 px-4 pt-4">
             <Text className="font-texte text-base text-lettre" accessibilityLiveRegion="polite">{nonPret}</Text>
-            <BoutonEnvoi titre={t('app.quizProf.voirQuestions')} onPress={() => router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(id) } })} />
+            <BoutonEnvoi titre={t('app.quizProf.voirQuestions')} onPress={() => router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(id), ...classeSuivie(groupeDAvant) } })} />
           </View>
         ) : null}
         {lu && !fini && !nonPret ? (

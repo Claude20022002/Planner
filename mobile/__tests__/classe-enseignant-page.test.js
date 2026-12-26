@@ -1,4 +1,4 @@
-// Rôle : page d'une classe de l'enseignant (MOB-25, lot A) : une ligne par partie, son nombre et ce qui attend, la saisie directe, les anciennes adresses ; rien ne défile de côté ni ne recouvre une ligne (défaut vu par le chef le 26 déc.).
+// Rôle : page d'une classe de l'enseignant (MOB-25, lot A) : « Créer » en haut, une ligne par partie, son nombre et ce qui attend, la saisie directe, les anciennes adresses ; rien ne défile de côté ni ne recouvre une ligne (défaut vu par le chef le 26 déc.).
 // Repris de MOB-16, lot 1a : « accès perdu » sur 403 et 404 sans Réessayer, et une réponse en retard qui n'écrase pas l'écran.
 import React from 'react';
 import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
@@ -8,6 +8,8 @@ const parametres = {};
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
 jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn() }));
 jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
+// La feuille « Créer » a ses propres essais (classe-enseignant-creer)
+jest.doMock('../src/verre/Feuille', () => ({ __esModule: true, default: () => null }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const { planner } = require('../src/api/client');
@@ -41,12 +43,14 @@ beforeEach(() => {
     droits: { peut_repondre: true },
     fils: { fils: [...fils(2, 'a_repondre'), ...fils(4, 'avec_reponse')], curseur: null },
     sansReponse: { fils: [], curseur: null },
+    sondages: { actif: true, gere: true, sondages: [{ id_sondage: 1, clos_le: null, ferme_le: null, choix: [] }, { id_sondage: 2, clos_le: '2026-12-20T09:00:00Z', choix: [] }, { id_sondage: 3, clos_le: null, ferme_le: '2020-01-01', choix: [] }] },
   };
   routeur.push.mockClear();
   planner.mockReset();
   planner.mockImplementation((chemin) => {
     if (/^\/classes\/.*\/supports$/.test(chemin)) return lire(reponses.espace);
     if (chemin.endsWith('/eleves')) return lire(reponses.eleves);
+    if (chemin.endsWith('/sondages')) return lire(reponses.sondages);
     if (chemin === '/annonces/envoyees') return lire(reponses.annonces);
     if (/\/fils\?filtre=sans_reponse/.test(chemin)) return lire(reponses.sansReponse);
     if (chemin.endsWith('/fils')) return lire(reponses.fils);
@@ -71,28 +75,35 @@ const enAttente = () => {
 };
 
 describe('la page', () => {
-  test('quatre lignes avec leur nombre, la dernière date et ce qui attend, puis les deux ajouts', async () => {
+  test('« Créer » en haut, puis chaque ligne avec son nombre, la dernière date et ce qui attend', async () => {
     const rendu = await ouvrir(UneClasse);
     expect(lignes(rendu)).toEqual([
+      'Créer pour G1',
       'Étudiants, 4',
       'Supports, 2, Dernier ajout le 22 déc.',
       'Annonces, 1, Dernière le 24 déc.',
       'Questions, 6, 2 sans réponse',
-      'Ajouter un support',
-      'Ajouter une annonce',
+      'Sondages, 3, 1 en cours',
     ]);
     expect(texteEcrit(rendu)).toContain('Algèbre');
     expect(texteEcrit(rendu)).toContain('G1, 4 étudiants');
   });
 
-  test('chaque ligne ouvre son écran, chaque ajout ouvre la saisie', async () => {
+  test('chaque ligne ouvre son écran ; les sondages gardent le nom de la classe', async () => {
     const rendu = await ouvrir(UneClasse);
-    for (const libelle of lignes(rendu)) await toucher(rendu, libelle);
+    for (const libelle of lignes(rendu).slice(1)) await toucher(rendu, libelle);
     expect(routeur.push.mock.calls.map(([chemin]) => chemin)).toEqual([
       '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/classes/2-10/questions',
-      '/classes/2-10/supports?ecrire=1', '/classes/2-10/annonces?ecrire=1',
+      { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1' } },
     ]);
   });
+
+  test.each([['fermés par l’école', { actif: false, gere: true, sondages: [] }], ['classe d’un autre', { actif: true, gere: false, sondages: [] }], ['illisibles', () => Promise.reject(refus(500))]])(
+    'pas de ligne Sondages : %s', async (_, sondages) => {
+      reponses.sondages = sondages;
+      expect(lignes(await ouvrir(UneClasse)).some((l) => l.startsWith('Sondages'))).toBe(false);
+    },
+  );
 
   test('plus d’une page de questions : le nombre est un minimum, et les sans réponse sont comptées à part', async () => {
     reponses.fils = { fils: fils(20, 'avec_reponse'), curseur: 'suite' };
@@ -115,7 +126,7 @@ describe('la page', () => {
     reponses.eleves = () => Promise.reject(refus(500));
     reponses.annonces = () => Promise.reject(refus(500));
     reponses.fils = () => Promise.reject(refus(500));
-    expect(lignes(await ouvrir(UneClasse)).slice(0, 4)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Questions']);
+    expect(lignes(await ouvrir(UneClasse)).slice(1, 5)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Questions']);
   });
 
   test('ouverte sans page derrière elle, le retour mène à Mes classes', async () => {
@@ -142,11 +153,6 @@ describe('rien ne se recouvre', () => {
     expect(natifs(rendu).some((n) => [n.props.style].flat(3).some((s) => s?.position === 'absolute'))).toBe(false);
   });
 
-  test('les deux ajouts passent l’un sous l’autre quand le texte agrandi ne tient plus', async () => {
-    const rendu = await ouvrir(UneClasse);
-    const rangees = rendu.root.findAll((n) => typeof n.type === 'string' && /flex-row/.test(n.props.className ?? '') && n.findAll((x) => x.props.accessibilityLabel === TX.ajouterAnnonce).length > 0 && n.findAll((x) => x.props.accessibilityLabel === TX.ajouter).length > 0);
-    expect(rangees.at(-1).props.className).toContain('flex-wrap');
-  });
 });
 
 describe('anciennes adresses', () => {

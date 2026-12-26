@@ -1,4 +1,4 @@
-// Rôle : « Nouveau quiz » (MOB-25, lot A) : écrire les questions (un titre, puis l'éditeur) ou les demander à l'IA.
+// Rôle : « Nouveau quiz » (MOB-25, lot A) : écrire les questions (un titre, puis l'éditeur) ou les demander à l'IA. `groupe` : la classe d'où l'on vient, qui suit jusqu'à « Donner ».
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,8 +9,9 @@ import { phraseRefus } from '../../refus/phrase';
 import Appui from '../../ui/Appui';
 import ErreurAction from '../../ui/ErreurAction';
 import { creerQuiz } from './api';
+import { classeSuivie } from './donner';
 
-export default function NouveauQuiz() {
+export default function NouveauQuiz({ groupe }) {
   const { t } = useTranslation();
   const router = useRouter();
   // null : fermé ; 'choix' : écrire ou IA ; 'titre' : le nom du quiz à écrire
@@ -26,7 +27,7 @@ export default function NouveauQuiz() {
       const cree = await creerQuiz(titre);
       setEtape(null);
       setTitre('');
-      router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(cree.id_questionnaire), ajouter: '1' } });
+      router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(cree.id_questionnaire), ajouter: '1', ...classeSuivie(groupe) } });
     } catch (e) {
       setRefus(phraseRefus(t, e, 'app.quizProf.actionEchec'));
     } finally {
@@ -36,7 +37,7 @@ export default function NouveauQuiz() {
 
   const facons = [
     ['ecrire', () => setEtape('titre')],
-    ['avecIa', () => { setEtape(null); router.push('/quiz-enseignant/generer'); }],
+    ['avecIa', () => { setEtape(null); router.push(groupe ? { pathname: '/quiz-enseignant/generer', params: classeSuivie(groupe) } : '/quiz-enseignant/generer'); }],
   ];
   return (
     <View className="gap-3 px-4 pt-3">
