@@ -1,6 +1,6 @@
-// Rôle : tuiles de la feuille Applications de l'enseignant (MOB-23, lots 1, 5 et 7a ; MOB-16 lot 6) : seulement les lots livrés, sans écran « bientôt ».
+// Rôle : tuiles de la feuille Applications de l'enseignant (MOB-23, lots 1, 2, 5 et 7a ; MOB-16 lot 6) : seulement les lots livrés, sans écran « bientôt ».
 
-/** Lot 1 : Mes classes, Quiz et jeux, Bibliothèque ; lot 5 : Mes quiz et Formulaires ; lot 7a : Mes documents, dans Mon travail. Les lots suivants n'apparaissent pas. */
+/** Lot 1 : Mes classes, Quiz et jeux, Bibliothèque ; lot 5 : Mes quiz et Formulaires ; lot 2 : Mon service et lot 7a : Mes documents, dans Mon travail. Les lots suivants n'apparaissent pas. */
 export const GROUPES_ENSEIGNANT = [
   {
     cle: 'enseigner',
@@ -13,7 +13,10 @@ export const GROUPES_ENSEIGNANT = [
   },
   {
     cle: 'travail',
-    rubriques: [{ cle: 'documents', chemin: '/documents' }],
+    rubriques: [
+      { cle: 'service', chemin: '/service' },
+      { cle: 'documents', chemin: '/documents' },
+    ],
   },
   {
     cle: 'ressources',

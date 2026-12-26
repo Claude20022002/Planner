@@ -17,6 +17,7 @@ export const LOGOS_RUBRIQUES = {
   bibliotheque: { module: 'bibliotheque', ressource: require('../../../shared/icones/modules/bibliotheque.svg') },
   classes: { module: 'cours', ressource: require('../../../shared/icones/modules/cours.svg') },
   direct: { module: 'activites', ressource: require('../../../shared/icones/modules/activites.svg') },
+  service: { module: 'planning', ressource: require('../../../shared/icones/modules/planning.svg') },
   quiz: { module: 'evaluations', ressource: require('../../../shared/icones/modules/evaluations.svg') },
   formulaires: { module: 'activites', ressource: require('../../../shared/icones/modules/activites.svg') },
 };
