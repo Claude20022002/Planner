@@ -13,13 +13,15 @@ const TEXTES = {
 
 export const phrasePlafond = (langue = 'fr') => TEXTES[String(langue).startsWith('en') ? 'en' : 'fr'];
 
-/** Annonces envoyées par l'enseignant, filtrées sur le nom du groupe quand le serveur le donne. */
-export const chargerAnnoncesClasse = async (nomGroupe) => {
+/** Toutes les annonces envoyées par l'enseignant : le plafond des courriels les compte toutes. */
+export const chargerAnnoncesClasse = async () => {
   const reponse = await planner('/annonces/envoyees');
-  const liste = Array.isArray(reponse?.data) ? reponse.data : Array.isArray(reponse) ? reponse : [];
-  if (!nomGroupe) return liste;
-  return liste.filter((a) => String(a.cible ?? '').includes(nomGroupe));
+  return Array.isArray(reponse?.data) ? reponse.data : Array.isArray(reponse) ? reponse : [];
 };
+
+/** Celles de ce groupe. Le serveur écrit la cible « Groupe TD1 » (lecture.js) : le nom entier, pour ne pas prendre « Groupe TD10 ». */
+export const annoncesDuGroupe = (annonces, nomGroupe) =>
+  (nomGroupe ? (annonces ?? []).filter((a) => a.cible === `Groupe ${nomGroupe}`) : (annonces ?? []));
 
 /** Courriels déjà partis aujourd'hui, d'après les annonces envoyées (jour de l'école). */
 export const courrielsDuJour = (annonces, jour = aujourdhui()) =>

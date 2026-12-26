@@ -1,7 +1,7 @@
-// Rôle : questions de la classe côté enseignant (MOB-16, lot 4) : partie montrée selon peut_repondre, liste du bon groupe et ses filtres,
-// Répondre (vide, hors connexion, même référence, réponse perdue, 409), reçu ; la réponse se retrouve côté étudiant ; barre à cinq parties.
+// Rôle : questions de la classe côté enseignant (MOB-16, lot 4) : écran ouvert selon peut_repondre, liste du bon groupe et ses filtres,
+// Répondre (vide, hors connexion, même référence, réponse perdue, 409), reçu ; la réponse se retrouve côté étudiant.
 import { AccessibilityInfo } from 'react-native';
-import { doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
+import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 
 const routeur = {};
 const parametres = {};
@@ -21,7 +21,7 @@ const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
 const Network = require('expo-network');
-const UneClasse = require('../src/app/classes/[classe]').default;
+const QuestionsClasse = require('../src/app/classes/[classe]/questions').default;
 const QuestionDeLaClasse = require('../src/app/classes/question').default;
 const FilEtudiant = require('../src/app/questions/[classe]/[fil]').default;
 const { fr } = require('../src/enseignant/questions/textes');
@@ -65,7 +65,7 @@ const ouvrir = async (Composant, params) => {
   Object.assign(parametres, params);
   return monter(Composant);
 };
-const onglets = (rendu) => parRole(rendu, 'tab').map((n) => n.props.accessibilityLabel);
+const renvoi = (rendu) => rendu.root.findAll((n) => n.props.href)[0]?.props.href;
 
 beforeEach(() => {
   client.planner.mockReset();
@@ -79,27 +79,29 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-describe('partie Questions de la fiche de classe', () => {
-  test('montrée quand le serveur laisse répondre ; la barre défile à l’horizontale avec ses cinq parties', async () => {
-    const rendu = await ouvrir(UneClasse, { classe: '3-10' });
-    expect(onglets(rendu)).toEqual(['Supports', 'Annonces', 'Élèves', 'Fil', 'Questions']);
-    const barre = rendu.root.findAll((n) => n.props.accessibilityRole === 'tablist' && n.props.horizontal === true);
-    expect(barre.length).toBeGreaterThan(0);
-  });
-
+describe('écran Questions de la classe', () => {
   test.each([
     ['peut_repondre faux', () => Promise.resolve({ peut_publier: true, peut_repondre: false })],
     ['403', () => Promise.reject(ErreurApi(403))],
     ['404', () => Promise.reject(ErreurApi(404))],
-  ])('cachée sans message : %s', async (_, reponseDroits) => {
+  ])('fermé, l’adresse revient à la page de la classe : %s', async (_, reponseDroits) => {
     droits = reponseDroits;
-    const rendu = await ouvrir(UneClasse, { classe: '3-10', partie: 'questions' });
-    expect(onglets(rendu)).not.toContain('Questions');
+    const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
+    expect(renvoi(rendu)).toBe('/classes/3-10');
     expect(client.planner.mock.calls.some(([c]) => c.startsWith(`${BASE}/fils`))).toBe(false);
   });
 
+  test('une panne ne ferme pas l’écran : la phrase et Réessayer', async () => {
+    droits = () => Promise.reject(ErreurApi(500));
+    const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
+    expect(renvoi(rendu)).toBeUndefined();
+    droits = { peut_publier: true, peut_repondre: true };
+    await toucher(rendu, 'Réessayer');
+    expect(texteEcrit(rendu)).toContain('Date du partiel');
+  });
+
   test('la liste lit les fils du cours et du groupe de la classe, et un fil s’ouvre pour répondre', async () => {
-    const rendu = await ouvrir(UneClasse, { classe: '3-10', partie: 'questions' });
+    const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
     expect(client.planner).toHaveBeenCalledWith(`${BASE}/fils`);
     expect(texteEcrit(rendu)).toContain('Date du partiel');
     await toucher(rendu, 'Date du partiel. À répondre, Un étudiant');
@@ -108,7 +110,7 @@ describe('partie Questions de la fiche de classe', () => {
 
   test('filtre Sans réponse envoyé au serveur ; vide et vide filtré ont chacun leur phrase', async () => {
     liste = { fils: [], curseur: null };
-    const rendu = await ouvrir(UneClasse, { classe: '3-10', partie: 'questions' });
+    const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
     expect(texteEcrit(rendu)).toContain(TX.vide);
     await toucher(rendu, 'Sans réponse');
     expect(client.planner).toHaveBeenCalledWith(`${BASE}/fils?filtre=sans_reponse`);
@@ -117,7 +119,7 @@ describe('partie Questions de la fiche de classe', () => {
 
   test('échec de la liste : la phrase du § 12 et Réessayer', async () => {
     liste = () => Promise.reject(ErreurApi(500));
-    const rendu = await ouvrir(UneClasse, { classe: '3-10', partie: 'questions' });
+    const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
     expect(texteEcrit(rendu)).toContain(TX.echec);
     liste = { fils: [QUESTION], curseur: null };
     await toucher(rendu, 'Réessayer');

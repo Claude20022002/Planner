@@ -1,0 +1,281 @@
+// Rôle : page d'une classe de l'enseignant (MOB-25, lot A) : une ligne par partie, son nombre et ce qui attend, la saisie directe, les anciennes adresses ; rien ne défile de côté ni ne recouvre une ligne (défaut vu par le chef le 26 déc.).
+// Repris de MOB-16, lot 1a : « accès perdu » sur 403 et 404 sans Réessayer, et une réponse en retard qui n'écrase pas l'écran.
+import React from 'react';
+import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
+
+const routeur = {};
+const parametres = {};
+jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
+jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn() }));
+jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
+const { act, monter } = doublerEcrans(jest, { routeur, parametres });
+
+const { planner } = require('../src/api/client');
+const { classerLectureClasse, dernierAppel } = require('../src/classes/lecture');
+const { chercherEleves, trierEleves } = require('../src/classes/eleves');
+const { fr } = require('../src/classes/textes');
+const UneClasse = require('../src/app/classes/[classe]/index').default;
+const Etudiants = require('../src/app/classes/[classe]/eleves').default;
+const Supports = require('../src/app/classes/[classe]/supports').default;
+const Annonces = require('../src/app/classes/[classe]/annonces').default;
+const MesClasses = require('../src/app/classes/index').default;
+
+const TX = fr.classes;
+const refus = (statut) => Object.assign(new Error('refus'), { statut });
+const espaceDe = (nom, supports = []) => ({ classe: { nom_cours: 'Algèbre', nom_groupe: nom }, sections: [{ id_section: 1, titre: 'Cours', visible: true, supports }] });
+const fils = (n, etat) => Array.from({ length: n }, (_, i) => ({ id_question: `${etat}${i}`, titre: 'Question', etat }));
+const ELEVES = [
+  { id_user: 1, nom: 'Zerrad', prenom: 'Aya', email: 'aya@exemple.test', telephone: '0600000000' },
+  { id_user: 2, nom: 'Élan', prenom: 'Noé' },
+  { id_user: 3, nom: 'Dupré', prenom: 'Zoé' },
+  { id_user: 4, nom: 'Dupré', prenom: 'Anaïs' },
+];
+
+let reponses;
+const lire = (valeur) => (typeof valeur === 'function' ? valeur() : Promise.resolve(valeur));
+beforeEach(() => {
+  reponses = {
+    espace: espaceDe('G1', [{ id_support: 1, titre: 'Chapitre 1', visible: true, createdAt: '2026-12-20T09:00:00Z' }, { id_support: 2, titre: 'Chapitre 2', visible: false, createdAt: '2026-12-22T09:00:00Z' }]),
+    eleves: { etudiants: ELEVES },
+    annonces: { data: [{ id: 1, titre: 'A', cible: 'Groupe G1', date: '2026-12-24T09:00:00Z' }, { id: 2, titre: 'B', cible: 'Groupe G10', date: '2026-12-25T09:00:00Z' }] },
+    droits: { peut_repondre: true },
+    fils: { fils: [...fils(2, 'a_repondre'), ...fils(4, 'avec_reponse')], curseur: null },
+    sansReponse: { fils: [], curseur: null },
+  };
+  routeur.push.mockClear();
+  planner.mockReset();
+  planner.mockImplementation((chemin) => {
+    if (/^\/classes\/.*\/supports$/.test(chemin)) return lire(reponses.espace);
+    if (chemin.endsWith('/eleves')) return lire(reponses.eleves);
+    if (chemin === '/annonces/envoyees') return lire(reponses.annonces);
+    if (/\/fils\?filtre=sans_reponse/.test(chemin)) return lire(reponses.sansReponse);
+    if (chemin.endsWith('/fils')) return lire(reponses.fils);
+    if (chemin.startsWith('/questions-classe/')) return lire(reponses.droits);
+    if (chemin === '/annonces/cibles') return Promise.resolve({ publics: ['etudiants'], groupes: [{ id: 10, nom: 'G1' }] });
+    return Promise.resolve([]);
+  });
+});
+
+const ouvrir = (Composant, params = {}) => {
+  Object.keys(parametres).forEach((k) => delete parametres[k]);
+  Object.assign(parametres, { classe: '2-10', ...params });
+  return monter(Composant);
+};
+const lignes = (rendu) => parRole(rendu, 'button').map((n) => n.props.accessibilityLabel).filter((l) => l !== 'Retour');
+const renvoi = (rendu) => rendu.root.findAll((n) => n.props.href)[0]?.props.href;
+const toucher = (rendu, libelle) => act(async () => { await bouton(rendu, libelle).props.onPress(); });
+const enAttente = () => {
+  let resoudre;
+  const promesse = new Promise((r) => { resoudre = r; });
+  return { promesse, resoudre };
+};
+
+describe('la page', () => {
+  test('quatre lignes avec leur nombre, la dernière date et ce qui attend, puis les deux ajouts', async () => {
+    const rendu = await ouvrir(UneClasse);
+    expect(lignes(rendu)).toEqual([
+      'Étudiants, 4',
+      'Supports, 2, Dernier ajout le 22 déc.',
+      'Annonces, 1, Dernière le 24 déc.',
+      'Questions, 6, 2 sans réponse',
+      'Ajouter un support',
+      'Ajouter une annonce',
+    ]);
+    expect(texteEcrit(rendu)).toContain('Algèbre');
+    expect(texteEcrit(rendu)).toContain('G1, 4 étudiants');
+  });
+
+  test('chaque ligne ouvre son écran, chaque ajout ouvre la saisie', async () => {
+    const rendu = await ouvrir(UneClasse);
+    for (const libelle of lignes(rendu)) await toucher(rendu, libelle);
+    expect(routeur.push.mock.calls.map(([chemin]) => chemin)).toEqual([
+      '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/classes/2-10/questions',
+      '/classes/2-10/supports?ecrire=1', '/classes/2-10/annonces?ecrire=1',
+    ]);
+  });
+
+  test('plus d’une page de questions : le nombre est un minimum, et les sans réponse sont comptées à part', async () => {
+    reponses.fils = { fils: fils(20, 'avec_reponse'), curseur: 'suite' };
+    reponses.sansReponse = { fils: fils(3, 'a_repondre'), curseur: null };
+    expect(lignes(await ouvrir(UneClasse))).toContain('Questions, 20+, 3 sans réponse');
+    reponses.sansReponse = { fils: fils(20, 'a_repondre'), curseur: 'suite' };
+    expect(lignes(await ouvrir(UneClasse))).toContain('Questions, 20+, Plus de 20 sans réponse');
+  });
+
+  test.each([['peut_repondre faux', { peut_repondre: false }], ['403', () => Promise.reject(refus(403))], ['404', () => Promise.reject(refus(404))], ['une panne', () => Promise.reject(refus(500))]])(
+    'pas de ligne Questions, sans message : %s', async (_, droits) => {
+      reponses.droits = droits;
+      const rendu = await ouvrir(UneClasse);
+      expect(lignes(rendu).some((l) => l.startsWith('Questions'))).toBe(false);
+      expect(lignes(rendu)).toContain('Étudiants, 4');
+    },
+  );
+
+  test('un nombre illisible laisse sa ligne, sans nombre, et ne ferme pas la page', async () => {
+    reponses.eleves = () => Promise.reject(refus(500));
+    reponses.annonces = () => Promise.reject(refus(500));
+    reponses.fils = () => Promise.reject(refus(500));
+    expect(lignes(await ouvrir(UneClasse)).slice(0, 4)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Questions']);
+  });
+
+  test('ouverte sans page derrière elle, le retour mène à Mes classes', async () => {
+    routeur.canGoBack = () => false;
+    const rendu = await ouvrir(UneClasse);
+    await toucher(rendu, 'Retour');
+    routeur.canGoBack = () => true;
+    expect(routeur.replace).toHaveBeenLastCalledWith('/classes');
+  });
+});
+
+// Le défaut du 26 décembre : la barre de parties défilait de côté, se comprimait, et la liste passait dessus.
+describe('rien ne se recouvre', () => {
+  const RECOUVRE = /(^|\s)(absolute|-m[trblxyse]?-\S+|h-\d+|h-\[\S+|max-h-\S+|overflow-hidden)(?=\s|$)/;
+  const natifs = (rendu) => rendu.root.findAll((n) => typeof n.type === 'string');
+  test.each([['la page', () => UneClasse], ['les étudiants', () => Etudiants], ['les supports', () => Supports], ['les annonces', () => Annonces]])('%s', async (_, ecran) => {
+    const rendu = await ouvrir(ecran());
+    expect(rendu.root.findAll((n) => n.props.horizontal === true)).toHaveLength(0);
+    expect(parRole(rendu, 'tablist')).toHaveLength(0);
+    // Une ligne, un champ ou un bouton grandit avec son texte : hauteur minimale, jamais fixe, et aucune place hors du flux
+    const zones = natifs(rendu).filter((n) => /min-h-/.test(n.props.className ?? ''));
+    expect(zones.length).toBeGreaterThan(0);
+    for (const zone of zones) expect(zone.props.className).not.toMatch(RECOUVRE);
+    expect(natifs(rendu).some((n) => [n.props.style].flat(3).some((s) => s?.position === 'absolute'))).toBe(false);
+  });
+
+  test('les deux ajouts passent l’un sous l’autre quand le texte agrandi ne tient plus', async () => {
+    const rendu = await ouvrir(UneClasse);
+    const rangees = rendu.root.findAll((n) => typeof n.type === 'string' && /flex-row/.test(n.props.className ?? '') && n.findAll((x) => x.props.accessibilityLabel === TX.ajouterAnnonce).length > 0 && n.findAll((x) => x.props.accessibilityLabel === TX.ajouter).length > 0);
+    expect(rangees.at(-1).props.className).toContain('flex-wrap');
+  });
+});
+
+describe('anciennes adresses', () => {
+  test.each([
+    ['fil', undefined, '/classes/2-10/supports'],
+    ['supports', undefined, '/classes/2-10/supports'],
+    ['eleves', undefined, '/classes/2-10/eleves'],
+    ['questions', undefined, '/classes/2-10/questions'],
+    ['annonces', '1', '/classes/2-10/annonces?ecrire=1'],
+  ])('partie=%s, ecrire=%s', async (partie, ecrire, attendu) => {
+    expect(renvoi(await ouvrir(UneClasse, { partie, ecrire }))).toBe(attendu);
+  });
+
+  test.each(['devoirs', 'inconnue', 'constructor'])('partie=%s, fermée ou inconnue : la page de la classe', async (partie) => {
+    const rendu = await ouvrir(UneClasse, { partie });
+    expect(renvoi(rendu)).toBeUndefined();
+    expect(lignes(rendu)).toContain('Étudiants, 4');
+  });
+});
+
+describe('les étudiants', () => {
+  test('triés par nom de famille puis prénom, sans courriel ni téléphone', async () => {
+    const rendu = await ouvrir(Etudiants);
+    const noms = rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessible && n.props.accessibilityLabel).map((n) => n.props.accessibilityLabel).filter((l) => /Zerrad|Élan|Dupré/.test(l));
+    expect(noms).toEqual(['Dupré Anaïs', 'Dupré Zoé', 'Élan Noé', 'Zerrad Aya']);
+    expect(JSON.stringify(rendu.toJSON())).not.toMatch(/exemple\.test|0600000000/);
+  });
+
+  test('la recherche ignore accents, capitales et ordre ; sans résultat, elle le dit et s’efface', async () => {
+    expect(chercherEleves(trierEleves(ELEVES), 'elan').map((e) => e.id_user)).toEqual([2]);
+    expect(chercherEleves(ELEVES, ' zoe  DUPRE ').map((e) => e.id_user)).toEqual([3]);
+    expect(chercherEleves(ELEVES, '  ')).toHaveLength(4);
+    const rendu = await ouvrir(Etudiants);
+    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.chercherNom)[0];
+    await act(async () => champ().props.onChangeText('personne'));
+    expect(texteEcrit(rendu)).toContain(TX.aucunNom);
+    expect(texteEcrit(rendu)).not.toContain('Zerrad');
+    await toucher(rendu, TX.effacerRecherche);
+    expect(texteEcrit(rendu)).toContain('Zerrad');
+  });
+
+  test('classe sans étudiant', async () => {
+    reponses.eleves = { etudiants: [] };
+    expect(texteEcrit(await ouvrir(Etudiants))).toContain('Aucun étudiant dans ce groupe.');
+  });
+});
+
+describe('la saisie directe', () => {
+  test('« Un support » ouvre le choix entre fichier et lien ; sans le demander, il reste fermé', async () => {
+    expect(bouton(await ouvrir(Supports, { ecrire: '1' }), TX.lien)).toBeTruthy();
+    expect(bouton(await ouvrir(Supports), TX.lien)).toBeFalsy();
+  });
+
+  test('une relecture manquée garde la saisie et propose Réessayer', async () => {
+    const rendu = await ouvrir(Supports, { ecrire: '1' });
+    await toucher(rendu, TX.lien);
+    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreLien)[0];
+    await act(async () => champ().props.onChangeText('Cours en ligne'));
+    reponses.espace = () => Promise.reject(Object.assign(new Error('réseau'), { code: 'RESEAU' }));
+    const relire = rendu.root.findAll((n) => typeof n.props.onReessayer === 'function')[0].props.onReessayer;
+    await act(async () => { await relire(); });
+    expect(texteEcrit(rendu)).toContain(TX.classeHorsLigne);
+    expect(bouton(rendu, 'Réessayer')).toBeTruthy();
+    expect(champ().props.value).toBe('Cours en ligne');
+  });
+});
+
+describe('lecture de la classe', () => {
+  test('403 et 404 disent « accès perdu » ; le reste suit classerLecture', () => {
+    expect(classerLectureClasse(refus(403))).toBe('accesPerdu');
+    expect(classerLectureClasse(refus(404))).toBe('accesPerdu');
+    expect(classerLectureClasse({ code: 'RESEAU' })).toBe('horsLigne');
+    expect(classerLectureClasse(refus(500))).toBe('echec');
+    expect(classerLectureClasse(null)).toBeNull();
+  });
+
+  test('dernierAppel : seul le dernier numéro est le dernier', () => {
+    const appels = dernierAppel();
+    const premier = appels.lancer();
+    const second = appels.lancer();
+    expect(appels.estDernier(premier)).toBe(false);
+    expect(appels.estDernier(second)).toBe(true);
+  });
+
+  test.each([403, 404])('un %i dit « accès perdu », sans Réessayer ni ligne', async (statut) => {
+    reponses.espace = () => Promise.reject(refus(statut));
+    const rendu = await ouvrir(UneClasse);
+    expect(texteEcrit(rendu)).toContain(TX.accesPerdu);
+    expect(lignes(rendu)).toEqual([]);
+  });
+
+  test('une adresse illisible le dit, sans rien demander au serveur', async () => {
+    const rendu = await ouvrir(UneClasse, { classe: 'abc' });
+    expect(texteEcrit(rendu)).toContain(TX.introuvable);
+    expect(planner).not.toHaveBeenCalled();
+  });
+
+  test('une réponse en retard (classe quittée) n’écrase pas la classe affichée', async () => {
+    const lente = enAttente();
+    planner.mockImplementation((chemin) => {
+      if (chemin === '/classes/2/10/supports') return lente.promesse;
+      if (chemin === '/classes/2/20/supports') return Promise.resolve(espaceDe('G2'));
+      return Promise.reject(refus(500));
+    });
+    const rendu = await ouvrir(UneClasse);
+    parametres.classe = '2-20';
+    await act(async () => { rendu.update(<UneClasse />); });
+    expect(texteEcrit(rendu)).toContain('G2');
+    await act(async () => { lente.resoudre(espaceDe('G1')); });
+    expect(texteEcrit(rendu)).toContain('G2');
+    expect(texteEcrit(rendu)).not.toContain('G1');
+  });
+});
+
+test('Mes classes : une liste en retard n’écrase pas le rechargement plus récent', async () => {
+  const lente = enAttente();
+  const listes = [lente.promesse, Promise.resolve([{ id_cours: 2, id_groupe: 20, nom_cours: 'Algèbre', nom_groupe: 'Récent' }])];
+  planner.mockImplementation((chemin) => (chemin === '/enseignants/mes-classes' ? listes.shift() : Promise.resolve(espaceDe('Récent'))));
+  // Le dernier rappel de useFocusEffect : le relancer simule un retour sur l'écran
+  const navigation = require('expo-router');
+  const dorigine = navigation.useFocusEffect;
+  let revenir;
+  navigation.useFocusEffect = (effet) => { revenir = effet; dorigine(effet); };
+  const rendu = await monter(MesClasses);
+  // Un second chargement part avant la fin du premier
+  await act(async () => { revenir(); });
+  navigation.useFocusEffect = dorigine;
+  expect(texteEcrit(rendu)).toContain('Récent');
+  await act(async () => { lente.resoudre([{ id_cours: 2, id_groupe: 10, nom_cours: 'Algèbre', nom_groupe: 'Ancien' }]); });
+  expect(texteEcrit(rendu)).toContain('Récent');
+  expect(texteEcrit(rendu)).not.toContain('Ancien');
+});

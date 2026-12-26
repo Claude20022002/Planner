@@ -19,7 +19,7 @@ jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn()
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
-const UneClasse = require('../src/app/classes/[classe]').default;
+const AnnoncesDeLaClasse = require('../src/app/classes/[classe]/annonces').default;
 const { fr } = require('../src/classes/textes');
 const { retrouverPublication, groupePublie } = require('../src/classes/cibles');
 
@@ -50,10 +50,10 @@ const bouton = (rendu, libelle) => {
 const champ = (rendu, libelle) => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === libelle)[0];
 const appels = (chemin, methode) => client.planner.mock.calls.filter(([c, o]) => c === chemin && (!methode || o?.method === methode));
 
-const ouvrirAnnonces = async (params = { partie: 'annonces' }) => {
+const ouvrirAnnonces = async (params = {}) => {
   Object.keys(parametres).forEach((k) => delete parametres[k]);
   Object.assign(parametres, { classe: '3-10', ...params });
-  return monter(UneClasse);
+  return monter(AnnoncesDeLaClasse);
 };
 const ecrire = async (rendu, titre, corps) => {
   await act(async () => champ(rendu, TX.titreAnnonce).props.onChangeText(titre));
@@ -94,10 +94,12 @@ describe('cibles du serveur', () => {
     ];
     expect(retrouverPublication(liste, { titre: 'Salle', nomGroupe: 'TD1 serveur', maintenant })?.id).toBe(3);
     expect(retrouverPublication(liste, { titre: 'Autre', nomGroupe: 'TD1 serveur', maintenant })).toBeNull();
+    // La même annonce, publiée à l'instant pour un groupe dont le nom commence pareil
+    expect(retrouverPublication([{ ...liste[2], cible: 'Groupe TD10' }], { titre: 'Salle', nomGroupe: 'TD1', maintenant })).toBeNull();
   });
 });
 
-describe('onglet Annonces', () => {
+describe('écran Annonces', () => {
   test('le formulaire confirme le public avec le nom du groupe donné par le serveur, puis publie et montre le reçu', async () => {
     const rendu = await ouvrirAnnonces();
     await ouvrirFormulaire(rendu);
@@ -166,11 +168,18 @@ describe('onglet Annonces', () => {
     expect(appels('/annonces', 'POST')).toHaveLength(2);
   });
 
-  test('?partie=annonces&ecrire=1 : la fiche s’ouvre sur Annonces, formulaire ouvert ; sans paramètre : Supports', async () => {
-    const directe = await ouvrirAnnonces({ partie: 'annonces', ecrire: '1' });
+  test('?ecrire=1 : le formulaire est ouvert ; sans paramètre : le bouton', async () => {
+    const directe = await ouvrirAnnonces({ ecrire: '1' });
     expect(champ(directe, TX.titreAnnonce)).toBeDefined();
-    const normale = await ouvrirAnnonces({});
+    const normale = await ouvrirAnnonces();
     expect(champ(normale, TX.titreAnnonce)).toBeUndefined();
-    expect(bouton(normale, TX.nouvelleAnnonce)).toBeUndefined();
+    expect(bouton(normale, TX.nouvelleAnnonce)).toBeDefined();
+  });
+
+  test('la liste ne prend pas les annonces d’un groupe dont le nom commence pareil', async () => {
+    envoyees = [{ id: 1, titre: 'Pour TD1', cible: 'Groupe TD1', date: '2026-12-01T08:00:00Z' }, { id: 2, titre: 'Pour TD10', cible: 'Groupe TD10', date: '2026-12-01T08:00:00Z' }];
+    const rendu = await ouvrirAnnonces();
+    expect(texteEcrit(rendu)).toContain('Pour TD1');
+    expect(texteEcrit(rendu)).not.toContain('Pour TD10');
   });
 });

@@ -22,7 +22,8 @@ const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
 const Picker = require('expo-document-picker');
-const UneClasse = require('../src/app/classes/[classe]').default;
+const UneClasse = require('../src/app/classes/[classe]/index').default;
+const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { verifierEcheance, HEURES } = require('../src/enseignant/choixDate');
@@ -83,8 +84,8 @@ const postes = () => client.planner.mock.calls.filter(([c, o]) => c === '/devoir
 
 const ouvrirDevoirs = async () => {
   Object.keys(parametres).forEach((k) => delete parametres[k]);
-  Object.assign(parametres, { classe: '3-10', partie: 'devoirs' });
-  return monter(UneClasse);
+  Object.assign(parametres, { classe: '3-10' });
+  return monter(DevoirsClasse);
 };
 const remplir = async (rendu, { titre = 'TP réseaux', jour = JOUR } = {}) => {
   await appuyer(rendu, TX.donner);
@@ -120,10 +121,16 @@ describe('échéance', () => {
 });
 
 describe('partie Devoirs de la classe', () => {
-  test('la pastille paraît et la liste ne garde que les devoirs de ce groupe', async () => {
+  test('la page de la classe a une ligne « Devoirs » avec leur nombre, qui ouvre leur écran', async () => {
+    Object.keys(parametres).forEach((k) => delete parametres[k]);
+    Object.assign(parametres, { classe: '3-10' });
+    const rendu = await monter(UneClasse);
+    await appuyer(rendu, `${TX.partie}, 1`);
+    expect(routeur.push).toHaveBeenCalledWith('/classes/3-10/devoirs');
+  });
+
+  test('la liste ne garde que les devoirs de ce groupe', async () => {
     const rendu = await ouvrirDevoirs();
-    const onglets = rendu.root.findAll((n) => n.props.accessibilityRole === 'tab' && typeof n.props.onPress === 'function').map((n) => n.props.accessibilityLabel);
-    expect(onglets).toContain(TX.partie);
     const texte = texteEcrit(rendu);
     expect(texte).toContain('TP réseaux');
     expect(texte).not.toContain('Autre groupe');
