@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Fait par | Claude (Opus 5.5), dans Cursor |
+| Fait par | Claude (Opus 5.5), dans Cursor ; reprise sur la branche neuve le 26 déc. par Claude (Opus 5.6) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-16-5-devoirs-projets` (et `..\travaux-planner\mob-16-5a-correctif` pour le correctif de #691) |
-| Dernier commit | `5e4596ab9` (avant reprise sur la branche neuve) |
+| Dernier commit | `64d0500c2`, puis le commit qui complète cette fiche |
 
 ## Objectif de la session
 
@@ -21,7 +21,7 @@ Avenant court [mob-16-5-devoirs-projets.md](../conception/application/mob-16-5-d
 
 Écarts avec l'avenant, tous acceptés par la coordination :
 
-- **Choix de la date.** Le formulaire du devoir reprend `ChampDate` (existant) avec un `Choix` d'heures, sans nouveau sélecteur. Le tableau des fichiers de l'avenant cite un sélecteur neuf : à corriger à la prochaine retouche de l'avenant.
+- **Choix de la date.** Le formulaire du devoir reprend `ChampDate` (existant) avec un `Choix` d'heures, sans nouveau sélecteur. Le tableau des fichiers de l'avenant est corrigé (26 déc.).
 - **`mobile/src/enseignant/choixDate.js`**, hors des dossiers listés : heures par demi-heure plus 23:59, et `verifierEcheance` (date exigée, pas dans le passé, au plus 365 jours). La coordination l'a accepté.
 - **Copie d'un étudiant.** Elle ne s'ouvre jamais dans le navigateur. Elle passe par l'aperçu commun, avec la source `devoir-copie-etudiant`, dans le dossier isolé (correction de relecture du 5b).
 - **Livrable d'un projet.** Il passe par la source `projet-rendu` de l'aperçu, accordée par la coordination. Le `.part` et le `.reprise.json` sont effacés à la fin, réussite ou échec : un rendu n'est donc jamais repris après une coupure. Un rendu de type lien ne s'ouvre que pour une adresse `https://`, même en développement.
@@ -41,6 +41,23 @@ Avenant court [mob-16-5-devoirs-projets.md](../conception/application/mob-16-5-d
 | `5e4596ab9` | Test : les noms effacés sont bien ceux qu'écrit le moteur `documents/fichiers.js` (réserve de la coordination). |
 
 Correctif à part, dans `..\travaux-planner\mob-16-5a-correctif` (branche `fix/mob-16-5a-quand`, `70771a11c`). `PartieDevoirs` écrit l'échéance avec `jourEtHeure` (la suite `quand` échouait sur #691). La coordination l'a poussé en avance rapide sur #691.
+
+### Reprise du 26 décembre
+
+#691 est sur `main` (`a613c75af`). La branche `feat/mob-16-5b-copies-projets` part de ce commit. Six commits y sont repris par cherry-pick :
+
+| Ancien | Nouveau | Conflit |
+|---|---|---|
+| `219b7744d` | `f626e5988` | aucun |
+| `4a5486ff0` | `37a4cf31b` | aucun |
+| `619276eec` | `7a56b5833` | `i18n.js`, `rubriquesEnseignant.js`, `rubriques-enseignant.test.js` : les deux côtés gardés |
+| `bc8cf9179` | `5b18d10e7` | aucun |
+| `5e4596ab9` | `e0696e977` | aucun |
+| `0ee8c6af6` | `64d0500c2` | `MOB-application.md` : les deux côtés gardés |
+
+- Ordre des tuiles de « Enseigner » après la reprise : Mes classes, Quiz et jeux, Mes quiz, Formulaires, **Mes projets**. L'ordre entre les tuiles de L5 et « Mes projets » vient de la résolution du conflit.
+- Les fichiers propres aux lots sont identiques à ceux que la coordination a relus. Seul `app/classes/[classe].jsx` diffère de l'ancienne branche, par ce que `main` y a ajouté.
+- Documentation : tableau des fichiers de l'avenant (`ChampDate` repris, `choixDate.js`, fichiers créés qui manquaient), ligne du module.
 
 Fichiers écrits hors des dossiers de la mission, tous accordés par la coordination :
 
@@ -66,7 +83,8 @@ Lancés avec `node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js --r
 - **Source `projet-rendu`** : 6 tests passent, dont 2 qui échouent sans la source (vérifié en remettant `apercu.jsx` à l'état commité). Ils passent aussi avec les 8 suites de règles, apercu, apercu-projet-reseau et devoirs-copie-apercu : 65/65.
 - **Délais dépassés** : sous la charge du poste, quelques premiers montages ont dépassé leur délai (classes-fil, couleurs-etat-ecrans, alertes-ecran, annonce-affiche, projets-enseignant). Ces suites passent quand on les relance seules.
 - **Lint** : propre sur tous les fichiers source.
-- **Pas encore fait** : la suite complète de Jest, et la recette sur l'émulateur (en attente du verrou, inscrite depuis 12 h 27).
+- **Reprise du 26 déc.** (sur `64d0500c2`, `--runInBand`) : 28 suites, 200 tests, tout passe du premier coup, sans délai dépassé. Elles couvrent devoirs, projets, aperçu, rubriques, classes-fil et les sept suites de règles (couleurs-etat, appuiPlacement, quand, echelle, textes-unslop, textes-humains, proprietes-logiques). `node scripts/verifier-neutre.mjs` : aucun nom d'école en dur.
+- **Pas encore fait** : la suite complète de Jest (laissée à la CI de la PR), et la recette sur l'émulateur (R2, au signal de la coordination).
 
 ## Questions
 
@@ -78,27 +96,24 @@ Lancés avec `node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js --r
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) :
-  - MOB-16 lot 5a : à fusionner, sur #691 (5a et son correctif).
-  - MOB-16 lot 5b : codé, relu par la coordination ; recette à faire.
-  - MOB-23 lot 4 : codé, relu par la coordination ; recette à faire.
+  - MOB-16 lot 5a : fusionné (#691, `a613c75af`).
+  - MOB-16 lot 5b : codé, relu, repris sur `feat/mob-16-5b-copies-projets` ; PR à ouvrir, recette à faire.
+  - MOB-23 lot 4 : même branche, même état.
 - Chantier MOB : la recette des lots 5a, 5b et 4 sur l'émulateur reste à faire.
-- Danger : la branche locale `feat/mob-16-5-devoirs-projets` porte le nom de #691. Elle ne doit jamais être poussée, sinon 5b et les projets entreraient dans #691.
+- Danger : l'ancienne branche locale `feat/mob-16-5-devoirs-projets` est gardée et ne doit jamais être poussée (nom de #691, déjà fusionnée).
 
 ## Reste à faire, dans l'ordre
 
-1. Attendre le message de la coordination annonçant la fusion de #691.
-2. Créer `feat/mob-16-5b-copies-projets` depuis `main` et y reprendre par cherry-pick, dans l'ordre : `219b7744d`, `4a5486ff0`, `619276eec`, `bc8cf9179`, `5e4596ab9`, puis le commit de cette fiche. Sur `i18n.js`, garder les deux côtés.
-3. Relancer les 8 suites de règles et les suites devoirs, projets et aperçu, puis envoyer le SHA à la coordination.
-4. Recette sur l'émulateur, sous le verrou :
-   - `DEVOIRS_FICHIER_ACTIFS` allumé dans le dossier seulement ;
+1. La coordination relit le SHA, pousse et ouvre la PR.
+2. Recette R2 sur l'émulateur, **sur son signal seulement**, d'après `docs/plan/missions/mob-recettes-emulateur.md` (branche `doc/coordination-cursor-2026-12-24`) :
+   - `DEVOIRS_FICHIER_ACTIFS` allumé dans le dossier seulement, jamais commité ;
    - captures à 320 dp et à 200 % ;
-   - retirer ma ligne de `..\travaux-planner\verrou-tests.txt` en rendant.
-5. Retirer le dossier `mob-16-5a-correctif` : d'abord la jonction `mobile\node_modules`, puis `git worktree remove`.
-6. Corriger le tableau des fichiers de l'avenant (`ChampDate` repris, `choixDate.js`).
+   - retirer ma seule ligne de `..\travaux-planner\verrou-tests.txt` en rendant.
+3. Retirer le dossier `mob-16-5a-correctif` : d'abord la jonction `mobile\node_modules`, puis `git worktree remove`.
 
 ## Commandes pour le chef de projet
 
-Après la reprise sur la branche neuve, et seulement après la relecture de la coordination :
+La coordination s'en charge après sa relecture ; sinon :
 
 ```powershell
 git -C "..\travaux-planner\mob-16-5-devoirs-projets" push -u origin feat/mob-16-5b-copies-projets
@@ -111,12 +126,13 @@ Ne pas pousser `feat/mob-16-5-devoirs-projets` depuis ce dossier.
 
 ```text
 Tu reprends MOB-16 lot 5b et MOB-23 lot 4 (copies et notes des devoirs, projets de filière de l'enseignant) du chantier MOB,
-sur la branche feat/mob-16-5b-copies-projets (à créer depuis main après la fusion de #691 si ce n'est pas fait),
+sur la branche feat/mob-16-5b-copies-projets (créée depuis main à a613c75af, après la fusion de #691),
 dans le dossier ..\travaux-planner\mob-16-5-devoirs-projets.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, la mission docs/plan/missions/mob-16-l5-devoirs-projets.md,
 l'avenant docs/conception/application/mob-16-5-devoirs-projets.md et cette fiche (docs/sessions/2026-12-25-feat-mob-16-5b-copies-projets.md).
-Fait : 5a (sur #691), 5b, projets, sources d'aperçu devoir-copie-etudiant et projet-rendu ; tout est relu et accepté par la coordination.
-Reste : cherry-pick des 5 commits et de la fiche sur la branche neuve ; recette sur l'émulateur sous le verrou (interrupteur allumé dans le dossier seulement, jamais commité) ; retrait du dossier mob-16-5a-correctif ; tableau des fichiers de l'avenant.
+Fait : 5a (fusionné, #691), 5b, projets, sources d'aperçu devoir-copie-etudiant et projet-rendu ; tout est relu et accepté par la coordination.
+Les commits sont repris sur la branche neuve et l'avenant est corrigé.
+Reste : PR ouverte par la coordination ; recette R2 sur l'émulateur, à son signal, sous le verrou (interrupteur allumé dans le dossier seulement, jamais commité) ; retrait du dossier mob-16-5a-correctif.
 Questions en attente : commenter un livrable (pas de route du serveur, au chef).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur ;
