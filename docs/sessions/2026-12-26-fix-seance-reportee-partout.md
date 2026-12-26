@@ -41,19 +41,25 @@ Inchangés : les valeurs en base (`annule`, `a_reprogrammer`, `reporte`) et `STA
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | L'arabe du studio (« مؤجلة، التاريخ لاحقًا ») est-il juste ? | | à faire relire par une personne arabophone |
+| 2 | Le bandeau « aujourd'hui / demain » du téléphone perd ces avis (voir ci-dessous). Corriger `mobile/src/alertes/bandeau.js` sur cette branche ? Proposition : oui, une ligne et un test | | **à trancher avant le push** |
+
+**Défaut trouvé à la relecture du code (non essayé).** Trois avis ont un lien sans date et un message avec une date ISO : séance retirée à la main (`affectationController.js`), journée sans cours (`imprevus.js`), enseignant désactivé (`desactivation.js`). Sous le titre « Séance annulée », le bandeau lisait cette date. Sous « Séance reportée », il ne cherche que la forme « « Cours » du mardi 15 décembre 2026 est reportée » : il ne trouve rien et l'avis n'apparaît plus dans le bandeau (il reste dans la liste des alertes). Correction proposée : `dateOrigine ?? JOUR_ISO_DU_MESSAGE.exec(message)?.[1]` pour le type `report`. Un lien daté côté serveur marcherait aussi, mais changerait la page ouverte par l'enseignant. #701 ne touche pas ce fichier.
 
 ## État laissé
 
-- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, à passer en CI.
+- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé sauf le bandeau du téléphone (question 2), puis à passer en CI.
 - Les notifications déjà envoyées gardent « Séance annulée » : seules les nouvelles changent.
 
 ## Reste à faire, dans l'ordre
 
-1. Fusionner #701, puis pousser cette branche et lire la CI.
-2. Regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre.
-3. Après les deux fusions, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
+1. Trancher la question 2 et corriger le bandeau, avec son test de régression.
+2. Fusionner #701, puis pousser cette branche et lire la CI.
+3. Regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre.
+4. Après les deux fusions, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
 
 ## Commandes pour le chef de projet
+
+Après la réponse à la question 2.
 
 ```powershell
 git -C "..\travaux-planner\fix-seance-reportee-partout" push -u origin fix/seance-reportee-partout
@@ -69,8 +75,8 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/planning/seance-reportee-partout.md et cette fiche
 (docs/sessions/2026-12-26-fix-seance-reportee-partout.md).
 Fait : textes, aspect gris, tests écrits, catalogue du moteur.
-Reste : lire la CI et corriger ce qu'elle montre (aucun test n'a tourné sur le poste), puis regarder les écrans.
-Questions en attente : relecture de l'arabe du studio.
+Reste : le bandeau du téléphone (question 2), puis lire la CI et corriger ce qu'elle montre (aucun test n'a tourné sur le poste), puis regarder les écrans.
+Questions en attente : question 2 (bandeau du téléphone) ; relecture de l'arabe du studio.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
