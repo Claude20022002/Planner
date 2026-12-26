@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENS · Vue d’ensemble · Espace enseignant · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Espace enseignant</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Espace enseignant</h1>
+      <p class="qui">Inès Caron · ENS</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Inès Caron arrive pour sa journée : où elle enseigne, l’appel, ses groupes, ce qui est en retard, ses heures.</p>
+      <ul>
+        <li>Savoir où, avec qui, à quelle heure → Aujourd’hui</li>
+        <li>Faire l’appel de la séance en cours → action principale</li>
+        <li>Retrouver ses groupes → Mes groupes</li>
+        <li>Rattraper ce qui est en retard → À faire</li>
+        <li>Compter ses heures → Mon service du mois</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#jour">Faire l’appel</a>
+      <a class="bouton bouton-ligne" href="#jour">Voir la semaine</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
+        <h2 id="t-jour">Aujourd’hui</h2>
+        <p class="periode">Où suis-je, avec qui, à quelle heure ? · jeudi 15 octobre</p>
+        <ul class="liste">
+          <li><div><strong>8 h 30 · Bases de données · groupe A1</strong><div class="meta">Salle A04 · en cours</div></div><span class="pastille pastille-attente">Appel à faire</span></li>
+          <li><div><strong>14 h 00 · Algorithmique · groupe B2</strong><div class="meta">Salle B12</div></div><span class="pastille pastille-info">Planifiée</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-groupes" id="groupes">
+        <h2 id="t-groupes">Mes groupes</h2>
+        <p class="periode">Quels groupes ai-je ?</p>
+        <ul class="liste">
+          <li><div><strong>Groupe A1 · Bases de données</strong><div class="meta">34 étudiants</div></div></li>
+          <li><div><strong>Groupe B2 · Algorithmique</strong><div class="meta">28 étudiants</div></div></li>
+        </ul>
+        <p><a href="#groupes">Ouvrir mes groupes</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-afaire" id="afaire">
+        <h2 id="t-afaire">À faire</h2>
+        <p class="periode">Qu’ai-je en retard ?</p>
+        <ul class="liste">
+          <li><div><strong>Une proposition de report à confirmer</strong><div class="meta">Algorithmique · groupe B2 · vendredi</div></div><span class="pastille pastille-attente">Report</span></li>
+          <li><div><strong>Disponibilités du semestre à renseigner</strong></div><span class="pastille pastille-attente">Disponibilités</span></li>
+          <li><div><strong>Surveillance mardi 20 octobre, 9 h</strong><div class="meta">Amphi 1</div></div><span class="pastille pastille-info">Surveillance</span></li>
+        </ul>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-service" id="service">
+        <h2 id="t-service">Mon service du mois</h2>
+        <p class="periode">Combien d’heures ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>24 h</b><span>faites</span></div>
+          <div class="chiffre"><b>36 h</b><span>prévues</span></div>
+        </div>
+        <p><a href="#service">Ouvrir mon service</a></p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

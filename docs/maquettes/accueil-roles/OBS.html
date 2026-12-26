@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OBS · Vue d’ensemble · Observation · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Observation</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Observation</h1>
+      <p class="qui">Hélène Aubry · OBS · Licence Informatique · accès jusqu’au 30 novembre</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Hélène Aubry lit, sans rien modifier, et sans aucun nom d’étudiant.</p>
+      <ul>
+        <li>Savoir sur quoi elle peut regarder, et jusqu’à quand → Votre accès, et le bandeau permanent (Q16)</li>
+        <li>Lire les volumes par filière → Enseignements</li>
+        <li>Savoir si les heures prévues sont faites → Heures réalisées</li>
+        <li>Lire les supports des cours → Supports (en attente du chef)</li>
+        <li>Ouvrir l’emploi du temps → lien (pas de bouton plein : RI-01)</li>
+      </ul>
+    </aside>
+    <p class="bandeau-portee" role="status"><strong>Lecture seule · Portée : Licence Informatique · Votre accès prend fin le 30 novembre.</strong> Aucun nom d’étudiant n’est affiché.</p>
+    <div class="actions">
+      <a class="bouton bouton-texte" href="#enseignements">Ouvrir l’emploi du temps</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc bloc-large" aria-labelledby="t-acces">
+        <h2 id="t-acces">Votre accès</h2>
+        <p class="periode">Sur quoi puis-je regarder, jusqu’à quand ?</p>
+        <ul class="liste">
+          <li><div><strong>Licence Informatique, tous niveaux</strong><div class="meta">Emploi du temps, enseignements, heures réalisées, statistiques</div></div><span class="pastille pastille-info">Portée</span></li>
+          <li><div><strong>30 novembre</strong><div class="meta">Passé cette date, l’accès se ferme</div></div><span class="pastille pastille-info">Fin</span></li>
+          <li><div><strong>Les noms des étudiants</strong><div class="meta">Aucune page ne les affiche</div></div><span class="pastille pastille-info">Masqué</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-heures">
+        <h2 id="t-heures">Heures réalisées</h2>
+        <p class="periode">Les heures prévues sont-elles faites ? · cette semaine, totaux de la portée</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>86 h</b><span>prévues</span></div>
+          <div class="chiffre"><b>64 h</b><span>réalisées</span></div>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-ens" id="enseignements">
+        <h2 id="t-ens">Enseignements</h2>
+        <p class="periode">Quels volumes par filière ?</p>
+        <ul class="liste">
+          <li><div><strong>Licence Informatique, première année</strong><div class="meta">9 enseignements · 412 h</div></div></li>
+          <li><div><strong>Licence Informatique, deuxième année</strong><div class="meta">8 enseignements · 376 h</div></div></li>
+        </ul>
+        <p><a href="#enseignements">Ouvrir les enseignements</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-vol">
+        <h2 id="t-vol">Supports des cours</h2>
+        <p class="periode">Nouveaux dans la portée</p>
+        <p class="meta"><strong>En attente du chef</strong> (point 4 de l’équipe 5) : ce bloc reste tel quel jusqu’à sa réponse.</p>
+        <div class="vide">
+          <p>Aucun support nouveau cette semaine.</p>
+          <p>Les supports déjà déposés restent lisibles dans chaque cours.</p>
+        </div>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

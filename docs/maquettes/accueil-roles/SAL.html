@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAL · Vue d’ensemble · Salles · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Salles</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Salles</h1>
+      <p class="qui">Paul Rivière · SAL</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Paul Rivière tient les salles : ce qui casse aujourd’hui, ce qui est réservé, ce qui est occupé.</p>
+      <ul>
+        <li>Répondre aux demandes de réservation → Réservations à traiter</li>
+        <li>Repérer les salles saturées ou vides → Occupation cette semaine</li>
+        <li>Savoir quelles salles ne sont pas utilisables → Salles indisponibles</li>
+        <li>Ouvrir les réservations → lien (pas de bouton plein : RI-01)</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-texte" href="#resa">Ouvrir les réservations</a>
+      <a class="bouton bouton-texte" href="#indispo">Déclarer une indisponibilité</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-resa" id="resa">
+        <h2 id="t-resa">Réservations à traiter</h2>
+        <p class="periode">Qui attend une réponse ?</p>
+        <ul class="liste">
+          <li><div><strong>Salle B03 · vendredi 14 h</strong><div class="meta">Demandée par un enseignant</div></div><span class="pastille pastille-attente">En attente</span></li>
+          <li><div><strong>Amphi 1 · samedi 9 h</strong><div class="meta">Demandée par le secrétariat</div></div><span class="pastille pastille-attente">En attente</span></li>
+        </ul>
+        <p><a href="#resa">Ouvrir les réservations</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-occupation" id="occupation">
+        <h2 id="t-occupation">Occupation cette semaine</h2>
+        <p class="periode">Quelles salles sont saturées ou vides ? · semaine du 12 au 16 octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>64 %</b><span>occupation moyenne</span></div>
+          <div class="chiffre"><b>3</b><span>salles presque pleines</span></div>
+        </div>
+        <p><a href="#occupation">Voir les statistiques</a></p>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-indispo" id="indispo">
+        <h2 id="t-indispo">Salles indisponibles</h2>
+        <p class="periode">Quelles salles ne sont pas utilisables ?</p>
+        <ul class="liste">
+          <li><div><strong>Salle B12</strong><div class="meta">Vidéoprojecteur hors service · jusqu’à lundi</div></div><span class="pastille pastille-alerte">Indisponible</span></li>
+        </ul>
+        <p><a href="#indispo">Ouvrir les salles</a></p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>
