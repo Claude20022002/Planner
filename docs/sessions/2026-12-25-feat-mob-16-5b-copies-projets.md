@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.5), dans Cursor ; reprise sur la branche neuve le 26 déc. par Claude (Opus 5.6) |
 | Chantier | MOB |
 | Dossier de travail | `..\travaux-planner\mob-16-5-devoirs-projets` (et `..\travaux-planner\mob-16-5a-correctif` pour le correctif de #691) |
-| Dernier commit | `64d0500c2`, puis le commit qui complète cette fiche |
+| Dernier commit | `353d18ab1`, puis le correctif des livrables, qui complète cette fiche |
 
 ## Objectif de la session
 
@@ -25,6 +25,7 @@ Avenant court [mob-16-5-devoirs-projets.md](../conception/application/mob-16-5-d
 - **`mobile/src/enseignant/choixDate.js`**, hors des dossiers listés : heures par demi-heure plus 23:59, et `verifierEcheance` (date exigée, pas dans le passé, au plus 365 jours). La coordination l'a accepté.
 - **Copie d'un étudiant.** Elle ne s'ouvre jamais dans le navigateur. Elle passe par l'aperçu commun, avec la source `devoir-copie-etudiant`, dans le dossier isolé (correction de relecture du 5b).
 - **Livrable d'un projet.** Il passe par la source `projet-rendu` de l'aperçu, accordée par la coordination. Le `.part` et le `.reprise.json` sont effacés à la fin, réussite ou échec : un rendu n'est donc jamais repris après une coupure. Un rendu de type lien ne s'ouvre que pour une adresse `https://`, même en développement.
+- **Jalon sans livrable demandé (26 déc.).** L'avenant ne prévoyait pas ce cas. La fiche du projet dit alors « Aucun livrable n'est demandé pour ce jalon. » à la place du bouton. Accord de la coordination du 26 déc., correctif décrit plus bas.
 
 ## Fait
 
@@ -59,6 +60,17 @@ Correctif à part, dans `..\travaux-planner\mob-16-5a-correctif` (branche `fix/m
 - Les fichiers propres aux lots sont identiques à ceux que la coordination a relus. Seul `app/classes/[classe].jsx` diffère de l'ancienne branche, par ce que `main` y a ajouté.
 - Documentation : tableau des fichiers de l'avenant (`ChampDate` repris, `choixDate.js`, fichiers créés qui manquaient), ligne du module.
 
+### Correctif des livrables, 26 décembre
+
+- **Défaut** (mineur, trouvé en lisant le code pour préparer R2) : un projet créé au téléphone n'a pas de mode de livrable, et l'application ne permet pas de le régler. « Voir les livrables » recevait un 404 et l'écran annonçait une panne.
+- **Règle**, lue dans la fiche du projet et jamais d'après le 404, qui veut aussi dire « projet absent » :
+  1. `type_livrable` présent : `null` affiche la phrase, une valeur affiche le bouton ;
+  2. ni `type_livrable` ni `livrables` : la phrase. C'est ce qu'envoie le serveur pour un projet sans mode de livrable (`projetsFiliere.js:137-138`) ;
+  3. `livrables` sans `type_livrable` (hors contrat) : le bouton reste.
+- « Vous pouvez en demander sur le site. » ne s'ajoute que si le projet est gérable.
+- **Pourquoi les tests ne l'avaient pas vu** : la fiche fictive de `projets-enseignant.test.js` ne suivait pas la vraie réponse. Elle n'avait ni `livrables` ni `type_livrable`, et servait pourtant des rendus. Elle suit maintenant le contrat.
+- `projets/lire.js`, partagé avec l'étudiant, n'est pas modifié.
+
 Fichiers écrits hors des dossiers de la mission, tous accordés par la coordination :
 
 | Fichier | Raison |
@@ -84,6 +96,7 @@ Lancés avec `node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js --r
 - **Délais dépassés** : sous la charge du poste, quelques premiers montages ont dépassé leur délai (classes-fil, couleurs-etat-ecrans, alertes-ecran, annonce-affiche, projets-enseignant). Ces suites passent quand on les relance seules.
 - **Lint** : propre sur tous les fichiers source.
 - **Reprise du 26 déc.** (sur `64d0500c2`, `--runInBand`) : 28 suites, 200 tests, tout passe du premier coup, sans délai dépassé. Elles couvrent devoirs, projets, aperçu, rubriques, classes-fil et les sept suites de règles (couleurs-etat, appuiPlacement, quand, echelle, textes-unslop, textes-humains, proprietes-logiques). `node scripts/verifier-neutre.mjs` : aucun nom d'école en dur.
+- **Correctif des livrables, 26 déc.** : projets-enseignant, 3 tests échouent avec les textes seuls et les 16 passent avec le correctif ; le cas hors contrat passe dans les deux, comme voulu. Mêmes 28 suites que ci-dessus, en deux groupes (`--runInBand`) : 204 tests, tout passe. Lint propre sur les trois fichiers source, `verifier-neutre.mjs` aussi.
 - **Pas encore fait** : la suite complète de Jest (laissée à la CI de la PR), et la recette sur l'émulateur (R2, au signal de la coordination).
 
 ## Questions
@@ -107,6 +120,8 @@ Lancés avec `node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js --r
 1. La coordination relit le SHA, pousse et ouvre la PR.
 2. Recette R2 sur l'émulateur, **sur son signal seulement**, d'après `docs/plan/missions/mob-recettes-emulateur.md` (branche `doc/coordination-cursor-2026-12-24`) :
    - `DEVOIRS_FICHIER_ACTIFS` allumé dans le dossier seulement, jamais commité ;
+   - données à créer et à remettre : `..\travaux-planner\hors-depot\recette-r2\donnees-demo.md` ; après la publication du projet, vérifier la phrase « Aucun livrable n'est demandé pour ce jalon. » avant de régler les livrables par l'API ;
+   - énoncé et copie : l'application exige un lien https, le MinIO local est en http. Une modification locale de `enseignant/devoirs/fichiers.js` et `apercu/charge.js`, jamais commitée, accepte `http://10.0.2.2:9000/` (accord de la coordination). Ces deux ouvertures se notent « passées avec une modification locale » ; l'ouverture en https reste à voir sur l'installation d'essai ;
    - captures à 320 dp et à 200 % ;
    - retirer ma seule ligne de `..\travaux-planner\verrou-tests.txt` en rendant.
 3. Retirer le dossier `mob-16-5a-correctif` : d'abord la jonction `mobile\node_modules`, puis `git worktree remove`.

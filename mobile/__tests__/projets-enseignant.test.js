@@ -31,8 +31,10 @@ const TX = fr.projetsEnseignant;
 const ANNEES = [{ id: 7, nom: '2026-2027', debut: '2026-09-01', fin: '2027-07-31', active: true }];
 const DETAIL = {
   id_projet: 9, titre: 'Capteur fictif', rattachement: { nom_projet_annuel: 'Projet de fin d’année' }, description: 'Un prototype.', gerable: true,
-  etat: 'brouillon', gestion: { groupes: [42] }, jalons: [{ id_jalon: 3, titre: 'Prototype', description: '', date_jalon: '2027-03-16' }], pieces_jointes: [],
+  etat: 'brouillon', gestion: { groupes: [42] }, livrables: { mode_livrable: 'individuel' }, jalons: [{ id_jalon: 3, titre: 'Prototype', description: '', date_jalon: '2027-03-16', type_livrable: 'fichier' }], pieces_jointes: [],
 };
+// Projet créé au téléphone : sans mode de livrable, le serveur n'envoie ni « livrables » ni « type_livrable » (projetsFiliere.js, detail)
+const sansReglage = ({ livrables: _l, ...projet }) => ({ ...projet, jalons: projet.jalons.map(({ type_livrable: _t, ...jalon }) => jalon) });
 
 let reponses;
 const serveur = () => {
@@ -199,6 +201,45 @@ describe('fiche du projet', () => {
     expect(texteEcrit(rendu)).toContain(TX.ouvrirLien);
     await choisir(rendu, 'Prototype', 'a_rendre');
     expect(texteEcrit(rendu)).toContain('Chloé Petit');
+  });
+
+  test('projet créé au téléphone, sans livrable réglé : la phrase le dit, sans bouton ni appel ; le renvoi au site seulement si le projet est gérable', async () => {
+    reponses.unshift([/^GET \/projets-filiere\/9$/, sansReglage(DETAIL)], [/rendus\?/, () => Promise.reject(new client.ErreurApi(404, 'Projet ou fichier introuvable'))]);
+    const texte = texteEcrit(await ouvrir(Fiche, { id: '9' }));
+    expect(texte).toContain(TX.sansLivrable);
+    expect(texte).toContain(TX.demanderSurSite);
+    expect(texte).not.toContain(TX.livrables);
+    expect(texte).not.toContain(TX.rendusEchec);
+    expect(appels('GET', /rendus/)).toHaveLength(0);
+    const { gestion: _g, ...lecteur } = sansReglage(DETAIL);
+    reponses.unshift([/^GET \/projets-filiere\/9$/, { ...lecteur, etat: undefined, gerable: false }]);
+    const lu = texteEcrit(await ouvrir(Fiche, { id: '9' }));
+    expect(lu).toContain(TX.sansLivrable);
+    expect(lu).not.toContain(TX.demanderSurSite);
+  });
+
+  test('livrables activés, type nul : la phrase remplace le bouton', async () => {
+    reponses.unshift([/^GET \/projets-filiere\/9$/, { ...DETAIL, jalons: [{ ...DETAIL.jalons[0], type_livrable: null }] }]);
+    const texte = texteEcrit(await ouvrir(Fiche, { id: '9' }));
+    expect(texte).toContain(TX.sansLivrable);
+    expect(texte).not.toContain(TX.livrables);
+  });
+
+  test('un seul jalon sur deux attend un livrable : un bouton, une phrase', async () => {
+    const jalons = [...DETAIL.jalons, { id_jalon: 4, titre: 'Soutenance', description: '', date_jalon: '2027-04-20', type_livrable: null }];
+    reponses.unshift([/^GET \/projets-filiere\/9$/, { ...DETAIL, jalons }]);
+    const rendu = await ouvrir(Fiche, { id: '9' });
+    const boutons = (titre) => rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityLabel === `${TX.livrables}, ${titre}`);
+    expect(boutons('Prototype').length).toBeGreaterThan(0);
+    expect(boutons('Soutenance')).toHaveLength(0);
+    expect(texteEcrit(rendu).split(TX.sansLivrable)).toHaveLength(2);
+  });
+
+  test('réponse hors contrat (livrables activés, type absent) : le bouton reste', async () => {
+    reponses.unshift([/^GET \/projets-filiere\/9$/, { ...sansReglage(DETAIL), livrables: DETAIL.livrables }]);
+    const texte = texteEcrit(await ouvrir(Fiche, { id: '9' }));
+    expect(texte).toContain(TX.livrables);
+    expect(texte).not.toContain(TX.sansLivrable);
   });
 
   test('livrables refusés (403) : la phrase dit qui peut les voir', async () => {

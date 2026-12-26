@@ -1,4 +1,4 @@
-// Rôle : fiche d'un projet côté enseignant (MOB-23, lot 4) : état, rattachement, description ; « Publier le projet » avec son effet écrit avant le bouton, si le brouillon a un groupe et un jalon ; jalons et leurs livrables.
+// Rôle : fiche d'un projet côté enseignant (MOB-23, lot 4) : état, rattachement, description ; « Publier le projet » avec son effet écrit avant le bouton, si le brouillon a un groupe et un jalon ; jalons et leurs livrables, ou la phrase qui dit qu'aucun n'est demandé.
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -91,7 +91,9 @@ export default function ProjetEnseignant() {
             <View key={j.id} className="gap-2 rounded-commande border border-filet p-3">
               <Text className="font-demi text-base text-lettre">{j.titre}</Text>
               <Text className="font-texte text-sm text-lettre-attenuee">{jour(j.date, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
-              {ouvert === j.id ? <RendusJalon idProjet={projet.id} jalon={j} /> : (
+              {j.livrableDemande === false ? (
+                <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{[tx('sansLivrable'), projet.gerable ? tx('demanderSurSite') : null].filter(Boolean).join(' ')}</Text>
+              ) : ouvert === j.id ? <RendusJalon idProjet={projet.id} jalon={j} /> : (
                 <Appui onPress={() => setOuvert(j.id)} accessibilityRole="button" accessibilityLabel={`${tx('livrables')}, ${j.titre}`} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
                   <Text className="font-demi text-base text-lettre">{tx('livrables')}</Text>
                 </Appui>

@@ -23,13 +23,24 @@ export const chargerProjetsEnseignant = async (page = 1) => {
   return { projets: (Array.isArray(r?.projets) ? r.projets : []).map(lireResume).filter(Boolean), page, suite: suiteDe(r) };
 };
 
-/** La fiche, lue comme chez l'étudiant, plus l'état et le nombre de groupes que le gestionnaire voit. */
+/**
+ * Un livrable est-il attendu pour ce jalon ? Le serveur n'envoie `livrables` et `type_livrable` que si le projet a un mode
+ * de livrable : sans eux, rien n'est demandé. `null` : réponse hors contrat, l'écran garde le bouton.
+ */
+const livrableDemande = (reponse, id) => {
+  const type = (Array.isArray(reponse.jalons) ? reponse.jalons : []).find((j) => j?.id_jalon === id)?.type_livrable;
+  if (type !== undefined) return Boolean(type);
+  return estObjet(reponse.livrables) ? null : false;
+};
+
+/** La fiche, lue comme chez l'étudiant, plus l'état, le nombre de groupes que le gestionnaire voit et le livrable attendu par jalon. */
 export const chargerProjetEnseignant = async (id) => {
   const r = await planner(`/projets-filiere/${encodeURIComponent(id)}`);
   const projet = lireProjet(r);
   if (!projet) return null;
   const groupes = Array.isArray(r?.gestion?.groupes) ? r.gestion.groupes : [];
-  return { ...projet, etat: r.etat === 'publie' ? 'publie' : r.etat === 'brouillon' ? 'brouillon' : null, gerable: Boolean(r.gestion) || r.gerable === true, nbGroupes: groupes.length };
+  const jalons = projet.jalons.map((j) => ({ ...j, livrableDemande: livrableDemande(r, j.id) }));
+  return { ...projet, jalons, etat: r.etat === 'publie' ? 'publie' : r.etat === 'brouillon' ? 'brouillon' : null, gerable: Boolean(r.gestion) || r.gerable === true, nbGroupes: groupes.length };
 };
 
 /** Filières où l'enseignant peut créer, comme le site (accesProjets.js) : responsable, ou portée de planification école ou filière. Le serveur tranche. */
