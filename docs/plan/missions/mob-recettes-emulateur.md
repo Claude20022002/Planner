@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte ; une recette à la fois, dans l'ordre R1, R2, R3 |
+| État | ouverte ; une recette à la fois, dans l'ordre R3, R1, R2 (26 déc.) |
 | Agent | une session Claude de Cursor par recette |
 | Modèle recommandé | Opus |
 | Attribuée le | 2026-12-26, par la coordination de Cursor ; cap du chef du 25 déc. 10 h 25 |
@@ -57,3 +57,4 @@ R1 réunit trois lots parce que Metro, le serveur et l'émulateur sont ce qui co
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-26 | mission ouverte | — |
+| 2026-12-26 | ordre changé : **R3, R1, R2** (R3 n'a besoin ni de Docker ni de Metro). La preuve de l'envoi de #579 demande deux séances du jour pour l'enseignant fictif, publiées, à l'appel jamais ouvert. Préparation de R1 acceptée (`78e317e0`) | en attente du verrou, de la mémoire et des séances |

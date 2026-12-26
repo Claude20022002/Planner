@@ -64,3 +64,4 @@ Quand tu as fini, dis-le à la coordination : elle relit ta branche, puis pousse
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-25 | mission ouverte | — |
+| 2026-12-26 | lot 5a sur `main` (#691) ; 5b et projets repris sur `feat/mob-16-5b-copies-projets`, `353d18ab` relu : `git range-diff` identique hors des conflits prévus, 200 tests ciblés sur la parole de la session, suite complète laissée à la CI | prête pour la PR ; recette R2 à faire |

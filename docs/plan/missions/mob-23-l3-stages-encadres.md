@@ -64,3 +64,4 @@ Règles : fiche de session ou rapport à jour, suivi.md non modifié ; jamais de
 | 2026-12-25 | mission ouverte (plan seul) | — |
 | 2026-12-25, 14 h 55 | confiée à une session Claude de Cursor (chef) : plan court puis code ; retirée de la boîte de l'agent de Cursor | — |
 | 2026-12-26 | les sources d'aperçu « devoir-copie-etudiant » et « projet-rendu » ne sont pas encore sur `main` : elles arrivent avec la PR de L4 (`bc8cf917`, à lire dans `mob-16-5-devoirs-projets`). Le plan s'écrit tout de suite ; la partie du code qui touche `app/apercu.jsx`, `i18n.js` et les rubriques attend la fusion de L4 | — |
+| 2026-12-26 | plan court `e7bb77a6` : questions 1 à 9 comme proposé, cinq conditions. « Commenter » écrit dans le fil de la convention, comme le site. La lecture du fil par l'étudiant sur le téléphone et sa notification : question au chef, hors de ce lot | visé par la coordination de Cursor |
