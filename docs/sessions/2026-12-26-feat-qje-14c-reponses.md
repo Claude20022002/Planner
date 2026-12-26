@@ -25,7 +25,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - `ec8cb2641` : contrat de la synthèse précisé (§ 4.4), § 5 complété.
 - Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
 - `042180d8c` : réouverture bornée par la limite de six mois, nombres dans la langue, participation sans pluriel.
-- Commit de cette fiche : parcours corrigé, coins d'« À remplir ».
+- `f9bdd132e` : parcours corrigé, coins et contour de focus d'« À remplir », trait en double sous la dernière ouverture.
 
 ## Vérifié
 
@@ -34,9 +34,8 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Cette session n'a lancé aucun test, faute de mémoire (0,9 Go libre, seuil de 1,5). La coordination a lancé `questionnaires.test.js` et `repondreQuestionnaire.test.js` : 10 sur 10.
 - **CI de #709 à `be7bf59ad`**, lue par la coordination : unitaires du serveur 2150 sur 2150 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, **1 échec, attendu** (la garde de suppression) ; site, mobile et compilation verts.
 - **Le lot 3 d'intégration n'a pas tourné** : le job s'arrête au premier lot en échec. Ses suites ne sont pas vertes ; on le saura une fois la garde en place, après la fusion de #710.
-- Parcours Playwright à `be7bf59ad` : 217 passés, 1 échec, 1 instable, 3 ignorés, 3 non lancés. L'échec et l'instable sont dans `questionnaire.spec.cjs`, et viennent du test : « Se déconnecter » cherché sur `/applications`, où il est rangé derrière « Votre compte » ; titre en double au second essai. Les deux premiers tests du fichier passent. **Poste partagé, synthèse, et anglais puis arabe n'ont encore jamais passé.**
-- Le commit de cette fiche corrige ces deux points, les coins et le contour de focus d'« À remplir », et le trait en double sous la dernière ouverture : syntaxe seulement, pas encore passé en CI.
-- `042180d8c` (trois retouches demandées à la relecture du site) : syntaxe seulement, pas encore passé en CI.
+- Parcours Playwright à `be7bf59ad` : 217 passés, 1 échec, 1 instable, 3 ignorés, 3 non lancés. L'échec et l'instable sont dans `questionnaire.spec.cjs`, et viennent du test : « Se déconnecter » cherché sur `/applications`, où il est rangé derrière « Votre compte » ; titre en double au second essai. Les deux premiers tests du fichier passent. Corrigé dans `f9bdd132e`.
+- **CI de #709 à `f9bdd132e`**, lue par la coordination : parcours, 222 passés, 3 ignorés, aucun échec ; les cinq de `questionnaire.spec.cjs` passent du premier coup (poste partagé, synthèse, anglais et arabe compris). Unitaires du serveur 2151 sur 2151 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, et le seul échec attendu (la garde). Le lot 3 n'a toujours pas tourné.
 - Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
 
 ## Questions
@@ -47,7 +46,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), tests à passer.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), CI verte sauf la garde attendue ; lot 3 d'intégration à voir.
 - **Un test échoue exprès** : `questionnairesAnonymat.test.js`, « supprimer une passation ou un questionnaire anonyme déjà rempli est refusé ». La garde vient de QJE-19 lot 1a (`services/studio/participations.js`) ; il faudra y compter les réponses anonymes. **14c ne fusionne pas avant.**
 - Écarts avec le plan : le § 5 est à jour des fichiers ajoutés. « À remplir » se filtre par module seul, sans filtre de groupe (le groupe est déjà celui de l'étudiant).
 - Vu en passant, antérieur à 14c et non corrigé ici : dans `frontend/src/pages/studio/Quiz.jsx`, le fond des lignes de « Mes résultats » dépasse des coins arrondis du cadre. La coordination le met dans un correctif d'écran à part.
@@ -55,13 +54,12 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## Reste à faire, dans l'ordre
 
-1. Corriger ce que la CI signale.
-2. Après la fusion de QJE-19 lot 1a (#710) : prendre `main` (conflit certain dans `sessions.js`, garder les deux côtés), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI.
-3. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
-4. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
-5. Relecture de sécurité, puis fusion par le chef.
-6. Après #702 : « À remplir » sur le téléphone.
-7. 14c-2 (sections en pages dans un quiz noté), dans une autre PR.
+1. Au signal de la coordination (`main` est gelé), après la fusion de QJE-19 lot 1a (#710) : prendre `main` (conflit certain dans `sessions.js`, garder les deux côtés), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI.
+2. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
+3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
+4. Relecture de sécurité, puis fusion par le chef.
+5. Après #702 : « À remplir » sur le téléphone.
+6. 14c-2 (sections en pages dans un quiz noté), dans une autre PR.
 
 ## Commandes pour le chef de projet
 
@@ -75,7 +73,7 @@ dans le dossier ..\travaux-planner\qje-14c-reponses.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
-Reste : corriger la CI, garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
+Reste, au signal de la coordination : garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur.
