@@ -11,6 +11,7 @@ import { lireReglages, lireTitre } from "./reglages.js";
 import { noterQuestionAMain, rendreCopiesExpirees, rendreToutesLesCopies } from "./copies.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
 import { refuserSiParticipations } from "./participations.js";
+import { compteursDirects, estDirect, resultatsDirect } from "./resultatsDirect.js";
 
 /**
  * Passations du Studio quiz, côté enseignant. Ouvrir une passation fige une copie des questions :
@@ -160,8 +161,12 @@ export const listerSessions = async (user, { id_questionnaire } = {}) => {
     exigerEnseignant(user);
     const where = { id_user: user.id_user, essai: false, ...(id_questionnaire ? { id_questionnaire: Number(id_questionnaire) || 0 } : {}) };
     const sessions = await SessionQuiz.findAll({ where, order: [["createdAt", "DESC"]], limit: 200 });
-    const copies = sessions.length ? await TentativeQuiz.findAll({ where: { id_session: sessions.map((s) => s.id_session) }, attributes: ["id_session", "statut", "pourcentage"], raw: true }) : [];
-    return sessions.map((s) => vueSession(s, compteursDe(copies.filter((c) => c.id_session === s.id_session))));
+    const auRythme = sessions.filter((s) => !estDirect(s)).map((s) => s.id_session);
+    const [copies, directs] = await Promise.all([
+        auRythme.length ? TentativeQuiz.findAll({ where: { id_session: auRythme }, attributes: ["id_session", "statut", "pourcentage"], raw: true }) : [],
+        compteursDirects(sessions.filter(estDirect)),
+    ]);
+    return sessions.map((s) => vueSession(s, directs.get(s.id_session) ?? compteursDe(copies.filter((c) => c.id_session === s.id_session))));
 };
 
 /** Fermer rend d'office les copies en cours ; rouvrir est possible tant que la date le permet. */
@@ -206,9 +211,13 @@ const vueCopie = (c, seuil) => ({
     a_corriger: Object.values(c.corrections ?? {}).filter((x) => x.points === null).length,
 });
 
-/** Résultats : copies, statistiques sur la meilleure copie de chaque étudiant, analyse question par question. */
+/** Résultats : copies, statistiques sur la meilleure copie de chaque étudiant, analyse question par question. Un direct n'a pas de copies : resultatsDirect.js. */
 export const resultatsSession = async (user, id) => {
     const session = await sessionDe(user, id);
+    if (estDirect(session)) {
+        const direct = await resultatsDirect(session);
+        return { session: vueSession(session, direct.compteurs), ...direct.resultats };
+    }
     await rendreCopiesExpirees(session);
     const copies = await TentativeQuiz.findAll({ where: { id_session: session.id_session }, include: [ETUDIANT], order: [["createdAt", "ASC"]] });
     const rendues = copies.filter((c) => c.statut === "rendue");

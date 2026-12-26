@@ -117,4 +117,19 @@ test("quiz en direct : lancé par l'enseignante, joué sur un téléphone et un 
   await expect(mobile.getByText(/Vous êtes 1er sur 2/)).toBeVisible(ETAPE);
   await expect(poste.getByText(/Vous êtes 2e sur 2/)).toBeVisible(ETAPE);
   await capturer(mobile, "telephone-fin");
+
+  // Après coup (QJE-19, lot 1a) : 100 % et 50 % de réussite, sans aucun nom d'étudiant
+  await page.goto(page.url().replace("/direct/", "/passations/"));
+  await expect(page.getByText("Réussite de la classe")).toBeVisible(ETAPE);
+  await expect(page.getByText(/^75\s%$/).first()).toBeVisible();
+  await page.getByRole("button", { name: /Quel port utilise SSH/ }).click();
+  await expect(page.getByText("Port 22")).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(etudiants[1].prenom);
+  await expect(page.getByRole("button", { name: "Saisir une copie" })).toHaveCount(0);
+  await capturer(page, "resultats");
+
+  await page.getByRole("button", { name: "Diffusions" }).click();
+  await expect(page.getByText(/2 participants · Réussite 75\s%/)).toBeVisible(ETAPE);
+  await expect(page.getByRole("button", { name: "Rouvrir" })).toHaveCount(0);
+  await capturer(page, "historique");
 });

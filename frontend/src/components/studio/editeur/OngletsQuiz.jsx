@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
-import { Assessment, QrCode2 } from '@mui/icons-material';
+import { Assessment, PlayArrow, QrCode2 } from '@mui/icons-material';
 import { studioAPI } from '../../../services/studioApi';
 import { useToast } from '../../../contexts/ToastContext';
 import ConfirmDialog from '../../common/ConfirmDialog';
@@ -10,6 +10,7 @@ import FormReglages from './FormReglages';
 import CodeAcces from './CodeAcces';
 import { ChampEtiquettes } from './NouveauQuizDialog';
 import { localeEcran } from '../../../utils/dates';
+import { actionsDirect, estDirect, pourcent } from '../../../utils/passationDirect';
 
 /** Onglet « Réglages » : titre, consignes, étiquettes ; anonymat du questionnaire ; réglages du quiz noté. */
 export function OngletReglages({ quiz, onModifie }) {
@@ -71,7 +72,10 @@ export function OngletReglages({ quiz, onModifie }) {
   );
 }
 
-/** Onglet « Passations » : code et QR code de chacune, état, copies, accès aux résultats. */
+/** Boutons d'une diffusion : ceux d'un direct dépendent aussi de l'étape de la partie. */
+const boutonsDe = (s) => (estDirect(s) ? actionsDirect(s) : { code: s.statut === 'ouverte', fermer: s.statut === 'ouverte', rouvrir: s.statut !== 'ouverte' });
+
+/** Onglet « Passations » : code et QR code de chacune, état, copies ou participants, accès aux résultats. */
 export function OngletPassations({ quiz, rafraichir }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -97,6 +101,10 @@ export function OngletPassations({ quiz, rafraichir }) {
   if (sessions === null) return null;
   if (!sessions.length) return <Typography color="text.secondary">{t('studio.passation.aucune')}</Typography>;
   const date = (d) => new Date(d).toLocaleString(localeEcran(i18n.language), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const bilan = (s) =>
+    estDirect(s)
+      ? [t('studio.direct.participants', { count: s.participants }), s.moyenne !== null ? t('studio.direct.reussite', { valeur: pourcent(s.moyenne, localeEcran(i18n.language)) }) : null]
+      : [t('studio.passation.copies', { count: s.copies_rendues }), s.copies_en_cours ? t('studio.passation.enCours', { count: s.copies_en_cours }) : null, s.moyenne !== null ? t('studio.passation.moyenne', { valeur: s.moyenne }) : null];
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3 }}>
       <List disablePadding>
@@ -108,21 +116,25 @@ export function OngletPassations({ quiz, rafraichir }) {
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <Typography sx={{ fontWeight: 700, letterSpacing: '0.12em', fontVariantNumeric: 'tabular-nums' }}>{s.code}</Typography>
                   <Chip size="small" color={s.statut === 'ouverte' ? 'success' : 'default'} variant={s.statut === 'ouverte' ? 'filled' : 'outlined'} label={s.statut === 'ouverte' ? t('studio.passation.ouverte') : t('studio.passation.fermee')} />
+                  {estDirect(s) && <Chip size="small" color="primary" variant="outlined" label={t('studio.direct.etiquette')} />}
                   <Typography variant="body2">{s.titre}</Typography>
                 </Stack>
               }
               secondary={[
                 date(s.cree_le),
-                t('studio.passation.copies', { count: s.copies_rendues }),
-                s.copies_en_cours ? t('studio.passation.enCours', { count: s.copies_en_cours }) : null,
-                s.moyenne !== null ? t('studio.passation.moyenne', { valeur: s.moyenne }) : null,
+                ...bilan(s),
                 s.fermeture ? t('studio.passation.jusqua', { date: date(s.fermeture) }) : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
             />
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              {s.statut === 'ouverte' && (
+              {boutonsDe(s).reprendre && (
+                <Button size="small" variant="contained" startIcon={<PlayArrow />} onClick={() => navigate(`/studio-quiz/direct/${s.id_session}`)}>
+                  {t('studio.direct.reprendre')}
+                </Button>
+              )}
+              {boutonsDe(s).code && (
                 <Button size="small" startIcon={<QrCode2 />} onClick={() => setAcces(s)}>
                   {t('studio.passation.qr')}
                 </Button>
@@ -130,11 +142,12 @@ export function OngletPassations({ quiz, rafraichir }) {
               <Button size="small" variant="outlined" startIcon={<Assessment />} onClick={() => navigate(`/studio-quiz/passations/${s.id_session}`)}>
                 {t('studio.passation.resultats')}
               </Button>
-              {s.statut === 'ouverte' ? (
+              {boutonsDe(s).fermer && (
                 <Button size="small" color="error" onClick={() => setAFermer(s)}>
                   {t('studio.passation.fermer')}
                 </Button>
-              ) : (
+              )}
+              {boutonsDe(s).rouvrir && (
                 <Button size="small" onClick={() => changerStatut(s, 'ouverte')}>
                   {t('studio.passation.rouvrir')}
                 </Button>
@@ -153,7 +166,7 @@ export function OngletPassations({ quiz, rafraichir }) {
       <ConfirmDialog
         open={Boolean(aFermer)}
         title={t('studio.passation.fermerTitre')}
-        message={t('studio.passation.fermerTexte')}
+        message={t(estDirect(aFermer) ? 'studio.direct.fermerTexte' : 'studio.passation.fermerTexte')}
         confirmLabel={t('studio.passation.fermer')}
         onCancel={() => setAFermer(null)}
         onConfirm={() => {

@@ -124,6 +124,7 @@ Pour un direct en cours, `questions` est vide et les statistiques sont nulles : 
 | `frontend/src/components/studio/editeur/OngletsQuiz.jsx` | modifié | ligne d'un direct | 185 |
 | `frontend/src/utils/passationDirect.js` et son test | créés | terminé ou non, boutons à montrer | 40 et 60 |
 | `frontend/src/i18n/studio.{fr,en,ar}.js` | modifiés | environ 20 textes, dans les trois langues | — |
+| `frontend/tests/parcours/quizDirect.spec.cjs` | modifié (ajouté après le visa, accepté par la coordination) | la fin du parcours ouvre les résultats et l'historique | +16 |
 | `docs/plan/modules/QUI-quiz.md`, fiche de session | modifié, créée | ce qui existe | — |
 
 Écart avec la mission : elle nomme trois fonctions de `backend/services/studio/` à modifier. J'y ajoute `resultatsSession`, dans le même fichier, sans quoi la page des résultats reste vide.
