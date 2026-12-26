@@ -100,6 +100,7 @@ import {
 } from "./middleware/index.js";
 import { choisirEtablissement } from "./middleware/etablissementMiddleware.js";
 import { creerQuotaLecture } from "./middleware/quotaLecture.js";
+import { lireCorpsStructure } from "./middleware/lecteursCorps.js";
 import { authenticateToken } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -151,11 +152,6 @@ app.use(OIDC_MONTAGE, apiRateLimiter, oidcRoutes);
 // Webhook signé de ClassQuiz (« partie démarrée ») : corps brut pour vérifier la signature HMAC
 app.use("/api/quiz/webhook", apiRateLimiter, webhookQuiz);
 
-// Body parser - Augmenter la limite pour permettre l'upload d'images en base64
-const lireCorpsStructure = express.Router().use(
-    express.json({ limit: "10mb" }),
-    express.urlencoded({ extended: true, limit: "10mb" }),
-);
 // Les projets lisent leur corps dans le routeur, après authentification et contrôle de la cible.
 const CHEMIN_FICHIER_REMISE_STAGE = /^\/api\/conventions-stage\/\d+\/remises\/(?:rapport|presentation)\/fichier$/i;
 app.use((req, res, next) => (CHEMIN_EVALUATIONS.test(req.path) || CHEMIN_PROJETS_FILIERE.test(req.path) || (req.method === "PUT" && CHEMIN_FICHIERS_EVENEMENT.test(req.path))
