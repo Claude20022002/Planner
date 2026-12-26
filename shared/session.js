@@ -90,12 +90,18 @@ export const byStart = (x, y) => (x.start?.getTime() ?? 0) - (y.start?.getTime()
 export const estChangee = (status) => ['reporte', 'a_reprogrammer', 'annule'].includes(status);
 
 /**
+ * Une séance qui n'aura pas lieu à sa date : annulée en base, ou reportée à une date encore inconnue. Pour l'école, un
+ * cours se reporte, il ne s'annule pas (chef, 26 déc.) : sa carte reste à sa place, grisée et dite « Reportée ».
+ */
+export const nAPasLieu = (s) => ['annule', 'a_reprogrammer'].includes(s?.status);
+
+/**
  * Séance « en vedette » : celle en cours, sinon la prochaine qui a bien lieu
  * (ni annulée, ni en attente de sa nouvelle date).
  * Une seule à la fois (la couleur réservée ne s'applique qu'à elle).
  */
 export const findSpotlight = (sessions, now = new Date()) => {
-  const active = sessions.filter((s) => !['annule', 'a_reprogrammer'].includes(s.status) && s.end && s.end > now);
+  const active = sessions.filter((s) => !nAPasLieu(s) && s.end && s.end > now);
   const live = active.find((s) => s.start <= now && s.end > now);
   if (live) return { session: live, phase: 'live' };
   const next = active.filter((s) => s.start > now).sort(byStart)[0];

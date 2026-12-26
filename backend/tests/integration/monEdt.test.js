@@ -93,7 +93,7 @@ describe("GET /api/emplois-du-temps/moi", () => {
         expect((await admin.send("put", `/api/affectations/${cible.id_affectation}`, { date_seance: "2027-04-20" })).status).toBe(200);
         const lire = async () => (await clients.etudiant.get("/api/emplois-du-temps/moi?du=2027-04-01&au=2027-04-30")).body.seances.find((s) => s.id_affectation === cible.id_affectation);
         expect((await lire())?.date_seance).toBe("2027-04-20");
-        // Annulée à la main : visible tout de suite, barrée
+        // Annulée à la main : visible tout de suite, dite « Reportée »
         expect((await admin.send("put", `/api/affectations/${cible.id_affectation}`, { statut: "annule" })).status).toBe(200);
         expect((await lire())?.statut).toBe("annule");
     });

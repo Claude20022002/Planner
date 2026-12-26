@@ -205,7 +205,7 @@ Détails :
 - Groupe : ${affectation.groupe?.nom_groupe || "N/A"}
 - Salle : ${affectation.salle?.nom_salle || "N/A"}
 
-La séance a été reportée avec succès. Les étudiants ont été notifiés de l'annulation de l'ancienne séance.
+La séance a été reportée avec succès. Les étudiants ont été prévenus de la nouvelle date.
 
 Cordialement,
 {{produit}}

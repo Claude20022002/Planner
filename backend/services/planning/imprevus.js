@@ -178,15 +178,15 @@ export const seancesDuJour = async ({ date, id_filiere = null }) =>
  * chaque séance annulée est notifiée et reste à rattraper (assistant de créneaux).
  */
 export const annulerJournee = async ({ date, motif, id_filiere = null, user }) => {
-    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif de l'annulation", 400);
+    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif du report", 400);
     const seances = await seancesDuJour({ date, id_filiere });
     const annulees = [];
     for (const seance of seances) {
-        await enregistrerSeance({ id: seance.id_affectation, donnees: { statut: "annule", commentaire: `Annulée : ${motif.trim()}` }, user });
+        await enregistrerSeance({ id: seance.id_affectation, donnees: { statut: "annule", commentaire: `Reportée : ${motif.trim()}` }, user });
         await notifierChangementSeance({
             affectation: seance,
-            titre: "Séance annulée",
-            message: `${seance.cours?.nom_cours ?? "Une séance"} du ${date} est annulée (${motif.trim()}). Un rattrapage sera proposé.`,
+            titre: "Séance reportée",
+            message: `${seance.cours?.nom_cours ?? "Une séance"} du ${date} est reportée (${motif.trim()}) : la nouvelle date vous sera communiquée.`,
         });
         annulees.push(seance.id_affectation);
     }

@@ -143,9 +143,9 @@ export const updateAffectation = asyncHandler(async (req, res) => {
         const annulee = affectationComplete.statut === "annule";
         await notifierChangementSeance({
             affectation: affectationComplete,
-            titre: annulee ? "Séance annulée" : "Séance modifiée",
+            titre: annulee ? "Séance reportée" : "Séance modifiée",
             message: annulee
-                ? `${affectationComplete.cours?.nom_cours ?? "Une séance"} du ${resultat.avant.date_seance} est annulée.`
+                ? `${affectationComplete.cours?.nom_cours ?? "Une séance"} du ${resultat.avant.date_seance} est reportée : la nouvelle date vous sera communiquée.`
                 : `${affectationComplete.cours?.nom_cours ?? "Une séance"} a changé : ${jourLisible(affectationComplete)}${affectationComplete.salle ? `, ${affectationComplete.salle.nom_salle}` : ""}.`,
         });
     }

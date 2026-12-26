@@ -32,11 +32,11 @@ export const appliquerEffets = async (user, transaction) => {
 /** Annule les séances à venir d'un enseignant (choix explicite de l'administration), avec avis aux étudiants. */
 const annulerSeances = async (seances, acteur) => {
     for (const s of seances) {
-        const { affectation } = await enregistrerSeance({ id: s.id_affectation, donnees: { statut: "annule", commentaire: "Annulée : enseignant parti" }, user: acteur });
+        const { affectation } = await enregistrerSeance({ id: s.id_affectation, donnees: { statut: "annule", commentaire: "Reportée : enseignant parti" }, user: acteur });
         await notifierChangementSeance({
             affectation: affectation.get({ plain: true }),
-            titre: "Séance annulée",
-            message: `La séance du ${s.date_seance} est annulée. Un rattrapage sera proposé.`,
+            titre: "Séance reportée",
+            message: `La séance du ${s.date_seance} est reportée : la nouvelle date vous sera communiquée.`,
             notifierEnseignant: false,
         });
     }
@@ -58,7 +58,7 @@ export const desactiver = async (acteur, idUser, { motif, date, preavis = true, 
 
     const futures = user.role === "enseignant" ? await seancesFutures(user.id_user, effet) : [];
     if (futures.length && seances !== "annuler") {
-        throw new ErreurMetier(`${accorder(futures.length, "séance à venir", "séances à venir")} de cet enseignant : confiez-les à un remplaçant ou choisissez de les annuler`, 409, "SEANCES_A_TRAITER");
+        throw new ErreurMetier(`${accorder(futures.length, "séance à venir", "séances à venir")} de cet enseignant : confiez-les à un remplaçant ou choisissez de les reporter`, 409, "SEANCES_A_TRAITER");
     }
     const annulees = futures.length ? await annulerSeances(futures, acteur) : 0;
 

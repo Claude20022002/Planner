@@ -83,8 +83,9 @@ export const ds = {
     planifie: statut('planifie', 'planifie', PANNEAU.onTime),
     confirme: statut('confirme', 'confirme', PANNEAU.live),
     reporte: statut('reporte', 'reporte', PANNEAU.delayed),
-    a_reprogrammer: statut('a_reprogrammer', 'reporte', PANNEAU.delayed),
-    annule: statut('annule', 'annule', PANNEAU.cancelled),
+    // Une séance qui n'a pas lieu à sa date est grise, ni rouge ni orange (chef, 26 déc.) : le gris de « réalisée »
+    a_reprogrammer: statut('a_reprogrammer', 'realise', PANNEAU.letterDim),
+    annule: statut('annule', 'realise', PANNEAU.letterDim),
     realise: statut('realise', 'realise', PANNEAU.letterDim),
   },
 

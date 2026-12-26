@@ -125,8 +125,8 @@ export default function SeanceDialog({ open, editing, formik, options, onClose }
                             >
                                 <MenuItem value="planifie">Planifié</MenuItem>
                                 <MenuItem value="confirme">Confirmé</MenuItem>
-                                <MenuItem value="annule">Annulé</MenuItem>
-                                <MenuItem value="reporte">Reporté</MenuItem>
+                                <MenuItem value="annule">Reportée, date à venir</MenuItem>
+                                <MenuItem value="reporte">Reportée, nouvelle date fixée</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>
