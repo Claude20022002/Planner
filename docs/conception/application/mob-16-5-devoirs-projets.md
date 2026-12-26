@@ -54,15 +54,20 @@ Reste dehors, avec sa raison :
 | `mobile/src/enseignant/devoirs/PartieDevoirs.jsx` (créé) | la partie « Devoirs » de la fiche de classe |
 | `mobile/src/enseignant/devoirs/FormulaireDevoir.jsx` (créé) | titre, consigne, date limite, énoncé, confirmation |
 | `mobile/src/enseignant/devoirs/Copies.jsx`, `NoterCopie.jsx` (créés) | la liste des copies ; la saisie de la note |
-| `mobile/src/enseignant/ChoixDate.jsx` (créé) | choix d'une date (et d'une heure) sans dépendance nouvelle (question 4) |
+| `mobile/src/enseignant/devoirs/useEnvoiEnonce.js`, `fichiers.js`, `textes.js` (créés) | envoi de l'énoncé avec progression et « Arrêter » ; copie d'un étudiant téléchargée pour l'aperçu ; textes en français et en anglais |
+| `mobile/src/formulaire/ChampDate.jsx` (existant, **repris sans changement**) | choix du jour, pour l'échéance d'un devoir et la date d'un jalon ; aucun sélecteur neuf n'est créé (question 4) |
+| `mobile/src/enseignant/choixDate.js` (créé) | heures par demi-heure plus 23:59 (le défaut), et `verifierEcheance` : date exigée, à venir, à 365 jours au plus |
 | `mobile/src/enseignant/projets/api.js`, `formulaire.js` (créés) | lecture, création, référentiels, rendus d'un jalon ; corps du projet |
 | `mobile/src/enseignant/projets/FormulaireProjet.jsx`, `RendusJalon.jsx` (créés) | création ; livrables d'un jalon |
+| `mobile/src/enseignant/projets/fichiers.js`, `textes.js` (créés) | livrable d'un étudiant téléchargé pour l'aperçu, puis morceau effacé ; textes en français et en anglais |
+| `mobile/src/app/apercu.jsx` | sources `devoir-copie-etudiant` et `projet-rendu` (accord de la coordination du 25 déc.) |
 | `mobile/src/app/classe-enseignant/devoir/[id].jsx` (créé) | fiche du devoir : énoncé, copies, note (chemin du plan parent) |
 | `mobile/src/app/projets-enseignant/index.jsx`, `nouveau.jsx`, `[id].jsx` (créés) | liste, création, fiche et livrables ; à part de `app/projets/` (écrans de l'étudiant, non modifiés) |
 | `mobile/src/app/classes/[classe].jsx` | **une ligne de partie et un rendu conditionnel** : hors de la liste de la fiche de mission (question 2) |
 | `mobile/src/navigation/rubriquesEnseignant.js` | la tuile `projets` (ses seules lignes) |
-| `mobile/src/i18n.js` | les clés `app.devoirsEnseignant.*` et `app.projetsEnseignant.*`, en français et en anglais |
-| `mobile/__tests__/devoirs-enseignant.test.js`, `projets-enseignant.test.js` (créés) | § 5 |
+| `mobile/src/i18n.js` | branche les deux `textes.js` ci-dessus (`app.devoirsEnseignant.*` et `app.projetsEnseignant.*`) |
+| `mobile/__tests__/devoirs-enseignant.test.js`, `devoirs-enseignant-eteint.test.js`, `devoirs-copies-enseignant.test.js`, `devoirs-copie-apercu.test.js`, `projets-enseignant.test.js`, `projets-rendu-apercu.test.js` (créés) | § 5 |
+| `mobile/__tests__/classes-fil.test.js`, `rubriques-enseignant.test.js` | `PartieDevoirs` simulé ; liste des tuiles avec `projets` |
 | `docs/plan/modules/MOB-application.md` | sa ligne ; fiche de session |
 
 Chaque fichier reste sous 300 lignes, commentaire de rôle en tête.

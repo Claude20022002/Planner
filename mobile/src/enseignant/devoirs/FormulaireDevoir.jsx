@@ -87,7 +87,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
     <View className="gap-3">
       <ChampTexte libelle={t('app.devoirsEnseignant.titre')} value={titre} maxLength={255} erreur={erreurs.titre} onChangeText={(v) => { setTitre(v); effacer('titre'); }} />
       <ChampTexte libelle={t('app.devoirsEnseignant.consigne')} value={consignes} multiline maxLength={CONSIGNES_MAX} compteur onChangeText={setConsignes} />
-      <ChampDate libelle={`${t('app.devoirsEnseignant.dateLimite')} · ${t('app.devoirsEnseignant.jour')}`} valeur={jour} min={aujourdhui()} erreur={erreurs.date} onChoisir={(iso) => { setJour(iso); effacer('date'); }} />
+      <ChampDate libelle={t('app.devoirsEnseignant.dateLimite')} valeur={jour} min={aujourdhui()} erreur={erreurs.date} onChoisir={(iso) => { setJour(iso); effacer('date'); }} />
       <Choix libelle={t('app.devoirsEnseignant.heure')} options={HEURES_CHOIX} valeur={heure} onChoisir={(h) => { setHeure(h); effacer('date'); }} defilant />
       <View className="gap-1">
         <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.enonce')}</Text>

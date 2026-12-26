@@ -9,6 +9,8 @@ export const GROUPES_ENSEIGNANT = [
       { cle: 'direct', chemin: '/direct' },
       { cle: 'quiz', chemin: '/quiz-enseignant' },
       { cle: 'formulaires', chemin: '/formulaires' },
+      // MOB-23, lot 4 : ses projets de filière ; même tuile « Mes projets » que l'étudiant, écrans de l'enseignant
+      { cle: 'projets', chemin: '/projets-enseignant' },
     ],
   },
   {
