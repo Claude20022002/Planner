@@ -6,7 +6,7 @@
 | Branche | `feat/qje-19-1a-historique-direct`, depuis `origin/main` (`a613c75af`) |
 | Taille | S, serveur et site, sans migration |
 | Rédigé par | session Claude « MOB-20 N1 », le 2026-12-26 |
-| **Validé** | en attente (coordination de Cursor, lot S) |
+| **Validé** | par la coordination de Cursor, le 2026-12-26 (lot S sans migration) : les huit propositions du § 3, et `resultatsSession` comme quatrième fonction |
 
 ## 1. Objet et critère de « terminé »
 
@@ -45,6 +45,12 @@ Les défauts sont lus dans le code. Ils restent à prouver par des tests qui éc
 | 6 | Montrer aussi ce que la classe a répondu ? | Oui : bonne réponse, barres par option et nuage des réponses courtes, avec le composant de l'écran projeté. C'est ce que la classe a déjà vu, sans nom. | | serveur, site |
 | 7 | Bloquer la suppression si des étudiants ont rejoint sans jamais répondre ? | Non : seules les réponses bloquent. Un lancement d'essai sans réponse reste supprimable. | | serveur |
 | 8 | Garder « Rouvrir » pour un direct ? | Le masquer quand l'étape est `termine` : rouvrir ne relance pas la partie, le code affiché répond « terminé ». Il reste pour un direct fermé en cours de route. Le serveur ne change pas : `modifierSession` est hors du périmètre. | | site |
+
+Réponse aux huit questions : « acceptées », coordination de Cursor, 2026-12-26. Trois précisions du visa :
+
+1. `natureQuestionnaire.js` ne compte que `TentativeQuiz` : vérifié, un direct ne l'atteint pas. Ce compte (`refuserAnonymeFige`) fige l'anonymat, pas la nature, que `refuserNatureDifferente` interdit toujours de changer. Un quiz noté n'est jamais anonyme et un questionnaire ne se lance pas en direct (`refuserHorsQuizNote`). Fichier non modifié ; `participations.js` expose tout de même `compterParticipations`.
+2. La page des résultats dit que tous ceux qui ont rejoint comptent, même arrivés en cours de partie.
+3. `participations.js` et les deux suppressions partent dans un premier commit, avec leurs propres tests.
 
 ## 4. Solution
 
@@ -93,11 +99,12 @@ Pour un direct en cours, `questions` est vide et les statistiques sont nulles : 
 
 ### 4.3 La garde de suppression, `participations.js`
 
-`refuserSiParticipations({ id_session })` ou `refuserSiParticipations({ id_questionnaire })` additionne un compte par table, écrit dans une liste (`TentativeQuiz`, `ReponseDirect`). QJE-14c y ajoutera ses réponses anonymes sans toucher aux deux appelants. Inchangés : les essais du prof ne bloquent pas, les deux messages, les 409 et le code `QUIZ_DEJA_PASSE`.
+`compterParticipations` et `refuserSiParticipations`, avec `{ id_session }` ou `{ id_questionnaire }`, additionnent un compte par table, écrit dans une liste (`TentativeQuiz`, `ReponseDirect`). QJE-14c y ajoutera ses réponses anonymes sans toucher aux deux appelants. Inchangés : les essais du prof ne bloquent pas, les deux messages, les 409 et le code `QUIZ_DEJA_PASSE`.
 
 ### 4.4 Le site
 
 - **Diffusions** (`OngletPassations`) : étiquette « En direct » ; « 24 participants · Réussite 71 % » au lieu de « copies » et « Moyenne » ; « Reprendre » ouvre l'écran du direct tant qu'il n'est pas terminé ; « Rouvrir » selon la question 8.
+- **Textes** : un bloc `studio.direct` complet dans les trois langues, six formes de pluriel en arabe. Le reste de ces deux écrans n'a pas d'arabe aujourd'hui et s'affiche en français : hors du lot.
 - **Résultats** : si `mode` vaut `direct`, la page affiche `ResultatsDirect` : participants, réussite, médiane, taux d'étudiants au-dessus du seuil, puis une ligne par question avec sa réussite, ses « sans réponse » et le détail à déplier. Les boutons « Saisir une copie » et « Télécharger » sont absents.
 
 ## 5. Fichiers créés ou modifiés
@@ -109,12 +116,14 @@ Pour un direct en cours, `questions` est vide et les statistiques sont nulles : 
 | `backend/services/studio/sessions.js` | modifié | `listerSessions`, `resultatsSession`, `supprimerSession` seulement | 270 (260 aujourd'hui) |
 | `backend/services/studio/questionnaires.js` | modifié | `supprimerQuestionnaire` seulement ; le fichier fait déjà 374 lignes et ne grossit pas | 374 au plus |
 | `backend/tests/unit/resultatsDirect.test.js` | créé | calculs, sans base | 150 |
-| `backend/tests/integration/quizDirectHistorique.test.js` | créé | historique, résultats, suppression, droits | 200 |
+| `backend/tests/unit/participationsQuiz.test.js`, `backend/tests/integration/quizDirectSuppression.test.js` | créés | garde de suppression (premier commit) | 90 et 70 |
+| `backend/tests/integration/quizDirectHistorique.test.js` | créé | historique, résultats, droits | 120 |
 | `frontend/src/components/studio/resultats/ResultatsDirect.jsx` | créé | résultats d'un direct | 160 |
+| `frontend/src/components/studio/resultats/Indicateur.jsx` | créé | sorti de `Resultats.jsx`, partagé par les deux pages | 15 |
 | `frontend/src/pages/studio/Resultats.jsx` | modifié | aiguillage selon `mode`, boutons masqués | 235 |
 | `frontend/src/components/studio/editeur/OngletsQuiz.jsx` | modifié | ligne d'un direct | 185 |
 | `frontend/src/utils/passationDirect.js` et son test | créés | terminé ou non, boutons à montrer | 40 et 60 |
-| `frontend/src/i18n/studio.{fr,en,ar}.js` | modifiés | environ 12 textes, dans les trois langues | — |
+| `frontend/src/i18n/studio.{fr,en,ar}.js` | modifiés | environ 20 textes, dans les trois langues | — |
 | `docs/plan/modules/QUI-quiz.md`, fiche de session | modifié, créée | ce qui existe | — |
 
 Écart avec la mission : elle nomme trois fonctions de `backend/services/studio/` à modifier. J'y ajoute `resultatsSession`, dans le même fichier, sans quoi la page des résultats reste vide.
@@ -185,7 +194,7 @@ La fusion de `main` sur #701 et #702 passe avant, au signal.
 | Risque | Parade |
 |---|---|
 | Conflit avec QJE-14c dans `backend/services/studio/` | fichiers nouveaux, quatre fonctions touchées ; ce lot fusionne avant |
-| Conflit de textes avec #703 (`studio.fr/en/ar.js`) | textes ajoutés à la fin des blocs `passation` et `resultats` ; à reprendre à la fusion de `main` |
+| Conflit de textes avec #703 (`studio.fr/en/ar.js`) | textes dans un bloc nouveau, `direct` ; à reprendre à la fusion de `main` |
 | Le téléphone affiche un direct autrement | champs existants gardés, testés ; `mobile/` n'est pas touché |
 | Un prof ne peut plus supprimer un quiz qu'il supprimait hier | c'est voulu ; le message lui propose d'archiver |
 

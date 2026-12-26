@@ -10,6 +10,7 @@ import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
 import { lireReglages, lireTitre } from "./reglages.js";
 import { noterQuestionAMain, rendreCopiesExpirees, rendreToutesLesCopies } from "./copies.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
+import { refuserSiParticipations } from "./participations.js";
 
 /**
  * Passations du Studio quiz, côté enseignant. Ouvrir une passation fige une copie des questions :
@@ -182,8 +183,7 @@ export const modifierSession = async (user, id, { statut, fermeture } = {}) => {
 
 export const supprimerSession = async (user, id) => {
     const session = await sessionDe(user, id);
-    const copies = await TentativeQuiz.count({ where: { id_session: session.id_session } });
-    if (copies && !session.essai) throw new ErreurMetier("Des étudiants ont passé ce quiz : fermez la passation plutôt", 409);
+    await refuserSiParticipations({ id_session: session.id_session });
     await session.destroy();
 };
 
