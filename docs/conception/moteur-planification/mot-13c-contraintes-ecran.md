@@ -6,7 +6,7 @@
 | Branche | `etude/mot-13c-contraintes` |
 | Rédigé par | la session Claude Code de RLufwa, le 2026-12-07 |
 | Taille | M + M + L (trois étapes : c1 M, c2 M, c3 par modèle) |
-| **Validé** | en attente, **à valider par le chef**. La [vision du studio](../emploi-du-temps/studio-planification.md) est **visée sous réserve (7 déc.)** ; ce plan en reprend les § 3.11 et 6.3. **Question 12 (modèles de contraintes) : restée ouverte par le chef** ; la question 13 (modifier une contrainte à venir) est acceptée |
+| **Validé** | **par le chef, le 22 déc. 2026 vers 10 h 43** (outil de questions), **pour les étapes c1 et c2** ; c3 attend la réponse à la question 12. La [vision du studio](../emploi-du-temps/studio-planification.md) est **visée sous réserve (7 déc.)** ; ce plan en reprend les § 3.11 et 6.3. **Question 12 (modèles de contraintes) : restée ouverte par le chef** ; la question 13 (modifier une contrainte à venir) est acceptée |
 | **Relecture du coordinateur (8 déc.)** | **au chef** (taille M + M + L, questions 1, 5 et 7 = choix de produit). Les trois remarques sont intégrées : une seule date d'effet par version (§ 4.1), droits nommés d'ADM-01 (§ 3 q.9, § 7), `main` fusionné dans la branche avant la fusion. Le fond des § 2 et des corrections est vérifié exact. |
 
 ## 1. Objet et critère de « terminé »

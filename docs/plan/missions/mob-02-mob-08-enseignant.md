@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | État | **ouverte** le 2026-12-12 |
+| Dernière relecture | 20 déc., 22 h 02 : #579 (étape 4) pas prête à fusionner, voir `decisions.md` |
 | Agent | **Alexis** et son agent |
 | Modèle recommandé | le plus capable, effort élevé : accès par rôle, données d'étudiants, stockage sur le téléphone |
 | Attribuée le | 2026-12-12, par le chef : Alexis **arrête la version B** ; son agent avance sur les fonctions de l'application |
@@ -61,3 +62,4 @@ Tu pousses tes branches et ouvres tes PR. Tu ne fusionnes aucune PR, tu ne pouss
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-12 | plan de #450 validé et `expo-sqlite` accepté sous preuve (chef) ; fiche écrite | ouverte |
+| 2026-12-15, 23 h 29 | étape 2 (#523, `a1406948`) : périmètre tenu, `/moi` inchangée, `peut_appeler` par la règle du serveur, 8 cas d'intégration, CI verte (coordinateur) | prête, fusion au chef |

@@ -59,3 +59,5 @@ Tu pousses tes branches et ouvres tes PR. Tu ne fusionnes aucune PR, tu ne pouss
 | Date | Relecture ou événement | Verdict |
 |---|---|---|
 | 2026-12-12 | fiche écrite | ouverte |
+| 2026-12-16, 23 h 28 | Whissy indisponible (chef) : lot 1 à l'agent de Cursor (plan visé, `9fc810d3`), construction et mesure au coordinateur ; lot 3 (plan) à Codex ; lot 2 avec le chef | reprise par les agents |
+| 2026-12-17, 8 h 04 | lot 3 : plan visé par le chef (8 h 03, huit propositions retenues, `2ccfa651`) ; lot serveur à Codex, fonction fermée (`feat/mob-retour-seance-serveur`) | en cours |
