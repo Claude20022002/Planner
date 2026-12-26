@@ -30,6 +30,7 @@ Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 | même fichier, `:39` (message) | La séance du {date} est annulée. Un rattrapage sera proposé. | « {cours} » du {date en toutes lettres} est reportée : la nouvelle date vous sera communiquée. Sans cours : « Séance ». |
 | même fichier, `:61` (erreur) | … ou choisissez de les annuler | … ou choisissez de les reporter |
 | `services/desactivation/programmation.js:79` | … à confier à un remplaçant ou à annuler | … à confier à un remplaçant ou à reporter |
+| `services/planning/traitementHoraire.js:30` (refus, administration ; oubli ajouté le 26 déc., accord de la coordination) | Cette séance n'est plus active : elle est annulée ou déjà à reprogrammer. | Cette séance n'est plus active : elle est déjà reportée ou à reprogrammer. |
 | `services/calendrier/envoiEdt.js:69` (courriel et notification du mois) | Annulé : {jour} · {cours} | Reporté : {jour} · {cours} (question 2) |
 | même fichier, `:75` (`a_reprogrammer`) | Reporté, date à venir : {jour} · {cours} | inchangé (correction B) |
 | même fichier, `:91` | Annulé ou retiré : {jour} · {cours} | Retiré : {jour} · {cours} (question 3) |

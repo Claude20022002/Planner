@@ -27,7 +27,7 @@ const exigerConfirmee = (evenement) => {
 /** Pourquoi la séance ne peut pas être traitée dans cette période, ou null. */
 const horsDeLaPeriode = (seance, evenement) => {
     if (!seance || seance.date_seance < evenement.date_debut || seance.date_seance > evenement.date_fin) return HORS_PERIODE;
-    return STATUTS_SEANCE_ACTIFS.includes(seance.statut) ? null : "Cette séance n'est plus active : elle est annulée ou déjà à reprogrammer.";
+    return STATUTS_SEANCE_ACTIFS.includes(seance.statut) ? null : "Cette séance n'est plus active : elle est déjà reportée ou à reprogrammer.";
 };
 
 /** Met une séance « à reprogrammer » ; rend la raison du refus, ou null. Sa demande est retirée si le report échoue. */
