@@ -113,6 +113,8 @@ export const SessionQuiz = sequelize.define(
         essai: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         id_groupe: { type: DataTypes.INTEGER, allowNull: true },
         id_affectation: { type: DataTypes.INTEGER, allowNull: true },
+        // QJE-14c : module de la classe visée, pour ranger un questionnaire dans son espace de cours
+        id_cours: { type: DataTypes.INTEGER, allowNull: true },
         // « rythme » : chacun à son rythme ; « direct » : question par question au signal de l'enseignant (migration 0046)
         mode: { type: DataTypes.STRING(10), allowNull: false, defaultValue: "rythme" },
         // En direct : étape (shared/quiz/studio/direct.js), question projetée, ouverture (ms), version de l'état
@@ -157,6 +159,31 @@ export const TentativeQuiz = sequelize.define(
     options("TentativesQuiz")
 );
 
+/**
+ * Réponse à un questionnaire anonyme (QJE-14c, migration 0085) : ni étudiant, ni heure, ni numéro
+ * croissant. L'identifiant est tiré au hasard par le serveur (crypto.randomUUID), jamais par
+ * UUID() de MySQL, qui contient l'heure.
+ */
+export const ReponseAnonyme = sequelize.define(
+    "ReponseAnonyme",
+    {
+        id_reponse: { type: DataTypes.CHAR(36), primaryKey: true },
+        id_session: { type: DataTypes.INTEGER, allowNull: false },
+        reponses: { type: DataTypes.JSON, allowNull: false },
+    },
+    { ...options("ReponsesAnonymes"), timestamps: false }
+);
+
+/** « A répondu », sans dire quoi ni quand. La clé double refuse une seconde réponse. */
+export const ParticipationAnonyme = sequelize.define(
+    "ParticipationAnonyme",
+    {
+        id_session: { type: DataTypes.INTEGER, primaryKey: true },
+        id_user: { type: DataTypes.INTEGER, primaryKey: true },
+    },
+    { ...options("ParticipationsAnonymes"), timestamps: false }
+);
+
 /** Un appel à l'IA : nature (quiz, question, image, voix, transcription), coût, support gardé 30 jours. */
 export const UsageIaQuiz = sequelize.define(
     "UsageIaQuiz",
@@ -178,7 +205,7 @@ export const UsageIaQuiz = sequelize.define(
 );
 
 /** Relations, appelées par models/index.js une fois Users et Groupe définis. */
-export const relierStudio = ({ Users }) => {
+export const relierStudio = ({ Users, Cours }) => {
     Questionnaire.hasMany(QuestionQuiz, { foreignKey: "id_questionnaire", as: "questions", onDelete: "CASCADE" });
     QuestionQuiz.belongsTo(Questionnaire, { foreignKey: "id_questionnaire", as: "questionnaire" });
     Questionnaire.hasMany(SectionQuestionnaire, { foreignKey: "id_questionnaire", as: "sections", onDelete: "CASCADE" });
@@ -189,5 +216,11 @@ export const relierStudio = ({ Users }) => {
     SessionQuiz.belongsTo(Questionnaire, { foreignKey: "id_questionnaire", as: "questionnaire" });
     SessionQuiz.hasMany(TentativeQuiz, { foreignKey: "id_session", as: "tentatives", onDelete: "CASCADE" });
     TentativeQuiz.belongsTo(SessionQuiz, { foreignKey: "id_session", as: "session" });
+    // Aucune relation entre ReponseAnonyme et Users ou ParticipationAnonyme : rien ne doit pouvoir les joindre
+    SessionQuiz.hasMany(ReponseAnonyme, { foreignKey: "id_session", as: "reponsesAnonymes", onDelete: "CASCADE" });
+    SessionQuiz.hasMany(ParticipationAnonyme, { foreignKey: "id_session", as: "participationsAnonymes", onDelete: "CASCADE" });
+    ParticipationAnonyme.belongsTo(SessionQuiz, { foreignKey: "id_session", as: "session" });
+    SessionQuiz.belongsTo(Cours, { foreignKey: "id_cours", as: "cours", onDelete: "SET NULL" });
+    SessionQuiz.belongsTo(Users, { foreignKey: "id_user", as: "auteur", targetKey: "id_user" });
     TentativeQuiz.belongsTo(Users, { foreignKey: "id_user", as: "etudiant", targetKey: "id_user" });
 };

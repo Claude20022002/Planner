@@ -71,6 +71,7 @@ export const studioAPI = {
   modifierSession: (id, data) => request(`/studio-quiz/sessions/${id}`, { method: 'PUT', body: data }),
   supprimerSession: (id) => request(`/studio-quiz/sessions/${id}`, { method: 'DELETE' }),
   resultats: (id) => request(`/studio-quiz/sessions/${id}/resultats`),
+  synthese: (id) => request(`/studio-quiz/sessions/${id}/synthese`),
   resultatsCsv: (id, code) => telecharger(`/studio-quiz/sessions/${id}/resultats.csv`, `resultats-${code}.csv`),
   copie: (id) => request(`/studio-quiz/copies/${id}`),
   noter: (idCopie, idQuestion, note) => request(`/studio-quiz/copies/${idCopie}/questions/${idQuestion}/note`, { method: 'PUT', body: note }),
@@ -87,6 +88,15 @@ export const passationAPI = {
   repondre: (id, idQuestion, data) => request(`/passations/tentatives/${id}/reponses/${idQuestion}`, { method: 'PUT', body: data }),
   rendre: (id) => request(`/passations/tentatives/${id}/rendre`, { method: 'POST' }),
   urlMedia: (idTentative, idMedia) => `${API_BASE_URL}/passations/tentatives/${idTentative}/medias/${idMedia}`,
+};
+
+/** Questionnaires non notés, côté étudiant (QJE-14c). */
+export const questionnaireAPI = {
+  aRemplir: (idCours) => request(avecQuery('/questionnaires/a-remplir', { id_cours: idCours })),
+  lire: (id) => request(`/questionnaires/${id}`),
+  repondre: (id, reponses) => request(`/questionnaires/${id}/reponses`, { method: 'POST', body: { reponses } }),
+  modifier: (id, reponses) => request(`/questionnaires/${id}/reponses`, { method: 'PUT', body: { reponses } }),
+  urlMedia: (id, idMedia) => `${API_BASE_URL}/questionnaires/${id}/medias/${idMedia}`,
 };
 
 /** Quiz en direct du Studio (docs/archives/plans/sortie-classquiz.md, lot SC-1) : l'enseignant anime, l'étudiant joue. */

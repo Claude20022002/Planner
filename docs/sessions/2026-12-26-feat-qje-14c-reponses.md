@@ -1,0 +1,74 @@
+# Session du 2026-12-26 · QJE-14c · `feat/qje-14c-reponses`
+
+| | |
+|---|---|
+| Fait par | Claude (Opus 5.6) |
+| Chantier | QUI |
+| Dossier de travail | `..\travaux-planner\qje-14c-reponses` |
+| Dernier commit | celui de cette fiche ; le code s'arrête au commit qui la précède |
+
+## Objectif de la session
+
+Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en lit la synthèse.
+
+## Plan
+
+[qje-14c-reponses.md](../conception/jeux/qje-14c-reponses.md), validé par le chef le 26 déc.
+
+## Fait
+
+- `61d1de077` : § 4.3 du plan (place de « À remplir », après MOB-24 lot A).
+- `d95fe4308` : migration 0085 et modèles.
+- `ba193a32a` : règles partagées (réponse, chemin, dates).
+- `d613ce8e3` : ouvrir, répondre, synthèse, notifications.
+- `f601b9e7d` : effacement à 12 mois et à l'anonymisation d'un compte.
+- `ec8cb2641` : contrat de la synthèse précisé (§ 4.4), § 5 complété.
+- Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
+
+## Vérifié
+
+- Syntaxe de tous les fichiers (`node --check` ; esbuild pour le JSX) et contrôle du hook de commit : aucune erreur.
+- Relecture du serveur par la coordination à `f601b9e7d` : aucun défaut trouvé.
+- **Non lancés, faute de mémoire (0,9 Go libre, seuil de 1,5) :** Jest, `node:test`, ESLint, compilation du site. **Non lancés, au signal seulement (Docker) :** intégration, migration 0084 et 0085, Playwright. La CI de la PR en brouillon les passe.
+- Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
+
+## Questions
+
+| N° | Question | Réponse | État |
+|---|---|---|---|
+| 1 | Numéro d'annexe ADM-01 de la route de synthèse | aucun : renvoi au § 4.5 du plan | fermée (coordination, 26 déc.) |
+
+## État laissé
+
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), tests à passer.
+- **Un test échoue exprès** : `questionnairesAnonymat.test.js`, « supprimer une passation ou un questionnaire anonyme déjà rempli est refusé ». La garde vient de QJE-19 lot 1a (`services/studio/participations.js`) ; il faudra y compter les réponses anonymes. **14c ne fusionne pas avant.**
+- Écarts avec le plan : le § 5 est à jour des fichiers ajoutés. « À remplir » se filtre par module seul, sans filtre de groupe (le groupe est déjà celui de l'étudiant).
+- Jonction `backend\node_modules` vers `adm-01d-navigation` : la retirer (`cmd /c rmdir`) avant de supprimer le dossier.
+
+## Reste à faire, dans l'ordre
+
+1. Corriger ce que la CI signale.
+2. Après la fusion de QJE-19 lot 1a : prendre `main`, compter les réponses anonymes dans la garde.
+3. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
+4. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
+5. Relecture de sécurité, puis fusion par le chef.
+6. Après #702 : « À remplir » sur le téléphone.
+7. 14c-2 (sections en pages dans un quiz noté), dans une autre PR.
+
+## Commandes pour le chef de projet
+
+La coordination pousse la branche et tient la PR en brouillon ; rien à lancer pour l'instant.
+
+## Prompt de reprise
+
+```text
+Tu reprends QJE-14c (réponses aux questionnaires non notés) du chantier QUI, sur la branche feat/qje-14c-reponses,
+dans le dossier ..\travaux-planner\qje-14c-reponses.
+Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
+la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
+Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
+Reste : corriger la CI, garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
+Questions en attente : aucune.
+Règles : pas de code hors du plan validé ; questions avant toute supposition ;
+fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur.
+```

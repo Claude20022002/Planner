@@ -82,7 +82,7 @@ import ResponsableFiliere from "./ResponsableFiliere.js";
 import RoleCompte from "./RoleCompte.js";
 import PorteeRole from "./PorteeRole.js";
 import { relierHabilitations } from "../services/habilitations/synchro.js";
-import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
+import { MediaQuiz, ParticipationAnonyme, Questionnaire, QuestionQuiz, ReponseAnonyme, SectionQuestionnaire, SessionQuiz, TentativeQuiz, UsageIaQuiz, relierStudio } from "./studio.js";
 import { ParticipationJeu, PropositionJeu, SessionJeu, relierSessionsJeu } from "./sessionsJeu.js";
 import { JoueurDirect, ReponseDirect, relierQuizDirect } from "./quizDirect.js";
 import { DocumentBibliotheque, LienBibliotheque, NoteDocument, TelechargementDocument, relierBibliotheque } from "./bibliotheque.js";
@@ -645,7 +645,7 @@ Notification.afterCreate((notification, options) => {
 });
 
 // Studio quiz (migration 0044)
-relierStudio({ Users });
+relierStudio({ Users, Cours });
 
 // Sessions de jeu lancées en classe (migration 0045)
 relierSessionsJeu({ Users, Cours });
@@ -759,6 +759,8 @@ export {
     MediaQuiz,
     SessionQuiz,
     TentativeQuiz,
+    ReponseAnonyme,
+    ParticipationAnonyme,
     UsageIaQuiz,
     SessionJeu,
     ParticipationJeu,

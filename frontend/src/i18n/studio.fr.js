@@ -314,7 +314,7 @@ const studio = {
     anonymat: 'Anonymat',
     nominatif: 'Nominatif',
     anonyme: 'Anonyme',
-    anonymatAide: 'Anonyme pour l’école, l’enseignant et l’export ; les journaux de restauration, chiffrés et effacés après 30 jours, ne sont lus que par l’exploitant pour une restauration. En anonyme, pas de réponse courte ni rédigée.',
+    anonymatAide: 'Anonyme pour l’école, l’enseignant et l’export. Seul l’exploitant du serveur, avec un accès technique, pourrait faire un rapprochement. En anonyme, pas de réponse courte ni rédigée.',
   },
   passation: {
     titre: 'Diffuser ce quiz',

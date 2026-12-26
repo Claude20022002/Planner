@@ -12,6 +12,7 @@ import BibliothequeDialog from '../components/espaceCours/BibliothequeDialog';
 import OngletAppel from '../components/espaceCours/OngletAppel';
 import OngletEleves from '../components/espaceCours/OngletEleves';
 import OngletSondages from '../components/espaceCours/OngletSondages';
+import ARemplir from '../components/studio/ARemplir';
 import SondagesOuverts from '../components/espaceCours/SondagesOuverts';
 import EntreeQuestions from '../components/questionsClasse/EntreeQuestions';
 import useEspaceCours from '../hooks/useEspaceCours';
@@ -26,7 +27,7 @@ const ONGLETS = ['supports', 'appel', 'eleves'];
  * onglets : les supports rangés en sections, l'appel (séances et bilans) et les élèves (taux de
  * présence, export) ; l'onglet est gardé dans l'adresse. L'étudiant ne voit que les supports.
  * Quand l'école a allumé les sondages (lot EC-9), l'enseignant a un quatrième onglet, et l'étudiant
- * voit les sondages ouverts au-dessus des supports.
+ * voit les sondages ouverts au-dessus des supports, sous les questionnaires à remplir (QJE-14c).
  */
 export default function EspaceClasse() {
   const { idCours, idGroupe } = useParams();
@@ -69,6 +70,7 @@ export default function EspaceClasse() {
 
   const supports = (
     <>
+      {user?.role === 'etudiant' && <ARemplir idCours={idCours} />}
       {!gere && sondages.actif && <SondagesOuverts sondages={sondages.sondages} onRecharger={sondages.charger} />}
       {espace && sections.length === 0 && (
         <EmptyState

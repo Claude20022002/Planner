@@ -105,6 +105,7 @@ export const DROITS_PAGES = Object.freeze({
   '/quiz': roles(ETUDIANT),
   '/quiz/code/:code': roles(ETUDIANT),
   '/quiz/direct/:id': roles(ETUDIANT),
+  '/quiz/questionnaire/:id': roles(ETUDIANT),
   '/quiz/tentative/:id': roles(ETUDIANT, ENSEIGNANTS),
   // Portail des documents (DOC-01, MOB-23 7a) : l'étudiant et l'enseignant pour leurs demandes, ou qui délivre
   // ou lit les demandes des enseignants. Avant, Documents.jsx gardait par user.role et requiredDroit

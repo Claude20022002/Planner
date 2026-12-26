@@ -6,6 +6,7 @@ import { Appartenir, SessionQuiz, TentativeQuiz, Users } from "../../models/inde
 import { ErreurMetier } from "../planning/enseignements.js";
 import { avecDescendants } from "../planning/groupes.js";
 import { tirerOrdre } from "../../../shared/quiz/studio/vueEtudiant.js";
+import { refuserCopieNotee } from "./natureQuestionnaire.js";
 import { exigerEnseignant } from "./questionnaires.js";
 import { rendreCopie, questionsDeLaSession } from "./copies.js";
 import { sessionDe } from "./sessions.js";
@@ -75,6 +76,7 @@ const optionsSansMelange = (q) => {
  */
 export const creerCopieSaisie = async (user, idSession, { id_user, reponses: brut, rendre } = {}) => {
     const session = await sessionDe(user, idSession);
+    refuserCopieNotee(session);
     if (session.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : la copie saisie n'y a pas sa place", 409, "QUIZ_EN_DIRECT");
     if (!session.id_groupe) throw new ErreurMetier("Rattachez la passation à une classe avant de saisir une copie", 400);
     const idEleve = Number(id_user) || 0;
@@ -115,6 +117,7 @@ const copieSaisieDe = async (user, idTentative) => {
         include: [ETUDIANT, { model: SessionQuiz, as: "session" }],
     });
     if (!copie || copie.session.id_user !== user.id_user) throw new ErreurMetier("Copie introuvable", 404);
+    refuserCopieNotee(copie.session);
     return copie;
 };
 
@@ -132,6 +135,7 @@ export const enregistrerSaisie = async (user, idTentative, { reponses: brut, ren
 /** Liste des élèves de la passation pour le dialogue de saisie. */
 export const listerElevesPassation = async (user, idSession) => {
     const session = await sessionDe(user, idSession);
+    refuserCopieNotee(session);
     const etudiants = await etudiantsDeLaPassation(session);
     const prises = await TentativeQuiz.findAll({
         where: { id_session: session.id_session },

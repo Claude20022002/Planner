@@ -1,82 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, FormControl, FormControlLabel, FormLabel, MenuItem, Paper, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
-import ReponseQuestion from '../reponses/ReponseQuestion';
+import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import ReponsesQuestionnaire from '../reponses/ReponsesQuestionnaire';
 import MediaQuestion from '../MediaQuestion';
 import { studioAPI } from '../../../services/studioApi';
-import { vueEtudiant } from '../../../../../shared/quiz/studio/vueEtudiant.js';
 import { allerApercu, envoyerApercu, etatInitialApercu, projectionApercu, questionDuChemin, repondreApercu, sectionDeQuestion } from './apercuEditeur.js';
 
 /**
  * Aperçu élève, en mémoire : réponses simulées, médias à la demande, aucun appel d'écriture.
- * Les types propres au questionnaire (liste, échelle, grille) vivent ici tant que 14c ne les réutilise pas.
  */
-
-function ReponseListe({ question, valeur, onChange }) {
-  const { t } = useTranslation();
-  return (
-    <TextField select fullWidth label={t('studio.joueur.saisie')} value={valeur ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-      {(question.donnees?.options ?? []).map((o) => (
-        <MenuItem key={o.id} value={o.id}>
-          {o.texte}
-        </MenuItem>
-      ))}
-    </TextField>
-  );
-}
-
-function ReponseEchelle({ question, valeur, onChange }) {
-  const d = question.donnees ?? {};
-  const min = Number(d.minimum ?? 1);
-  const max = Number(d.maximum ?? 5);
-  const notes = [];
-  for (let n = min; n <= max; n += 1) notes.push(n);
-  return (
-    <FormControl>
-      <RadioGroup row value={valeur ?? ''} onChange={(e) => onChange(Number(e.target.value))} sx={{ gap: 0.5 }}>
-        {notes.map((n) => (
-          <FormControlLabel key={n} value={n} control={<Radio />} label={String(n)} sx={{ minHeight: 44, mx: 0 }} />
-        ))}
-      </RadioGroup>
-      <Stack direction="row" justifyContent="space-between">
-        <Typography variant="caption" color="text.secondary" dir="auto">
-          {d.libelle_min || ''}
-        </Typography>
-        <Typography variant="caption" color="text.secondary" dir="auto">
-          {d.libelle_max || ''}
-        </Typography>
-      </Stack>
-    </FormControl>
-  );
-}
-
-function ReponseGrille({ question, valeur, onChange }) {
-  const d = question.donnees ?? {};
-  const actuel = valeur && typeof valeur === 'object' ? valeur : {};
-  return (
-    <Stack spacing={1.5}>
-      {(d.lignes ?? []).map((ligne) => (
-        <FormControl key={ligne.id}>
-          <FormLabel sx={{ mb: 0.5 }} dir="auto">
-            {ligne.texte}
-          </FormLabel>
-          <RadioGroup row value={actuel[ligne.id] ?? ''} onChange={(e) => onChange({ ...actuel, [ligne.id]: e.target.value })}>
-            {(d.colonnes ?? []).map((col) => (
-              <FormControlLabel key={col.id} value={col.id} control={<Radio />} label={col.texte} sx={{ minHeight: 44 }} />
-            ))}
-          </RadioGroup>
-        </FormControl>
-      ))}
-    </Stack>
-  );
-}
-
-function ZoneReponse({ question, valeur, onChange }) {
-  if (question.type === 'liste_deroulante') return <ReponseListe question={question} valeur={valeur} onChange={onChange} />;
-  if (question.type === 'echelle_lineaire') return <ReponseEchelle question={question} valeur={valeur} onChange={onChange} />;
-  if (question.type === 'grille_choix') return <ReponseGrille question={question} valeur={valeur} onChange={onChange} />;
-  return <ReponseQuestion question={vueEtudiant(question)} valeur={valeur} onChange={onChange} srcMedia={question.id_media ? studioAPI.urlMedia(question.id_media) : null} />;
-}
 
 export default function ApercuEditeur({ quiz, medias = {}, enAttente = false, onFermer, fermerRef }) {
   const { t } = useTranslation();
@@ -136,7 +68,7 @@ export default function ApercuEditeur({ quiz, medias = {}, enAttente = false, on
             {question.obligatoire ? ` (${t('studio.question.obligatoire')})` : ''}
           </Typography>
           {media && question.type !== 'zone_image' && <MediaQuestion media={media} src={studioAPI.urlMedia(question.id_media)} extrait={question.extrait} />}
-          <ZoneReponse question={question} valeur={valeur} onChange={(v) => setEtat((e) => repondreApercu(e, question.id_question, v, contexte))} />
+          <ReponsesQuestionnaire question={question} valeur={valeur} onChange={(v) => setEtat((e) => repondreApercu(e, question.id_question, v, contexte))} srcMedia={question.id_media ? studioAPI.urlMedia(question.id_media) : null} />
           {etat.manquants.length > 0 && (
             <Alert severity="warning" role="alert">
               {t('studio.editeur.apercuObligatoire')}

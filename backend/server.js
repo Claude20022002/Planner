@@ -16,7 +16,7 @@ import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
 import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
 import { purgerFichiersDevoirs } from "./services/devoirs/purgerFichiers.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
-import { passage, purgerJustificatifsDesEcoles, purgerOuverturesDesEcoles, purgerProjetsFiliereDesEcoles, purgerQuestionsDesEcoles, purgerRemisesStageDesEcoles } from "./services/taches/periodiques.js";
+import { passage, purgerJustificatifsDesEcoles, purgerOuverturesDesEcoles, purgerProjetsFiliereDesEcoles, purgerQuestionnairesDesEcoles, purgerQuestionsDesEcoles, purgerRemisesStageDesEcoles } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
 import { resumerEnvois } from "./services/envois/resumeEnvois.js";
 // En production, sans clé de sceau dédiée, aucun diplôme ne se signe : le serveur refuse de démarrer
@@ -93,6 +93,7 @@ const seedIfRequested = async () => {
             void purgerJustificatifsDesEcoles();
             void purgerProjetsFiliereDesEcoles();
             void purgerRemisesStageDesEcoles();
+            void purgerQuestionnairesDesEcoles();
             // Quiz par IA : générations interrompues, brouillons et supports de plus de 30 jours
             passage("purge-quiz-ia", purgerGenerations);
             passage("purge-studio-quiz", purgerStudio);

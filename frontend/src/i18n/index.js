@@ -75,6 +75,9 @@ import en from './en.js';
 import studioFr from './studio.fr.js';
 import studioEn from './studio.en.js';
 import studioAr from './studio.ar.js';
+import questionnairesFr from './questionnaires.fr.js';
+import questionnairesEn from './questionnaires.en.js';
+import questionnairesAr from './questionnaires.ar.js';
 import sessionsJeuFr from './sessionsJeu.fr.js';
 import sessionsJeuEn from './sessionsJeu.en.js';
 import directFr from './direct.fr.js';
@@ -149,6 +152,7 @@ i18n.use(initReactI18next).init({
             projetsFiliere: projetsFiliereFr,
             evaluations: evaluationsFr,
             studio: studioFr,
+            questionnaires: questionnairesFr,
             sessionsJeu: sessionsJeuFr,
             direct: directFr,
             etablissement: etablissementFr,
@@ -198,6 +202,7 @@ i18n.use(initReactI18next).init({
             projetsFiliere: projetsFiliereEn,
             evaluations: evaluationsEn,
             studio: studioEn,
+            questionnaires: questionnairesEn,
             sessionsJeu: sessionsJeuEn,
             direct: directEn,
             etablissement: etablissementEn,
@@ -250,6 +255,7 @@ i18n.use(initReactI18next).init({
             attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
             studio: studioAr,
+            questionnaires: questionnairesAr,
             notifs: notifsAr,
         },
     },

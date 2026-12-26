@@ -31,6 +31,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - passation par QR code ou par code ;
   - quiz en direct (migration 0046) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;
+  - réponses aux questionnaires non notés (QJE-14c, codées sur `feat/qje-14c-reponses`, tests à passer) : ouverture à une classe, « À remplir », anonymat en base (0085), synthèse en chiffres, effacement à 12 mois ;
   - éditeur sur une page (QJE-14b, prêt pour relecture et PR sur `feat/qje-14b-editeur`) : cartes, sections, aperçu local, onglets Questions | Réglages, traductions FR/EN/AR ;
   - **copie saisie par l'enseignant** (EP-18, migration 0090) : tentative `origine = enseignant` sans chronomètre, hors mode direct ([conception](../../conception/qualite/ep18-copie-saisie.md)) ;
   - import des quiz de ClassQuiz (`deploy/vps/importer-classquiz.mjs`).

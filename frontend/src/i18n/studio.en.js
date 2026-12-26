@@ -314,7 +314,7 @@ const studio = {
     anonymat: 'Anonymity',
     nominatif: 'Named',
     anonyme: 'Anonymous',
-    anonymatAide: 'Anonymous for the school, the teacher and the export; restore logs, encrypted and deleted after 30 days, are read only by the operator for a restore. Anonymous questionnaires cannot use short or written answers.',
+    anonymatAide: 'Anonymous for the school, the teacher and the export. Only the server operator, with technical access, could make a link. Anonymous questionnaires cannot use short or written answers.',
   },
   passation: {
     titre: 'Open a session',

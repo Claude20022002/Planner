@@ -6,7 +6,7 @@ import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
 import { estExpiree, questionsDeLaSession, rendreCopie } from "./copies.js";
-import { refuserPassationQuestionnaire } from "./natureQuestionnaire.js";
+import { estQuestionnaire, exigerQuestionnairesOuverts, refuserCopieNotee } from "./natureQuestionnaire.js";
 
 /**
  * Épreuve de l'étudiant (Studio quiz), sur le modèle de l'examen Cisco : une question à la fois,
@@ -69,7 +69,13 @@ const resumeSession = (session, copies) => ({
 /** Écran d'accueil d'un quiz rejoint par son code : consignes, temps, tentatives restantes. */
 export const rejoindre = async (user, code) => {
     const session = await sessionParCode(code);
-    refuserPassationQuestionnaire(session);
+    if (estQuestionnaire(session)) {
+        if (session.essai) throw new ErreurMetier("Aucun quiz ne porte ce code", 404);
+        await exigerQuestionnairesOuverts();
+        await verifierAcces(user, session);
+        // L'écran ouvre alors /api/questionnaires/:id, qui refait tous les contrôles
+        return { nature: "questionnaire", id_session: session.id_session };
+    }
     await verifierAcces(user, session);
     return resumeSession(session, await mesCopies(user, session));
 };
@@ -82,7 +88,7 @@ export const rejoindre = async (user, code) => {
 export const commencer = async (user, idSession) => {
     const trouvee = await SessionQuiz.findByPk(Number(idSession) || 0);
     if (!trouvee) throw new ErreurMetier("Quiz introuvable", 404);
-    refuserPassationQuestionnaire(trouvee);
+    refuserCopieNotee(trouvee);
     if (trouvee.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : rejoignez-le avec son code", 409, "QUIZ_EN_DIRECT");
     await verifierAcces(user, trouvee, { pourCommencer: true });
     return sequelize.transaction(async (transaction) => {
@@ -115,6 +121,7 @@ export const commencer = async (user, idSession) => {
 const tentativeDe = async (user, id, options = {}) => {
     const tentative = await TentativeQuiz.findOne({ where: { id_tentative: Number(id) || 0, id_user: user?.id_user ?? 0 }, include: [{ model: SessionQuiz, as: "session" }], ...options });
     if (!tentative) throw new ErreurMetier("Tentative introuvable", 404);
+    refuserCopieNotee(tentative.session);
     return tentative;
 };
 
@@ -248,7 +255,7 @@ export const rendre = async (user, id) => {
 
 /** Historique de l'étudiant : ses copies, avec le score quand le mode de correction le permet. */
 export const mesTentatives = async (user) => {
-    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code"] }], order: [["createdAt", "DESC"]], limit: 100 });
+    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code", "nature"], where: { nature: "quiz" }, required: true }], order: [["createdAt", "DESC"]], limit: 100 });
     return copies
         .filter((c) => !c.session.essai)
         .map((c) => ({

@@ -15,6 +15,7 @@ const EspaceClasse = lazy(() => import('../pages/EspaceClasse'));
 const QuizEtudiant = lazy(() => import('../pages/studio/Quiz'));
 const DirectJoueur = lazy(() => import('../pages/studio/DirectJoueur'));
 const Epreuve = lazy(() => import('../pages/studio/Epreuve'));
+const RepondreQuestionnaire = lazy(() => import('../pages/studio/RepondreQuestionnaire'));
 const MesExamens = lazy(() => import('../pages/MesExamens'));
 const MesAbsences = lazy(() => import('../pages/MesAbsences'));
 
@@ -29,6 +30,7 @@ export const routesEtudiant = () => [
     ['/quiz', QuizEtudiant],
     ['/quiz/code/:code', QuizEtudiant],
     ['/quiz/direct/:id', DirectJoueur],
+    ['/quiz/questionnaire/:id', RepondreQuestionnaire],
     // L'enseignant y passe l'aperçu de ses propres quiz
     ['/quiz/tentative/:id', Epreuve],
     ['/mes-examens', MesExamens],

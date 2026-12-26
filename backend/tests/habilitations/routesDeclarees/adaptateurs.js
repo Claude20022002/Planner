@@ -146,6 +146,7 @@ export const ADAPTATEURS = [
             "DELETE /api/studio-quiz/sessions/:id", // R371
             "GET /api/studio-quiz/sessions/:id/resultats", // R372
             "GET /api/studio-quiz/sessions/:id/resultats.csv", // R373
+            "GET /api/studio-quiz/sessions/:id/synthese", // QJE-14c, § 4.5 du plan ; même contrôle que R372
             "GET /api/studio-quiz/copies/:id", // R374
             "PUT /api/studio-quiz/copies/:id/questions/:idq/note", // R375
             "GET /api/studio-quiz/sessions/:id/eleves", // R376
