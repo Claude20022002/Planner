@@ -20,7 +20,7 @@ jest.unstable_mockModule("../../services/planning/studio/lots.js", () => ({
     appliquerLot: jest.fn(), dateValide: jest.fn(), LIMITE_OCTETS_LOT: 1, lotTropGrand: jest.fn(), validerCartes: jest.fn(),
 }));
 
-const { lireSemaine } = await import("../../controllers/studioPlanificationController.js");
+const { lireSemaine, validerVueSemaine } = await import("../../controllers/studioPlanificationController.js");
 
 const reponse = () => {
     const res = { statusCode: 200, corps: null };
@@ -45,4 +45,20 @@ test("vue de l'école sans lecteur du studio (garde absente) : refus, sans repli
     expect(res.statusCode).toBe(403);
     expect(libellesDeLEcole).not.toHaveBeenCalled();
     expect(jeuCompletDeLaSemaine).not.toHaveBeenCalled();
+});
+
+/** La validation seule : `next` appelé, ou la réponse 400. */
+const valider = (query) => {
+    const res = reponse();
+    const next = jest.fn();
+    const req = { query };
+    validerVueSemaine(req, res, next);
+    return { statut: next.mock.calls.length ? "suivant" : res.statusCode, vue: req.vueStudio };
+};
+
+test("date impossible ou mal formée : 400, jamais une erreur du serveur", () => {
+    for (const semaine of ["2035-13-45", "2035-02-30", "2035-1-9", ""]) {
+        expect(valider({ vue: "groupe", id: "4", semaine }).statut).toBe(400);
+    }
+    expect(valider({ vue: "groupe", id: "4", semaine: "2035-01-09" }).statut).toBe("suivant");
 });

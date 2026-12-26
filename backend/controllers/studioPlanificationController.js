@@ -9,7 +9,12 @@ import { appliquerLot, dateValide as dateDePeriodeValide, LIMITE_OCTETS_LOT, lot
 const VUES = { groupe: Groupe, enseignant: Enseignant, salle: Salle };
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const dateValide = (texte) => DATE.test(texte) && new Date(`${texte}T12:00:00Z`).toISOString().slice(0, 10) === texte;
+// Une date impossible (2035-13-45) donne une date invalide : refusée ici, sans lever d'erreur (400, pas 500)
+const dateValide = (texte) => {
+    if (!DATE.test(texte)) return false;
+    const date = new Date(`${texte}T12:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === texte;
+};
 
 /**
  * Valide `vue`, `id` et `semaine` (une date de la semaine voulue) et les pose sur `req.vueStudio` :
