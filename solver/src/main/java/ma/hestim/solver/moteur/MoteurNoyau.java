@@ -1,4 +1,4 @@
-// Lance le noyau sur un fil, contrôle ses résultats et déclenche au besoin un unique calcul Timefold.
+// Lance le noyau (une recherche, ou plusieurs quand il est seul), contrôle ses résultats et relaie au besoin vers Timefold.
 package ma.hestim.solver.moteur;
 
 import java.io.IOException;
@@ -6,11 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.annotation.PreDestroy;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -28,12 +30,29 @@ public class MoteurNoyau implements Moteur {
     private final SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions;
     private final MoteurTimefold timefold;
     private final ExecutorService fils;
+    private final int recherches;
+    private final AtomicInteger actifs = new AtomicInteger();
 
     public MoteurNoyau(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions, MoteurTimefold timefold,
-            @Value("${solver.calculs-simultanes-max:2}") int maximum) {
+            int maximum) {
+        this(solutions, timefold, maximum, 1);
+    }
+
+    /** {@code recherches} : graines lancées en parallèle par un calcul seul (P1) ; 1 dès qu'un autre calcul tourne. */
+    @Autowired
+    public MoteurNoyau(SolutionManager<EmploiDuTemps, HardMediumSoftScore> solutions, MoteurTimefold timefold,
+            @Value("${solver.calculs-simultanes-max:2}") int maximum,
+            @Value("${solver.noyau.recherches:1}") int recherches) {
+        if (recherches < 1) throw new IllegalArgumentException("SOLVER_RECHERCHES doit valoir au moins 1.");
         this.solutions = solutions;
         this.timefold = timefold;
+        this.recherches = recherches;
         fils = Executors.newFixedThreadPool(maximum, Thread.ofPlatform().name("solveur-noyau-", 1).factory());
+    }
+
+    /** Recherches d'un calcul qui démarre alors que {@code simultanes} calculs du noyau tournent, lui compris. */
+    int recherchesPour(int simultanes) {
+        return simultanes > 1 ? 1 : recherches;
     }
 
     @Override
@@ -45,16 +64,20 @@ public class MoteurNoyau implements Moteur {
 
     private void calculer(String id, EmploiDuTemps probleme, Duree duree, Travail travail) {
         long debut = System.nanoTime();
+        int nombre = recherchesPour(actifs.incrementAndGet());
+        JOURNAL.info("Calcul noyau {} : {} recherche(s)", id, nombre);
         try {
             var traduction = Traduction.traduire(probleme);
             var donnees = traduction.donnees();
             travail.controle = new ControleNoyau(solutions, probleme, traduction);
             Resultat temoin = ma.hestim.solver.noyau.Calcul.lancer(donnees, duree.totale().toSeconds(),
-                    duree.sansProgres().toSeconds(), debut, travail::interrompu, p -> travail.progres = p);
+                    duree.sansProgres().toSeconds(), debut, travail::interrompu, p -> travail.progres = p, nombre);
             travail.conclure(temoin);
         } catch (IOException | RuntimeException erreur) {
             JOURNAL.warn("Calcul noyau {} refusé ou en échec", id, erreur);
             travail.relancer(id, probleme, duree, erreur);
+        } finally {
+            actifs.decrementAndGet();
         }
     }
 
