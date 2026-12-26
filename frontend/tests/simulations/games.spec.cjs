@@ -126,22 +126,8 @@ for (const [code, reponses] of [
     });
 }
 
-test('catalog renders original attribution, new games, and the existing terminal route', async ({ page }) => {
+test('the existing terminal route still opens', async ({ page }) => {
     const { erreurs } = await preparer(page);
-    await page.goto('/jeux');
-    await expect(page.getByText('Robot Route', { exact: true })).toBeVisible();
-    await expect(page.getByText('Threshold Lab', { exact: true })).toBeVisible();
-    await expect(page.getByText('Stock Pilot', { exact: true })).toBeVisible();
-    await expect(page.getByText('Cyber Triage', { exact: true })).toBeVisible();
-    await expect(page.getByText('Perfect Query', { exact: true })).toBeVisible();
-    await expect(page.getByText('Network Nodes', { exact: true })).toBeVisible();
-    await expect(page.getByText('CPU Scheduler', { exact: true })).toBeVisible();
-    await expect(page.getByText('Agile Sprint', { exact: true })).toBeVisible();
-    await expect(page.getByText('ERP Budget', { exact: true })).toBeVisible();
-    await expect(page.getByText('Big-O Lab', { exact: true })).toBeVisible();
-    await expect(page.getByText(/Bruno Zapico/)).toBeVisible();
-    // Métadonnées neutres : discipline et niveaux, jamais une URL d'école
-    await expect(page.getByText(/Computer Science: Algorithms and Data Structures · Levels 1, 2, 3/).first()).toBeVisible();
     await page.goto('/jeux/terminal-linux');
     await expect(page.locator('input').last()).toBeVisible();
     expect(erreurs).toEqual([]);

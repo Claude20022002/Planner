@@ -23,9 +23,9 @@ const capturer = async (page, nom) => {
 /** Lance le terminal Linux dans le module de la classe ; rend le code lu dans le QR code. */
 const lancer = async (page, mode) => {
   await page.goto("/jeux");
-  const catalogue = page.getByRole("region", { name: "Tous les jeux" });
-  // Le catalogue contient dix simulations en plus du terminal : le bouton porte le nom du jeu
-  await catalogue.getByRole("button", { name: "Lancer « Terminal Linux » en classe" }).click();
+  // Catalogue de MOB-25 : la carte du jeu, dans le rayon de son domaine, ouvre sa fiche, qui lance la partie
+  await page.getByRole("region", { name: "Informatique" }).getByRole("button", { name: /^Terminal Linux/ }).click();
+  await page.getByRole("dialog", { name: "Terminal Linux", exact: true }).getByRole("button", { name: "Lancer avec une classe" }).click();
   const fenetre = page.getByRole("dialog", { name: /Lancer « Terminal Linux » en classe/ });
   await fenetre.getByRole("combobox", { name: "Module" }).click();
   await page.getByRole("option", { name: /Algorithmique/ }).click();
@@ -42,15 +42,11 @@ test("sessions de jeu : au tableau avec la classe par QR code, puis chacun sur s
   const { enseignante, etudiants, motDePasse } = lireDonnees();
   await seConnecter(page, { email: enseignante.email, motDePasse, role: "enseignant" });
 
-  // L'enseignante ne « joue » plus pour elle : pas de bouton Continuer, mais Lancer en classe
+  // MOB-25 : l'enseignante essaie un jeu ou le lance avec une classe, depuis le jeu de la semaine ou une fiche
   await page.goto("/jeux");
-  const catalogue = page.getByRole("region", { name: "Tous les jeux" });
-  await expect(catalogue.getByRole("button", { name: /Continuer|Jouer/ })).toHaveCount(0);
-  // Un bouton par jeu : chacun porte le nom de son jeu, aucun ne s'appelle juste « Lancer en classe ».
-  // L'attente porte sur le second bouton nommé : un compte lu d'un coup vaut zéro avant le chargement.
-  const boutonsLancer = catalogue.getByRole("button", { name: /^Lancer « .+ » en classe$/ });
-  await expect(boutonsLancer.nth(1)).toBeVisible();
-  await expect(catalogue.getByRole("button", { name: "Lancer en classe", exact: true })).toHaveCount(0);
+  const catalogue = page.getByRole("region", { name: "Jeux", exact: true });
+  await expect(catalogue.getByRole("button", { name: "Jouer", exact: true })).toHaveCount(1);
+  await expect(catalogue.getByRole("button", { name: "Lancer avec une classe" })).toHaveCount(1);
 
   // ── Ensemble, au tableau ──
   const code = await lancer(page, "Ensemble, au tableau");
