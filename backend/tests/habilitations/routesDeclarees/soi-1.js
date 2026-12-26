@@ -67,6 +67,11 @@ export const SOI_1 = [
     },
     {
         categorie: "soi",
+        raison: "lecture selon l'enseignant de la déclaration et la portée du droit disponibilites.lire",
+        routes: ["GET /api/disponibilites/:id"], // R95
+    },
+    {
+        categorie: "soi",
         raison: "exigerSuiviEleve (middleware/porteeReferentiel.js) : l'étudiant lui-même, les rôles qui suivent les élèves, le responsable pédagogique dans sa portée",
         routes: [
             "GET /api/appartenances/etudiant/:id_etudiant", // R30
