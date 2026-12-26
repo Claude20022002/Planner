@@ -24,6 +24,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
   - P1 : pas 1 à 6 codés (`a59e0f4e`) ; P2 : #696, corrigée en local (`a2d58a8a`) ; toutes deux à la relecture de l'équipe 6 ; P3 : plan visé ; P4 : plan visé, #688 ; S2 : plan court visé, S2b attend le chef ;
   - **E5 : plan visé par le chef** (migration 0130), code après S1 et E7 ; **E6** : plan rendu, maquette à compléter ;
   - IAG-02 4a (#687) : prête d'après l'équipe 6, à pousser (`95de3c69`) puis à fusionner par le chef ; débloque E7b.
+- **Cursor (26 déc., rapporté par sa coordination)** : MOB-16 lots 3, 4 et 5a sur main (#693, #691), 5b en reprise ; **MOB-24** (la page d'un cours) au visa du chef ; **MOB-25** (l'espace du prof) visé, lots A et C lancés, D avec relecture de sécurité ; **QJE-14c** visé, code sur `feat/qje-14c-reponses`, migration 0085 ; **QJE-19** (Quiz complet) visé, six lots, lot 1a commencé ; séance « Reportée » : #701 et `fix/seance-reportee-partout`.
 - **Équipe 6** : session ouverte ; E4a et #687 prêtes ; secondes relectures de P2 et de P1-0 demandées.
 - **Poste** : 0,8 Go de mémoire libre ; anciens dossiers fusionnés en cours d'archivage sur le disque externe.
 
@@ -1096,7 +1097,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0131 | EDT-09 N-d, notes et signets, table `NotesPlanification` (avenant 1, § 4.7) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** | réservée |
 | 0132 | IAG-02 q. 46, report avec groupe, colonne `groupe_reajuste` (avenant 1, § 7) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** | réservée |
 | 0133 | EDT-09 T6, campagne de disponibilités : `CampagnesDisponibilites`, `ReponsesCampagne`, `Disponibilite.id_campagne` (avenant 2, § 5.5) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** ; code après la relecture des routes des disponibilités par l'équipe 6 | réservée |
-| 0134 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0134 | COU-15, d'après la coordination de Cursor (26 déc., 15 h 56) | réservée, plan à confirmer |
+| 0135 | MOB-24 lot B : `FicheEnseignant.titre`, `SectionsCours.nature`, `SectionsCours.objectif`, `Devoirs.nature` (facultatives) ; réservée le 26 déc. | réservée ; rien n'est écrit avant le visa du chef |
+| 0136 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
