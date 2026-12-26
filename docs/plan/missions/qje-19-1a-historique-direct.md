@@ -26,3 +26,7 @@
 - QJE-14c travaille aussi dans `backend/services/studio/` : rester dans les trois fonctions nommées et des fichiers nouveaux.
 - À 20 h, au signal : fusion de `main` sur #701 et #702, qui passe avant.
 - Une commande lourde à la fois ; Docker seulement avec le verrou de tests, au signal. Pas de co-auteur ; pas de push ; `suivi.md` non modifié.
+
+## Garde de suppression (26 déc.)
+
+Dans un fichier à part, `backend/services/studio/participations.js`, avec un compte par table : QJE-14c y ajoutera les réponses anonymes. Ce lot fusionne donc avant QJE-14c.

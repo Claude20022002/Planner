@@ -22,3 +22,7 @@
 - `mobile/src/cours/**` et la page d'un cours sont à #702 : la partie téléphone de l'étudiant se fait après sa fusion.
 - Une commande lourde à la fois ; Docker seulement avec le verrou de tests, au signal de la coordination.
 - Pas de co-auteur ; pas de push ; `suivi.md` non modifié. À la fin : fiche de session, SHA et chiffres.
+
+## Garde de suppression (26 déc.)
+
+QJE-19 lot 1a crée `backend/services/studio/participations.js` (`refuserSiParticipations`) et l'appelle dans `supprimerSession` et `supprimerQuestionnaire`. QJE-14c y ajoute le compte des réponses anonymes après la fusion du lot 1a, avec son test d'intégration. **QJE-14c ne fusionne pas sans cette garde** : sans elle, supprimer un questionnaire anonyme rempli efface ses réponses.
