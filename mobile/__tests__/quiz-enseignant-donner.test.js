@@ -251,7 +251,7 @@ describe('donner aux étudiants', () => {
     expect(texteEcrit(rendu)).toContain(TX.nonPret.relireUn);
     expect(bouton(rendu, TX.donnerLe)).toBeUndefined();
     await toucher(rendu, TX.voirQuestions);
-    expect(routeur.push).toHaveBeenCalledWith({ pathname: '/quiz-enseignant/[id]', params: { id: '5' } });
+    expect(routeur.push).toHaveBeenCalledWith({ pathname: '/quiz-enseignant/[id]', params: { id: '5', groupe: '10' } });
   });
 
   test('refus de relecture par le serveur : le quiz se relit et le dit', async () => {
