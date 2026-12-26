@@ -25,3 +25,10 @@ Le § 4.6 : jeu à la une de la semaine, « Reprendre », un rayon par domaine, 
 - Fichiers de moins de 300 lignes ; pas de co-auteur ; pas de push ; `suivi.md` non modifié.
 - Si le code contredit le plan : s'arrêter et écrire à la coordination de Cursor.
 - À la fin : fiche de session, SHA et chiffres à la coordination de Cursor.
+
+## Réponses de la coordination, 26 déc. (réversibles, internes au module)
+
+1. **Accroches** : `shared/jeux/accroches.js` créé avec le même contenu ; `mobile/src/jeux/accroches.js` le réexporte. Ces deux fichiers entrent dans le périmètre.
+2. **Reste de la page** : rien n'est retiré. Parties en cours, puis catalogue, puis le reste dessous.
+3. **Taille** : `ModulesJeux.jsx`, `HistoriqueJeux.jsx` et `rayons.js` avec son test entrent dans le périmètre. L'extraction se fait dans un commit à part, sans changement de comportement.
+4. **Sous 900 px** : le message remplace le catalogue seulement.
