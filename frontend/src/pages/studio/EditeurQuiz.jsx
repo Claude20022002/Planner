@@ -8,6 +8,8 @@ import ListeQuestions from '../../components/studio/editeur/ListeQuestions';
 import ApercuEditeur from '../../components/studio/editeur/ApercuEditeur.jsx';
 import GenererIaDialog from '../../components/studio/editeur/GenererIaDialog';
 import OuvrirPassationDialog from '../../components/studio/editeur/OuvrirPassationDialog';
+import OuvrirQuestionnaireDialog from '../../components/studio/editeur/OuvrirQuestionnaireDialog';
+import PassationsQuestionnaire from '../../components/studio/editeur/PassationsQuestionnaire';
 import { OngletPassations, OngletReglages } from '../../components/studio/editeur/OngletsQuiz';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { studioAPI } from '../../services/studioApi';
@@ -16,7 +18,7 @@ import { ouvrirFeuille } from './feuilleQuiz';
 
 /**
  * Éditeur du Studio sur une page : cartes, réglages, aperçu local.
- * Quiz noté : impression, diffusion et accès aux passations. Questionnaire : questions, réglages, aperçu.
+ * Quiz noté : impression, diffusion et accès aux passations. Questionnaire : ouverture à une classe et réponses.
  */
 export default function EditeurQuiz() {
   const { id } = useParams();
@@ -169,16 +171,12 @@ export default function EditeurQuiz() {
           >
             {fermerDansLaBarre ? t('studio.editeur.fermerApercu') : t('studio.editeur.apercu')}
           </Button>
-          {note && (
-            <Button variant="outlined" onClick={() => setParams({ onglet: 'passations' }, { replace: true })} sx={{ minHeight: 44 }}>
-              {t('studio.editeur.onglets.passations')}
-            </Button>
-          )}
-          {note && (
-            <Button variant="contained" startIcon={<Send />} onClick={() => setOuvrir(true)} disabled={!questions.length || aRelire > 0 || enGeneration} sx={{ minHeight: 44 }}>
-              {t('studio.editeur.ouvrir')}
-            </Button>
-          )}
+          <Button variant="outlined" onClick={() => setParams({ onglet: 'passations' }, { replace: true })} sx={{ minHeight: 44 }}>
+            {note ? t('studio.editeur.onglets.passations') : t('questionnaires.passations.onglet')}
+          </Button>
+          <Button variant="contained" startIcon={<Send />} onClick={() => setOuvrir(true)} disabled={!questions.length || (note && aRelire > 0) || enGeneration} sx={{ minHeight: 44 }}>
+            {note ? t('studio.editeur.ouvrir') : t('questionnaires.ouvrir.action')}
+          </Button>
         </Stack>
       </Stack>
 
@@ -217,10 +215,14 @@ export default function EditeurQuiz() {
         </Box>
       )}
       {onglet === 'reglages' && <OngletReglages key={quiz.modifie_le} quiz={quiz} onModifie={setQuiz} />}
-      {onglet === 'passations' && note && <OngletPassations quiz={quiz} rafraichir={rafraichir} />}
+      {onglet === 'passations' && (note ? <OngletPassations quiz={quiz} rafraichir={rafraichir} /> : <PassationsQuestionnaire quiz={quiz} rafraichir={rafraichir} />)}
 
       <GenererIaDialog ouvert={generer} onFermer={() => setGenerer(false)} idQuestionnaire={quiz.id_questionnaire} onLancee={() => { setGenerer(false); toast.info(t('studio.ia.lance')); charger(); }} />
-      <OuvrirPassationDialog ouvert={ouvrir} onFermer={() => setOuvrir(false)} quiz={quiz} onOuverte={() => setRafraichir((n) => n + 1)} />
+      {note ? (
+        <OuvrirPassationDialog ouvert={ouvrir} onFermer={() => setOuvrir(false)} quiz={quiz} onOuverte={() => setRafraichir((n) => n + 1)} />
+      ) : (
+        ouvrir && <OuvrirQuestionnaireDialog onFermer={() => setOuvrir(false)} quiz={quiz} onOuverte={() => setRafraichir((n) => n + 1)} />
+      )}
       <ConfirmDialog
         open={quitter}
         title={t('studio.editeur.quitterTitre')}
