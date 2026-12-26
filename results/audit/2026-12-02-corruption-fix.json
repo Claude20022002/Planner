@@ -1,0 +1,171 @@
+{
+ "image": "sha256:e6e9cfedb455139e0749c62561d11924b680d531c1fe4378aea1e075729bcec5",
+ "lignes": [
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-2hard/0medium/-1192soft",
+    "0hard/0medium/-999soft",
+    "0hard/0medium/-679soft",
+    "0hard/0medium/-695soft",
+    "0hard/0medium/-773soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 4,
+    "generation": 1
+   },
+   "scores": [
+    "-3hard/0medium/-1406soft",
+    "-4hard/0medium/-1367soft",
+    "-3hard/0medium/-1349soft",
+    "-4hard/0medium/-1201soft"
+   ],
+   "erreurs": {
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S2-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-5hard/0medium/-979soft",
+    "-4hard/0medium/-1246soft",
+    "-5hard/0medium/-901soft",
+    "-4hard/0medium/-1184soft",
+    "-8hard/0medium/-1242soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S2-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-3hard/0medium/-799soft",
+    "-9hard/0medium/-1107soft",
+    "-12hard/0medium/-1482soft",
+    "-17hard/0medium/-1639soft",
+    "-7hard/0medium/-1073soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S3-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-1hard/0medium/-1381soft",
+    "-12hard/0medium/-1419soft",
+    "-1hard/0medium/-883soft",
+    "-2hard/0medium/-1378soft",
+    "-11hard/0medium/-1650soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S3-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-16hard/0medium/-2084soft",
+    "-11hard/0medium/-1789soft",
+    "-17hard/0medium/-1474soft",
+    "-13hard/0medium/-1518soft",
+    "-17hard/0medium/-1889soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": "room_capacity",
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-199hard/0medium/-5887soft",
+    "-112hard/0medium/-5142soft",
+    "-195hard/0medium/-5699soft",
+    "-189hard/0medium/-5153soft",
+    "-191hard/0medium/-5167soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": "room_capacity",
+   "issues": {
+    "NOT_SOLVING": 4,
+    "generation": 1
+   },
+   "scores": [
+    "-129hard/0medium/-4620soft",
+    "-127hard/0medium/-2907soft",
+    "-210hard/0medium/-5736soft",
+    "-140hard/0medium/-5004soft"
+   ],
+   "erreurs": {
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": "pigeonhole",
+   "issues": {
+    "NOT_SOLVING": 4,
+    "generation": 1
+   },
+   "scores": [
+    "-127hard/0medium/-4864soft",
+    "-125hard/0medium/-2142soft",
+    "-199hard/0medium/-5284soft",
+    "-133hard/0medium/-5137soft"
+   ],
+   "erreurs": {
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": "pigeonhole",
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-190hard/0medium/-6089soft",
+    "-103hard/0medium/-5272soft",
+    "-187hard/0medium/-5681soft",
+    "-185hard/0medium/-5242soft",
+    "-180hard/0medium/-5280soft"
+   ],
+   "erreurs": {}
+  }
+ ]
+}
