@@ -49,7 +49,7 @@ C'est terminé quand :
 | 7 | Lancer QJE-14c, qui ouvre les réponses des étudiants ? | Oui, avec la migration 0085 déjà réservée. Son plan court vous sera soumis avant le code. D'ici là, le sondage à une question reste. | oui, comme proposé (26 déc.) | E |
 | 8 | Le logo de Formulaires ? | Celui de la maquette en attendant ; le dessin de Fahd le remplacera. | oui, comme proposé (26 déc.) | A |
 
-Précision du chef, 26 déc. : « les quiz sont vraiment inspirés de Wooclap, c'est notre propre Wooclap ». Le prof écrit de petits quiz pour sa classe et les relance depuis son historique. « Mes quiz » n'est pas un doublon et reste sur le site. L'historique et la relance entrent donc dans les lots A (téléphone) et F (site).
+Précision du chef, 26 déc. : « les quiz sont vraiment inspirés de Wooclap, c'est notre propre Wooclap ». Le prof écrit de petits quiz pour sa classe et les relance depuis son historique. « Mes quiz » n'est pas un doublon et reste sur le site, sous un autre nom : **« Quiz », partout** (chef, même jour), au téléphone comme sur le site. Dans l'écran du téléphone, la liste s'intitule « Tous les quiz » pour ne pas répéter le titre. L'historique et la relance entrent donc dans les lots A (téléphone) et F (site).
 
 ## 4. Solution
 
@@ -117,7 +117,7 @@ Les images font 512 px. La une les affiche à 400 px : elles seront un peu douce
 
 ### 4.7 Composants et textes
 
-Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au skill unslop : « Nouveau quiz », « Écrire les questions », « Avec l'IA », « En cours », « Mes quiz », « Déjà donnés », « Relancer », « Donner aux étudiants », « En direct, pendant le cours », « À faire seul », « Touchez le rond de la bonne réponse. », « Ajouter une réponse », « Expliquer la réponse », « Un support de vos classes », « Un fichier du téléphone », « Un lien », « Un sujet », « Créer les questions », « Réponses anonymes », « Vous ne saurez pas qui a répondu quoi. », « Chercher un nom », « Reprendre ».
+Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au skill unslop : « Nouveau quiz », « Écrire les questions », « Avec l'IA », « En cours », « Tous les quiz », « Déjà donnés », « Relancer », « Donner aux étudiants », « En direct, pendant le cours », « À faire seul », « Touchez le rond de la bonne réponse. », « Ajouter une réponse », « Expliquer la réponse », « Un support de vos classes », « Un fichier du téléphone », « Un lien », « Un sujet », « Créer les questions », « Réponses anonymes », « Vous ne saurez pas qui a répondu quoi. », « Chercher un nom », « Reprendre ».
 
 ## 5. Lots et fichiers
 
@@ -128,7 +128,7 @@ Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au
 | **C** | catalogue des jeux sur le site | non | question 4 |
 | **D** | un lien comme source de l'IA, téléphone et site | oui | question 6 |
 | **E** | formulaires sur le téléphone | par QJE-14c et 14d | B, question 7, migration 0085 |
-| **F** | « Déjà donnés » et « Relancer » dans « Mes quiz » du site | non | A, pour garder les mêmes règles |
+| **F** | « Déjà donnés » et « Relancer » dans « Quiz » du site | non | A, pour garder les mêmes règles |
 
 A et C n'écrivent pas les mêmes fichiers et peuvent avancer en même temps. COU-15 et le lot C de MOB-24 touchent aussi la page d'une classe : ils passent après le lot A.
 
