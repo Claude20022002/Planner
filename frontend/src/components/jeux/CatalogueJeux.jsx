@@ -33,7 +33,11 @@ function Domaines({ rayons, choix, onChoisir }) {
 /** `accueil` null : chargement, ou lecture manquée (`erreur`, dite plus haut dans la page). */
 export default function CatalogueJeux({ accueil, erreur, onJouer, onLancer }) {
   const { t, i18n } = useTranslation();
-  const ordinateur = useMediaQuery('(min-width:900px)', { noSsr: true });
+  // Un petit appareil tactile sans souris n'a que le message. Un ordinateur garde ses jeux à toute largeur :
+  // zoomé à 200 %, un écran de 1 366 px n'en fait plus que 683 (WCAG 1.4.4).
+  const petitTactile = useMediaQuery('(max-width:899.95px) and (pointer: coarse)', { noSsr: true });
+  const souris = useMediaQuery('(any-pointer: fine)', { noSsr: true });
+  const ordinateur = !petitTactile || souris;
   const [texte, setTexte] = useState('');
   const [domaine, setDomaine] = useState('');
   const [fiche, setFiche] = useState(null);
@@ -53,11 +57,11 @@ export default function CatalogueJeux({ accueil, erreur, onJouer, onLancer }) {
   });
 
   return (
-    <Box component="section" aria-labelledby="catalogue-titre" sx={{ display: 'grid', gap: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+    <Box component="section" aria-labelledby="catalogue-titre" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
         <Typography id="catalogue-titre" variant="h2" component="h2">{t('catalogueJeux.titre')}</Typography>
         {ordinateur && jeux.length > 0 && (
-          <TextField type="search" size="small" label={t('catalogueJeux.chercher')} value={texte} onChange={(e) => setTexte(e.target.value)} sx={{ width: 300 }} />
+          <TextField type="search" size="small" label={t('catalogueJeux.chercher')} value={texte} onChange={(e) => setTexte(e.target.value)} sx={{ width: 300, maxWidth: '100%' }} />
         )}
       </Box>
       {!ordinateur && <Typography>{t('catalogueJeux.ordinateur')}</Typography>}

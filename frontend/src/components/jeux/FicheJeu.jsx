@@ -33,9 +33,9 @@ export default function FicheJeu({ jeu, onFermer, onJouer, onLancer }) {
       {jeu && (
         <>
           <DialogTitle id="fiche-jeu-titre">{libelle(jeu.titre, i18n.language)}</DialogTitle>
-          <DialogContent sx={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
-            <Box component="img" src={imageDuJeu(jeu.code)} alt="" width={320} height={320} sx={{ flex: '0 1 320px', minWidth: 0, height: 'auto', aspectRatio: '1', objectFit: 'cover', borderRadius: `${ds.radius.md}px` }} />
-            <Box sx={{ flex: '1 1 0', minWidth: 0, '& > :first-of-type': { mt: 0 } }}>
+          <DialogContent sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, alignItems: 'flex-start' }}>
+            <Box component="img" src={imageDuJeu(jeu.code)} alt="" width={320} height={320} sx={{ flex: { xs: 'none', sm: '0 1 320px' }, width: { xs: '100%', sm: 'auto' }, maxWidth: 320, minWidth: 0, height: 'auto', aspectRatio: '1', objectFit: 'cover', borderRadius: `${ds.radius.md}px` }} />
+            <Box sx={{ flex: { sm: '1 1 0' }, minWidth: 0, '& > :first-of-type': { mt: 0 } }}>
               <Partie titre={t('catalogueJeux.fiche.apprendre')}>
                 <Typography>{libelle(jeu.resume, i18n.language)}</Typography>
               </Partie>

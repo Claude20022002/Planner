@@ -1,6 +1,6 @@
 /**
  * Catalogue des jeux du prof (MOB-25 lot C), API simulée : ni base ni vrai serveur.
- * Les cas d'ordinateur passent dans le projet « desktop », le message sous 900 px dans « phone » aussi.
+ * Les cas d'ordinateur passent dans le projet « desktop », le message du petit appareil tactile dans « phone ».
  * CATALOGUE_CAPTURES=<dossier> enregistre les écrans.
  */
 const path = require('path');
@@ -152,17 +152,25 @@ test.describe('sur ordinateur', () => {
         });
     }
 
-    test('900 px : le catalogue ; 899 px : le message, la recherche gardée au retour', async ({ page }) => {
-        await preparer(page);
-        await page.getByRole('searchbox', { name: 'Chercher un jeu' }).fill('robot');
-        await page.setViewportSize({ width: 899, height: 800 });
-        await expect(page.getByText('Les jeux s’ouvrent sur un ordinateur.')).toBeVisible();
-        await expect(rayon(page, 'Informatique')).toHaveCount(0);
-        await page.setViewportSize({ width: 900, height: 800 });
-        await expect(rayon(page, 'Informatique')).toBeVisible();
-        await expect(page.getByRole('searchbox', { name: 'Chercher un jeu' })).toHaveValue('robot');
-        expect(await sansDebordement(page)).toBe(true);
-    });
+    // 683 px : un écran de 1 366 px zoomé à 200 % ; 320 px : un écran de 1 280 px zoomé à 400 % (WCAG 1.4.10)
+    for (const largeur of [899, 683, 320]) {
+        test(`ordinateur zoomé, ${largeur} px : le catalogue reste, sur moins de colonnes, sans déborder`, async ({ page }) => {
+            await page.setViewportSize({ width: largeur, height: 700 });
+            await preparer(page, { reussis: { 'quete-sql': 1 } });
+            await expect(page.getByText('Les jeux s’ouvrent sur un ordinateur.')).toHaveCount(0);
+            await expect(page.getByRole('searchbox', { name: 'Chercher un jeu' })).toBeVisible();
+            await expect(rayon(page, 'Informatique').getByRole('button')).toHaveCount(5);
+            await expect(catalogue(page).getByRole('button', { name: 'Lancer avec une classe' })).toBeVisible();
+            expect(await sansDebordement(page)).toBe(true);
+            await capturer(page, `zoom-${largeur}`);
+            await rayon(page, 'Informatique').getByRole('button').first().click();
+            const fiche = page.getByRole('dialog');
+            await fiche.getByRole('button', { name: 'Jouer', exact: true }).scrollIntoViewIfNeeded();
+            await expect(fiche.getByRole('button', { name: 'Jouer', exact: true })).toBeInViewport();
+            expect(await fiche.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+            await capturer(page, `zoom-fiche-${largeur}`);
+        });
+    }
 
     test('lecture manquée : l\'erreur, puis le catalogue après « Réessayer »', async ({ page }) => {
         const { etat } = await preparer(page, { panne: true });
@@ -181,6 +189,9 @@ test('sur petit écran : le message, sans liste de jeux ; la partie en cours et 
     await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Proposer' }).first()).toBeVisible();
     await capturer(page, 'petit-ecran');
+    // Une grande tablette tactile a la place du catalogue
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(rayon(page, 'Informatique').getByRole('button')).toHaveCount(5);
 });
 
 test('l\'étudiant qui ouvre /jeux va toujours vers « Quiz »', async ({ page }) => {

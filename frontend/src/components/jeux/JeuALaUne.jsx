@@ -14,9 +14,9 @@ export default function JeuALaUne({ jeu, onJouer, onLancer }) {
   const { t, i18n } = useTranslation();
   const facon = t(`catalogueJeux.${jeu.modes?.includes('collectif') ? 'seulOuTableau' : 'seul'}`);
   return (
-    <Box component="section" aria-labelledby="une-titre" sx={{ display: 'flex', overflow: 'hidden', borderRadius: `${ds.radius.lg}px`, bgcolor: ds.board.frame, color: ds.board.titre }}>
-      <Box component="img" src={imageDuJeu(jeu.code)} alt="" width={400} height={300} sx={{ flex: '0 1 400px', minWidth: 0, height: 300, objectFit: 'cover' }} />
-      <Box sx={{ flex: '1 1 0', minWidth: 0, p: 4, alignSelf: 'center' }}>
+    <Box component="section" aria-labelledby="une-titre" sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, overflow: 'hidden', borderRadius: `${ds.radius.lg}px`, bgcolor: ds.board.frame, color: ds.board.titre }}>
+      <Box component="img" src={imageDuJeu(jeu.code)} alt="" width={400} height={300} sx={{ flex: { xs: 'none', md: '0 1 400px' }, width: { xs: '100%', md: 'auto' }, minWidth: 0, height: { xs: 200, md: 300 }, objectFit: 'cover' }} />
+      <Box sx={{ flex: { md: '1 1 0' }, minWidth: 0, p: { xs: 2.5, md: 4 }, alignSelf: { md: 'center' } }}>
         <Typography variant="body2">{t('catalogueJeux.aLaUne')}</Typography>
         <Typography id="une-titre" variant="h1" component="h3" sx={{ color: 'inherit', mt: 0.5 }}>{libelle(jeu.titre, i18n.language)}</Typography>
         <Typography sx={{ mt: 1 }}>{phraseDuJeu(jeu, i18n.language)}</Typography>

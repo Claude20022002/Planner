@@ -43,7 +43,7 @@ export default function RayonJeux({ id, titre, jeux, avancement = false, onChois
   return (
     <Box component="section" aria-labelledby={id}>
       <Typography id={id} variant="h3" component="h3" sx={{ mb: 1.5 }}>{titre}</Typography>
-      <Box component="ul" sx={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${avancement ? 260 : 170}px, 1fr))`, gap: 2.5, m: 0, p: 0, listStyle: 'none' }}>
+      <Box component="ul" sx={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${avancement ? 260 : 170}px), 1fr))`, gap: 2.5, m: 0, p: 0, listStyle: 'none' }}>
         {jeux.map((jeu) => (
           <Box component="li" key={jeu.code} sx={{ maxWidth: avancement ? 380 : 240 }}>
             <CarteJeu jeu={jeu} avancement={avancement} onChoisir={onChoisir} />
