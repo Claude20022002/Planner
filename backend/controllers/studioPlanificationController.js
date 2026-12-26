@@ -34,13 +34,15 @@ export const validerVueSemaine = (req, res, next) => {
 
 /**
  * GET /api/studio-planification/semaine : le jeu complet de la semaine, la vue et ses libellés ; 404 si l'entité
- * n'existe pas. Vue `ecole` : les libellés de toute l'école dans la portée du lecteur (`req.lecteurStudio`).
+ * n'existe pas. Vue `ecole` : les libellés de toute l'école dans la portée du lecteur (`req.lecteurStudio`). Sans ce
+ * lecteur, que pose la garde du studio, refus : aucun repli sur le compte entier, qui porte des rôles que le studio écarte.
  */
 export const lireSemaine = async (req, res) => {
     const { type, id, semaine } = req.vueStudio;
     if (type === "ecole") {
+        if (!req.lecteurStudio) return res.status(403).json({ message: "Accès refusé", error: "Accès refusé" });
         const jeu = await jeuCompletDeLaSemaine(semaine);
-        const libelles = await libellesDeLEcole(jeu, req.lecteurStudio ?? req.user, { droit: DROIT_LECTURE });
+        const libelles = await libellesDeLEcole(jeu, req.lecteurStudio, { droit: DROIT_LECTURE });
         return res.json({ vue: { type, id: null }, jeu, libelles });
     }
     if (!(await VUES[type].findByPk(id, { attributes: [VUES[type].primaryKeyAttribute] }))) {
