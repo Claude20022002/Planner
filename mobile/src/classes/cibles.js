@@ -25,7 +25,8 @@ export const groupePublie = (cibles, idGroupe) => {
 export const retrouverPublication = (envoyees, { titre, nomGroupe, maintenant = new Date() }) =>
   (Array.isArray(envoyees) ? envoyees : []).find((a) => {
     if (a?.titre !== titre) return false;
-    if (nomGroupe && !String(a.cible ?? '').includes(nomGroupe)) return false;
+    // Le nom entier : la même annonce publiée pour « TD10 » n'est pas celle de « TD1 »
+    if (nomGroupe && a.cible !== `Groupe ${nomGroupe}`) return false;
     const ecart = maintenant.getTime() - new Date(a.date).getTime();
     return ecart >= -60_000 && ecart < DELAI_RETROUVER_MS;
   }) ?? null;

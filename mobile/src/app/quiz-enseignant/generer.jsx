@@ -1,13 +1,14 @@
 // Rôle : brouillon d'un quiz par l'IA du serveur (MOB-23 lot 5) : source (sujet, support d'une classe, fichier), nombre, difficulté, attente, puis la relecture.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
 import { lireIa } from '../../enseignant/quiz/api';
 import ChoixSource from '../../enseignant/quiz/ChoixSource';
 import { compte } from '../../enseignant/quiz/compte';
+import { classeSuivie } from '../../enseignant/quiz/donner';
 import { AttenteArretee, DIFFICULTES, NOMBRE_DEFAUT, SUJET, attendreGeneration, disponibilite, lancerSurSujet } from '../../enseignant/quiz/generation';
 import { lancerSurFichier, lancerSurSupport } from '../../enseignant/quiz/sourcesFichier';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
@@ -39,6 +40,7 @@ export default function GenererQuiz() {
   const { t, i18n } = useTranslation();
   const { couleurs } = useTheme();
   const router = useRouter();
+  const { groupe } = useLocalSearchParams();
   const [dispo, setDispo] = useState(null);
   const [lecture, setLecture] = useState(null);
   const [source, setSource] = useState('sujet');
@@ -67,7 +69,7 @@ export default function GenererQuiz() {
       const { id_questionnaire: idQuiz } =
         source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await lancerSurFichier(cible.fichier, reglages) : await lancerSurSujet({ sujet, ...reglages });
       await attendreGeneration(idQuiz, { signal: arret.current.signal });
-      router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz) } });
+      router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz), ...classeSuivie(groupe) } });
     } catch (e) {
       if (e instanceof AttenteArretee) {
         if (e.raison === 'delai') setMessage(t('app.quizProf.ia.delai'));

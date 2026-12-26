@@ -1,110 +1,93 @@
-// Rôle : Mes quiz de l'enseignant (MOB-16 lot 6, MOB-23 lot 5) : ses quiz, ses passations récentes, « Nouveau QCM » et « Générer avec l'IA ».
+// Rôle : Quiz de l'enseignant (MOB-16 lot 6, MOB-23 lot 5, MOB-25 lot A) : nouveau quiz, quiz en cours, tous ses quiz, ceux déjà donnés et leur relance. Ouvert depuis une classe (`?groupe=`), il ne garde que « Nouveau quiz » et les quiz déjà prêts, et la classe suit jusqu'à « Donner ».
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran from '../../board/Ecran';
-import { creerQuiz, listerPassations, listerQuiz } from '../../enseignant/quiz/api';
+import { chargerMesClasses } from '../../classes/api';
+import { listerPassations, listerQuiz } from '../../enseignant/quiz/api';
 import { compte } from '../../enseignant/quiz/compte';
-import { estOuverte } from '../../enseignant/quiz/passation';
-import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
-import ChampTexte from '../../formulaire/ChampTexte';
+import { classeSuivie, groupesDe } from '../../enseignant/quiz/donner';
+import { rangerPassations } from '../../enseignant/quiz/historique';
+import { LigneDonnee, LigneEnCours } from '../../enseignant/quiz/LignePassation';
+import ListeParDix from '../../enseignant/quiz/ListeParDix';
+import NouveauQuiz from '../../enseignant/quiz/NouveauQuiz';
+import { etatOuverture } from '../../enseignant/quiz/passation';
+import TitreListe from '../../enseignant/quiz/TitreListe';
 import { revenirVersApplications } from '../../navigation/applications';
-import { phraseRefus } from '../../refus/phrase';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
+import Groupe from '../../ui/Groupe';
+import Icone from '../../ui/Icone';
 
-const Titre = ({ children }) => (
-  <Text className="px-4 pb-1 pt-4 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">
-    {children}
-  </Text>
-);
-
-/** Ce que la carte dit d'un quiz : questions, à relire, génération en cours, passations ouvertes. */
+/** « 10 questions, dont 4 à relire » */
 const etatQuiz = (q, t) => {
   if (q.generation?.statut === 'en_cours') return t('app.quizProf.enCours');
-  const morceaux = [compte(t, 'app.quizProf.questions', q.nb_questions ?? 0)];
-  if (q.a_relire) morceaux.push(compte(t, 'app.quizProf.aRelire', q.a_relire));
-  if (q.passations_ouvertes) morceaux.push(compte(t, 'app.quizProf.ouvertes', q.passations_ouvertes));
-  return morceaux.join(' · ');
+  const questions = compte(t, 'app.quizProf.questions', q.nb_questions ?? 0);
+  return q.a_relire ? t('app.quizProf.dontARelire', { questions, n: q.a_relire }) : questions;
 };
 
-export default function MesQuiz() {
+/** `groupe` : la classe d'où l'on vient. Un quiz prêt s'ouvre alors sur « Donner aux étudiants » ; sinon, sur ses questions. */
+function LigneQuiz({ quiz, groupe }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [quiz, setQuiz] = useState([]);
-  const [passations, setPassations] = useState([]);
+  const etat = etatQuiz(quiz, t);
+  const pathname = groupe && etatOuverture(quiz).pret ? '/quiz-enseignant/donner/[id]' : '/quiz-enseignant/[id]';
+  return (
+    <Appui onPress={() => router.push({ pathname, params: { id: String(quiz.id_questionnaire), ...classeSuivie(groupe) } })} accessibilityRole="button" accessibilityLabel={`${quiz.titre}, ${etat}`} className="min-h-[64px] flex-row items-center gap-3 px-4 py-3">
+      <View className="flex-1">
+        <Text className="font-demi text-base text-lettre">{quiz.titre}</Text>
+        <Text className={`font-texte text-sm ${quiz.a_relire ? 'text-accent' : 'text-lettre-attenuee'}`}>{etat}</Text>
+      </View>
+      <Icone de={ChevronRight} taille={20} />
+    </Appui>
+  );
+}
+
+export default function Quiz() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { groupe } = useLocalSearchParams();
+  const [lu, setLu] = useState(null);
   const [lecture, setLecture] = useState(null);
-  const [nouveau, setNouveau] = useState(false);
-  const [titre, setTitre] = useState('');
-  const [envoi, setEnvoi] = useState(false);
-  const [refus, setRefus] = useState('');
 
   const charger = useCallback(() => {
     setLecture(null);
-    Promise.all([listerQuiz(), listerPassations()])
-      .then(([liste, sessions]) => {
-        setQuiz(liste);
-        setPassations(sessions.filter(estOuverte).slice(0, 10));
+    // Sans les classes, les lignes perdent seulement leur nom de classe
+    Promise.all([listerQuiz(), listerPassations(), chargerMesClasses().catch(() => [])])
+      .then(([quiz, passations, lues]) => {
+        const classes = Array.isArray(lues) ? lues : [];
+        setLu({ quiz, groupes: groupesDe(classes), ...rangerPassations(passations, quiz, classes) });
       })
       .catch((e) => setLecture(classerLecture(e)));
   }, []);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
-  const creer = async () => {
-    setRefus('');
-    setEnvoi(true);
-    try {
-      const cree = await creerQuiz(titre);
-      setNouveau(false);
-      setTitre('');
-      router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(cree.id_questionnaire), ajouter: '1' } });
-    } catch (e) {
-      setRefus(phraseRefus(t, e, 'app.quizProf.actionEchec'));
-    } finally {
-      setEnvoi(false);
-    }
-  };
-
+  const retour = () => (groupe && !router.canGoBack() ? router.replace('/classes') : revenirVersApplications(router));
+  const titreListe = t(groupe ? 'app.quizProf.prendre' : 'app.quizProf.tous');
+  const { enCours = [], donnes = [] } = groupe ? {} : (lu ?? {});
+  const nomDuGroupe = groupe ? lu?.groupes.find((g) => String(g.id) === String(groupe))?.nom : null;
   return (
-    <Ecran titre={t('app.quizProf.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => revenirVersApplications(router)} />}>
-      {lecture ? <EtatLecture etat={lecture} phrase={t('app.quizProf.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
+    <Ecran titre={t('app.quizProf.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={retour} />}>
       <ScrollView keyboardShouldPersistTaps="handled">
-        <View className="flex-row flex-wrap gap-2 px-4 pt-3">
-          <Appui onPress={() => setNouveau(!nouveau)} accessibilityRole="button" accessibilityState={{ expanded: nouveau }} exterieur="flex-1" className="min-h-12 items-center justify-center rounded-petit bg-accent px-3">
-            <Text className="font-demi text-base text-sur-accent">{t('app.quizProf.nouveau')}</Text>
-          </Appui>
-          <Appui onPress={() => router.push('/quiz-enseignant/generer')} accessibilityRole="button" exterieur="flex-1" className="min-h-12 items-center justify-center rounded-petit border border-filet px-3">
-            <Text className="font-demi text-base text-accent">{t('app.quizProf.generer')}</Text>
-          </Appui>
-        </View>
-        {nouveau ? (
-          <View className="mx-4 mt-3 gap-3 rounded-carte bg-cellule p-4">
-            <ChampTexte libelle={t('app.quizProf.titreQuiz')} aide={t('app.quizProf.titreAide')} value={titre} onChangeText={setTitre} maxLength={200} />
-            {refus ? <Text className="font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{refus}</Text> : null}
-            <BoutonEnvoi titre={t('app.quizProf.creer')} onPress={creer} envoi={envoi} raison={titre.trim().length < 2 ? t('app.quizProf.titreManquant') : ''} />
+        {nomDuGroupe ? <Text className="px-4 font-texte text-base text-lettre-attenuee">{t('app.quizProf.pourClasse', { classe: nomDuGroupe })}</Text> : null}
+        {lecture ? <EtatLecture etat={lecture} phrase={t('app.quizProf.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
+        <NouveauQuiz groupe={groupe} />
+        {!lu && !lecture ? <EtatLecture etat="chargement" /> : null}
+        {lu ? (
+          <View className="pb-10">
+            {enCours.length ? <TitreListe>{t('app.quizProf.enCoursTitre')}</TitreListe> : null}
+            <Groupe>{enCours.map((p) => <LigneEnCours key={p.id_session} passation={p} />)}</Groupe>
+            <TitreListe>{titreListe}</TitreListe>
+            {!lu.quiz.length ? <EtatLecture etat="vide" phrase={t('app.quizProf.aucunQuiz')} /> : null}
+            <ListeParDix liste={lu.quiz} libelle={titreListe} rendre={(q) => <LigneQuiz key={q.id_questionnaire} quiz={q} groupe={groupe} />} />
+            {donnes.length ? <TitreListe>{t('app.quizProf.dejaDonnes')}</TitreListe> : null}
+            <ListeParDix liste={donnes} libelle={t('app.quizProf.dejaDonnes')} rendre={(p) => <LigneDonnee key={p.id_session} passation={p} />} />
           </View>
         ) : null}
-        {passations.length ? <Titre>{t('app.quizProf.passations')}</Titre> : null}
-        {passations.map((s) => (
-          <Appui key={s.id_session} onPress={() => router.push({ pathname: '/quiz-enseignant/passation/[id]', params: { id: String(s.id_session) } })} accessibilityRole="button" className="mx-4 mb-2 min-h-12 justify-center rounded-petit bg-cellule px-4 py-3">
-            <Text className="font-demi text-base text-lettre">{s.titre}</Text>
-            <Text className="font-texte text-sm text-lettre-attenuee">
-              {s.code} · {t('app.quizProf.rendues')} : {s.copies_rendues ?? 0}
-            </Text>
-          </Appui>
-        ))}
-        <Titre>{t('app.quizProf.mesQuiz')}</Titre>
-        {!quiz.length && !lecture ? <EtatLecture etat="vide" phrase={t('app.quizProf.aucunQuiz')} /> : null}
-        {quiz.map((q) => (
-          <Appui key={q.id_questionnaire} onPress={() => router.push({ pathname: '/quiz-enseignant/[id]', params: { id: String(q.id_questionnaire) } })} accessibilityRole="button" className="mx-4 mb-2 min-h-12 justify-center rounded-petit bg-cellule px-4 py-3">
-            <Text className="font-demi text-base text-lettre">{q.titre}</Text>
-            <Text className={`font-texte text-sm ${q.a_relire ? 'text-accent' : 'text-lettre-attenuee'}`}>{etatQuiz(q, t)}</Text>
-          </Appui>
-        ))}
-        <View className="h-6" />
       </ScrollView>
     </Ecran>
   );

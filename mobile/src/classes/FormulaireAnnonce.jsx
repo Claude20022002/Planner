@@ -58,7 +58,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       else if (erreur?.statut === 403) echouer(t('app.classes.refusGroupe'));
       else if (reponsePerdue(erreur)) {
         // Avant toute nouvelle tentative : l'annonce est peut-être partie
-        const retrouvee = await chargerAnnoncesClasse(nomGroupe).then((liste) => retrouverPublication(liste, { titre: propres.titre, nomGroupe }), () => null);
+        const retrouvee = await chargerAnnoncesClasse().then((liste) => retrouverPublication(liste, { titre: propres.titre, nomGroupe }), () => null);
         if (retrouvee) {
           setEnvoi(false);
           return onPubliee?.();

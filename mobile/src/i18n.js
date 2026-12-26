@@ -46,9 +46,9 @@ const fr = {
       projets: { titre: 'Mes projets', aide: 'Projets de vos cours et de l’année, leurs jalons et leurs pièces' },
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
-      classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs élèves' },
+      classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs étudiants' },
       direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
-      quiz: { titre: 'Mes quiz', aide: 'Créer un QCM, un brouillon par l’IA, ouvrir une passation et lire ses résultats' },
+      quiz: { titre: 'Quiz', aide: 'Écrire un quiz, seul ou avec l’IA, le donner à une classe et lire les résultats' },
       formulaires: { titre: 'Formulaires', aide: 'Une question à choix pour une classe, et ses résultats' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
@@ -806,7 +806,7 @@ const en = {
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
       classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
       direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
-      quiz: { titre: 'My quizzes', aide: 'Create a quiz, an AI draft, open a session and read its results' },
+      quiz: { titre: 'Quizzes', aide: 'Write a quiz, on your own or with AI, give it to a class and read the results' },
       formulaires: { titre: 'Forms', aide: 'A multiple-choice question for a class, and its results' },
     },
     absences: { semestreEnCours: 'Current semester' },
@@ -1589,9 +1589,9 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-// Noms courts des tuiles Mes quiz et Formulaires (MOB-16 lot 6), fondus dans ceux de la feuille Applications
-i18n.addResourceBundle('fr', 'translation', { app: { applications: { noms: { quiz: 'Mes quiz', formulaires: 'Formulaires' } } } }, true, true);
-i18n.addResourceBundle('en', 'translation', { app: { applications: { noms: { quiz: 'My quizzes', formulaires: 'Forms' } } } }, true, true);
+// Noms courts des tuiles Quiz et Formulaires (MOB-16 lot 6), fondus dans ceux de la feuille Applications
+i18n.addResourceBundle('fr', 'translation', { app: { applications: { noms: { quiz: 'Quiz', formulaires: 'Formulaires' } } } }, true, true);
+i18n.addResourceBundle('en', 'translation', { app: { applications: { noms: { quiz: 'Quizzes', formulaires: 'Forms' } } } }, true, true);
 
 /** {{ecole}}, {{nomEcole}} et {{produit}} dans tous les textes (identité lue au lancement, src/ecole.js) */
 export const nommerEcole = ({ nom, nom_court: ecole, produit }) => {
