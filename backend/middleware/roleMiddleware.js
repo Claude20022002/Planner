@@ -2,6 +2,7 @@
  * Middleware de vérification des rôles
  * Vérifie que l'utilisateur authentifié a le bon rôle
  */
+import { identifiantInvalide, lireIdentifiant } from "../utils/identifiantAdresse.js";
 
 const unauthenticated = (res) =>
     res.status(401).json({
@@ -60,12 +61,13 @@ export const requireOwnResourceOrAdmin = (idParam = "id") => {
             return unauthenticated(res);
         }
 
+        // Lecture stricte : un identifiant illisible n'est jamais « soi » (403), et l'administrateur reçoit 400
+        const resourceId = lireIdentifiant(req.params[idParam]);
         if (req.user.role === "admin") {
-            return next();
+            return resourceId === null ? identifiantInvalide(res) : next();
         }
 
-        const resourceId = Number.parseInt(req.params[idParam], 10);
-        if (Number.isInteger(resourceId) && resourceId === req.user.id_user) {
+        if (resourceId !== null && resourceId === req.user.id_user) {
             return next();
         }
 
