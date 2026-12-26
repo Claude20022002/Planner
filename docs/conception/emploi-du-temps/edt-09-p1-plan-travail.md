@@ -15,6 +15,8 @@
 > - P1-0 est codé **dans cette branche, avant le pas 4**, avec sa ligne dans `routes.declarees`, en **commits à part**.
 > - **L'équipe 6 le relit avant la PR.**
 > - La question 1 (§ 3) et les lignes de P1-0 aux § 5, § 7 et § 9 sont donc retenues.
+>
+> **Règle confirmée par le chef le 26 déc. vers 18 h 03** (relayée par le coordinateur), qui remplace la phrase du 404 ci-dessus pour la vue de l'école : « Vue de l'école : les noms hors de la portée du compte sont absents, sans 404. Le 404 reste pour un groupe ou un enseignant demandé par son identifiant. » Question close.
 
 ## 1. Objet et critère de « terminé »
 
@@ -134,7 +136,7 @@ Exportée par `tableau/index.js`, chargée à la demande (`React.lazy`) par S2 :
 | `onDeposer({ seance, pose, verdict, violations, decision })` | fonction | `pose` = `{ date_seance, id_creneau, id_salle? }` ; `decision` = `poser` ou `forcer` ; S crée la carte, ouvre le forçage s'il le faut |
 | `dernierDepot` | `{ idGroupe, seance, avant, apres, verdict, touchees[], sansPlace[] }` ou `null` | ce que le panneau montre ; `touchees` vient d'E7 (vide avant) |
 | `onAnnulerDepot(idGroupe)` | fonction | « Annuler ce déplacement » |
-| `onFermerPanneau()` | fonction | croix, ou geste suivant |
+| `onFermerPanneau()` | fonction | croix, ou geste suivant. *Au code (pas 6) : le panneau se place au-dessus de `--studio-barre-changements`, une hauteur que la piste S pose sur son conteneur (0 sinon) ; son annonce passe par un `role="status"` toujours présent, vide sans dépôt* |
 | `onOuvrirSeance`, `onVerrouiller`, `onDemanderAssistant`, `onNote`, `onSignet`, `onMenu` | fonctions facultatives | bouton ou touche présents seulement si donnés (questions 9 et 12) |
 | `pleinEcran`, `onPleinEcran(booléen)` | état contrôlé par S | question 4 |
 | `portee` | `{ filieres, niveaux }` ou `null` | lignes du compte limité (question 1) |
@@ -201,6 +203,7 @@ Tous dans `frontend/src/components/studio-planification/tableau/` (dossier neuf)
 | `rechercheTableau.js` | créé (pas 5) | la recherche locale, pure : mots sans accents ni majuscules, ordre de lecture, une règle de style qui met en avant les cartes trouvées sans rendre une rangée de nouveau. Le nombre trouvé est annoncé par un `role="status"` propre à la barre (pas global) | 60 |
 | `GrilleTableau.jsx`, `RangeeTableau.jsx`, `CaseTableau.jsx`, `CarteTableau.jsx` | créés | la grille CSS, une rangée (`memo`), une case (`memo`, `data-verdict`), une carte | 150, 100, 100, 120 |
 | `ListeRessource.jsx` | créé | la forme sous 700 px | 120 |
+| `EtatsTableau.jsx`, `phrasesPanneau.js` | *créés au pas 6, pour la taille* | chargement, erreur, aide de la première utilisation (une fois par personne, retenue avec les préférences), jour vide et son bouton du jour suivant ; phrases pures du panneau (avec une phrase de réserve quand la case n'était pas libre) | 70, 60 |
 | `BulleTableau.jsx`, `PastilleVerdict.jsx`, `PanneauDepose.jsx` | créés | bulle unique, pastille, panneau | 80, 60, 130 |
 | `styleTableau.js` | créé | la feuille de style du lot (verdicts, zoom, plein écran, hachure), clair et sombre | 120 |
 | `modeleTableau.js`, `regroupements.js` | créés | lignes, colonnes, cases, comptes ; règles des cinq regroupements, tri, sections, emboîtés | 150, 150 |
