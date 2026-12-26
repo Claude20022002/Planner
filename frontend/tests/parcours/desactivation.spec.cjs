@@ -14,20 +14,26 @@ test("désactivation : motif, réactivation, programmation, et séances d'un ens
   await seConnecter(page, { email: admin.email, motDePasse, role: "admin" });
   await page.goto("/gestion/utilisateurs");
 
-  // Un compte pour l'essai (administrateur : le formulaire n'en crée pas d'autre)
+  // Un compte pour l'essai (administrateur : le formulaire n'en crée pas d'autre), nommé à chaque
+  // essai : un essai rejoué (CI, retries: 1) ne bute pas sur le compte du précédent
+  const identifiant = `depart.${Date.now().toString(36)}`;
   await page.getByRole("button", { name: "Ajouter un administrateur" }).first().click();
   const formulaire = page.getByRole("dialog", { name: "Nouvel utilisateur" });
   await formulaire.getByLabel("Nom", { exact: true }).fill("Essai");
   await formulaire.getByLabel("Prénom").fill("Départ");
   // L'identifiant est la clé de connexion (VSC-03) ; l'adresse reste facultative
-  await formulaire.getByLabel("Identifiant").fill("depart.essai");
-  await formulaire.getByLabel("Email").fill("depart.essai@exemple.hestim.test");
+  await formulaire.getByLabel("Identifiant").fill(identifiant);
+  await formulaire.getByLabel("Email").fill(`${identifiant}@exemple.hestim.test`);
   await formulaire.getByRole("button", { name: "Créer" }).click();
   await expect(formulaire).toBeHidden({ timeout: 40_000 });
+
+  // Corps non réindenté : #608 change les lignes de l'enseignante plus bas (à réindenter après sa fusion)
+  try {
   const invitation = page.getByRole("dialog", { name: /Invitation de/ });
   if (await invitation.isVisible()) await invitation.getByRole("button", { name: "Fermer" }).click();
 
-  const ligne = page.getByRole("row").filter({ hasText: "depart.essai@" });
+  // La ligne est trouvée par l'adresse, unique : un reste d'un essai précédent ne gêne pas
+  const ligne = page.getByRole("row").filter({ hasText: `${identifiant}@` });
   await expect(ligne).toContainText("Actif");
 
   // Désactivation immédiate : le bouton n'agit qu'avec un motif
@@ -112,6 +118,12 @@ test("désactivation : motif, réactivation, programmation, et séances d'un ens
   // On s'arrête là : annuler les séances casserait les parcours suivants
   await fenetreProf.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(prof).toContainText("Actif");
+  } finally {
+    // Ménage sans échec : le compte de l'essai, le plus récent, est sur la première page
+    const reponse = await page.request.get("/api/users?limit=100", { headers: await enTeteCsrf(page) }).catch(() => null);
+    const compte = reponse?.ok() ? (await reponse.json()).data?.find((u) => u.identifiant === identifiant) : null;
+    if (compte) await page.request.delete(`/api/users/${compte.id_user}`, { headers: await enTeteCsrf(page) }).catch(() => {});
+  }
 });
 
 test("désactivation d'un groupe entier : l'aperçu répond avant d'appliquer", async ({ page }) => {
