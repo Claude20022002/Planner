@@ -47,3 +47,7 @@ Tout autre fichier : le demander.
 |---|---|---|
 | 2026-12-26 | mission écrite | plan court à faire |
 | 2026-12-26 | plan court `c800cb29` visé : trois questions acceptées (`InfosSeance.jsx`, option passée par la route `/moi`, vraie annulation remplacée au même horaire), cinq conditions. Défaut d'`activateSnapshot` transmis à VS Code | code en cours |
+
+## Relecture du 26 déc., 16 h : à corriger
+
+Code relu et accepté à `06ad9adb9`, PR #701 en brouillon. **La CI a trouvé un défaut** : 3 échecs sur 579 dans `seancesRemplacees.test.js`. `annuleesParDecision` donne `Invalid JSON path expression` sur MySQL, donc `/moi` répond 500 dès qu'une séance générée est vraiment annulée. Le test sur modèles simulés ne pouvait pas le voir. Correctif demandé à l'agent, sur la même branche.
