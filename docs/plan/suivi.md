@@ -18,7 +18,8 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 - **Main à `cd2acd4f`** (#681 : la CI de main ne s'annule plus) ; images publiées, pas de mise en production.
 - **Studio (EDT-09)** :
-  - E4a : #704 en brouillon, parcours sur la CI ; avis de l'équipe 6, axe-core et mesures à venir ;
+  - **Aucune PR du studio n'entre dans `main` avant l'essai local complet accepté par le chef** (18 h 23) ;
+  - E4a : #704 en brouillon, CI entière verte, équipe 6 prête ; axe-core et mesures à venir ;
   - E4b (`cf182ce8`) et S1 (`a1b35c0c`) : contrôlés, PR brouillon à ouvrir par le chef ; E7a (`295faacc`) : codé, en local ;
   - P1 : pas 1 à 6 codés (`a59e0f4e`) ; P2 : #696, corrigée en local (`a2d58a8a`) ; toutes deux à la relecture de l'équipe 6 ; P3 : plan visé ; P4 : plan visé, #688 ; S2 : plan court visé, S2b attend le chef ;
   - **E5 : plan visé par le chef** (migration 0130), code après S1 et E7 ; **E6** : plan rendu, maquette à compléter ;
