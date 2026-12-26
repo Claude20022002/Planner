@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| État | ouverte ; une recette à la fois, dans l'ordre R3, R1, R2 (26 déc.) |
+| État | ouverte ; une recette à la fois, dans l'ordre R1, R3, R2 (26 déc., 15 h 15) |
 | Agent | une session Claude de Cursor par recette |
 | Modèle recommandé | Opus |
 | Attribuée le | 2026-12-26, par la coordination de Cursor ; cap du chef du 25 déc. 10 h 25 |
@@ -59,3 +59,4 @@ R1 réunit trois lots parce que Metro, le serveur et l'émulateur sont ce qui co
 | 2026-12-26 | mission ouverte | — |
 | 2026-12-26 | ordre changé : **R3, R1, R2** (R3 n'a besoin ni de Docker ni de Metro). La preuve de l'envoi de #579 demande deux séances du jour pour l'enseignant fictif, publiées, à l'appel jamais ouvert. Préparation de R1 acceptée (`78e317e0`) | en attente du verrou, de la mémoire et des séances |
 | 2026-12-26 | préparations de R1 (`170868ba`) et de R2 acceptées. Serveur de démo lancé avec `PUSH_DISABLED=true`, bloc « Envois sortants » lu avant toute écriture. R2 : l'énoncé et la copie s'ouvrent par une modification locale jamais commitée (lien `http` de l'émulateur), notés « passés avec une modification locale » ; l'ouverture en `https` reste à voir sur l'installation d'essai | en attente du verrou, de la mémoire et des séances |
+| 2026-12-26 | verrou de tests vidé avec l'accord du chef. Ordre changé : **R1, R3, R2**, car R3 attend les séances du jour. Signal donné à R1 à 15 h 15 | R1 en cours |
