@@ -1,19 +1,19 @@
 // Rôle : textes de « Mes cours et supports » (liste et espace d'un cours), français et anglais, comme etudes/textes.js (conception, § 12).
 
+import { remplir } from '../etudes/textes';
+
 /** Le paquet de la langue de l'écran */
 export const textesCours = (langue) => ((langue || '').startsWith('en') ? en.cours : fr.cours);
 
-const formaterNombre = (nombre, langue) => nombre.toLocaleString(langue);
+/** « 1 nouveau support », « 3 nouveaux supports » ; '' s'il n'y en a pas */
+export const direNouveaux = (tx, nombre) => (nombre > 1 ? remplir(tx.nouveauxSupports, { nombre }) : nombre === 1 ? tx.nouveauSupport : '');
 
-function resumerAuteurs(auteurs, langue) {
-  const [premier, deuxieme] = auteurs;
-  if (auteurs.length < 2) return premier;
-  const conjonction = langue === 'fr' ? 'et' : 'and';
-  if (auteurs.length === 2) return `${premier} ${conjonction} ${deuxieme}`;
-  const nombre = formaterNombre(auteurs.length - 1, langue);
-  const autres = langue === 'fr' ? 'autres' : 'others';
-  return `${premier} ${conjonction} ${nombre} ${autres}`;
-}
+/** « 4 supports, dont 1 nouveau » */
+export const direSupports = (tx, nombre, nouveaux = 0) => {
+  const total = nombre > 1 ? remplir(tx.supports.nombrePluriel, { nombre }) : tx.supports.nombre;
+  if (!nouveaux) return total;
+  return remplir(nouveaux > 1 ? tx.supports.dontNouveaux : tx.supports.dontNouveau, { total, nombre: nouveaux });
+};
 
 export const fr = {
   cours: {
@@ -25,22 +25,19 @@ export const fr = {
     vide: 'Vos cours apparaissent dès que l’école publie votre emploi du temps.',
     actualiser: 'Actualiser',
     nouveau: 'Nouveau',
-    carte: '{{nom}}, nouveautés depuis votre dernière visite',
-    resume: ({ nombre, auteurs }) => [
-      `${formaterNombre(nombre, 'fr')} support${nombre > 1 ? 's' : ''}`,
-      resumerAuteurs(auteurs, 'fr'),
-    ].filter(Boolean).join(' · '),
-    parties: { liste: 'Parties du cours', flux: 'Flux', supports: 'Supports de cours', questions: 'Questions', aPropos: 'À propos' },
-    entete: {
-      enseignant: '{{noms}}',
-      seance: '{{jour}}, {{heure}}, {{salle}}',
-      seanceSansSalle: '{{jour}}, {{heure}}',
-      supports: '{{nombre}} support',
-      supportsPluriel: '{{nombre}} supports',
-      questions: '{{nombre}} question ouverte',
-      questionsPluriel: '{{nombre}} questions ouvertes',
-    },
+    nouveauSupport: '1 nouveau support',
+    nouveauxSupports: '{{nombre}} nouveaux supports',
+    sansSeance: 'Sans séance prévue',
+    prochaine: { titre: 'Prochaine séance', salle: 'Salle', aide: 'Ouvre la fiche de la séance' },
+    aRendre: { titre: 'À rendre', projet: 'Projet : {{titre}}' },
+    annonces: 'Annonces',
     aPropos: {
+      titre: 'Votre prof',
+      titrePluriel: 'Vos profs',
+      voirFiche: 'Voir sa fiche',
+      biographie: 'Biographie',
+      bureauReception: 'Bureau et réception',
+      introuvable: 'Cette fiche n’est plus disponible. Revenez au cours.',
       sansFiche: '{{nom}} n’a pas encore rempli sa fiche.',
       ecrire: 'Écrire',
       linkedin: 'LinkedIn',
@@ -51,14 +48,12 @@ export const fr = {
       cvEchec: 'Le CV n’a pas pu être téléchargé. Réessayez.',
       bureau: 'Bureau',
       horaires: 'Heures de réception',
-      seances: 'Prochaines séances',
-      aucuneSeance: 'Aucune séance à venir n’est publiée pour ce cours.',
-      aucunEnseignant: 'Aucun enseignant n’est indiqué pour ce cours.',
     },
     espace: {
       chargement: 'Ouverture du cours…',
       echec: 'Ce cours n’a pas pu s’afficher. Vérifiez votre connexion, puis réessayez.',
       introuvable: 'Ce cours n’est pas dans votre liste. Revenez à Mes cours pour choisir un cours.',
+      vide: 'Votre enseignant n’a encore rien partagé dans ce cours.',
     },
     flux: {
       support: 'Nouveau support de cours',
@@ -66,15 +61,18 @@ export const fr = {
       document: 'Ajouté à la Bibliothèque',
       annonce: 'Annonce',
       le: '{{genre}}, {{date}}',
-      vide: 'Aucun nouvel élément ces 30 derniers jours. Les nouveautés apparaissent ici à leur arrivée.',
-      voirSupports: 'Voir les supports de cours',
     },
     supports: {
-      vide: 'Votre enseignant n’a pas encore partagé de supports pour ce cours. Ils apparaîtront ici dès leur mise à disposition.',
+      titre: 'Supports',
+      tous: 'Voir tous les supports',
+      nombre: '1 support',
+      nombrePluriel: '{{nombre}} supports',
+      dontNouveau: '{{total}}, dont 1 nouveau',
+      dontNouveaux: '{{total}}, dont {{nombre}} nouveaux',
+      vide: 'Ces supports ne sont plus disponibles. Revenez au cours.',
       lien: 'Lien',
       document: 'Document',
       video: 'Vidéo',
-      groupes: { documents: 'Documents', liens: 'Liens', videos: 'Vidéos' },
       surTelephone: 'Sur le téléphone',
       bibliotheque: 'De la Bibliothèque',
       types: { cours: 'Cours', td: 'TD', tp: 'TP', entrainement: 'Annales et exercices' },
@@ -101,22 +99,19 @@ export const en = {
     vide: 'Your courses appear as soon as the school publishes your timetable.',
     actualiser: 'Refresh',
     nouveau: 'New',
-    carte: '{{nom}}, new since your last visit',
-    resume: ({ nombre, auteurs }) => [
-      `${formaterNombre(nombre, 'en')} ${nombre === 1 ? 'material' : 'materials'}`,
-      resumerAuteurs(auteurs, 'en'),
-    ].filter(Boolean).join(' · '),
-    parties: { liste: 'Course sections', flux: 'Stream', supports: 'Course materials', questions: 'Questions', aPropos: 'About' },
-    entete: {
-      enseignant: '{{noms}}',
-      seance: '{{jour}}, {{heure}}, {{salle}}',
-      seanceSansSalle: '{{jour}}, {{heure}}',
-      supports: '{{nombre}} material',
-      supportsPluriel: '{{nombre}} materials',
-      questions: '{{nombre}} open question',
-      questionsPluriel: '{{nombre}} open questions',
-    },
+    nouveauSupport: '1 new material',
+    nouveauxSupports: '{{nombre}} new materials',
+    sansSeance: 'No session scheduled',
+    prochaine: { titre: 'Next session', salle: 'Room', aide: 'Opens the session' },
+    aRendre: { titre: 'To hand in', projet: 'Project: {{titre}}' },
+    annonces: 'Announcements',
     aPropos: {
+      titre: 'Your teacher',
+      titrePluriel: 'Your teachers',
+      voirFiche: 'See their page',
+      biographie: 'Biography',
+      bureauReception: 'Office and office hours',
+      introuvable: 'This page is no longer available. Go back to the course.',
       sansFiche: '{{nom}} has not filled in their card yet.',
       ecrire: 'Email',
       linkedin: 'LinkedIn',
@@ -127,14 +122,12 @@ export const en = {
       cvEchec: 'The CV couldn’t be downloaded. Try again.',
       bureau: 'Office',
       horaires: 'Office hours',
-      seances: 'Next sessions',
-      aucuneSeance: 'No upcoming session is published for this course.',
-      aucunEnseignant: 'No teacher is listed for this course.',
     },
     espace: {
       chargement: 'Opening the course…',
       echec: 'This course couldn’t be displayed. Check your connection, then try again.',
       introuvable: 'This course isn’t in your list. Go back to My courses to choose a course.',
+      vide: 'Your teacher hasn’t shared anything in this course yet.',
     },
     flux: {
       support: 'New course material',
@@ -142,15 +135,18 @@ export const en = {
       document: 'Added to the Library',
       annonce: 'Announcement',
       le: '{{genre}}, {{date}}',
-      vide: 'There have been no updates in the past 30 days. New items appear here as they’re added.',
-      voirSupports: 'See course materials',
     },
     supports: {
-      vide: 'Your teacher hasn’t shared any materials for this course yet. They’ll appear here when available.',
+      titre: 'Materials',
+      tous: 'See all materials',
+      nombre: '1 material',
+      nombrePluriel: '{{nombre}} materials',
+      dontNouveau: '{{total}}, 1 new',
+      dontNouveaux: '{{total}}, {{nombre}} new',
+      vide: 'These materials are no longer available. Go back to the course.',
       lien: 'Link',
       document: 'Document',
       video: 'Video',
-      groupes: { documents: 'Documents', liens: 'Links', videos: 'Videos' },
       surTelephone: 'On this phone',
       bibliotheque: 'From the Library',
       types: { cours: 'Lectures', td: 'Tutorials', tp: 'Labs', entrainement: 'Past exams and exercises' },

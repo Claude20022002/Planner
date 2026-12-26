@@ -1,29 +1,31 @@
-// Rôle : état des deux écrans de « Mes cours et supports » : la liste (copie d'abord, puis le serveur, puis les pastilles) et l'espace d'un cours.
+// Rôle : état des écrans de « Mes cours » : la liste (copie d'abord, puis le serveur, puis les nouveautés), la page d'un cours et celles qui s'ouvrent depuis elle.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireResumeEnCache, lireSondages, lireVus, marquerVu } from './chargerCours';
-import { estNouveau } from './donneesCours';
+import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireEspacesEnCache, lireSondages, lireVus, marquerVu } from './chargerCours';
+import { compterNouveaux, estNouveau } from './donneesCours';
 
 const ETAT_INITIAL = { chargement: true, erreur: false, horsLigne: false, rafraichit: false };
 
-/** La liste : { cours, nouveaux: Set d'id_cours, misAJour, etat, recharger, tirer } */
+/** La liste : { donnees, nouveaux: Set d'id_cours, supportsNouveaux: { id_cours: nombre }, etat, recharger, tirer } */
 export function useListeCours() {
   const [donnees, setDonnees] = useState(null);
   const [nouveaux, setNouveaux] = useState(new Set());
-  const [resumes, setResumes] = useState({});
+  const [supportsNouveaux, setSupportsNouveaux] = useState({});
   const [etat, setEtat] = useState(ETAT_INITIAL);
   const actif = useRef(true);
 
   const allumerPastilles = useCallback(async (cours) => {
-    const surResume = (id, resume) => {
-      if (actif.current) setResumes((courants) => ({ ...courants, [id]: resume }));
+    const vus = await lireVus();
+    const surEspaces = (id, espaces) => {
+      if (actif.current) setSupportsNouveaux((courants) => ({ ...courants, [id]: compterNouveaux(espaces, vus[id]) }));
     };
-    const [nouveautes, vus] = await Promise.all([lireNouveautes(cours, undefined, surResume), lireVus()]);
+    const nouveautes = await lireNouveautes(cours, undefined, surEspaces);
     if (actif.current) setNouveaux(new Set(cours.filter((c) => estNouveau(nouveautes[c.id_cours], vus[c.id_cours])).map((c) => c.id_cours)));
   }, []);
 
-  const lireResumesEnCache = useCallback(async (cours) => {
-    const copies = await Promise.all(cours.map(async (c) => [c.id_cours, await lireResumeEnCache(c.id_cours)]));
-    if (actif.current) setResumes((courants) => ({ ...Object.fromEntries(copies), ...courants }));
+  const compterEnCache = useCallback(async (cours) => {
+    const vus = await lireVus();
+    const copies = await Promise.all(cours.map(async (c) => [c.id_cours, compterNouveaux(await lireEspacesEnCache(c.id_cours), vus[c.id_cours])]));
+    if (actif.current) setSupportsNouveaux((courants) => ({ ...Object.fromEntries(copies), ...courants }));
   }, []);
 
   // En promesse, comme useAccueil : l'état ne change qu'à la réponse, jamais pendant l'effet
@@ -34,12 +36,12 @@ export function useListeCours() {
           if (!actif.current) return;
           setDonnees(lu);
           setEtat({ chargement: false, erreur: false, horsLigne: lu.horsLigne, rafraichit: false });
-          if (lu.horsLigne) lireResumesEnCache(lu.cours);
+          if (lu.horsLigne) compterEnCache(lu.cours);
           else allumerPastilles(lu.cours);
         },
         () => actif.current && setEtat({ chargement: false, erreur: true, horsLigne: false, rafraichit: false })
       ),
-    [allumerPastilles, lireResumesEnCache]
+    [allumerPastilles, compterEnCache]
   );
 
   useEffect(() => {
@@ -48,13 +50,13 @@ export function useListeCours() {
     lireListeEnCache().then((copie) => {
       if (!actif.current || !copie) return;
       setDonnees((d) => d ?? copie);
-      lireResumesEnCache(copie.cours);
+      compterEnCache(copie.cours);
     });
     charger();
     return () => {
       actif.current = false;
     };
-  }, [charger, lireResumesEnCache]);
+  }, [charger, compterEnCache]);
 
   const recharger = () => {
     setEtat((e) => ({ ...e, chargement: true, erreur: false }));
@@ -64,7 +66,7 @@ export function useListeCours() {
     setEtat((e) => ({ ...e, rafraichit: true }));
     charger();
   };
-  return { donnees, nouveaux, resumes, etat, recharger, tirer };
+  return { donnees, nouveaux, supportsNouveaux, etat, recharger, tirer };
 }
 
 /**
@@ -96,11 +98,13 @@ export function useCoursDeLaListe(classe, nom = '', code = '') {
 
 /**
  * L'espace d'un cours. `cours` vient de la liste (copie ou serveur) ; null tant qu'il n'est pas connu.
- * Rend { espaces, documents, sondages, misAJour, etat, recharger, tirer, rechargerSondages }.
+ * `vuLe` est la date de ma visite d'avant : lue à l'ouverture, car la lecture du cours pose la nouvelle.
+ * Rend { donnees, sondages, vuLe, etat, recharger, tirer, rechargerSondages }.
  */
 export function useEspaceCours(cours) {
   const [donnees, setDonnees] = useState(null);
   const [sondages, setSondages] = useState([]);
+  const [vuLe, setVuLe] = useState(null);
   const [etat, setEtat] = useState(ETAT_INITIAL);
   const actif = useRef(true);
   const id = cours?.id_cours;
@@ -125,7 +129,10 @@ export function useEspaceCours(cours) {
 
   useEffect(() => {
     actif.current = true;
-    if (id) lireCoursEnCache(id).then((copie) => actif.current && copie && setDonnees((d) => d ?? copie));
+    if (id) {
+      lireVus().then((vus) => actif.current && setVuLe((v) => v ?? vus[id] ?? null));
+      lireCoursEnCache(id).then((copie) => actif.current && copie && setDonnees((d) => d ?? copie));
+    }
     charger();
     rechargerSondages();
     return () => {
@@ -145,5 +152,37 @@ export function useEspaceCours(cours) {
     charger();
     rechargerSondages();
   };
-  return { donnees, sondages, etat, recharger, tirer, rechargerSondages };
+  return { donnees, sondages, vuLe, etat, recharger, tirer, rechargerSondages };
+}
+
+/**
+ * Une page ouverte depuis le cours (supports, fiche d'un enseignant) : la copie que le cours vient
+ * d'écrire, sans rien relire sur le réseau ; sans copie, une lecture. Rend { donnees, etat, recharger }.
+ */
+export function useCopieCours(cours) {
+  const [donnees, setDonnees] = useState(null);
+  const [etat, setEtat] = useState(ETAT_INITIAL);
+  const [essai, setEssai] = useState(0);
+
+  useEffect(() => {
+    if (!cours) return undefined;
+    let actif = true;
+    (async () => (await lireCoursEnCache(cours.id_cours)) ?? lireCours(cours))().then(
+      (lu) => {
+        if (!actif) return;
+        setDonnees(lu);
+        setEtat({ ...ETAT_INITIAL, chargement: false });
+      },
+      () => actif && setEtat({ ...ETAT_INITIAL, chargement: false, erreur: true })
+    );
+    return () => {
+      actif = false;
+    };
+  }, [cours, essai]);
+
+  const recharger = () => {
+    setEtat(ETAT_INITIAL);
+    setEssai((n) => n + 1);
+  };
+  return { donnees, etat, recharger };
 }

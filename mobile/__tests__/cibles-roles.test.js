@@ -70,8 +70,8 @@ test('un support déjà sur le téléphone le dit, à l’écran et au lecteur d
   const PartieSupports = require('../src/cours/PartieSupports').default;
   const { textesCours } = require('../src/cours/textes');
   const support = (id) => ({ id_support: id, titre: `Support ${id}`, type: 'fichier', type_mime: 'application/pdf', taille: 1 });
-  const espaces = [{ classe: { id_groupe: 1, nom_groupe: 'A' }, sections: [{ id_section: 1, titre: 'Chapitre 1', supports: [support(1), support(2)] }] }];
-  const rendu = await monter(PartieSupports, { espaces, documents: [], couleur: '#123456', tx: textesCours('fr'), onOuvrirSupport: () => {}, onOuvrirDocument: () => {} });
+  const sections = [{ id: 1, titre: 'Chapitre 1', groupe: null, supports: [support(1), support(2)] }];
+  const rendu = await monter(PartieSupports, { sections, documents: [], tx: textesCours('fr'), onOuvrirSupport: () => {}, onOuvrirDocument: () => {} });
   expect(parEtiquette(rendu, 'Support 1, PDF, Sur le téléphone, 2,4 Mo').length).toBeGreaterThan(0);
   expect(parEtiquette(rendu, 'Support 2, PDF, 2,4 Mo').length).toBeGreaterThan(0);
   expect(rendu.root.findAllByType('icone-arrow-down-to-line')).toHaveLength(1);

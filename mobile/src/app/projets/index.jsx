@@ -1,5 +1,5 @@
-// Rôle : Applications › Projets (lot 13m) : les projets de filière publiés pour les groupes de l'étudiant, une carte par projet (titre, rattachement, prochain jalon), « Voir plus » ; hors réseau, la dernière liste gardée.
-import { useCallback, useState } from 'react';
+// Rôle : Applications › Projets (lot 13m) : les projets de filière publiés pour les groupes de l'étudiant, en deux groupes, ceux des cours et ceux de l'année (MOB-24), une carte par projet (titre, rattachement, prochain jalon), « Voir plus » ; hors réseau, la dernière liste gardée.
+import { Fragment, useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Ecran, { Message } from '../../board/Ecran';
 import { dateLongue, heureCourte } from '../../etudes/format';
 import { chargerProjets } from '../../projets/api';
-import { libelleRattachement } from '../../projets/lire';
+import { grouperProjets, libelleRattachement } from '../../projets/lire';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
@@ -85,7 +85,12 @@ export default function Projets() {
           <EtatLecture etat={lecture} phrase={t(lecture === 'horsLigne' ? 'app.projets.horsLigne' : 'app.projets.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} />
         ) : null}
         {!chargement && !lecture && liste.projets.length === 0 ? <EtatLecture etat="vide" phrase={t('app.projets.vide')} discret /> : null}
-        {!lecture ? liste.projets.map((projet) => <CarteProjet key={projet.id} projet={projet} ouvrir={() => router.push(`/projet/${projet.id}`)} />) : null}
+        {!lecture ? grouperProjets(liste.projets).map(({ cle, projets }) => (
+          <Fragment key={cle}>
+            {cle !== 'autres' ? <Text className="px-4 pb-2 pt-3 font-demi text-lg text-lettre" accessibilityRole="header">{t(`app.projets.groupes.${cle}`)}</Text> : null}
+            {projets.map((projet) => <CarteProjet key={projet.id} projet={projet} ouvrir={() => router.push(`/projet/${projet.id}`)} />)}
+          </Fragment>
+        )) : null}
         {suiteEchec ? <EtatLecture etat="echec" phrase={t('app.projets.suite')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={suivants} /> : null}
         {!lecture && liste.suite ? (
           <Appui onPress={suivants} accessibilityRole="button" className="min-h-12 items-center justify-center">

@@ -26,7 +26,10 @@ jest.mock('../src/api/ficheCours', () => ({
   chargerAnnoncesCours: jest.fn(async () => ({ annonces: [{ id: 9, titre: 'Salle changée', date: '2026-12-08T09:00:00Z' }] })),
 }));
 
+jest.mock('../src/projets/api', () => ({ chargerProjets: jest.fn(async () => ({ projets: [{ id: 7, titre: 'Projet du cours', rattachement: { type: 'cours', idCours: 2 } }, { id: 8, titre: 'Autre cours', rattachement: { type: 'cours', idCours: 3 } }, { id: 9, titre: 'Annuel', rattachement: { type: 'annuel', nom: 'Robot' } }] })) }));
+
 const { ErreurApi } = require('../src/api/client');
+const { chargerProjets } = require('../src/projets/api');
 const donnees = require('../src/api/donnees');
 const { BIBLIOTHEQUE_DANS_COURS, lireCours, lireListe, lireNouveautes, lireSondages, lireVus } = require('../src/cours/chargerCours');
 
@@ -91,7 +94,9 @@ test('sans réseau, le cours vient de sa copie : titres et poids, sans sondage',
   expect(copie.espaces[0].sections[0].supports[0]).toMatchObject({ titre: 'Support fictif', taille: 1024 });
   expect(copie.enseignants).toEqual([{ id_user: 8, prenom: 'Ada', nom: 'Martin' }]);
   expect(copie.annonces[0].titre).toBe('Salle changée');
-  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'documents', 'enseignants', 'espaces', 'nouveaute', 'seances']);
+  expect(chargerProjets).toHaveBeenCalledWith(1, 100);
+  expect(copie.projets.map((p) => p.id)).toEqual([7]);
+  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'documents', 'enseignants', 'espaces', 'nouveaute', 'projets', 'seances']);
   expect(JSON.stringify(mockMemoire.get('cours.2'))).not.toMatch(/sondage|question/i);
 });
 
@@ -108,4 +113,18 @@ test('les nouveautés de la liste comptent les sondages ; un cours en échec gar
   expect(await lireNouveautes([cours], MAINTENANT)).toEqual({ 2: '2026-12-09T08:00:00.000Z' });
   donnees.chargerEspaceCours.mockImplementation(coupure);
   expect(await lireNouveautes([cours], MAINTENANT)).toEqual({ 2: '2026-12-09T08:00:00.000Z' });
+});
+
+test('la relecture de la liste n\'efface pas la copie que la page du cours a écrite pendant l\'attente', async () => {
+  donnees.chargerSondages.mockResolvedValue({ actif: false, sondages: [] });
+  let repondre;
+  donnees.chargerEspaceCours.mockImplementationOnce(() => new Promise((r) => { repondre = r; })).mockImplementation(async (_, g) => espaceDe(g));
+  const comptes = [];
+  const relecture = lireNouveautes([cours], MAINTENANT, (id, espaces) => comptes.push([id, espaces.length]));
+  await new Promise((r) => setTimeout(r, 0));
+  await lireCours(cours, MAINTENANT);
+  repondre(espaceDe(4));
+  await relecture;
+  expect(comptes).toEqual([[2, 2]]);
+  expect(mockMemoire.get('cours.2').donnees).toMatchObject({ enseignants: [{ id_user: 8 }], projets: [{ id: 7 }] });
 });

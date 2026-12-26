@@ -4,11 +4,11 @@ import path from 'path';
 
 const SRC = path.join(__dirname, '..', 'src');
 const jsx = (dossier) => fs.readdirSync(path.join(SRC, dossier)).filter((f) => f.endsWith('.jsx')).map((f) => path.join(dossier, f));
-const FICHIERS = [...jsx(path.join('app', 'cours')), ...jsx('cours')];
+const FICHIERS = [...['', 'enseignant', 'supports'].flatMap((d) => jsx(path.join('app', 'cours', d))), ...jsx('cours')];
 const lire = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 
 test('les écrans du lot sont là', () => {
-  expect(FICHIERS.map((f) => path.basename(f))).toEqual(expect.arrayContaining(['index.jsx', '[classe].jsx', 'CarteCours.jsx', 'Parties.jsx', 'PartieFlux.jsx', 'PartieSupports.jsx', 'PartieQuestions.jsx', 'EnteteCours.jsx', 'PartieAPropos.jsx', 'CarteEnseignant.jsx']));
+  expect(FICHIERS.map((f) => path.basename(f))).toEqual(expect.arrayContaining(['index.jsx', '[classe].jsx', '[id].jsx', '[nature].jsx', 'CarteCours.jsx', 'Partie.jsx', 'BlocProchaine.jsx', 'BlocEnseignant.jsx', 'BlocSupports.jsx', 'BlocARendre.jsx', 'BlocAnnonces.jsx', 'PartieSupports.jsx', 'PartieQuestions.jsx', 'CarteEnseignant.jsx', 'PhotoEnseignant.jsx']));
 });
 
 test.each(FICHIERS)('%s : ni capitales forcées, ni espacement de lettres, ni feuille de style maison', (f) => {

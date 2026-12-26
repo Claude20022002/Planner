@@ -1,13 +1,23 @@
-// Rôle : règles pures de la fiche enseignant et de l'en-tête du cours (MOB-22) : noms, champs remplis, liens, séances.
+// Rôle : règles pures de la fiche enseignant et des séances d'un cours (MOB-22, MOB-24) : noms, photo, champs remplis, liens, prochaine séance.
+import { aujourdhui } from '../../../shared/dates.js';
 import { courrielSur } from '../ui/courriel';
 
 export const CHAMPS_FICHE = ['email_contact', 'lien_linkedin', 'lien_site', 'presentation', 'bureau', 'horaires_reception'];
 
-export const nomDe = (personne) => [personne?.prenom, personne?.nom].filter(Boolean).join(' ').trim();
+/** « Dr Ada Martin » ; sans titre choisi par l'enseignant (lot B), le nom seul : le titre ne se devine pas */
+export const nomDe = (personne) => [personne?.titre, personne?.prenom, personne?.nom].filter(Boolean).join(' ').trim();
 
 export const nomsEnseignants = (enseignants) => (enseignants ?? []).map(nomDe).filter(Boolean);
 
 export const ficheRemplie = (fiche) => CHAMPS_FICHE.some((champ) => Boolean(fiche?.[champ]));
+
+/** Sa fiche dit-elle plus que son nom ? Sinon la ligne du cours ne s'ouvre pas */
+export const aUneFiche = (fiche) => ficheRemplie(fiche) || fiche?.cv === true;
+
+const IMAGE = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i;
+
+/** La photo que l'enseignant montre à ses étudiants (déjà contrôlée par le serveur), ou null */
+export const photoDe = (personne) => (typeof personne?.avatar_url === 'string' && IMAGE.test(personne.avatar_url) ? personne.avatar_url : null);
 
 export const lienHttps = (valeur) => typeof valeur === 'string' && /^https:\/\/[^/\\]/i.test(valeur);
 
@@ -24,13 +34,8 @@ const instant = (seance) => {
   return Number.isNaN(t) ? null : t;
 };
 
-/** Prochaine séance parmi celles d'un cours, ou null. */
-export const prochaineParmi = (seances, maintenant = new Date()) => {
-  const t0 = maintenant.getTime();
-  return (seances ?? [])
-    .filter((s) => instant(s) !== null && instant(s) >= t0 && s.status !== 'annule')
-    .sort((a, b) => instant(a) - instant(b))[0] ?? null;
-};
+// Une séance annulée ou à reprogrammer n'aura pas lieu à cette date
+const HORS_COURS = ['annule', 'a_reprogrammer'];
 
 /** Les trois prochaines séances d'un cours, tirées de l'emploi du temps déjà lu. */
 export const troisProchaines = (seances, idCours, codeCours, maintenant = new Date()) => {
@@ -40,7 +45,7 @@ export const troisProchaines = (seances, idCours, codeCours, maintenant = new Da
       const id = s.raw?.cours?.id_cours ?? s.raw?.id_cours;
       const code = s.courseCode || s.raw?.cours?.code_cours;
       const meme = (idCours && id === idCours) || (codeCours && code === codeCours);
-      return meme && instant({ date: s.date, heure_debut: s.startLabel }) >= t0 && s.status !== 'annule';
+      return meme && instant({ date: s.date, heure_debut: s.startLabel }) >= t0 && !HORS_COURS.includes(s.status);
     })
     .sort((a, b) => (a.start?.getTime() ?? 0) - (b.start?.getTime() ?? 0))
     .slice(0, 3);
@@ -58,4 +63,16 @@ export const plusProcheSeance = (a, b) => {
   if (!a) return b ?? null;
   if (!b) return a;
   return `${a.date} ${a.heure_debut}` <= `${b.date} ${b.heure_debut}` ? a : b;
+};
+
+/**
+ * Ce que montre le bloc « Prochaine séance » : { date, heure, salle, seance }, ou null. L'emploi du temps
+ * d'abord : sa séance s'ouvre au toucher. Sinon celle de la liste des cours, sans fiche à ouvrir. Une date
+ * passée (copie ancienne) ne s'affiche pas.
+ */
+export const prochaineDuCours = (cours, seances, jour = aujourdhui()) => {
+  const seance = (seances ?? []).find((s) => s.date >= jour);
+  if (seance) return { date: seance.date, heure: seance.startLabel, salle: seance.room || null, seance };
+  const p = cours?.prochaine_seance;
+  return p?.date >= jour ? { date: p.date, heure: p.heure_debut, salle: p.salle || null, seance: null } : null;
 };
