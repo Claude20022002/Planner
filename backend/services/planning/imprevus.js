@@ -17,6 +17,7 @@ import { ErreurMetier } from "./enseignements.js";
 import { STATUTS_ACTIFS, seChevauchent, validerAffectation } from "./affectationRules.js";
 import { occupationsDuJour } from "./occupations.js";
 import { disponibiliteEnseignant } from "./enseignants.js";
+import { messageSeanceReportee } from "./reports.js";
 import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
 import { notifierAdministrateurs } from "../../utils/notificationHelper.js";
 import { accorder } from "../../../shared/accords.js";
@@ -178,15 +179,15 @@ export const seancesDuJour = async ({ date, id_filiere = null }) =>
  * chaque séance annulée est notifiée et reste à rattraper (assistant de créneaux).
  */
 export const annulerJournee = async ({ date, motif, id_filiere = null, user }) => {
-    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif de l'annulation", 400);
+    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif du report", 400);
     const seances = await seancesDuJour({ date, id_filiere });
     const annulees = [];
     for (const seance of seances) {
-        await enregistrerSeance({ id: seance.id_affectation, donnees: { statut: "annule", commentaire: `Annulée : ${motif.trim()}` }, user });
+        await enregistrerSeance({ id: seance.id_affectation, donnees: { statut: "annule", commentaire: `Reportée : ${motif.trim()}` }, user });
         await notifierChangementSeance({
             affectation: seance,
-            titre: "Séance annulée",
-            message: `${seance.cours?.nom_cours ?? "Une séance"} du ${date} est annulée (${motif.trim()}). Un rattrapage sera proposé.`,
+            titre: "Séance reportée",
+            message: messageSeanceReportee({ cours: seance.cours?.nom_cours, date, motif: motif.trim() }),
         });
         annulees.push(seance.id_affectation);
     }

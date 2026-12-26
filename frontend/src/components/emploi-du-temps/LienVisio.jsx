@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { domaineDuLien, motifLienVisioRefuse } from '../../../../shared/lienVisio.js';
 import { affectationAPI } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { nAPasLieu } from '../../utils/session';
 
 /**
  * Lien de visioconférence d'une séance à distance, dans sa fiche (lot EC-11,
@@ -51,7 +52,7 @@ export default function LienVisio({ session: s, onChange }) {
 
   return (
     <Box sx={{ mt: 2 }}>
-      {s.lienVisio && s.status !== 'annule' ? (
+      {s.lienVisio && !nAPasLieu(s) ? (
         <Button variant="contained" startIcon={<VideoCall />} href={s.lienVisio} target="_blank" rel="noopener noreferrer">
           {t('visio.rejoindre', { domaine: domaineDuLien(s.lienVisio) })}
         </Button>

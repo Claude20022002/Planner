@@ -84,7 +84,8 @@ describe("Abonnement calendrier", () => {
             expect(flux.text).toContain("SUMMARY:Algorithmique (CM)");
             const blocAnnule = flux.text.split("BEGIN:VEVENT").find((b) => b.includes(`seance-${annulee.id_affectation}@`));
             expect(blocAnnule).toContain("STATUS:CANCELLED");
-            expect(blocAnnule).toContain("SUMMARY:Annulé : Algorithmique");
+            expect(blocAnnule).toContain("SUMMARY:Reporté : Algorithmique");
+            expect(blocAnnule).not.toMatch(/annul/i);
         } finally {
             await EnvoiEdt.destroy({ where: { id_groupe: fixture.groupe.id_groupe, mois } });
         }
@@ -166,7 +167,7 @@ describe("Envoi de l'emploi du temps du mois", () => {
 
     test("une annulation se dit une fois ; une séance annulée jamais publiée ne se dit pas", () => {
         const base = { cours: "Big Data", type: "TD", salle: "S01", enseignant: "Adil Benkirane", debut: "09:00", fin: "10:45", date: "2026-10-12" };
-        expect(changementsEntre([{ ...base, id: 1, statut: "planifie" }], [{ ...base, id: 1, statut: "annule" }])).toEqual([expect.stringMatching(/^Annulé : /)]);
+        expect(changementsEntre([{ ...base, id: 1, statut: "planifie" }], [{ ...base, id: 1, statut: "annule" }])).toEqual([expect.stringMatching(/^Reporté : (?!.*date à venir)/)]);
         expect(changementsEntre([{ ...base, id: 1, statut: "annule" }], [{ ...base, id: 1, statut: "annule" }])).toEqual([]);
         expect(changementsEntre([], [{ ...base, id: 2, statut: "annule" }])).toEqual([]);
         expect(changementsEntre([{ ...base, id: 3, statut: "annule" }], [])).toEqual([]);
@@ -180,6 +181,6 @@ describe("Envoi de l'emploi du temps du mois", () => {
         expect(lignes).toHaveLength(3);
         expect(lignes.find((l) => l.startsWith("Modifié"))).toContain("→");
         expect(lignes.some((l) => l.startsWith("Ajout"))).toBe(true);
-        expect(lignes.some((l) => l.startsWith("Annulé ou retiré"))).toBe(true);
+        expect(lignes.some((l) => l.startsWith("Retiré : "))).toBe(true);
     });
 });

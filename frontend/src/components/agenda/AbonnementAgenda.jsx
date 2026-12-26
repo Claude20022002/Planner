@@ -8,7 +8,7 @@ import { useToast } from '../../contexts/ToastContext';
 
 /**
  * « Mon agenda » (R4) : l'adresse secrète du flux ICS personnel, à ajouter une fois dans Google
- * Agenda, Outlook ou le calendrier du téléphone. Reports et annulations s'y mettent à jour seuls.
+ * Agenda, Outlook ou le calendrier du téléphone. Les reports s'y mettent à jour seuls.
  */
 export default function AbonnementAgenda() {
   const { t } = useTranslation();

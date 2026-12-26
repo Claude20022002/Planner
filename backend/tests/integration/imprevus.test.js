@@ -160,7 +160,9 @@ describe("Imprévus (P6)", () => {
         const response = await clients.admin.send("post", `/api/imprevus/jour/${MARDI}/annuler`, { motif: "Aïd al-Adha confirmé" });
         expect(response.body.annulees).toHaveLength(1);
         expect(await Affectation.count({ where: { date_seance: MARDI, statut: "annule" } })).toBe(1);
-        expect(await Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance annulée" } })).toBe(1);
+        const avis = await Notification.findAll({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } });
+        expect(avis).toHaveLength(1);
+        expect(avis[0].message).toBe("« Algorithmique » du mardi 4 mai 2027 est reportée (Aïd al-Adha confirmé) : la nouvelle date vous sera communiquée.");
     });
 });
 

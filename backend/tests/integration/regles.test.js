@@ -238,7 +238,9 @@ describe("Forçage par l'administration", () => {
         expect(response.status).toBe(200);
         const ouverts = await Conflit.findAll({ where: { resolu: false }, include: [{ association: "affectations", where: { id_affectation: forcee.id_affectation } }] });
         expect(ouverts).toHaveLength(0);
-        expect(await Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance annulée" } })).toBe(1);
+        const avis = await Notification.findAll({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } });
+        expect(avis).toHaveLength(1);
+        expect(avis[0].message).toBe("« Bases NoSQL » du lundi 1 mars 2027 est reportée : la nouvelle date vous sera communiquée.");
         expect(await HistoriqueAffectation.count({ where: { id_affectation: forcee.id_affectation, action: "annulation" } })).toBe(1);
     });
 

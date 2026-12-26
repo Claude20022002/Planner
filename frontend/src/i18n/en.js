@@ -206,7 +206,7 @@ const en = {
     noneStudent: 'No exam published yet.',
   },
   incidents: {
-    tabs: { absence: 'Teacher absence', room: 'Room out of service', day: 'Cancelled day' },
+    tabs: { absence: 'Teacher absence', room: 'Room out of service', day: 'Day without classes' },
     absenceIntro: 'The absence blocks every slot of the period. For each affected session: a qualified free substitute, or a move suggested by the assistant.',
     absenceSelfIntro: 'All your slots in the period become unavailable; the administration is notified and handles your sessions (substitute or make-up).',
     declareAbsence: 'Report an absence',
@@ -234,13 +234,13 @@ const en = {
     done: 'Moved',
     relocated_one: '{{count}} session relocated',
     relocated_other: '{{count}} sessions relocated',
-    dayIntro: 'Lunar holiday confirmed or shifted, closure: every session of the day is cancelled and notified, then made up one by one with the assistant.',
+    dayIntro: 'Lunar holiday confirmed or shifted, closure: every session of the day is rescheduled and the people concerned are told; each one is then given a new date with the assistant.',
     date: 'Date',
     show: 'Show',
-    cancelDay_one: 'Cancel {{count}} session',
-    cancelDay_other: 'Cancel the {{count}} sessions',
-    dayCancelled_one: '{{count}} session cancelled',
-    dayCancelled_other: '{{count}} sessions cancelled',
+    cancelDay_one: 'Reschedule {{count}} session',
+    cancelDay_other: 'Reschedule the {{count}} sessions',
+    dayCancelled_one: '{{count}} session rescheduled',
+    dayCancelled_other: '{{count}} sessions rescheduled',
     toMakeUp: 'To make up',
     makeUp: 'Make up',
   },
@@ -354,14 +354,14 @@ const en = {
       cols: { date: 'Date', time: 'Time', module: 'Course', teacher: 'Teacher', room: 'Room' },
     },
     versions: {
-      intro: 'Each generation creates a version. Restoring a version brings its sessions back and cancels those of other versions for the same courses; sessions placed by hand are left untouched.',
+      intro: 'Each generation creates a version. Restoring a version brings its sessions back and removes those of other versions for the same courses; sessions placed by hand are left untouched.',
       emptyTitle: 'No versions',
       emptyBody: 'Versions appear after the first generation.',
       active: 'Active',
       restore: 'Restore',
       done: 'Version restored',
       confirmTitle: 'Restore this version?',
-      confirmBody: '“{{label}}”: its sessions come back, those of other generations for the same courses are cancelled.',
+      confirmBody: '“{{label}}”: its sessions come back, those of other generations for the same courses are removed.',
       cols: { label: 'Version', date: 'Created', sessions: 'Sessions' },
     },
   },
@@ -430,7 +430,7 @@ const en = {
       aide: 'Mark each student from the sheet, then finish the roll call. You can do so until {{limite}}. The time of your entry is kept.',
       horsDelai: 'The 7-day window to enter this roll call has passed: it stays read-only. The administration can confirm the session in the tracking page.',
       aVenir: 'This session has not taken place yet: print the roll-call sheet in advance.',
-      annulee: 'Session cancelled: no roll call.',
+      annulee: 'Session rescheduled: no roll call.',
     },
     retour: 'My classes',
     qrAlt: 'Roll call QR code, to scan with the Planner app',
@@ -791,7 +791,7 @@ const en = {
   },
   agenda: {
     titre: 'My calendar',
-    intro: 'Add your timetable once to Google Calendar, Outlook or your phone’s calendar: classes, exams and holidays update by themselves (postponement, cancellation, room change).',
+    intro: 'Add your timetable once to Google Calendar, Outlook or your phone’s calendar: classes, exams and holidays update by themselves (rescheduling, room change).',
     adresse: 'My calendar address',
     google: 'Add to Google Calendar',
     appareil: 'Open in my calendar',
@@ -810,7 +810,7 @@ const en = {
       publier: 'Publish and send',
       publierChangements: 'Publish the changes',
       confirmerTitre: 'Publish this month’s timetable?',
-      confirmerMessage: 'Students in the {{filiere}} classes receive a notification and an email with the timetable link. After that, a change made by hand (session moved or cancelled, postponement) reaches them at once; a bulk change (generation, import) waits for the next publication.',
+      confirmerMessage: 'Students in the {{filiere}} classes receive a notification and an email with the timetable link. After that, a change made by hand (session moved or rescheduled) reaches them at once; a bulk change (generation, import) waits for the next publication.',
       confirmerChangementsTitre: 'Publish this month’s changes?',
       confirmerChangementsMessage: 'Students in the {{filiere}} classes see the current version and receive the list of changes, by notification and email.',
       bilan: 'Classes notified: {{envoye}} · updated: {{modifie}} · unchanged: {{inchange}}.',
@@ -841,7 +841,7 @@ const en = {
     teacher: 'Teacher',
     room: 'Room',
     remote: 'Remote',
-    postponed: 'Postponed · new date to come',
+    postponed: 'Rescheduled',
   },
   roles: {
     admin: 'Administration',
@@ -905,9 +905,9 @@ const en = {
         ]
       },
       "adminImprevu": {
-        "titre": "A teacher is absent, a room is out of service, a day is cancelled",
+        "titre": "A teacher is absent, a room is out of service, a day has no classes",
         "etapes": [
-          "Open “Incidents” and choose the tab for the absent teacher, the room out of service or the cancelled day.",
+          "Open “Incidents” and choose the tab for the absent teacher, the room out of service or the day without classes.",
           "For an absence: give the teacher and the period. All their slots are blocked and their sessions are listed.",
           "For each session: choose a qualified, free replacement, or move it to a slot suggested by the assistant."
         ],
@@ -947,7 +947,7 @@ const en = {
           "The monthly hours tab gives hours taught per teacher.",
           "The CSV export lists the visiting teachers’ sessions for the month, for payroll."
         ],
-        "note": "A planned session that has passed is counted as taught automatically. A session that did not take place must therefore be rescheduled or cancelled, otherwise it is counted."
+        "note": "A planned session that has passed is counted as taught automatically. A session that did not take place must therefore be rescheduled, otherwise it is counted."
       },
       "adminComptes": {
         "titre": "Create accounts, or import a list",
@@ -1097,7 +1097,7 @@ const en = {
         "titre": "See my timetable and its changes",
         "etapes": [
           "“Board” shows your next session and today’s sessions; “Timetable” shows the week.",
-          "A rescheduled or cancelled session arrives in your alerts, and in the app on your phone."
+          "A rescheduled session arrives in your alerts, and in the app on your phone."
         ]
       },
       "etuPresence": {
@@ -1635,7 +1635,7 @@ const en = {
     sousTitre: 'Your upcoming and past sessions: take the roll call on the day, or request a rescheduling.',
     aucune: 'No sessions yet.',
     colonnes: { cours: 'Course', groupe: 'Group', salle: 'Room', date: 'Date', creneau: 'Time slot', statut: 'Status', actions: 'Actions' },
-    statuts: { confirme: 'Confirmed', annule: 'Cancelled', reporte: 'Rescheduled', a_reprogrammer: 'Postponed · date to come', realise: 'Held' },
+    statuts: { confirme: 'Confirmed', annule: 'Rescheduled', reporte: 'Rescheduled', a_reprogrammer: 'Rescheduled', realise: 'Held' },
     appel: 'Take the roll call (QR code)',
     demanderReport: 'Request a rescheduling',
     reportEnvoye: 'Rescheduling request sent: it awaits the administration’s decision.',
@@ -1827,9 +1827,9 @@ const en = {
     anonymiserMessage: 'The name, email address and phone number of {{nom}} will be erased for good. Their history (sessions, attendance, results) is kept without identity. This cannot be undone.',
     annulerProgrammation: 'Cancel the schedule',
     dejaProgramme: 'A deactivation is already scheduled for {{date}}. Saving below replaces it.',
-    annulerSeances_one: 'Cancel the upcoming session; students are notified',
-    annulerSeances_other: 'Cancel the {{count}} upcoming sessions; students are notified',
-    ouRemplacant: 'To hand these sessions to a replacement instead of cancelling them, go to the page',
+    annulerSeances_one: 'Reschedule the upcoming session; students are notified',
+    annulerSeances_other: 'Reschedule the {{count}} upcoming sessions; students are notified',
+    ouRemplacant: 'To hand these sessions to a replacement instead of rescheduling them, go to the page',
     pageImprevus: 'Unplanned events',
     apercu: {
       rien: 'This deactivation affects no session and no teaching assignment.',
@@ -1849,7 +1849,7 @@ const en = {
       effectif_one: '{{count}} student entered',
       effectif_other: '{{count}} students entered',
       effectifAide: 'Remember to lower the group size: room allocation relies on it.',
-      bloquant: 'This teacher has upcoming sessions: tick the box below to cancel them, or hand them to a replacement first.',
+      bloquant: 'This teacher has upcoming sessions: tick the box below to reschedule them, or hand them to a replacement first.',
     },
     desactive: '{{nom}} is deactivated.',
     programme: 'Deactivation of {{nom}} scheduled for {{date}}.',
@@ -1905,7 +1905,7 @@ const en = {
     errorTooMany: 'Too many attempts. Please wait a few minutes before trying again.',
     errorGeneric: 'Sign-in is unavailable right now. Please try again shortly.',
     boardTitle: 'Live schedule',
-    boardLines: ["Today's sessions", 'Room and building', 'Reschedules and cancellations', 'In real time'],
+    boardLines: ["Today's sessions", 'Room and building', 'Rescheduled sessions', 'In real time'],
   },
   landing: {
     signIn: 'Sign in',
@@ -1917,7 +1917,7 @@ const en = {
     features: [
       { title: 'Conflict-free scheduling', body: 'Sessions are planned against the room, the teacher and the group.' },
       { title: 'Live timetables', body: 'Every group and every teacher sees their week, on a computer or a phone.' },
-      { title: 'Reschedules and cancellations', body: 'A rescheduled or cancelled session is flagged right away to the people concerned.' },
+      { title: 'Rescheduled sessions', body: 'A rescheduled session is flagged right away to the people concerned.' },
       { title: 'Resource management', body: 'Rooms on every campus, courses, groups, teachers and students in one place.' },
       { title: 'Automatic scheduling', body: 'Timetables are built from availability, room capacity and room type.' },
       { title: 'Statistics', body: 'Room occupancy, teacher workload, quiet hours and peak times.' },

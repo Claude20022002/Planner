@@ -1,8 +1,9 @@
 // Rôle : vérifier les effets de la désactivation et de l'anonymisation des comptes.
 import { resetDatabase, closeDatabase, createUser, loginAs, anonymous, createPlanningFixture, PASSWORD } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, PushToken, Users } from "../../models/index.js";
+import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, Notification, PushToken, Users } from "../../models/index.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
+import { dateLisible } from "../../services/planning/reports.js";
 import { appliquerProgrammees, envoyerPreavis } from "../../services/desactivation/programmation.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 
@@ -71,7 +72,9 @@ describe("Désactivation immédiate", () => {
 describe("Enseignant qui a des séances à venir", () => {
     test("bloqué tant que les séances ne sont pas traitées ; l'aperçu les liste ; annuler les traite", async () => {
         const prof = await createUser("enseignant");
-        const { affectation } = await createPlanningFixture({ admin, enseignant: prof });
+        const { affectation, groupe } = await createPlanningFixture({ admin, enseignant: prof });
+        const etudiant = await createUser("etudiant");
+        await Appartenir.create({ id_user_etudiant: etudiant.id_user, id_groupe: groupe.id_groupe });
 
         const apercu = await adminClient.get(`/api/users/${prof.id_user}/desactivation`);
         expect(apercu.status).toBe(200);
@@ -90,6 +93,11 @@ describe("Enseignant qui a des séances à venir", () => {
         expect(ok.status).toBe(200);
         expect(ok.body.seances_annulees).toBe(1);
         expect((await Affectation.findByPk(affectation.id_affectation)).statut).toBe("annule");
+        // Les étudiants lisent un report, jamais une annulation (chef, 26 déc.)
+        const avis = await Notification.findAll({ where: { id_user: etudiant.id_user } });
+        expect(avis.map((a) => a.titre)).toEqual(["Séance reportée"]);
+        expect(avis[0].message).toBe(`« Algorithmique » du ${dateLisible(affectation.date_seance)} est reportée : la nouvelle date vous sera communiquée.`);
+        expect(avis[0].message).toMatch(/ du \p{L}+ \d{1,2} \p{L}+ \d{4} est/u);
     });
 });
 

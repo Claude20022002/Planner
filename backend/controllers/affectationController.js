@@ -13,6 +13,7 @@ import { Op } from "sequelize";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { enregistrerSeance, notifierChangementSeance, supprimerSeance, verifierSeance } from "../services/planning/seances.js";
+import { messageSeanceReportee } from "../services/planning/reports.js";
 import { STATUTS_ACTIFS, aujourdhui } from "../services/planning/affectationRules.js";
 import { pick } from "../utils/validationHelper.js";
 import { repondreErreurPlanning } from "../utils/erreursPlanning.js";
@@ -143,9 +144,9 @@ export const updateAffectation = asyncHandler(async (req, res) => {
         const annulee = affectationComplete.statut === "annule";
         await notifierChangementSeance({
             affectation: affectationComplete,
-            titre: annulee ? "Séance annulée" : "Séance modifiée",
+            titre: annulee ? "Séance reportée" : "Séance modifiée",
             message: annulee
-                ? `${affectationComplete.cours?.nom_cours ?? "Une séance"} du ${resultat.avant.date_seance} est annulée.`
+                ? messageSeanceReportee({ cours: affectationComplete.cours?.nom_cours, date: resultat.avant.date_seance })
                 : `${affectationComplete.cours?.nom_cours ?? "Une séance"} a changé : ${jourLisible(affectationComplete)}${affectationComplete.salle ? `, ${affectationComplete.salle.nom_salle}` : ""}.`,
         });
     }

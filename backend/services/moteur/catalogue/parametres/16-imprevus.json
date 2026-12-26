@@ -11,7 +11,7 @@
         { "code": "REMPLACE_SALLE", "nom": "Remplacement d'une salle", "desc": "Trouve une salle libre et adaptée.", "ref": "imprévus de l'administration", "src": "17.20" },
         { "code": "AJOUT", "nom": "Ajout d'une séance", "desc": "Une séance s'ajoute après coup.", "src": "17.21" },
         { "code": "SUPPRESSION", "nom": "Suppression d'une séance", "desc": "Une séance se retire ; son volume revient à placer.", "src": "17.22" },
-        { "code": "ANNULATION", "nom": "Annulation d'un cours", "desc": "La séance reste visible comme annulée.", "src": "17.23" }
+        { "code": "ANNULATION", "nom": "Report d'un cours sans date", "desc": "La séance reste visible, marquée « Reportée ».", "src": "17.23" }
       ] },
     { "code": "CAUSE", "nom": "Causes",
       "defauts": { "role": "gestion", "type": "structure", "niveaux": "G", "priorite": 2, "validite": "datee", "etat": "saisie" },
@@ -19,7 +19,7 @@
         { "code": "ABSENCE", "nom": "Absences imprévues", "desc": "Liste les séances touchées et propose report ou remplacement.", "ref": "imprévus", "src": "17.25" },
         { "code": "PANNE_SALLE", "nom": "Pannes de salles", "desc": "Liste les séances touchées et propose une autre salle.", "ref": "imprévus", "src": "17.26" },
         { "code": "PANNE_MATERIEL", "nom": "Indisponibilités de matériel", "desc": "Comme une panne, pour un équipement seul.", "etat": "absent", "src": "17.27" },
-        { "code": "FERMETURE", "nom": "Fermetures exceptionnelles", "desc": "Journée annulée : toutes les séances du jour sont à reprogrammer.", "ref": "imprévus", "src": "17.28" }
+        { "code": "FERMETURE", "nom": "Fermetures exceptionnelles", "desc": "Journée sans cours : toutes les séances du jour sont à reprogrammer.", "ref": "imprévus", "src": "17.28" }
       ] },
     { "code": "CYCLE", "nom": "Cycle d'une version",
       "defauts": { "role": "gestion", "niveaux": "G", "priorite": 2, "validite": "permanent", "etat": "base" },

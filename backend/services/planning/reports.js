@@ -27,6 +27,13 @@ export const dateISO = (valeur) => String(valeur).slice(0, 10);
 export const dateLisible = (iso) =>
     new Date(`${dateISO(iso)}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+/**
+ * Avis aux étudiants d'une séance retirée sans nouvelle date. Le bandeau du téléphone (mobile/src/alertes/bandeau.js)
+ * lit le jour dans « « Cours » du {date lisible} est reportée » : garder cette forme.
+ */
+export const messageSeanceReportee = ({ cours, date, motif = null }) =>
+    `« ${cours ?? "Séance"} » du ${dateLisible(date)} est reportée${motif ? ` (${motif})` : ""} : la nouvelle date vous sera communiquée.`;
+
 /** Les propositions classées : même heure et même salle d'abord, puis l'heure la plus proche de l'actuelle. */
 const classer = (propositions, creneauActuel, salleActuelle) => {
     const debutActuel = minutes(creneauActuel.heure_debut);

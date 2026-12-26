@@ -30,10 +30,10 @@ const STATUT_CONFIG = {
     // Une séance planifiée est tenue pour confirmée : rien à confirmer, sauf à demander un report
     planifie: { label: 'confirme', color: 'success' },
     confirme: { label: 'confirme', color: 'success' },
-    annule: { label: 'annule', color: 'error' },
+    annule: { label: 'annule', color: 'default' },
     reporte: { label: 'reporte', color: 'warning' },
-    // Report accepté sans date (R-1) : la séance attend sa nouvelle date
-    a_reprogrammer: { label: 'a_reprogrammer', color: 'warning' },
+    // Report accepté sans date (R-1) : la séance attend sa nouvelle date, grise comme `annule`
+    a_reprogrammer: { label: 'a_reprogrammer', color: 'default' },
     realise: { label: 'realise', color: 'default' },
 };
 

@@ -63,7 +63,7 @@ export const terminerApresCoup = async (user, id, contexte = null, maintenant = 
     const { seance, date, presents } = await avecAppelVerrouille(id, async (transaction) => {
         const seance = await seanceDeLEnseignant(user, id, transaction);
         // Comme ouvrirAppel : une séance annulée ne reçoit pas d'appel, qui compterait dans les taux
-        if (seance.statut === "annule") throw new ErreurMetier("Séance annulée", 409);
+        if (seance.statut === "annule") throw new ErreurMetier("Séance reportée", 409);
         const date = String(seance.date_seance).slice(0, 10);
         const jour = aujourdhui();
         if (date >= jour) throw new ErreurMetier(date === jour ? "L'appel du jour se fait depuis la page de l'appel, puis se termine" : "Cette séance n'a pas encore eu lieu", 409);

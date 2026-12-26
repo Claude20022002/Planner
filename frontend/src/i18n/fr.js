@@ -206,7 +206,7 @@ const fr = {
     noneStudent: 'Aucun examen publié pour le moment.',
   },
   incidents: {
-    tabs: { absence: 'Absence d’un enseignant', room: 'Salle hors service', day: 'Journée annulée' },
+    tabs: { absence: 'Absence d’un enseignant', room: 'Salle hors service', day: 'Journée sans cours' },
     absenceIntro: 'L’absence bloque tous les créneaux de la période. Pour chaque séance concernée : un remplaçant compétent et libre, ou un déplacement proposé par l’assistant.',
     absenceSelfIntro: 'Tous vos créneaux de la période deviennent indisponibles ; l’administration est prévenue et traite vos séances (remplaçant ou rattrapage).',
     declareAbsence: 'Déclarer une absence',
@@ -234,13 +234,13 @@ const fr = {
     done: 'Déplacée',
     relocated_one: '{{count}} séance relogée',
     relocated_other: '{{count}} séances relogées',
-    dayIntro: 'Fête lunaire confirmée ou décalée, fermeture : toutes les séances du jour sont annulées et notifiées, puis rattrapées une à une avec l’assistant.',
+    dayIntro: 'Fête lunaire confirmée ou décalée, fermeture : toutes les séances du jour sont reportées, les personnes concernées sont prévenues, puis chaque séance est replacée avec l’assistant.',
     date: 'Date',
     show: 'Afficher',
-    cancelDay_one: 'Annuler {{count}} séance',
-    cancelDay_other: 'Annuler les {{count}} séances',
-    dayCancelled_one: '{{count}} séance annulée',
-    dayCancelled_other: '{{count}} séances annulées',
+    cancelDay_one: 'Reporter {{count}} séance',
+    cancelDay_other: 'Reporter les {{count}} séances',
+    dayCancelled_one: '{{count}} séance reportée',
+    dayCancelled_other: '{{count}} séances reportées',
     toMakeUp: 'À rattraper',
     makeUp: 'Rattraper',
   },
@@ -354,14 +354,14 @@ const fr = {
       cols: { date: 'Date', time: 'Horaire', module: 'Module', teacher: 'Enseignant', room: 'Salle' },
     },
     versions: {
-      intro: 'Chaque génération crée une version. Réactiver une version rétablit ses séances et annule celles des autres versions pour les mêmes enseignements ; les séances posées à la main ne bougent pas.',
+      intro: 'Chaque génération crée une version. Réactiver une version rétablit ses séances et retire celles des autres versions pour les mêmes enseignements ; les séances posées à la main ne bougent pas.',
       emptyTitle: 'Aucune version',
       emptyBody: 'Les versions apparaissent après la première génération.',
       active: 'Active',
       restore: 'Réactiver',
       done: 'Version réactivée',
       confirmTitle: 'Réactiver cette version ?',
-      confirmBody: '« {{label}} » : ses séances reprennent, celles des autres générations pour les mêmes enseignements sont annulées.',
+      confirmBody: '« {{label}} » : ses séances reprennent, celles des autres générations pour les mêmes enseignements sont retirées.',
       cols: { label: 'Version', date: 'Créée le', sessions: 'Séances' },
     },
   },
@@ -430,7 +430,7 @@ const fr = {
       aide: 'Cochez chaque étudiant d’après la feuille, puis terminez l’appel. C’est possible jusqu’au {{limite}}. L’heure de votre saisie est gardée.',
       horsDelai: 'Le délai de saisie après coup (7 jours) est passé : l’appel de cette séance reste en lecture. L’administration peut confirmer la séance dans le suivi.',
       aVenir: 'Cette séance n’a pas encore eu lieu : imprimez la liste d’appel à l’avance.',
-      annulee: 'Séance annulée : pas d’appel.',
+      annulee: 'Séance reportée : pas d’appel.',
     },
     retour: 'Mes classes',
     qrAlt: 'QR code de l’appel à scanner avec l’application Planner',
@@ -791,7 +791,7 @@ const fr = {
   },
   agenda: {
     titre: 'Mon agenda',
-    intro: 'Ajoutez une fois votre emploi du temps à Google Agenda, Outlook ou au calendrier de votre téléphone : séances, examens et vacances s’y mettent à jour tout seuls (report, annulation, changement de salle).',
+    intro: 'Ajoutez une fois votre emploi du temps à Google Agenda, Outlook ou au calendrier de votre téléphone : séances, examens et vacances s’y mettent à jour tout seuls (report, changement de salle).',
     adresse: 'Adresse de mon agenda',
     google: 'Ajouter à Google Agenda',
     appareil: 'Ouvrir dans mon calendrier',
@@ -810,7 +810,7 @@ const fr = {
       publier: 'Publier et envoyer',
       publierChangements: 'Publier les changements',
       confirmerTitre: 'Publier l’emploi du temps du mois ?',
-      confirmerMessage: 'Les étudiants des classes de {{filiere}} reçoivent une notification et un e-mail avec le lien de l’emploi du temps. Ensuite, un changement fait à la main (séance déplacée ou annulée, report) leur parvient aussitôt ; un changement en masse (génération, import) attend la publication suivante.',
+      confirmerMessage: 'Les étudiants des classes de {{filiere}} reçoivent une notification et un e-mail avec le lien de l’emploi du temps. Ensuite, un changement fait à la main (séance déplacée ou reportée) leur parvient aussitôt ; un changement en masse (génération, import) attend la publication suivante.',
       confirmerChangementsTitre: 'Publier les changements du mois ?',
       confirmerChangementsMessage: 'Les étudiants des classes de {{filiere}} voient la version actuelle et reçoivent la liste des changements, par notification et par e-mail.',
       bilan: 'Classes prévenues : {{envoye}} · mises à jour : {{modifie}} · sans changement : {{inchange}}.',
@@ -841,7 +841,7 @@ const fr = {
     teacher: 'Enseignant',
     room: 'Salle',
     remote: 'En distanciel',
-    postponed: 'Reportée · date à venir',
+    postponed: 'Reportée',
   },
   roles: {
     admin: 'Administration',
@@ -907,7 +907,7 @@ const fr = {
       "adminImprevu": {
         "titre": "Un enseignant est absent, une salle est hors service, une journée saute",
         "etapes": [
-          "Ouvrez « Imprévus » et choisissez l’onglet : « Absence d’un enseignant », « Salle hors service » ou « Journée annulée ».",
+          "Ouvrez « Imprévus » et choisissez l’onglet : « Absence d’un enseignant », « Salle hors service » ou « Journée sans cours ».",
           "Pour une absence : indiquez l’enseignant et la période. Tous ses créneaux sont bloqués et ses séances s’affichent.",
           "Pour chaque séance : choisissez un remplaçant compétent et libre, ou déplacez-la sur un créneau proposé par l’assistant."
         ],
@@ -947,7 +947,7 @@ const fr = {
           "L’onglet « Heures du mois » donne les heures réalisées par enseignant.",
           "« Export vacataires (CSV) » liste les séances des vacataires du mois, pour la paie."
         ],
-        "note": "Une séance planifiée et passée est comptée réalisée d’office. Une séance qui n’a pas eu lieu doit donc être reportée ou annulée, sinon elle est comptée."
+        "note": "Une séance planifiée et passée est comptée réalisée d’office. Une séance qui n’a pas eu lieu doit donc être reportée, sinon elle est comptée."
       },
       "adminComptes": {
         "titre": "Créer des comptes, ou importer une liste",
@@ -1097,7 +1097,7 @@ const fr = {
         "titre": "Voir mon emploi du temps et ses changements",
         "etapes": [
           "« Tableau » montre votre prochaine séance et celles du jour ; « Emploi du temps » montre la semaine.",
-          "Un report ou une annulation arrive dans vos alertes, et dans l’application sur votre téléphone."
+          "Un report arrive dans vos alertes, et dans l’application sur votre téléphone."
         ]
       },
       "etuPresence": {
@@ -1633,7 +1633,7 @@ const fr = {
     sousTitre: 'Vos séances à venir et passées : faites l’appel le jour même, ou demandez un report.',
     aucune: 'Aucune séance pour le moment.',
     colonnes: { cours: 'Cours', groupe: 'Groupe', salle: 'Salle', date: 'Date', creneau: 'Créneau', statut: 'Statut', actions: 'Actions' },
-    statuts: { confirme: 'Confirmée', annule: 'Annulée', reporte: 'Reportée', a_reprogrammer: 'Reportée · date à venir', realise: 'Réalisée' },
+    statuts: { confirme: 'Confirmée', annule: 'Reportée', reporte: 'Reportée', a_reprogrammer: 'Reportée', realise: 'Réalisée' },
     appel: 'Faire l’appel avec le QR code',
     demanderReport: 'Demander un report',
     reportEnvoye: 'Demande de report envoyée : elle attend la décision de l’administration.',
@@ -1825,9 +1825,9 @@ const fr = {
     anonymiserMessage: 'Le nom, l’adresse et le téléphone de {{nom}} seront effacés pour toujours. Son historique (séances, présences, résultats) est gardé sans identité. Cette action est irréversible.',
     annulerProgrammation: 'Annuler la programmation',
     dejaProgramme: 'Une désactivation est déjà programmée le {{date}}. Enregistrer ci-dessous la remplace.',
-    annulerSeances_one: 'Annuler la séance à venir ; les étudiants sont prévenus',
-    annulerSeances_other: 'Annuler les {{count}} séances à venir ; les étudiants sont prévenus',
-    ouRemplacant: 'Pour confier ces séances à un remplaçant plutôt que les annuler, passez d’abord par la page',
+    annulerSeances_one: 'Reporter la séance à venir ; les étudiants sont prévenus',
+    annulerSeances_other: 'Reporter les {{count}} séances à venir ; les étudiants sont prévenus',
+    ouRemplacant: 'Pour confier ces séances à un remplaçant plutôt que les reporter, passez d’abord par la page',
     pageImprevus: 'Imprévus',
     apercu: {
       rien: 'Cette désactivation ne touche aucune séance ni aucun service.',
@@ -1847,7 +1847,7 @@ const fr = {
       effectif_one: '{{count}} étudiant saisi',
       effectif_other: '{{count}} étudiants saisis',
       effectifAide: 'Pensez à baisser l’effectif du groupe : le calcul des salles s’appuie dessus.',
-      bloquant: 'Cet enseignant a des séances à venir : choisissez ci-dessous de les annuler, ou confiez-les d’abord à un remplaçant.',
+      bloquant: 'Cet enseignant a des séances à venir : choisissez ci-dessous de les reporter, ou confiez-les d’abord à un remplaçant.',
     },
     desactive: '{{nom}} est désactivé.',
     programme: 'Désactivation de {{nom}} programmée le {{date}}.',
@@ -1903,7 +1903,7 @@ const fr = {
     errorTooMany: 'Trop de tentatives. Patientez quelques minutes avant de réessayer.',
     errorGeneric: 'Connexion impossible pour le moment. Réessayez dans un instant.',
     boardTitle: 'Planning en direct',
-    boardLines: ['Vos séances du jour', 'Salle et bâtiment', 'Reports et annulations', 'En temps réel'],
+    boardLines: ['Vos séances du jour', 'Salle et bâtiment', 'Reports de séances', 'En temps réel'],
   },
   landing: {
     signIn: 'Connexion',
@@ -1915,7 +1915,7 @@ const fr = {
     features: [
       { title: 'Planification sans conflit', body: 'Les séances se planifient en vérifiant la salle, l’enseignant et le groupe.' },
       { title: 'Emplois du temps en direct', body: 'Chaque groupe et chaque enseignant consulte sa semaine, sur ordinateur comme sur téléphone.' },
-      { title: 'Reports et annulations', body: 'Une séance reportée ou annulée est signalée immédiatement aux personnes concernées.' },
+      { title: 'Reports de séances', body: 'Une séance reportée est signalée immédiatement aux personnes concernées.' },
       { title: 'Gestion des ressources', body: 'Salles de chaque campus, cours, groupes, enseignants et étudiants au même endroit.' },
       { title: 'Génération automatique', body: 'Les emplois du temps se construisent selon les disponibilités, les capacités et le type des salles.' },
       { title: 'Statistiques', body: 'Occupation des salles, charge des enseignants, heures creuses et pics d’activité.' },
