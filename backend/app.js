@@ -58,6 +58,8 @@ import quizDirectRoutes from "./routes/quizDirectRoutes.js";
 import activiteRoutes from "./routes/activiteRoutes.js";
 import annonceRoutes from "./routes/annonceRoutes.js";
 import offreStageRoutes, { offreStagePubliques } from "./routes/offreStageRoutes.js";
+// Import d'un dossier de documents dans la Bibliothèque (BIB-11)
+import importBibliothequeRoutes from "./routes/importBibliothequeRoutes.js";
 import agendaRoutes from "./routes/agendaRoutes.js";
 import presenceRoutes from "./routes/presenceRoutes.js";
 import devoirRoutes from "./routes/devoirRoutes.js";
@@ -249,6 +251,7 @@ app.use("/api/quiz-direct", quizDirectRoutes);
 app.use("/api/activites", activiteRoutes);
 app.use("/api/annonces", annonceRoutes);
 app.use("/api/offres-stage", offreStageRoutes);
+app.use("/api/bibliotheque/import", importBibliothequeRoutes);
 app.use("/api/agenda", agendaRoutes);
 app.use("/api/presences", presenceRoutes);
 app.use("/api/devoirs", devoirRoutes);
