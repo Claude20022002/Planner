@@ -1,5 +1,6 @@
 // Rôle : logique de la vue Mois du Planning : grille de six semaines, points de couleur d'un jour, bilan du mois.
-import { estChangee, toLocalISODate } from '../../../shared/session.js';
+import { toLocalISODate } from '../../../shared/session.js';
+import { nAPasLieu } from './lieu';
 
 const decaler = (date, jours) => {
   const d = new Date(date);
@@ -26,13 +27,16 @@ export const TYPES_LIBRES = new Set(['vacances', 'ferie']);
 /** Points de couleur affichés sous un jour, puis « +n » au-delà */
 export const POINTS_MAX = 3;
 
-/** Une séance par cours dans la journée (deux séances du même cours n'en font qu'un) ; un report ou une annulation l'emporte */
+/** Ce que montre le point d'un cours : d'abord un report à ce jour, puis une séance qui a lieu, enfin une séance grisée */
+const priorite = (s) => (s.status === 'reporte' ? 2 : nAPasLieu(s) ? 0 : 1);
+
+/** Une séance par cours dans la journée (deux séances du même cours n'en font qu'un), la plus prioritaire */
 export const coursDuJour = (liste) => {
   const parCours = new Map();
   for (const s of liste) {
     const cle = s.courseCode || s.course;
     const deja = parCours.get(cle);
-    if (!deja || (estChangee(s.status) && !estChangee(deja.status))) parCours.set(cle, s);
+    if (!deja || priorite(s) > priorite(deja)) parCours.set(cle, s);
   }
   return [...parCours.values()];
 };
@@ -55,7 +59,7 @@ export const bilanMois = ({ mois, seances, examens, evenements }) => {
     .map(toLocalISODate)
     .filter((iso) => duMois(iso) && evenements.some((e) => TYPES_LIBRES.has(e.type) && e.date_debut <= iso && e.date_fin >= iso)).length;
   return {
-    seances: seances.filter((s) => s.start && duMois(toLocalISODate(s.start)) && !['annule', 'a_reprogrammer'].includes(s.status)).length,
+    seances: seances.filter((s) => s.start && duMois(toLocalISODate(s.start)) && !nAPasLieu(s)).length,
     examens: examens.filter((x) => duMois(x.date)).length,
     joursLibres: libres,
   };

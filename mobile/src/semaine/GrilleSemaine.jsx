@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { estChangee, toLocalISODate } from '../../../shared/session.js';
 import { deA, douzeHeures, heure } from '../quand';
 import useMaintenant from '../hooks/useMaintenant';
-import { couleurStatut, lineColor, useTheme } from '../theme';
+import { couleurStatut, fondTeinte, lineColor, useTheme } from '../theme';
 import { useMargeOnglets } from '../verre/Verre';
 import { abregerCours } from './abreger';
 import { HEURE, LARGEUR_HEURES, LARGEUR_HEURES_12, MARGE_BLOC, disposer, hautDe, hauteurBloc, largeurJour, lettresParMot, lignesDetail, nombreJours, plageHeures, tailleTitre } from './disposition';
+import { nAPasLieu } from './lieu';
 
 /** Blocs de hauteur fixe (une heure = HEURE points) : le texte agrandi est plafonné, l'étiquette d'accessibilité reste complète */
 const TEXTE_MAX = 1.2;
@@ -20,12 +21,12 @@ const decaler = (date, jours) => {
 
 /**
  * Du lundi au vendredi, et le samedi s'il a une séance. Titres abrégés (abreger.js) selon la largeur
- * du bloc, pour qu'aucun mot ne soit coupé au milieu. Reportée ou annulée,
- * une séance prend la couleur de son statut. Le curseur « maintenant » (trait et point d'action) n'est
- * posé que sur aujourd'hui ; il avance à la prochaine borne, au plus tard chaque minute. Aucun mouvement : lecture seule.
+ * du bloc, pour qu'aucun mot ne soit coupé au milieu. Reportée à une date
+ * connue, une séance prend la couleur de son statut ; si elle n'a pas lieu à sa date, son bloc est gris et porte
+ * « Reportée ». Le curseur « maintenant » (trait et point d'action) n'est posé que sur aujourd'hui ; il avance à la prochaine borne, au plus tard chaque minute. Aucun mouvement : lecture seule.
  */
 export default function GrilleSemaine({ lundi, seances, onSeance }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const margeBas = useMargeOnglets();
   const { width: largeurEcran, fontScale } = useWindowDimensions();
@@ -84,6 +85,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                 ))}
                 {duJour.map(({ s, colonne, colonnes }) => {
                   const statut = estChangee(s.status) ? s.status : null;
+                  const grisee = nAPasLieu(s);
                   const couleur = statut ? couleurStatut(theme, statut) : lineColor(s.courseCode);
                   const hauteur = hauteurBloc(s);
                   const largeurBloc = colonneJour / colonnes;
@@ -91,7 +93,11 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                   const ligneTitre = taille + 3 * echelle;
                   const ligneDetail = 15 * echelle;
                   // Le type et la salle chacun sur sa ligne : un « G-AMPHI2 » trop long finit par « … », sans être coupé en deux
-                  const details = [s.distanciel ? null : s.room, s.courseType].filter(Boolean).slice(0, lignesDetail(hauteur, ligneTitre, ligneDetail));
+                  // Grisé, la mention prend leur place, dès qu'une ligne de titre tient au-dessus
+                  const details = grisee
+                    ? [t(`status.${statut}`)].slice(0, hauteur - 4 >= ligneTitre + ligneDetail ? 1 : 0)
+                    : [s.distanciel ? null : s.room, s.courseType].filter(Boolean).slice(0, lignesDetail(hauteur, ligneTitre, ligneDetail));
+                  const encre = grisee ? 'text-lettre-attenuee' : 'text-lettre';
                   return (
                     <Pressable
                       key={s.id}
@@ -106,15 +112,14 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         height: hauteur,
                         start: `${(100 * colonne) / colonnes}%`,
                         width: `${100 / colonnes}%`,
-                        backgroundColor: `${couleur}${theme.sombre ? '40' : '24'}`,
+                        backgroundColor: grisee ? fondTeinte(theme, theme.couleurs.lettreAttenuee) : `${couleur}${theme.sombre ? '40' : '24'}`,
                         borderRadius: 6,
-                        opacity: statut === 'annule' ? 0.55 : 1,
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.room ? `, ${s.room}` : ''}`}
+                      accessibilityLabel={`${deA(s.startLabel, s.endLabel, i18n.language, { majuscule: true })}, ${s.course}${s.room ? `, ${s.room}` : ''}${statut ? `, ${t(`status.${statut}`)}` : ''}`}
                     >
                       <Text
-                        className={statut === 'annule' ? 'font-demi text-lettre line-through' : 'font-demi text-lettre'}
+                        className={`font-demi ${encre}`}
                         style={{ fontSize: taille, lineHeight: ligneTitre }}
                         numberOfLines={Math.max(1, Math.floor((hauteur - 4 - ligneDetail * details.length) / ligneTitre))}
                         textBreakStrategy="simple"
@@ -123,7 +128,7 @@ export default function GrilleSemaine({ lundi, seances, onSeance }) {
                         {abregerCours(s.course, lettresParMot(largeurBloc, echelle))}
                       </Text>
                       {details.map((d) => (
-                        <Text key={d} className="mt-px font-texte text-lettre" style={{ fontSize: 11 * echelle, lineHeight: 14 * echelle }} numberOfLines={1} allowFontScaling={false}>{d}</Text>
+                        <Text key={d} className={`mt-px font-texte ${encre}`} style={{ fontSize: 11 * echelle, lineHeight: 14 * echelle }} numberOfLines={1} allowFontScaling={false}>{d}</Text>
                       ))}
                     </Pressable>
                   );
