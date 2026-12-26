@@ -7,7 +7,7 @@
 | Rédigé par | coordination de Cursor (session Claude), le 2026-12-26 |
 | Maquette | [maquette.html](qje-19/maquette.html), [image](qje-19/maquette.png) |
 | Migration | aucune aux lots 1 et 2 ; une au lot 3, une au lot 6, numéros à réserver |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef (Claude20022002), le 2026-12-26 : « Je valide tes propositions », l'ordre des lots et les huit réponses du § 3 ; chaque lot garde son plan court, et chaque migration son accord |
 
 ## 1. Objet et critère de « terminé »
 
@@ -76,14 +76,14 @@ Relevé le 26 décembre sur les pages publiques de Wooclap ([types de questions]
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Dans quel ordre ? | Les lots du § 5 : sondages et historique d'abord, car c'est votre demande et le prof s'en sert à chaque cours. | | tout |
-| 2 | Un sondage en direct garde-t-il le nom de l'étudiant ? | Non. La réponse est enregistrée sans nom ; une autre ligne dit seulement « a répondu ». Le prof ne peut pas activer les noms pour un sondage. Un nuage de mots et une question ouverte suivent la même règle. | | 1 |
-| 3 | Que devient le sondage à une question de la classe ? | Il se crée désormais dans Quiz. Formulaires garde les enquêtes de plusieurs questions, à remplir chez soi. L'ancien écran disparaît quand les formulaires seront ouverts (MOB-25, lot E). | | 1 |
-| 4 | Qui voit les questions posées par les étudiants ? | Le prof seul, avec le nom. Au tableau, elles s'affichent sans nom et seulement s'il l'accepte. | | 3 |
-| 5 | Répondre sans compte, par pseudonyme ? | Pas maintenant. Tous vos étudiants ont un compte, et ouvrir la porte à des inconnus demande un vrai travail de sécurité. | | 7 |
-| 6 | Les réponses par SMS ? | Non, sauf demande d'une école : chaque SMS se paie, et il faut un opérateur par pays. | | 7 |
-| 7 | PowerPoint ? | D'abord importer ses diapositives en images entre les questions (lot 5). Un module installé dans PowerPoint viendra après, si les profs le demandent. | | 5, 7 |
-| 8 | La concordance de script, faite pour les études de santé ? | Quand une école de santé la demandera. | | 7 |
+| 1 | Dans quel ordre ? | Les lots du § 5 : sondages et historique d'abord, car c'est votre demande et le prof s'en sert à chaque cours. | oui, comme proposé (26 déc.) | tout |
+| 2 | Un sondage en direct garde-t-il le nom de l'étudiant ? | Non. La réponse est enregistrée sans nom ; une autre ligne dit seulement « a répondu ». Le prof ne peut pas activer les noms pour un sondage. Un nuage de mots et une question ouverte suivent la même règle. | oui, comme proposé (26 déc.) | 1 |
+| 3 | Que devient le sondage à une question de la classe ? | Il se crée désormais dans Quiz. Formulaires garde les enquêtes de plusieurs questions, à remplir chez soi. L'ancien écran disparaît quand les formulaires seront ouverts (MOB-25, lot E). | oui, comme proposé (26 déc.) | 1 |
+| 4 | Qui voit les questions posées par les étudiants ? | Le prof seul, avec le nom. Au tableau, elles s'affichent sans nom et seulement s'il l'accepte. | oui, comme proposé (26 déc.) | 3 |
+| 5 | Répondre sans compte, par pseudonyme ? | Pas maintenant. Tous vos étudiants ont un compte, et ouvrir la porte à des inconnus demande un vrai travail de sécurité. | oui, comme proposé (26 déc.) | 7 |
+| 6 | Les réponses par SMS ? | Non, sauf demande d'une école : chaque SMS se paie, et il faut un opérateur par pays. | oui, comme proposé (26 déc.) | 7 |
+| 7 | PowerPoint ? | D'abord importer ses diapositives en images entre les questions (lot 5). Un module installé dans PowerPoint viendra après, si les profs le demandent. | oui, comme proposé (26 déc.) | 5, 7 |
+| 8 | La concordance de script, faite pour les études de santé ? | Quand une école de santé la demandera. | oui, comme proposé (26 déc.) | 7 |
 
 ## 4. Solution
 
