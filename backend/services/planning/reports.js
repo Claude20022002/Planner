@@ -12,8 +12,10 @@ import { aDroit } from "../habilitations/matrice.js";
  * même heure dans la même salle, puis la même heure dans une autre salle, puis l'heure la plus proche.
  */
 
-const JOURS_PROCHES = 21;
-const NOMBRE_DATES_PROCHES = 4;
+// Fenêtre des dates proches, reprise telle quelle par l'assistant de planification (IAG-02, étape 4)
+export const JOURS_AVANT = 7;
+export const JOURS_PROCHES = 21;
+export const NOMBRE_DATES_PROCHES = 4;
 
 const ajouterJours = (iso, n) => {
     const d = new Date(`${iso}T12:00:00Z`);
@@ -56,7 +58,7 @@ export const propositionsDeReport = async ({ affectation, date }) => {
     const propositions = classer(ce.propositions.filter((p) => !memeSeance(p)), creneauActuel, affectation.id_salle);
     if (propositions.length) return { date: jour, propositions, refus: ce.refus, dates_proches: [] };
 
-    const autour = await proposerCreneauxSeance({ seance, date_debut: ajouterJours(jour, -7), date_fin: ajouterJours(jour, JOURS_PROCHES), limite: 40 });
+    const autour = await proposerCreneauxSeance({ seance, date_debut: ajouterJours(jour, -JOURS_AVANT), date_fin: ajouterJours(jour, JOURS_PROCHES), limite: 40 });
     const parDate = new Map();
     for (const p of classer(autour.propositions.filter((x) => !memeSeance(x) && x.date !== jour), creneauActuel, affectation.id_salle)) {
         if (!parDate.has(p.date)) parDate.set(p.date, p);
