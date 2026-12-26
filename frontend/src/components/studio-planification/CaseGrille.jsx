@@ -1,7 +1,7 @@
 /**
  * Une case (jour, bande) de la grille du studio (EDT-09 E2, E3b). Avant le choix, les séances portent le focus ;
  * après, la case le porte et montre son verdict. `data-case` sert au glisser. Un dépôt ou un second clic pose la
- * séance si le compte écrit. Entrée ouvre encore le détail d'une case à raisons (E2). Case mémorisée.
+ * séance si le compte écrit. Maj+F10 donne le détail des raisons. Case mémorisée.
  */
 import { memo } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
@@ -13,7 +13,7 @@ const focusVisible = { '&:focus-visible': { outline: '3px solid', outlineColor: 
 
 function CaseGrille({
   laCase, actif, refDe, surFocus, choisir, choisie, verdict, lent, libelles, vue, onAnnonce, raisons, onDetail,
-  peutEcrire, saisie, onSaisir, onDeposer,
+  peutEcrire, saisie, onSaisir, onDeposer, onMenu,
 }) {
   const { t } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const cle = laCase && `c${laCase.date}|${laCase.ligne}`;
@@ -25,6 +25,15 @@ function CaseGrille({
   const deposerIci = () => {
     if (peutEcrire && choisie && laCase && onDeposer) onDeposer(laCase, verdict);
   };
+  const menuDeLaCarte = (e, auClavier = false) => {
+    if (!peutEcrire || !onMenu) return false;
+    const ancre = e.target.closest('[data-seance]');
+    const seance = ancre && laCase?.seances.find((s) => String(s.id_affectation) === ancre.dataset.seance);
+    if (!seance) return false;
+    e.preventDefault();
+    onMenu(seance, ancre, auClavier ? null : { top: e.clientY, left: e.clientX });
+    return true;
+  };
   const caseRendue = (
     <Box
       role="gridcell"
@@ -33,9 +42,20 @@ function CaseGrille({
       ref={focusable ? refDe(cle) : undefined}
       tabIndex={focusable ? (actif === cle ? 0 : -1) : undefined}
       onFocus={focusable ? (e) => e.target === e.currentTarget && (surFocus(cle), onAnnonce(laCase, etat)) : undefined}
-      onKeyDown={ici.length ? (e) => e.key === 'Enter' && e.target === e.currentTarget && (e.preventDefault(), ouvrir()) : undefined}
+      aria-keyshortcuts={focusable ? 'Enter Shift+F10' : (peutEcrire && laCase?.seances.length ? 'Shift+F10 ContextMenu' : undefined)}
+      onContextMenu={peutEcrire ? menuDeLaCarte : undefined}
+      onKeyDown={(e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const raccourciMenu = (e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu';
+        if (raccourciMenu && menuDeLaCarte(e, true)) return;
+        if (!ici.length || e.target !== e.currentTarget) return;
+        if ((e.key === 'F10' && e.shiftKey) || (!peutEcrire && e.key === 'Enter' && !e.shiftKey)) {
+          e.preventDefault();
+          ouvrir();
+        }
+      }}
       onClick={() => {
-        if (peutEcrire && choisie && etat && etat !== 'actuel') deposerIci();
+        if (peutEcrire && choisie && laCase) deposerIci();
         else if (ici.length) ouvrir();
       }}
       sx={{ padding: 0.5, display: 'grid', gap: 0.5, alignContent: 'start', minBlockSize: 56, ...focusVisible }}
@@ -56,13 +76,16 @@ function CaseGrille({
           onPointerDown={(e) => onSaisir?.(e, s)}
           onClick={(e) => {
             e.stopPropagation();
-            choisir(s);
+            if (peutEcrire && choisie) {
+              e.currentTarget.closest('[role="gridcell"]')?.focus();
+              deposerIci();
+            } else choisir(s);
           }}
         />
       ))}
     </Box>
   );
-  const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t('studioPlanification.detail.ouvrir')}` : '';
+  const titre = ici.length ? `${raisons.courte(verdict)} · ${raisons.t(peutEcrire ? 'studioPlanification.detail.ouvrir' : 'studioPlanification.detail.ouvrirLecture')}` : '';
   return <Tooltip title={titre} describeChild disableInteractive>{caseRendue}</Tooltip>;
 }
 

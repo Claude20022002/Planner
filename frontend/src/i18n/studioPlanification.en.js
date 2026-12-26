@@ -2,6 +2,10 @@
 export default {
   titre: 'Planning studio',
   menu: 'Planning studio',
+  menuSeance: {
+    titre: 'Session actions', deplacer: 'Move to…', salle: 'Change room',
+    libelleSalle: 'Room', salleActuelle: 'Current room', libelleCreneau: 'Time slot', ajouter: 'Add to changes',
+  },
   zones: { bandeau: 'Week shown', grille: 'Week grid' },
   vue: {
     type: 'Show',
@@ -51,7 +55,8 @@ export default {
     solution: 'What to do: {{solution}}',
     bloquant: 'Blocks the slot',
     nonBloquant: 'Good to know',
-    ouvrir: 'Enter for details',
+    ouvrir: 'Shift+F10 for details',
+    ouvrirLecture: 'Enter for details',
     fermer: 'Close',
   },
   commandes: { annuler: 'Undo', refaire: 'Redo' },
@@ -67,7 +72,7 @@ export default {
     region: 'Changes, {{count}}',
     titre: 'Changes ({{count}})',
     vide: 'Your changes will appear here. Nothing is saved before Apply.',
-    seance: 'Session {{id}}',
+    seance: 'Session',
     avant: 'Before: {{valeur}}',
     apres: 'After: {{valeur}}',
     sansSalle: 'no room',
@@ -129,7 +134,7 @@ export default {
   },
   grille: {
     aide: 'Press Enter or click to choose a session: each cell then says whether it can go there. Escape goes back to the sessions.',
-    aideEcrire: 'Drag a session, or choose it then click a slot. Escape goes back to the sessions. Nothing is saved before Apply.',
+    aideEcrire: 'Choose a session, then click or tap a slot. With the keyboard, use the arrow keys, then Enter. Escape goes back to the sessions. Apply saves the changes.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     coin: 'Hours',
