@@ -16,6 +16,8 @@ import PartieFil from '../../classes/PartieFil';
 import PartieSupportsEnseignant from '../../classes/PartieSupportsEnseignant';
 import { lireDroitsQuestions } from '../../enseignant/questions/api';
 import PartieQuestions from '../../enseignant/questions/PartieQuestions';
+import PartieDevoirs from '../../enseignant/devoirs/PartieDevoirs';
+import { DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
 import Parties from '../../cours/Parties';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
@@ -25,7 +27,7 @@ const idsDe = (classe) => {
   return { idCours: cours, idGroupe: groupe };
 };
 
-const PARTIES = ['supports', 'annonces', 'eleves', 'fil', 'questions'];
+const PARTIES = ['supports', 'annonces', 'eleves', 'fil', ...(DEVOIRS_FICHIER_ACTIFS ? ['devoirs'] : []), 'questions'];
 
 export default function UneClasse() {
   const { t } = useTranslation();
@@ -94,6 +96,7 @@ export default function UneClasse() {
               { cle: 'annonces', libelle: t('app.classes.parties.annonces') },
               { cle: 'eleves', libelle: t('app.classes.parties.eleves') },
               { cle: 'fil', libelle: t('app.classes.parties.fil') },
+              ...(DEVOIRS_FICHIER_ACTIFS ? [{ cle: 'devoirs', libelle: t('app.devoirsEnseignant.partie') }] : []),
               ...(questions ? [{ cle: 'questions', libelle: t('app.questionsClasse.partie') }] : []),
             ]}
             active={vue}
@@ -105,6 +108,7 @@ export default function UneClasse() {
             {vue === 'annonces' ? <PartieAnnoncesClasse idGroupe={idGroupe} groupe={groupePublie(cibles, idGroupe)} nomGroupe={espace?.classe?.nom_groupe} ouvertAuDepart={ecrire === '1'} annonces={annonces} lecture={null} resteCourriels={reste} onReessayer={charger} onEnvoyee={charger} /> : null}
             {vue === 'eleves' ? <PartieEleves eleves={eleves} lecture={null} onReessayer={charger} /> : null}
             {vue === 'fil' ? <PartieFil espace={espace} /> : null}
+            {vue === 'devoirs' ? <PartieDevoirs idCours={idCours} idGroupe={idGroupe} nomGroupe={espace?.classe?.nom_groupe} /> : null}
             {vue === 'questions' ? <PartieQuestions idCours={idCours} idGroupe={idGroupe} /> : null}
           </ScrollView>
         </>

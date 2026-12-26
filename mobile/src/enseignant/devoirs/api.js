@@ -1,0 +1,127 @@
+// Rôle : devoirs avec fichier de l'enseignant (MOB-16, lots 5a et 5b ; COU-02) : liste d'une classe, création, énoncé avec progression et Arrêter, détail ; lecture nettoyée des réponses de /api/devoirs.
+import { apiPlanner, configurationSure } from '../../config';
+import { ErreurApi, entetesAuthentifies, planner, renouvelerJetons } from '../../api/client';
+import { lireFichierLocal } from '../../justificatifs/lecture';
+
+export const TAILLE_MAX_ENONCE = 20 * 1024 * 1024;
+export const CODE_FERMES = 'DEVOIRS_FICHIER_FERMES';
+
+/** Le serveur a son interrupteur fermé (503, code DEVOIRS_FICHIER_FERMES). */
+export const devoirsFermes = (erreur) => erreur?.statut === 503 && erreur?.code === CODE_FERMES;
+
+const identifiant = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
+const texte = (v) => (typeof v === 'string' ? v.trim() : '');
+const nombre = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/** Un devoir de la liste ou l'en-tête du détail, sans ce que le téléphone n'affiche pas. */
+export const lireDevoir = (d) => {
+  if (!d || typeof d !== 'object' || !identifiant(d.id)) return null;
+  return {
+    id: identifiant(d.id),
+    titre: texte(d.titre),
+    consignes: texte(d.consignes),
+    date_limite: typeof d.date_limite === 'string' ? d.date_limite : null,
+    id_cours: identifiant(d.id_cours),
+    id_groupe: identifiant(d.id_groupe),
+    ouvert: d.ouvert === true,
+    rendus: Number.isInteger(d.rendus) && d.rendus >= 0 ? d.rendus : 0,
+    moyenne: nombre(d.moyenne),
+  };
+};
+
+/** Les devoirs donnés à ce groupe dans ce cours, échéance la plus proche d'abord. */
+export const chargerDevoirsClasse = async (idCours, idGroupe) => {
+  const reponse = await planner('/devoirs/fichiers');
+  const liste = Array.isArray(reponse?.data) ? reponse.data : [];
+  return liste
+    .map(lireDevoir)
+    .filter((d) => d && d.id_cours === Number(idCours) && d.id_groupe === Number(idGroupe))
+    .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
+};
+
+/** Crée le devoir fichier pour ce groupe ; `dateLimite` : Date réelle. Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite }) => {
+  const cree = await planner('/devoirs', {
+    method: 'POST',
+    body: {
+      type: 'fichier',
+      titre,
+      consignes: consignes || null,
+      id_cours: Number(idCours),
+      id_groupe: Number(idGroupe),
+      date_limite: dateLimite.toISOString(),
+    },
+  });
+  return lireDevoir(cree?.devoir ?? cree) ?? { id: identifiant(cree?.id) };
+};
+
+const abandon = () => {
+  const erreur = new Error('arrêté');
+  erreur.name = 'AbortError';
+  return erreur;
+};
+
+const envoyerBrut = ({ url, contenu, type, signal, surProgression }) =>
+  new Promise((resoudre, rejeter) => {
+    if (signal?.aborted) {
+      rejeter(abandon());
+      return;
+    }
+    const requete = new XMLHttpRequest();
+    const arreter = () => requete.abort();
+    requete.upload.addEventListener('progress', ({ loaded, total }) => {
+      if (!signal?.aborted && total) surProgression?.(Math.min(100, Math.floor((100 * loaded) / total)));
+    });
+    requete.onload = () => {
+      let donnees = null;
+      try {
+        donnees = requete.responseText ? JSON.parse(requete.responseText) : null;
+      } catch {
+        donnees = null;
+      }
+      resoudre({ statut: requete.status, donnees });
+    };
+    requete.onerror = requete.ontimeout = () => rejeter(new ErreurApi(0, 'Réseau indisponible', 'RESEAU'));
+    requete.onabort = () => rejeter(abandon());
+    requete.open('PUT', url);
+    for (const [nom, valeur] of Object.entries({ ...entetesAuthentifies(), 'Content-Type': type })) requete.setRequestHeader(nom, valeur);
+    signal?.addEventListener('abort', arreter);
+    surProgression?.(0);
+    requete.send(contenu);
+  });
+
+/** Joint (ou remplace) l'énoncé : PUT brut, 20 Mo au plus, progression et arrêt. */
+export const joindreEnonce = async ({ id, uri, nom, type, octets, signal, surProgression }) => {
+  if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
+  if (octets > TAILLE_MAX_ENONCE) throw new ErreurApi(413, 'Fichier trop volumineux (20 Mo au plus)');
+  const contenu = await lireFichierLocal(uri, octets);
+  const url = `${apiPlanner()}/devoirs/${id}/enonce?nom=${encodeURIComponent(nom || 'enonce.pdf')}`;
+  const envoi = { url, contenu, type: type || 'application/pdf', signal, surProgression };
+  let { statut, donnees } = await envoyerBrut(envoi);
+  if (statut === 401 && (await renouvelerJetons())) ({ statut, donnees } = await envoyerBrut(envoi));
+  if (statut < 200 || statut >= 300) throw new ErreurApi(statut, donnees?.message, donnees?.code);
+  surProgression?.(100);
+  return donnees;
+};
+
+const lireFichier = (f) => (f && typeof f === 'object' ? { nom: texte(f.nom), type_mime: texte(f.type_mime), taille: nombre(f.taille) } : null);
+
+const lireRendu = (r) => (r && typeof r === 'object' ? {
+  note: nombre(r.note),
+  commentaire: texte(r.commentaire),
+  en_retard: r.en_retard === true,
+  mode_rendu: r.mode_rendu === 'papier' ? 'papier' : r.mode_rendu === 'fichier' ? 'fichier' : null,
+  rendu_le: typeof r.rendu_le === 'string' ? r.rendu_le : null,
+} : null);
+
+/** Détail du devoir pour l'enseignant : en-tête, énoncé, une ligne par étudiant visé. */
+export const chargerDevoir = async (id) => {
+  const r = await planner(`/devoirs/${id}/fichier`);
+  return {
+    devoir: lireDevoir(r?.devoir),
+    enonce: lireFichier(r?.enonce),
+    copies: (Array.isArray(r?.copies) ? r.copies : [])
+      .filter((c) => identifiant(c?.id_user))
+      .map((c) => ({ id_user: identifiant(c.id_user), nom: texte(c.nom), prenom: texte(c.prenom), fichier: lireFichier(c.fichier), rendu: lireRendu(c.rendu) })),
+  };
+};

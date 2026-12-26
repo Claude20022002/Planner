@@ -70,6 +70,7 @@ jest.mock('../src/cours/Parties', () => {
 jest.mock('../src/classes/PartieSupportsEnseignant', () => () => null);
 jest.mock('../src/classes/PartieAnnoncesClasse', () => () => null);
 jest.mock('../src/classes/PartieEleves', () => () => null);
+jest.mock('../src/enseignant/devoirs/PartieDevoirs', () => () => null);
 jest.mock('../src/classes/annonces', () => ({ chargerAnnoncesClasse: jest.fn(async () => []), courrielsDuJour: () => 0, PLAFOND_COURRIELS: 20 }));
 jest.mock('../src/classes/api', () => ({
   chargerEspace: jest.fn(),
