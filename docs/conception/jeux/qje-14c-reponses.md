@@ -107,7 +107,7 @@ sequenceDiagram
 
 ### 4.3 Depuis le téléphone
 
-« À remplir » paraît dans l'écran du cours, près des sondages. Toucher une ligne ouvre la page du site dans le navigateur intégré, déjà connectée. Le scanner ouvre déjà `/quiz/code/<code>`. La notification porte `/mes-cours/<cours>/<groupe>`, un lien que les versions installées de l'application savent ouvrir. Un lien nouveau les mènerait à la liste des alertes.
+« À remplir » paraît dans l'écran du cours, **sous la prochaine séance, à côté des sondages ouverts**. Cette partie se code après la fusion de MOB-24 lot A (#702), qui refait cet écran sans onglets. Toucher une ligne ouvre la page du site dans le navigateur intégré, déjà connectée. Le scanner ouvre déjà `/quiz/code/<code>`. La notification porte `/mes-cours/<cours>/<groupe>`, un lien que les versions installées de l'application savent ouvrir. Un lien nouveau les mènerait à la liste des alertes.
 
 ### 4.4 Synthèse par question : le contrat du lot E
 
@@ -182,7 +182,7 @@ Refus codés (EP-4) : `QUESTIONNAIRES_FERMES`, `QUIZ_AUTRE_CLASSE` (403), `QUEST
 | `EditeurQuiz.jsx`, `OngletsQuiz.jsx`, `Quiz.jsx`, `routes/etudiant.jsx`, `studioApi.js`, `i18n/studio.{fr,en,ar}.js` | modifiés | branchements et textes | ajouts courts |
 | `mobile/src/cours/QuestionnairesOuverts.jsx`, l'écran du cours, `api/donnees.js`, les textes | créé, modifiés | « À remplir », page du site | 80 lignes |
 
-L'écran du cours est aussi touché par MOB-24 : la coordination fixe l'ordre. `mobile/src/enseignant/formulaires/**` reste au lot E.
+L'écran du cours passe après MOB-24 lot A (#702 ; ordre fixé par la coordination le 26 déc.). `mobile/src/enseignant/formulaires/**` reste au lot E.
 
 ## 6. Données et migration
 
