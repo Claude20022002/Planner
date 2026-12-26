@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6) |
 | Chantier | QUI |
 | Dossier de travail | `..\travaux-planner\qje-14c-reponses` |
-| Dernier commit | celui de cette fiche ; le code s'arrête au commit qui la précède |
+| Dernier commit | celui de cette fiche |
 
 ## Objectif de la session
 
@@ -25,6 +25,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - `ec8cb2641` : contrat de la synthèse précisé (§ 4.4), § 5 complété.
 - Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
 - `042180d8c` : réouverture bornée par la limite de six mois, nombres dans la langue, participation sans pluriel.
+- Commit de cette fiche : parcours corrigé, coins d'« À remplir ».
 
 ## Vérifié
 
@@ -33,7 +34,8 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Cette session n'a lancé aucun test, faute de mémoire (0,9 Go libre, seuil de 1,5). La coordination a lancé `questionnaires.test.js` et `repondreQuestionnaire.test.js` : 10 sur 10.
 - **CI de #709 à `be7bf59ad`**, lue par la coordination : unitaires du serveur 2150 sur 2150 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, **1 échec, attendu** (la garde de suppression) ; site, mobile et compilation verts.
 - **Le lot 3 d'intégration n'a pas tourné** : le job s'arrête au premier lot en échec. Ses suites ne sont pas vertes ; on le saura une fois la garde en place, après la fusion de #710.
-- Parcours Playwright, `questionnaire.spec.cjs` compris : encore en cours, résultat pas encore connu.
+- Parcours Playwright à `be7bf59ad` : 217 passés, 1 échec, 1 instable, 3 ignorés, 3 non lancés. L'échec et l'instable sont dans `questionnaire.spec.cjs`, et viennent du test : « Se déconnecter » cherché sur `/applications`, où il est rangé derrière « Votre compte » ; titre en double au second essai. Les deux premiers tests du fichier passent. **Poste partagé, synthèse, et anglais puis arabe n'ont encore jamais passé.**
+- Le commit de cette fiche corrige ces deux points, les coins et le contour de focus d'« À remplir », et le trait en double sous la dernière ouverture : syntaxe seulement, pas encore passé en CI.
 - `042180d8c` (trois retouches demandées à la relecture du site) : syntaxe seulement, pas encore passé en CI.
 - Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
 

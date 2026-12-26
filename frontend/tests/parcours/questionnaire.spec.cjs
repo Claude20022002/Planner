@@ -9,7 +9,8 @@ const { enTeteCsrf, lireDonnees, seConnecter } = require("./outils.cjs");
 
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 
-const TITRE = "Avis sur la salle de travaux pratiques";
+// Un second essai de la CI rejoue la série sur la même base : le titre du premier y est encore ouvert
+const TITRE = `Avis sur la salle de travaux pratiques ${Date.now()}`;
 const Q_VENUE = "Etes-vous venu a l atelier ?";
 const Q_NOTE = "Comment notez-vous l atelier ?";
 const Q_PLACES = "Combien de places faudrait-il ?";
@@ -136,7 +137,6 @@ test("poste partagé : le suivant ne lit pas le brouillon, et passe par l’autr
   await page.goto(`/quiz/questionnaire/${session.id_session}`);
   await page.getByRole("radio", { name: "Non" }).click();
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter((c) => c.startsWith("planner.questionnaire.brouillon.")).length)).toBe(1);
-  await page.goto("/applications");
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/connexion/);
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter((c) => c.startsWith("planner.questionnaire.brouillon.")).length)).toBe(0);
@@ -168,15 +168,15 @@ test("synthèse masquée avant la fermeture, lisible ensuite, sans chiffre sous 
   await page.setViewportSize({ width: 1440, height: 900 });
   await enEnseignante(page);
   await page.goto(`/studio-quiz/${idQuestionnaire}?onglet=passations`);
-  await expect(page.getByText(/3 réponses/)).toBeVisible();
+  await expect(page.getByText(/^3 réponses ·/)).toBeVisible();
   await page.getByRole("button", { name: "Synthèse" }).click();
   await expect(page.getByText(/s’affiche après sa fermeture/)).toBeVisible();
   await expect(page.getByText(Q_VENUE)).toHaveCount(0);
   await page.getByRole("button", { name: "Retour aux réponses" }).click();
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Rouvrir" })).toHaveCount(0);
   await expect(page.getByText("Fermé", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Rouvrir" })).toHaveCount(0);
   await page.getByRole("button", { name: "Synthèse" }).click();
   await expect(page.getByRole("row", { name: "Non 2" })).toBeVisible();
   await expect(page.getByText("Pas assez de réponses")).toHaveCount(2);

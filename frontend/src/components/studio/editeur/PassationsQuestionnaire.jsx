@@ -70,12 +70,12 @@ function DateDeFinDialog({ session, onFermer, onEnregistree }) {
   );
 }
 
-function LignePassation({ session: s, onQr, onSynthese, onDate, onFermer }) {
+function LignePassation({ session: s, derniere, onQr, onSynthese, onDate, onFermer }) {
   const { t, i18n } = useTranslation();
   const date = (jour) => new Date(`${jour}T12:00:00`).toLocaleDateString(localeEcran(i18n.language), { day: 'numeric', month: 'short', year: 'numeric' });
   const p = (cle, options) => t(`questionnaires.passations.${cle}`, options);
   return (
-    <ListItem divider sx={{ flexWrap: 'wrap', gap: 1.5, py: 1.5 }}>
+    <ListItem divider={!derniere} sx={{ flexWrap: 'wrap', gap: 1.5, py: 1.5 }}>
       <ListItemText
         sx={{ flex: '1 1 260px' }}
         primary={
@@ -162,8 +162,8 @@ export default function PassationsQuestionnaire({ quiz, rafraichir }) {
   return (
     <Paper variant="outlined" sx={{ borderRadius: 3 }}>
       <List disablePadding>
-        {sessions.map((s) => (
-          <LignePassation key={s.id_session} session={s} onQr={() => setAcces(s)} onSynthese={() => setSynthese(s.id_session)} onDate={() => setADater(s)} onFermer={() => setAFermer(s)} />
+        {sessions.map((s, i) => (
+          <LignePassation key={s.id_session} session={s} derniere={i === sessions.length - 1} onQr={() => setAcces(s)} onSynthese={() => setSynthese(s.id_session)} onDate={() => setADater(s)} onFermer={() => setAFermer(s)} />
         ))}
       </List>
       <Dialog open={Boolean(acces)} onClose={() => setAcces(null)} maxWidth="sm" fullWidth>
