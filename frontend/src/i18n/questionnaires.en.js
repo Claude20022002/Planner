@@ -69,7 +69,7 @@ const questionnaires = {
     titre: 'Summary',
     retour: 'Back to answers',
     actualiser: 'Refresh',
-    participation: '{{reponses}} answers from {{effectif}} students',
+    participation: 'Answers: {{reponses}} out of {{effectif}} students',
     apres_fermeture: 'This questionnaire is anonymous: the summary appears after it closes.',
     pas_assez: 'Fewer than 3 answers: the summary stays hidden to protect anonymity.',
     questionPasAssez: 'Not enough answers',

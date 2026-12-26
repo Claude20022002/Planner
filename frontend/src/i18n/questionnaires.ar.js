@@ -80,7 +80,7 @@ const questionnaires = {
     titre: 'الخلاصة',
     retour: 'العودة إلى الإجابات',
     actualiser: 'تحديث',
-    participation: '{{reponses}} من الإجابات من أصل {{effectif}} من الطلاب',
+    participation: 'الإجابات: {{reponses}} من أصل {{effectif}} من الطلاب',
     apres_fermeture: 'هذا الاستبيان مجهول: تظهر الخلاصة بعد إغلاقه.',
     pas_assez: 'أقل من 3 إجابات: تبقى الخلاصة مخفية لحماية الهوية.',
     questionPasAssez: 'إجابات غير كافية',

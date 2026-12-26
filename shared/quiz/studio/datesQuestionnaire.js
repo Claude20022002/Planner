@@ -31,6 +31,18 @@ export const ajouterMois = (jour, n) => {
 export const dateProposee = (jour) => ajouterJours(jour, JOURS_PROPOSES);
 export const dateMaximale = (jourOuverture) => ajouterMois(jourOuverture, MOIS_OUVERTURE_MAX);
 
+/**
+ * L'auteur peut-il donner une nouvelle date de fin ? Ouvert : oui. Fermé : seulement en nominatif, et
+ * tant que la limite des six mois (`close_le_max`, rendue par le serveur) n'est pas passée.
+ */
+export const finModifiable = ({ ouverte, anonyme, close_le_max: limite }, jour) => ouverte || (!anonyme && limite >= jour);
+
+/** Date montrée d'abord : celle en cours si elle vaut encore, sinon deux semaines, sans dépasser la limite. */
+export const finProposee = ({ close_le: fin, close_le_max: limite }, jour) => {
+    const date = fin >= jour ? fin : dateProposee(jour);
+    return date > limite ? limite : date;
+};
+
 /** Raison du refus d'une date de fin, ou null si elle convient. Le dernier jour est inclus. */
 export const refusDateDeFin = (closeLe, { jour, jourOuverture = jour }) => {
     if (!estJour(closeLe)) return "Choisissez une date de fin";

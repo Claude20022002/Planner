@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { ArrowBack, Refresh } from '@mui/icons-material';
 import { studioAPI } from '../../../services/studioApi';
+import { localeEcran } from '../../../utils/dates';
 
 /**
  * Synthèse d'un questionnaire non noté (QJE-14c, § 4.4), en chiffres. Le serveur décide de ce qui se
@@ -42,8 +43,8 @@ function Tableau({ libelle, colonnes, lignes }) {
   );
 }
 
-/** Colonnes et lignes du tableau, selon le type ; null pour les textes. */
-const tableauDe = (q, t) => {
+/** Colonnes et lignes du tableau, selon le type ; null pour les textes. `nombre` écrit une valeur dans la langue de l'écran. */
+const tableauDe = (q, t, nombre) => {
   const s = (cle) => t(`questionnaires.synthese.${cle}`);
   const deux = (premiere, lignes) => ({ colonnes: [{ cle: 'a', texte: premiere }, { cle: 'n', texte: s('nombre') }], lignes });
   if (q.options) return deux(s('choix'), q.options.map((o) => ({ cle: o.id, texte: o.texte, nombres: [o.nombre] })));
@@ -52,7 +53,7 @@ const tableauDe = (q, t) => {
     const texte = (n, i) => [n.note, i === 0 ? q.libelle_min : i === dernier ? q.libelle_max : null].filter((x) => x !== null && x !== '').join(' · ');
     return deux(s('valeur'), q.notes.map((n, i) => ({ cle: n.note, texte: texte(n, i), nombres: [n.nombre] })));
   }
-  if (q.valeurs) return deux(q.unite ? `${s('valeur')} (${q.unite})` : s('valeur'), q.valeurs.map((v) => ({ cle: v.valeur, texte: v.valeur, nombres: [v.nombre] })));
+  if (q.valeurs) return deux(q.unite ? `${s('valeur')} (${q.unite})` : s('valeur'), q.valeurs.map((v) => ({ cle: v.valeur, texte: nombre(v.valeur), nombres: [v.nombre] })));
   if (q.lignes) {
     const entetes = q.lignes.find((l) => l.colonnes)?.colonnes ?? [];
     return {
@@ -64,8 +65,11 @@ const tableauDe = (q, t) => {
 };
 
 function Question({ question: q }) {
-  const { t } = useTranslation();
-  const tableau = q.etat === 'visible' && q.reponses > 0 ? tableauDe(q, t) : null;
+  const { t, i18n } = useTranslation();
+  // 15 chiffres : les décimales saisies restent, sans les restes de calcul d'une médiane (0,15000000000000002)
+  const format = new Intl.NumberFormat(localeEcran(i18n.language), { maximumSignificantDigits: 15 });
+  const nombre = (valeur) => format.format(valeur);
+  const tableau = q.etat === 'visible' && q.reponses > 0 ? tableauDe(q, t, nombre) : null;
   return (
     <Paper variant="outlined" component="section" sx={{ p: 2, borderRadius: 3 }}>
       <Typography variant="subtitle1" component="h3" dir="auto" sx={{ fontWeight: 600, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
@@ -76,7 +80,7 @@ function Question({ question: q }) {
       </Typography>
       {q.reponses > 0 && q.type === 'numerique' && (
         <Typography variant="body2" sx={{ mb: 1 }}>
-          {['minimum', 'mediane', 'maximum'].map((cle) => `${t(`questionnaires.synthese.${cle}`)} : ${q[cle]}`).join(' · ')}
+          {['minimum', 'mediane', 'maximum'].map((cle) => `${t(`questionnaires.synthese.${cle}`)} : ${nombre(q[cle])}`).join(' · ')}
         </Typography>
       )}
       {tableau && <Tableau libelle={q.enonce} {...tableau} />}

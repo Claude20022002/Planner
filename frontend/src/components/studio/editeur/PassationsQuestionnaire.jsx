@@ -7,7 +7,7 @@ import { useToast } from '../../../contexts/ToastContext';
 import ConfirmDialog from '../../common/ConfirmDialog';
 import { localeEcran } from '../../../utils/dates';
 import { aujourdhui } from '../../../../../shared/dates.js';
-import { dateProposee } from '../../../../../shared/quiz/studio/datesQuestionnaire.js';
+import { finModifiable, finProposee } from '../../../../../shared/quiz/studio/datesQuestionnaire.js';
 import SyntheseQuestionnaire from '../resultats/SyntheseQuestionnaire';
 import CodeAcces from './CodeAcces';
 
@@ -20,7 +20,7 @@ import CodeAcces from './CodeAcces';
 function DateDeFinDialog({ session, onFermer, onEnregistree }) {
   const { t } = useTranslation();
   const jour = aujourdhui();
-  const [fin, setFin] = useState(session.close_le >= jour ? session.close_le : dateProposee(jour));
+  const [fin, setFin] = useState(() => finProposee(session, jour));
   const [erreur, setErreur] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   const enregistrer = async (e) => {
@@ -98,7 +98,7 @@ function LignePassation({ session: s, onQr, onSynthese, onDate, onFermer }) {
             {t('studio.passation.qr')}
           </Button>
         )}
-        {(s.ouverte || !s.anonyme) && (
+        {finModifiable(s, aujourdhui()) && (
           <Button onClick={onDate} sx={{ minHeight: 44 }}>
             {p(s.ouverte ? 'changerFin' : 'rouvrir')}
           </Button>

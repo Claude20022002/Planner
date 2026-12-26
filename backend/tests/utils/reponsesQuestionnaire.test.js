@@ -1,4 +1,4 @@
-import { dateEffacement, dateMaximale, dateProposee, estJour, refusDateDeFin } from "../../../shared/quiz/studio/datesQuestionnaire.js";
+import { dateEffacement, dateMaximale, dateProposee, estJour, finModifiable, finProposee, refusDateDeFin } from "../../../shared/quiz/studio/datesQuestionnaire.js";
 import { avecOrdre, lireReponses, LONGUEUR_COURTE, verifierReponse, vueQuestionnaire } from "../../../shared/quiz/studio/reponsesQuestionnaire.js";
 
 /** QJE-14c : réponses et dates d'un questionnaire non noté. Fonctions pures, sans base. */
@@ -132,6 +132,19 @@ describe("Dates", () => {
         expect(refusDateDeFin(undefined, { jour: "2026-08-31" })).toMatch(/Choisissez/);
         // Repousser : la limite part de l'ouverture, pas d'aujourd'hui
         expect(refusDateDeFin("2027-05-01", { jour: "2027-02-01", jourOuverture: "2026-08-31" })).toMatch(/6 mois/);
+    });
+
+    test("nouvelle date de fin : jamais au-delà de la limite, ni une fois la limite passée", () => {
+        const nominatif = { ouverte: false, anonyme: false, close_le: "2027-01-10", close_le_max: "2027-06-26" };
+        expect(finModifiable(nominatif, "2027-06-26")).toBe(true);
+        expect(finModifiable(nominatif, "2027-06-27")).toBe(false);
+        expect(finModifiable({ ...nominatif, anonyme: true }, "2027-02-01")).toBe(false);
+        expect(finModifiable({ ...nominatif, anonyme: true, ouverte: true }, "2027-01-05")).toBe(true);
+        expect(finProposee(nominatif, "2027-01-05")).toBe("2027-01-10");
+        expect(finProposee(nominatif, "2027-02-01")).toBe("2027-02-15");
+        // Deux semaines iraient au 4 juillet : la limite l'emporte, et le serveur l'accepte
+        expect(finProposee(nominatif, "2027-06-20")).toBe("2027-06-26");
+        expect(refusDateDeFin(finProposee(nominatif, "2027-06-20"), { jour: "2027-06-20", jourOuverture: "2026-12-26" })).toBeNull();
     });
 
     test("tout part le lendemain des 12 mois", () => {

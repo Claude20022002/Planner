@@ -69,7 +69,7 @@ const questionnaires = {
     titre: 'Synthèse',
     retour: 'Retour aux réponses',
     actualiser: 'Actualiser',
-    participation: '{{reponses}} réponses sur {{effectif}} étudiants',
+    participation: 'Réponses : {{reponses}} sur {{effectif}} étudiants',
     apres_fermeture: 'Ce questionnaire est anonyme : la synthèse s’affiche après sa fermeture.',
     pas_assez: 'Moins de 3 réponses : la synthèse reste masquée pour protéger l’anonymat.',
     questionPasAssez: 'Pas assez de réponses',
