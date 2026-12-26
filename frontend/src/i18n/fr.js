@@ -1004,7 +1004,7 @@ const fr = {
       "profQuizDirect": {
         "titre": "Lancer un quiz en direct pendant la séance",
         "etapes": [
-          "Dans « Mes quiz », cliquez sur « Diffuser » à côté du quiz.",
+          "Dans « Quiz », cliquez sur « Diffuser » à côté du quiz.",
           "Choisissez « En direct », la classe si vous voulez prévenir ses étudiants, puis « Lancer en direct » : l’écran à projeter s’ouvre.",
           "Les étudiants scannent le QR code ou saisissent le code dans « Quiz », puis cliquez sur « Commencer »."
         ],
@@ -1152,7 +1152,7 @@ const fr = {
     myClasses: 'Mes classes',
     myCourses: 'Mes cours',
     myService: 'Mon service',
-    myQuizzes: 'Mes quiz',
+    myQuizzes: 'Quiz',
     takeQuiz: 'Quiz',
     myAvailability: 'Mes disponibilités',
     myReports: 'Mes demandes de report',
@@ -1208,7 +1208,7 @@ const fr = {
     conventions: 'Conventions de stage',
   },
   mesQuiz: {
-    dansPlanner: 'Dans Mes quiz (code et QR code)',
+    dansPlanner: 'Dans « Quiz » (code et QR code)',
     diffuserQuiz: 'Diffuser le quiz {{titre}}',
     ouvrir: 'Ouvrir',
     tous: 'Voir les {{count}} quiz',
@@ -1226,7 +1226,7 @@ const fr = {
     erreurChargement: 'Le quiz n’a pas pu être chargé.',
     erreurEnregistrement: 'Le quiz n’a pas pu être enregistré.',
   },
-  // Seul reste le nombre de questions, repris par les listes de « Mes quiz » (ancien quiz en direct retiré, SC-3)
+  // Seul reste le nombre de questions, repris par les listes de « Quiz » (ancien quiz en direct retiré, SC-3)
   quizDirect: {
     lancer: {
       questions_one: '{{count}} question',
@@ -1302,7 +1302,7 @@ const fr = {
     // Adresse ouverte alors que les quiz en direct ne sont pas ouverts pour l’école (lot ME-0c)
     quizFerme: {
       titre: 'Les quiz en direct de ce service ne sont pas ouverts pour votre établissement',
-      aide: 'Vos quiz de « Mes quiz » et les jeux restent disponibles.',
+      aide: 'Vos quiz et les jeux restent disponibles.',
       retour: 'Aller aux activités',
     },
     titre: 'Activités',
@@ -1429,7 +1429,7 @@ const fr = {
       resumeEnseignant_other: '{{count}} copies · moyenne {{moyenne}}/20',
     },
     quizIa: {
-      titre: 'Mes quiz',
+      titre: 'Quiz',
       generationEnCours: 'L’IA lit votre support et écrit les questions. Cela prend en général moins d’une minute.',
       creationEnCours: 'Création du quiz en cours…',
       echec: 'Les questions n’ont pas pu être écrites. Relancez la génération.',

@@ -26,7 +26,7 @@ const studio = {
     ignorees_other: '{{count}} questions n’ont pas pu être reprises (sondages ou diapositives).',
   },
   banque: {
-    titre: 'Mes quiz',
+    titre: 'Quiz',
     sousTitre: 'Votre banque de quiz : créez-les à la main ou avec l’IA, puis diffusez-les à vos étudiants avec un code ou un QR code.',
     creer: 'Créer un quiz',
     recherche: 'Rechercher un quiz',
@@ -113,7 +113,7 @@ const studio = {
     indisponible: 'Pas encore activé pour l’école',
   },
   editeur: {
-    retour: 'Mes quiz',
+    retour: 'Retour aux quiz',
     onglets: { questions: 'Questions', reglages: 'Réglages', passations: 'Diffusions' },
     apercu: 'Aperçu',
     apercuAide: 'Passer le quiz comme un étudiant, sans que cela compte.',
