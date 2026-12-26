@@ -5,7 +5,7 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · fonction nouvelle, demandée par le chef le 26 déc. 2026 |
 | Branche | `etude/cou-15-envois-programmes` (ce plan) ; le code aura une branche par lot (§ 9) |
 | Rédigé par | la coordination de Cursor, le 2026-12-26 |
-| **Validé** | en attente du chef (migration, et choix de produit du § 3) |
+| **Validé** | **oui, par le chef le 26 déc. 2026**, avec les huit propositions du § 3. Le code attend la fusion de L3, L4 et N1 du mobile, et la réservation du numéro de migration |
 
 ## 1. Objet et critère de « terminé »
 
@@ -46,18 +46,18 @@ Tranchées par le chef le 26 déc. (outil de questions) :
 | C | Nombre de groupes en une saisie | **plusieurs, pour les supports et les annonces** |
 | D | Calendrier | **plan maintenant, code après** la fusion de L3, L4 et N1 ; l'essai sur iPhone n'est pas retardé |
 
-À viser avec ce plan :
+Visées par le chef avec ce plan, le 26 déc. :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Le serveur était arrêté à l'heure prévue. Jusqu'à quand l'annonce part-elle en retard ? | jusqu'à **2 heures** après l'heure prévue ; au-delà, elle ne part pas et l'enseignant est prévenu (« Séance déplacée à 8 h » reçu à midi trompe plus qu'il n'aide). Un support, lui, s'ouvre toujours | | lot 1 |
-| 2 | Le plafond des 20 courriels est atteint le jour de l'envoi | l'annonce part **sans courriel** et l'enseignant est prévenu. Une annonce à trois groupes compte pour trois | | lot 1 |
-| 3 | Qui reçoit : les étudiants du groupe au moment de la saisie, ou au moment de l'envoi ? | **à l'envoi** : un étudiant arrivé entre-temps reçoit l'annonce | | lot 1 |
-| 4 | L'enseignant n'a plus le groupe, ou son compte est désactivé, avant l'heure | l'annonce **ne part pas**, et l'enseignant est prévenu si son compte est actif. Un support déjà déposé s'ouvre quand même, comme aujourd'hui | | lot 1 |
-| 5 | Heures permises | **toutes**, par demi-heure, à l'heure de l'école ; le formulaire propose 8 h le lendemain. Les plages de silence viendront pour tous les modules avec COM-01 | | lots 2, 3 |
-| 6 | Dans quelle section va un support déposé pour plusieurs groupes ? | la section du **même titre** dans chaque classe, sinon la première section de la classe | | lot 1 |
-| 7 | L'administration et les responsables de filière programment-ils aussi leurs annonces ? | **oui** : même écran et même service ; plusieurs cibles seulement pour la portée « groupe » | | lot 2 |
-| 8 | Limites | au plus **un an** à l'avance, **10 groupes** par saisie, **50 annonces** en attente par auteur | | lot 1 |
+| 1 | Le serveur était arrêté à l'heure prévue. Jusqu'à quand l'annonce part-elle en retard ? | jusqu'à **2 heures** après l'heure prévue ; au-delà, elle ne part pas et l'enseignant est prévenu (« Séance déplacée à 8 h » reçu à midi trompe plus qu'il n'aide). Un support, lui, s'ouvre toujours | comme proposé | lot 1 |
+| 2 | Le plafond des 20 courriels est atteint le jour de l'envoi | l'annonce part **sans courriel** et l'enseignant est prévenu. Une annonce à trois groupes compte pour trois | comme proposé | lot 1 |
+| 3 | Qui reçoit : les étudiants du groupe au moment de la saisie, ou au moment de l'envoi ? | **à l'envoi** : un étudiant arrivé entre-temps reçoit l'annonce | comme proposé | lot 1 |
+| 4 | L'enseignant n'a plus le groupe, ou son compte est désactivé, avant l'heure | l'annonce **ne part pas**, et l'enseignant est prévenu si son compte est actif. Un support déjà déposé s'ouvre quand même, comme aujourd'hui | comme proposé | lot 1 |
+| 5 | Heures permises | **toutes**, par demi-heure, à l'heure de l'école ; le formulaire propose 8 h le lendemain. Les plages de silence viendront pour tous les modules avec COM-01 | comme proposé | lots 2, 3 |
+| 6 | Dans quelle section va un support déposé pour plusieurs groupes ? | la section du **même titre** dans chaque classe, sinon la première section de la classe | comme proposé | lot 1 |
+| 7 | L'administration et les responsables de filière programment-ils aussi leurs annonces ? | **oui** : même écran et même service ; plusieurs cibles seulement pour la portée « groupe » | comme proposé | lot 2 |
+| 8 | Limites | au plus **un an** à l'avance, **10 groupes** par saisie, **50 annonces** en attente par auteur | comme proposé | lot 1 |
 
 ## 4. Solution
 
