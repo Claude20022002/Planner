@@ -15,8 +15,12 @@ const UnQuiz = require('../src/app/quiz-enseignant/[id]').default;
 const Generer = require('../src/app/quiz-enseignant/generer').default;
 const Donner = require('../src/app/quiz-enseignant/donner/[id]').default;
 const Formulaires = require('../src/app/formulaires/index').default;
+const Sondages = require('../src/app/formulaires/[classe]').default;
+
+const { fr: frSondages } = require('../src/enseignant/formulaires/textes');
 
 const TX = fr.quizProf;
+const TS = frSondages.formulairesProf;
 const SUPPORT = 'Un support, Un document ou un lien';
 const ANNONCE = 'Une annonce, Un message à la classe';
 const QUIZ = 'Un quiz, Nouveau, ou déjà prêt';
@@ -37,6 +41,7 @@ beforeEach(() => {
     if (chemin.startsWith('/studio-quiz/ia/generations')) return Promise.resolve({ id_questionnaire: 9 });
     if (/^\/classes\/.*\/supports$/.test(chemin)) return Promise.resolve({ classe: { nom_cours: 'Algèbre', nom_groupe: 'G1' }, sections: [] });
     if (chemin === '/annonces/cibles') return cibles instanceof Error ? Promise.reject(cibles) : Promise.resolve(cibles);
+    if (options.method === 'POST' && chemin.endsWith('/sondages')) return Promise.resolve({ id_sondage: 1 });
     if (chemin.endsWith('/sondages')) return Promise.resolve(sondages);
     if (chemin === '/studio-quiz/questionnaires') return Promise.resolve([{ id_questionnaire: 5, titre: 'Prêt', nb_questions: 3, a_relire: 0 }, { id_questionnaire: 6, titre: 'À relire', nb_questions: 3, a_relire: 2 }]);
     if (chemin.startsWith('/studio-quiz/questionnaires/')) return Promise.resolve({ id_questionnaire: 9, titre: 'Neuf', questions: [{ id_question: 1, type: 'choix_unique', enonce: 'Q', a_relire: false, contenu: {} }] });
@@ -98,7 +103,7 @@ describe('la feuille', () => {
       '/classes/2-10/supports?ecrire=1',
       '/classes/2-10/annonces?ecrire=1',
       '/quiz-enseignant?groupe=10',
-      { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1' } },
+      { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1', ecrire: '1' } },
     ]);
   });
 
@@ -167,6 +172,54 @@ describe('un quiz pour cette classe', () => {
     const rendu = await afficher(Quiz);
     await toucher(rendu, parRole(rendu, 'button').map((n) => n.props.accessibilityLabel).find((l) => l?.startsWith('Prêt')));
     expect(routeur.push).toHaveBeenLastCalledWith({ pathname: '/quiz-enseignant/[id]', params: { id: '5' } });
+  });
+});
+
+describe('un sondage pour cette classe', () => {
+  const saisie = (rendu) => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function').length > 0;
+  const champ = (rendu, libelle) => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === libelle)[0];
+  // Relancer le rappel de useFocusEffect simule un retour sur l'écran
+  const avecRetour = async (params) => {
+    const navigation = require('expo-router');
+    const dorigine = navigation.useFocusEffect;
+    let revenir;
+    navigation.useFocusEffect = (effet) => { revenir = effet; dorigine(effet); };
+    const rendu = await afficher(Sondages, params);
+    return { rendu, revenir: async () => { await act(async () => { revenir(); }); navigation.useFocusEffect = dorigine; } };
+  };
+
+  test('depuis « Créer », la saisie est ouverte ; depuis la ligne Sondages, c’est la liste', async () => {
+    expect(saisie(await afficher(Sondages, { classe: '2-10', ecrire: '1' }))).toBe(true);
+    const liste = await afficher(Sondages, { classe: '2-10' });
+    expect(saisie(liste)).toBe(false);
+    expect(bouton(liste, TS.nouveau)).toBeTruthy();
+  });
+
+  test.each([['l’école a fermé les sondages', { actif: false, gere: true }, 'fermes'], ['la classe est à un autre', { actif: true, gere: false }, 'nonGeree']])('la saisie demandée reste fermée : %s', async (_, droits, phrase) => {
+    sondages = { ...droits, sondages: [] };
+    const rendu = await afficher(Sondages, { classe: '2-10', ecrire: '1' });
+    expect(saisie(rendu)).toBe(false);
+    expect(texteEcrit(rendu)).toContain(TS[phrase]);
+  });
+
+  test('« Annuler » la ferme, et revenir sur l’écran ne la rouvre pas', async () => {
+    const { rendu, revenir } = await avecRetour({ classe: '2-10', ecrire: '1' });
+    await toucher(rendu, TS.annuler);
+    expect(saisie(rendu)).toBe(false);
+    await revenir();
+    expect(saisie(rendu)).toBe(false);
+  });
+
+  test('envoyé, elle se ferme, et revenir sur l’écran ne la rouvre pas', async () => {
+    const { rendu, revenir } = await avecRetour({ classe: '2-10', ecrire: '1' });
+    await act(async () => champ(rendu, TS.question).props.onChangeText('Quel créneau ?'));
+    await act(async () => champ(rendu, 'Choix 1').props.onChangeText('Lundi'));
+    await act(async () => champ(rendu, 'Choix 2').props.onChangeText('Mardi'));
+    await toucher(rendu, TS.envoyer);
+    expect(planner.mock.calls.filter(([, o]) => o?.method === 'POST').map(([c]) => c)).toEqual(['/classes/2/10/sondages']);
+    expect(saisie(rendu)).toBe(false);
+    await revenir();
+    expect(saisie(rendu)).toBe(false);
   });
 });
 

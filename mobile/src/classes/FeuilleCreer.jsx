@@ -22,7 +22,7 @@ const ACTIONS = [
   { cle: 'support', icone: FileText, ouverte: () => true, chemin: ({ cle }) => cheminDePartie(cle, 'supports', { saisie: true }) },
   { cle: 'annonce', icone: Megaphone, ouverte: ({ publiable }) => publiable !== false, chemin: ({ cle }) => cheminDePartie(cle, 'annonces', { saisie: true }) },
   { cle: 'quiz', icone: ListChecks, ouverte: () => true, chemin: ({ idGroupe }) => `/quiz-enseignant?groupe=${idGroupe}` },
-  { cle: 'sondage', icone: ChartColumn, ouverte: ({ sondages }) => Boolean(sondages), chemin: ({ cle, nom }) => cheminDesSondages(cle, nom) },
+  { cle: 'sondage', icone: ChartColumn, ouverte: ({ sondages }) => Boolean(sondages), chemin: ({ cle, nom }) => cheminDesSondages(cle, nom, { saisie: true }) },
   { cle: 'devoir', icone: ClipboardList, ouverte: () => DEVOIRS_FICHIER_ACTIFS, chemin: ({ cle }) => cheminDePartie(cle, 'devoirs') },
 ];
 

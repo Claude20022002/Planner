@@ -1,15 +1,13 @@
-// Rôle : textes des Formulaires de l'enseignant (MOB-23 lot 5, sondages EC-9), fondus dans l'espace « app » par i18n.js. Français, puis anglais.
+// Rôle : textes des sondages d'une classe (MOB-23 lot 5, EC-9 ; mots de MOB-25, lot A), fondus dans l'espace « app » par i18n.js. Français, puis anglais.
 
 export const fr = {
   formulairesProf: {
-    titre: 'Formulaires',
-    choisirClasse: 'Choisissez une classe',
-    aucuneClasse: 'Aucune classe pour l’instant.',
+    titre: 'Sondages',
     echec: 'La liste n’a pas pu s’afficher. Réessayez.',
-    fermes: 'Les formulaires ne sont pas ouverts dans votre établissement.',
+    fermes: 'Les sondages ne sont pas ouverts dans votre établissement.',
     nonGeree: 'Vous ne gérez pas cette classe.',
-    aucun: 'Aucun formulaire envoyé à cette classe.',
-    nouveau: 'Nouveau formulaire',
+    aucun: 'Aucun sondage envoyé à cette classe.',
+    nouveau: 'Nouveau sondage',
     question: 'Question',
     questionAide: 'Par exemple : Quel créneau pour la séance de rattrapage ?',
     choix: 'Choix {{n}}',
@@ -27,7 +25,7 @@ export const fr = {
       doublon: 'Deux choix ont le même texte.',
       date: 'La date de fin est passée.',
     },
-    envoiEchec: 'Le formulaire n’a pas pu partir. Réessayez.',
+    envoiEchec: 'Le sondage n’a pas pu partir. Réessayez.',
     ouvert: 'Ouvert',
     clos: 'Clos',
     jusquAu: 'Jusqu’au {{date}}',
@@ -36,22 +34,20 @@ export const fr = {
     voix: '{{part}} ({{voix}})',
     cache: 'Résultats visibles à partir de 3 réponses en ligne.',
     clore: 'Clore',
-    cloreTitre: 'Clore ce formulaire ?',
+    cloreTitre: 'Clore ce sondage ?',
     cloreTexte: 'Les étudiants ne pourront plus répondre. Les résultats restent visibles.',
-    cloreEchec: 'Le formulaire n’a pas pu être clos. Réessayez.',
+    cloreEchec: 'Le sondage n’a pas pu être clos. Réessayez.',
   },
 };
 
 export const en = {
   formulairesProf: {
-    titre: 'Forms',
-    choisirClasse: 'Choose a class',
-    aucuneClasse: 'No class yet.',
+    titre: 'Polls',
     echec: 'The list couldn’t be shown. Try again.',
-    fermes: 'Forms aren’t open at your school.',
+    fermes: 'Polls aren’t open at your school.',
     nonGeree: 'You don’t manage this class.',
-    aucun: 'No form sent to this class.',
-    nouveau: 'New form',
+    aucun: 'No poll sent to this class.',
+    nouveau: 'New poll',
     question: 'Question',
     questionAide: 'For example: Which slot for the catch-up class?',
     choix: 'Option {{n}}',
@@ -69,7 +65,7 @@ export const en = {
       doublon: 'Two options have the same text.',
       date: 'The end date has passed.',
     },
-    envoiEchec: 'The form couldn’t be sent. Try again.',
+    envoiEchec: 'The poll couldn’t be sent. Try again.',
     ouvert: 'Open',
     clos: 'Closed',
     jusquAu: 'Until {{date}}',
@@ -78,8 +74,8 @@ export const en = {
     voix: '{{part}} ({{voix}})',
     cache: 'Results show from 3 online answers.',
     clore: 'Close',
-    cloreTitre: 'Close this form?',
+    cloreTitre: 'Close this poll?',
     cloreTexte: 'Students can no longer answer. The results stay visible.',
-    cloreEchec: 'The form couldn’t be closed. Try again.',
+    cloreEchec: 'The poll couldn’t be closed. Try again.',
   },
 };

@@ -24,5 +24,8 @@ export const cheminDePartie = (classe, partie, { saisie = false } = {}) => {
   return `/classes/${classe}/${ecran}${saisie ? '?ecrire=1' : ''}`;
 };
 
-/** Les sondages d'une classe ; `nom` est le titre de leur écran. */
-export const cheminDesSondages = (classe, nom) => ({ pathname: '/formulaires/[classe]', params: { classe, nom } });
+/** Les sondages d'une classe ; `nom` est le titre de leur écran, `saisie` ouvre un nouveau sondage. */
+export const cheminDesSondages = (classe, nom, { saisie = false } = {}) => ({
+  pathname: '/formulaires/[classe]',
+  params: { classe, nom, ...(saisie ? { ecrire: '1' } : {}) },
+});
