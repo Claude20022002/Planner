@@ -1,5 +1,5 @@
 // Rôle : retirer d'un emploi du temps les séances annulées parce qu'une autre les remplace, et garder les vraies annulations.
-import { col, fn } from "sequelize";
+import { literal } from "sequelize";
 import { HistoriqueAffectation } from "../../models/index.js";
 
 /**
@@ -16,8 +16,8 @@ const estAnnulee = (s) => s.statut === "annule";
 const annuleesParDecision = async (ids) => {
     const traces = await HistoriqueAffectation.findAll({
         where: { id_affectation: ids },
-        // Le statut laissé, et non l'action : annuler une séance « à reprogrammer » s'écrit « modification »
-        attributes: ["id_affectation", [fn("JSON_UNQUOTE", fn("JSON_EXTRACT", col("nouveaux_donnees"), "$.statut")), "statut"]],
+        // Le statut laissé, et non l'action : annuler une séance « à reprogrammer » s'écrit « modification ». literal() et non fn(), qui double le « $ »
+        attributes: ["id_affectation", [literal("JSON_UNQUOTE(JSON_EXTRACT(nouveaux_donnees, '$.statut'))"), "statut"]],
         order: [["id_historique", "ASC"]],
         raw: true,
     });

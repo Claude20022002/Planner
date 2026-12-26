@@ -74,6 +74,17 @@ describe("la règle", () => {
         expect(raw).toBe(true);
     });
 
+    // fn() double le « $ » d'un texte : MySQL refusait '$$.statut' et /moi répondait 500
+    test("le SQL envoyé lit le statut par un chemin JSON que MySQL accepte", async () => {
+        HistoriqueAffectation.findAll.mockRestore();
+        const requete = jest.spyOn(HistoriqueAffectation.sequelize, "query").mockResolvedValue([trace(1, "annule")]);
+        expect(ids(await retirerRemplacees([seance(1)]))).toEqual([1]);
+        expect(requete).toHaveBeenCalledTimes(1);
+        const [sql] = requete.mock.calls[0];
+        expect(sql).toContain("'$.statut'");
+        expect(sql).not.toContain("$$");
+    });
+
     test("aucune séance à trancher : aucune requête de plus", async () => {
         await retirerRemplacees([seance(1, { statut: "planifie" }), seance(2, { statut: "reporte" })]);
         expect(HistoriqueAffectation.findAll).not.toHaveBeenCalled();

@@ -29,6 +29,7 @@ Un seul worker, une commande à la fois.
 | Contrôle | Résultat |
 |---|---|
 | Serveur, `tests/unit/seancesRemplacees.test.js` (sans base, modèles simulés) | 6 échecs sur 16 avec une règle vide ; 17 sur 17 après, test des lectures ajouté |
+| Serveur, CI de #701 (MySQL) à `06ad9adb9` | 576 tests d'intégration verts, 3 échecs dans `seancesRemplacees` : « Invalid JSON path expression », `/moi` répondait 500. `fn()` de Sequelize double le « $ » (`'$$.statut'`). Corrigé avec `literal()` ; un test sans base regarde le SQL envoyé : 1 échec sur 18 avant, 18 sur 18 après. À rejouer sur MySQL par la CI |
 | Serveur, suites voisines et `tests/architecture` | 7 suites, 53 tests verts |
 | Téléphone, `seance-reportee.test.js` | 13 échecs sur 17 avant ; 17 sur 17 après |
 | Téléphone, suites voisines et sept suites de règles d'interface | 22 suites, 215 tests verts (le précédent compris) |
