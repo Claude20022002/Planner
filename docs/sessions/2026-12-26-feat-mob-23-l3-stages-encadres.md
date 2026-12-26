@@ -45,7 +45,7 @@ Les cinq conditions du visa :
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Lecture du fil par l'étudiant sur le téléphone, et notification d'un message | lot à part, remonté au chef par la coordination | au chef |
+| 1 | Lecture du fil par l'étudiant sur le téléphone, et notification d'un message | **un lot à part**, avec notification (décision du chef du 26 déc., transmise par la coordination de Cursor). Rien ne change dans ce lot ; la coordination écrit la mission après sa fusion | tranchée |
 
 ## État laissé
 
