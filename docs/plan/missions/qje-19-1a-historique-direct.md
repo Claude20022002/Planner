@@ -30,3 +30,7 @@
 ## Garde de suppression (26 déc.)
 
 Dans un fichier à part, `backend/services/studio/participations.js`, avec un compte par table : QJE-14c y ajoutera les réponses anonymes. Ce lot fusionne donc avant QJE-14c.
+
+## Suivi
+
+- 26 déc., 22 h : plan court `f841c67da` **visé** par la coordination de Cursor (huit propositions acceptées, `resultatsSession` ajoutée, contrôle de `natureQuestionnaire.js` demandé). Code en cours.

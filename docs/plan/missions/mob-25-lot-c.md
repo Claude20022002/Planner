@@ -34,3 +34,7 @@ Le § 4.6 : jeu à la une de la semaine, « Reprendre », un rayon par domaine, 
 4. **Sous 900 px** : le message remplace le catalogue seulement.
 
 **« Mes quiz » reste** (chef, 26 déc.) : ce sont les petits quiz du prof pour sa classe, « notre propre Wooclap ». Ce n'est pas un doublon ; aucune question à poser.
+
+## Relecture du 26 déc., 22 h (`1e1512f13`)
+
+Lu en entier, accepté. PR #707 en brouillon. **Reste** : `catalogue.spec.cjs` et `games.spec.cjs` sur le poste, puis le regard sur les captures ; le catalogue n’a encore été vu dans aucun navigateur.

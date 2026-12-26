@@ -34,3 +34,7 @@
 - Textes passés au skill unslop. Une commande lourde à la fois ; ni Docker ni émulateur sans signal.
 - Si le chef répond à la recette R1 dans votre session, la recette passe avant, à mon signal pour le verrou.
 - `verifier-neutre` avant de finir ; pas de push ; pas de co-auteur ; `suivi.md` non modifié. À la fin : fiche de session, SHA et chiffres.
+
+## Suivi
+
+- 26 déc., 22 h : plan court `596319230` **visé** par la coordination de Cursor, avec deux corrections : phrase de l’agenda vraie dans tous les cas, « date à venir » gardé pour `a_reprogrammer`. À fusionner après #701.
