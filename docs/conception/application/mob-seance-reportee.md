@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demande du chef, 26 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-seance-reportee`, depuis `origin/main` `a613c75a` |
 | Rédigé par | session Claude « MOB-20 N1 », le 2026-12-26 |
-| **Validé** | en attente du visa de la coordination de Cursor (correctif S, sans migration) |
+| **Validé** | visé par la coordination de Cursor le 26 déc. 2026 (`c800cb29`, correctif S, sans migration) ; réponses et conditions au § 9 |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé, ni test ni base.
 
@@ -116,3 +116,17 @@ Chaque test est écrit d'abord et vu échouer. Ceux du serveur ont besoin de la 
 ## 8. Vu en lisant, hors de ce correctif
 
 `SnapshotService.activateSnapshot` ne filtre ni le statut ni la date. Remettre une version en service rend `planifie` toutes ses séances, y compris celles que l'administration avait annulées, reportées ou qui ont eu lieu. Il passe aussi à `annule` les séances déjà tenues des autres versions. Je propose un correctif à part.
+
+## 9. Visa de la coordination, 26 déc. 2026
+
+**Réponses** : question 1, oui, lien de visio caché compris ; question 2, oui, une ligne dans la route, option éteinte par défaut, et un test prouve que l'agenda ne change pas ; question 3, oui, dans ce seul cas.
+
+**Conditions** :
+
+1. L'historique se lit en une seule requête, avec les seules colonnes utiles, pour les seules séances annulées et générées de la réponse. Le nombre de requêtes de `/moi` se mesure face au banc (11).
+2. Le contraste AA du texte atténué sur fond gris est prouvé par un test, en clair et en sombre.
+3. Une carte « Reportée » s'ouvre toujours au toucher, et les actions de l'enseignant n'ont rien de nouveau pour elle.
+4. Le bilan du nombre de séances du mois ne change pas.
+5. Le cas limite du § 2 est repris tel quel dans la fiche de session.
+
+Les tests d'intégration du serveur attendent le signal de la coordination ou la CI. Le défaut du § 8 est transmis à la coordination de VS Code ; il n'est pas corrigé ici.
