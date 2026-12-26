@@ -21,6 +21,12 @@ import { jour } from '../../../quand';
 import Appui from '../../../ui/Appui';
 import Groupe from '../../../ui/Groupe';
 
+/** « Ajouter pour cette classe » : une ligne ici par action. `texte` s'écrit sur le bouton, `lu` est la phrase du lecteur d'écran. */
+const AJOUTS = [
+  { partie: 'supports', texte: 'app.classes.unSupport', lu: 'app.classes.ajouter' },
+  { partie: 'annonces', texte: 'app.classes.uneAnnonce', lu: 'app.classes.ajouterAnnonce' },
+];
+
 export default function UneClasse() {
   const { classe, partie, ecrire } = useLocalSearchParams();
   const page = `/classes/${classe}`;
@@ -67,11 +73,11 @@ function PageDeClasse() {
         ) : null}
       </Groupe>
       <Text className="px-4 pb-2 pt-6 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.classes.ajouterPour')}</Text>
-      {/* Deux boutons côte à côte, l'un sous l'autre quand le texte agrandi ne tient plus */}
+      {/* Des boutons côte à côte, l'un sous l'autre quand le texte agrandi ne tient plus */}
       <View className="flex-row flex-wrap gap-3 px-4 pb-10">
-        {[['supports', 'unSupport', 'ajouter'], ['annonces', 'uneAnnonce', 'ajouterAnnonce']].map(([partie, texte, lu]) => (
-          <Appui key={partie} onPress={ouvrir(partie, { saisie: true })} accessibilityRole="button" accessibilityLabel={t(`app.classes.${lu}`)} exterieur="grow" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4 py-2">
-            <Text className="font-demi text-base text-lettre">{t(`app.classes.${texte}`)}</Text>
+        {AJOUTS.map(({ partie, texte, lu }) => (
+          <Appui key={partie} onPress={ouvrir(partie, { saisie: true })} accessibilityRole="button" accessibilityLabel={t(lu)} exterieur="grow" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4 py-2">
+            <Text className="font-demi text-base text-lettre">{t(texte)}</Text>
           </Appui>
         ))}
       </View>

@@ -1,6 +1,6 @@
-// Rôle : Mes quiz de l'enseignant (MOB-16 lot 6) : liste filtrée, ouverture d'une passation, refus de relecture, synthèse sans nom, fermeture.
+// Rôle : quiz de l'enseignant (MOB-16 lot 6) : liste filtrée, ouverture d'une passation, refus de relecture, synthèse sans nom, fermeture.
 import { fermerPassation, listerPassations, listerQuiz, ouvrirPassation } from '../src/enseignant/quiz/api';
-import { estOuverte, estRefusRelecture, etatOuverture, fermetureDans, pourcent, syntheseDe } from '../src/enseignant/quiz/passation';
+import { estOuverte, estRefusRelecture, etatOuverture, pourcent, syntheseDe } from '../src/enseignant/quiz/passation';
 
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
 
@@ -23,11 +23,9 @@ test('ouvrir une passation envoie le groupe, et la fermeture seulement si elle e
   planner.mockResolvedValue({ id_session: 9, code: 'ABC234' });
   await ouvrirPassation(5, { idGroupe: 12 });
   expect(planner).toHaveBeenLastCalledWith('/studio-quiz/questionnaires/5/sessions', { method: 'POST', body: { id_groupe: 12 } });
-  const fermeture = fermetureDans(24, new Date('2026-12-25T10:00:00Z'));
-  expect(fermeture).toBe('2026-12-26T10:00:00.000Z');
+  const fermeture = '2026-12-26T10:00:00.000Z';
   await ouvrirPassation(5, { idGroupe: 12, fermeture });
   expect(planner).toHaveBeenLastCalledWith('/studio-quiz/questionnaires/5/sessions', { method: 'POST', body: { id_groupe: 12, fermeture } });
-  expect(fermetureDans(null)).toBeNull();
 });
 
 test('un quiz non prêt dit pourquoi : génération, vide, questions à relire', () => {

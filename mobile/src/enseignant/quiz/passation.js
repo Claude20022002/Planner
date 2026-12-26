@@ -1,9 +1,5 @@
-// Rôle : règles d'une passation sur le téléphone (MOB-16 lot 6) : quiz prêt ou non, date de fermeture proposée, synthèse sans nom.
-
-/** Délais de fermeture proposés, en heures ; null : la passation reste ouverte jusqu'à ce qu'on la ferme. */
-export const DELAIS_FERMETURE = [null, 1, 24, 24 * 7];
-
-export const fermetureDans = (heures, maintenant = new Date()) => (heures ? new Date(maintenant.getTime() + heures * 3600_000).toISOString() : null);
+// Rôle : règles d'une passation sur le téléphone (MOB-16 lot 6) : quiz prêt ou non et pourquoi, synthèse sans nom.
+import { compte } from './compte';
 
 /**
  * Peut-on ouvrir une passation de ce quiz ? `motif` : 'generation' (l'IA écrit encore), 'vide' (aucune question)
@@ -17,6 +13,13 @@ export const etatOuverture = (quiz) => {
   const aRelire = questions ? questions.filter((q) => q.a_relire).length : Number(quiz?.a_relire ?? 0);
   if (aRelire) return { pret: false, motif: 'relire', nombre: aRelire };
   return { pret: true };
+};
+
+/** La phrase qui dit pourquoi un quiz ne peut pas être donné, ou '' s'il est prêt. */
+export const phraseNonPret = (quiz, t) => {
+  const etat = etatOuverture(quiz);
+  if (etat.pret) return '';
+  return etat.motif === 'relire' ? compte(t, 'app.quizProf.nonPret.relire', etat.nombre) : t(`app.quizProf.nonPret.${etat.motif}`);
 };
 
 /** Le refus du serveur pour les questions de l'IA non relues. */
