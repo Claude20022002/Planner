@@ -101,6 +101,15 @@ describe("les lectures", () => {
         expect(await lireEtudiant({ sansRemplacees: true })).toEqual([2, 3]);
     });
 
+    test("étudiant : onze lectures sans l'option, une seule de plus avec elle", async () => {
+        const modeles = [Affectation, AnneeUniversitaire, Appartenir, Creneau, EnseignementEnseignant, EnseignementGroupe, EnvoiEdt, Evenement, Groupe, HistoriqueAffectation, Salle, SessionExamenGroupe, Users];
+        const lectures = () => modeles.reduce((total, m) => total + m.findAll.mock.calls.length, 0);
+        await lireEtudiant();
+        const sans = lectures();
+        await lireEtudiant({ sansRemplacees: true });
+        expect([sans, lectures() - sans]).toEqual([11, 12]);
+    });
+
     test("étudiant, régénération pas encore publiée : l'ancienne séance reste, active, telle que publiée", async () => {
         publiees = [{ ...publiees[0], statut: "planifie" }];
         expect(await lireEtudiant({ sansRemplacees: true })).toEqual([1]);
