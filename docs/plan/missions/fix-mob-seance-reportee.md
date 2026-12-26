@@ -51,3 +51,8 @@ Tout autre fichier : le demander.
 ## Relecture du 26 déc., 16 h : à corriger
 
 Code relu et accepté à `06ad9adb9`, PR #701 en brouillon. **La CI a trouvé un défaut** : 3 échecs sur 579 dans `seancesRemplacees.test.js`. `annuleesParDecision` donne `Invalid JSON path expression` sur MySQL, donc `/moi` répond 500 dès qu'une séance générée est vraiment annulée. Le test sur modèles simulés ne pouvait pas le voir. Correctif demandé à l'agent, sur la même branche.
+
+## Réponses du chef, 26 déc.
+
+- Une séance déplacée à une date connue s'affiche **seulement à sa nouvelle date** : c'est déjà ce que fait #701.
+- « Reportée » remplace « Annulée » aussi sur le site, dans les notifications, les courriels et l'agenda : mission à part, `fix-seance-reportee-partout.md`.
