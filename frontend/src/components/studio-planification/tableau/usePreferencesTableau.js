@@ -1,5 +1,6 @@
 /**
- * Préférences du tableau du jour (EDT-09 P1, pas 5 ; question 5) : le regroupement et le zoom, retenus par personne
+ * Préférences du tableau du jour (EDT-09 P1, pas 5 et 6 ; question 5) : le regroupement, le zoom et l'aide de la
+ * première utilisation déjà vue, retenus par personne
  * dans le stockage du navigateur, lus et écrits sous `try` (navigation privée, stockage plein ou refusé : on garde les
  * valeurs du moment). Une valeur inconnue ou hors bornes revient au défaut. Le campus n'est pas retenu : il suit le
  * jour et la personne le choisit à chaque fois.
@@ -26,6 +27,7 @@ export const lirePreferences = (stockage, cle, defauts = {}) => {
   const base = {
     regroupement: regroupementValide(defauts.regroupement),
     zoom: zoomBorne(defauts.zoom ?? ZOOM.defaut),
+    aideVue: false,
   };
   let lu = null;
   try {
@@ -37,13 +39,16 @@ export const lirePreferences = (stockage, cle, defauts = {}) => {
   return {
     regroupement: REGROUPEMENTS.includes(lu.regroupement) ? lu.regroupement : base.regroupement,
     zoom: typeof lu.zoom === 'number' ? zoomBorne(lu.zoom) : base.zoom,
+    aideVue: lu.aideVue === true,
   };
 };
 
 /** Écrit les préférences ; un refus du navigateur est sans effet sur l'écran. */
 export const ecrirePreferences = (stockage, cle, preferences) => {
   try {
-    stockage?.setItem(cle, JSON.stringify({ regroupement: preferences.regroupement, zoom: preferences.zoom }));
+    stockage?.setItem(cle, JSON.stringify({
+      regroupement: preferences.regroupement, zoom: preferences.zoom, aideVue: Boolean(preferences.aideVue),
+    }));
     return true;
   } catch {
     return false;
@@ -53,7 +58,8 @@ export const ecrirePreferences = (stockage, cle, preferences) => {
 /**
  * @param {{ idPersonne?: number|string, regroupement?: string, zoom?: number, stockage?: Storage }} options
  *   `regroupement` et `zoom` : les valeurs de départ quand la personne n'a encore rien choisi
- * @returns {{ regroupement: string, zoom: number, changerRegroupement: Function, changerZoom: Function }}
+ * @returns {{ regroupement: string, zoom: number, aideVue: boolean, changerRegroupement: Function, changerZoom: Function,
+ *   marquerAideVue: Function }}
  */
 export default function usePreferencesTableau({ idPersonne, regroupement, zoom, stockage } = {}) {
   const cle = cleDesPreferences(idPersonne);
@@ -75,5 +81,6 @@ export default function usePreferencesTableau({ idPersonne, regroupement, zoom, 
   }, [stockage]);
   const changerRegroupement = useCallback((r) => { if (REGROUPEMENTS.includes(r)) changer('regroupement', r); }, [changer]);
   const changerZoom = useCallback((z) => changer('zoom', zoomBorne(z)), [changer]);
-  return { regroupement: courant.regroupement, zoom: courant.zoom, changerRegroupement, changerZoom };
+  const marquerAideVue = useCallback(() => changer('aideVue', true), [changer]);
+  return { ...courant, changerRegroupement, changerZoom, marquerAideVue };
 }

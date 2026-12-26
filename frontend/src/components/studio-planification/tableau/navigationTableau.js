@@ -70,3 +70,9 @@ export const jourVoisin = (jeu, date, sens) => {
   }
   return null;
 };
+
+/** Le premier jour après `date` qui porte au moins une séance dans le jeu (le bouton du jour vide), ou null. */
+export const jourSuivantAvecSeances = (jeu, date) => (jeu?.seances ?? [])
+  .map((s) => s.date_seance)
+  .filter((d) => d > date)
+  .sort()[0] ?? null;

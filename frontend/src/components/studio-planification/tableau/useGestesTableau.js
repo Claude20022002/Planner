@@ -40,11 +40,13 @@ export default function useGestesTableau({
     racine.current?.querySelector(`[data-case="${echapper(cle)}"]`)?.focus();
   }, [racine, saisie]);
 
+  // Saisir une séance est le geste suivant : il ferme le panneau de la dépose d'avant (plan § 4.6)
   const saisir = useCallback((seance, origine, rang = 0) => {
     setSaisie({ seance, origine, rang });
     setPremiere(origine);
     setRefus(null);
-  }, []);
+    if (panneauOuvert) onFermerPanneau?.();
+  }, [panneauOuvert, onFermerPanneau]);
 
   const finir = useCallback(() => { setSaisie(null); setPremiere(null); setPointeur(null); geste.current = null; }, []);
 

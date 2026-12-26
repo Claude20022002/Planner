@@ -74,7 +74,8 @@ export const styleTableau = (theme) => {
       border: filet, borderInlineStart: '4px solid var(--tdj-filet)', borderRadius: theme.shape.borderRadius, backgroundColor: fond,
     },
     '& .tdj-carte[data-hors-portee]': { borderStyle: 'dashed', borderInlineStartStyle: 'solid' },
-    '& .tdj-module': { fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
+    // Place gardée en haut, en fin de ligne, pour l'épingle « Verrouiller » d'E5 (au survol et au focus), qui n'est pas de P1
+    '& .tdj-module': { paddingInlineEnd: '1.25em', fontWeight: 600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
     '& .tdj-details': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     ...verdicts(theme),
     '& .tdj-verdict': { fontWeight: 600, fontSize: '0.86em' },

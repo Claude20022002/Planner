@@ -73,6 +73,7 @@ export default {
     sousTitre: '{{enseignant}} · {{quand}}',
     aucunConflit: 'Aucun conflit.',
     aucunePerte: 'Aucun groupe ne perd de séance.',
+    reserve: 'La case n’était pas libre : à vérifier.',
     reajustees_one: '{{count}} séance réajustée, à vérifier.',
     reajustees_other: '{{count}} séances réajustées, à vérifier.',
     sansPlace_one: '{{count}} séance n’a pas de place : {{liste}}.',
@@ -92,9 +93,14 @@ export default {
     reessayer: 'Réessayer',
     aide: 'Glissez une séance vers une autre case, ou choisissez-la au clavier avec Espace, puis les flèches et Entrée.',
     aideLecture: 'Chaque ligne est une ressource, chaque colonne un créneau du jour.',
+    premiereFois: 'Trois façons de déplacer une séance : la glisser vers une autre case ; cliquer dessus, puis sur la case ;'
+      + ' ou, au clavier, Espace, les flèches, puis Entrée.'
+      + ' Pendant le choix, chaque case dit si elle est libre.',
+    compris: 'J’ai compris',
   },
   etroit: {
     ressource: 'Ressource affichée',
     libre: 'Libre',
+    vide: 'Aucune séance pour cette ressource ce jour-là.',
   },
 };

@@ -1,8 +1,8 @@
 /**
  * Recherche locale du tableau du jour (EDT-09 P1, pas 5 ; question 10), pure : les séances dont le texte de carte
- * (module, enseignant, groupe, et la salle quand la carte la porte) contient chaque mot cherché, sans tenir compte des accents ni des
- * majuscules, dans l'ordre de lecture du tableau. Aucune rangée ne se rend à nouveau : les cartes trouvées sont mises
- * en avant par une règle de style générée (`regleDeRecherche`), et la grille porte seulement `data-recherche`.
+ * (module, enseignant, groupe, et la salle quand la carte la porte) contient chaque mot cherché, sans tenir compte des
+ * accents ni des majuscules, dans l'ordre de lecture du tableau. Aucune rangée ne se rend à nouveau : les cartes
+ * trouvées sont mises en avant par une règle de style générée (`regleDeRecherche`), limitée à un seul tableau.
  */
 
 /** Texte sans accents ni majuscules. */

@@ -21,7 +21,8 @@ export const titreDuJour = (date, langue) => {
   return texte.charAt(0).toLocaleUpperCase(langue) + texte.slice(1);
 };
 
-const nomPersonne = (p) => (p ? [p.prenom, p.nom].filter(Boolean).join(' ') || null : null);
+/** « Bo Diallo » : prénom et nom, ou null. */
+export const nomPersonne = (p) => (p ? [p.prenom, p.nom].filter(Boolean).join(' ') || null : null);
 
 /** Texte visible et nom accessible de l'en-tête d'une ligne. */
 export const enteteDeLigne = (ligne, t) => {

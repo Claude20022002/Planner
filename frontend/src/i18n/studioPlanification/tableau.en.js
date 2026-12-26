@@ -72,6 +72,7 @@ export default {
     sousTitre: '{{enseignant}} · {{quand}}',
     aucunConflit: 'No conflict.',
     aucunePerte: 'No group loses a session.',
+    reserve: 'The slot was not free: please check.',
     reajustees_one: '{{count}} session rearranged, to be checked.',
     reajustees_other: '{{count}} sessions rearranged, to be checked.',
     sansPlace_one: '{{count}} session has no slot: {{liste}}.',
@@ -91,9 +92,13 @@ export default {
     reessayer: 'Try again',
     aide: 'Drag a session to another cell, or pick it with the keyboard: Space, then the arrows and Enter.',
     aideLecture: 'Each row is a resource, each column a slot of the day.',
+    premiereFois: 'Three ways to move a session: drag it to another cell; click it, then the cell; or, with the keyboard, Space, the arrows, then Enter.'
+      + ' While you choose, each cell says whether it is free.',
+    compris: 'Got it',
   },
   etroit: {
     ressource: 'Resource shown',
     libre: 'Free',
+    vide: 'No session for this resource that day.',
   },
 };
