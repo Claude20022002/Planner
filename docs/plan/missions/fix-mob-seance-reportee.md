@@ -10,7 +10,7 @@
 
 ## Constat
 
-1. **Le doublon vient du serveur.** Quand un emploi du temps est régénéré, `services/generation/timefold/deploiement.js` passe les anciennes séances à `annule`, puis crée les nouvelles. `SnapshotService.js` fait de même au changement de version. Les routes du téléphone rendent les annulées : l'ancienne séance s'affiche « Annulée » à côté de la nouvelle, au même horaire. Relevé dans la base d'essai : 1 404 séances remplacées, 74 sur 148 pour un seul étudiant, et aucune vraie annulation. Les routes du site écartent déjà les `annule`.
+1. **Le doublon vient du serveur.** Quand un emploi du temps est régénéré, `services/generation/timefold/deploiement.js` passe les anciennes séances à `annule`, puis crée les nouvelles. `SnapshotService.js` fait de même au changement de version. Les routes du téléphone rendent les annulées : l'ancienne séance s'affiche « Annulée » à côté de la nouvelle, au même horaire. Relevé dans la base d'essai : 1 404 séances remplacées, 74 sur 148 pour un seul étudiant, et aucune vraie annulation. Le tableau de bord et l'emploi du temps de l'étudiant sur le site lisent la même route `/moi` et montrent le même doublon (relevé de la session, 26 déc.) ; les autres routes du site écartent les `annule`.
 2. **Le mot et l'aspect viennent de l'application.** Une séance qui n'a pas lieu est barrée, rouge et dite « Annulée ».
 
 Les vraies annulations passent par `enregistrerSeance`, qui écrit une ligne `annulation` dans `HistoriqueAffectations` ; les remplacements en masse n'en écrivent pas. C'est une piste pour les distinguer sans migration, à vérifier sur tous les chemins (studio compris).
@@ -46,3 +46,4 @@ Tout autre fichier : le demander.
 | Date | Fait | État |
 |---|---|---|
 | 2026-12-26 | mission écrite | plan court à faire |
+| 2026-12-26 | plan court `c800cb29` visé : trois questions acceptées (`InfosSeance.jsx`, option passée par la route `/moi`, vraie annulation remplacée au même horaire), cinq conditions. Défaut d'`activateSnapshot` transmis à VS Code | code en cours |
