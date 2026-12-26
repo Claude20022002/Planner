@@ -35,3 +35,19 @@ L'éditeur de question est le lot B : ne pas le commencer.
 Les quiz sont « notre propre Wooclap » : le prof relance un quiz depuis son historique. Faire « Déjà donnés » et « Relancer » (§ 4.1 du plan, mis à jour sur `etude/mob-25-espace-du-prof`), avec les tests du § 8. Aucune route nouvelle : `GET /studio-quiz/sessions` suffit.
 
 **Nom** (chef, 26 déc.) : « Mes quiz » devient « Quiz » partout sur le téléphone (tuile, titre, messages de l'IA, français et anglais). La liste de l'écran s'intitule « Tous les quiz ».
+
+## Relecture du 26 déc., 16 h 50 (`6b10bdfa9`)
+
+Lu en entier : page d'une classe, étudiants, annonces, Quiz, « Donner aux étudiants », « Déjà donnés », « Relancer ». **Aucun défaut bloquant.** Tests non relancés par la coordination : 603 verts d'après la session. Rien n'a été vu à l'écran.
+
+## Étape 4 : « + Créer » (avenant validé par le chef le 26 déc.)
+
+Plan : `2a3665c6b` sur `etude/mob-25-espace-du-prof`, § « Avenant du 26 déc. ». À récupérer sur la branche.
+
+1. « + Créer », en haut de la page d'une classe, remplace « Ajouter pour cette classe ».
+2. La feuille propose support, annonce, quiz (nouveau ou déjà prêt) et sondage ; devoir si les devoirs sont ouverts. Une ligne éteinte par l'école ne s'affiche pas. La classe suit jusqu'à l'envoi, aussi pour un quiz écrit à ce moment-là.
+3. Ligne « Sondages » dans la classe, vers `/formulaires/[classe]`. `/formulaires` renvoie vers « Mes classes ».
+4. Après la fenêtre de 20 h : tuile et logo Formulaires retirés de la feuille Applications (l'étape 3 ci-dessus ne garde donc que Mes classes et Quiz, plus les tuiles des autres PR).
+5. Textes : retirer les textes morts de `mobile/src/direct/textes.js` ; « leurs étudiants » et non « leurs élèves » dans l'aide de Mes classes ; l'aide de Quiz et « Code de la passation » sans le mot « passation ».
+
+Fichiers en plus : `mobile/src/direct/textes.js`, `mobile/src/app/formulaires/index.jsx`, `mobile/src/i18n.js`, et dans `mobile/src/app/quiz-enseignant/[id].jsx` et `generer.jsx` seulement le passage de la classe et les trois propriétés mortes.
