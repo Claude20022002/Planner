@@ -51,6 +51,17 @@ C'est terminé quand :
 
 Précision du chef, 26 déc. : « les quiz sont vraiment inspirés de Wooclap, c'est notre propre Wooclap ». Le prof écrit de petits quiz pour sa classe et les relance depuis son historique. « Mes quiz » n'est pas un doublon et reste sur le site, sous un autre nom : **« Quiz », partout** (chef, même jour), au téléphone comme sur le site. Dans l'écran du téléphone, la liste s'intitule « Tous les quiz » pour ne pas répéter le titre. L'historique et la relance entrent donc dans les lots A (téléphone) et F (site).
 
+### Avenant du 26 déc. : « + Créer » dans la classe, plus d'application Formulaires
+
+Le chef veut que chaque action vise directement une classe. Il a proposé un menu à trois points, puis validé un bouton visible (« Je valide tes propositions ») : un menu caché poserait le même problème que les boutons qui défilaient. Cet avenant l'emporte sur la réponse 8, sur les § 1 et 4.1 pour la tuile et le logo, et sur « Ajouter pour cette classe » du § 4.5.
+
+- **La tuile Formulaires disparaît**, avec son logo. « Enseigner » garde Mes classes et Quiz.
+- **« + Créer »**, en haut de la page d'une classe, ouvre une feuille : un support, une annonce, un quiz, un sondage ; un devoir quand les devoirs sont ouverts ; un formulaire au lot E. Une ligne éteinte par l'école ne s'affiche pas. La classe est déjà choisie. Là où l'envoi à plusieurs classes existe, le prof peut en ajouter avant d'envoyer.
+- **Sondage, au lot A** : la feuille ouvre l'écran actuel du sondage à une question (`/formulaires/[classe]`), et la classe a une ligne « Sondages » vers ceux déjà créés. Au lot E, cette ligne devient « Formulaires ». Avec QJE-19, le sondage se crée dans Quiz.
+- **Les trois points** ne servent qu'à agir sur un élément existant : modifier, fermer, archiver.
+- **Quiz reste une application** : le prof y garde ses quiz et les relance dans plusieurs classes. Depuis une classe, « Un quiz » propose d'en écrire un ou d'en prendre un déjà prêt, et « Donner aux étudiants » a cette classe cochée.
+- `/formulaires` renvoie vers « Mes classes » ; `/formulaires/[classe]` reste.
+
 ## 4. Solution
 
 ### 4.1 Applications et Quiz
@@ -123,7 +134,7 @@ Aucune nouvelle bibliothèque (réponse 7 de MOB-24). Les textes sont passés au
 
 | Lot | Contenu | Serveur | Dépend de |
 |---|---|---|---|
-| **A** | une tuile Quiz, logo de Formulaires, page d'une classe, étudiants, jeux retirés du téléphone du prof, « Donner aux étudiants », « Déjà donnés » et « Relancer » | non | questions 1, 2, 3, 8 |
+| **A** | une tuile Quiz, « + Créer » dans la classe, tuile Formulaires retirée, page d'une classe, étudiants, jeux retirés du téléphone du prof, « Donner aux étudiants », « Déjà donnés » et « Relancer » | non | questions 1, 2, 3, 8 |
 | **B** | éditeur de quiz sur une page | non | A, question 5 |
 | **C** | catalogue des jeux sur le site | non | question 4 |
 | **D** | un lien comme source de l'IA, téléphone et site | oui | question 6 |
@@ -134,7 +145,7 @@ A et C n'écrivent pas les mêmes fichiers et peuvent avancer en même temps. CO
 
 | Fichier | Lot | Rôle |
 |---|---|---|
-| `mobile/src/navigation/rubriquesEnseignant.js`, `logosModules.js`, `shared/icones/modules/formulaires.svg` et `formulaires-petit.svg` (créés) | A | tuiles et logo |
+| `mobile/src/navigation/rubriquesEnseignant.js`, `logosModules.js` | A | tuiles |
 | `mobile/src/app/quiz-enseignant/index.jsx`, `donner/[id].jsx` (créé), `mobile/src/app/direct/index.jsx` (renvoi) | A | Quiz unique |
 | `mobile/src/app/classes/[classe]/index.jsx`, `eleves.jsx`, `supports.jsx`, `annonces.jsx`, `questions.jsx`, `devoirs.jsx` (créés à partir de `[classe].jsx`) | A | un écran par partie |
 | `mobile/src/app/quiz-enseignant/[id].jsx`, `mobile/src/enseignant/quiz/EditeurQuestion.jsx`, `CarteQuestion.jsx`, `question.js` | B | éditeur |
@@ -165,8 +176,9 @@ Aucune table ni colonne dans les lots A à D. Le lot E lit les tables de QJE-14c
 
 ## 8. Tests
 
-- Applications : trois tuiles dans « Enseigner », aucun logo en double entre deux tuiles (test sur toute la liste).
+- Applications : deux tuiles dans « Enseigner », pas de Formulaires, aucun logo en double entre deux tuiles (test sur toute la liste).
 - Régression : la page d'une classe n'a plus de barre qui défile ; à 320 dp et à 200 %, aucune ligne n'en recouvre une autre.
+- « + Créer » : la classe suit jusqu'à l'envoi ; une fonction éteinte n'a pas de ligne ; ordre de lecture et fermeture au lecteur d'écran ; `/formulaires` renvoie vers « Mes classes ».
 - Quiz : créer, dupliquer, supprimer, marquer la bonne réponse au toucher et au lecteur d'écran, envoi refusé puis repris, une et deux classes, direct avec une seule classe, quiz non relu refusé.
 - Relance : même classe et même mode proposés, nouveau code, anciens résultats intacts, quiz archivé sans « Relancer », quiz modifié depuis, questions de l'IA non relues refusées.
 - Anciennes adresses : `/direct`, `partie=fil`, `partie=annonces&ecrire=1`, partie de jeu en cours.
