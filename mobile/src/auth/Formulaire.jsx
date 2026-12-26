@@ -1,5 +1,5 @@
 // Rôle : pièces de formulaire communes aux écrans d'accès (mise en page en carte sobre, champs, bouton, lien, message).
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,8 +55,11 @@ export function EcranAcces({ titre, aide, entete, pied, children, decor }) {
 const CHAMP = 'rounded-commande border bg-fond';
 const bordure = (erreur) => (erreur ? 'border-annule' : 'border-bord');
 
-function Libelle({ texte }) {
-  return <Text className="mb-1 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
+/** Relie le champ à son libellé écrit : sans ce lien, TalkBack lit le texte indicatif d'un champ vide à la place de son nom (MOB-20, N1) */
+const useIdLibelle = () => `libelle-${useId().replace(/[^\w-]/g, '')}`;
+
+function Libelle({ id, texte }) {
+  return <Text nativeID={id} className="mb-1 mt-3 font-moyen text-sm text-lettre-attenuee">{texte}</Text>;
 }
 
 /** Sous le champ : l'erreur prend la place de l'aide, et s'annonce (audit MOB-15, G2-2) */
@@ -67,14 +70,16 @@ function Dessous({ texte, erreur }) {
 
 export function Champ({ libelle, aide, erreur, style, ...props }) {
   const { couleurs } = useTheme();
+  const idLibelle = useIdLibelle();
   return (
     <>
-      <Libelle texte={libelle} />
+      <Libelle id={idLibelle} texte={libelle} />
       <TextInput
         className={`${CHAMP} ${bordure(erreur)} px-4 font-texte text-base text-lettre`}
         style={[{ minHeight: CIBLE_TACTILE + 4 }, style]}
         placeholderTextColor={couleurs.lettreAttenuee}
         accessibilityLabel={libelle}
+        accessibilityLabelledBy={idLibelle}
         accessibilityHint={erreur || aide}
         {...props}
       />
@@ -88,9 +93,10 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const [visible, setVisible] = useState(false);
+  const idLibelle = useIdLibelle();
   return (
     <>
-      <Libelle texte={libelle} />
+      <Libelle id={idLibelle} texte={libelle} />
       <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
         <TextInput
           className="flex-1 font-texte text-base text-lettre"
@@ -100,6 +106,7 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={libelle}
+          accessibilityLabelledBy={idLibelle}
           accessibilityHint={erreur || aide}
           {...props}
         />
