@@ -1,3 +1,4 @@
+// Rôle : gérer l'inscription au push et le nombre sur l'icône de l'application.
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import { Notifications, pushDisponible } from './notifications';
@@ -11,8 +12,10 @@ import { effacerPushToken, enregistrerPushToken, lirePushToken } from './auth/st
  * le même que celui des envois de Planner (services/push.js).
  */
 
+export const pushActive = process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH !== '0';
+
 // shouldSetBadge reste faux : au premier plan, l'application pose elle-même le total (pastilles).
-Notifications?.setNotificationHandler({
+if (pushActive) Notifications?.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 
@@ -21,7 +24,7 @@ Notifications?.setNotificationHandler({
  * iOS l'applique ; un lanceur Android peut l'ignorer, ce n'est pas un échec.
  */
 export const poserNombreIcone = async (nombre) => {
-  if (typeof Notifications?.setBadgeCountAsync !== 'function') return;
+  if (!pushActive || typeof Notifications?.setBadgeCountAsync !== 'function') return;
   const n = Number.isInteger(nombre) && nombre > 0 ? nombre : 0;
   try {
     await Notifications.setBadgeCountAsync(n);
@@ -32,7 +35,7 @@ export const poserNombreIcone = async (nombre) => {
 
 export const inscrireAuxNotifications = async () => {
   // Les push n'arrivent que sur un vrai téléphone (pas un émulateur sans services Google), hors Expo Go Android
-  if (!pushDisponible || !Device.isDevice) return null;
+  if (!pushActive || !pushDisponible || !Device.isDevice) return null;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('planning', {
       name: 'Emploi du temps',
@@ -65,14 +68,14 @@ export const desinscrireDesNotifications = async () => {
   await poserNombreIcone(0);
 };
 
-export const notificationsActives = async () => Boolean(await lirePushToken().catch(() => null));
+export const notificationsActives = async () => pushActive && Boolean(await lirePushToken().catch(() => null));
 
 /**
  * Où en est l'autorisation des alertes sur ce téléphone : 'accordee', 'a_demander', 'refusee',
  * ou null là où le push n'existe pas (Expo Go sur Android, émulateur).
  */
 export const etatAutorisation = async () => {
-  if (!pushDisponible || !Device.isDevice) return null;
+  if (!pushActive || !pushDisponible || !Device.isDevice) return null;
   const { status, canAskAgain } = await Notifications.getPermissionsAsync();
   if (status === 'granted') return 'accordee';
   return canAskAgain === false ? 'refusee' : 'a_demander';
