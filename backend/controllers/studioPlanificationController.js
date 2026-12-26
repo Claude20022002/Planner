@@ -23,9 +23,12 @@ const dateValide = (texte) => {
  */
 export const validerVueSemaine = (req, res, next) => {
     const { vue, id, semaine } = req.query;
+    // Un paramètre répété arrive en tableau (?vue[]=groupe) : seuls des textes sont admis, sinon la vue serait mal lue
     const ecole = vue === "ecole";
-    const identifiant = ecole ? null : Number(id);
-    const vueValide = ecole ? id === undefined : Object.hasOwn(VUES, vue) && Number.isInteger(identifiant) && identifiant > 0;
+    const identifiant = ecole || typeof id !== "string" ? null : Number(id);
+    const vueValide = typeof vue === "string" && (ecole
+        ? id === undefined
+        : Object.hasOwn(VUES, vue) && Number.isInteger(identifiant) && identifiant > 0);
     if (!vueValide || typeof semaine !== "string" || !dateValide(semaine)) {
         return res.status(400).json({
             message: "Paramètres invalides",

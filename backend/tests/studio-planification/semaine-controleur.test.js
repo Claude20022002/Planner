@@ -62,3 +62,13 @@ test("date impossible ou mal formée : 400, jamais une erreur du serveur", () =>
     }
     expect(valider({ vue: "groupe", id: "4", semaine: "2035-01-09" }).statut).toBe("suivant");
 });
+
+test("vue ou identifiant répétés dans l'adresse (tableaux) : 400, la vue reste un texte", () => {
+    expect(valider({ vue: ["groupe"], id: "4", semaine: "2035-01-09" }).statut).toBe(400);
+    expect(valider({ vue: ["ecole"], semaine: "2035-01-09" }).statut).toBe(400);
+    expect(valider({ vue: "groupe", id: ["4"], semaine: "2035-01-09" }).statut).toBe(400);
+    expect(valider({ vue: "groupe", id: "4", semaine: ["2035-01-09"] }).statut).toBe(400);
+    const { statut, vue } = valider({ vue: "groupe", id: "4", semaine: "2035-01-09" });
+    expect(statut).toBe("suivant");
+    expect(vue).toEqual({ type: "groupe", id: 4, semaine: "2035-01-09" });
+});
