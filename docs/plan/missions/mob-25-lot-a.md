@@ -33,3 +33,5 @@ L'éditeur de question est le lot B : ne pas le commencer.
 ## Ajout du chef, 26 déc.
 
 Les quiz sont « notre propre Wooclap » : le prof relance un quiz depuis son historique. Faire « Déjà donnés » et « Relancer » (§ 4.1 du plan, mis à jour sur `etude/mob-25-espace-du-prof`), avec les tests du § 8. Aucune route nouvelle : `GET /studio-quiz/sessions` suffit.
+
+**Nom** (chef, 26 déc.) : « Mes quiz » devient « Quiz » partout sur le téléphone (tuile, titre, messages de l'IA, français et anglais). La liste de l'écran s'intitule « Tous les quiz ».
