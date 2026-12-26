@@ -1,0 +1,830 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "summary.v1",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "generated_at",
+  "synthetic",
+  "environment",
+  "protocol",
+  "score",
+  "gate",
+  "hypotheses",
+  "aggregates",
+  "runs",
+  "fits",
+  "anytime",
+  "performance_profiles",
+  "definitions"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "summary.v1"
+  },
+  "generated_at": {
+   "type": "string"
+  },
+  "synthetic": {
+   "type": "boolean",
+   "description": "true = données factices : le tableau de bord affiche un bandeau"
+  },
+  "environment": {
+   "type": "object",
+   "required": [
+    "cpu",
+    "cores",
+    "ram_gb",
+    "os",
+    "python",
+    "solver_version",
+    "git_sha",
+    "image_digest"
+   ],
+   "properties": {
+    "cpu": {},
+    "cores": {},
+    "ram_gb": {},
+    "os": {},
+    "python": {},
+    "solver_version": {},
+    "git_sha": {},
+    "image_digest": {},
+    "libraries": {}
+   },
+   "additionalProperties": false
+  },
+  "protocol": {
+   "type": "object",
+   "required": [
+    "sha",
+    "frozen_at",
+    "n_runs",
+    "epsilon"
+   ],
+   "properties": {
+    "sha": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "frozen_at": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "n_runs": {
+     "type": "integer"
+    },
+    "epsilon": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "score": {
+   "type": "object",
+   "required": [
+    "total",
+    "criteria"
+   ],
+   "properties": {
+    "total": {
+     "type": "object",
+     "required": [
+      "value",
+      "lo",
+      "hi",
+      "n"
+     ],
+     "properties": {
+      "value": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "lo": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "hi": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "n": {
+       "type": "integer"
+      }
+     },
+     "additionalProperties": false
+    },
+    "criteria": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "label",
+       "weight",
+       "score"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "weight": {
+        "type": "number"
+       },
+       "score": {
+        "type": "object",
+        "required": [
+         "value",
+         "lo",
+         "hi",
+         "n"
+        ],
+        "properties": {
+         "value": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "lo": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "hi": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "n": {
+          "type": "integer"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "gate": {
+   "type": "object",
+   "required": [
+    "status",
+    "violations",
+    "invalid_runs"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "FIABLE",
+      "NON FIABLE",
+      "NON ÉVALUÉ"
+     ]
+    },
+    "violations": {
+     "type": "integer"
+    },
+    "invalid_runs": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": false
+  },
+  "hypotheses": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "verdict",
+     "evidence"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "verdict": {
+      "enum": [
+       "confirmée",
+       "réfutée",
+       "non concluante"
+      ]
+     },
+     "evidence": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "aggregates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "scenario",
+     "tension",
+     "solver",
+     "threads",
+     "profile",
+     "n_runs",
+     "n_gap",
+     "n_invalid",
+     "hard_total",
+     "size_n",
+     "peak_rss_mb",
+     "target_p95",
+     "success_rate",
+     "p50",
+     "p95",
+     "geo_shifted",
+     "par10",
+     "gap_p50",
+     "gap_p95"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "tension": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "solver": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer"
+     },
+     "profile": {
+      "type": "string"
+     },
+     "n_runs": {
+      "type": "integer"
+     },
+     "n_gap": {
+      "type": "integer"
+     },
+     "n_invalid": {
+      "type": "integer"
+     },
+     "hard_total": {
+      "type": "integer"
+     },
+     "size_n": {
+      "type": "number"
+     },
+     "peak_rss_mb": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "target_p95": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "success_rate": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "p50": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "p95": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "geo_shifted": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "par10": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "gap_p50": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "gap_p95": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "run_id",
+     "scenario",
+     "tension",
+     "solver",
+     "threads",
+     "profile",
+     "seed",
+     "size_n",
+     "t_total",
+     "t_first",
+     "gap",
+     "status",
+     "invalid",
+     "peak_rss_mb"
+    ],
+    "properties": {
+     "run_id": {
+      "type": "string"
+     },
+     "scenario": {
+      "type": "string"
+     },
+     "tension": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "solver": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer"
+     },
+     "profile": {
+      "type": "string"
+     },
+     "seed": {
+      "type": "integer"
+     },
+     "size_n": {
+      "type": "number"
+     },
+     "t_total": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "t_first": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "gap": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "status": {
+      "enum": [
+       "optimal",
+       "feasible",
+       "infeasible",
+       "timeout",
+       "error",
+       "unknown"
+      ]
+     },
+     "invalid": {
+      "type": "boolean"
+     },
+     "peak_rss_mb": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "fits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "solver",
+     "threads",
+     "profile",
+     "a",
+     "b"
+    ],
+    "properties": {
+     "solver": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer"
+     },
+     "profile": {
+      "type": "string"
+     },
+     "a": {
+      "type": "number"
+     },
+     "b": {
+      "type": "object",
+      "required": [
+       "value",
+       "lo",
+       "hi",
+       "n"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "lo": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hi": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "n": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "anytime": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "scenario",
+     "solver",
+     "threads",
+     "profile",
+     "points"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "solver": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer"
+     },
+     "profile": {
+      "type": "string"
+     },
+     "points": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "t",
+        "gap",
+        "feasible_rate"
+       ],
+       "properties": {
+        "t": {
+         "type": "number"
+        },
+        "gap": {
+         "type": "object",
+         "required": [
+          "value",
+          "lo",
+          "hi",
+          "n"
+         ],
+         "properties": {
+          "value": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "lo": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "hi": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "additionalProperties": false
+        },
+        "feasible_rate": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "performance_profiles": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "solver",
+     "threads",
+     "profile",
+     "points"
+    ],
+    "properties": {
+     "solver": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer"
+     },
+     "profile": {
+      "type": "string"
+     },
+     "points": {
+      "type": "array",
+      "items": {
+       "type": "array"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "definitions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "term",
+     "text"
+    ],
+    "properties": {
+     "term": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

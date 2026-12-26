@@ -1,0 +1,181 @@
+{
+ "image": "sha256:d52aaae7d96ce2b1f7cd19c6053390f6e371df8ecdf01673b284f5ac85e4e392",
+ "lignes": [
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-3hard/0medium/-1077soft",
+    "0hard/0medium/-1163soft",
+    "0hard/0medium/-714soft",
+    "0hard/0medium/-695soft",
+    "0hard/0medium/-647soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "ECHEC": 1,
+    "NOT_SOLVING": 3,
+    "generation": 1
+   },
+   "scores": [
+    "-2hard/0medium/-1259soft",
+    "-5hard/0medium/-1207soft",
+    "-3hard/0medium/-1253soft",
+    "-4hard/0medium/-1317soft"
+   ],
+   "erreurs": {
+    "Solver corruption was detected. Solutions provided by this solver can not be trusted.": 1,
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S2-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-4hard/0medium/-1074soft",
+    "-3hard/0medium/-1225soft",
+    "-5hard/0medium/-901soft",
+    "-4hard/0medium/-1027soft",
+    "-8hard/0medium/-1170soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S2-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 4,
+    "ECHEC": 1
+   },
+   "scores": [
+    "-1hard/0medium/-1240soft",
+    "-7hard/0medium/-1512soft",
+    "-11hard/0medium/-1579soft",
+    "-16hard/0medium/-1737soft",
+    "-6hard/0medium/-1429soft"
+   ],
+   "erreurs": {
+    "Solver corruption was detected. Solutions provided by this solver can not be trusted.": 1
+   }
+  },
+  {
+   "spec": "S3-tight",
+   "campus": 1,
+   "variante": null,
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-1hard/0medium/-1381soft",
+    "-12hard/0medium/-1372soft",
+    "-1hard/0medium/-883soft",
+    "-2hard/0medium/-1352soft",
+    "-11hard/0medium/-1436soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S3-tight",
+   "campus": 2,
+   "variante": null,
+   "issues": {
+    "ECHEC": 4,
+    "NOT_SOLVING": 1
+   },
+   "scores": [
+    "-17hard/0medium/-1590soft",
+    "-13hard/0medium/-1799soft",
+    "-17hard/0medium/-1655soft",
+    "-13hard/0medium/-1632soft",
+    "-19hard/0medium/-1307soft"
+   ],
+   "erreurs": {
+    "Solver corruption was detected. Solutions provided by this solver can not be trusted.": 4
+   }
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": "room_capacity",
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-204hard/0medium/-5848soft",
+    "-113hard/0medium/-5059soft",
+    "-197hard/0medium/-5665soft",
+    "-195hard/0medium/-5447soft",
+    "-193hard/0medium/-5170soft"
+   ],
+   "erreurs": {}
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": "room_capacity",
+   "issues": {
+    "ECHEC": 4,
+    "generation": 1
+   },
+   "scores": [
+    "-142hard/0medium/-5141soft",
+    "-139hard/0medium/-2664soft",
+    "-219hard/0medium/-5879soft",
+    "-151hard/0medium/-5057soft"
+   ],
+   "erreurs": {
+    "Solver corruption was detected. Solutions provided by this solver can not be trusted.": 4,
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 2,
+   "variante": "pigeonhole",
+   "issues": {
+    "ECHEC": 4,
+    "generation": 1
+   },
+   "scores": [
+    "-136hard/0medium/-4895soft",
+    "-134hard/0medium/-2843soft",
+    "-207hard/0medium/-5782soft",
+    "-144hard/0medium/-5154soft"
+   ],
+   "erreurs": {
+    "Solver corruption was detected. Solutions provided by this solver can not be trusted.": 4,
+    "Tension non atteinte : 0.7188 pour 0.8500.": 1
+   }
+  },
+  {
+   "spec": "S1-tight",
+   "campus": 1,
+   "variante": "pigeonhole",
+   "issues": {
+    "NOT_SOLVING": 5
+   },
+   "scores": [
+    "-192hard/0medium/-6231soft",
+    "-104hard/0medium/-5338soft",
+    "-189hard/0medium/-5611soft",
+    "-187hard/0medium/-5407soft",
+    "-182hard/0medium/-5299soft"
+   ],
+   "erreurs": {}
+  }
+ ]
+}

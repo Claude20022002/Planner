@@ -1,0 +1,15 @@
+{
+ "ordre": {
+  "cas": 20,
+  "score_change_selon_l_ordre": 0,
+  "regles": {},
+  "exemple": null
+ },
+ "calculs": {
+  "issues": {
+   "NOT_SOLVING": 12
+  },
+  "erreurs": [],
+  "nombre_d_erreurs": 0
+ }
+}
