@@ -5,9 +5,11 @@
  */
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-let JEUX;
+let JEUX, compteFictif;
 test.beforeAll(async () => {
     ({ JEUX } = await import('../../../shared/jeux/catalogue.js'));
+    // Les droits de la page (ADM-01 lot d) viennent de la matrice du serveur, pas d'une copie
+    ({ compteFictif } = await import('../parcours/comptesFictifs.mjs'));
 });
 
 const MODULES = [{ id_cours: 7, code: 'M-01', nom: 'Algorithmique', jeux: [], details: [] }];
@@ -22,7 +24,7 @@ async function preparer(page, { role = 'enseignant', langue = 'fr', mode = 'ligh
     await page.route('**/api/**', async (route) => {
         const chemin = new URL(route.request().url()).pathname.slice(4);
         const json = (body, status = 200) => route.fulfill({ status, json: body });
-        if (chemin === '/auth/me') return json({ user: { id_user: 5, role, prenom: 'Test', nom: 'Fictif' } });
+        if (chemin === '/auth/me') return json({ user: { ...compteFictif(role), id_user: 5, prenom: 'Test', nom: 'Fictif' } });
         if (chemin === '/auth/csrf-token') return json({ csrfToken: 'ui-test' });
         if (chemin === '/jeux' && etat.panne) return json({ message: 'panne' }, 500);
         // La forme du serveur : ni domaine, ni cycles, ni défis

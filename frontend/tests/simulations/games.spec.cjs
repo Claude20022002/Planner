@@ -1,10 +1,12 @@
 const { test, expect } = require('@playwright/test');
-let JEUX, evaluerSimulation, solutionReference;
+let JEUX, evaluerSimulation, solutionReference, compteFictif;
 test.beforeAll(async () => {
     ({ JEUX } = await import('../../../shared/jeux/catalogue.js'));
     ({ evaluerSimulation } = await import('../../../shared/simulations/moteur.js'));
     // Même registre de réponses de référence que le serveur : le test ne réécrit pas les solutions.
     ({ solutionReference } = await import('../../../backend/services/jeux/solutionsReference.js'));
+    // Droits de la page (ADM-01 lot d), calculés par la matrice du serveur
+    ({ compteFictif } = await import('../parcours/comptesFictifs.mjs'));
 });
 
 /** État par défi d'un serveur simulé : échecs, solution consultée, réussite et points gagnés. */
@@ -23,7 +25,7 @@ async function preparer(page, { langue = 'en', refuse = false, modules = [], sui
     await page.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname.slice(4);
         const json = (body, status = 200) => route.fulfill({ status, json: body });
-        if (path === '/auth/me') return json({ user: { id_user: 5, role: 'enseignant', prenom: 'Test', nom: 'Teacher' } });
+        if (path === '/auth/me') return json({ user: { ...compteFictif('enseignant'), id_user: 5, prenom: 'Test', nom: 'Teacher' } });
         if (path === '/auth/csrf-token') return json({ csrfToken: 'ui-test' });
         if (path === '/jeux/historique') return json({ data: [] });
         if (path === '/jeux') return json({ profil: {}, modules, jeux: JEUX.map((j) => ({ ...j, progression: { total: j.defis.length, reussis: 0, points: 0 } })) });
