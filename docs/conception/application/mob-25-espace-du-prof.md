@@ -71,7 +71,7 @@ flowchart LR
 - « Nouveau quiz » propose « Écrire les questions » ou « Avec l'IA ».
 - « En cours » montre les quiz ouverts, avec la classe et le nombre de copies. Cette partie disparaît quand aucun quiz n'est ouvert.
 - « Déjà donnés » est l'historique : le quiz, la classe, la date, le nombre de copies et la réussite moyenne, du plus récent au plus ancien. Une ligne ouvre les résultats.
-- « Relancer » ouvre « Donner aux étudiants » avec la même classe et le même mode, que le prof peut changer. Il crée une nouvelle passation avec un nouveau code et les questions actuelles du quiz. Les anciens résultats restent. Si le quiz a été supprimé, la ligne garde ses résultats et n'a pas de « Relancer ».
+- « Relancer » ouvre « Donner aux étudiants » avec la même classe et le même mode, que le prof peut changer. Il crée une nouvelle passation avec un nouveau code et les questions actuelles du quiz. Les anciens résultats restent. Un quiz archivé garde sa ligne sans « Relancer ». Un quiz donné en direct montre sa date et « En direct », sans nombre ni réussite, et sa ligne n'ouvre rien : le serveur ne compte pas encore ces parties (QJE-19, lot 1).
 - « Donner aux étudiants » demande la classe, puis « En direct » ou « À faire seul ». Le direct ne prend qu'une classe. À faire seul, chaque classe a sa propre ouverture, comme le serveur le fait déjà.
 - L'adresse `/direct` ouvre « Quiz ». Les adresses `/direct/quiz/[id]` et `/direct/jeu/[id]` restent, pour les parties en cours.
 
@@ -111,7 +111,7 @@ Les réponses se lisent par question, en barres avec leur nombre. Rien ne s'affi
 - Au survol ou au clavier, l'image grandit un peu et la fiche du jeu devient cliquable en entier. Rien ne bouge si l'ordinateur demande moins d'animations. La une ne défile pas toute seule.
 - La fiche d'un jeu montre l'image, ce qu'on y apprend, ses défis, sa source, « Jouer » et « Lancer avec une classe ».
 - Un jeu ajouté au catalogue avec son image apparaît seul dans son rayon.
-- Sous 900 px de large, l'écran dit : « Les jeux s'ouvrent sur un ordinateur. » Une partie rejointe par QR ou par code s'ouvre quand même.
+- Sur un appareil tactile sans souris (`pointer: coarse`, sans `any-pointer: fine`) et sous 900 px de large, l'écran dit : « Les jeux s'ouvrent sur un ordinateur. » Sur un ordinateur, le catalogue se range sur moins de colonnes : un prof qui agrandit la page à 200 % garde ses jeux (WCAG 1.4.4 et 1.4.10). Une partie rejointe par QR ou par code s'ouvre quand même.
 
 Les images font 512 px. La une les affiche à 400 px : elles seront un peu douces sur un écran à haute densité.
 
@@ -168,7 +168,7 @@ Aucune table ni colonne dans les lots A à D. Le lot E lit les tables de QJE-14c
 - Applications : trois tuiles dans « Enseigner », aucun logo en double entre deux tuiles (test sur toute la liste).
 - Régression : la page d'une classe n'a plus de barre qui défile ; à 320 dp et à 200 %, aucune ligne n'en recouvre une autre.
 - Quiz : créer, dupliquer, supprimer, marquer la bonne réponse au toucher et au lecteur d'écran, envoi refusé puis repris, une et deux classes, direct avec une seule classe, quiz non relu refusé.
-- Relance : même classe et même mode proposés, nouveau code, anciens résultats intacts, quiz supprimé, quiz modifié depuis, questions de l'IA non relues refusées.
+- Relance : même classe et même mode proposés, nouveau code, anciens résultats intacts, quiz archivé sans « Relancer », quiz modifié depuis, questions de l'IA non relues refusées.
 - Anciennes adresses : `/direct`, `partie=fil`, `partie=annonces&ecrire=1`, partie de jeu en cours.
 - Téléphone : aucun écran du prof ne liste un jeu ; le QR d'un jeu ouvre toujours la partie chez l'étudiant.
 - Catalogue : l'étudiant est toujours renvoyé vers « Quiz » ; chaque jeu du catalogue a une image et paraît dans son rayon ; recherche sans résultat ; clavier ; mouvement réduit ; une de la semaine stable pour une même date.
