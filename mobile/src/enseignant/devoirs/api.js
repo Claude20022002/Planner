@@ -25,6 +25,7 @@ export const lireDevoir = (d) => {
     id_groupe: identifiant(d.id_groupe),
     ouvert: d.ouvert === true,
     rendus: Number.isInteger(d.rendus) && d.rendus >= 0 ? d.rendus : 0,
+    retards: Number.isInteger(d.retards) && d.retards >= 0 ? d.retards : 0,
     moyenne: nombre(d.moyenne),
   };
 };
