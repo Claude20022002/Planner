@@ -43,7 +43,7 @@ export default function FeuilleCreer({ visible, fermer, classe }) {
   };
 
   return (
-    <Feuille visible={visible} fermer={fermer} titre={titre} style={{ maxHeight: '90%' }}>
+    <Feuille visible={visible} fermer={fermer} titre={titre} douce style={{ maxHeight: '90%' }}>
       <Defilement style={{ flexShrink: 1 }}>
         {ACTIONS.filter((a) => a.ouverte(classe)).map((a) => (
           <LignePartie key={a.cle} icone={a.icone} titre={t(`app.classes.creations.${a.cle}`)} phrase={t(`app.classes.creations.${a.cle}Aide`)} onPress={ouvrir(a.chemin(classe))} />
