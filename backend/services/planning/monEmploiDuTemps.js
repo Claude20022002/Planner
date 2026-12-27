@@ -4,13 +4,16 @@ import { ErreurMetier } from "./enseignements.js";
 import { ancetres } from "./groupes.js";
 import { campusDesGroupes } from "./campusDesSeances.js";
 import { appliquerVersionPubliee, lignesDesClasses } from "../calendrier/versionPubliee.js";
+import { retirerRemplacees } from "./seancesRemplacees.js";
 import { filtrerParAnnee } from "../annees/annees.js";
 
 /**
  * Emploi du temps de l'étudiant connecté (application mobile, phase D2) : les séances de ses
  * groupes ET de leurs groupes parents (le CM de la promotion d'un étudiant de TD), y compris
  * celles mutualisées avec d'autres groupes. Les séances annulées restent visibles : le panneau
- * les affiche comme telles. Rien d'autre que ce que l'étudiant voit sur le web.
+ * les affiche comme telles. Avec `sansRemplacees` (la route `/moi`), celles qu'une régénération ou un
+ * changement de version a remplacées sont retirées ; l'agenda (ics.js) ne le demande pas. Rien d'autre
+ * que ce que l'étudiant voit sur le web.
  *
  * L'étudiant voit la version publiée par l'administration (« Publier et envoyer » de l'EDT du mois,
  * qui garde un EnvoiEdt par classe) : rien d'un mois jamais publié, et les changements en masse
@@ -93,7 +96,7 @@ export const examensDesGroupes = async (ids, debut, fin) => {
     }));
 };
 
-export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
+export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui, sansRemplacees = false }) => {
     const invalide = () => new ErreurMetier("Période invalide (du et au au format AAAA-MM-JJ)", 400);
     // Une chaîne seulement (?du=a&du=b donnerait un tableau), validée avant tout calcul
     const debut = du ?? aujourdhui;
@@ -130,7 +133,8 @@ export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui }) => {
         ],
     });
     // Date, heure, salle et enseignant publiés ; triées par date puis heure (horaires du Ramadan compris)
-    const seances = await appliquerVersionPubliee(chargees, lignes);
+    const publiees = await appliquerVersionPubliee(chargees, lignes);
+    const seances = sansRemplacees ? await retirerRemplacees(publiees) : publiees;
     const [evenements, examens] = await Promise.all([evenementsDesGroupes(ids.map((id) => parId.get(id)).filter(Boolean), debut, fin), examensDesGroupes(ids, debut, fin)]);
 
     return {

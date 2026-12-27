@@ -3,13 +3,15 @@ import { peutFaireAppel } from "../presences/appel.js";
 import { ErreurMetier } from "./enseignements.js";
 import { JOURS_MAX, ajouterJours, dateValide, evenementsDesGroupes, examensDesGroupes, seanceApi } from "./monEmploiDuTemps.js";
 import { seancesDeLEnseignant } from "./seancesDeLEnseignant.js";
+import { retirerRemplacees } from "./seancesRemplacees.js";
 
 /**
  * Emploi du temps de l'enseignant connecté (MOB-02) : la **même forme** que celui de l'étudiant
  * (`/emplois-du-temps/moi`, monEmploiDuTemps.js), pour que l'application l'affiche avec les mêmes
  * composants et la même normalisation (`shared/session.js`), plus un champ `peut_appeler` par séance.
  *
- * La sélection des séances suit le publié et les services affectés à l'enseignant.
+ * La sélection des séances suit le publié et les services affectés à l'enseignant ; une séance
+ * remplacée par une régénération n'y est pas (seancesRemplacees.js).
  * Le droit d'ouvrir l'appel vient de peutFaireAppel.
  */
 
@@ -22,7 +24,7 @@ export const edtEnseignantMobile = async (user, { du, au, aujourdhui }) => {
     if (!dateValide(fin) || fin < debut) throw invalide();
     if ((new Date(fin) - new Date(debut)) / 864e5 > JOURS_MAX) throw new ErreurMetier(`Période trop longue (${JOURS_MAX} jours au plus)`, 400);
 
-    const affectations = await seancesDeLEnseignant({
+    const affectations = await retirerRemplacees(await seancesDeLEnseignant({
         idUser: user.id_user, du: debut, au: fin, coEnseignement: "services",
         include: [
             { model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours", "type_cours", "id_filiere"] },
@@ -43,7 +45,7 @@ export const edtEnseignantMobile = async (user, { du, au, aujourdhui }) => {
                 ],
             },
         ],
-    });
+    }));
 
     const ids = [...new Set(affectations.map((a) => a.id_groupe).filter(Boolean))];
     const groupes = ids.length
