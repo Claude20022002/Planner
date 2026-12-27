@@ -1,35 +1,41 @@
-// Rôle : contenu défilant d'une feuille : il dit à la feuille s'il est tout en haut, pour qu'un glissé vers le bas la ferme au lieu de ne rien faire (essai iPhone du 27 déc.).
+// Rôle : contenu défilant d'une feuille : tiré vers le bas quand il est tout en haut, il la ferme (essai iPhone du 27 déc.).
 import { createContext, useContext, useEffect, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { Platform, ScrollView } from 'react-native';
+import { tireAssez } from './glisser';
 
-/** Référence tenue par la feuille : vrai quand son contenu est en haut, ou ne défile pas */
+/** Donné par la feuille : `enHaut`, référence vraie quand ses propres gestes peuvent prendre le contenu ; `partir`, sa descente */
 export const EnHaut = createContext(null);
 
 /**
- * À la place de ScrollView dans une feuille. Un contenu qui tient dans la feuille ne défile pas : sur
- * iPhone, le défilement prenait le geste et le contenu rebondissait sur place. Le rebond est coupé pour la même raison.
+ * À la place de ScrollView dans une feuille.
+ *  - Le contenu tient dans la feuille : il ne défile pas, et la feuille suit le doigt.
+ *  - Il dépasse, sur iPhone : le défilement natif prend toujours le geste avant la feuille. On lit donc son
+ *    étirement au lâcher : tiré au-delà du haut, la feuille se ferme.
+ *  - Il dépasse, sur Android, où rien ne s'étire : la feuille prend le geste quand le contenu est en haut.
  */
 export default function Defilement({ children, ...props }) {
-  const enHaut = useContext(EnHaut);
+  const feuille = useContext(EnHaut);
   const [cadre, setCadre] = useState(0);
   const [contenu, setContenu] = useState(0);
-  const mesure = cadre > 0 && contenu > 0;
-  const depasse = !mesure || contenu > cadre + 1;
+  const depasse = !(cadre > 0 && contenu > 0) || contenu > cadre + 1;
+  const etirable = depasse && Platform.OS === 'ios';
+  const enHaut = feuille?.enHaut;
   useEffect(() => {
     if (!enHaut) return undefined;
-    if (!depasse) enHaut.current = true;
+    enHaut.current = !etirable;
     return () => { enHaut.current = true; };
-  }, [enHaut, depasse]);
+  }, [enHaut, etirable]);
   return (
     <ScrollView
       {...props}
-      bounces={false}
+      bounces={etirable}
       overScrollMode="never"
       scrollEnabled={depasse}
       scrollEventThrottle={16}
       onLayout={(e) => setCadre(e.nativeEvent.layout.height)}
       onContentSizeChange={(_, hauteur) => setContenu(hauteur)}
-      onScroll={(e) => { if (enHaut) enHaut.current = e.nativeEvent.contentOffset.y <= 1; }}
+      onScroll={(e) => { if (enHaut && !etirable) enHaut.current = e.nativeEvent.contentOffset.y <= 1; }}
+      onScrollEndDrag={(e) => { if (etirable && tireAssez(e.nativeEvent)) feuille?.partir(); }}
     >
       {children}
     </ScrollView>

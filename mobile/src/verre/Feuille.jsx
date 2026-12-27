@@ -58,7 +58,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
   const styleFeuille = useAnimatedStyle(() => ({ transform: [{ translateY: position.value * 700 + glisse.value }] }));
 
   const enHaut = useRef(true);
-  const [gestesContenu, gestes] = useMemo(() => {
+  const [gestesContenu, gestes, contexte] = useMemo(() => {
     const revenir = () => glisse.set(reduire ? 0 : vers(0, DUREE_MS));
     const partir = () => {
       if (reduire) {
@@ -76,7 +76,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
       onPanResponderRelease: (_, geste) => (doitFermer(geste) ? partir() : revenir()),
       onPanResponderTerminate: revenir,
     }).panHandlers;
-    return [suivre(() => enHaut.current), suivre(() => true)];
+    return [suivre(() => enHaut.current), suivre(() => true), { enHaut, partir }];
   }, [fermeture, reduire, position, fond, glisse]);
 
   const nomFermer = t('app.commun.fermer');
@@ -113,7 +113,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
               </View>
             ) : null}
           </View>
-          <EnHaut.Provider value={enHaut}>{children}</EnHaut.Provider>
+          <EnHaut.Provider value={contexte}>{children}</EnHaut.Provider>
         </Bloc>
       </KeyboardAvoidingView>
     </Modal>
