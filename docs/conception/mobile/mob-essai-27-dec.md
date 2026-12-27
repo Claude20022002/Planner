@@ -13,4 +13,10 @@
 
 **Tests** : interligne absent des champs d'une ligne ; reflet présent, absent avec le mouvement réduit ; identifiants présents dans la réponse de l'étudiant et de l'enseignant.
 
-**Hors de ce correctif** : la place de « Déclarer une absence » dans la feuille d'une séance, qui attend l'avis du chef.
+## Feuille d'une séance
+
+**Validé par le chef** le 27 décembre, après comparaison des deux actions : « Demander un report » passe en tête de la feuille, et « Déclarer une absence » en sort. Le report vise la séance touchée ; l'absence bloque la journée entière.
+
+- L'absence reste dans Mon service, onglet Disponibilités (#694), avec ses dates et son motif. **Cette PR se fusionne donc après #694**, sinon l'absence n'est plus déclarable sur le téléphone.
+- Une seule action pleine : l'appel le jour même, sinon le report.
+- Une séance annulée dont la classe est inconnue n'offre rien : la feuille le dit au lieu de rester vide.
