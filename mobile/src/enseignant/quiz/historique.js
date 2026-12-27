@@ -18,6 +18,17 @@ export const rangerPassations = (passations, quiz, classes) => {
   return { enCours: lignes.filter(estOuverte), donnes: lignes.filter((p) => !estOuverte(p)) };
 };
 
+/**
+ * Ce qui concerne un groupe : ses quiz en cours, ceux qu'il a déjà reçus, et `quiz`, la banque sans ces deux-là,
+ * pour qu'un quiz ne soit jamais listé deux fois sur l'écran d'une classe.
+ */
+export const deLaClasse = ({ quiz = [], enCours, donnes }, idGroupe) => {
+  const siens = (p) => String(p.id_groupe) === String(idGroupe);
+  const classe = { enCours: enCours.filter(siens), donnes: donnes.filter(siens) };
+  const recus = new Set([...classe.enCours, ...classe.donnes].map((p) => p.id_questionnaire));
+  return { ...classe, quiz: quiz.filter((q) => !recus.has(q.id_questionnaire)) };
+};
+
 /** Écran d'une passation : le pilotage tant qu'un direct est ouvert, sinon ses copies et ses résultats. */
 export const cheminPassation = (passation) => (estDirect(passation) ? `/direct/quiz/${passation.id_session}` : `/quiz-enseignant/passation/${passation.id_session}`);
 

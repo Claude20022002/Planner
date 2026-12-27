@@ -2,13 +2,13 @@
 
 - **Fonction** : COU-02, mise en service des devoirs avec fichier.
 - **Demande** : le chef, 27 déc. : ouvrir les devoirs dans la vraie application, dans une PR à part **qu'il fusionne lui-même**.
-- **Base** : #716 (`bb7915e45`), qui contient #712. À fusionner après elles.
+- **Base** : #716, puis #720 (plus de bouton « Créer ») et #721 (suivi des rendus), fusionnées dans cette branche. À fusionner après elles.
 
 ## Fait
 
 - `shared/fonctions.js` : `DEVOIRS_FICHIER_ACTIFS` vaut `true`, pour le site et l'application.
 - `backend/.env.example` et `.env.docker.example` : la variable du serveur, ce qu'elle ouvre et ce qu'elle demande.
-- Trois tests supposaient les devoirs fermés : deux attendent maintenant la ligne « Devoirs » et l'action « Un devoir », le troisième simule la fermeture.
+- Deux tests supposaient les devoirs fermés : la page d'une classe attend maintenant la ligne « Devoirs », l'autre simule la fermeture.
 - `docker-compose.yml` ne change pas : la variable passe par le fichier d'environnement du serveur.
 
 ## Vérifié
@@ -32,5 +32,5 @@
 ```text
 Tu reprends COU-02, ouverture des devoirs, sur feat/cou-02-ouvrir-devoirs, dossier ..\travaux-planner\cou-02-ouvrir-devoirs.
 Lis AGENTS.md, docs/conception/espace-de-cours/cou-02-devoirs.md (§ 4.7) et cette fiche.
-Fait : drapeau, modèles d'environnement, tests, documents. Reste : CI, puis fusion par le chef seul, après #712 et #716.
+Fait : drapeau, modèles d'environnement, tests, documents. Reste : CI, puis fusion par le chef seul, après #712, #716, #720 et #721.
 ```

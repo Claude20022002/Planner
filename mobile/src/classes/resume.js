@@ -2,6 +2,7 @@
 import { chargerFilsQuestions } from '../api/donnees';
 import { statistiques } from '../enseignant/formulaires/api';
 import { lireDroitsQuestions } from '../enseignant/questions/api';
+import { deLaClasse, rangerPassations } from '../enseignant/quiz/historique';
 
 /** La plus récente de ces dates ISO, ou null */
 export const plusRecente = (dates) => (dates ?? []).filter(Boolean).map(String).sort().at(-1) ?? null;
@@ -36,6 +37,12 @@ export const resumerQuestions = async (idCours, idGroupe) => {
     // Les droits sont là, le compte non : la ligne reste, sans nombre
     return { total: null, attente: null };
   }
+};
+
+/** Quiz donnés à ce groupe : combien, et combien sont ouverts. */
+export const resumerQuiz = (passations, idGroupe) => {
+  const { enCours, donnes } = deLaClasse(rangerPassations(passations), idGroupe);
+  return { nombre: enCours.length + donnes.length, ouverts: enCours.length };
 };
 
 /** Sondages de la classe : null si l'école les a fermés ou si la classe n'est pas à cet enseignant. */

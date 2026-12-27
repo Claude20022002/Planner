@@ -40,7 +40,7 @@ const listeEnseignant = async (user) => {
         limit: 50,
     });
     const rendus = devoirs.length
-        ? await DevoirRendu.findAll({ where: { id_devoir: devoirs.map((d) => d.id_devoir) }, attributes: ["id_devoir", "note"] })
+        ? await DevoirRendu.findAll({ where: { id_devoir: devoirs.map((d) => d.id_devoir) }, attributes: ["id_devoir", "note", "en_retard"] })
         : [];
     return devoirs.map((d) => {
         const copies = rendus.filter((r) => r.id_devoir === d.id_devoir);
@@ -49,6 +49,7 @@ const listeEnseignant = async (user) => {
             ...enTete(d),
             donne_le: d.createdAt,
             rendus: copies.length,
+            retards: copies.filter((r) => r.en_retard).length,
             moyenne: notes.length ? Math.round((100 * notes.reduce((a, b) => a + b, 0)) / notes.length) / 100 : null,
         };
     });

@@ -1,4 +1,4 @@
-// Rôle : copies d'un devoir (MOB-16, lot 5b) : une ligne par étudiant visé avec son état et sa note ; « Ouvrir la copie » avec son poids, dans l'aperçu commun depuis le dossier isolé (jamais dans le navigateur) ; « Noter la copie », rendu papier compris ; reçu de la note.
+// Rôle : copies d'un devoir (MOB-16, lot 5b) : combien ont rendu et combien en retard, puis une ligne par étudiant visé avec le moment de sa remise et sa note ; « Ouvrir la copie » avec son poids, dans l'aperçu commun depuis le dossier isolé (jamais dans le navigateur) ; « Noter la copie », rendu papier compris ; reçu de la note.
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -8,7 +8,8 @@ import Appui from '../../ui/Appui';
 import { annoncer } from '../../ui/annoncer';
 import { formaterPoids } from '../../apercu/signatures';
 import { routeApercuCopie } from './fichiers';
-import { copiesRecues, etatCopie, noteEcrite, trierCopies } from './etats';
+import { direRendu } from '../../devoir/remise';
+import { bilanCopies, direBilan, etatCopie, noteEcrite, trierCopies } from './etats';
 import NoterCopie from './NoterCopie';
 
 const nomDe = (c) => [c.prenom, c.nom].filter(Boolean).join(' ');
@@ -27,7 +28,7 @@ function Bouton({ libelle, onPress, principal = false }) {
 }
 
 /** `onNotee` : relire la fiche après une note publiée. */
-export default function Copies({ idDevoir, copies, onNotee }) {
+export default function Copies({ idDevoir, dateLimite, copies, onNotee }) {
   const { t, i18n } = useTranslation();
   const [ouverte, setOuverte] = useState(null);
   const [recu, setRecu] = useState('');
@@ -46,7 +47,7 @@ export default function Copies({ idDevoir, copies, onNotee }) {
   return (
     <View className="gap-3">
       <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.devoirsEnseignant.copies')}</Text>
-      {!copiesRecues(copies) ? <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.aucuneCopie')}</Text> : null}
+      <Text className="font-texte text-base text-lettre">{direBilan(bilanCopies(copies), t)}</Text>
       {recu ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
       {trierCopies(copies).map((c) => {
         const etat = etatCopie(c);
@@ -56,7 +57,7 @@ export default function Copies({ idDevoir, copies, onNotee }) {
           <View key={c.id_user} className="gap-2 rounded-commande border border-filet p-3">
             <Text className="font-demi text-base text-lettre">{nomDe(c)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">
-              {[t(`app.devoirsEnseignant.etats.${etat}`), c.fichier ? null : t('app.devoirsEnseignant.sansFichier'), note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, i18n.language) }) : null].filter(Boolean).join(', ')}
+              {[c.rendu?.rendu_le && etat !== 'nonRendu' ? direRendu(c.rendu, dateLimite, t, i18n.language) : t(`app.devoirsEnseignant.etats.${etat}`), c.fichier ? null : t('app.devoirsEnseignant.sansFichier'), note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, i18n.language) }) : null].filter(Boolean).join(', ')}
             </Text>
             {c.rendu?.commentaire ? <Text className="font-texte text-sm text-lettre">{c.rendu.commentaire}</Text> : null}
             {ouverte === c.id_user ? (

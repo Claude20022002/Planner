@@ -304,3 +304,34 @@ Retour arrière : flag `false` ; domaine MinIO inutilisé.
 - Antivirus produit.
 - COU-03 commentaires, COU-06 export.
 - `suivi.md` / `decisions.md` (coordinateur).
+
+## 12. Avenant du 27 décembre : suivi des rendus et règle de retard
+
+Demande du chef, le 27 décembre, après l'essai sur son iPhone : « Il faut que le prof voie le nombre d'étudiants qui déposent, mettre des conditions ou une règle en cas de dépôt tardif, et l'étudiant doit savoir quand un rapport ou devoir est remis, sinon en retard. »
+
+### 12.1 Lot 1 : le suivi (sans migration ni donnée nouvelle)
+
+Visé par la coordination de Cursor, par délégation, dans la direction donnée par le chef.
+
+- **Enseignant.** Chaque devoir de la classe dit « 3 copies rendues sur 22, dont 1 en retard ». La fiche du devoir porte le même compte, puis, pour chaque étudiant, le moment de la remise : « Rendu le 26 déc., 14 h, à temps » ou « en retard de 2 jours ».
+- **Étudiant.** Son devoir dit toujours où il en est : à rendre avant telle date ; en retard, avec ce qui reste possible ; rendu à temps ; rendu en retard, et de combien. Après la date limite, l'écran prévient qu'un remplacement sera marqué en retard. Le bouton devient « Remplacer ma copie » une fois la copie arrivée. Le commentaire de l'enseignant s'affiche avec la note.
+- **Serveur.** La liste de l'enseignant ajoute `retards`, le nombre de copies en retard. L'heure du serveur fait foi, comme aujourd'hui.
+
+### 12.2 Lot 2 : la règle de retard (migration : plan à valider par le chef)
+
+Aujourd'hui, une copie tardive est toujours acceptée et marquée en retard (question 5). L'enseignant pourrait choisir la règle en donnant le devoir.
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 20 | Quelles règles ? | Trois choix : **accepter en retard**, marqué (par défaut, comme aujourd'hui) ; **accepter jusqu'à une seconde date**, marqué, puis fermé ; **fermer à la date limite**. | | oui |
+| 21 | Une pénalité sur la note ? | **Aucun retrait automatique.** L'enseignant voit le retard à côté de la copie et décide de la note. | | oui |
+| 22 | Changer la règle ou la date après la publication ? | Oui, **pour donner plus de temps seulement**. Les étudiants reçoivent une notification. | | oui |
+| 23 | Un délai pour un seul étudiant (malade, panne) ? | Oui, depuis sa ligne dans la fiche du devoir : « Accorder un délai », avec une date. Sans motif écrit : c'est une donnée personnelle dont on n'a pas besoin. | | oui |
+| 24 | Un envoi commencé avant la fermeture et arrivé après ? | **Cinq minutes de tolérance** à la fermeture, pour une connexion lente. La copie reste marquée en retard. | | non |
+
+- **Écran de l'enseignant** : sous la date limite, « Après la date limite », trois choix ; la seconde date ne paraît que pour le deuxième.
+- **Écran de l'étudiant** : la règle est écrite avant l'échéance (« Dépôt possible jusqu'au 6 janv., marqué en retard » ou « Aucun dépôt après cette date »). Fermé, le bouton disparaît et l'écran dit pourquoi.
+- **Données** : sur `Devoirs`, `regle_retard` (`accepter`, `delai`, `fermer`, défaut `accepter`) et `date_fermeture` (nulle) ; une table des délais accordés (devoir, étudiant, date). Les devoirs existants gardent la règle d'aujourd'hui. Migration réversible, numéro à réserver auprès de la coordination.
+- **Serveur** : le contrôle se fait au dépôt, avant de ranger le fichier ; un refus répond 409 avec le code `DEPOT_FERME`. Le délai accordé se supprime avec le compte de l'étudiant.
+- **Site** : même choix dans le formulaire du devoir et même refus côté étudiant.
+- **Tests** : les trois règles avant, pendant et après ; la tolérance ; un délai accordé à un étudiant n'ouvre rien aux autres ; un étudiant ne lit pas le délai d'un autre ; un devoir d'avant la migration.

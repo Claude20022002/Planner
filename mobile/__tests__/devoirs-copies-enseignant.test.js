@@ -89,18 +89,18 @@ describe('règles des copies', () => {
 });
 
 describe('fiche du devoir : copies', () => {
-  test('chaque étudiant avec son état, sa note et le poids de sa copie', async () => {
+  test('combien ont rendu, sur combien, et combien en retard ; chaque étudiant avec le moment de sa remise, sa note et le poids de sa copie', async () => {
     const texte = texteEcrit(await ouvrir());
-    expect(texte).toContain(`${TX.etats.rendu}`);
-    expect(texte).toContain(`${TX.etats.retard}, 15,5 / 20`);
+    expect(texte).toContain('2 copies rendues sur 3, dont 1 en retard');
+    expect(texte).toMatch(/Rendu le 10 janv\., [^,]+, à temps/);
+    expect(texte).toMatch(/Rendu le 16 janv\., [^,]+, en retard de 12 heures, 15,5 \/ 20/);
     expect(texte).toContain(`${TX.etats.nonRendu}, ${TX.sansFichier}`);
     expect(texte).toContain('Télécharger (1,0 Mo)');
-    expect(texte).not.toContain(TX.aucuneCopie);
   });
 
   test('aucune copie reçue, puis aucun étudiant', async () => {
     detail = { ...detail, copies: [BRUNO] };
-    expect(texteEcrit(await ouvrir())).toContain(TX.aucuneCopie);
+    expect(texteEcrit(await ouvrir())).toContain('0 copie rendue sur 1');
     detail = { ...detail, copies: [] };
     expect(texteEcrit(await ouvrir())).toContain(TX.aucunEtudiant);
   });

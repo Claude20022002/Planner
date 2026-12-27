@@ -7,11 +7,11 @@ const UN_AN_MS = 365 * 24 * 3600 * 1000;
 
 const deux = (n) => String(n).padStart(2, '0');
 
-/** 00:00, 00:30… 23:30, puis 23:59 (le défaut : jusqu'au bout de la journée). */
-export const HEURES = [
-  ...Array.from({ length: 48 }, (_, i) => `${deux(Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`),
-  HEURE_PAR_DEFAUT,
-];
+const DEMI_HEURES = Array.from({ length: 48 }, (_, i) => `${deux(Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`);
+const MATIN = DEMI_HEURES.indexOf('08:00');
+
+/** 23:59 d'abord (le défaut : jusqu'au bout de la journée), puis de 08:00 à 23:30, et la nuit en dernier : la liste défile. */
+export const HEURES = [HEURE_PAR_DEFAUT, ...DEMI_HEURES.slice(MATIN), ...DEMI_HEURES.slice(0, MATIN)];
 
 /**
  * Échéance choisie : `{ instant }` (Date réelle), ou `{ erreur }` : 'dateRequise', 'datePassee', 'dateLoin'.

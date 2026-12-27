@@ -62,6 +62,17 @@ Le chef veut que chaque action vise directement une classe. Il a proposé un men
 - **Quiz reste une application** : le prof y garde ses quiz et les relance dans plusieurs classes. Depuis une classe, « Un quiz » propose d'en écrire un ou d'en prendre un déjà prêt, et « Donner aux étudiants » a cette classe cochée.
 - `/formulaires` renvoie vers « Mes classes » ; `/formulaires/[classe]` reste.
 
+### Avenant du 27 déc. : une seule place pour chaque action, plus de bouton « Créer »
+
+Décision du chef, le 27 décembre, après l'essai sur son iPhone : « Si toutes les options sont déjà présentes, le bouton Créer devient comme une redondance d'appel à l'action et il ne faut pas de redondance sur les écrans chez le prof. […] simplifier l'utilisation, et placer les éléments aux endroits où ils doivent être placés. » Cet avenant remplace « + Créer » de l'avenant du 26 décembre.
+
+- **Page d'une classe** : plus de bouton ni de feuille « Créer ». Une ligne par partie, et l'action d'ajout est dans la partie. Le nombre d'étudiants n'est écrit que sur sa ligne.
+- **Ligne « Quiz »** : elle manquait, le quiz n'était accessible que par « Créer ». Elle dit combien de quiz la classe a reçus et combien sont en cours.
+- **Quiz ouvert depuis une classe** : ce que cette classe fait en ce moment, ce qu'elle a déjà reçu (« Relancer »), puis les autres quiz prêts. Un quiz n'est jamais listé deux fois.
+- **Supports** : un seul bouton à la fois. « Ajouter un support » laisse sa place au choix du fichier ou du lien ; une classe sans section propose seulement de les créer. « Annuler » referme.
+- **Devoir** : l'énoncé suit la consigne, dont il est la suite ; la date et l'heure viennent après. 23:59 est la première heure proposée, puis la journée à partir de 8 h ; les heures de nuit sont à la fin. « Annuler » referme.
+- **Règle pour tout écran du prof** : une action a une seule place, celle de l'objet qu'elle concerne. « Écrire au groupe », dans une séance, reste : c'est un autre écran, et il ouvre la même saisie.
+
 ### Avenant du 27 déc. : l'éditeur comme Google Forms, tous les types, suivi animé
 
 Demande du chef, le 27 décembre, capture de Google Forms à l'appui : « Sur les quiz on ne peut pas rajouter d'autre question d'autre forme. Je veux vraiment un Google Form. […] et avec système de suivi des réponses animé et interactif comme Wooclap. » Cet avenant remplace la réponse 5 (quatre types) et complète le § 4.2. Visé par la coordination de Cursor, par délégation : fonction M, sans migration, sans donnée nouvelle, dans la direction que le chef a donnée.
@@ -223,7 +234,7 @@ Aucune table ni colonne dans les lots A à D. Le lot E lit les tables de QJE-14c
 
 - Applications : deux tuiles dans « Enseigner », pas de Formulaires, aucun logo en double entre deux tuiles (test sur toute la liste).
 - Régression : la page d'une classe n'a plus de barre qui défile ; à 320 dp et à 200 %, aucune ligne n'en recouvre une autre.
-- « + Créer » : la classe suit jusqu'à l'envoi ; une fonction éteinte n'a pas de ligne ; ordre de lecture et fermeture au lecteur d'écran ; `/formulaires` renvoie vers « Mes classes ».
+- Page d'une classe : aucun bouton « Créer » ; une fonction éteinte n'a pas de ligne ; ligne « Quiz » ; la classe suit jusqu'à « Donner aux étudiants » ; `/formulaires` renvoie vers « Mes classes ».
 - Quiz : créer, dupliquer, supprimer, marquer la bonne réponse au toucher et au lecteur d'écran, envoi refusé puis repris, une et deux classes, direct avec une seule classe, quiz non relu refusé.
 - Relance : même classe et même mode proposés, nouveau code, anciens résultats intacts, quiz archivé sans « Relancer », quiz modifié depuis, questions de l'IA non relues refusées.
 - Anciennes adresses : `/direct`, `partie=fil`, `partie=annonces&ecrire=1`, partie de jeu en cours.

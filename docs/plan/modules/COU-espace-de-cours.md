@@ -60,6 +60,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
   - un fichier interdit est refusé ;
   - un étudiant ne voit que son rendu ;
   - le rendu tardif est marqué ;
+  - l'enseignant voit combien d'étudiants ont rendu et combien en retard, l'étudiant quand il a rendu et de combien il est en retard (avenant du 27 déc., lot 1, au téléphone) ;
   - un parcours complet le prouve.
 - **COU-04**. Un étudiant autorisé pose une question, un enseignant affecté répond et la classe retrouve le fil sur téléphone. Le responsable de filière traite le signalement en privé. Les tests couvrent aussi un groupe frère, une autre école et la reprise après une coupure. Le partage de questions de quiz entre enseignants relève de QUI.
 - **COU-05** : le « vu » d'un support ne s'affiche qu'à l'enseignant de la classe, jamais aux autres élèves. L'accusé de lecture d'une annonce est déjà livré. La liste des lecteurs est réservée à l'auteur. COU-12 ne reprend pas COU-05.
