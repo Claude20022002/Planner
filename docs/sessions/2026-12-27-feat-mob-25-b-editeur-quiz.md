@@ -12,11 +12,14 @@
 - Suivi du direct sur le téléphone du prof : barres, nuage, classement et compteurs animés. `GET /api/quiz-direct/:id?suivi=1` donne la répartition avant la correction, sans nom ni bonne réponse, à l'auteur seul.
 - Un type qui ne se pose pas en direct (association, texte à trous, réponse rédigée) bloque « En direct », avec la raison.
 
+- **Retour du chef, 27 déc.** : le clavier gênait l'ajout de questions. La barre « Question » monte au-dessus du clavier, avec « Fermer le clavier » ; le champ en cours reste visible ; une carte incomplète dit pourquoi dans la barre (`formulaire/useClavier.js`, `editeur/PiedQuestions.jsx`). Les écrans d'une classe suivent aussi le clavier.
+
 ## Vérifié
 
 - Suites mobiles touchées vertes ; ESLint sans erreur après `d1b8f725`.
 - Par l'API de l'essai : création, copie, ordre, direct complet ; la vue projetée ne contient pas la répartition.
-- **Non fait** : écrans vus sur un vrai téléphone ; `quizDirect.test.js` joué en local (laissé à la CI).
+- Après le correctif du clavier : suite mobile entière verte (214 suites, 1 699 tests), ESLint sans erreur, neutralité vérifiée.
+- **Non fait** : clavier et écrans vus sur un vrai téléphone ; `quizDirect.test.js` joué en local (laissé à la CI).
 
 ## À savoir
 
