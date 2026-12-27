@@ -51,7 +51,8 @@ test('le formulaire vide est « disponible » pour un vacataire, « indisponible
 });
 
 test('contrôles du site seulement : créneau, dates, fin au plus tôt le début', () => {
-  expect(erreursDeclaration({ id_creneau: null, date_debut: '', date_fin: '' })).toEqual({ creneau: 'creneauRequis', debut: 'dateRequise', fin: 'dateRequise' });
+  expect(erreursDeclaration({ jour: 'lundi', id_creneau: null, date_debut: '2027-01-05', date_fin: '2027-01-05' })).toEqual({ creneau: 'heureRequise' });
+  expect(erreursDeclaration({ id_creneau: null, date_debut: '', date_fin: '' })).toEqual({ creneau: 'jourRequis', debut: 'dateRequise', fin: 'dateRequise' });
   expect(erreursDeclaration({ id_creneau: 2, date_debut: '2027-01-10', date_fin: '2027-01-05' })).toEqual({ fin: 'finAvantDebut' });
   expect(erreursDeclaration({ id_creneau: 2, date_debut: '2027-01-05', date_fin: '2027-01-05' })).toEqual({});
 });

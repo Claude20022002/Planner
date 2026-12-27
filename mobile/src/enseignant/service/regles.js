@@ -56,6 +56,7 @@ export const periodeProposee = (annees, jour) => {
 
 /** Le formulaire vide : disponible par défaut pour un vacataire (opt-in), indisponible sinon (comme le site). */
 export const declarationVide = (statut, periode) => ({
+  jour: '',
   id_creneau: null,
   date_debut: periode?.date_debut ?? '',
   date_fin: periode?.date_fin ?? '',
@@ -64,10 +65,10 @@ export const declarationVide = (statut, periode) => ({
   raison_indisponibilite: '',
 });
 
-/** Contrôles du site, pas plus : créneau choisi, dates remplies, fin au plus tôt le début. Renvoie les clés d'erreur par champ. */
+/** Contrôles du site, pas plus : créneau choisi (le jour, puis l'heure), dates remplies, fin au plus tôt le début. Renvoie les clés d'erreur par champ. */
 export const erreursDeclaration = (f) => {
   const erreurs = {};
-  if (!f?.id_creneau) erreurs.creneau = 'creneauRequis';
+  if (!f?.id_creneau) erreurs.creneau = f?.jour ? 'heureRequise' : 'jourRequis';
   if (!f?.date_debut) erreurs.debut = 'dateRequise';
   if (!f?.date_fin) erreurs.fin = 'dateRequise';
   else if (f?.date_debut && f.date_fin < f.date_debut) erreurs.fin = 'finAvantDebut';

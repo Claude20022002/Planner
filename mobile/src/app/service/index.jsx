@@ -84,11 +84,10 @@ export default function MonService() {
                 langue={langue}
                 coupe={coupe}
                 onAjouter={() => { if (!coupe) router.push('/service/disponibilite'); }}
-                onAbsence={() => router.push('/service/absence')}
                 onRecharger={charger}
               />
             ) : null}
-            {partie === 'reports' ? <PartieReports demandes={donnees.reports} tx={tx} langue={langue} /> : null}
+            {partie === 'reports' ? <PartieReports demandes={donnees.reports} tx={tx} langue={langue} onAbsence={() => router.push('/service/absence')} /> : null}
           </ScrollView>
         </>
       ) : null}
