@@ -142,10 +142,16 @@ jobs:
       - name: Tests d'intégration (API + MySQL)
         # Trois lots, chacun dans son propre processus : un seul processus accumulait la mémoire
         # d'une suite à l'autre jusqu'à l'arrêt 134 (« heap out of memory », 7 déc.), même à 4 Go
+        # Les trois lots tournent toujours : un échec du lot 1 ne cache plus ceux des lots 2 et 3
         run: |
+          echecs=""
           for lot in 1 2 3; do
-            npm run test:integration -- --shard=$lot/3
+            npm run test:integration -- --shard=$lot/3 || echecs="$echecs $lot"
           done
+          if [ -n "$echecs" ]; then
+            echo "::error::Lots d'intégration en échec :$echecs"
+            exit 1
+          fi
         env:
           APP_TIMEZONE: UTC
           DB_HOST: 127.0.0.1
