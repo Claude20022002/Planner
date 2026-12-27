@@ -1,5 +1,5 @@
 // Rôle : feuille glissée du bas, en verre, sur un fond flouté ; elle se ferme par son bouton « Fermer », en la glissant vers le bas, en touchant le fond ou par le retour d'Android.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { COURBE, DUREE_LENTE_MS, DUREE_MS } from '../ui/mouvement';
 import { FondFlou, Verre } from './Verre';
 import { EnHaut } from './Defilement';
 import { creerFermeture } from './fermeture';
-import { commence, doitFermer } from './glisser';
+import { commence, creerPrise, doitFermer } from './glisser';
 
 // Animated.View passe par NativeWind (cssInterop, ui/FournisseurUi.jsx), qui perd le style fixe mêlé au style
 // animé (barre d'onglets, essai du 9 déc.) : la feuille et son fond utilisent un composant animé propre au fichier.
@@ -57,7 +57,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
   const styleFond = useAnimatedStyle(() => ({ opacity: fond.value }));
   const styleFeuille = useAnimatedStyle(() => ({ transform: [{ translateY: position.value * 700 + glisse.value }] }));
 
-  const enHaut = useRef(true);
+  const [prise] = useState(creerPrise);
   const [gestesContenu, gestes, contexte] = useMemo(() => {
     const revenir = () => glisse.set(reduire ? 0 : vers(0, DUREE_MS));
     const partir = () => {
@@ -76,8 +76,8 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
       onPanResponderRelease: (_, geste) => (doitFermer(geste) ? partir() : revenir()),
       onPanResponderTerminate: revenir,
     }).panHandlers;
-    return [suivre(() => enHaut.current), suivre(() => true), { enHaut, partir }];
-  }, [fermeture, reduire, position, fond, glisse]);
+    return [suivre(prise.libre), suivre(() => true), { prise, partir }];
+  }, [prise, fermeture, reduire, position, fond, glisse]);
 
   const nomFermer = t('app.commun.fermer');
   // Avec un titre, « Fermer » est écrit : le fond n'a pas à le répéter au lecteur d'écran
