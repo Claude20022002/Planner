@@ -23,11 +23,24 @@ Donner à un quiz en direct un historique et des résultats, et empêcher de l'e
 
 ## Vérifié
 
-**Aucun test n'a été exécuté.** Le poste avait 0,95 Go de mémoire libre, pour un seuil de 1,5 Go. Les commits ont été faits à la demande de la coordination, pour ne pas perdre le travail.
+Mis à jour le 27 décembre. La PR #710 est en brouillon ; la CI est entièrement verte à `c7efc1960`.
 
-- Passés : `node --check` sur les fichiers JavaScript du serveur, leurs tests et le parcours, et le contrôle des données sensibles au commit.
-- Pas faits : Jest (unitaires et intégration), tests du site, ESLint, compilation du site, vue à l'écran.
-- Les défauts sont lus dans le code. Aucun test de régression n'a encore été vu en échec sans le correctif.
+| Contrôle | Résultat |
+|---|---|
+| Tests unitaires du serveur (CI) | 2117 sur 2117, dont `participationsQuiz` et `resultatsDirect` |
+| MySQL (CI) | `quizDirectSuppression`, `quizDirectHistorique`, `quizDirect`, `studioQuiz` verts |
+| Site (CI) | 586 sur 586, lint et compilation verts |
+| Parcours (CI) | 217 passés, 3 ignorés ; `quizDirect.spec.cjs` passe avec l'étape ajoutée, en français |
+| Régression, sur le poste | avec les anciens `sessions.js` et `questionnaires.js`, 13 tests unitaires sur 17 échouent |
+| Relecture par la coordination | aucun défaut bloquant ; `passationDirect.test.js` 7 sur 7 |
+
+### Non vérifié
+
+- Les tests MySQL n'ont pas été vus en échec sans le correctif.
+- Les 13 échecs n'ont pas été détaillés test par test, faute de mémoire.
+- Aucune vue à l'écran en français ni en arabe ; poids de la page et de la réponse pour 20 questions non mesurés.
+- Les textes arabes du bloc `studio.direct` ne sont pas relus. La coordination l'a demandé au chef.
+- La fusion de `main` n'est pas faite. Essai à blanc le 27 décembre sur `70321d09b` : aucun conflit.
 
 ## Écarts avec le plan
 
@@ -43,22 +56,23 @@ Donner à un quiz en direct un historique et des résultats, et empêcher de l'e
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé, à vérifier
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé et relu, CI verte (#710, brouillon) ; vue à l'écran et relecture de l'arabe attendues
 - Signalé, hors du lot : `desactivation/regles.js` ne compte pas les réponses en direct ; `modifierSession` accepte de rouvrir un direct terminé ; ces deux écrans du site n'ont pas d'arabe hors du bloc `studio.direct`.
 - Jonctions à enlever avant `git worktree remove` : `backend\node_modules` et `frontend\node_modules`, vers `adm-01d-navigation`.
 
 ## Reste à faire, dans l'ordre
 
-1. Lire la CI, corriger ce qu'elle trouve.
-2. Dès 1,5 Go libre : voir les tests de régression échouer sans le correctif, puis passer ; ESLint du serveur et du site.
-3. Vue à l'écran en français et en arabe, au signal ; mesurer le poids de la page et de la réponse pour 20 questions, et l'écrire dans la PR.
-4. Le téléphone, après la fusion de MOB-25 lot A.
+1. Au signal, fusionner `main`, puis relancer les tests ciblés. #710 fusionne avant #709 (QJE-14c), qui reprend `participations.js`.
+2. Au signal, vue à l'écran en français et en arabe, et poids pour 20 questions, à écrire dans la PR.
+3. Corriger les textes arabes d'après la relecture du chef.
+4. Le téléphone, après la fusion de MOB-25 lot A : un plan court d'abord.
 
 ## Commandes pour le chef de projet
 
+La branche est poussée et la PR ouverte. Le commit de cette mise à jour est local :
+
 ```powershell
-git -C "..\travaux-planner\qje-19-1a-historique-direct" push -u origin feat/qje-19-1a-historique-direct
-gh pr create --draft --base main --head feat/qje-19-1a-historique-direct --title "QJE-19 lot 1a : historique et résultats d'un quiz en direct" --fill
+git -C "..\travaux-planner\qje-19-1a-historique-direct" push origin feat/qje-19-1a-historique-direct
 ```
 
 ## Prompt de reprise
@@ -69,8 +83,8 @@ feat/qje-19-1a-historique-direct, dans le dossier ..\travaux-planner\qje-19-1a-h
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-19-1a-historique-direct.md et cette fiche
 (docs/sessions/2026-12-26-feat-qje-19-1a-historique-direct.md).
-Fait : garde de suppression (7ba75b36e), historique et résultats (5b458ed54). Aucun test exécuté sur le poste.
-Reste : la CI, les tests de régression vus en échec, ESLint, la vue à l'écran au signal, le poids mesuré.
+Fait : garde de suppression (7ba75b36e), historique et résultats (5b458ed54). PR #710 en brouillon, CI verte à c7efc1960.
+Reste : fusion de main au signal, vue à l'écran en français et en arabe, poids pour 20 questions, relecture de l'arabe.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
