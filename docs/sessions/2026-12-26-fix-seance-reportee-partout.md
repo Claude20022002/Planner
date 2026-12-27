@@ -42,6 +42,10 @@ Passent : construction du site, mobile, solveur, sécurité ; les tests unitaire
 
 Le job s'est arrêté au premier lot d'intégration en échec : **les lots 2 et 3 n'ont pas tourné**. Relus sans trouver d'autre collision d'avis ni d'ancien texte attendu : `accessControl`, `desactivation`, `imprevus`, `horairesSaisonniersTraitement`, `push`, `reportPlusTard`, `agenda`, `appelApresCoup`, `monEdt`.
 
+### CI, second passage (`649388471`)
+
+Entièrement verte : trois lots d'intégration, mobile, vitrine et parcours compris (parcours du premier passage : 217 passés, 3 ignorés, d'après la coordination). #701 est fusionnée depuis le 27 déc. Fusion simulée avec `origin/main` à `70321d09b` : aucun conflit.
+
 ## Questions
 
 | N° | Question | Réponse | État |
@@ -54,14 +58,14 @@ Le job s'est arrêté au premier lot d'intégration en échec : **les lots 2 et 
 
 ## État laissé
 
-- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, #711 en brouillon, second passage de la CI à lire.
+- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, #711 en brouillon, CI verte à `649388471`, écrans à regarder avant la fusion.
 - Les notifications déjà envoyées gardent « Séance annulée » : seules les nouvelles changent.
 
 ## Reste à faire, dans l'ordre
 
-1. Pousser ce commit et lire la CI, lots 2 et 3 d'intégration compris ; fusionner après #701.
-2. Regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre.
-3. Après les deux fusions, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
+1. Au signal de la coordination (poste libre) : regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre. Aucun push avant ce signal.
+2. Fusionner #711 (coordination), une fois le gel de `main` levé.
+3. Après cette fusion, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
 
 ## Commandes pour le chef de projet
 
@@ -78,7 +82,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/planning/seance-reportee-partout.md et cette fiche
 (docs/sessions/2026-12-26-fix-seance-reportee-partout.md).
 Fait : textes, aspect gris, tests écrits, catalogue du moteur, deux échecs du premier passage de la CI corrigés (#711).
-Reste : lire la CI et corriger ce qu'elle montre (aucun test n'a tourné sur le poste), puis regarder les écrans.
+CI verte à 649388471. Reste : regarder les écrans en clair et en sombre, au signal de la coordination, puis la fusion par elle.
 Questions en attente : relecture de l'arabe du studio.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
