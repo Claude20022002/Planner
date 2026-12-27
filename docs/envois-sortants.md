@@ -102,7 +102,7 @@ Ces envois partent du navigateur ou du téléphone de la personne, pas du serveu
 
 | Envoi | Destinataire | Données | Quand | Code |
 |---|---|---|---|---|
-| Inscription aux notifications | Expo | le jeton du téléphone, l'identifiant du projet | à la connexion dans l'application, si la personne accepte les notifications | `mobile/src/push.js` |
+| Inscription aux notifications | Expo | le jeton du téléphone, l'identifiant du projet | Dans une construction qui active le push, après acceptation sur le téléphone. La garde MOB-19 coupe l'inscription de Planner dans les profils Android `production` et iOS `development`. | `mobile/src/push.js`, `mobile/eas.json` |
 | Bouton « Google Agenda » | Google | l'**adresse secrète** de l'agenda personnel ; Google lit ensuite l'emploi du temps de la personne, et ses mises à jour | **seulement si** la personne clique | `frontend/src/components/agenda/AbonnementAgenda.jsx` |
 
 Le site ne charge aucun script, aucune police ni aucune image d'un autre domaine.

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Linking, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { desinscrireDesNotifications, etatAutorisation, inscrireAuxNotifications, notificationsActives } from '../push';
+import { desinscrireDesNotifications, etatAutorisation, inscrireAuxNotifications, notificationsActives, pushActive } from '../push';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
@@ -11,6 +11,15 @@ const lireEtat = async () => ({ inscrit: await notificationsActives(), autorisat
 
 /** `children` : les autres lignes du groupe (déclarer un téléphone) */
 export default function GroupeAlertes({ children }) {
+  return (
+    <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+      {pushActive ? <ReglagePush /> : null}
+      {children}
+    </View>
+  );
+}
+
+function ReglagePush() {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const [etat, setEtat] = useState({ inscrit: false, autorisation: null });
@@ -49,7 +58,7 @@ export default function GroupeAlertes({ children }) {
   const coupees = etat.autorisation === 'refusee';
 
   return (
-    <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
+    <>
       <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.alertes')}</Text>
       <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
         <View className="flex-1">
@@ -67,7 +76,6 @@ export default function GroupeAlertes({ children }) {
         </View>
       ) : null}
       <ErreurAnnoncee classe="px-4 pb-3">{echec ? t('app.compte.alertesEchec') : ''}</ErreurAnnoncee>
-      {children}
-    </View>
+    </>
   );
 }
