@@ -18,6 +18,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 - **Main à `cd2acd4f`** (#681 : la CI de main ne s'annule plus) ; images publiées, pas de mise en production.
 - **Studio (EDT-09)** :
+  - **Style et parcours de correction : plan validé par le chef** (27 déc., 0 h 09, `f43e4dc8`) ; lots A et B chez Codex sur `feat/edt-09-style`, en local ; lot C après relecture de son contrat par l'équipe 6 ; puis D, E et F ;
   - **Aucune PR du studio n'entre dans `main` avant l'essai local complet accepté par le chef** (18 h 23) ;
   - E4a : #704 en brouillon, CI entière verte, équipe 6 prête ; axe-core et mesures à venir ;
   - E4b (`cf182ce8`) et S1 (`a1b35c0c`) : contrôlés, PR brouillon à ouvrir par le chef ; E7a (`295faacc`) : codé, en local ;
@@ -25,6 +26,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
   - **E5 : plan visé par le chef** (migration 0130), code après S1 et E7 ; **E6** : plan rendu, maquette à compléter ;
   - IAG-02 4a (#687) : prête d'après l'équipe 6, à pousser (`95de3c69`) puis à fusionner par le chef ; débloque E7b.
 - **Cursor (26 déc., rapporté par sa coordination)** : MOB-16 lots 3, 4 et 5a sur main (#693, #691), 5b en reprise ; **MOB-24** (la page d'un cours) au visa du chef ; **MOB-25** (l'espace du prof) visé, lots A et C lancés, D avec relecture de sécurité ; **QJE-14c** visé, code sur `feat/qje-14c-reponses`, migration 0085 ; **QJE-19** (Quiz complet) visé, six lots, lot 1a commencé ; séance « Reportée » : #701 et `fix/seance-reportee-partout`.
+- **PR de Cursor au 26 déc., 23 h 53** : QJE-19 lot 1a #710, QJE-14c #709 (fusion par le chef, après #710), MOB-25 lots A #712 et C #707, « Reportée » partout #711 (après #701), toutes en brouillon ; imports confondus par la casse #708, prête. File après le gel : #697, #699, #698, #708, puis #694.
 - **Équipe 6** : session ouverte ; E4a et #687 prêtes ; secondes relectures de P2 et de P1-0 demandées.
 - **Poste** : 0,8 Go de mémoire libre ; anciens dossiers fusionnés en cours d'archivage sur le disque externe.
 
