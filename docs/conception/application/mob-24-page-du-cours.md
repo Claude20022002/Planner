@@ -175,3 +175,21 @@ Public : le supérieur d'abord. CM, TD et TP viennent du référentiel ; une éc
 ## 9. Retour arrière
 
 Le lot A se retire en revenant sur son commit. Les colonnes du lot B sont facultatives : l'ancien code continue de marcher avec elles.
+
+## Avenant du 27 déc. : les devoirs dans « À rendre » (lot D1)
+
+Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux supports du prof et rend ses comptes rendus. Le lot D est coupé en deux : **D1** (ici) montre les devoirs avec fichier sans leur nature ; **D2** ajoutera TD et TP après le lot B. Taille S, sans migration, sans droit nouveau.
+
+**Constat.** « À rendre » ne montre que les projets. Et un cours n'entre dans « Mes cours » que par une séance publiée, un support ou des questions : un devoir donné dans une classe sans emploi du temps publié reste introuvable.
+
+| Où | Ce qui change |
+|---|---|
+| Page du cours, « À rendre » | les devoirs du cours avant les projets : d'abord ceux à rendre, du plus proche au plus lointain, puis ceux déjà rendus. Au toucher : la fiche du devoir, seul lieu de dépôt. |
+| Ligne d'un devoir | « À rendre le lun. 4 janv., 23 h 59 » ; date passée : « En retard, à rendre depuis le … » (le serveur accepte encore la copie) ; « Rendu », « Rendu en retard », puis « Rendu, note : 15/20 ». |
+| Liste Mes cours | « À rendre le 4 janv. » pour le devoir le plus proche ; il passe avant les supports nouveaux (règle déjà validée). |
+| `GET /etudiant/cours` | un devoir visible par l'étudiant ajoute son cours à la liste, avec l'enseignant qui l'a donné. Même règle de visibilité que `GET /devoirs/fichiers`. |
+
+- **Interrupteur.** Rien ne change tant que `DEVOIRS_FICHIER_ACTIFS` est éteint, sur le téléphone comme sur le serveur : ni lecture, ni ligne.
+- **Hors ligne ou lecture en échec.** Les devoirs de la dernière copie restent affichés : une échéance ne disparaît pas sur une coupure.
+- **Hors du lot.** La fiche et le CV de l'enseignant gardent leur règle d'accès.
+- **Tests.** Serveur : cours ajouté par un devoir, une seule carte, interrupteur éteint, devoir d'une autre classe. Téléphone : ordre, phrases, ouverture, priorité de l'échéance, copie gardée, interrupteur éteint.

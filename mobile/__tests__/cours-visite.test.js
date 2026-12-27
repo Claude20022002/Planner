@@ -9,6 +9,7 @@ const mockCharger = {
   lireListe: jest.fn(), lireListeEnCache: jest.fn(async () => null), lireNouveautes: jest.fn(), lireEspacesEnCache: jest.fn(async () => []),
 };
 jest.mock('../src/cours/chargerCours', () => mockCharger);
+jest.mock('expo-router', () => ({ useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]) }));
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const { useCopieCours, useEspaceCours, useListeCours } = require('../src/cours/useCours');
 

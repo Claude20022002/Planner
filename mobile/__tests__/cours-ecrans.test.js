@@ -83,6 +83,41 @@ describe('Mes cours', () => {
   });
 });
 
+describe('Devoirs à rendre (lot D1)', () => {
+  const devoir = (id, titre, date_limite, extra) => ({ id, titre, type: 'fichier', date_limite, rendu: false, en_retard: false, note: null, ...extra });
+  const devoirs = [
+    devoir(1, 'TP 1', '2020-01-06T23:59:00'), devoir(2, 'TP 2', '2099-01-05T23:59:00'),
+    devoir(3, 'Rapport', '2026-12-01T10:00:00', { rendu: true, note: 15.5 }), devoir(4, 'Exposé', '2026-11-01T10:00:00', { rendu: true }), devoir(5, 'Lecture', '2026-10-01T10:00:00', { rendu: true, en_retard: true }),
+  ];
+
+  test('page du cours : les devoirs et leur état avant le projet ; au toucher, la fiche du devoir', async () => {
+    parametres.classe = '2';
+    poserPage({ ...COMPLET, devoirs });
+    const rendu = await monter(PageDuCours);
+    expect(simple(texteEcrit(rendu))).toMatch(/À rendre TP 1 En retard, à rendre depuis le lun\. 6 janv\., 23 h 59 TP 2 À rendre le lun\. 5 janv\., 23 h 59 Rapport Rendu, note : 15\.5\/20 Exposé Rendu Lecture Rendu en retard Projet : /);
+    await toucher(rendu, /^TP 2/);
+    expect(routeur.push).toHaveBeenLastCalledWith({ pathname: '/devoir/[id]', params: { id: '2', type: 'fichier' } });
+  });
+
+  test('un devoir seul, sans support : la page ne dit pas « encore rien partagé »', async () => {
+    parametres.classe = '2';
+    poserPage({ espaces: [], documents: [], enseignants: [], devoirs: [devoirs[1]] });
+    const texte = texteEcrit(await monter(PageDuCours));
+    expect(texte).toMatch(/À rendre TP 2/);
+    expect(texte).not.toMatch(/encore rien partagé/);
+  });
+
+  test('liste : l\'échéance passe avant les supports ; une date passée ne compte plus', async () => {
+    useCours.useListeCours.mockReturnValue({
+      donnees: { cours: [cours(1, 'Anglais', { echeances: ['2020-01-06T23:59:00', '2099-01-05T23:59:00'] }), cours(2, 'Réseaux', { echeances: ['2020-01-06T23:59:00'] })] },
+      nouveaux: new Set(), supportsNouveaux: { 1: 2, 2: 1 }, etat: ETAT, recharger: jest.fn(), tirer: jest.fn(),
+    });
+    const texte = simple(texteEcrit(await monter(MesCours)));
+    expect(texte).toMatch(/Anglais Ada Martin À rendre le 5 janv\. Réseaux Ada Martin 1 nouveau support/);
+    expect(texte).not.toMatch(/2 nouveaux/);
+  });
+});
+
 describe('Page d\'un cours', () => {
   test('les parties dans l\'ordre du plan, sans onglet', async () => {
     parametres.classe = '2';

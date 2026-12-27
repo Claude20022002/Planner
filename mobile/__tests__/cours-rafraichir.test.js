@@ -4,6 +4,7 @@ import { act, create } from 'react-test-renderer';
 
 const mockCharger = { lireCours: jest.fn(), lireCoursEnCache: jest.fn(async () => null), lireSondages: jest.fn(async () => []), lireVus: jest.fn(async () => ({})), marquerVu: jest.fn() };
 jest.mock('../src/cours/chargerCours', () => mockCharger);
+jest.mock('expo-router', () => ({ useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]) }));
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const { useEspaceCours } = require('../src/cours/useCours');
 

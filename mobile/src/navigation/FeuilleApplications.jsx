@@ -120,14 +120,14 @@ export default function FeuilleApplications() {
     return () => { vivant = false; };
   }, [ouverte, titre, enseignant]);
 
-  // L'écran d'abord, puis la feuille se ferme : fermée d'abord, la fenêtre de la feuille avalait la navigation (13 déc.)
+  // L'écran d'abord, puis la feuille descend par-dessus lui : fermée d'abord, la fenêtre de la feuille avalait la navigation (13 déc.)
   const ouvrir = (chemin) => {
     router.push(chemin);
     fermerApplications();
   };
 
   return (
-    <Feuille visible={ouverte} fermer={fermerApplications} titre={titre} croix style={{ maxHeight: '90%' }}>
+    <Feuille visible={ouverte} fermer={fermerApplications} titre={titre} croix douce style={{ maxHeight: '90%' }}>
       {/* Les nuages derrière les tuiles, les feuilles après elles, comme sur le site (chef, 13 déc.) */}
       <View style={{ flexShrink: 1 }}>
       <Nuages />
