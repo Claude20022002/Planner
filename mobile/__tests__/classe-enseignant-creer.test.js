@@ -25,6 +25,7 @@ const SUPPORT = 'Un support, Un document ou un lien';
 const ANNONCE = 'Une annonce, Un message à la classe';
 const QUIZ = 'Un quiz, Nouveau, ou déjà prêt';
 const SONDAGE = 'Un sondage, Une question, sans bonne réponse';
+const DEVOIR = 'Un devoir, Un travail à rendre, avec une date';
 const refus = (statut) => Object.assign(new Error('refus'), { statut });
 
 let cibles;
@@ -75,7 +76,7 @@ describe('la feuille', () => {
     await toucher(rendu, 'Créer pour G1');
     expect(fenetre(rendu).props.visible).toBe(true);
     const lus = fenetre(rendu).findAll((n) => typeof n.type === 'string' && ['header', 'button'].includes(n.props.accessibilityRole)).map((n) => n.props.accessibilityLabel ?? n.props.children);
-    expect(lus).toEqual(['Créer pour G1', 'Fermer', SUPPORT, ANNONCE, QUIZ, SONDAGE]);
+    expect(lus).toEqual(['Créer pour G1', 'Fermer', SUPPORT, ANNONCE, QUIZ, SONDAGE, DEVOIR]);
   });
 
   test('« Fermer » et le geste de retour la ferment, sans changer d’écran', async () => {
@@ -90,7 +91,7 @@ describe('la feuille', () => {
 
   test('chaque action ouvre son écran avec la classe, puis la feuille se ferme', async () => {
     const rendu = await ouvrirLaFeuille();
-    for (const libelle of [SUPPORT, ANNONCE, QUIZ, SONDAGE]) {
+    for (const libelle of [SUPPORT, ANNONCE, QUIZ, SONDAGE, DEVOIR]) {
       let ouverteAuDepart;
       routeur.push.mockImplementationOnce(() => { ouverteAuDepart = fenetre(rendu).props.visible; });
       await toucher(rendu, libelle);
@@ -104,13 +105,14 @@ describe('la feuille', () => {
       '/classes/2-10/annonces?ecrire=1',
       '/quiz-enseignant?groupe=10',
       { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1', ecrire: '1' } },
+      '/classes/2-10/devoirs?ecrire=1',
     ]);
   });
 
   test('ce que l’école a fermé n’a pas de ligne', async () => {
     cibles = { publics: [], groupes: [] };
     sondages = { actif: false, gere: true, sondages: [] };
-    expect(boutonsDe(fenetre(await ouvrirLaFeuille()))).toEqual(['Fermer', SUPPORT, QUIZ]);
+    expect(boutonsDe(fenetre(await ouvrirLaFeuille()))).toEqual(['Fermer', SUPPORT, QUIZ, DEVOIR]);
   });
 
   test('des annonces illisibles restent proposées', async () => {

@@ -4,10 +4,10 @@ import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 const routeur = {};
 const parametres = {};
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
+jest.doMock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../shared/fonctions.js'), DEVOIRS_FICHIER_ACTIFS: false }));
 const { monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
-const { DEVOIRS_FICHIER_ACTIFS } = require('../../shared/fonctions.js');
 const UneClasse = require('../src/app/classes/[classe]/index').default;
 const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
@@ -20,10 +20,6 @@ beforeEach(() => {
     if (chemin.endsWith('/eleves')) return Promise.resolve({ etudiants: [] });
     return Promise.resolve([]);
   });
-});
-
-test('le drapeau du dépôt est éteint', () => {
-  expect(DEVOIRS_FICHIER_ACTIFS).toBe(false);
 });
 
 test('pas de ligne « Devoirs », même demandée par l’adresse, et aucun appel aux devoirs', async () => {
