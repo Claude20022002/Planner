@@ -190,7 +190,7 @@ describe('donner un devoir', () => {
     const rendu = await ouvrirDevoirs();
     await remplir(rendu);
     await appuyer(rendu, TX.publier);
-    expect(postes()[0][1].body).toEqual({ type: 'fichier', titre: 'TP réseaux', consignes: 'Rendre le schéma.', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE });
+    expect(postes()[0][1].body).toEqual({ type: 'fichier', titre: 'TP réseaux', consignes: 'Rendre le schéma.', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE, regle_retard: 'accepter' });
     expect(texteEcrit(rendu)).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
     expect(envois).toHaveLength(0);
   });

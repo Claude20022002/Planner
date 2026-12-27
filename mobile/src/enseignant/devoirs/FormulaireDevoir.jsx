@@ -1,11 +1,8 @@
-// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, date limite (jour et heure de l'école) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
+// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, date limite (jour et heure de l'école), règle de retard (COU-02) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { aujourdhui } from '../../../../shared/dates.js';
 import ChampTexte from '../../formulaire/ChampTexte';
-import ChampDate from '../../formulaire/ChampDate';
-import Choix from '../../formulaire/Choix';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 import ErreurAction from '../../ui/ErreurAction';
@@ -13,12 +10,13 @@ import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
 import { annoncer } from '../../ui/annoncer';
 import { phraseRefus } from '../../refus/phrase';
 import { formaterPoids } from '../../apercu/signatures';
-import { HEURES, HEURE_PAR_DEFAUT, verifierEcheance } from '../choixDate';
 import { chargerDevoirsClasse, creerDevoir, devoirsFermes } from './api';
+import ChoixEcheance from './ChoixEcheance';
+import ChoixRegle from './ChoixRegle';
+import { ECHEANCE_VIDE, lireEcheance } from './regle';
 import useEnvoiEnonce, { choisirEnonce } from './useEnvoiEnonce';
 
 const CONSIGNES_MAX = 5000;
-const HEURES_CHOIX = HEURES.map((h) => ({ id: h, nom: h }));
 
 /** Réponse perdue : pas de statut (réseau, délai) ou erreur du serveur ; un 4xx est un refus sûr. */
 const reponsePerdue = (erreur) => !erreur?.statut || (erreur.statut >= 500 && !devoirsFermes(erreur)) || erreur.statut === 408;
@@ -34,8 +32,8 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
   const { t } = useTranslation();
   const [titre, setTitre] = useState('');
   const [consignes, setConsignes] = useState('');
-  const [jour, setJour] = useState('');
-  const [heure, setHeure] = useState(HEURE_PAR_DEFAUT);
+  const [limite, setLimite] = useState(ECHEANCE_VIDE);
+  const [suite, setSuite] = useState({ regle: 'accepter', fermeture: ECHEANCE_VIDE });
   const [enonce, setEnonce] = useState(null);
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
@@ -46,21 +44,22 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
     const manque = {};
     const propre = titre.trim();
     if (!propre) manque.titre = t('app.devoirsEnseignant.titreRequis');
-    const echeance = verifierEcheance({ jour, heure });
-    if (echeance.erreur) manque.date = t(`app.devoirsEnseignant.${echeance.erreur}`);
+    const echeance = lireEcheance({ limite, ...suite });
+    for (const [champ, cle] of Object.entries(echeance.erreurs ?? {})) manque[champ] = t(`app.devoirsEnseignant.${cle}`);
     setErreurs(manque);
-    return { propre, instant: echeance.instant, manque };
+    return { propre, echeance, manque };
   };
 
   const publier = async () => {
     if (envoi) return undefined;
     setRefus('');
-    const { propre, instant, manque } = verifier();
-    if (manque.titre || manque.date) return annoncer(manque.titre || manque.date);
+    const { propre, echeance: { instant, regle, fermeture }, manque } = verifier();
+    const premier = manque.titre || manque.date || manque.fermeture;
+    if (premier) return annoncer(premier);
     setEnvoi(true);
     let devoir;
     try {
-      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant });
+      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant, regle, fermeture });
     } catch (erreur) {
       if (reponsePerdue(erreur)) devoir = await retrouver({ idCours, idGroupe, titre: propre, instant });
       if (!devoir) {
@@ -103,8 +102,8 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
           </Appui>
         ) : <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.enonceAide')}</Text>}
       </View>
-      <ChampDate libelle={t('app.devoirsEnseignant.dateLimite')} valeur={jour} min={aujourdhui()} erreur={erreurs.date} onChoisir={(iso) => { setJour(iso); effacer('date'); }} />
-      <Choix libelle={t('app.devoirsEnseignant.heure')} options={HEURES_CHOIX} valeur={heure} onChoisir={(h) => { setHeure(h); effacer('date'); }} defilant />
+      <ChoixEcheance libelle={t('app.devoirsEnseignant.dateLimite')} libelleHeure={t('app.devoirsEnseignant.heure')} valeur={limite} erreur={erreurs.date} onChanger={(v) => { setLimite(v); effacer('date'); }} />
+      <ChoixRegle valeur={suite} erreur={erreurs.fermeture} onChanger={(v) => { setSuite(v); effacer('fermeture'); }} />
       <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.confirmation', { groupe: nomGroupe || '' })}</Text>
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
       <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
