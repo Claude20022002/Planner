@@ -4,15 +4,15 @@ import { useFocusEffect } from 'expo-router';
 import { DEVOIRS_FICHIER_ACTIFS } from '../../../shared/fonctions.js';
 import { chargerDevoirsClasse } from '../enseignant/devoirs/api';
 import { lireSondages } from '../enseignant/formulaires/api';
+import { listerPassations } from '../enseignant/quiz/api';
 import { chargerAnnoncesClasse } from './annonces';
 import { chargerEleves } from './api';
-import { chargerCibles, groupePublie } from './cibles';
 import { dernierAppel } from './lecture';
-import { resumerQuestions, resumerSondages } from './resume';
+import { resumerQuestions, resumerQuiz, resumerSondages } from './resume';
 
 /**
- * Rend `{ eleves, annonces, publiable, questions, sondages, devoirs }` ; une clé absente n'est pas (encore) connue.
- * `publiable` : faux si le serveur refuse les annonces à ce groupe ; `sondages` : `null` si l'école les a fermés.
+ * Rend `{ eleves, annonces, quiz, questions, sondages, devoirs }` ; une clé absente n'est pas (encore) connue.
+ * `quiz` : ceux donnés à ce groupe ; `sondages` : `null` si l'école les a fermés.
  */
 export function useResumeClasse({ cle, idCours, idGroupe }) {
   const [resume, setResume] = useState({ cle });
@@ -27,7 +27,7 @@ export function useResumeClasse({ cle, idCours, idGroupe }) {
     );
     lire('eleves', chargerEleves(idCours, idGroupe).then((r) => (r?.etudiants ?? []).length));
     lire('annonces', chargerAnnoncesClasse());
-    lire('publiable', chargerCibles().then((cibles) => groupePublie(cibles, idGroupe) !== null));
+    lire('quiz', listerPassations().then((passations) => resumerQuiz(passations, idGroupe)));
     lire('questions', resumerQuestions(idCours, idGroupe));
     lire('sondages', lireSondages(idCours, idGroupe).then(resumerSondages));
     if (DEVOIRS_FICHIER_ACTIFS) lire('devoirs', chargerDevoirsClasse(idCours, idGroupe).then((liste) => liste.length));

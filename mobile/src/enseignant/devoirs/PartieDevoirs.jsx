@@ -14,13 +14,12 @@ import FormulaireDevoir from './FormulaireDevoir';
 /** « 12 janv., 23 h 59 », écrit par quand.js comme partout dans l'application. */
 export const echeanceEcrite = (iso, langue) => jourEtHeure(iso, langue);
 
-/** `ouvertAuDepart` : arrivée par « Créer », le formulaire est ouvert. */
-export default function PartieDevoirs({ idCours, idGroupe, nomGroupe, ouvertAuDepart = false }) {
+export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [devoirs, setDevoirs] = useState([]);
   const [lecture, setLecture] = useState('chargement');
-  const [ouvert, setOuvert] = useState(ouvertAuDepart);
+  const [ouvert, setOuvert] = useState(false);
   const [recu, setRecu] = useState('');
   const numero = useRef(0);
 
@@ -65,7 +64,7 @@ export default function PartieDevoirs({ idCours, idGroupe, nomGroupe, ouvertAuDe
         </Appui>
       ) : (
         <View className="px-4">
-          <FormulaireDevoir idCours={idCours} idGroupe={idGroupe} nomGroupe={nomGroupe} onPublie={publie} />
+          <FormulaireDevoir idCours={idCours} idGroupe={idGroupe} nomGroupe={nomGroupe} onPublie={publie} onAnnuler={() => setOuvert(false)} />
         </View>
       )}
       {!devoirs.length && !ouvert ? <EtatLecture etat="vide" phrase={t('app.devoirsEnseignant.vide')} /> : null}

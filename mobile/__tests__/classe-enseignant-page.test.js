@@ -1,4 +1,4 @@
-// Rôle : page d'une classe de l'enseignant (MOB-25, lot A) : « Créer » en haut, une ligne par partie, son nombre et ce qui attend, la saisie directe, les anciennes adresses ; rien ne défile de côté ni ne recouvre une ligne (défaut vu par le chef le 26 déc.).
+// Rôle : page d'une classe de l'enseignant (MOB-25, lot A) : une ligne par partie, son nombre et ce qui attend, les anciennes adresses ; rien ne défile de côté ni ne recouvre une ligne (défaut vu par le chef le 26 déc.).
 // Repris de MOB-16, lot 1a : « accès perdu » sur 403 et 404 sans Réessayer, et une réponse en retard qui n'écrase pas l'écran.
 import React from 'react';
 import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
@@ -8,8 +8,6 @@ const parametres = {};
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
 jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn() }));
 jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
-// La feuille « Créer » a ses propres essais (classe-enseignant-creer)
-jest.doMock('../src/verre/Feuille', () => ({ __esModule: true, default: () => null }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const { planner } = require('../src/api/client');
@@ -43,6 +41,7 @@ beforeEach(() => {
     droits: { peut_repondre: true },
     fils: { fils: [...fils(2, 'a_repondre'), ...fils(4, 'avec_reponse')], curseur: null },
     sansReponse: { fils: [], curseur: null },
+    quiz: [{ id_session: 1, id_questionnaire: 5, statut: 'fermee', id_groupe: 10 }, { id_session: 2, id_questionnaire: 6, statut: 'ouverte', id_groupe: 10 }, { id_session: 3, id_questionnaire: 6, statut: 'ouverte', id_groupe: 20 }],
     sondages: { actif: true, gere: true, sondages: [{ id_sondage: 1, clos_le: null, ferme_le: null, choix: [] }, { id_sondage: 2, clos_le: '2026-12-20T09:00:00Z', choix: [] }, { id_sondage: 3, clos_le: null, ferme_le: '2020-01-01', choix: [] }] },
   };
   routeur.push.mockClear();
@@ -55,6 +54,7 @@ beforeEach(() => {
     if (/\/fils\?filtre=sans_reponse/.test(chemin)) return lire(reponses.sansReponse);
     if (chemin.endsWith('/fils')) return lire(reponses.fils);
     if (chemin.startsWith('/questions-classe/')) return lire(reponses.droits);
+    if (chemin.startsWith('/studio-quiz/sessions')) return Promise.resolve(reponses.quiz);
     if (chemin === '/annonces/cibles') return Promise.resolve({ publics: ['etudiants'], groupes: [{ id: 10, nom: 'G1' }] });
     return Promise.resolve([]);
   });
@@ -75,25 +75,27 @@ const enAttente = () => {
 };
 
 describe('la page', () => {
-  test('« Créer » en haut, puis chaque ligne avec son nombre, la dernière date et ce qui attend', async () => {
+  test('chaque ligne avec son nombre, la dernière date et ce qui attend', async () => {
     const rendu = await ouvrir(UneClasse);
     expect(lignes(rendu)).toEqual([
-      'Créer pour G1',
       'Étudiants, 4',
       'Supports, 2, Dernier ajout le 22 déc.',
       'Annonces, 1, Dernière le 24 déc.',
+      'Quiz, 2, 1 en cours',
       'Questions, 6, 2 sans réponse',
       'Sondages, 3, 1 en cours',
     ]);
     expect(texteEcrit(rendu)).toContain('Algèbre');
-    expect(texteEcrit(rendu)).toContain('G1, 4 étudiants');
+    // Le nombre d'étudiants n'est écrit que sur sa ligne
+    expect(texteEcrit(rendu)).toContain('G1');
+    expect(texteEcrit(rendu)).not.toContain('4 étudiants');
   });
 
   test('chaque ligne ouvre son écran ; les sondages gardent le nom de la classe', async () => {
     const rendu = await ouvrir(UneClasse);
-    for (const libelle of lignes(rendu).slice(1)) await toucher(rendu, libelle);
+    for (const libelle of lignes(rendu)) await toucher(rendu, libelle);
     expect(routeur.push.mock.calls.map(([chemin]) => chemin)).toEqual([
-      '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/classes/2-10/questions',
+      '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/quiz-enseignant?groupe=10', '/classes/2-10/questions',
       { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1' } },
     ]);
   });
@@ -126,7 +128,7 @@ describe('la page', () => {
     reponses.eleves = () => Promise.reject(refus(500));
     reponses.annonces = () => Promise.reject(refus(500));
     reponses.fils = () => Promise.reject(refus(500));
-    expect(lignes(await ouvrir(UneClasse)).slice(1, 5)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Questions']);
+    expect(lignes(await ouvrir(UneClasse)).slice(0, 5)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Quiz, 2, 1 en cours', 'Questions']);
   });
 
   test('ouverte sans page derrière elle, le retour mène à Mes classes', async () => {
@@ -162,6 +164,7 @@ describe('anciennes adresses', () => {
     ['eleves', undefined, '/classes/2-10/eleves'],
     ['questions', undefined, '/classes/2-10/questions'],
     ['annonces', '1', '/classes/2-10/annonces?ecrire=1'],
+    ['supports', '1', '/classes/2-10/supports'],
   ])('partie=%s, ecrire=%s', async (partie, ecrire, attendu) => {
     expect(renvoi(await ouvrir(UneClasse, { partie, ecrire }))).toBe(attendu);
   });
@@ -200,14 +203,10 @@ describe('les étudiants', () => {
   });
 });
 
-describe('la saisie directe', () => {
-  test('« Un support » ouvre le choix entre fichier et lien ; sans le demander, il reste fermé', async () => {
-    expect(bouton(await ouvrir(Supports, { ecrire: '1' }), TX.lien)).toBeTruthy();
-    expect(bouton(await ouvrir(Supports), TX.lien)).toBeFalsy();
-  });
-
+describe('la saisie d’un support', () => {
   test('une relecture manquée garde la saisie et propose Réessayer', async () => {
-    const rendu = await ouvrir(Supports, { ecrire: '1' });
+    const rendu = await ouvrir(Supports);
+    await toucher(rendu, TX.ajouter);
     await toucher(rendu, TX.lien);
     const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreLien)[0];
     await act(async () => champ().props.onChangeText('Cours en ligne'));
