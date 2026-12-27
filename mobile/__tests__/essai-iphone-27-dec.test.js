@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { ScrollView, StyleSheet, TextInput } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -44,6 +44,19 @@ describe('champs d’une ligne', () => {
         .map(() => f);
     });
     expect(fautifs).toEqual([]);
+  });
+});
+
+// Mon service : la carte « Ma charge » passait sur les onglets, et un vide coupait le texte de Disponibilités
+describe('rangée horizontale au-dessus d’une liste', () => {
+  test('les onglets gardent leur hauteur, ni écrasés ni étirés', () => {
+    const Parties = require('../src/cours/Parties').default;
+    const rangee = monter(<Parties parties={[{ cle: 'a', libelle: 'A' }]} active="a" onChoisir={() => {}} libelle="Parties" />).root.findByType(ScrollView);
+    expect(StyleSheet.flatten(rangee.props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0 });
+  });
+
+  test.each([['bibliotheque', 'PucesFiltres.jsx'], ['app', 'terminal.jsx']])('%s/%s aussi', (...morceaux) => {
+    expect(fs.readFileSync(path.join(SRC, ...morceaux), 'utf8')).toMatch(/<ScrollView horizontal[^>]*\bgrow-0 shrink-0\b/);
   });
 });
 
