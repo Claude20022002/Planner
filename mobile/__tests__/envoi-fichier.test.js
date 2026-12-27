@@ -87,3 +87,14 @@ test('un faux PDF ne part pas', async () => {
   expect(await envoyerCopie(7, FICHIER)).toEqual({ ok: false, raison: 'signature' });
   expect(requetes).toHaveLength(0);
 });
+
+test('dépôt fermé par la règle du devoir : la raison remonte, un autre refus reste un échec (COU-02)', async () => {
+  for (const [texte, raison] of [['{"code":"DEPOT_FERME"}', 'ferme'], ['{"code":"CONFLIT"}', 'echec'], ['pas du JSON', 'echec']]) {
+    serveur(null);
+    const envoi = envoyerCopie(7, FICHIER);
+    await laisserPartir();
+    Object.assign(requetes[0], { status: 409, responseText: texte });
+    requetes[0].onload();
+    expect(await envoi).toEqual({ ok: false, raison });
+  }
+});

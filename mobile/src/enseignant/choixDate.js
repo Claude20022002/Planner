@@ -19,7 +19,7 @@ export const HEURES = [HEURE_PAR_DEFAUT, ...DEMI_HEURES.slice(MATIN), ...DEMI_HE
  */
 export const verifierEcheance = ({ jour, heure = HEURE_PAR_DEFAUT }, maintenant = new Date()) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(jour ?? ''))) return { erreur: 'dateRequise' };
-  const instant = instantEcole(jour, HEURES.includes(heure) ? heure : HEURE_PAR_DEFAUT);
+  const instant = instantEcole(jour, /^([01]\d|2[0-3]):[0-5]\d$/.test(heure) ? heure : HEURE_PAR_DEFAUT);
   if (Number.isNaN(instant.getTime())) return { erreur: 'dateRequise' };
   const ecart = instant.getTime() - new Date(maintenant).getTime();
   if (ecart <= 0) return { erreur: 'datePassee' };

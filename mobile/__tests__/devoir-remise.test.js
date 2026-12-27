@@ -81,3 +81,43 @@ test('copie arrivée : annoncée, et l’écran passe de « À rendre » à « R
   expect(texteEcrit(rendu)).toMatch(/Rendu le .+, à temps/);
   annonce.mockRestore();
 });
+
+describe('règle de retard (COU-02, lot 2)', () => {
+  const avec = (limite, plus) => { const f = fiche({ limite }); return { ...f, devoir: { ...f.devoir, depot_ouvert: true, date_fermeture: null, delai_accorde: false, ...plus } }; };
+
+  test('avant la date limite : ce qui se passera après, selon la règle ; un délai accordé est dit', async () => {
+    const limite = dans(48 * HEURE);
+    expect(texteEcrit(await ouvrir(avec(limite, { regle_retard: 'accepter' })))).toContain('votre copie sera acceptée et marquée en retard');
+    expect(texteEcrit(await ouvrir(avec(limite, { regle_retard: 'delai', date_fermeture: dans(96 * HEURE) })))).toContain('vous pourrez encore rendre votre copie jusqu’au');
+    const ferme = texteEcrit(await ouvrir(avec(limite, { regle_retard: 'fermer', date_fermeture: limite, delai_accorde: true })));
+    expect(ferme).toContain('Après cette date, le dépôt sera fermé.');
+    expect(ferme).toContain('Délai accordé : à rendre avant le');
+  });
+
+  test('après la date limite, avant la fin des dépôts : jusqu’à quand rendre', async () => {
+    const rendu = await ouvrir(avec(dans(-HEURE), { regle_retard: 'delai', date_fermeture: dans(20 * HEURE) }));
+    expect(texteEcrit(rendu)).toContain('Vous pouvez encore rendre votre copie jusqu’au');
+    expect(bouton(rendu, 'Rendre ma copie')).toBeTruthy();
+  });
+
+  test('dépôt fermé : la raison à la place du bouton, copie déposée ou non', async () => {
+    const plus = { regle_retard: 'fermer', date_fermeture: dans(-HEURE), depot_ouvert: false };
+    const rien = await ouvrir(avec(dans(-HEURE), plus));
+    expect(texteEcrit(rien)).toContain('Le dépôt est fermé depuis le');
+    expect(bouton(rien, 'Rendre ma copie')).toBeFalsy();
+    const remise = await ouvrir({ ...avec(dans(-HEURE), plus), copie: COPIE, rendu: remis() });
+    expect(texteEcrit(remise)).toContain('Votre copie ne peut plus être remplacée.');
+    expect(bouton(remise, 'Remplacer ma copie')).toBeFalsy();
+  });
+
+  test('le dépôt ferme pendant l’envoi : la raison est dite, et le bouton disparaît', async () => {
+    const rendu = await ouvrir(avec(dans(HEURE), { regle_retard: 'fermer', date_fermeture: dans(HEURE) }));
+    mockCopie.choisirCopie.mockResolvedValue({ ok: true, uri: 'file:///fictif.pdf', nom: 'fictif.pdf', mime: 'application/pdf' });
+    mockCopie.envoyerCopie.mockResolvedValue({ ok: false, raison: 'ferme' });
+    mockPlanner.mockResolvedValue(avec(dans(-HEURE), { regle_retard: 'fermer', date_fermeture: dans(-HEURE), depot_ouvert: false }));
+    await act(async () => { await bouton(rendu, 'Rendre ma copie').props.onPress(); });
+    expect(texteEcrit(rendu)).toContain('Votre copie n’est pas partie : le dépôt est fermé.');
+    expect(bouton(rendu, 'Rendre ma copie')).toBeFalsy();
+    expect(bouton(rendu, 'Renvoyer fictif.pdf')).toBeFalsy();
+  });
+});

@@ -1,6 +1,7 @@
-import { Cours, CoursComposante, Devoir, DevoirRendu, Enseignement, Groupe } from "../../models/index.js";
+import { Cours, CoursComposante, DelaiDevoir, Devoir, DevoirRendu, Enseignement, Groupe } from "../../models/index.js";
 import { groupesDeLEtudiant, modulesDuJoueur } from "../jeux/jeux.js";
 import { devoirsFichierActifs } from "./fichierActif.js";
+import { enTeteDevoir } from "./reglesRetard.js";
 
 /**
  * Liste des devoirs fichier (COU-02, lot a) : GET /api/devoirs/fichiers.
@@ -14,15 +15,8 @@ const INCLUDE = [
     { model: Groupe, as: "groupe", attributes: ["id_groupe", "nom_groupe"] },
 ];
 
-const enTete = (d) => ({
-    id: d.id_devoir,
-    titre: d.titre,
-    type: "fichier",
-    consignes: d.consignes ?? null,
-    date_limite: d.date_limite,
-    id_cours: d.id_cours,
-    id_groupe: d.id_groupe,
-    ouvert: new Date(d.date_limite) > new Date(),
+const enTete = (d, jusquAu) => ({
+    ...enTeteDevoir(d, jusquAu),
     module: d.cours ? { id_cours: d.cours.id_cours, code: d.cours.code_cours, nom: d.cours.nom_cours } : null,
     groupe: d.groupe ? { id_groupe: d.groupe.id_groupe, nom: d.groupe.nom_groupe } : null,
 });
@@ -101,7 +95,12 @@ const listeEtudiant = async (user) => {
               attributes: ["id_devoir", "note", "en_retard"],
           })
         : [];
-    return visibles.map((d) => ({ ...enTete(d), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }));
+    const mesDelais = visibles.length ? await DelaiDevoir.findAll({ where: { id_devoir: visibles.map((d) => d.id_devoir), id_user: user.id_user } }) : [];
+    const delaiDe = (d) => mesDelais.find((x) => x.id_devoir === d.id_devoir)?.jusqu_au ?? null;
+    // Un délai accordé déplace la date limite : la liste reste rangée par échéance
+    return visibles
+        .map((d) => ({ ...enTete(d, delaiDe(d)), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }))
+        .sort((a, b) => a.date_limite - b.date_limite);
 };
 
 /** Devoirs fichier visibles par l'utilisateur. L'administration n'en a pas. */

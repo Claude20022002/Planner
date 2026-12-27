@@ -1,15 +1,16 @@
 import crypto from "node:crypto";
 import { Op } from "sequelize";
-import { Appartenir, Cours, Devoir, DevoirRendu, FichierDevoir, Groupe, Users } from "../../models/index.js";
+import { Cours, DelaiDevoir, Devoir, DevoirRendu, FichierDevoir, Groupe, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { groupesANotifier } from "../planning/seances.js";
-import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDansModule } from "../jeux/jeux.js";
+import { inscritsDuModule, peutProposerDansModule } from "../jeux/jeux.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
 import { butEtNotion } from "../activites/but.js";
 import { aDroit } from "../habilitations/matrice.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
+import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVisible, peutGerer } from "./accesDevoir.js";
 import { verifierFichierDevoir } from "./fichiers.js";
 import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
+import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
 
 /**
  * Devoirs avec rendu de fichier (COU-02) : création, énoncé, copie et note.
@@ -18,7 +19,6 @@ import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificat
  * Un étudiant hors de la classe, ou la copie d'un autre, répond 404.
  */
 
-const DUREE_MAX_MS = 366 * 24 * 3600 * 1000;
 const MODES = ["fichier", "papier"];
 
 const coursOuErreur = async (idCours) => {
@@ -27,55 +27,6 @@ const coursOuErreur = async (idCours) => {
     if (!cours) throw new ErreurMetier("Module introuvable", 404);
     return cours;
 };
-
-/** Étudiants visés : le groupe choisi (et ses sous-groupes), sinon tout le module. */
-const etudiantsVises = async (devoir) => {
-    if (devoir.id_groupe) {
-        const groupes = await groupesANotifier([devoir.id_groupe]);
-        return [...new Set((await Appartenir.findAll({ where: { id_groupe: groupes }, attributes: ["id_user_etudiant"] })).map((a) => a.id_user_etudiant))];
-    }
-    return (await inscritsDuModule(devoir.id_cours)).etudiants;
-};
-
-/** Vrai si l'étudiant est dans la classe visée par le devoir. */
-const estVise = async (devoir, user) => {
-    if (user.role !== "etudiant") return false;
-    if (devoir.id_groupe) {
-        const groupes = await groupesANotifier([devoir.id_groupe]);
-        return (await groupesDeLEtudiant(user.id_user)).some((g) => groupes.includes(g));
-    }
-    return (await modulesDuJoueur(user)).includes(devoir.id_cours);
-};
-
-/** Vrai si l'enseignant a créé le devoir ou enseigne le module. */
-const peutGerer = async (user, devoir) =>
-    devoir.id_user_enseignant === user.id_user || (user.role === "enseignant" && (await peutProposerDansModule(user, await Cours.findByPk(devoir.id_cours))));
-
-const devoirFichierOuErreur = async (id) => {
-    const n = Number(id);
-    const devoir = Number.isInteger(n) && n > 0 ? await Devoir.findByPk(n) : null;
-    if (!devoir || devoir.type !== "fichier") throw new ErreurMetier("Devoir introuvable", 404);
-    return devoir;
-};
-
-/** Enseignant de la classe, ou étudiant visé. Les autres étudiants : 404. Un autre enseignant : 403. */
-const exigerVisible = async (user, devoir) => {
-    if (await peutGerer(user, devoir)) return "enseignant";
-    if (await estVise(devoir, user)) return "etudiant";
-    if (user.role === "enseignant") throw new ErreurMetier("Ce devoir n'est pas dans vos classes", 403);
-    throw new ErreurMetier("Devoir introuvable", 404);
-};
-
-const enTete = (d) => ({
-    id: d.id_devoir,
-    titre: d.titre,
-    type: "fichier",
-    consignes: d.consignes ?? null,
-    date_limite: d.date_limite,
-    id_cours: d.id_cours,
-    id_groupe: d.id_groupe,
-    ouvert: new Date(d.date_limite) > new Date(),
-});
 
 const vueRendu = (r) =>
     r
@@ -116,6 +67,10 @@ const ranger = async (devoir, idUser, fichier) => {
     }
 };
 
+/** Délai accordé à cet étudiant, ou nul. */
+const delaiDe = async (devoir, idUser) =>
+    (await DelaiDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idUser }, attributes: ["jusqu_au"] }))?.jusqu_au ?? null;
+
 /** Créer un devoir fichier dans l'une de ses classes. Une notification par étudiant visé. */
 export const creerDevoirFichier = async (user, donnees = {}) => {
     const { titre, consignes = null, id_cours: idCours, id_groupe: idGroupe = null, date_limite: dateLimite } = donnees;
@@ -126,10 +81,8 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
     if (!(await peutProposerDansModule(user, cours)) && !classes.some((c) => c.id_cours === cours.id_cours)) {
         throw new ErreurMetier("Vous ne pouvez donner un devoir que dans vos modules", 403);
     }
-    const limite = new Date(dateLimite);
-    if (Number.isNaN(limite.getTime()) || limite <= new Date() || limite - new Date() > DUREE_MAX_MS) {
-        throw new ErreurMetier("date_limite doit être une date à venir (un an au plus)", 400);
-    }
+    const limite = dateAVenir(dateLimite, "date_limite doit être une date à venir (un an au plus)");
+    const regle = lireRegle(donnees, limite);
     if (typeof titre !== "string" || !titre.trim()) throw new ErreurMetier("Le titre est obligatoire", 400);
     const texteConsignes = typeof consignes === "string" ? consignes.trim() : "";
     if (texteConsignes.length > 5000) throw new ErreurMetier("Les consignes tiennent en 5 000 caractères au plus", 400);
@@ -155,9 +108,10 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         id_groupe: groupe?.id_groupe ?? null,
         id_user_enseignant: user.id_user,
         date_limite: limite,
+        ...regle,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
-    return { devoir: enTete(devoir), notifies };
+    return { devoir: enTeteDevoir(devoir), notifies };
 };
 
 /** Détail visible par l'enseignant de la classe ou un étudiant visé. */
@@ -168,18 +122,20 @@ export const detailDevoirFichier = async (user, id) => {
     if (role === "etudiant") {
         const copie = await FichierDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: user.id_user } });
         const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: user.id_user } });
-        return { devoir: enTete(devoir), enonce: metaFichier(enonce), copie: metaFichier(copie), rendu: vueRendu(rendu) };
+        return { devoir: enTeteDevoir(devoir, await delaiDe(devoir, user.id_user)), enonce: metaFichier(enonce), copie: metaFichier(copie), rendu: vueRendu(rendu) };
     }
-    const [fichiers, rendus, ids] = await Promise.all([
+    const [fichiers, rendus, delais, ids] = await Promise.all([
         FichierDevoir.findAll({ where: { id_devoir: devoir.id_devoir, id_user: { [Op.ne]: null } } }),
         DevoirRendu.findAll({ where: { id_devoir: devoir.id_devoir } }),
+        DelaiDevoir.findAll({ where: { id_devoir: devoir.id_devoir } }),
         etudiantsVises(devoir),
     ]);
     const parFichier = new Map(fichiers.map((f) => [f.id_user, f]));
     const parRendu = new Map(rendus.map((r) => [r.id_user, r]));
+    const parDelai = new Map(delais.map((d) => [d.id_user, d.jusqu_au]));
     const etudiants = ids.length ? await Users.findAll({ where: { id_user: ids, actif: true }, attributes: ["id_user", "nom", "prenom"] }) : [];
     return {
-        devoir: enTete(devoir),
+        devoir: enTeteDevoir(devoir),
         enonce: metaFichier(enonce),
         copies: etudiants.map((e) => ({
             id_user: e.id_user,
@@ -187,14 +143,14 @@ export const detailDevoirFichier = async (user, id) => {
             prenom: e.prenom,
             fichier: metaFichier(parFichier.get(e.id_user)),
             rendu: vueRendu(parRendu.get(e.id_user)),
+            delai: parDelai.get(e.id_user) ?? null,
         })),
     };
 };
 
 /** Déposer ou remplacer l'énoncé (enseignant de la classe). */
 export const deposerEnonce = async (user, id, fichier) => {
-    const devoir = await devoirFichierOuErreur(id);
-    if (!(await peutGerer(user, devoir))) throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
+    const devoir = await exigerGestion(user, id);
     const { ligne, remplace } = await ranger(devoir, null, fichier);
     return { ...metaFichier(ligne), remplace };
 };
@@ -208,15 +164,19 @@ export const lireEnonce = async (user, id) => {
     return lienDe(enonce);
 };
 
-/** Déposer ou remplacer sa copie. Après la date limite : accepté, marqué en retard. Une fois noté : 409. */
+/** Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME. Une fois noté : 409. */
 export const deposerCopie = async (user, id, fichier) => {
     const devoir = await devoirFichierOuErreur(id);
     if (!(await estVise(devoir, user))) throw new ErreurMetier("Devoir introuvable", 404);
     const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: user.id_user } });
     if (rendu && rendu.note !== null) throw new ErreurMetier("La copie est déjà notée", 409);
+    // L'heure d'arrivée fait foi, avant de ranger le fichier : un stockage lent ne met personne en retard
+    const arrivee = new Date();
+    const dates = echeancesDe(devoir, await delaiDe(devoir, user.id_user));
+    if (depotRefuse(dates, arrivee)) throw new ErreurMetier("Le dépôt est fermé pour ce devoir", 409, "DEPOT_FERME");
     const { ligne, remplace } = await ranger(devoir, user.id_user, fichier);
-    const enRetard = new Date(devoir.date_limite) <= new Date();
-    if (rendu) await rendu.update({ en_retard: enRetard, rendu_le: new Date(), mode_rendu: "fichier" });
+    const enRetard = estEnRetard(dates, arrivee);
+    if (rendu) await rendu.update({ en_retard: enRetard, rendu_le: arrivee, mode_rendu: "fichier" });
     else {
         await DevoirRendu.create({
             id_devoir: devoir.id_devoir,
@@ -224,7 +184,7 @@ export const deposerCopie = async (user, id, fichier) => {
             reponses: null,
             note: null,
             en_retard: enRetard,
-            rendu_le: new Date(),
+            rendu_le: arrivee,
             mode_rendu: "fichier",
         });
     }
@@ -255,8 +215,7 @@ export const lireCopie = async (user, id, idCible) => {
 
 /** Noter sur 20, avec ou sans fichier déposé (rendu papier, EP-18). Une notification à la première note. */
 export const noterCopie = async (user, id, idUser, donnees = {}) => {
-    const devoir = await devoirFichierOuErreur(id);
-    if (!(await peutGerer(user, devoir))) throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
+    const devoir = await exigerGestion(user, id);
     const idCible = Number(idUser);
     if (!Number.isInteger(idCible) || !(await etudiantsVises(devoir)).includes(idCible)) throw new ErreurMetier("Devoir introuvable", 404);
     const note = Number(donnees.note);

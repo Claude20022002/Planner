@@ -32,6 +32,7 @@ import QuizResultat from "./QuizResultat.js";
 import Devoir from "./Devoir.js";
 import DevoirRendu from "./DevoirRendu.js";
 import FichierDevoir from "./FichierDevoir.js";
+import DelaiDevoir from "./DelaiDevoir.js";
 import AbonnementCalendrier from "./AbonnementCalendrier.js";
 import EnvoiEdt from "./EnvoiEdt.js";
 import AppelSeance from "./AppelSeance.js";
@@ -570,6 +571,8 @@ Devoir.hasMany(DevoirRendu, { foreignKey: "id_devoir", as: "rendus", onDelete: "
 DevoirRendu.belongsTo(Devoir, { foreignKey: "id_devoir", as: "devoir" });
 DevoirRendu.belongsTo(Users, { foreignKey: "id_user", as: "etudiant", targetKey: "id_user" });
 Devoir.hasMany(FichierDevoir, { foreignKey: "id_devoir", as: "fichiers", onDelete: "CASCADE" });
+Devoir.hasMany(DelaiDevoir, { foreignKey: "id_devoir", as: "delais", onDelete: "CASCADE" });
+DelaiDevoir.belongsTo(Users, { foreignKey: "id_user", as: "etudiant", targetKey: "id_user", onDelete: "CASCADE" });
 
 // Calendrier et envois de l'emploi du temps (R4)
 AbonnementCalendrier.belongsTo(Users, { foreignKey: "id_user", as: "user", targetKey: "id_user" });
@@ -725,6 +728,7 @@ export {
     Devoir,
     DevoirRendu,
     FichierDevoir,
+    DelaiDevoir,
     AbonnementCalendrier,
     EnvoiEdt,
     AppelSeance,

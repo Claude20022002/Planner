@@ -1,6 +1,6 @@
 /**
  * Page d'un devoir fichier (COU-02, lot b) : l'enseignant dépose l'énoncé et note,
- * l'étudiant lit les consignes, dépose sa copie et voit le retard, la note et le commentaire.
+ * l'étudiant lit les consignes, dépose sa copie et voit le retard, la règle du devoir, la note et le commentaire.
  * Le drapeau éteint ramène à la page d'où chacun vient.
  */
 import { Link as RouterLink, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -13,12 +13,21 @@ import { localeEcran } from '../../utils/dates';
 import { devoirsFichierAPI, ouvrirLien, preparerEnvoi } from '../../services/devoirsFichier';
 import { useToast } from '../../contexts/ToastContext';
 import { EtatsDevoir } from '../../components/devoirsFichier/etats';
-import { poidsLisible } from '../../components/devoirsFichier/phrases';
+import { cleRegle, poidsLisible } from '../../components/devoirsFichier/phrases';
 import { useDetailDevoir } from '../../components/devoirsFichier/charger';
 import DepotFichier from '../../components/devoirsFichier/DepotFichier';
 import Copies from '../../components/devoirsFichier/Copies';
 
 const cible = { minHeight: 44 };
+const dateEcrite = (iso, langue) => new Date(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+/** Ce que permet la règle de retard, sous la date limite (COU-02, lot 2). */
+function RegleRetard({ devoir }) {
+  const { t, i18n } = useTranslation();
+  const cle = cleRegle(devoir);
+  if (!cle) return null;
+  return <Typography variant="body2" color="text.secondary">{t(`devoirsFichier.${cle}`, { date: devoir.date_fermeture ? dateEcrite(devoir.date_fermeture, i18n.language) : '' })}</Typography>;
+}
 
 function Coquille({ children, retour }) {
   const { t } = useTranslation();
@@ -46,11 +55,12 @@ function Enseignant({ id }) {
     );
   }
   const { devoir, enonce, copies } = donnees;
-  const date = new Date(devoir.date_limite).toLocaleString(localeEcran(i18n.language), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const date = dateEcrite(devoir.date_limite, i18n.language);
   return (
     <Coquille retour="/jeux">
       <Typography variant="h5" component="h1">{devoir.titre}</Typography>
       <Typography variant="body2" color="text.secondary">{t(devoir.ouvert ? 'devoirsFichier.avant' : 'devoirsFichier.clos', { date })}</Typography>
+      <RegleRetard devoir={devoir} />
       <Typography variant="h6" component="h2">{t('devoirsFichier.consignes')}</Typography>
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{devoir.consignes || t('devoirsFichier.sansConsigne')}</Typography>
       <Typography variant="h6" component="h2">{t('devoirsFichier.enonce')}</Typography>
@@ -91,12 +101,13 @@ function Etudiant({ id }) {
     );
   }
   const { devoir, enonce, copie, rendu } = donnees;
-  const date = new Date(devoir.date_limite).toLocaleString(localeEcran(i18n.language), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const date = dateEcrite(devoir.date_limite, i18n.language);
   const note = rendu?.note !== null && rendu?.note !== undefined;
   return (
     <Coquille retour="/quiz">
       <Typography variant="h5" component="h1">{devoir.titre}</Typography>
       <Typography variant="body2">{t(devoir.ouvert ? 'devoirsFichier.avant' : 'devoirsFichier.clos', { date })}</Typography>
+      <RegleRetard devoir={devoir} />
       {rendu?.en_retard && <Typography role="status">{t('devoirsFichier.enRetard')}</Typography>}
       <Typography variant="h6" component="h2">{t('devoirsFichier.consignes')}</Typography>
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{devoir.consignes || t('devoirsFichier.etats.etudiant.vide')}</Typography>
@@ -118,6 +129,7 @@ function Etudiant({ id }) {
       <DepotFichier
         existant={copie}
         bloque={note}
+        ferme={devoir.depot_ouvert === false}
         envoyer={(fichier, progres) => preparerEnvoi(`/devoirs/${id}/copie`, fichier, progres)}
         onFini={charger}
         libelleDeposer={t('devoirsFichier.deposerCopie')}
