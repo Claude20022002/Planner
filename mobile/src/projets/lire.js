@@ -8,11 +8,11 @@ const texte = (v) => (typeof v === 'string' ? v.trim() : '');
 const identifiant = (v) => (Number.isInteger(v) && v > 0 ? v : null);
 const dateCivile = (v) => (typeof v === 'string' && DATE_CIVILE.test(v.slice(0, 10)) ? v.slice(0, 10) : null);
 
-/** `{ type: 'cours' | 'annuel', nom }`, ou null : les deux formes s'excluent, le projet annuel l'emporte s'il est nommé. */
+/** `{ type: 'cours', nom, idCours }` ou `{ type: 'annuel', nom }`, ou null : les deux formes s'excluent, le projet annuel l'emporte s'il est nommé. */
 export const lireRattachement = (r) => {
   if (!estObjet(r)) return null;
   if (texte(r.nom_projet_annuel)) return { type: 'annuel', nom: texte(r.nom_projet_annuel) };
-  if (identifiant(r.id_cours)) return { type: 'cours', nom: texte(r.nom_cours) };
+  if (identifiant(r.id_cours)) return { type: 'cours', nom: texte(r.nom_cours), idCours: r.id_cours };
   return null;
 };
 
@@ -22,6 +22,14 @@ export const libelleRattachement = (rattachement, t) => {
   if (rattachement.type === 'annuel') return t('app.projets.annuel', { nom: rattachement.nom });
   return rattachement.nom;
 };
+
+/** Les projets rattachés à ce cours, dans l'ordre de la liste */
+export const projetsDuCours = (projets, idCours) => (projets ?? []).filter((p) => p.rattachement?.type === 'cours' && p.rattachement.idCours === idCours);
+
+/** Les groupes de « Mes projets » : ceux des cours, ceux de l'année, puis sans titre ceux dont le rattachement est illisible. Un groupe vide ne paraît pas. */
+export const grouperProjets = (projets) => ['cours', 'annuel', 'autres']
+  .map((cle) => ({ cle, projets: projets.filter((p) => (p.rattachement?.type ?? 'autres') === cle) }))
+  .filter((g) => g.projets.length);
 
 const lireJalon = (j) => {
   if (!estObjet(j)) return null;
