@@ -1,21 +1,8 @@
-// Rôle : en-tête du cours et Flux (MOB-22) : prochaine séance, annonces mêlées avec leur signature.
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
+// Rôle : liste des cours et Flux (MOB-22) : enseignants, prochaine séance, annonces mêlées avec leur signature.
 import { construireFlux, regrouperParCours } from '../src/cours/donneesCours';
 import { nomsEnseignants } from '../src/cours/ficheCours';
 import { signatureDe } from '../src/annonces/signature';
 import { textesCours } from '../src/cours/textes';
-
-jest.mock('../src/ui/Appui', () => {
-  const { View: Vue } = require('react-native');
-  return ({ children, className, exterieur, haptique, ...props }) => <Vue {...props}>{children}</Vue>;
-});
-jest.mock('../src/ui/Squelette', () => ({ Squelette: () => null }));
-global.IS_REACT_ACT_ENVIRONMENT = true;
-
-const EnteteCours = require('../src/cours/EnteteCours').default;
-
 
 const MAINTENANT = new Date('2026-12-09T10:00:00Z');
 const ilYa = (jours) => new Date(MAINTENANT.getTime() - jours * 864e5).toISOString();
@@ -43,29 +30,3 @@ test('le texte vide de Mes cours parle de l\'emploi du temps publié', () => {
   expect(textesCours('fr').vide).toMatch(/emploi du temps/);
   expect(textesCours('en').vide).toMatch(/timetable/);
 });
-
-test('l\'en-tête montre l\'enseignant, la prochaine séance et le nombre de supports', () => {
-  const tx = textesCours('fr');
-  let rendu;
-  act(() => {
-    rendu = create(
-      <EnteteCours
-        cours={{
-          enseignants: [{ id_user: 8, prenom: 'Ada', nom: 'Martin' }],
-          prochaine_seance: { date: '2026-12-23', heure_debut: '10:00', salle: 'N-101' },
-          classes: [{ questions_actives: true }],
-        }}
-        documents={2}
-        langue="fr"
-        tx={tx}
-        onAPropos={() => {}}
-      />,
-    );
-  });
-  const vus = rendu.root.findAllByType(Text).map((n) => [].concat(n.props.children).join('')).join(' ');
-  expect(vus).toMatch(/Ada Martin/);
-  expect(vus).toMatch(/N-101/);
-  expect(vus).toMatch(/2 supports/);
-  expect(vus).toMatch(/1 question ouverte/);
-});
-

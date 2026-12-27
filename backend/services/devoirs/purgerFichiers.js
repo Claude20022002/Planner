@@ -1,10 +1,10 @@
 /**
  * Purge et effacement des fichiers de devoirs (COU-02, lot c).
- * La tâche quotidienne retire énoncé et copies deux ans après la date limite.
- * L'anonymisation retire les copies d'une personne, pas l'énoncé.
+ * La tâche quotidienne retire énoncé, copies et délais accordés deux ans après la date limite.
+ * L'anonymisation retire les copies et les délais d'une personne, pas l'énoncé.
  * Le devoir et les notes ne partent pas à la purge : la note n'a pas d'autre copie.
  */
-import { Devoir, DevoirRendu, FichierDevoir } from "../../models/index.js";
+import { DelaiDevoir, Devoir, DevoirRendu, FichierDevoir } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { supprimerObjet } from "../bibliotheque/stockage.js";
 import { conservationEchue, effacerUneLigne, purgerLignes } from "./conservation.js";
@@ -19,6 +19,7 @@ export const purgerFichiersDevoirs = async (maintenant = new Date()) => {
     const devoirs = await Devoir.findAll({ where: { type: "fichier" }, attributes: ["id_devoir", "date_limite"] });
     const echus = devoirs.filter((d) => conservationEchue(d.date_limite, maintenant)).map((d) => d.id_devoir);
     if (!echus.length) return 0;
+    await DelaiDevoir.destroy({ where: { id_devoir: echus } });
     const lignes = await FichierDevoir.findAll({ where: { id_devoir: echus } });
     return purgerLignes(lignes, actions);
 };
@@ -35,6 +36,7 @@ export const effacerCopiesDe = async (idUser) => {
     } catch {
         throw new ErreurMetier("Les copies n'ont pas pu être retirées. Réessayez.", 503, "COPIES_NON_RETIREES");
     }
+    await DelaiDevoir.destroy({ where: { id_user: idUser } });
     const rendus = await DevoirRendu.findAll({
         where: { id_user: idUser },
         include: [{ model: Devoir, as: "devoir", attributes: [], where: { type: "fichier" }, required: true }],

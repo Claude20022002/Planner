@@ -1,4 +1,4 @@
-// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, et s'il est en retard.
+// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02).
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -22,6 +22,8 @@ const ouvrirApercu = (router, id, source, fichier) => router.push({
   pathname: '/apercu',
   params: { source, id: String(id), titre: fichier.nom, nom: fichier.nom, mime: fichier.type_mime ?? '', taille: String(fichier.taille ?? '') },
 });
+
+const REFUS_ENVOI = { arrete: 'app.devoirs.envoiArrete', ferme: 'app.remise.refusFerme' };
 
 export default function DevoirFichier() {
   const { t, i18n } = useTranslation();
@@ -58,9 +60,10 @@ export default function DevoirFichier() {
       setAttente(null);
       setErreur(t('app.devoirs.signature'));
       return;
-    } else setErreur(t(fait.raison === 'arrete' ? 'app.devoirs.envoiArrete' : 'app.devoirs.envoiErreur'));
+    } else setErreur(t(REFUS_ENVOI[fait.raison] ?? 'app.devoirs.envoiErreur'));
+    if (fait.raison === 'ferme') setAttente(null);
     // Après un arrêt aussi : la copie a pu arriver juste avant, l'écran montre ce que le serveur a
-    if (fait.ok || fait.raison === 'arrete') relire();
+    if (fait.ok || ['arrete', 'ferme'].includes(fait.raison)) relire();
   };
 
   const rendre = async () => {
@@ -77,6 +80,8 @@ export default function DevoirFichier() {
   const d = detail?.devoir;
   const note = detail?.rendu?.note;
   const remise = direRemise(detail ?? {}, t, i18n.language);
+  // Un envoi déjà parti garde sa progression, même si l'heure de fermeture passe pendant ce temps
+  const depot = !remise.ferme || copie.envoi || Boolean(attente);
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -114,12 +119,13 @@ export default function DevoirFichier() {
               <View className="mt-2 gap-3">
                 {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
                 <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
-                {attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
-                {attente && !copie.envoi ? (
+                {depot && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
+                {depot && attente && !copie.envoi ? (
                   <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
-                ) : <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} />}
+                ) : null}
+                {depot && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} /> : null}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} />
               </View>
             ) : null}
