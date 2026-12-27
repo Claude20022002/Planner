@@ -1,25 +1,31 @@
-import { Cours, CoursComposante, DelaiDevoir, Devoir, DevoirRendu, Enseignement, Groupe } from "../../models/index.js";
+import { Cours, CoursComposante, DelaiDevoir, Devoir, DevoirRendu, Enseignement, Groupe, SectionCours, Users } from "../../models/index.js";
 import { groupesDeLEtudiant, modulesDuJoueur } from "../jeux/jeux.js";
 import { devoirsFichierActifs } from "./fichierActif.js";
 import { enTeteDevoir } from "./reglesRetard.js";
+import { ATTRIBUTS_THEME, themePourEtudiant, vueTheme } from "./themes.js";
 
 /**
  * Liste des devoirs fichier (COU-02, lot a) : GET /api/devoirs/fichiers.
  * Enseignant : ceux qu'il a donnés, 50 au plus, comme devoirsDe.
  * Étudiant : ceux de ses classes, avec l'état de son rendu seulement
- * (rendu ou non, en retard, note). Jamais la copie ni la note d'un camarade.
+ * (rendu ou non, en retard, note), l'auteur et la date de publication (COU-16). Jamais la copie ni la note d'un camarade.
  */
 
 const INCLUDE = [
     { model: Cours, as: "cours", attributes: ["id_cours", "code_cours", "nom_cours"] },
     { model: Groupe, as: "groupe", attributes: ["id_groupe", "nom_groupe"] },
+    { model: SectionCours, as: "section", attributes: ATTRIBUTS_THEME },
 ];
+const AUTEUR = { model: Users, as: "enseignant", attributes: ["id_user", "nom", "prenom"] };
 
 const enTete = (d, jusquAu) => ({
     ...enTeteDevoir(d, jusquAu),
+    donne_le: d.createdAt,
     module: d.cours ? { id_cours: d.cours.id_cours, code: d.cours.code_cours, nom: d.cours.nom_cours } : null,
     groupe: d.groupe ? { id_groupe: d.groupe.id_groupe, nom: d.groupe.nom_groupe } : null,
 });
+
+const vueAuteur = (e) => (e ? { id_user: e.id_user, nom: e.nom, prenom: e.prenom } : null);
 
 /** État du rendu de l'étudiant connecté. Absent : rien n'est déposé. */
 const etatRendu = (r) =>
@@ -42,7 +48,7 @@ const listeEnseignant = async (user) => {
         const notes = copies.filter((r) => r.note !== null).map((r) => Number(r.note));
         return {
             ...enTete(d),
-            donne_le: d.createdAt,
+            theme: vueTheme(d.section),
             rendus: copies.length,
             retards: copies.filter((r) => r.en_retard).length,
             moyenne: notes.length ? Math.round((100 * notes.reduce((a, b) => a + b, 0)) / notes.length) / 100 : null,
@@ -88,7 +94,7 @@ export const classesAvecDevoirs = async (user, groupes) => {
 
 const listeEtudiant = async (user) => {
     const groupes = await groupesDeLEtudiant(user.id_user);
-    const visibles = await devoirsVisibles(user, groupes, { include: INCLUDE, order: [["date_limite", "ASC"]] });
+    const visibles = await devoirsVisibles(user, groupes, { include: [...INCLUDE, AUTEUR], order: [["date_limite", "ASC"]] });
     const mesRendus = visibles.length
         ? await DevoirRendu.findAll({
               where: { id_devoir: visibles.map((d) => d.id_devoir), id_user: user.id_user },
@@ -99,7 +105,7 @@ const listeEtudiant = async (user) => {
     const delaiDe = (d) => mesDelais.find((x) => x.id_devoir === d.id_devoir)?.jusqu_au ?? null;
     // Un délai accordé déplace la date limite : la liste reste rangée par échéance
     return visibles
-        .map((d) => ({ ...enTete(d, delaiDe(d)), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }))
+        .map((d) => ({ ...enTete(d, delaiDe(d)), theme: themePourEtudiant(d.section), auteur: vueAuteur(d.enseignant), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }))
         .sort((a, b) => a.date_limite - b.date_limite);
 };
 

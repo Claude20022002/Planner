@@ -112,7 +112,8 @@ Les lots 2 et 3 peuvent se faire en même temps : ils ne partagent aucun fichier
 | Fichier | Lot | Rôle |
 |---|---|---|
 | `backend/migrations/0135-*.js` (créé), `backend/models/Devoir.js` | 1 | colonne du thème, avec celles de MOB-24 lot B |
-| `backend/services/devoirs/listeFichier.js`, `rendusFichier.js` | 1 | `donne_le`, `auteur`, `id_section` |
+| `backend/services/devoirs/themes.js` (créé), `listeFichier.js`, `rendusFichier.js` | 1 | `theme`, `auteur`, `donne_le` |
+| `backend/services/cours/sections.js` | 1 | `nature` et `objectif` d'une section |
 | `shared/cours/flux.js` (créé) | 2 | règles communes (§ 5.1) |
 | `mobile/src/app/cours/index.jsx`, `mobile/src/cours/CarteCours.jsx` | 2 | la liste |
 | `mobile/src/app/cours/[classe].jsx` | 2 | bandeau et onglets |
@@ -134,7 +135,9 @@ Les lots 2 et 3 peuvent se faire en même temps : ils ne partagent aucun fichier
 | `Devoirs` | `nature` | prévue par MOB-24, **retirée du plan** : elle vient du thème |
 | `FicheEnseignant`, `SectionsCours` | `titre`, `nature`, `objectif` | inchangées, voir MOB-24, § 6 |
 
-La migration ajoute des colonnes vides et ne modifie aucune ligne. Les devoirs déjà donnés vont dans « Autres devoirs ». Son `down` retire les colonnes.
+La migration ajoute des colonnes vides et ne modifie aucune ligne. Les devoirs déjà donnés vont dans « Autres devoirs ». Son `down` retire les colonnes ; il refuse tant qu'une valeur y est écrite, comme celui de la 0136.
+
+Le lot 1 écrit et lit `Devoirs.id_section`, `SectionsCours.nature` et `SectionsCours.objectif`. La colonne `FicheEnseignant.titre` est créée, mais son écriture et sa lecture restent au lot B de MOB-24.
 
 Un thème appartient à une classe (cours et groupe). Un devoir donné à tout le module n'a pas de groupe : il reste donc sans thème, dans « Autres devoirs ».
 

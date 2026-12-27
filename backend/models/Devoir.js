@@ -16,6 +16,8 @@ const Devoir = sequelize.define(
         questions: { type: DataTypes.JSON, allowNull: true },
         id_cours: { type: DataTypes.INTEGER, allowNull: false },
         id_groupe: { type: DataTypes.INTEGER, allowNull: true },
+        // Thème du devoir : une section de sa classe, facultative (COU-16)
+        id_section: { type: DataTypes.INTEGER, allowNull: true },
         id_user_enseignant: { type: DataTypes.INTEGER, allowNull: false },
         date_limite: { type: DataTypes.DATE, allowNull: false },
         // Devoir fichier, après la date limite (COU-02, lot 2) : accepter en retard, accepter jusqu'à la fermeture, ou fermer

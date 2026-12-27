@@ -8,6 +8,7 @@ import { butEtNotion } from "../activites/but.js";
 import { aDroit } from "../habilitations/matrice.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
 import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVisible, peutGerer } from "./accesDevoir.js";
+import { themeDuDevoir, vueTheme } from "./themes.js";
 import { verifierFichierDevoir } from "./fichiers.js";
 import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
@@ -97,6 +98,8 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         throw new ErreurMetier("D'autres enseignants ont des classes dans ce module : choisissez l'une de vos classes", 400);
     }
 
+    const theme = await themeDuDevoir(user, donnees.id_section, { cours, groupe });
+
     const devoir = await Devoir.create({
         type: "fichier",
         titre: titre.trim().slice(0, 255),
@@ -106,12 +109,13 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         ...butEtNotion(donnees, "verifier"),
         id_cours: cours.id_cours,
         id_groupe: groupe?.id_groupe ?? null,
+        id_section: theme?.id_section ?? null,
         id_user_enseignant: user.id_user,
         date_limite: limite,
         ...regle,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
-    return { devoir: enTeteDevoir(devoir), notifies };
+    return { devoir: { ...enTeteDevoir(devoir), theme: vueTheme(theme) }, notifies };
 };
 
 /** Détail visible par l'enseignant de la classe ou un étudiant visé. */
