@@ -55,7 +55,7 @@ Principes acceptés par le chef le 27 décembre (« Oui pour les trois propositi
 - Première ligne : « À faire », avec le nombre de devoirs à rendre et de devoirs en retard. Sans devoir à rendre, la ligne dit « Aucun devoir à rendre » et s'ouvre quand même, car les devoirs rendus s'y lisent.
 - Ensuite une ligne par cours : pastille, nom, prof et groupe, prochaine séance, puis une seule nouveauté. L'échéance passe avant les supports.
 - L'ordre ne change pas : prochaine séance d'abord, puis « Sans séance prévue ».
-- La couleur d'une pastille vient des couleurs `ligne-1` à `ligne-6` de la charte, choisie d'après l'identifiant du cours. Un cours garde donc sa couleur partout. Le nom est toujours écrit à côté (RI-20).
+- La couleur d'une pastille vient des couleurs `ligne-1` à `ligne-6` de la charte, choisie d'après le code du cours, comme dans l'emploi du temps (son identifiant s'il n'a pas de code). Un cours garde donc sa couleur partout. Le nom est toujours écrit à côté (RI-20).
 
 ### 4.2 Le cours
 

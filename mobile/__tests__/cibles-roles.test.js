@@ -67,14 +67,13 @@ test('« Tout voir » des annonces fait 44 px de haut (G3-5)', () => {
 });
 
 test('un support déjà sur le téléphone le dit, à l’écran et au lecteur d’écran (G5-3)', async () => {
-  const PartieSupports = require('../src/cours/PartieSupports').default;
+  const { LigneSupport } = require('../src/cours/lignesTravail');
   const { textesCours } = require('../src/cours/textes');
-  const support = (id) => ({ id_support: id, titre: `Support ${id}`, type: 'fichier', type_mime: 'application/pdf', taille: 1 });
-  const sections = [{ id: 1, titre: 'Chapitre 1', groupe: null, supports: [support(1), support(2)] }];
-  const rendu = await monter(PartieSupports, { sections, documents: [], tx: textesCours('fr'), onOuvrirSupport: () => {}, onOuvrirDocument: () => {} });
-  expect(parEtiquette(rendu, 'Support 1, PDF, Sur le téléphone, 2,4 Mo').length).toBeGreaterThan(0);
-  expect(parEtiquette(rendu, 'Support 2, PDF, 2,4 Mo').length).toBeGreaterThan(0);
-  expect(rendu.root.findAllByType('icone-arrow-down-to-line')).toHaveLength(1);
+  const ligne = (id) => monter(LigneSupport, { support: { id_support: id, titre: `Support ${id}`, type: 'document', type_mime: 'application/pdf', taille: 1 }, tx: textesCours('fr'), onPress: () => {} });
+  const rendu = await ligne(1);
+  expect(parEtiquette(rendu, 'Support 1, PDF, 2,4 Mo, Sur le téléphone')).toHaveLength(1);
+  expect(texteEcrit(rendu)).toContain('Sur le téléphone');
+  expect(parEtiquette(await ligne(2), 'Support 2, PDF, 2,4 Mo')).toHaveLength(1);
   expect(texteEcrit(rendu)).not.toContain('✓');
 });
 
