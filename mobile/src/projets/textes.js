@@ -3,6 +3,7 @@
 export const fr = {
   projets: {
     titre: 'Mes projets',
+    groupes: { cours: 'Projets de vos cours', annuel: 'Projets de l’année' },
     annuel: 'Projet annuel : {{nom}}',
     prochainJalon: 'Prochain jalon : {{titre}}, {{date}}',
     aucunJalon: 'Aucun jalon à venir',
@@ -62,6 +63,7 @@ export const fr = {
 export const en = {
   projets: {
     titre: 'My projects',
+    groupes: { cours: 'Projects for your courses', annuel: 'Projects for the year' },
     annuel: 'Annual project: {{nom}}',
     prochainJalon: 'Next milestone: {{titre}}, {{date}}',
     aucunJalon: 'No upcoming milestone',

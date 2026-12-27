@@ -1,15 +1,15 @@
-// Rôle : supports du cours groupés par type, avec leur classe et section, et documents de la Bibliothèque.
+// Rôle : supports d'un cours rangés par section, « Nouveau » compris (MOB-24), et documents de la Bibliothèque.
 import { Fragment } from 'react';
 import { Text, View } from 'react-native';
 import ArrowDownToLine from 'lucide-react-native/icons/arrow-down-to-line';
 import FileText from 'lucide-react-native/icons/file-text';
 import Link from 'lucide-react-native/icons/link';
-import { Message } from '../board/Ecran';
 import { dejaTelecharge, formatDe, formatTaille } from '../documents/fichiers';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import Vignette from '../apercu/Vignette';
-import { rangerParType, rangerSupports } from './donneesCours';
+import { useTheme } from '../theme';
+import { rangerParType, typeSupport } from './donneesCours';
 
 function Video(props) {
   const Pictogramme = require('lucide-react-native/icons/video').default;
@@ -26,7 +26,8 @@ function Titre({ children, petit = false }) {
   );
 }
 
-function LigneSupport({ titre, id, mime, taille, lien, type, couleur, tx, onPress }) {
+function LigneSupport({ titre, id, mime, taille, lien, type, nouveau, tx, onPress }) {
+  const { couleurs } = useTheme();
   const formatFichier = formatDe(mime).format;
   const format = type === 'videos' ? tx.video : lien ? tx.lien : formatFichier === 'FICHIER' ? tx.document : formatFichier;
   const local = !lien && Boolean(dejaTelecharge({ id, file_size: taille, mime_type: mime }));
@@ -35,10 +36,10 @@ function LigneSupport({ titre, id, mime, taille, lien, type, couleur, tx, onPres
     <Appui
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={[titre, format, local ? tx.surTelephone : null, poids].filter(Boolean).join(', ')}
+      accessibilityLabel={[titre, format, local ? tx.surTelephone : null, poids, nouveau].filter(Boolean).join(', ')}
       className="min-h-12 flex-row items-center gap-3 rounded-petit px-3 py-3"
     >
-      <Icone de={ICONES[type]} couleur={couleur} taille={22} />
+      <Icone de={ICONES[type]} couleur={couleurs.accent} taille={22} />
       <View className="flex-1 gap-1">
         <Text className="font-demi text-base text-lettre">{titre}</Text>
         <Text className="font-texte text-sm text-lettre-attenuee">{format}</Text>
@@ -48,6 +49,7 @@ function LigneSupport({ titre, id, mime, taille, lien, type, couleur, tx, onPres
             <Text className="shrink font-texte text-sm text-lettre-attenuee">{tx.surTelephone}</Text>
           </View>
         ) : null}
+        {nouveau ? <Text className="font-demi text-sm text-accent">{nouveau}</Text> : null}
       </View>
       {poids ? <Text className="shrink font-texte text-sm text-lettre-attenuee">{poids}</Text> : null}
     </Appui>
@@ -67,41 +69,35 @@ function ListeSupports({ elements, cle, rendre }) {
   );
 }
 
-export default function PartieSupports({ espaces, documents, couleur, tx, onOuvrirSupport, onOuvrirDocument }) {
-  const groupes = rangerSupports(espaces);
+/** `sections` : listerSections(…) ; `titres` : faux quand l'écran porte déjà le titre de la seule section */
+export default function PartieSupports({ sections, titres = true, documents, tx, onOuvrirSupport, onOuvrirDocument }) {
   const bibliotheque = rangerParType(documents);
-  const plusieurs = espaces.length > 1;
   const textes = tx.supports;
-  if (!groupes.length && !bibliotheque.length) return <Message>{textes.vide}</Message>;
+  const nouveau = (s) => (s.nouveau ? tx.nouveau : null);
   return (
     <View className="px-4">
-      {groupes.map(({ type, espaces: classes }) => (
-        <Fragment key={type}>
-          <Titre>{textes.groupes[type]}</Titre>
-          {classes.map(({ classe, sections }) => (
-            <Fragment key={classe.id_groupe}>
-              {plusieurs ? <Titre petit>{classe.nom_groupe}</Titre> : null}
-              {sections.map((section) => (
-                <Fragment key={section.id_section}>
-                  <Titre petit>{section.titre}</Titre>
-                  <ListeSupports elements={section.supports} cle={(s) => s.id_support} rendre={(s) => (
-                    <Vignette
-                      source="support"
-                      id={String(s.id_support)}
-                      mime={s.type_mime}
-                      taille={s.taille}
-                      titre={s.titre}
-                      poids={s.type === 'lien' ? '' : formatTaille(s.taille)}
-                      icone={ICONES[type]}
-                      onOuvrir={() => onOuvrirSupport(s)}
-                    >
-                      <LigneSupport titre={s.titre} id={`classe-${s.id_support}`} mime={s.type_mime} taille={s.taille} lien={s.type === 'lien'} type={type} couleur={couleur} tx={textes} onPress={() => onOuvrirSupport(s)} />
-                    </Vignette>
-                  )} />
-                </Fragment>
-              ))}
-            </Fragment>
-          ))}
+      {sections.map((section) => (
+        <Fragment key={section.id}>
+          {titres ? <Titre>{section.titre}</Titre> : null}
+          {section.groupe ? <Titre petit>{section.groupe}</Titre> : null}
+          <ListeSupports elements={section.supports} cle={(s) => s.id_support} rendre={(s) => {
+            const type = typeSupport(s);
+            const lien = s.type === 'lien';
+            return (
+              <Vignette
+                source="support"
+                id={String(s.id_support)}
+                mime={s.type_mime}
+                taille={s.taille}
+                titre={s.titre}
+                poids={[lien ? '' : formatTaille(s.taille), nouveau(s)].filter(Boolean).join(', ')}
+                icone={ICONES[type]}
+                onOuvrir={() => onOuvrirSupport(s)}
+              >
+                <LigneSupport titre={s.titre} id={`classe-${s.id_support}`} mime={s.type_mime} taille={s.taille} lien={lien} type={type} nouveau={nouveau(s)} tx={textes} onPress={() => onOuvrirSupport(s)} />
+              </Vignette>
+            );
+          }} />
         </Fragment>
       ))}
       {bibliotheque.length ? <Titre>{textes.bibliotheque}</Titre> : null}
@@ -119,7 +115,7 @@ export default function PartieSupports({ espaces, documents, couleur, tx, onOuvr
               icone={FileText}
               onOuvrir={() => onOuvrirDocument(d)}
             >
-              <LigneSupport titre={d.titre} id={`bib-${d.uid}`} mime={d.fichier?.type_mime} taille={d.fichier?.taille} type="documents" couleur={couleur} tx={textes} onPress={() => onOuvrirDocument(d)} />
+              <LigneSupport titre={d.titre} id={`bib-${d.uid}`} mime={d.fichier?.type_mime} taille={d.fichier?.taille} type="documents" tx={textes} onPress={() => onOuvrirDocument(d)} />
             </Vignette>
           )} />
         </Fragment>
