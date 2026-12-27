@@ -1,6 +1,5 @@
 // Rôle : « Créer » dans une classe de l'enseignant (MOB-25, lot A, avenant du 26 déc.) : une feuille avec ce qu'il peut donner à cette classe ; la classe choisie suit jusqu'à l'envoi.
 import { useEffect } from 'react';
-import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
@@ -10,6 +9,7 @@ import ListChecks from 'lucide-react-native/icons/list-checks';
 import Megaphone from 'lucide-react-native/icons/megaphone';
 import { DEVOIRS_FICHIER_ACTIFS } from '../../../shared/fonctions.js';
 import { annoncer } from '../ui/annoncer';
+import Defilement from '../verre/Defilement';
 import Feuille from '../verre/Feuille';
 import LignePartie from './LignePartie';
 import { cheminDePartie, cheminDesSondages } from './parties';
@@ -44,11 +44,11 @@ export default function FeuilleCreer({ visible, fermer, classe }) {
 
   return (
     <Feuille visible={visible} fermer={fermer} titre={titre} style={{ maxHeight: '90%' }}>
-      <ScrollView style={{ flexShrink: 1 }}>
+      <Defilement style={{ flexShrink: 1 }}>
         {ACTIONS.filter((a) => a.ouverte(classe)).map((a) => (
           <LignePartie key={a.cle} icone={a.icone} titre={t(`app.classes.creations.${a.cle}`)} phrase={t(`app.classes.creations.${a.cle}Aide`)} onPress={ouvrir(a.chemin(classe))} />
         ))}
-      </ScrollView>
+      </Defilement>
     </Feuille>
   );
 }

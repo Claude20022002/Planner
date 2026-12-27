@@ -1,5 +1,5 @@
 // Rôle : feuille glissée du bas, en verre, sur un fond flouté ; elle se ferme par son bouton « Fermer », en la glissant vers le bas, en touchant le fond ou par le retour d'Android.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import { COURBE, DUREE_LENTE_MS, DUREE_MS } from '../ui/mouvement';
 import { FondFlou, Verre } from './Verre';
+import { EnHaut } from './Defilement';
 import { creerFermeture } from './fermeture';
 import { commence, doitFermer } from './glisser';
 
@@ -22,8 +23,9 @@ const vers = (valeur, duree) => withTiming(valeur, { duration: duree, easing: Ea
 /**
  * Feuille commune aux fenêtres de l'application (filtres, date, choix du personnage, alertes).
  * `titre` : écrit en tête, avec « Fermer » à côté. Sans titre, le contenu offre lui-même une sortie
- * écrite (« Plus tard »). L'en-tête se glisse, pas le contenu, qui peut défiler.
- * `clavier` : elle contient un champ, et monte avec le clavier.
+ * écrite (« Plus tard »). Toute la feuille se glisse : l'en-tête toujours,
+ * le contenu quand il est en haut (verre/Defilement.jsx, à la place de ScrollView).
+ * `clavier` : elle contient un champ, et monte avec le clavier ; seul l'en-tête se glisse alors, pour ne pas perdre une saisie.
  * `croix` : « Fermer » devient une croix à gauche du titre, comme la feuille des applications d'Outlook (avenant 5, § 3.2).
  */
 export default function Feuille({ visible = true, fermer, titre, clavier = false, croix = false, style, children }) {
@@ -55,7 +57,8 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
   const styleFond = useAnimatedStyle(() => ({ opacity: fond.value }));
   const styleFeuille = useAnimatedStyle(() => ({ transform: [{ translateY: position.value * 700 + glisse.value }] }));
 
-  const gestes = useMemo(() => {
+  const enHaut = useRef(true);
+  const [gestesContenu, gestes, contexte] = useMemo(() => {
     const revenir = () => glisse.set(reduire ? 0 : vers(0, DUREE_MS));
     const partir = () => {
       if (reduire) {
@@ -67,12 +70,13 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
       fond.set(vers(0, DUREE_MS));
       fermeture.apres(DUREE_MS);
     };
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, geste) => commence(geste),
+    const suivre = (peut) => PanResponder.create({
+      onMoveShouldSetPanResponder: (_, geste) => commence(geste) && peut(),
       onPanResponderMove: (_, geste) => glisse.set(Math.max(0, geste.dy)),
       onPanResponderRelease: (_, geste) => (doitFermer(geste) ? partir() : revenir()),
       onPanResponderTerminate: revenir,
     }).panHandlers;
+    return [suivre(() => enHaut.current), suivre(() => true), { enHaut, partir }];
   }, [fermeture, reduire, position, fond, glisse]);
 
   const nomFermer = t('app.commun.fermer');
@@ -89,7 +93,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
             <FondFlou style={StyleSheet.absoluteFill} />
           </Pressable>
         </Bloc>
-        <Bloc style={[styles.feuille, { paddingBottom: marges.bottom + 16 }, style, styleFeuille]}>
+        <Bloc style={[styles.feuille, { paddingBottom: marges.bottom + 16 }, style, styleFeuille]} {...(clavier ? null : gestesContenu)}>
           <Verre style={StyleSheet.absoluteFill} opacite={0.82} />
           <View {...gestes} collapsable={false} style={titre ? null : styles.prise}>
             <View style={styles.poignee} />
@@ -109,7 +113,7 @@ export default function Feuille({ visible = true, fermer, titre, clavier = false
               </View>
             ) : null}
           </View>
-          {children}
+          <EnHaut.Provider value={contexte}>{children}</EnHaut.Provider>
         </Bloc>
       </KeyboardAvoidingView>
     </Modal>

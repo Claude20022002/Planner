@@ -16,6 +16,7 @@ export const LOGOS_RUBRIQUES = {
   stage: { module: 'stages', ressource: require('../../../shared/icones/modules/stages.svg') },
   bibliotheque: { module: 'bibliotheque', ressource: require('../../../shared/icones/modules/bibliotheque.svg') },
   classes: { module: 'cours', ressource: require('../../../shared/icones/modules/cours.svg') },
+  service: { module: 'planning', ressource: require('../../../shared/icones/modules/planning.svg') },
   quiz: { module: 'evaluations', ressource: require('../../../shared/icones/modules/evaluations.svg') },
 };
 

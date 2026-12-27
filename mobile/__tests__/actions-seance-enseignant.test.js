@@ -1,4 +1,4 @@
-// Rôle : actions d'une séance pour l'enseignant (MOB-16, lot 1b) : bouton « Actions de la séance » sur la carte, feuille d'actions, appel (MOB-02), absence à la journée, demande de report avec créneaux libres ; conditions propres à chaque action, brouillon conservé, réponses périmées ignorées, textes français et anglais.
+// Rôle : actions d'une séance pour l'enseignant (MOB-16, lot 1b) : bouton « Actions de la séance » sur la carte, feuille d'actions, demande de report avec créneaux libres en tête, appel (MOB-02) ; l'absence se déclare dans Mon service ; conditions propres à chaque action, brouillon conservé, réponses périmées ignorées, textes français et anglais.
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
@@ -75,9 +75,6 @@ const serveur = () => {
     if (chemin.startsWith('/demandes-report/enseignant/')) return Promise.resolve([]);
     if (chemin === '/demandes-report/propositions') return Promise.resolve({ date: options.body?.date, propositions: [] });
     if (chemin === '/demandes-report') return Promise.resolve({ id_demande: 31, id_affectation: options.body?.id_affectation, statut_demande: 'en_attente' });
-    if (chemin === '/imprevus/absences') {
-      return Promise.resolve({ absence: { id_user: 7, date_debut: options.body.date_debut, date_fin: options.body.date_fin, motif: options.body.motif }, seances: [] });
-    }
     return Promise.resolve([]);
   });
 };
@@ -123,15 +120,18 @@ describe('carte de séance', () => {
     expect(parEtiquette(rendu, nomActions(seance))).toHaveLength(1);
     await act(async () => bouton(rendu, etiquetteCarte(seance)).props.onPress());
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(texteEcrit(rendu)).not.toContain(TX.declarerAbsence);
+    expect(texteEcrit(rendu)).not.toContain(TX.demanderReport);
     expect(client.planner).not.toHaveBeenCalled();
     await act(async () => bouton(rendu, nomActions(seance)).props.onPress());
     await act(async () => {});
     expect(texteEcrit(rendu)).toContain(titreSeance(seance));
     expect(texteEcrit(rendu)).toContain(rappelSeance(seance, 'fr'));
     expect(bouton(rendu, APPEL_FR)).toBeDefined();
-    expect(bouton(rendu, TX.demanderReport)).toBeDefined();
-    expect(bouton(rendu, TX.declarerAbsence)).toBeDefined();
+    // Le report d'abord (chef, 27 déc.) ; l'absence bloque la journée : elle est dans Mon service
+    const ecrit = texteEcrit(rendu);
+    expect(ecrit.indexOf(TX.demanderReport)).toBeGreaterThan(-1);
+    expect(ecrit.indexOf(TX.demanderReport)).toBeLessThan(ecrit.indexOf(APPEL_FR));
+    expect(ecrit).not.toMatch(/absence/i);
     expect(client.planner).toHaveBeenCalledWith('/demandes-report/enseignant/7');
   });
 
@@ -154,24 +154,23 @@ describe('carte de séance', () => {
     expect(bouton(rendu, nomActions(seance))).toBeUndefined();
   });
 
-  test('co-enseignant : l’appel et l’absence, jamais le report ni la lecture de ses demandes', async () => {
+  test('co-enseignant : l’appel, jamais le report ni la lecture de ses demandes', async () => {
     session = CO_ENSEIGNANT;
     const rendu = await ouvrir(seanceDuJour());
     expect(bouton(rendu, APPEL_FR)).toBeDefined();
-    expect(bouton(rendu, TX.declarerAbsence)).toBeDefined();
     expect(bouton(rendu, TX.demanderReport)).toBeUndefined();
     expect(client.planner).not.toHaveBeenCalled();
   });
 
-  test('séance à venir : ni appel, report et absence proposés ; annulée : l’absence seule', async () => {
+  test('séance à venir : le report, sans l’appel ; annulée et sans classe connue : la phrase, pas une feuille vide', async () => {
     const future = await ouvrir(seanceFuture());
     expect(bouton(future, APPEL_FR)).toBeUndefined();
     expect(bouton(future, TX.demanderReport)).toBeDefined();
-    expect(bouton(future, TX.declarerAbsence)).toBeDefined();
+    expect(texteEcrit(future)).not.toContain(TX.aucuneAction);
     const annulee = await ouvrir(seanceDuJour({ status: 'annule', peutAppeler: true }));
     expect(bouton(annulee, APPEL_FR)).toBeUndefined();
     expect(bouton(annulee, TX.demanderReport)).toBeUndefined();
-    expect(bouton(annulee, TX.declarerAbsence)).toBeDefined();
+    expect(texteEcrit(annulee)).toContain(TX.aucuneAction);
   });
 
   test('Faire l’appel ferme la feuille et ouvre l’appel de la séance (MOB-02)', async () => {
@@ -179,7 +178,7 @@ describe('carte de séance', () => {
     const rendu = await ouvrir(seance);
     await act(async () => bouton(rendu, APPEL_FR).props.onPress());
     expect(routeur.push).toHaveBeenLastCalledWith('/appel/12');
-    expect(bouton(rendu, TX.declarerAbsence)).toBeUndefined();
+    expect(bouton(rendu, TX.demanderReport)).toBeUndefined();
     expect(texteEcrit(rendu)).not.toContain(titreSeance(seance));
   });
 
@@ -222,56 +221,6 @@ describe('carte de séance', () => {
     const refuse = await ouvrir(seance);
     expect(texteEcrit(refuse)).toContain(TX.etats.refuse);
     expect(bouton(refuse, TX.demanderReport)).toBeDefined();
-  });
-});
-
-describe('déclarer une absence', () => {
-  test('date préremplie et modifiable, portée dite avant l’envoi, motif exigé sans appel, reçu daté', async () => {
-    const seance = seanceDuJour();
-    const rendu = await ouvrir(seance);
-    await ouvrirFormulaire(rendu, TX.declarerAbsence);
-    expect(parEtiquette(rendu, `${TX.date}, ${dateEcrite(seance.date, 'fr')}`)).toHaveLength(1);
-    expect(texteEcrit(rendu)).toContain(TX.confirmationAbsence(formatDayLabel(seance.date, 'fr')));
-    await act(async () => bouton(rendu, TX.declarerAbsence).props.onPress());
-    expect(texteEcrit(rendu)).toContain(TX.motifRequis);
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(TX.motifRequis);
-    expect(client.planner.mock.calls.some(([chemin]) => chemin === '/imprevus/absences')).toBe(false);
-    const choisi = await prendreLe15Suivant(rendu, `${TX.date}, ${dateEcrite(seance.date, 'fr')}`, seance.date);
-    expect(parEtiquette(rendu, `${TX.date}, ${dateEcrite(choisi, 'fr')}`)).toHaveLength(1);
-    expect(texteEcrit(rendu)).toContain(TX.confirmationAbsence(formatDayLabel(choisi, 'fr')));
-    await act(async () => champ(rendu, TX.motif).props.onChangeText('  Motif fictif  '));
-    await act(async () => bouton(rendu, TX.declarerAbsence).props.onPress());
-    await act(async () => {});
-    expect(client.planner).toHaveBeenCalledWith('/imprevus/absences', { method: 'POST', body: { date_debut: choisi, date_fin: choisi, motif: 'Motif fictif' } });
-    expect(texteEcrit(rendu)).toContain(TX.absenceEnvoyee(formatDayLabel(choisi, 'fr')));
-    expect(bouton(rendu, TX.retour)).toBeDefined();
-  });
-
-  test('un échec garde la date et le motif saisis, puis la relance aboutit', async () => {
-    const seance = seanceDuJour();
-    let envois = 0;
-    client.planner.mockImplementation((chemin, options = {}) => {
-      if (chemin.startsWith('/demandes-report/enseignant/')) return Promise.resolve([]);
-      if (chemin === '/imprevus/absences') {
-        envois += 1;
-        return envois === 1
-          ? Promise.reject({ statut: 500 })
-          : Promise.resolve({ absence: { id_user: 7, date_debut: options.body.date_debut, date_fin: options.body.date_fin, motif: options.body.motif }, seances: [] });
-      }
-      return Promise.resolve([]);
-    });
-    const rendu = await ouvrir(seance);
-    await ouvrirFormulaire(rendu, TX.declarerAbsence);
-    await act(async () => champ(rendu, TX.motif).props.onChangeText('Motif fictif'));
-    await act(async () => bouton(rendu, TX.declarerAbsence).props.onPress());
-    await act(async () => {});
-    expect(texteEcrit(rendu)).toContain(TX.erreurAbsence);
-    expect(champ(rendu, TX.motif).props.value).toBe('Motif fictif');
-    expect(parEtiquette(rendu, `${TX.date}, ${dateEcrite(seance.date, 'fr')}`)).toHaveLength(1);
-    await act(async () => bouton(rendu, TX.declarerAbsence).props.onPress());
-    await act(async () => {});
-    expect(envois).toBe(2);
-    expect(texteEcrit(rendu)).toContain(TX.absenceEnvoyee(formatDayLabel(seance.date, 'fr')));
   });
 });
 
@@ -455,16 +404,11 @@ describe('en anglais', () => {
     await act(async () => {});
     expect(bouton(rendu, APPEL_EN)).toBeUndefined();
     expect(bouton(rendu, TX_EN.demanderReport)).toBeDefined();
-    expect(bouton(rendu, TX_EN.declarerAbsence)).toBeDefined();
+    expect(texteEcrit(rendu)).not.toMatch(/absence/i);
     await ouvrirFormulaire(rendu, TX_EN.demanderReport);
     expect(texteEcrit(rendu)).toContain(TX_EN.nouveauCreneau);
     expect(texteEcrit(rendu)).toContain(TX_EN.confirmationReport);
     expect(parRole(rendu, 'radio')[0].props.accessibilityLabel).toBe(`${formatDayLabel(demain, 'en')}, ${deA('08:30', '10:00', 'en')}, Room A`);
-    await act(async () => bouton(rendu, TX_EN.retour).props.onPress());
-    await ouvrirFormulaire(rendu, TX_EN.declarerAbsence);
-    expect(parEtiquette(rendu, `${TX_EN.date}, ${dateEcrite(seance.date, 'en')}`)).toHaveLength(1);
-    expect(texteEcrit(rendu)).toContain(TX_EN.confirmationAbsence(formatDayLabel(seance.date, 'en')));
-    expect(bouton(rendu, TX_EN.declarerAbsence)).toBeDefined();
   });
 });
 
@@ -475,11 +419,11 @@ describe('textes, api et branchement', () => {
     expect(textesSeance('en-GB')).toBe(TX_EN);
     expect(Object.keys(TX.etats)).toEqual(['en_attente', 'approuve', 'refuse', 'a_confirmer', 'a_reprogrammer']);
     expect(Object.keys(TX_EN.etats)).toEqual(Object.keys(TX.etats));
-    expect([TX.actions, TX.declarerAbsence, TX.titreAbsence, TX.demanderReport, TX.envoyerDemande, TX.reessayer, TX.retour]).toEqual([
-      'Actions de la séance', 'Déclarer une absence', 'Déclarer une absence pour cette journée', 'Demander un report', 'Envoyer la demande', 'Réessayer', 'Retour',
+    expect([TX.actions, TX.aucuneAction, TX.demanderReport, TX.envoyerDemande, TX.reessayer, TX.retour]).toEqual([
+      'Actions de la séance', 'Aucune action pour cette séance.', 'Demander un report', 'Envoyer la demande', 'Réessayer', 'Retour',
     ]);
-    expect([TX_EN.actions, TX_EN.declarerAbsence, TX_EN.titreAbsence, TX_EN.demanderReport, TX_EN.envoyerDemande, TX_EN.reessayer, TX_EN.retour]).toEqual([
-      'Class session actions', 'Report an absence', 'Report an absence for this day', 'Request rescheduling', 'Send request', 'Try again', 'Back',
+    expect([TX_EN.actions, TX_EN.aucuneAction, TX_EN.demanderReport, TX_EN.envoyerDemande, TX_EN.reessayer, TX_EN.retour]).toEqual([
+      'Class session actions', 'No actions for this class session.', 'Request rescheduling', 'Send request', 'Try again', 'Back',
     ]);
     const seance = seanceDuJour();
     expect(titreSeance(seance)).toBe('Cours fictif, Groupe TD1');
@@ -501,7 +445,7 @@ describe('textes, api et branchement', () => {
 
   test('fichiers du lot et carte commune branchée dans Aujourd’hui, Planning et le jour', () => {
     const dossier = path.join(__dirname, '..', 'src', 'enseignant', 'seance');
-    for (const f of ['ActionsSeance.jsx', 'DeclarerAbsence.jsx', 'DemanderReport.jsx', 'api.js', 'textes.js']) {
+    for (const f of ['ActionsSeance.jsx', 'DemanderReport.jsx', 'api.js', 'textes.js']) {
       expect(fs.existsSync(path.join(dossier, f))).toBe(true);
     }
     const lire = (...morceaux) => fs.readFileSync(path.join(__dirname, '..', 'src', ...morceaux), 'utf8');

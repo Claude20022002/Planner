@@ -1,6 +1,6 @@
 // Rôle : feuille Applications (avenant 5, § 3.2), posée sur l'onglet courant comme celle d'Outlook : Études puis Ressources, en tuiles de trois par ligne, aux logos des modules (avenant 6, lot 13h).
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { LocalSvg } from 'react-native-svg/css';
@@ -16,6 +16,7 @@ import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import PastilleNombre from '../ui/PastilleNombre';
 import { annoncer } from '../ui/annoncer';
+import Defilement from '../verre/Defilement';
 import Feuille from '../verre/Feuille';
 import { applicationsOuvertes, fermerApplications, suivreApplications } from './applications';
 import DecorFond from './DecorFond';
@@ -130,7 +131,7 @@ export default function FeuilleApplications() {
       {/* Les nuages derrière les tuiles, les feuilles après elles, comme sur le site (chef, 13 déc.) */}
       <View style={{ flexShrink: 1 }}>
       <Nuages />
-      <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
+      <Defilement contentContainerStyle={{ paddingBottom: 8 }}>
         {enseignant
           ? GROUPES_ENSEIGNANT.map((groupe) => (
             <Groupe key={groupe.cle} titre={t(`app.applications.groupes.${groupe.cle}`)} rubriques={groupe.rubriques} ouvrir={ouvrir} nombres={nombres} />
@@ -142,7 +143,7 @@ export default function FeuilleApplications() {
             </>
           )}
         <DecorFond />
-      </ScrollView>
+      </Defilement>
       </View>
     </Feuille>
   );

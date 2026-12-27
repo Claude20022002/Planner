@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 const mockRouteur = { push: jest.fn(), setParams: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockParametres = {};
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {}, useReducedMotion: () => true }));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-router', () => ({ useRouter: () => mockRouteur, useLocalSearchParams: () => mockParametres }));
 jest.mock('../src/apercu/reseau', () => ({ useModeTelechargement: () => 'appui' }));
