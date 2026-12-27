@@ -25,3 +25,21 @@
 - L'absence reste dans Mon service, onglet Reports (#694), avec ses dates et son motif. **Cette PR se fusionne donc après #694**, sinon l'absence n'est plus déclarable sur le téléphone.
 - Une seule action pleine : l'appel le jour même, sinon le report.
 - Une séance annulée dont la classe est inconnue n'offre rien : la feuille le dit au lieu de rester vide.
+
+## Fermeture et transitions des feuilles
+
+Demande du chef, le 27 décembre, pendant l'essai : « Il faut rendre la fermeture de l'écran application fluide et naturelle quand ça glisse vers le bas, il faut bien gérer les transitions entre écrans. » Visé par la coordination de Cursor : correctif S, sans migration ni choix de produit. Branche `fix/mob-feuille-fluide`, après #715.
+
+| Constat | Cause | Correction |
+|---|---|---|
+| Sur iPhone, une feuille longue ne suit pas le doigt : elle part seulement au lâcher | le défilement natif garde le geste, on ne lit que son étirement à la fin | le geste de la feuille et le défilement vivent ensemble : une fois le contenu en haut, la feuille suit le doigt |
+| Le glissé accroche | la position est calculée par JavaScript, occupé ailleurs | geste et position calculés par le fil d'animation (`react-native-gesture-handler` et Reanimated, déjà installés) |
+| Au lâcher, la feuille repart à une autre vitesse que le doigt | descente de durée fixe | la durée dépend du chemin restant et de la vitesse du doigt, entre 200 et 320 ms, avec la courbe de la charte |
+| Le fond reste sombre pendant le glissé | il ne change qu'au lâcher | il s'éclaircit à mesure que la feuille descend |
+| « Fermer », la croix, le fond et le retour d'Android font disparaître la feuille d'un coup | la fenêtre se retire sans descendre | la feuille descend, puis se ferme |
+| Une tuile d'Applications fait disparaître la feuille d'un coup | idem | l'écran s'ouvre pendant que la feuille descend (`douce`) |
+| Entre deux onglets, un fond clair peut paraître en thème sombre | le fond des onglets n'était pas celui du thème | fond du thème |
+
+La poussée native entre les pages et le fondu des onglets (`navigation/transitions.js`) ne changent pas. Avec le mouvement réduit, une feuille s'ouvre et se ferme sans glisser. Une feuille avec saisie ne se glisse que par son en-tête, comme avant.
+
+**Tests** : durée de la descente ; suivi du doigt, contenu descendu ou en haut ; lâcher long, court, vif ou remonté ; une seule fermeture ; feuille `douce` gardée le temps de descendre ; mouvement réduit.
