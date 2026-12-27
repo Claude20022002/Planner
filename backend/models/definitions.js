@@ -567,6 +567,7 @@ QuizResultat.belongsTo(Users, { foreignKey: "id_user", as: "joueur", targetKey: 
 Devoir.belongsTo(Cours, { foreignKey: "id_cours", as: "cours" });
 Devoir.belongsTo(Groupe, { foreignKey: "id_groupe", as: "groupe" });
 Devoir.belongsTo(Users, { foreignKey: "id_user_enseignant", as: "enseignant", targetKey: "id_user" });
+Devoir.belongsTo(SectionCours, { foreignKey: "id_section", as: "section", onDelete: "SET NULL" });
 Devoir.hasMany(DevoirRendu, { foreignKey: "id_devoir", as: "rendus", onDelete: "CASCADE" });
 DevoirRendu.belongsTo(Devoir, { foreignKey: "id_devoir", as: "devoir" });
 DevoirRendu.belongsTo(Users, { foreignKey: "id_user", as: "etudiant", targetKey: "id_user" });

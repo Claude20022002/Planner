@@ -256,6 +256,10 @@ describe("devoir fichier", () => {
         expect(eleve.status).toBe(200);
         const sien = eleve.body.data.find((d) => d.id === idGroupe);
         expect(sien).toMatchObject({ titre: "Dossier du groupe", id_groupe: fixture.groupe.id_groupe, rendu: false, en_retard: false, note: null });
+        expect(sien.rendu_le).toBeNull();
+        const rendu = (await (await loginAs(camarade)).get("/api/devoirs/fichiers")).body.data.find((d) => d.id === idGroupe);
+        expect(rendu).toMatchObject({ rendu: true, en_retard: false, note: 7 });
+        expect(Math.abs(new Date(rendu.rendu_le) - Date.now())).toBeLessThan(60000);
         expect(sien).not.toHaveProperty("copies");
         expect(sien).not.toHaveProperty("rendus");
         const texte = JSON.stringify(eleve.body);
