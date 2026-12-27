@@ -17,9 +17,10 @@ export function SousChamp({ aide, erreur }) {
 
 /**
  * `aide` : l'exemple ou la règle, toujours visible (jamais seule dans le texte grisé) ; `compteur` : montre « 12 / 3000 » ;
+ * `court` : deux lignes au lieu de cinq ;
  * `surPlace` : reçoit la position du champ, pour y revenir quand il est en erreur. Le reste va au TextInput.
  */
-export default function ChampTexte({ libelle, aide, erreur, compteur = false, surPlace, multiline = false, className = '', ...props }) {
+export default function ChampTexte({ libelle, aide, erreur, compteur = false, surPlace, multiline = false, court = false, className = '', ...props }) {
   const { couleurs } = useTheme();
   return (
     <View className="gap-1" onLayout={surPlace}>
@@ -30,7 +31,7 @@ export default function ChampTexte({ libelle, aide, erreur, compteur = false, su
         placeholderTextColor={couleurs.lettreAttenuee}
         accessibilityLabel={libelle}
         accessibilityHint={erreur || aide}
-        className={`rounded-commande border bg-cellule px-3 font-texte text-lettre ${erreur ? 'border-annule' : 'border-filet'} ${multiline ? 'min-h-36 py-3 text-base' : 'min-h-12'} ${className}`}
+        className={`rounded-commande border bg-cellule px-3 font-texte text-lettre ${erreur ? 'border-annule' : 'border-filet'} ${multiline ? `${court ? 'min-h-20' : 'min-h-36'} py-3 text-base` : 'min-h-12'} ${className}`}
         style={multiline ? undefined : SAISIE}
         {...props}
       />

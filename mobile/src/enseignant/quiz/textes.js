@@ -1,9 +1,11 @@
 // Rôle : textes de Quiz (MOB-16 lot 6, MOB-23 lot 5, MOB-25 lot A), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
 import { en as donnerEn, fr as donnerFr } from './textesDonner';
+import { en as editeurEn, fr as editeurFr } from './textesEditeur';
 
 export const fr = {
   quizProf: {
     ...donnerFr,
+    ...editeurFr,
     titre: 'Quiz',
     enCoursTitre: 'En cours',
     tous: 'Tous les quiz',
@@ -34,7 +36,6 @@ export const fr = {
     dontARelire: '{{questions}}, dont {{n}} à relire',
     enCours: 'L’IA écrit les questions…',
     // Un quiz
-    questionsTitre: 'Questions',
     aucuneQuestion: 'Aucune question. Ajoutez-en une.',
     ajouter: 'Ajouter une question',
     badgeRelire: 'À relire',
@@ -48,25 +49,27 @@ export const fr = {
     annuler: 'Annuler',
     regenerer: 'Proposer une autre question',
     // Éditeur
-    type: 'Type de question',
-    types: { choix_unique: 'Une seule bonne réponse', choix_multiple: 'Plusieurs bonnes réponses', vrai_faux: 'Vrai ou faux' },
-    enonce: 'Énoncé',
     option: 'Réponse {{n}}',
-    bonne: 'Bonne réponse',
     retirerOption: 'Retirer la réponse {{n}}',
     ajouterOption: 'Ajouter une réponse',
     vrai: 'Vrai',
     faux: 'Faux',
     explication: 'Explication (facultative)',
     explicationAide: 'Montrée à l’étudiant après sa réponse',
-    enregistrer: 'Enregistrer',
-    fermerEditeur: 'Fermer sans enregistrer',
     motifs: {
       enonce: 'Écrivez un énoncé d’au moins 3 caractères.',
       option: 'Chaque réponse doit avoir un texte.',
       doublon: 'Deux réponses ont le même texte.',
       bonne: 'Choisissez la bonne réponse.',
       mauvaise: 'Laissez au moins une mauvaise réponse.',
+      acceptee: 'Écrivez au moins une réponse acceptée.',
+      valeur: 'Écrivez la bonne valeur, en chiffres.',
+      tolerance: 'La marge est un nombre, 0 ou plus.',
+      element: 'Chaque élément doit avoir un texte.',
+      paire: 'Complétez les deux côtés de chaque paire.',
+      trou: 'Mettez au moins un mot entre crochets.',
+      tropDeTrous: 'Dix trous au plus dans un texte.',
+      trouVide: 'Écrivez la réponse entre les crochets.',
     },
     // Passation
     nonPret: {
@@ -138,6 +141,7 @@ export const fr = {
 export const en = {
   quizProf: {
     ...donnerEn,
+    ...editeurEn,
     titre: 'Quizzes',
     enCoursTitre: 'In progress',
     tous: 'All quizzes',
@@ -167,7 +171,6 @@ export const en = {
     questionsPlus: '{{n}} questions',
     dontARelire: '{{questions}}, {{n}} to review',
     enCours: 'The AI is writing the questions…',
-    questionsTitre: 'Questions',
     aucuneQuestion: 'No questions. Add one.',
     ajouter: 'Add a question',
     badgeRelire: 'To review',
@@ -180,25 +183,27 @@ export const en = {
     supprimerTexte: 'It is removed from the quiz. Classes that already have it keep their copy.',
     annuler: 'Cancel',
     regenerer: 'Suggest another question',
-    type: 'Question type',
-    types: { choix_unique: 'One correct answer', choix_multiple: 'Several correct answers', vrai_faux: 'True or false' },
-    enonce: 'Question',
     option: 'Answer {{n}}',
-    bonne: 'Correct answer',
     retirerOption: 'Remove answer {{n}}',
     ajouterOption: 'Add an answer',
     vrai: 'True',
     faux: 'False',
     explication: 'Explanation (optional)',
     explicationAide: 'Shown to the student after they answer',
-    enregistrer: 'Save',
-    fermerEditeur: 'Close without saving',
     motifs: {
       enonce: 'Write a question of at least 3 characters.',
       option: 'Every answer needs some text.',
       doublon: 'Two answers have the same text.',
       bonne: 'Choose the correct answer.',
       mauvaise: 'Leave at least one wrong answer.',
+      acceptee: 'Write at least one accepted answer.',
+      valeur: 'Write the correct value, in digits.',
+      tolerance: 'The margin is a number, 0 or more.',
+      element: 'Every item needs some text.',
+      paire: 'Fill in both sides of every pair.',
+      trou: 'Put at least one word in square brackets.',
+      tropDeTrous: 'Ten blanks at most in a text.',
+      trouVide: 'Write the answer between the brackets.',
     },
     nonPret: {
       generation: 'The AI is still writing the questions.',

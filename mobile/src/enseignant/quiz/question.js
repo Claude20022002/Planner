@@ -1,12 +1,19 @@
-// Rôle : brouillon d'une question à choix sur le téléphone (MOB-23 lot 5) : créer un QCM, relire une question de l'IA, avec la validation partagée du Studio.
+// Rôle : brouillon d'une question sur le téléphone (MOB-23 lot 5, MOB-25 lot B) : en créer une, relire celle de l'IA, avec la validation partagée du Studio. Les types à choix sont ici, les autres dans editeur/saisies.js.
 import { LIMITES, questionVide, validerQuestion } from '../../../../shared/quiz/studio/types.js';
+import { TYPES_DIRECT } from '../../../../shared/quiz/studio/direct.js';
+import { SAISIES } from './editeur/saisies';
 
-/** Les types qu'on écrit et corrige sur le téléphone (avenant, Q6 et Q7) ; les autres se modifient au site. */
-export const TYPES_TELEPHONE = ['choix_unique', 'choix_multiple', 'vrai_faux'];
+/** Les types qu'on écrit sur le téléphone, dans l'ordre de la liste (MOB-25, avenant du 27 déc.) ; la zone sur une image se modifie au site. */
+export const TYPES_TELEPHONE = ['choix_unique', 'choix_multiple', 'vrai_faux', 'reponse_courte', 'numerique', 'ordre', 'association', 'texte_trous', 'reponse_libre'];
+
+/** Se pose-t-il en direct ? Sinon le quiz entier ne se donne qu'à faire seul. */
+export const sePoseEnDirect = (type) => TYPES_DIRECT.includes(type);
 
 export const OPTIONS = LIMITES.options;
 
-export const estModifiable = (question) => TYPES_TELEPHONE.includes(question?.type);
+export const estModifiable = (question) => TYPES_TELEPHONE.includes(question?.type) && SAISIES[question.type]?.lisible?.(question.donnees ?? {}) !== false;
+
+export const estModifie = (b, initial) => JSON.stringify(b) !== JSON.stringify(initial);
 
 /** Brouillon vide d'un type : quatre options pour les choix, « vrai » pour le vrai/faux. */
 export const brouillonVide = (type = 'choix_unique') => depuisQuestion(questionVide(type));
@@ -22,6 +29,7 @@ export const depuisQuestion = (q) => {
     options: Array.isArray(d.options) ? d.options.map((o) => ({ id: o.id, texte: o.texte ?? '' })) : [],
     bonnes: q?.type === 'choix_multiple' ? [...(d.bonnes ?? [])] : d.bonne ? [d.bonne] : [],
     reponse: d.reponse !== false,
+    saisie: SAISIES[q?.type]?.lire(d) ?? null,
   };
 };
 
@@ -50,20 +58,24 @@ export const basculerBonne = (b, id) => {
 
 /**
  * Corps envoyé au serveur. `origine` : la question relue, dont on garde le média, l'extrait et la durée
- * (le téléphone ne les modifie pas). Une nouvelle question vaut 1 point (avenant, Q7).
+ * (le téléphone ne les modifie pas). Une nouvelle question vaut 1 point (avenant, Q7),
+ * que l'enseignant peut changer.
  */
 export const versQuestion = (b, origine = null) => {
   const options = b.options.map((o) => ({ id: o.id, texte: o.texte.trim() }));
-  const donnees =
-    b.type === 'vrai_faux'
-      ? { ...(origine?.donnees ?? {}), reponse: b.reponse }
+  // Les réglages que le téléphone ne montre pas (casse, accents, distracteurs) restent ceux d'origine
+  const avant = origine?.type === b.type ? origine.donnees ?? {} : {};
+  const donnees = SAISIES[b.type]
+    ? SAISIES[b.type].ecrire(b.saisie, avant)
+    : b.type === 'vrai_faux'
+      ? { reponse: b.reponse }
       : b.type === 'choix_multiple'
-        ? { options, bonnes: b.bonnes, annoncer_nombre: origine?.donnees?.annoncer_nombre !== false }
+        ? { options, bonnes: b.bonnes, annoncer_nombre: avant.annoncer_nombre !== false }
         : { options, bonne: b.bonnes[0] ?? null };
   return {
     type: b.type,
     enonce: b.enonce.trim(),
-    points: origine ? origine.points : 1,
+    points: b.points,
     explication: b.explication.trim() || null,
     id_media: origine?.id_media ?? null,
     extrait: origine?.extrait ?? null,
@@ -76,6 +88,7 @@ export const versQuestion = (b, origine = null) => {
 const motifDe = (b) => {
   if (b.enonce.trim().length < 3) return 'enonce';
   if (b.type === 'vrai_faux') return null;
+  if (SAISIES[b.type]) return SAISIES[b.type].motif(b.saisie);
   const textes = b.options.map((o) => o.texte.trim());
   if (textes.some((t) => !t)) return 'option';
   if (new Set(textes.map((t) => t.toLowerCase())).size !== textes.length) return 'doublon';

@@ -12,6 +12,7 @@ import { compte } from '../../../enseignant/quiz/compte';
 import { classeSuivie, donnerQuiz, groupesDe } from '../../../enseignant/quiz/donner';
 import LigneChoix from '../../../enseignant/quiz/LigneChoix';
 import { estRefusRelecture, phraseNonPret } from '../../../enseignant/quiz/passation';
+import { sePoseEnDirect } from '../../../enseignant/quiz/question';
 import RecusQuiz from '../../../enseignant/quiz/RecusQuiz';
 import TitreListe from '../../../enseignant/quiz/TitreListe';
 import BoutonEnvoi from '../../../formulaire/BoutonEnvoi';
@@ -73,6 +74,7 @@ export default function DonnerQuiz() {
   const raison = () => {
     if (!cibles.length) return t('app.quizProf.classeManquante');
     if (!mode) return t('app.quizProf.modeManquant');
+    if (direct && lu.quiz.questions?.some((q) => q.type && !sePoseEnDirect(q.type))) return t('app.quizProf.horsDirect');
     return direct && cibles.length > 1 ? t('app.quizProf.uneSeuleClasse') : '';
   };
 
