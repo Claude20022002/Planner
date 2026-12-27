@@ -18,6 +18,9 @@ const Devoir = sequelize.define(
         id_groupe: { type: DataTypes.INTEGER, allowNull: true },
         id_user_enseignant: { type: DataTypes.INTEGER, allowNull: false },
         date_limite: { type: DataTypes.DATE, allowNull: false },
+        // Devoir fichier, après la date limite (COU-02, lot 2) : accepter en retard, accepter jusqu'à la fermeture, ou fermer
+        regle_retard: { type: DataTypes.ENUM("accepter", "delai", "fermer"), allowNull: false, defaultValue: "accepter" },
+        date_fermeture: { type: DataTypes.DATE, allowNull: true },
         // Activités : but (vérifier la compréhension ou s'entraîner) et notion visée, facultative
         but: { type: DataTypes.ENUM("verifier", "entrainer"), allowNull: false, defaultValue: "verifier" },
         notion: { type: DataTypes.STRING(120), allowNull: true },
