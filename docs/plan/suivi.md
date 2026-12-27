@@ -6,6 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 27 décembre 2026, 5 h 20 (coordinateur de VS Code)
+
+- **Main à `01500983`** : CI verte, quatre images publiées, aucune migration. Commande d'essai remise au chef ; **rien mis en ligne**, main reste gelée. File de Cursor inchangée derrière le gel.
+- **Studio (EDT-09), `feat/edt-09-style`, en local** : lots A, B, C, retouches et **lot E rendus** (`5a06e232`), relus et vus à l'écran. Lot C : 33 tests sur 33 sur MySQL, relecture des droits prête avec réserves. Sous-groupes vérifiés à l'écran et en base. **Lot D et sept corrections en cours chez Codex** (5 h 14) ; ensuite le lot F, puis l'essai complet du chef.
+- **E7b** (`96f43b53`, local) : 34 sur 34 sur MySQL, relecture des droits prête avec réserves ; à réunir avec le style après le lot D ; #687 fusionne avant elle.
+- **Site vitrine, page Planification** : plan rendu par la session Codex du chef (`doc/edt-09-studio-vitrine`), à confirmer par le chef ; code après l'accord sur le studio.
+- **Accueil des applications (UIX-16)** : maquette remise au chef, plan court après sa réponse.
+
 ## État au 23 décembre 2026, 23 h 50 (coordinateur)
 
 **#602 et #605 fusionnées** ; suite de l'ordre de fusion à #606. **QUA-19, serveur** : plan court fait (étapes 0 à 6), constats corrigés, Traefik à part. **P3** : calibrage fini, réglage 16 / 5 000 retenu. Codex (E3a) et l'agent de Cursor (E3b) sont à la session du studio. Lots 3 et 5 de QUA-19 derrière E3a.
