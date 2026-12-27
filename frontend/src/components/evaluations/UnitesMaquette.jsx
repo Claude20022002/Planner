@@ -2,7 +2,7 @@
 import { Button, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Champ, GroupeChamps } from './ChampsEvaluation';
-import { deplacerUnite, nouvelleUnite } from './unitesMaquette';
+import { deplacerUnite, nouvelleUnite } from './unitesMaquette.js';
 
 export default function UnitesMaquette({ unites, matieres, changer }) {
   const { t } = useTranslation('translation', { keyPrefix: 'evaluations' });

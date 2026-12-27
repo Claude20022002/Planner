@@ -1,4 +1,4 @@
-// Rôle : fiche d'un devoir donné par l'enseignant (MOB-16, lot 5a), derrière DEVOIRS_FICHIER_ACTIFS : titre, échéance, consigne, énoncé joint ou « Joindre l'énoncé » avec progression.
+// Rôle : fiche d'un devoir donné par l'enseignant (MOB-16, lots 5a et 5b), derrière DEVOIRS_FICHIER_ACTIFS : titre, échéance, consigne, énoncé (ouvrir, joindre avec progression), puis les copies et leur note.
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -14,6 +14,7 @@ import Appui from '../../../ui/Appui';
 import { annoncer } from '../../../ui/annoncer';
 import { formaterPoids } from '../../../apercu/signatures';
 import { chargerDevoir, devoirsFermes } from '../../../enseignant/devoirs/api';
+import Copies from '../../../enseignant/devoirs/Copies';
 import { echeanceEcrite } from '../../../enseignant/devoirs/PartieDevoirs';
 import useEnvoiEnonce, { choisirEnonce } from '../../../enseignant/devoirs/useEnvoiEnonce';
 
@@ -57,6 +58,11 @@ function FicheDevoir() {
     }
   };
 
+  const ouvrirEnonce = () => router.push({
+    pathname: '/apercu',
+    params: { source: 'devoir-enonce', id: String(id), titre: fiche.enonce.nom, nom: fiche.enonce.nom, mime: fiche.enonce.type_mime ?? '', taille: String(fiche.enonce.taille ?? '') },
+  });
+
   const devoir = fiche?.devoir;
   const poids = formaterPoids(fiche?.enonce?.taille);
   return (
@@ -80,11 +86,17 @@ function FicheDevoir() {
           {message ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{message}</Text> : null}
           {refus ? <ErreurAction>{refus}</ErreurAction> : null}
           <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
+          {fiche.enonce && pourcent === null ? (
+            <Appui onPress={ouvrirEnonce} accessibilityRole="button" accessibilityLabel={t('app.devoirsEnseignant.ouvrirEnonce')} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
+              <Text className="font-demi text-base text-lettre">{t('app.devoirsEnseignant.ouvrirEnonce')}</Text>
+            </Appui>
+          ) : null}
           {pourcent === null ? (
             <Appui onPress={joindre} accessibilityRole="button" accessibilityLabel={t('app.devoirsEnseignant.joindreEnonce')} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
               <Text className="font-demi text-base text-lettre">{t('app.devoirsEnseignant.joindreEnonce')}</Text>
             </Appui>
           ) : null}
+          <Copies idDevoir={devoir.id} copies={fiche.copies} onNotee={charger} />
         </ScrollView>
       ) : null}
     </Ecran>

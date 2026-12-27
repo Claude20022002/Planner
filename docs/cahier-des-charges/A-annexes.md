@@ -31,7 +31,7 @@ Table: Les sources du cahier, par sujet.
 |---|---|
 | `APP_TIMEZONE` | fuseau de l'école ; obligatoire, sans valeur par défaut |
 | `SOLVER_URL` | adresse interne du solveur |
-| `SOLVER_MOTEUR` | moteur du solveur : Timefold (défaut) ou noyau |
+| `SOLVER_MOTEUR` | moteur du solveur : Timefold (sans réglage) ou noyau (en production depuis le 21 déc.) |
 | `IA_URL`, `IA_MODELE`, `IA_CLE` | fournisseur d'IA ; vides, rien ne part |
 | `SMTP_*`, `EMAIL_*` | courriel ; vides, rien ne part |
 | `PUSH_DISABLED`, `PUSH_CONTENU` | notifications : éteindre, ou texte complet |
@@ -49,10 +49,10 @@ Table: Les variables d'environnement structurantes.
 
 ## Annexe D. Décisions du chef de projet, du 9 au 24 décembre 2026
 
-Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordination-2026-12-14-soir`, état du 24 déc., 11 h 30) porte 191 décisions du chef sur cette période. Le tableau les regroupe par thème, sans les recopier. On retrouve chaque décision dans ce fichier par sa date et son heure. Les décisions du coordinateur ne sont pas reprises ici : réversibles et limitées à un module, elles restent dans le fichier. Les décisions qui touchent la sécurité n'y figurent que pour ce qui est corrigé et publié.
+Le fichier `docs/plan/decisions.md` de la branche de coordination (`doc/coordination-2026-12-14-soir`, état du 24 déc., 22 h 55, le dernier avant le point d'arrêt de 23 h 35) porte les décisions du chef sur cette période ; les réponses du chef de la fin de soirée sont dans le plan de QUA-18 (`docs/conception/qualite/qua-18-maj-24-dec.md`). Le tableau les regroupe par thème, sans les recopier. On retrouve chaque décision dans ce fichier par sa date et son heure. Les décisions du coordinateur ne sont pas reprises ici : réversibles et limitées à un module, elles restent dans le fichier. Les décisions qui touchent la sécurité n'y figurent que pour ce qui est corrigé et publié.
 
 | Date | Thème | Ce que le chef a décidé | Parties touchées |
-|---|---|---|---|
+|---------|--------------|----------------------------------------------------------------|-------------|
 | 9 déc. | Ordre du travail | Bloc D ouvert : « on finit l'app et ses écrans ». Le mobile passe d'abord, l'interface se conçoit par rôle, l'IA par rôle. | 4, 11 |
 | 10 déc. | Coordination | Le coordinateur reprend tout le projet. Ordre : D (mobile), puis B (rôles et droits). C (studio) en pause. | 11 |
 | 11 déc. | Conformité | QUA-17 : référentiel loi 09-08, RGPD, OWASP ASVS 5.0.0 niveau 2. Deux skills juridiques à écrire. | 7 |
@@ -108,7 +108,7 @@ Table: Les décisions du chef de projet, du 9 au 24 décembre 2026, par thème.
 
 Le tableau suivant est produit par `routes-api.mjs` à partir de `backend/routes/`, à la date de la version du document. Il ne recopie pas le code : il compte. Une ligne par fichier de routes, avec :
 
-- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte ; un sous-routeur prend le préfixe du routeur qui le charge ;
+- le préfixe, lu dans le commentaire de tête du fichier, ou dans la constante de montage qu'il exporte, sinon dans l'appel `app.use()` de `backend/app.js` qui le monte ; un sous-routeur prend le préfixe du routeur qui le charge ;
 - le nombre de routes par verbe HTTP (`GET` lit, `POST` crée ou agit, `PUT` et `PATCH` modifient, `DELETE` retire) ;
 - le rôle, recopié du commentaire de tête du fichier, suivi du nom du fichier.
 

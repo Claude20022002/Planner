@@ -49,7 +49,7 @@ Table: Les recettes de l'infrastructure et du solveur, avec leur dernier relevé
 ## Les mesures d'exigences et leur état
 
 | Exigence | Mesure | État | Provenance |
-|---|---|---|---|
+|-----------|--------------------------------------|-------------------------------|--------------------|
 | EP-1 | école de 300 élèves en service en moins d'une heure avec un fichier réel | à mesurer sur un vrai fichier | à mesurer |
 | EP-4 | tout conflit nomme la règle et le groupe | cible du moteur ; vérification par fonction (MOT-03, MOT-13) | `docs/conception/moteur-planification/` |
 | EP-9 | parcours verts avant mise en ligne ; retour arrière | cible ; essai de retour arrière à renouveler | configuré |
