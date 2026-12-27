@@ -19,3 +19,9 @@ export const tireAssez = ({ contentOffset, velocity }) => {
 
 /** Au lâcher. Un doigt revenu vers le haut garde la feuille ouverte. */
 export const doitFermer = ({ dy, vy }) => vy >= 0 && (dy > DISTANCE_FERMETURE || (dy > DEPART && vy > VITESSE_FERMETURE));
+
+/** Le contenu peut-il être pris par les gestes de la feuille ? Il le dit lui-même (Defilement.jsx) ; vrai tant qu'il ne dit rien. */
+export const creerPrise = () => {
+  let oui = true;
+  return { libre: () => oui, noter: (valeur) => { oui = valeur; } };
+};

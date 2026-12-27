@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { Platform, ScrollView } from 'react-native';
 import { tireAssez } from './glisser';
 
-/** Donné par la feuille : `enHaut`, référence vraie quand ses propres gestes peuvent prendre le contenu ; `partir`, sa descente */
+/** Donné par la feuille : `prise.noter(oui)` dit si ses propres gestes peuvent prendre le contenu ; `partir`, sa descente */
 export const EnHaut = createContext(null);
 
 /**
@@ -19,12 +19,12 @@ export default function Defilement({ children, ...props }) {
   const [contenu, setContenu] = useState(0);
   const depasse = !(cadre > 0 && contenu > 0) || contenu > cadre + 1;
   const etirable = depasse && Platform.OS === 'ios';
-  const enHaut = feuille?.enHaut;
+  const prise = feuille?.prise;
   useEffect(() => {
-    if (!enHaut) return undefined;
-    enHaut.current = !etirable;
-    return () => { enHaut.current = true; };
-  }, [enHaut, etirable]);
+    if (!prise) return undefined;
+    prise.noter(!etirable);
+    return () => prise.noter(true);
+  }, [prise, etirable]);
   return (
     <ScrollView
       {...props}
@@ -34,7 +34,7 @@ export default function Defilement({ children, ...props }) {
       scrollEventThrottle={16}
       onLayout={(e) => setCadre(e.nativeEvent.layout.height)}
       onContentSizeChange={(_, hauteur) => setContenu(hauteur)}
-      onScroll={(e) => { if (enHaut && !etirable) enHaut.current = e.nativeEvent.contentOffset.y <= 1; }}
+      onScroll={(e) => { if (!etirable) prise?.noter(e.nativeEvent.contentOffset.y <= 1); }}
       onScrollEndDrag={(e) => { if (etirable && tireAssez(e.nativeEvent)) feuille?.partir(); }}
     >
       {children}
