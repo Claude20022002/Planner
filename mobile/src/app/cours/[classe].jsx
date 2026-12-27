@@ -48,11 +48,12 @@ export default function PageDuCours() {
   const sections = listerSections(espaces, vuLe);
   const documents = donnees?.documents ?? [];
   const projets = donnees?.projets ?? [];
+  const devoirs = donnees?.devoirs ?? [];
   const annonces = donnees?.annonces ?? [];
   const prochaine = prochaineDuCours(cours, donnees?.seances);
   const questions = classesAvecQuestions(cours).length > 0;
   const aDesSupports = sections.length > 0 || documents.length > 0;
-  const partage = aDesSupports || projets.length > 0 || annonces.length > 0 || sondages.length > 0;
+  const partage = aDesSupports || devoirs.length > 0 || projets.length > 0 || annonces.length > 0 || sondages.length > 0;
 
   const affichees = [questions && 'questions', enseignants.length && 'enseignant', aDesSupports && 'supports', annonces.length && 'annonces'].filter(Boolean);
   const { zone, poser, surGlisser } = useHauteur(partieVisee(params.partie, affichees));
@@ -81,7 +82,14 @@ export default function PageDuCours() {
           <BlocEnseignant enseignants={enseignants} tx={tx.aPropos} onOuvrir={(e) => router.push({ pathname: '/cours/enseignant/[id]', params: { ...adresse, id: String(e.id_user) } })} />
         </View>
         <View {...poser('supports')}><BlocSupports sections={sections} documents={documents} tx={tx} onOuvrir={ouvrirSupports} /></View>
-        <BlocARendre projets={projets} tx={tx.aRendre} langue={i18n.language} onOuvrir={(p) => router.push(`/projet/${p.id}`)} />
+        <BlocARendre
+          devoirs={devoirs}
+          projets={projets}
+          tx={tx.aRendre}
+          langue={i18n.language}
+          onOuvrirDevoir={(d) => router.push({ pathname: '/devoir/[id]', params: { id: String(d.id), type: 'fichier' } })}
+          onOuvrir={(p) => router.push(`/projet/${p.id}`)}
+        />
         <View {...poser('annonces')}>
           <BlocAnnonces annonces={annonces} titre={tx.annonces} langue={i18n.language} onOuvrir={(a) => router.push({ pathname: '/annonce/[id]', params: { id: String(a.id) } })} />
         </View>

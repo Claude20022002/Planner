@@ -105,6 +105,15 @@ describe("devoir fichier", () => {
         expect(notifs.map((n) => n.id_user)).not.toContain(etranger.id_user);
     });
 
+    test("le devoir met son cours dans « Mes cours » de la classe, pas ailleurs (MOB-24, lot D1)", async () => {
+        const liste = async (compte) => (await (await loginAs(compte)).get("/api/etudiant/cours")).body;
+        const siens = (await liste(etudiant)).filter((c) => c.id_cours === fixture.cours.id_cours);
+        expect(siens).toHaveLength(1);
+        expect(siens[0]).toMatchObject({ id_groupe: fixture.groupe.id_groupe });
+        expect(siens[0].enseignants.map((e) => e.id_user)).toContain(enseignant.id_user);
+        expect((await liste(etranger)).map((c) => c.id_cours)).not.toContain(fixture.cours.id_cours);
+    });
+
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
         const prof = await loginAs(enseignant);
         const eleve = await loginAs(etudiant);

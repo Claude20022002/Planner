@@ -1,43 +1,50 @@
-// Rôle : contenu défilant d'une feuille : tiré vers le bas quand il est tout en haut, il la ferme (essai iPhone du 27 déc.).
-import { createContext, useContext, useEffect, useState } from 'react';
-import { Platform, ScrollView } from 'react-native';
-import { tireAssez } from './glisser';
+// Rôle : contenu défilant d'une feuille : une fois en haut, le doigt qui descend entraîne la feuille au lieu du contenu (essai iPhone du 27 déc.).
+import { createContext, useContext, useState } from 'react';
+import { ScrollView } from 'react-native';
+import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
+import Animated, { scrollTo, useAnimatedRef, useAnimatedScrollHandler } from 'react-native-reanimated';
 
-/** Donné par la feuille : `prise.noter(oui)` dit si ses propres gestes peuvent prendre le contenu ; `partir`, sa descente */
-export const EnHaut = createContext(null);
+/** Donné par la feuille : `geste`, son glissé ; `y`, sa descente ; `defile`, à tenir à jour ici. Nul quand seul l'en-tête se glisse. */
+export const Glisse = createContext(null);
 
-/**
- * À la place de ScrollView dans une feuille.
- *  - Le contenu tient dans la feuille : il ne défile pas, et la feuille suit le doigt.
- *  - Il dépasse, sur iPhone : le défilement natif prend toujours le geste avant la feuille. On lit donc son
- *    étirement au lâcher : tiré au-delà du haut, la feuille se ferme.
- *  - Il dépasse, sur Android, où rien ne s'étire : la feuille prend le geste quand le contenu est en haut.
- */
-export default function Defilement({ children, ...props }) {
-  const feuille = useContext(EnHaut);
+const Liste = Animated.createAnimatedComponent(ScrollView);
+
+/** À la place de ScrollView dans une feuille. Un contenu qui tient dans la feuille ne défile pas. */
+export default function Defilement(props) {
+  const glisse = useContext(Glisse);
+  return glisse ? <Lie glisse={glisse} {...props} /> : <ScrollView overScrollMode="never" {...props} />;
+}
+
+function Lie({ glisse, children, ...props }) {
+  const { geste, y, defile } = glisse;
+  const liste = useAnimatedRef();
   const [cadre, setCadre] = useState(0);
   const [contenu, setContenu] = useState(0);
   const depasse = !(cadre > 0 && contenu > 0) || contenu > cadre + 1;
-  const etirable = depasse && Platform.OS === 'ios';
-  const prise = feuille?.prise;
-  useEffect(() => {
-    if (!prise) return undefined;
-    prise.noter(!etirable);
-    return () => prise.noter(true);
-  }, [prise, etirable]);
+  // Le défilement natif et le glissé de la feuille lisent le même doigt : l'un ne coupe pas l'autre
+  const natif = useNativeGesture({ simultaneousWith: geste });
+  const suivre = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      // La feuille est descendue : le contenu attend, en haut, qu'elle soit revenue à sa place
+      if (y.get() > 0) scrollTo(liste, 0, 0, false);
+      else defile.set(e.contentOffset.y);
+    },
+  });
   return (
-    <ScrollView
-      {...props}
-      bounces={etirable}
-      overScrollMode="never"
-      scrollEnabled={depasse}
-      scrollEventThrottle={16}
-      onLayout={(e) => setCadre(e.nativeEvent.layout.height)}
-      onContentSizeChange={(_, hauteur) => setContenu(hauteur)}
-      onScroll={(e) => { if (!etirable) prise?.noter(e.nativeEvent.contentOffset.y <= 1); }}
-      onScrollEndDrag={(e) => { if (etirable && tireAssez(e.nativeEvent)) feuille?.partir(); }}
-    >
-      {children}
-    </ScrollView>
+    <GestureDetector gesture={natif}>
+      <Liste
+        {...props}
+        ref={liste}
+        bounces={false}
+        overScrollMode="never"
+        scrollEnabled={depasse}
+        scrollEventThrottle={16}
+        onLayout={(e) => setCadre(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_, hauteur) => setContenu(hauteur)}
+        onScroll={suivre}
+      >
+        {children}
+      </Liste>
+    </GestureDetector>
   );
 }
