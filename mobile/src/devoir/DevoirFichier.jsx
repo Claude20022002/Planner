@@ -1,4 +1,4 @@
-// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi.
+// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, et s'il est en retard.
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,7 +13,9 @@ import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
+import { annoncer } from '../ui/annoncer';
 import { choisirCopie } from './copie';
+import { direRemise } from './remise';
 import useEnvoiCopie from './useEnvoiCopie';
 
 const ouvrirApercu = (router, id, source, fichier) => router.push({
@@ -22,7 +24,7 @@ const ouvrirApercu = (router, id, source, fichier) => router.push({
 });
 
 export default function DevoirFichier() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const [detail, setDetail] = useState(null);
@@ -48,7 +50,10 @@ export default function DevoirFichier() {
     setErreur('');
     setAttente(choisi);
     const fait = await copie.envoyer(id, choisi);
-    if (fait.ok) setAttente(null);
+    if (fait.ok) {
+      setAttente(null);
+      annoncer(t('app.remise.arrivee'));
+    }
     else if (fait.raison === 'signature') {
       setAttente(null);
       setErreur(t('app.devoirs.signature'));
@@ -71,6 +76,7 @@ export default function DevoirFichier() {
 
   const d = detail?.devoir;
   const note = detail?.rendu?.note;
+  const remise = direRemise(detail ?? {}, t, i18n.language);
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -83,8 +89,15 @@ export default function DevoirFichier() {
         {d ? (
           <View className="gap-3 px-4 pt-4">
             <Text className="font-gras text-2xl text-lettre" accessibilityRole="header">{d.titre}</Text>
+            {remise.phrase ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{remise.phrase}</Text> : null}
             {d.consignes ? <Text className="font-texte text-base leading-6 text-lettre">{d.consignes}</Text> : null}
             {note != null ? <Text className="font-demi text-base text-lettre">{t('app.devoirs.note', { note })}</Text> : null}
+            {detail.rendu?.commentaire ? (
+              <View className="gap-1">
+                <Text className="font-texte text-sm text-lettre-attenuee">{t('app.remise.commentaire')}</Text>
+                <Text className="font-texte text-base leading-6 text-lettre">{detail.rendu.commentaire}</Text>
+              </View>
+            ) : null}
             {detail.enonce ? (
               <Appui onPress={() => ouvrirApercu(router, id, 'devoir-enonce', detail.enonce)} accessibilityRole="button" className="min-h-12 justify-center rounded-petit border border-filet bg-cellule px-4">
                 <Text className="font-demi text-base text-lettre">{t('app.devoirs.enonce')}</Text>
@@ -99,13 +112,14 @@ export default function DevoirFichier() {
             ) : null}
             {note == null ? (
               <View className="mt-2 gap-3">
+                {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
                 <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
                 {attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
                 {attente && !copie.envoi ? (
                   <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
-                ) : <BoutonEnvoi titre={t('app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} />}
+                ) : <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} />}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} />
               </View>
             ) : null}

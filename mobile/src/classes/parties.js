@@ -17,15 +17,15 @@ const ECRANS = {
   ...(DEVOIRS_FICHIER_ACTIFS ? { devoirs: 'devoirs' } : {}),
 };
 
-/** Écran d'une partie ; `saisie` : l'ouvrir avec sa saisie déjà ouverte. Une partie inconnue ou fermée mène à la page de la classe. */
+/** Écran d'une partie ; `saisie` : une annonce s'ouvre avec sa saisie (« Écrire au groupe », depuis une séance). Une partie inconnue ou fermée mène à la page de la classe. */
 export const cheminDePartie = (classe, partie, { saisie = false } = {}) => {
   const ecran = Object.hasOwn(ECRANS, String(partie)) ? ECRANS[partie] : null;
   if (!ecran) return `/classes/${classe}`;
-  return `/classes/${classe}/${ecran}${saisie ? '?ecrire=1' : ''}`;
+  return `/classes/${classe}/${ecran}${saisie && ecran === ECRANS.annonces ? '?ecrire=1' : ''}`;
 };
 
-/** Les sondages d'une classe ; `nom` est le titre de leur écran, `saisie` ouvre un nouveau sondage. */
-export const cheminDesSondages = (classe, nom, { saisie = false } = {}) => ({
+/** Les sondages d'une classe ; `nom` est le titre de leur écran. */
+export const cheminDesSondages = (classe, nom) => ({
   pathname: '/formulaires/[classe]',
-  params: { classe, nom, ...(saisie ? { ecrire: '1' } : {}) },
+  params: { classe, nom },
 });

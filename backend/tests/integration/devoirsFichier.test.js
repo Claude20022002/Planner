@@ -167,6 +167,8 @@ describe("devoir fichier", () => {
         expect(depot.body.en_retard).toBe(true);
         const rendu = await DevoirRendu.findOne({ where: { id_devoir: idDevoir, id_user: camarade.id_user } });
         expect(rendu.en_retard).toBe(true);
+        const donnes = await (await loginAs(enseignant)).get("/api/devoirs/fichiers");
+        expect(donnes.body.data.find((d) => d.id === idDevoir)).toMatchObject({ retards: 1 });
         expect(rendu.mode_rendu).toBe("fichier");
     });
 
@@ -257,7 +259,7 @@ describe("devoir fichier", () => {
         expect(hors.status).toBe(200);
         expect(hors.body.data.map((d) => d.id)).not.toContain(idGroupe);
         const pourLeProf = await prof.get("/api/devoirs/fichiers");
-        expect(pourLeProf.body.data.find((d) => d.id === idGroupe)).toMatchObject({ rendus: 1, moyenne: 7 });
+        expect(pourLeProf.body.data.find((d) => d.id === idGroupe)).toMatchObject({ rendus: 1, retards: 0, moyenne: 7 });
         expect((await (await loginAs(autreEnseignant)).get("/api/devoirs/fichiers")).body.data.map((d) => d.id)).not.toContain(idGroupe);
     });
 });

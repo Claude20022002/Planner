@@ -17,6 +17,19 @@ export const etatCopie = (copie) => {
 /** Les copies déposées, pour savoir si le devoir en a reçu au moins une. */
 export const copiesRecues = (copies) => (copies ?? []).filter((c) => etatCopie(c) !== 'nonRendu').length;
 
+/** Combien d'étudiants ont rendu, sur combien, et combien en retard. */
+export const bilanCopies = (copies) => ({
+  rendus: copiesRecues(copies),
+  attendus: (copies ?? []).length,
+  retards: (copies ?? []).filter((c) => etatCopie(c) === 'retard').length,
+});
+
+/** « 3 copies rendues sur 22, dont 1 en retard » ; sans effectif connu, seulement les copies. */
+export const direBilan = ({ rendus, attendus, retards }, t) => [
+  t(attendus ? 'app.devoirsEnseignant.rendusSur' : 'app.devoirsEnseignant.rendus', { count: rendus, total: attendus }),
+  retards ? t('app.devoirsEnseignant.dontRetard', { count: retards }) : null,
+].filter(Boolean).join(', ');
+
 /** Ordre de la liste : à noter d'abord (remis, pas encore noté), puis le reste, par nom. */
 export const trierCopies = (copies) => [...(copies ?? [])].sort((a, b) => {
   const aNoter = (c) => (c.fichier && c.rendu?.note == null ? 0 : 1);

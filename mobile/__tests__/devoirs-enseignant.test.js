@@ -32,11 +32,12 @@ const { dansJours, instantEcole } = require('../../shared/dates.js');
 const TX = fr.devoirsEnseignant;
 const JOUR = dansJours(3);
 const ECHEANCE = instantEcole(JOUR, '23:59').toISOString();
-const DEVOIR_10 = { id: 77, titre: 'TP réseaux', type: 'fichier', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE, ouvert: true, rendus: 1, moyenne: null };
+const DEVOIR_10 = { id: 77, titre: 'TP réseaux', type: 'fichier', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE, ouvert: true, rendus: 1, retards: 1, moyenne: null };
 const DEVOIR_11 = { ...DEVOIR_10, id: 78, titre: 'Autre groupe', id_groupe: 11 };
 
 let liste;
 let creation;
+let eleves;
 let detail;
 const serveur = () => {
   client.planner.mockImplementation((chemin, options = {}) => {
@@ -45,7 +46,7 @@ const serveur = () => {
     if (chemin === '/devoirs/77/fichier') return Promise.resolve(detail);
     if (chemin === '/annonces/cibles') return Promise.resolve({ publics: [], groupes: [] });
     if (chemin.endsWith('/supports')) return Promise.resolve({ classe: { nom_cours: 'Réseaux', nom_groupe: 'TD1' }, sections: [] });
-    if (chemin.endsWith('/eleves')) return Promise.resolve({ etudiants: [] });
+    if (chemin.endsWith('/eleves')) return eleves();
     return Promise.resolve([]);
   });
 };
@@ -97,6 +98,7 @@ const remplir = async (rendu, { titre = 'TP réseaux', jour = JOUR } = {}) => {
 beforeEach(() => {
   client.planner.mockReset();
   liste = { data: [DEVOIR_10, DEVOIR_11] };
+  eleves = () => Promise.resolve({ etudiants: [{ id_user: 1 }, { id_user: 2 }, { id_user: 3 }] });
   creation = () => Promise.resolve({ devoir: DEVOIR_10, notifies: 12 });
   detail = { devoir: DEVOIR_10, enonce: { nom: 'sujet.pdf', type_mime: 'application/pdf', taille: 2 * 1048576 }, copies: [] };
   statutEnvoi = 200;
@@ -115,7 +117,9 @@ describe('échéance', () => {
     expect(verifierEcheance({ jour: dansJours(-1, maintenant) }, maintenant)).toEqual({ erreur: 'datePassee' });
     expect(verifierEcheance({ jour: dansJours(400, maintenant) }, maintenant)).toEqual({ erreur: 'dateLoin' });
     expect(verifierEcheance({ jour: JOUR }, maintenant).instant.toISOString()).toBe(ECHEANCE);
-    expect(HEURES[0]).toBe('00:00');
+    expect(HEURES.slice(0, 2)).toEqual(['23:59', '08:00']);
+    expect(HEURES.at(-1)).toBe('07:30');
+    expect(new Set(HEURES).size).toBe(49);
     expect(HEURES).toHaveLength(49);
   });
 });
@@ -129,15 +133,17 @@ describe('partie Devoirs de la classe', () => {
     expect(routeur.push).toHaveBeenCalledWith('/classes/3-10/devoirs');
   });
 
-  test('« Créer » propose « Un devoir », qui ouvre la saisie ; la ligne « Devoirs » ouvre la liste', async () => {
-    Object.keys(parametres).forEach((k) => delete parametres[k]);
-    Object.assign(parametres, { classe: '3-10' });
-    const page = await monter(UneClasse);
-    await appuyer(page, 'Créer pour TD1');
-    await appuyer(page, 'Un devoir, Un travail à rendre, avec une date');
-    expect(routeur.push).toHaveBeenLastCalledWith('/classes/3-10/devoirs?ecrire=1');
-    expect(champ(await ouvrirDevoirs({ ecrire: '1' }), TX.titre)).toBeTruthy();
-    expect(champ(await ouvrirDevoirs(), TX.titre)).toBeUndefined();
+  test('la saisie s’ouvre par « Donner un devoir », l’énoncé suit la consigne, et « Annuler » la referme', async () => {
+    const rendu = await ouvrirDevoirs();
+    expect(champ(rendu, TX.titre)).toBeUndefined();
+    await appuyer(rendu, TX.donner);
+    const texte = texteEcrit(rendu);
+    expect(texte).not.toContain(TX.donner);
+    expect(texte.indexOf(TX.consigne)).toBeLessThan(texte.indexOf(TX.joindreEnonce));
+    expect(texte.indexOf(TX.joindreEnonce)).toBeLessThan(texte.indexOf(TX.heure));
+    await appuyer(rendu, TX.annuler);
+    expect(champ(rendu, TX.titre)).toBeUndefined();
+    expect(texteEcrit(rendu)).toContain(TX.donner);
   });
 
   test('la liste ne garde que les devoirs de ce groupe', async () => {
@@ -145,9 +151,16 @@ describe('partie Devoirs de la classe', () => {
     const texte = texteEcrit(rendu);
     expect(texte).toContain('TP réseaux');
     expect(texte).not.toContain('Autre groupe');
-    expect(texte).toContain('1 copie rendue');
+    expect(texte).toContain('1 copie rendue sur 3, dont 1 en retard');
     await appuyer(rendu, 'TP réseaux');
     expect(routeur.push).toHaveBeenCalledWith('/classe-enseignant/devoir/77');
+  });
+
+  test('effectif illisible : la ligne garde le nombre de copies', async () => {
+    eleves = () => Promise.reject(ErreurApi(500, 'Panne'));
+    const texte = texteEcrit(await ouvrirDevoirs());
+    expect(texte).toContain('1 copie rendue, dont 1 en retard');
+    expect(texte).not.toContain(' sur ');
   });
 
   test('liste vide, puis serveur fermé (503 DEVOIRS_FICHIER_FERMES)', async () => {

@@ -21,7 +21,7 @@ export default function EcranClasse({ titre, sousTitre, classe, retour, children
       espaces={false}
       retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace(retour))} />}
     >
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         {sousTitre ? <Text className="px-4 pb-4 font-texte text-base text-lettre-attenuee">{sousTitre}</Text> : null}
         {lecture ? (
           <EtatLecture

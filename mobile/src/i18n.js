@@ -12,6 +12,7 @@ import { fr as applicationsFr, en as applicationsEn } from './navigation/textes.
 import { fr as projetsFr, en as projetsEn } from './projets/textes.js';
 import { fr as classesFr, en as classesEn } from './classes/textes.js';
 import { fr as directFr, en as directEn } from './direct/textes.js';
+import { fr as remiseFr, en as remiseEn } from './devoir/textes.js';
 import { fr as devoirsEnseignantFr, en as devoirsEnseignantEn } from './enseignant/devoirs/textes.js';
 import { fr as questionsClasseFr, en as questionsClasseEn } from './enseignant/questions/textes.js';
 import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js';
@@ -777,7 +778,7 @@ const fr = {
       choisirDate: 'Choisir une date',
     },
     envoi: { enCours: 'Envoi en cours', progression: 'Envoi : {{pourcent}} %', arreter: 'Arrêter' },
-    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler' },
+    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler', plus: 'Augmenter', moins: 'Diminuer' },
     distanciel: 'Distanciel',
     salleAVenir: 'Salle à venir',
     aDistance: 'à distance',
@@ -1544,7 +1545,7 @@ const en = {
       choisirDate: 'Choose a date',
     },
     envoi: { enCours: 'Sending', progression: 'Sending: {{pourcent}}%', arreter: 'Stop' },
-    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel' },
+    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel', plus: 'Increase', moins: 'Decrease' },
     distanciel: 'Remote',
     salleAVenir: 'Room to come',
     aDistance: 'remote',
@@ -1559,7 +1560,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...projetsEnseignantFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...remiseFr, ...projetsEnseignantFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1575,7 +1576,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...projetsEnseignantEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...remiseEn, ...projetsEnseignantEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

@@ -1,4 +1,4 @@
-// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, date limite (jour et heure de l'école), énoncé facultatif ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
+// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, date limite (jour et heure de l'école) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +30,7 @@ const retrouver = async ({ idCours, idGroupe, titre, instant }) => {
 };
 
 /** `onPublie({ devoir, sansEnonce })` : le devoir existe ; `sansEnonce` si l'énoncé n'a pas suivi. */
-export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPublie }) {
+export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPublie, onAnnuler }) {
   const { t } = useTranslation();
   const [titre, setTitre] = useState('');
   const [consignes, setConsignes] = useState('');
@@ -87,8 +87,6 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
     <View className="gap-3">
       <ChampTexte libelle={t('app.devoirsEnseignant.titre')} value={titre} maxLength={255} erreur={erreurs.titre} onChangeText={(v) => { setTitre(v); effacer('titre'); }} />
       <ChampTexte libelle={t('app.devoirsEnseignant.consigne')} value={consignes} multiline maxLength={CONSIGNES_MAX} compteur onChangeText={setConsignes} />
-      <ChampDate libelle={t('app.devoirsEnseignant.dateLimite')} valeur={jour} min={aujourdhui()} erreur={erreurs.date} onChoisir={(iso) => { setJour(iso); effacer('date'); }} />
-      <Choix libelle={t('app.devoirsEnseignant.heure')} options={HEURES_CHOIX} valeur={heure} onChoisir={(h) => { setHeure(h); effacer('date'); }} defilant />
       <View className="gap-1">
         <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.enonce')}</Text>
         <Appui
@@ -105,10 +103,17 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
           </Appui>
         ) : <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.enonceAide')}</Text>}
       </View>
+      <ChampDate libelle={t('app.devoirsEnseignant.dateLimite')} valeur={jour} min={aujourdhui()} erreur={erreurs.date} onChoisir={(iso) => { setJour(iso); effacer('date'); }} />
+      <Choix libelle={t('app.devoirsEnseignant.heure')} options={HEURES_CHOIX} valeur={heure} onChoisir={(h) => { setHeure(h); effacer('date'); }} defilant />
       <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.confirmation', { groupe: nomGroupe || '' })}</Text>
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
       <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
       <BoutonEnvoi titre={t('app.devoirsEnseignant.publier')} onPress={publier} envoi={envoi} />
+      {envoi ? null : (
+        <Appui onPress={onAnnuler} accessibilityRole="button" accessibilityLabel={t('app.devoirsEnseignant.annuler')} className="min-h-12 items-center justify-center">
+          <Text className="font-demi text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.annuler')}</Text>
+        </Appui>
+      )}
     </View>
   );
 }

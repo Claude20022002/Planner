@@ -24,8 +24,10 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
   jest.setTimeout(30000);
   Object.assign(routeur, { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true, ...routeur });
   jest.doMock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+  const navigation = { setOptions: jest.fn() };
   jest.doMock('expo-router', () => ({
     useRouter: () => routeur,
+    useNavigation: () => navigation,
     useLocalSearchParams: () => parametres,
     useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]),
     Redirect: () => null,

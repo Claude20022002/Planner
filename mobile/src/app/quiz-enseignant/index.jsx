@@ -1,4 +1,4 @@
-// Rôle : Quiz de l'enseignant (MOB-16 lot 6, MOB-23 lot 5, MOB-25 lot A) : nouveau quiz, quiz en cours, tous ses quiz, ceux déjà donnés et leur relance. Ouvert depuis une classe (`?groupe=`), il ne garde que « Nouveau quiz » et les quiz déjà prêts, et la classe suit jusqu'à « Donner ».
+// Rôle : Quiz de l'enseignant (MOB-16 lot 6, MOB-23 lot 5, MOB-25 lot A) : nouveau quiz, quiz en cours, tous ses quiz, ceux déjà donnés et leur relance. Ouvert depuis une classe (`?groupe=`), il montre ce qu'elle fait, ce qu'elle a reçu, puis les autres quiz prêts, et la classe suit jusqu'à « Donner ».
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,7 +10,7 @@ import { chargerMesClasses } from '../../classes/api';
 import { listerPassations, listerQuiz } from '../../enseignant/quiz/api';
 import { compte } from '../../enseignant/quiz/compte';
 import { classeSuivie, groupesDe } from '../../enseignant/quiz/donner';
-import { rangerPassations } from '../../enseignant/quiz/historique';
+import { deLaClasse, rangerPassations } from '../../enseignant/quiz/historique';
 import { LigneDonnee, LigneEnCours } from '../../enseignant/quiz/LignePassation';
 import ListeParDix from '../../enseignant/quiz/ListeParDix';
 import NouveauQuiz from '../../enseignant/quiz/NouveauQuiz';
@@ -68,7 +68,20 @@ export default function Quiz() {
 
   const retour = () => (groupe && !router.canGoBack() ? router.replace('/classes') : revenirVersApplications(router));
   const titreListe = t(groupe ? 'app.quizProf.prendre' : 'app.quizProf.tous');
-  const { enCours = [], donnes = [] } = groupe ? {} : (lu ?? {});
+  const { enCours = [], donnes = [], quiz = [] } = lu && groupe ? deLaClasse(lu, groupe) : (lu ?? {});
+  // Depuis une classe, ce qu'elle a reçu passe devant les autres quiz ; dans Quiz, la banque passe devant l'historique
+  const banque = quiz.length ? (
+    <View key="banque">
+      <TitreListe>{titreListe}</TitreListe>
+      <ListeParDix liste={quiz} libelle={titreListe} rendre={(q) => <LigneQuiz key={q.id_questionnaire} quiz={q} groupe={groupe} />} />
+    </View>
+  ) : null;
+  const historique = donnes.length ? (
+    <View key="historique">
+      <TitreListe>{t('app.quizProf.dejaDonnes')}</TitreListe>
+      <ListeParDix liste={donnes} libelle={t('app.quizProf.dejaDonnes')} rendre={(p) => <LigneDonnee key={p.id_session} passation={p} />} />
+    </View>
+  ) : null;
   const nomDuGroupe = groupe ? lu?.groupes.find((g) => String(g.id) === String(groupe))?.nom : null;
   return (
     <Ecran titre={t('app.quizProf.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={retour} />}>
@@ -81,11 +94,8 @@ export default function Quiz() {
           <View className="pb-10">
             {enCours.length ? <TitreListe>{t('app.quizProf.enCoursTitre')}</TitreListe> : null}
             <Groupe>{enCours.map((p) => <LigneEnCours key={p.id_session} passation={p} />)}</Groupe>
-            <TitreListe>{titreListe}</TitreListe>
             {!lu.quiz.length ? <EtatLecture etat="vide" phrase={t('app.quizProf.aucunQuiz')} /> : null}
-            <ListeParDix liste={lu.quiz} libelle={titreListe} rendre={(q) => <LigneQuiz key={q.id_questionnaire} quiz={q} groupe={groupe} />} />
-            {donnes.length ? <TitreListe>{t('app.quizProf.dejaDonnes')}</TitreListe> : null}
-            <ListeParDix liste={donnes} libelle={t('app.quizProf.dejaDonnes')} rendre={(p) => <LigneDonnee key={p.id_session} passation={p} />} />
+            {groupe ? [historique, banque] : [banque, historique]}
           </View>
         ) : null}
       </ScrollView>

@@ -96,7 +96,7 @@ function FicheDevoir() {
               <Text className="font-demi text-base text-lettre">{t('app.devoirsEnseignant.joindreEnonce')}</Text>
             </Appui>
           ) : null}
-          <Copies idDevoir={devoir.id} copies={fiche.copies} onNotee={charger} />
+          <Copies idDevoir={devoir.id} dateLimite={devoir.date_limite} copies={fiche.copies} onNotee={charger} />
         </ScrollView>
       ) : null}
     </Ecran>

@@ -10,7 +10,8 @@ export const lancerQuiz = async ({ idQuestionnaire, idGroupe }) => {
   return { chemin: `/direct/quiz/${vue.id_session}`, code: vue.code };
 };
 
-export const vueQuizDirect = (id) => planner(`/quiz-direct/${id}`);
+/** `suivi` : avec la répartition des réponses avant la correction, pour le téléphone du prof seulement (MOB-25, lot B) */
+export const vueQuizDirect = (id, { suivi = false } = {}) => planner(`/quiz-direct/${id}${suivi ? '?suivi=1' : ''}`);
 export const agirQuizDirect = (id, action) => planner(`/quiz-direct/${id}/${action}`, { method: 'POST' });
 export const vueJeuDirect = (id) => planner(`/sessions-jeu/${id}`);
 export const terminerJeu = (id) => planner(`/sessions-jeu/${id}/terminer`, { method: 'POST' });
