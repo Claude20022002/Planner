@@ -55,23 +55,22 @@ Aucune.
 
 ## État laissé
 
-- État, pour `suivi.md` (le coordinateur le reporte) : MOB-25 lot C → codé, tests d'écran à passer, non poussé.
+- État, pour `suivi.md` (le coordinateur le reporte) : MOB-25 lot C → codé, relu et accepté par la coordination à `1e1512f13`, poussé (PR #707 en brouillon) ; tests d'écran à passer.
 - Verrou : rendu ; une ligne « ATTEND » en file. Aucun programme de cette session ne tourne.
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal de la coordination et avec 1,5 Go libre au moins : lien temporaire de `backend/node_modules` vers `..\adm-01d-navigation\backend\node_modules` (même fichier de versions ; les droits et les solutions en dépendent), puis `catalogue.spec.cjs`, puis `games.spec.cjs`. Les captures vont dans le dossier donné par `CATALOGUE_CAPTURES`.
-2. Regarder chaque capture, à côté de la maquette, et corriger.
+1. Au signal de la coordination et avec 1,5 Go libre au moins : prendre `main` (le défaut signalé ci-dessus y est corrigé, #708), puis lien temporaire de `backend/node_modules` vers `..\adm-01d-navigation\backend\node_modules` (même fichier de versions ; les droits et les solutions en dépendent), puis `catalogue.spec.cjs`, puis `games.spec.cjs`. Les captures vont dans le dossier donné par `CATALOGUE_CAPTURES`.
+2. Regarder chaque capture, à côté de la maquette, et corriger. À la fermeture de la fiche d'un jeu, le contenu peut disparaître avant la fenêtre : si cela se voit, garder le dernier jeu pendant l'animation.
 3. Suite Node complète du site, puis sa construction, pour vérifier que les images y sont.
-4. Relecture par la coordination : `5da081e1b` à part, puis le reste. Le parcours `sessionsJeu.spec.cjs`, adapté, passera dans la CI.
+4. Relecture par la coordination de ce qui aura changé depuis `1e1512f13`. Le parcours `sessionsJeu.spec.cjs`, adapté, passera dans la CI.
 
 ## Commandes pour le chef de projet
 
-Pas avant l'étape 4.
+La PR #707 existe. Après l'étape 4 :
 
 ```powershell
-git -C "..\travaux-planner\mob-25-c-catalogue-jeux" push -u origin feat/mob-25-c-catalogue-jeux
-gh pr create --base main --head feat/mob-25-c-catalogue-jeux --title "MOB-25 lot C : le catalogue des jeux du prof" --fill
+git -C "..\travaux-planner\mob-25-c-catalogue-jeux" push
 ```
 
 ## Prompt de reprise
