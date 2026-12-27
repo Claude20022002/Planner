@@ -6,11 +6,11 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 27 décembre 2026, 5 h 20 (coordinateur de VS Code)
+## État au 27 décembre 2026, 7 h 20 (coordinateur de VS Code)
 
 - **Main à `01500983`** : CI verte, quatre images publiées, aucune migration. Commande d'essai remise au chef ; **rien mis en ligne**, main reste gelée. File de Cursor inchangée derrière le gel.
-- **Studio (EDT-09), `feat/edt-09-style`, en local** : lots A, B, C, retouches et **lot E rendus** (`5a06e232`), relus et vus à l'écran. Lot C : 33 tests sur 33 sur MySQL, relecture des droits prête avec réserves. Sous-groupes vérifiés à l'écran et en base. **Lot D et sept corrections en cours chez Codex** (5 h 14) ; ensuite le lot F, puis l'essai complet du chef.
-- **E7b** (`96f43b53`, local) : 34 sur 34 sur MySQL, relecture des droits prête avec réserves ; à réunir avec le style après le lot D ; #687 fusionne avant elle.
+- **Studio (EDT-09), `feat/edt-09-style`, en local** : lots A à E et retouches **rendus**, relus et vus à l'écran (`49aba72e`). Lot C : 33 tests sur 33 sur MySQL, relecture des droits prête avec réserves. Restent un petit correctif chez Codex (sortie du plein écran sur téléphone, deux points en arabe ; reprise vers 10 h), le lot F, puis l'essai complet du chef.
+- **Réajustement (E7), en local** : **E7b** réunie au style (`f8007a73`), 62 tests sur 62 sur MySQL, relecture des droits prête avec réserves ; #687 fusionne avant elle. **E7c rendue** (`feat/edt-09-e7c`, `dd087b4f`), relue et vue à l'écran ; plafond de la recherche à 800 évaluations ; relecture des droits demandée.
 - **Site vitrine, page Planification** : plan rendu par la session Codex du chef (`doc/edt-09-studio-vitrine`), à confirmer par le chef ; code après l'accord sur le studio.
 - **Accueil des applications (UIX-16)** : maquette remise au chef, plan court après sa réponse.
 
