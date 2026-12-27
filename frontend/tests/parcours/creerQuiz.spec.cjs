@@ -1,6 +1,6 @@
 /**
  * Parcours « Créer un quiz » (R-9, retours du 21 octobre) : un quiz n'est attaché ni à une classe
- * ni à un module. L'enseignante crée un quiz depuis « Mes quiz » en donnant un sujet seul ; l'IA
+ * ni à un module. L'enseignante crée un quiz depuis « Quiz » en donnant un sujet seul ; l'IA
  * (fausse IA des parcours, fausseIa.mjs) écrit les questions, qui arrivent « à relire » dans
  * l'éditeur. Aucune étape ne demande de classe.
  */
@@ -15,7 +15,7 @@ test("créer un quiz : un sujet suffit, sans classe ni module", async ({ page })
   await page.getByRole("link", { name: "Toutes les applications", exact: true }).last().click();
   // ADM-01 lot d : les quiz sont une rubrique de l'Espace enseignant
   await page.getByRole("navigation", { name: "Applications disponibles" }).getByRole("heading", { name: "Espace enseignant", exact: true }).getByRole("link").click();
-  await page.getByRole("navigation", { name: "Menu", exact: true }).getByText("Mes quiz", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Menu", exact: true }).getByText("Quiz", { exact: true }).click();
   await expect(page).toHaveURL(/\/studio-quiz$/);
 
   await page.getByRole("button", { name: "Créer un quiz" }).first().click();
