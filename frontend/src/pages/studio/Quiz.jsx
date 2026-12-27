@@ -165,10 +165,10 @@ export default function Quiz() {
               {t('studio.joueur.aucunResultat')}
             </Typography>
           ) : (
-            <Paper variant="outlined" sx={{ borderRadius: 3 }}>
+            <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
               <List disablePadding>
                 {historique.map((h) => (
-                  <ListItemButton key={h.id_tentative} divider onClick={() => navigate(`/quiz/tentative/${h.id_tentative}`)} sx={{ gap: 2, minHeight: 56 }}>
+                  <ListItemButton key={h.id_tentative} divider onClick={() => navigate(`/quiz/tentative/${h.id_tentative}`)} sx={{ gap: 2, minHeight: 56, '&:focus-visible': { outlineOffset: -3 } }}>
                     <ListItemText primary={h.titre} secondary={`${date(h.debut)}${h.numero > 1 ? ` · #${h.numero}` : ''}`} primaryTypographyProps={{ fontWeight: 600 }} />
                     {h.statut === 'en_cours' ? (
                       <Chip size="small" color="primary" label={t('studio.joueur.reprendre')} />
