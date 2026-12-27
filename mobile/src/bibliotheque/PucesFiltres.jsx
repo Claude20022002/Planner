@@ -16,7 +16,7 @@ export default function PucesFiltres({ filtres, onOuvrir }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   return (
-    <ScrollView horizontal className="mt-3 grow-0" contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
+    <ScrollView horizontal className="mt-3 grow-0 shrink-0" contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
       <Appui onPress={onOuvrir} accessibilityRole="button" className="min-h-11 flex-row items-center gap-2 rounded-pilule border border-bord px-3">
         <Text className="font-demi text-sm text-lettre">{t('app.bibliotheque.filtres')}</Text>
         <Icone de={Chevrons} taille={16} couleur={couleurs.lettre} />

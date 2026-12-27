@@ -12,6 +12,7 @@ import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import Icone from '../ui/Icone';
 import { useAnnonceIphone } from '../ui/annoncer';
+import { SAISIE } from '../ui/saisie';
 
 /**
  * Pièces communes des écrans d'accès (connexion, code, mot de passe provisoire, mot de passe
@@ -75,8 +76,8 @@ export function Champ({ libelle, aide, erreur, style, ...props }) {
     <>
       <Libelle id={idLibelle} texte={libelle} />
       <TextInput
-        className={`${CHAMP} ${bordure(erreur)} px-4 font-texte text-base text-lettre`}
-        style={[{ minHeight: CIBLE_TACTILE + 4 }, style]}
+        className={`${CHAMP} ${bordure(erreur)} px-4 font-texte text-lettre`}
+        style={[SAISIE, { minHeight: CIBLE_TACTILE + 4 }, style]}
         placeholderTextColor={couleurs.lettreAttenuee}
         accessibilityLabel={libelle}
         accessibilityLabelledBy={idLibelle}
@@ -99,8 +100,8 @@ export function ChampMotDePasse({ libelle, aide, erreur, ...props }) {
       <Libelle id={idLibelle} texte={libelle} />
       <View className={`${CHAMP} ${bordure(erreur)} flex-row items-center`}>
         <TextInput
-          className="flex-1 font-texte text-base text-lettre"
-          style={{ minHeight: CIBLE_TACTILE + 4, paddingStart: 16, minWidth: 0 }}
+          className="flex-1 font-texte text-lettre"
+          style={{ ...SAISIE, minHeight: CIBLE_TACTILE + 4, paddingStart: 16, minWidth: 0 }}
           placeholderTextColor={couleurs.lettreAttenuee}
           secureTextEntry={!visible}
           autoCapitalize="none"

@@ -27,6 +27,7 @@ import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonct
 import DevoirFichier from '../../devoir/DevoirFichier';
 import { garderBrouillon, lireBrouillon, oublierBrouillon } from '../../devoir/brouillon';
 import { jourEtHeure } from '../../quand';
+import { SAISIE } from '../../ui/saisie';
 
 const reponseInitiale = (q) => {
   if (q.type === 'CHECK') return [];
@@ -65,7 +66,7 @@ function Saisie({ question: q, valeur, changer, fige }) {
     return q.choix.map((c, i) => <Choix key={i} libelle={c} multiple actif={valeur.includes(i)} fige={fige} onPress={() => changer(valeur.includes(i) ? valeur.filter((x) => x !== i) : [...valeur, i])} />);
   }
   if (q.type === 'TEXT') {
-    return <TextInput value={valeur} onChangeText={changer} editable={!fige} maxLength={200} placeholder={t('app.devoirs.votreReponse')} placeholderTextColor={couleurs.lettreAttenuee} className="min-h-12 rounded-commande border border-filet px-3 font-texte text-base text-lettre" accessibilityLabel={t('app.devoirs.votreReponse')} />;
+    return <TextInput value={valeur} onChangeText={changer} editable={!fige} maxLength={200} placeholder={t('app.devoirs.votreReponse')} placeholderTextColor={couleurs.lettreAttenuee} className="min-h-12 rounded-commande border border-filet px-3 font-texte text-lettre" style={SAISIE} accessibilityLabel={t('app.devoirs.votreReponse')} />;
   }
   if (q.type === 'RANGE') {
     const borne = (n) => Math.max(q.min, Math.min(q.max, n));

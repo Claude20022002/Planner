@@ -21,6 +21,7 @@ const DECLARATIONS = [
   { id_disponibilite: 11, disponible: false, raison_indisponibilite: 'Jury externe', preference: 'neutre', date_debut: '2027-01-05', date_fin: '2027-01-05', creneau: LUNDI },
   { id_disponibilite: 12, disponible: true, raison_indisponibilite: null, preference: 'eviter', date_debut: '2027-01-05', date_fin: '2027-06-30', creneau: { ...LUNDI, id_creneau: 3, jour_semaine: 'mardi' } },
 ];
+const MARDI = { id_creneau: 4, jour_semaine: 'mardi', heure_debut: '14:00:00', heure_fin: '16:00:00', variante: 'normale' };
 const NOM_LUNDI = libelleCreneau(LUNDI, fr, 'fr');
 const REPORT = { id_demande: 31, statut_demande: 'refuse', motif_decision: 'Salle prise', nouvelle_date: '2027-01-12', date_seance_origine: '2027-01-05', affectation: { cours: { nom_cours: 'Module fictif' }, groupe: { nom_groupe: 'Groupe A' } } };
 
@@ -32,7 +33,7 @@ const serveur = () => {
     if (chemin === '/disponibilites/enseignant/7') return Promise.resolve(DECLARATIONS);
     if (chemin === '/demandes-report/enseignant/7') return Promise.resolve([REPORT]);
     if (chemin.startsWith('/disponibilites/') && options.method === 'DELETE') return refusSuppression ? Promise.reject(refusSuppression) : Promise.resolve({});
-    if (chemin.startsWith('/creneaux')) return Promise.resolve({ data: [LUNDI], pagination: { hasNext: false } });
+    if (chemin.startsWith('/creneaux')) return Promise.resolve({ data: [LUNDI, MARDI], pagination: { hasNext: false } });
     if (chemin === '/calendrier/annees') return Promise.resolve([{ active: true, periodes: [{ date_debut: '2027-01-05', date_fin: '2027-06-30' }] }]);
     if (chemin === '/disponibilites' && options.method === 'POST') return Promise.resolve({ id_disponibilite: 13 });
     if (chemin === '/imprevus/absences') return Promise.resolve({ absence: {}, seances: [{}, {}] });
@@ -88,13 +89,46 @@ test('l’onglet Reports lit les demandes, état et raison du refus', async () =
   expect(texte).toContain(fr.raisonRefus('Salle prise'));
 });
 
-test('une nouvelle déclaration exige un créneau, puis envoie le corps du site', async () => {
+// Chef, essai iPhone du 27 déc. : l'absence touche les séances, elle est dans Reports, même sans demande
+test('« Déclarer une absence » est dans Reports, plus dans Disponibilités', async () => {
+  const rendu = await monter(MonService);
+  expect(bouton(rendu, fr.declarerAbsence)).toBeUndefined();
+  await appuyer(rendu, fr.parties.reports);
+  await appuyer(rendu, fr.declarerAbsence);
+  expect(routeur.push).toHaveBeenCalledWith('/service/absence');
+  const { default: PartieReports } = require('../src/enseignant/service/PartieReports');
+  const vide = await monter(PartieReports, { demandes: [], tx: fr, langue: 'fr', onAbsence: () => {} });
+  expect(texteEcrit(vide)).toContain(fr.videReports);
+  expect(bouton(vide, fr.declarerAbsence)).toBeDefined();
+});
+
+test('une nouvelle déclaration : le jour, puis ses heures seulement, puis le corps du site', async () => {
   const rendu = await monter(NouvelleDeclaration);
   await appuyerDernier(rendu, fr.enregistrer);
   expect(appels('/disponibilites', 'POST')).toHaveLength(0);
-  expect(texteEcrit(rendu)).toContain(fr.creneauRequis);
-  await appuyer(rendu, deA('08:00', '10:00', 'fr', { majuscule: true }));
-  await appuyer(rendu, fr.voeux.prefere);
+  expect(texteEcrit(rendu)).toContain(fr.jourRequis);
+  const huit = deA('08:00', '10:00', 'fr', { majuscule: true });
+  const quatorze = deA('14:00', '16:00', 'fr', { majuscule: true });
+  const champListe = (debut) => rendu.root.findAll((n) => typeof n.props.onPress === 'function' && String(n.props.accessibilityLabel).startsWith(`${debut}, `))[0];
+  const ouvrirListe = async (debut) => { await act(async () => { champListe(debut).props.onPress(); }); };
+  expect(champListe(fr.heure).props.disabled).toBe(true);
+  expect(texteEcrit(rendu)).toContain(fr.jourAvant);
+
+  await ouvrirListe(fr.jour);
+  await appuyerDernier(rendu, fr.jours.mardi);
+  await ouvrirListe(fr.heure);
+  expect(bouton(rendu, huit)).toBeUndefined();
+  await appuyerDernier(rendu, quatorze);
+  // Un autre jour : l'heure de l'ancien jour ne part pas
+  await ouvrirListe(fr.jour);
+  await appuyerDernier(rendu, fr.jours.lundi);
+  await appuyerDernier(rendu, fr.enregistrer);
+  expect(appels('/disponibilites', 'POST')).toHaveLength(0);
+  expect(texteEcrit(rendu)).toContain(fr.heureRequise);
+  await ouvrirListe(fr.heure);
+  await appuyerDernier(rendu, huit);
+  await ouvrirListe(fr.voeu);
+  await appuyerDernier(rendu, fr.voeux.prefere);
   await appuyerDernier(rendu, fr.enregistrer);
   expect(appels('/disponibilites', 'POST')).toEqual([['/disponibilites', {
     method: 'POST',

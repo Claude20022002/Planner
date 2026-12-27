@@ -1,4 +1,4 @@
-// Rôle : les formulaires d'une classe (MOB-23 lot 5, sondages EC-9) : nouveau formulaire, statistiques de chacun, clôture.
+// Rôle : les sondages d'une classe (MOB-23 lot 5, EC-9) : nouveau sondage, statistiques de chacun, clôture. `?ecrire=1` : arrivée par « Créer », la saisie est ouverte (MOB-25, lot A).
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -25,11 +25,11 @@ export default function FormulairesClasse() {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const router = useRouter();
-  const { classe, nom } = useLocalSearchParams();
+  const { classe, nom, ecrire } = useLocalSearchParams();
   const { idCours, idGroupe } = idsDe(classe);
   const [etat, setEtat] = useState(null);
   const [lecture, setLecture] = useState(null);
-  const [nouveau, setNouveau] = useState(false);
+  const [nouveau, setNouveau] = useState(ecrire === '1');
   const [occupe, setOccupe] = useState(null);
   const [refus, setRefus] = useState('');
   const [rafraichit, setRafraichit] = useState(false);
