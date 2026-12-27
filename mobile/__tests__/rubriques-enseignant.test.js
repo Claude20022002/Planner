@@ -1,6 +1,7 @@
-// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2, 5 et 7a) : routes existantes, lots non livrés absents, aucun « bientôt ».
+// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2, 4 et 7a ; MOB-25, lot A) : routes existantes, un logo par tuile, lots non livrés absents, aucun « bientôt ».
 import fs from 'fs';
 import path from 'path';
+import { logoDe } from '../src/navigation/logosModules';
 import { RUBRIQUES_ENSEIGNANT, rubriquesEnseignantVisibles } from '../src/navigation/rubriquesEnseignant';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -13,8 +14,13 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles des lots 1, 2, 4, 5 et 7a sont Mes classes, Quiz et jeux, Mes quiz, Formulaires, Mes projets, Mon service, Mes documents, Bibliothèque', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'quiz', 'formulaires', 'projets', 'service', 'documents', 'bibliotheque']);
+test('les tuiles sont Mes classes, Quiz, Mes projets, Mon service, Mes documents, Bibliothèque : ni « Quiz et jeux », ni Formulaires', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'quiz', 'projets', 'service', 'documents', 'bibliotheque']);
+});
+
+test('deux tuiles n’ont jamais le même logo', () => {
+  const modules = rubriquesEnseignantVisibles().map((r) => logoDe(r.cle)?.module).filter(Boolean);
+  expect(new Set(modules).size).toBe(modules.length);
 });
 
 test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre un écran qui existe (%s)', (_cle, chemin) => {

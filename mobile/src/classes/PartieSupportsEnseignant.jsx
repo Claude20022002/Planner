@@ -16,9 +16,10 @@ import EtatLecture from '../ui/EtatLecture';
 
 const DELAI_ARRETER_MS = 10_000;
 
-export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, lecture, onReessayer }) {
+/** `ouvertAuDepart` : arrivée par « Un support », le choix entre fichier et lien est déjà ouvert. */
+export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, lecture, ouvertAuDepart = false, onReessayer }) {
   const { t } = useTranslation();
-  const [choix, setChoix] = useState(null);
+  const [choix, setChoix] = useState(ouvertAuDepart ? 'menu' : null);
   const [section, setSection] = useState(null);
   const [publier, setPublier] = useState(true);
   const [lienTitre, setLienTitre] = useState('');

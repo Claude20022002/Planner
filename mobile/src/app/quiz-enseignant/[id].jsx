@@ -5,7 +5,6 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
-import { chargerMesClasses } from '../../classes/api';
 import { ajouterQuestion, lireIa, lireQuiz, marquerRelue, modifierQuestion, regenererQuestion, supprimerQuestion } from '../../enseignant/quiz/api';
 import CarteQuestion from '../../enseignant/quiz/CarteQuestion';
 import EditeurQuestion from '../../enseignant/quiz/EditeurQuestion';
@@ -21,9 +20,8 @@ import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 export default function UnQuiz() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { id, ajouter } = useLocalSearchParams();
+  const { id, ajouter, groupe } = useLocalSearchParams();
   const [quiz, setQuiz] = useState(null);
-  const [classes, setClasses] = useState([]);
   const [iaPossible, setIaPossible] = useState(false);
   const [lecture, setLecture] = useState(null);
   // null : aucun éditeur ; 'nouvelle' ; ou l'id de la question corrigée
@@ -33,10 +31,9 @@ export default function UnQuiz() {
 
   const charger = useCallback(() => {
     setLecture(null);
-    Promise.all([lireQuiz(id), chargerMesClasses().catch(() => []), lireIa().catch(() => null)])
-      .then(([q, mes, ia]) => {
+    Promise.all([lireQuiz(id), lireIa().catch(() => null)])
+      .then(([q, ia]) => {
         setQuiz(q);
-        setClasses(Array.isArray(mes) ? mes : []);
         setIaPossible(disponibilite(ia).possible);
       })
       .catch((e) => setLecture(classerLecture(e)));
@@ -80,12 +77,7 @@ export default function UnQuiz() {
       {quiz ? (
         <ScrollView keyboardShouldPersistTaps="handled">
           <View className="pt-3">
-            <OuvrirPassation
-              quiz={quiz}
-              classes={classes}
-              onRefusRelecture={charger}
-              onOuverte={(session) => router.replace({ pathname: '/quiz-enseignant/passation/[id]', params: { id: String(session.id_session) } })}
-            />
+            <OuvrirPassation quiz={quiz} groupe={groupe} />
           </View>
           <Text className="px-4 pb-1 pt-2 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.quizProf.questionsTitre')}</Text>
           {refus ? <Text className="px-4 pb-2 font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{refus}</Text> : null}

@@ -84,7 +84,7 @@ test('Terminer le quiz n’appelle agirQuizDirect qu’après la confirmation', 
   expect(mockLancer.agirQuizDirect).not.toHaveBeenCalled();
   expect(Alert.alert).toHaveBeenCalledTimes(1);
   const [, message] = Alert.alert.mock.calls[0];
-  expect(message).toBe('Les élèves ne pourront plus répondre.');
+  expect(message).toBe('Les étudiants ne pourront plus répondre.');
   const { continuer, terminer } = boutonsAlerte();
   expect(continuer.text).toBe('Continuer');
   expect(terminer.text).toBe('Terminer la partie');
