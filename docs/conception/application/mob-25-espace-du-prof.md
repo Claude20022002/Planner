@@ -88,6 +88,25 @@ Demande du chef, le 27 décembre, capture de Google Forms à l'appui : « Sur le
 
 Tests ajoutés : chaque type se lit, s'écrit et repart identique vers le serveur ; une carte incomplète ne se ferme pas ; une carte vide jamais touchée disparaît sans message ; un échec garde la saisie ; dupliquer et déplacer ; réglages envoyés seuls ; `suivi` absent sans la demande, refusé à un autre prof, sans nom ni bonne réponse ; mouvement réduit.
 
+### Correctif du 27 déc. : le clavier dans l'éditeur
+
+Retour du chef après son essai sur iPhone : « Lorsque je crée un quiz par moment le clavier me gêne chez le prof et j'ai du mal à ajouter des questions. » Visé par la coordination de Cursor : correctif S, sans migration ni choix de produit.
+
+Cause : la barre du bas (« Question », « Donner aux étudiants ») est hors de la zone qui défile. Sur iPhone, le clavier la recouvre, et rien ne le ferme. Une carte neuve défile aussi jusqu'à son dernier bouton, ce qui sort son énoncé de l'écran. Enfin, si la carte en cours est incomplète, « Question » ne fait rien de visible : la raison s'écrit dans la carte, souvent hors de l'écran.
+
+- La barre monte au-dessus du clavier. Tant qu'il est ouvert, elle montre « Question » et « Fermer le clavier » ; « Donner aux étudiants » revient ensuite.
+- Le clavier se ferme aussi quand on fait défiler la page.
+- Le champ en cours reste visible entre le haut de l'écran et la barre.
+- « Question » ferme le clavier et enregistre la carte, puis ouvre la liste des types. Une carte incomplète garde la liste fermée, et la barre dit pourquoi.
+- Les écrans d'une classe (support, annonce, devoir) suivent aussi le clavier : `mobile/src/classes/EcranClasse.jsx`.
+
+| Fichier | Rôle |
+|---|---|
+| `mobile/src/formulaire/useClavier.js` | clavier ouvert ou non, champ en cours gardé visible |
+| `mobile/src/enseignant/quiz/editeur/PiedQuestions.jsx` | la barre du bas |
+
+Tests : barre avec et sans clavier ; carte incomplète, liste fermée et raison dans la barre ; calcul du défilement, champ caché en haut, en bas, déjà visible ou plus grand que l'écran.
+
 ## 4. Solution
 
 ### 4.1 Applications et Quiz
