@@ -6,7 +6,6 @@ import ChampPas from '../../../formulaire/ChampPas';
 import ChampTexte from '../../../formulaire/ChampTexte';
 import BoutonEnvoi from '../../../formulaire/BoutonEnvoi';
 import ChampListe from '../../../ui/ChampListe';
-import ErreurAction from '../../../ui/ErreurAction';
 import { changerType } from '../question';
 import AjouterLigne from './AjouterLigne';
 import ActionsCarte from './ActionsCarte';
@@ -16,9 +15,9 @@ import FeuilleTypes from './FeuilleTypes';
 
 /**
  * `carte` : `{ origine, b }` de useEditeurQuiz ; `rang` : sa place, dite dans son titre ; `actions` : dupliquer, déplacer,
- * supprimer (rien pour une question pas encore enregistrée, qui se retire). La carte s'enregistre quand on la quitte.
+ * supprimer (rien pour une question pas encore enregistrée, qui se retire). La carte s'enregistre quand on la quitte ; la raison d'un refus s'écrit dans la barre du bas, toujours visible.
  */
-export default function CarteOuverte({ carte, rang, envoi, erreur, actions, onEcrire, onTerminer, onRetirer }) {
+export default function CarteOuverte({ carte, rang, envoi, actions, onEcrire, onTerminer, onRetirer }) {
   const { t } = useTranslation();
   const { b } = carte;
   const [types, setTypes] = useState(false);
@@ -38,7 +37,6 @@ export default function CarteOuverte({ carte, rang, envoi, erreur, actions, onEc
           <ChampTexte libelle={t('app.quizProf.explication')} aide={t('app.quizProf.explicationAide')} value={b.explication} onChangeText={(explication) => onEcrire({ ...b, explication })} multiline maxLength={1500} court />
         ) : <AjouterLigne libelle={t('app.quizProf.expliquer')} onPress={() => setExplique(true)} />}
         <ChampPas libelle={t('app.quizProf.points')} valeur={b.points} affiche={String(b.points).replace('.', ',')} max={100} onChanger={(points) => onEcrire({ ...b, points })} />
-        <ErreurAction>{erreur}</ErreurAction>
         <BoutonEnvoi titre={t('app.quizProf.terminerCarte')} onPress={onTerminer} envoi={envoi} />
         <ActionsCarte rang={rang} {...(actions ?? { onSupprimer: onRetirer })} />
         <FeuilleTypes visible={types} fermer={() => setTypes(false)} valeur={b.type} onChoisir={(type) => type !== b.type && onEcrire(changerType(b, type))} />
