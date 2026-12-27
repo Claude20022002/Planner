@@ -1,8 +1,8 @@
-// Rôle : onglet À propos (MOB-22) : champs vides cachés, actions, carte sans fiche, copie hors ligne.
+// Rôle : fiche complète d'un enseignant (MOB-22, MOB-24) : champs vides cachés, actions, fiche vide, CV hors ligne ; prochaine séance du cours.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Linking, Text, View } from 'react-native';
-import { ficheRemplie, lienCourriel, lienHttps, nomDe, troisProchaines } from '../src/cours/ficheCours';
+import { aUneFiche, ficheRemplie, lienCourriel, lienHttps, nomDe, prochaineDuCours, troisProchaines } from '../src/cours/ficheCours';
 import { cleErreurFiche, depuisServeur, ficheVide } from '../src/compte/ficheEnseignant';
 import { textesCours } from '../src/cours/textes';
 
@@ -14,16 +14,16 @@ jest.mock('../src/ui/Appui', () => {
 });
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('../src/compte/photo', () => ({ initialesDe: (prenom, nom) => `${(prenom || '')[0] || ''}${(nom || '')[0] || ''}`.toUpperCase() }));
-for (const icone of ['file-text', 'globe', 'link', 'mail', 'map-pin']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
+for (const icone of ['chevron-right', 'file-text', 'globe', 'link', 'mail']) jest.mock(`lucide-react-native/icons/${icone}`, () => () => null);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const CarteEnseignant = require('../src/cours/CarteEnseignant').default;
 const { telechargerCvCours } = require('../src/api/ficheCours');
 const tx = textesCours('fr').aPropos;
-const monter = (enseignant, seances = [], extra = {}) => {
+const monter = (enseignant, extra = {}) => {
   let rendu;
   act(() => {
-    rendu = create(<CarteEnseignant enseignant={enseignant} seances={seances} tx={tx} langue="fr" idCours={2} {...extra} />);
+    rendu = create(<CarteEnseignant enseignant={enseignant} tx={tx} idCours={2} {...extra} />);
   });
   renduCourant = rendu;
   return rendu;
@@ -82,12 +82,11 @@ test('une adresse piégée ne donne pas de mailto et reste lisible, sans bouton 
 
 test('la carte sans fiche garde le nom et le message prévu', () => {
   expect(tx.sansFiche.replace('{{nom}}', 'Ada Martin')).toBe('Ada Martin n’a pas encore rempli sa fiche.');
-  expect(textesCours('fr').parties.aPropos).toBe('À propos');
   const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin' });
   expect(textes(rendu).join(' ')).toMatch(/Ada Martin n’a pas encore rempli sa fiche/);
 });
 
-test('trois prochaines séances du cours, copie hors ligne comprise dans le regroupement', () => {
+test('trois prochaines séances du cours, sans celles qui n\'auront pas lieu à leur date', () => {
   const maintenant = new Date('2026-12-23T08:00:00');
   const seances = [
     { id: 1, date: '2026-12-23', startLabel: '10:00', courseCode: 'MOD-B', status: 'planifie', start: new Date('2026-12-23T10:00:00'), raw: { cours: { id_cours: 2 } } },
@@ -97,8 +96,8 @@ test('trois prochaines séances du cours, copie hors ligne comprise dans le regr
     { id: 5, date: '2026-12-27', startLabel: '08:00', courseCode: 'MOD-B', status: 'planifie', start: new Date('2026-12-27T08:00:00'), raw: { cours: { id_cours: 2 } } },
   ];
   expect(troisProchaines(seances, 2, 'MOD-B', maintenant).map((s) => s.id)).toEqual([1, 2, 4]);
-  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin' }, seances.slice(0, 2));
-  expect(textes(rendu).join(' ')).toMatch(/10\s*h/);
+  const horsCours = seances.map((s, i) => ({ ...s, status: i === 0 ? 'annule' : i === 1 ? 'a_reprogrammer' : 'planifie' }));
+  expect(troisProchaines(horsCours, 2, 'MOD-B', maintenant).map((s) => s.id)).toEqual([4, 5]);
 });
 
 test('l\'action CV n\'apparaît que si cv: true', () => {
@@ -110,7 +109,7 @@ test('l\'action CV n\'apparaît que si cv: true', () => {
 });
 
 test('hors ligne, l\'action CV est grisée et dit pourquoi', () => {
-  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', cv: true }, [], { horsLigne: true });
+  const rendu = monter({ id_user: 8, prenom: 'Ada', nom: 'Martin', cv: true }, { horsLigne: true });
   const cv = boutons(rendu).find((b) => b.props.accessibilityLabel === 'CV');
   expect(cv.props.accessibilityState.disabled).toBe(true);
   expect(textes(rendu).join(' ')).toMatch(/hors ligne/);
@@ -130,4 +129,19 @@ test('la fiche du compte part vide, case photo décochée', () => {
   expect(depuisServeur(null)).toEqual(ficheVide());
   expect(cleErreurFiche({ code: 'FICHE_ENSEIGNANT_INVALIDE', statut: 400, message: 'Saisissez une adresse e-mail valide.' })).toBe('email');
   expect(cleErreurFiche({ code: 'FICHE_ENSEIGNANT_INVALIDE', statut: 400, message: 'Saisissez une adresse LinkedIn.' })).toBe('linkedin');
+});
+
+test('la prochaine séance : celle de l\'emploi du temps, sinon celle de la liste ; jamais une date passée', () => {
+  const cours = { prochaine_seance: { date: '2026-12-29', heure_debut: '10:15', salle: 'Amphi 2' } };
+  const seance = { id: 5, date: '2026-12-28', startLabel: '08:30', room: 'B12' };
+  expect(prochaineDuCours(cours, [seance], '2026-12-26')).toEqual({ date: '2026-12-28', heure: '08:30', salle: 'B12', seance });
+  expect(prochaineDuCours(cours, [seance], '2026-12-29')).toEqual({ date: '2026-12-29', heure: '10:15', salle: 'Amphi 2', seance: null });
+  expect(prochaineDuCours(cours, [], '2026-12-30')).toBeNull();
+  expect(prochaineDuCours(null, undefined, '2026-12-30')).toBeNull();
+});
+
+test('le titre choisi précède le nom, et ne se devine pas ; un CV seul suffit à ouvrir la fiche', () => {
+  expect(nomDe({ titre: 'Dr', prenom: 'Ada', nom: 'Martin' })).toBe('Dr Ada Martin');
+  expect(nomDe({ prenom: 'Ada', nom: 'Martin' })).toBe('Ada Martin');
+  expect([{ cv: true }, { bureau: 'B214' }, { avatar_url: 'x' }, {}].map(aUneFiche)).toEqual([true, true, false, false]);
 });

@@ -1,33 +1,37 @@
-// Rôle : espace d'un cours : nom, en-tête, pastilles (Flux, Supports, Questions, À propos), copie hors ligne (MOB-22).
-import { useState } from 'react';
-import { RefreshControl, ScrollView, Text } from 'react-native';
+// Rôle : page d'un cours (MOB-24), à lire en défilant : prochaine séance, questions et sondages ouverts, enseignants, supports, à rendre, annonces ; copie hors ligne. Une partie vide ne s'affiche pas.
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
-import { construireFlux, lireClasse, resumerSupports } from '../../cours/donneesCours';
-import EnteteCours from '../../cours/EnteteCours';
-import { ouvrirDocumentBibliotheque, ouvrirSupport } from '../../cours/ouvrirSupport';
-import Parties from '../../cours/Parties';
-import PartieAPropos from '../../cours/PartieAPropos';
-import PartieFlux from '../../cours/PartieFlux';
+import BlocAnnonces from '../../cours/BlocAnnonces';
+import BlocARendre from '../../cours/BlocARendre';
+import BlocEnseignant from '../../cours/BlocEnseignant';
+import BlocProchaine from '../../cours/BlocProchaine';
+import BlocSupports from '../../cours/BlocSupports';
+import { lireClasse, listerSections } from '../../cours/donneesCours';
+import { prochaineDuCours } from '../../cours/ficheCours';
 import PartieQuestions, { classesAvecQuestions } from '../../cours/PartieQuestions';
-import PartieSupports from '../../cours/PartieSupports';
+import SondagesOuverts from '../../cours/SondagesOuverts';
 import { textesCours } from '../../cours/textes';
 import { useCoursDeLaListe, useEspaceCours } from '../../cours/useCours';
+import { partieVisee, useHauteur } from '../../cours/useHauteur';
 import EtatsEcran from '../../etudes/EtatsEcran';
-import { lineColor, useTheme } from '../../theme';
+import { ouvrirSeance } from '../../seance/ouvrir';
+import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
-import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import { couleursRoue } from '../../ui/rafraichir';
 
 const texte = (v) => (typeof v === 'string' ? v : '');
+// Une séance relue dans la copie a ses heures en texte : la fiche attend des dates
+const revivre = (s) => ({ ...s, start: s.start ? new Date(s.start) : null, end: s.end ? new Date(s.end) : null });
 
 /**
- * `classe` : « idCours » ou « idCours-idGroupe ». `partie` : flux, supports, questions ou aPropos.
+ * `classe` : « idCours » ou « idCours-idGroupe ». `partie` : flux, supports, questions ou aPropos, les
+ * anciens onglets : la page s'ouvre à la hauteur de leur contenu.
  */
-export default function EspaceDuCours() {
+export default function PageDuCours() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const { couleurs } = useTheme();
@@ -35,80 +39,53 @@ export default function EspaceDuCours() {
   const margeBas = useSafeAreaInsets().bottom;
   const params = useLocalSearchParams();
   const { cours, introuvable } = useCoursDeLaListe(lireClasse(params.classe), texte(params.nom), texte(params.ligne));
-  const { donnees, sondages, etat, recharger, tirer, rechargerSondages } = useEspaceCours(cours);
-  const [indisponible, setIndisponible] = useState(null);
-  const [supportRate, setSupportRate] = useState(null);
-
-  const parties = [
-    { cle: 'flux', libelle: tx.parties.flux },
-    { cle: 'supports', libelle: tx.parties.supports },
-    ...(classesAvecQuestions(cours).length ? [{ cle: 'questions', libelle: tx.parties.questions }] : []),
-    { cle: 'aPropos', libelle: tx.parties.aPropos },
-  ];
-  const active = parties.some((p) => p.cle === params.partie) ? params.partie : 'flux';
-  const choisir = (partie) => router.setParams({ partie });
+  const { donnees, sondages, vuLe, etat, recharger, tirer, rechargerSondages } = useEspaceCours(cours);
 
   const espaces = donnees?.espaces ?? [];
   const code = cours?.code_cours || espaces[0]?.cours?.code_cours || texte(params.ligne);
-  const couleur = lineColor(code || undefined);
   const nom = cours?.nom_cours || espaces[0]?.cours?.nom_cours || texte(params.nom);
-  const documents = donnees?.documents ?? [];
   const enseignants = (donnees?.enseignants?.length ? donnees.enseignants : cours?.enseignants) ?? [];
-  const resume = donnees ? resumerSupports({ espaces, documents }) : { nombre: 0 };
+  const sections = listerSections(espaces, vuLe);
+  const documents = donnees?.documents ?? [];
+  const projets = donnees?.projets ?? [];
+  const annonces = donnees?.annonces ?? [];
+  const prochaine = prochaineDuCours(cours, donnees?.seances);
+  const questions = classesAvecQuestions(cours).length > 0;
+  const aDesSupports = sections.length > 0 || documents.length > 0;
+  const partage = aDesSupports || projets.length > 0 || annonces.length > 0 || sondages.length > 0;
 
-  const ouvrirLeSupport = (s) => {
-    setIndisponible(null);
-    ouvrirSupport(router, s, code).catch((erreur) => {
-      setSupportRate(s);
-      setIndisponible(classerLecture(erreur));
-    });
-  };
-  const ouvrirElement = (e) => {
-    if (e.annonce) router.push({ pathname: '/annonce/[id]', params: { id: String(e.annonce.id) } });
-    else if (e.document) ouvrirDocumentBibliotheque(router, e.document, code);
-    else ouvrirLeSupport(e.support);
-  };
+  const affichees = [questions && 'questions', enseignants.length && 'enseignant', aDesSupports && 'supports', annonces.length && 'annonces'].filter(Boolean);
+  const { zone, poser, surGlisser } = useHauteur(partieVisee(params.partie, affichees));
+
+  // L'adresse telle quelle : un cours ouvert par une notification peut manquer à la liste
+  const adresse = { classe: texte(params.classe), nom, ligne: code };
+  const ouvrirSupports = (section) => router.push({ pathname: '/cours/supports/[nature]', params: { ...adresse, nature: 'tous', vu: vuLe ?? '', ...(section && { section: String(section.id) }) } });
   const ouvrirQuestions = (c) => router.push({ pathname: '/questions/[classe]', params: { classe: `${cours.id_cours}-${c.id_groupe}`, nom, ligne: code } });
   const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/cours'))} />;
 
   return (
     <Ecran titre={tx.titre} retour={retour} espaces={false}>
       <ScrollView
+        ref={zone}
+        onScrollBeginDrag={surGlisser}
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
-        {nom ? <Text className="px-4 pb-2 pt-2 font-gras text-lg text-lettre" accessibilityRole="header">{nom}</Text> : null}
-        {cours ? <EnteteCours cours={{ ...cours, enseignants: cours.enseignants?.length ? cours.enseignants : enseignants }} documents={resume.nombre} langue={i18n.language} tx={tx} onAPropos={() => choisir('aPropos')} chargement={etat.chargement && !donnees} /> : null}
+        {nom ? <Text className="px-4 pb-3 pt-2 font-gras text-3xl text-lettre" accessibilityRole="header">{nom}</Text> : null}
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
-        {cours ? <Parties parties={parties} active={active} onChoisir={choisir} libelle={tx.parties.liste} /> : null}
-        {cours ? (
-          <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={i18n.language} onReessayer={recharger} />
-        ) : null}
-        {indisponible ? (
-          <EtatLecture
-            etat={indisponible}
-            phrase={tx.supports[indisponible === 'horsLigne' ? 'horsLigne' : indisponible === 'introuvable' ? 'retire' : 'indisponible']}
-            libelleReessayer={tx.reessayer}
-            onReessayer={() => supportRate && ouvrirLeSupport(supportRate)}
-            action={indisponible === 'introuvable' ? { libelle: tx.supports.ouvrirBibliotheque, onPress: () => router.push('/bibliotheque') } : undefined}
-          />
-        ) : null}
-        {cours && donnees && active === 'flux' ? (
-          <PartieFlux
-            flux={construireFlux({ espaces, documents, annonces: donnees.annonces })}
-            sondages={sondages}
-            onRechargerSondages={rechargerSondages}
-            tx={tx}
-            langue={i18n.language}
-            onOuvrir={ouvrirElement}
-            onVoirSupports={() => choisir('supports')}
-          />
-        ) : null}
-        {cours && donnees && active === 'supports' ? (
-          <PartieSupports espaces={espaces} documents={documents} couleur={couleur} tx={tx} onOuvrirSupport={ouvrirLeSupport} onOuvrirDocument={(d) => ouvrirDocumentBibliotheque(router, d, code)} />
-        ) : null}
-        {cours && active === 'questions' ? <PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrirQuestions} /> : null}
-        {cours && active === 'aPropos' ? <PartieAPropos enseignants={enseignants} seances={donnees?.seances} tx={tx} langue={i18n.language} chargement={etat.chargement && !donnees} idCours={cours.id_cours} horsLigne={etat.horsLigne} /> : null}
+        {cours ? <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={i18n.language} onReessayer={recharger} /> : null}
+        <BlocProchaine prochaine={prochaine} tx={tx.prochaine} langue={i18n.language} onPress={prochaine?.seance ? () => ouvrirSeance(router, revivre(prochaine.seance)) : undefined} />
+        {questions ? <View {...poser('questions')}><PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrirQuestions} /></View> : null}
+        <SondagesOuverts sondages={sondages} onRecharger={rechargerSondages} />
+        <View {...poser('enseignant')}>
+          <BlocEnseignant enseignants={enseignants} tx={tx.aPropos} onOuvrir={(e) => router.push({ pathname: '/cours/enseignant/[id]', params: { ...adresse, id: String(e.id_user) } })} />
+        </View>
+        <View {...poser('supports')}><BlocSupports sections={sections} documents={documents} tx={tx} onOuvrir={ouvrirSupports} /></View>
+        <BlocARendre projets={projets} tx={tx.aRendre} langue={i18n.language} onOuvrir={(p) => router.push(`/projet/${p.id}`)} />
+        <View {...poser('annonces')}>
+          <BlocAnnonces annonces={annonces} titre={tx.annonces} langue={i18n.language} onOuvrir={(a) => router.push({ pathname: '/annonce/[id]', params: { id: String(a.id) } })} />
+        </View>
+        {donnees && !partage ? <Message>{tx.espace.vide}</Message> : null}
       </ScrollView>
     </Ecran>
   );
