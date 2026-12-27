@@ -13,8 +13,8 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles des lots 1, 5 et 7a sont Mes classes, Quiz et jeux, Mes quiz, Formulaires, Mes documents, Bibliothèque', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'quiz', 'formulaires', 'documents', 'bibliotheque']);
+test('les tuiles des lots 1, 4, 5 et 7a sont Mes classes, Quiz et jeux, Mes quiz, Formulaires, Mes projets, Mes documents, Bibliothèque', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'direct', 'quiz', 'formulaires', 'projets', 'documents', 'bibliotheque']);
 });
 
 test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre un écran qui existe (%s)', (_cle, chemin) => {
