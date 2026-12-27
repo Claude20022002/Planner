@@ -6,7 +6,7 @@
 | Branche | `feat/qje-19-1b-avis-en-direct`, à créer après la fusion de #709 (tables sans nom) et de #710 (historique du direct) |
 | Rédigé par | coordination de Cursor (session Claude), le 2026-12-27 |
 | Taille, migration | L ; **aucune migration** (§ 4.2) |
-| **Validé** | non : en attente des réponses 2 à 5 du § 3 |
+| **Validé** | oui, par le chef, le 27 décembre (réponses 1 à 5 du § 3) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -26,10 +26,10 @@ C'est terminé quand un prof, depuis son téléphone, lance une question rapide,
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
 | 1 | Qui voit les résultats pendant le vote ? | le prof sur son téléphone ; la classe à la fin seulement | **oui (27 déc.)** |
-| 2 | Si les résultats bougent à chaque vote, un prof qui regarde la salle devine qui a voté quoi. Comment l'éviter ? | Rien avant 3 votes, puis une mise à jour tous les 3 votes. À la fin du vote, le total exact. | |
-| 3 | Un mot déplacé dans un nuage ou une réponse ouverte peut-il arriver au tableau ? | Non. Pour ces deux activités, la fin du vote n'affiche rien au tableau : le prof relit sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe ». Sondage et échelle s'affichent dès la fin. | |
-| 4 | Combien de temps garder les avis ? | 12 mois après la partie, comme les questionnaires de #709. Le quiz et ses questions restent. | |
-| 5 | La question rapide a-t-elle un chrono ? | Non : elle reste ouverte jusqu'à ce que le prof la ferme, ou que tous aient répondu. | |
+| 2 | Si les résultats bougent à chaque vote, un prof qui regarde la salle devine qui a voté quoi. Comment l'éviter ? | Rien avant 3 votes, puis une mise à jour tous les 3 votes. À la fin du vote, le total exact. | **oui, comme proposé (27 déc.)** |
+| 3 | Un mot déplacé dans un nuage ou une réponse ouverte peut-il arriver au tableau ? | Non. Pour ces deux activités, la fin du vote n'affiche rien au tableau : le prof relit sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe ». Sondage et échelle s'affichent dès la fin. | **oui, comme proposé (27 déc.)** |
+| 4 | Combien de temps garder les avis ? | 12 mois après la partie, comme les questionnaires de #709. Le quiz et ses questions restent. | **oui, comme proposé (27 déc.)** |
+| 5 | La question rapide a-t-elle un chrono ? | Non : elle reste ouverte jusqu'à ce que le prof la ferme, ou que tous aient répondu. | **oui, comme proposé (27 déc.)** |
 
 ## 4. Solution
 
