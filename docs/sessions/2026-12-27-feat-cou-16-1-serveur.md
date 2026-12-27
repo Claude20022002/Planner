@@ -19,7 +19,7 @@
 
 - Migration 0135 : `Devoirs.id_section`, `SectionsCours.nature`, `SectionsCours.objectif`, `FicheEnseignant.titre`. Colonnes facultatives. Le retour arrière refuse tant qu'une valeur existe.
 - `POST /api/devoirs` accepte `id_section`. Le thème doit être de la classe du devoir, et le prof doit la gérer.
-- `GET /api/devoirs/fichiers` rend `theme`, `donne_le` et, pour l'étudiant, `auteur`. Un thème fermé vaut `null` pour l'étudiant.
+- `GET /api/devoirs/fichiers` rend `theme`, `donne_le` et, pour l'étudiant, `auteur` et `rendu_le`, la date de son rendu. Un thème fermé vaut `null` pour l'étudiant.
 - Une section accepte et rend `nature` et `objectif`. Avec un objectif, elle se montre à l'étudiant même sans support.
 
 ## Vérifié
