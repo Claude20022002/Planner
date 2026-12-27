@@ -5,12 +5,16 @@ import React from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
+jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 let mockReduire = false;
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: jest.requireActual('react-native').View },
   useReducedMotion: () => mockReduire,
 }));
+
+// Icônes en ESM, que Jest ne charge pas ; le champ sans erreur n'en montre aucune
+jest.mock('../src/ui/ErreurAction', () => () => null);
 
 const ChampTexte = require('../src/formulaire/ChampTexte').default;
 const { SqueletteListe } = require('../src/ui/Squelette');
