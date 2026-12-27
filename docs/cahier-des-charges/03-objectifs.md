@@ -11,14 +11,14 @@ Livrer un ERP scolaire modulaire que chaque école peut mettre en service seule,
 La feuille de route est une suite d'étapes sans date : aucune date n'est promise tant que l'effectif n'est pas connu (décision Q-01 du plan). Les tailles sont des estimations avant conception. L'ordre est celui du 21 novembre : le supérieur jusqu'au bout, puis on descend.
 
 | Étape | Jalon (extrait de `docs/plan/README.md`, § 2) |
-|---|---|
+|----------------------|------------------------------------------------------------------------------|
 | 0 | Tout ce qui était commencé est fusionné ; le plan par modules est sur la branche principale |
 | 1. Fondations | La branche principale tourne sur le nouveau serveur, sauvegardé et surveillé ; le solveur est mesuré sur un jeu du supérieur ; le modèle du scolaire est conçu, sans code |
 | 2. Plusieurs écoles | Deux écoles du supérieur tournent sur la même installation, chacune avec sa bibliothèque ; rien ne passe de l'une à l'autre |
 | 3. Le supérieur jusqu'au bout | Une deuxième école du supérieur se configure seule et tourne un semestre complet : emploi du temps, appel, examens, évaluations, espace de cours, quiz, bibliothèque, stages, inscriptions, documents vérifiables, frais, tableau de bord |
 | 4. La formation professionnelle | Un centre de formation tourne de bout en bout : sessions, émargement, financeurs, preuves qualité |
 | 5. Le lycée, puis le collège | Une personne extérieure configure une école et génère un vrai collège avec groupes de langue (600 élèves en moins de 10 minutes) |
-| 6. Pack « École privée » | Une école de la maternelle au lycée tourne de bout en bout : familles, absences, notes et bulletins, espace parents bilingue |
+| 6. Pack « École privée » | Une école de la maternelle au lycée tourne de bout en bout : familles, absences, notes et bulletins, espace parents bilingue |
 | 7. Durée de vie | Passage d'année sans aide ; export complet d'une école ; grande échelle |
 
 Table: Les étapes de la feuille de route et leur jalon.
@@ -30,7 +30,7 @@ Le pilote (décision du 7 décembre, `docs/plan/feuille-de-route.md`) est une se
 Les exigences viennent des reproches faits aux autres outils et s'appliquent à toute fonction concernée. Une fonction n'est « terminée » que si ses exigences sont tenues.
 
 | N° | Exigence | Mesure (résumée) |
-|---|---|---|
+|--------|----------------------------|----------------------------------------------------------------|
 | EP-1 | Mise en route sans consultant | une école de 300 élèves en service en moins d'une heure, avec un fichier réel, par une personne extérieure |
 | EP-2 | Interface sobre | menu limité aux modules actifs ; aucune violation d'accessibilité automatique ; trois clics au plus jusqu'à un réglage |
 | EP-3 | Application rapide et fiable | ouverture en moins de 2 s sur le téléphone de référence ; emploi du temps lisible hors ligne |

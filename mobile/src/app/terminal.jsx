@@ -122,7 +122,7 @@ export default function Terminal() {
   return (
     <Ecran titre={t('app.terminal.titre')} retour={fermer} espaces={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 border-b border-filet py-2" contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 shrink-0 border-b border-filet py-2" contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}>
           {defis.map((d, i) => {
             const actif = d.id === courantId;
             return (

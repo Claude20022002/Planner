@@ -22,7 +22,8 @@ const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
 const Picker = require('expo-document-picker');
-const UneClasse = require('../src/app/classes/[classe]').default;
+const UneClasse = require('../src/app/classes/[classe]/index').default;
+const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { verifierEcheance, HEURES } = require('../src/enseignant/choixDate');
@@ -81,10 +82,10 @@ const choisirJour = async (rendu, iso) => {
 };
 const postes = () => client.planner.mock.calls.filter(([c, o]) => c === '/devoirs' && o?.method === 'POST');
 
-const ouvrirDevoirs = async () => {
+const ouvrirDevoirs = async (params = {}) => {
   Object.keys(parametres).forEach((k) => delete parametres[k]);
-  Object.assign(parametres, { classe: '3-10', partie: 'devoirs' });
-  return monter(UneClasse);
+  Object.assign(parametres, { classe: '3-10', ...params });
+  return monter(DevoirsClasse);
 };
 const remplir = async (rendu, { titre = 'TP réseaux', jour = JOUR } = {}) => {
   await appuyer(rendu, TX.donner);
@@ -120,10 +121,27 @@ describe('échéance', () => {
 });
 
 describe('partie Devoirs de la classe', () => {
-  test('la pastille paraît et la liste ne garde que les devoirs de ce groupe', async () => {
+  test('la page de la classe a une ligne « Devoirs » avec leur nombre, qui ouvre leur écran', async () => {
+    Object.keys(parametres).forEach((k) => delete parametres[k]);
+    Object.assign(parametres, { classe: '3-10' });
+    const rendu = await monter(UneClasse);
+    await appuyer(rendu, `${TX.partie}, 1`);
+    expect(routeur.push).toHaveBeenCalledWith('/classes/3-10/devoirs');
+  });
+
+  test('« Créer » propose « Un devoir », qui ouvre la saisie ; la ligne « Devoirs » ouvre la liste', async () => {
+    Object.keys(parametres).forEach((k) => delete parametres[k]);
+    Object.assign(parametres, { classe: '3-10' });
+    const page = await monter(UneClasse);
+    await appuyer(page, 'Créer pour TD1');
+    await appuyer(page, 'Un devoir, Un travail à rendre, avec une date');
+    expect(routeur.push).toHaveBeenLastCalledWith('/classes/3-10/devoirs?ecrire=1');
+    expect(champ(await ouvrirDevoirs({ ecrire: '1' }), TX.titre)).toBeTruthy();
+    expect(champ(await ouvrirDevoirs(), TX.titre)).toBeUndefined();
+  });
+
+  test('la liste ne garde que les devoirs de ce groupe', async () => {
     const rendu = await ouvrirDevoirs();
-    const onglets = rendu.root.findAll((n) => n.props.accessibilityRole === 'tab' && typeof n.props.onPress === 'function').map((n) => n.props.accessibilityLabel);
-    expect(onglets).toContain(TX.partie);
     const texte = texteEcrit(rendu);
     expect(texte).toContain('TP réseaux');
     expect(texte).not.toContain('Autre groupe');

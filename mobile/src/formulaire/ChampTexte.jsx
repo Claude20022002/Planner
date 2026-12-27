@@ -2,6 +2,7 @@
 import { Text, TextInput, View } from 'react-native';
 import { useTheme } from '../theme';
 import ErreurAction from '../ui/ErreurAction';
+import { SAISIE } from '../ui/saisie';
 
 /** Libellé d'un champ, d'un choix ou d'une date */
 export function Libelle({ children }) {
@@ -29,7 +30,8 @@ export default function ChampTexte({ libelle, aide, erreur, compteur = false, su
         placeholderTextColor={couleurs.lettreAttenuee}
         accessibilityLabel={libelle}
         accessibilityHint={erreur || aide}
-        className={`rounded-commande border bg-cellule px-3 font-texte text-base text-lettre ${erreur ? 'border-annule' : 'border-filet'} ${multiline ? 'min-h-36 py-3' : 'min-h-12'} ${className}`}
+        className={`rounded-commande border bg-cellule px-3 font-texte text-lettre ${erreur ? 'border-annule' : 'border-filet'} ${multiline ? 'min-h-36 py-3 text-base' : 'min-h-12'} ${className}`}
+        style={multiline ? undefined : SAISIE}
         {...props}
       />
       <View className="flex-row items-start gap-3">

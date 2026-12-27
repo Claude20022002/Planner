@@ -14,13 +14,9 @@ export const rappelSeance = (seance, langue) =>
 
 export const fr = {
   actions: 'Actions de la séance',
-  declarerAbsence: 'Déclarer une absence',
-  titreAbsence: 'Déclarer une absence pour cette journée',
+  aucuneAction: 'Aucune action pour cette séance.',
   date: 'Date',
   motif: 'Motif',
-  confirmationAbsence: (date) => `Tous vos créneaux du ${date} seront bloqués. La scolarité sera prévenue.`,
-  absenceEnvoyee: (date) => `Absence déclarée pour le ${date}.`,
-  erreurAbsence: 'L’absence n’a pas été confirmée. Vérifiez votre journée avant de réessayer.',
   demanderReport: 'Demander un report',
   nouveauCreneau: 'Nouveau créneau',
   aucunCreneau: 'Aucun créneau disponible.',
@@ -51,13 +47,9 @@ export const fr = {
 
 export const en = {
   actions: 'Class session actions',
-  declarerAbsence: 'Report an absence',
-  titreAbsence: 'Report an absence for this day',
+  aucuneAction: 'No actions for this class session.',
   date: 'Date',
   motif: 'Reason',
-  confirmationAbsence: (date) => `All your time slots on ${date} will be blocked. The school office will be notified.`,
-  absenceEnvoyee: (date) => `Absence reported for ${date}.`,
-  erreurAbsence: 'The absence wasn’t confirmed. Check your schedule for that day before trying again.',
   demanderReport: 'Request rescheduling',
   nouveauCreneau: 'New time slot',
   aucunCreneau: 'No time slots are available.',

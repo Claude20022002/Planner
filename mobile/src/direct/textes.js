@@ -1,20 +1,8 @@
-// Rôle : textes de Quiz et jeux et du pilotage (MOB-23, lot 1), fondus dans l'espace « app » par i18n.js.
+// Rôle : textes du pilotage d'un quiz ou d'un jeu en direct (MOB-23, lot 1), fondus dans l'espace « app » par i18n.js.
 
 export const fr = {
   pilotage: {
     titre: 'Quiz et jeux',
-    quiz: 'Quiz du Studio',
-    jeux: 'Jeux',
-    lancer: 'Lancer en direct',
-    choisirGroupe: 'Choisir la classe',
-    choisirMode: 'Comment jouer',
-    individuel: 'Chacun sur son téléphone',
-    collectif: 'Ensemble au tableau',
-    aucunQuiz: 'Aucun quiz prêt à lancer. Créez-en un dans le Studio, sur le site.',
-    aucunJeu: 'Aucun jeu à lancer.',
-    aucuneClasse: 'Aucune classe pour lancer cette activité.',
-    echec: 'La liste n’a pas pu s’afficher. Réessayez.',
-    lancerEchec: 'Le lancement a échoué. Réessayez.',
     code: 'Code d’accès',
     qr: 'QR code d’accès',
     attente: 'Les étudiants scannent le QR ou saisissent le code.',
@@ -30,7 +18,7 @@ export const fr = {
     actionEchec: 'L’action n’a pas abouti. L’étape n’a pas changé. Réessayez.',
     actionIntrouvable: 'Cette session n’est plus disponible.',
     confirmerTerminer: 'Terminer la partie',
-    effetTerminer: 'Les élèves ne pourront plus répondre.',
+    effetTerminer: 'Les étudiants ne pourront plus répondre.',
     terminerPartie: 'Terminer la partie',
     continuer: 'Continuer',
   },
@@ -39,18 +27,6 @@ export const fr = {
 export const en = {
   pilotage: {
     titre: 'Quizzes and games',
-    quiz: 'Studio quizzes',
-    jeux: 'Games',
-    lancer: 'Start live',
-    choisirGroupe: 'Choose the class',
-    choisirMode: 'How to play',
-    individuel: 'Each on their phone',
-    collectif: 'Together on the board',
-    aucunQuiz: 'No quiz ready to start. Create one in the Studio, on the website.',
-    aucunJeu: 'No game to start.',
-    aucuneClasse: 'No class to start this activity.',
-    echec: 'The list could not be shown. Try again.',
-    lancerEchec: 'Starting failed. Try again.',
     code: 'Access code',
     qr: 'Access QR code',
     attente: 'Students scan the QR or type the code.',
@@ -75,18 +51,6 @@ export const en = {
 export const ar = {
   pilotage: {
     titre: 'الاختبارات والألعاب',
-    quiz: 'اختبارات الاستوديو',
-    jeux: 'الألعاب',
-    lancer: 'ابدأ مباشرة',
-    choisirGroupe: 'اختر الصف',
-    choisirMode: 'طريقة اللعب',
-    individuel: 'كل واحد على هاتفه',
-    collectif: 'معا على السبورة',
-    aucunQuiz: 'لا يوجد اختبار جاهز. أنشئ واحدا في الاستوديو على الموقع.',
-    aucunJeu: 'لا توجد لعبة للبدء.',
-    aucuneClasse: 'لا يوجد صف لبدء هذا النشاط.',
-    echec: 'تعذر عرض القائمة. أعد المحاولة.',
-    lancerEchec: 'تعذر البدء. أعد المحاولة.',
     code: 'رمز الدخول',
     qr: 'رمز QR للدخول',
     attente: 'يمسح الطلاب رمز QR أو يكتبون الرمز.',

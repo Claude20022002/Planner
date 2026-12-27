@@ -58,6 +58,64 @@ describe('feuille', () => {
     expect(fermer).toHaveBeenCalledTimes(1);
   });
 
+  // Essai iPhone du 27 déc. : le menu des applications ne se fermait que par sa petite poignée
+  test('toute la feuille se glisse, sauf un contenu descendu et une feuille avec saisie', async () => {
+    const Defilement = require('../src/verre/Defilement').default;
+    const { Platform, ScrollView, View } = require('react-native');
+    const systeme = Platform.OS;
+    const bas = { dx: 0, dy: 30 };
+    const monterListe = async (os) => {
+      Platform.OS = os;
+      const espion = jest.spyOn(PanResponder, 'create');
+      const fermer = jest.fn();
+      const rendu = await monter(Feuille, { titre: 'Applications', fermer, children: <Defilement><View /></Defilement> });
+      const [contenu, entete] = espion.mock.calls.slice(-2).map(([g]) => () => g.onMoveShouldSetPanResponder(null, bas));
+      espion.mockRestore();
+      const defile = () => rendu.root.findByType(ScrollView).props;
+      const mesurer = (cadre, hauteur) => act(async () => {
+        defile().onLayout({ nativeEvent: { layout: { height: cadre } } });
+        defile().onContentSizeChange(300, hauteur);
+      });
+      const lacher = (y, vitesse = 0) => act(async () => defile().onScrollEndDrag({ nativeEvent: { contentOffset: { y }, velocity: { y: vitesse } } }));
+      const defilerA = (y) => act(async () => defile().onScroll({ nativeEvent: { contentOffset: { y } } }));
+      return { rendu, fermer, contenu, entete, defile, mesurer, lacher, defilerA };
+    };
+
+    // iPhone, contenu trop long : le défilement natif garde le geste, son étirement au lâcher ferme
+    const iphone = await monterListe('ios');
+    await iphone.mesurer(500, 520);
+    expect([iphone.defile().scrollEnabled, iphone.defile().bounces, iphone.contenu(), iphone.entete()]).toEqual([true, true, false, true]);
+    await iphone.lacher(120, 2);
+    await iphone.lacher(-12);
+    expect(iphone.fermer).not.toHaveBeenCalled();
+    await iphone.lacher(-60);
+    expect(iphone.fermer).toHaveBeenCalledTimes(1);
+    await iphone.lacher(-12, -1.2);
+    expect(iphone.fermer).toHaveBeenCalledTimes(2);
+    // Un contenu qui tient dans la feuille ne prend pas le geste
+    await iphone.mesurer(500, 400);
+    expect([iphone.defile().scrollEnabled, iphone.contenu()]).toEqual([false, true]);
+
+    const android = await monterListe('android');
+    await android.mesurer(500, 900);
+    expect(android.contenu()).toBe(true);
+    await android.defilerA(120);
+    expect([android.contenu(), android.entete()]).toEqual([false, true]);
+    await android.defilerA(0);
+    expect(android.contenu()).toBe(true);
+    Platform.OS = systeme;
+    const { rendu } = iphone;
+
+    const poseurs = (r) => r.root.findAll((n) => typeof n.type === 'string' && n.props.onMoveShouldSetResponder).length;
+    expect(poseurs(rendu)).toBe(2);
+    expect(poseurs((await ouvrir({ titre: 'Motif', clavier: true })).rendu)).toBe(1);
+  });
+
+  test('une feuille qui défile passe par Defilement, sinon elle ne pourrait plus remonter', () => {
+    const fautives = sources.filter((f) => !f.startsWith('verre') && /<Feuille\b/.test(lire(f)) && /<(ScrollView|FlatList|SectionList)\b/.test(lire(f)));
+    expect(fautives).toEqual([]);
+  });
+
   test('un grand glissé ferme, un petit non', async () => {
     const { fermer, gestes } = await ouvrir({ titre: 'Filtres' });
     await act(async () => gestes.onPanResponderRelease(null, { dx: 0, dy: 20, vy: 0.1 }));

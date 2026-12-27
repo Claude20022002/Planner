@@ -14,12 +14,13 @@ import FormulaireDevoir from './FormulaireDevoir';
 /** « 12 janv., 23 h 59 », écrit par quand.js comme partout dans l'application. */
 export const echeanceEcrite = (iso, langue) => jourEtHeure(iso, langue);
 
-export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
+/** `ouvertAuDepart` : arrivée par « Créer », le formulaire est ouvert. */
+export default function PartieDevoirs({ idCours, idGroupe, nomGroupe, ouvertAuDepart = false }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [devoirs, setDevoirs] = useState([]);
   const [lecture, setLecture] = useState('chargement');
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvert, setOuvert] = useState(ouvertAuDepart);
   const [recu, setRecu] = useState('');
   const numero = useRef(0);
 

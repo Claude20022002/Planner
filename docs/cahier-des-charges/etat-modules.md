@@ -1,7 +1,7 @@
 <!-- Produit par etat-modules.mjs d'après le suivi.md de la branche de coordination (État au 24 décembre 2026, 22 h 53) : ne pas modifier à la main. -->
 
 | Code | Module | Fonctions | Faites | En cours | À faire | Reportées ou gelées | Autre état |
-|---|---|---:|---:|---:|---:|---:|---:|
+|-------|---------------------------|-----------:|---------:|----------:|---------:|--------------:|-----------:|
 | ADM | Administration | 12 | 2 | 1 | 7 | 2 | 0 |
 | BIB | Bibliothèque | 11 | 2 | 1 | 6 | 0 | 2 |
 | COM | Communication | 5 | 0 | 0 | 5 | 0 | 0 |
@@ -34,3 +34,5 @@
 | VIT | Site vitrine | 20 | 10 | 2 | 4 | 1 | 3 |
 | VSC | Vie scolaire | 13 | 0 | 3 | 9 | 0 | 1 |
 | | **Total** | **234** | **53** | **24** | **98** | **33** | **26** |
+
+Table: L'état des fonctions par module, d'après le suivi du projet.

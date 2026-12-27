@@ -1,4 +1,4 @@
-// Rôle : composants de Mes quiz et Formulaires (MOB-16 lot 6, MOB-23 lot 5) rendus avec les vrais textes : raison d'un quiz non prêt, ouverture, synthèse, seuil, éditeur.
+// Rôle : composants de Quiz et Formulaires (MOB-16 lot 6, MOB-23 lot 5) rendus avec les vrais textes : raison d'un quiz non prêt, « Donner aux étudiants », synthèse, seuil, éditeur.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
@@ -27,6 +27,8 @@ jest.mock('../src/formulaire/Choix', () => {
     </View>
   );
 });
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('lucide-react-native/icons/x', () => () => null);
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
 
@@ -61,19 +63,16 @@ beforeEach(async () => {
   await i18n.changeLanguage('fr');
 });
 
-test('un quiz aux questions à relire dit combien, sans proposer de classe', async () => {
-  const rendu = await monter(<OuvrirPassation quiz={{ id_questionnaire: 5, questions: [{ a_relire: true }, { a_relire: true }] }} classes={[{ id_cours: 1, id_groupe: 2, nom_cours: 'Réseaux', nom_groupe: 'G1' }]} onOuverte={jest.fn()} />);
-  expect(textes(rendu)).toContain('Relisez les 2 questions proposées par l’IA avant d’ouvrir.');
-  expect(textes(rendu)).not.toContain('Réseaux');
+test('un quiz aux questions à relire dit combien, sans proposer de le donner', async () => {
+  const rendu = await monter(<OuvrirPassation quiz={{ id_questionnaire: 5, questions: [{ a_relire: true }, { a_relire: true }] }} />);
+  expect(textes(rendu)).toContain('Relisez les 2 questions proposées par l’IA avant de donner le quiz.');
+  expect(textes(rendu)).not.toContain('Donner aux étudiants');
 });
 
-test('un quiz prêt s’ouvre pour la classe touchée', async () => {
-  planner.mockResolvedValueOnce({ id_session: 9, code: 'ABC234' });
-  const onOuverte = jest.fn();
-  const rendu = await monter(<OuvrirPassation quiz={{ id_questionnaire: 5, questions: [{ a_relire: false }] }} classes={[{ id_cours: 1, id_groupe: 2, nom_cours: 'Réseaux', nom_groupe: 'G1' }]} onOuverte={onOuverte} />);
-  await toucher(rendu, 'Ouvrir une passation : Réseaux, G1');
-  expect(planner).toHaveBeenCalledWith('/studio-quiz/questionnaires/5/sessions', { method: 'POST', body: { id_groupe: 2 } });
-  expect(onOuverte).toHaveBeenCalledWith({ id_session: 9, code: 'ABC234' });
+test('un quiz prêt mène à « Donner aux étudiants »', async () => {
+  const rendu = await monter(<OuvrirPassation quiz={{ id_questionnaire: 5, questions: [{ a_relire: false }] }} />);
+  await toucher(rendu, 'Donner aux étudiants');
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/quiz-enseignant/donner/[id]', params: { id: '5' } });
 });
 
 test('la synthèse montre les chiffres et la réussite par question, en anglais aussi', async () => {
