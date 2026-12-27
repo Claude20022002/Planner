@@ -1,5 +1,6 @@
-import { Cours, Devoir, DevoirRendu, Groupe } from "../../models/index.js";
+import { Cours, CoursComposante, Devoir, DevoirRendu, Enseignement, Groupe } from "../../models/index.js";
 import { groupesDeLEtudiant, modulesDuJoueur } from "../jeux/jeux.js";
+import { devoirsFichierActifs } from "./fichierActif.js";
 
 /**
  * Liste des devoirs fichier (COU-02, lot a) : GET /api/devoirs/fichiers.
@@ -54,18 +55,45 @@ const listeEnseignant = async (user) => {
     });
 };
 
-const listeEtudiant = async (user) => {
-    const groupes = await groupesDeLEtudiant(user.id_user);
+/** Devoirs que l'étudiant voit : ceux de ses modules, donnés à tous ou à l'un de ses groupes (ancêtres compris). */
+const devoirsVisibles = async (user, groupes, options) => {
     const modules = await modulesDuJoueur(user, { groupes });
     if (!modules.length) return [];
-    const candidats = await Devoir.findAll({
-        where: { id_cours: modules, type: "fichier" },
-        include: INCLUDE,
-        order: [["date_limite", "ASC"]],
-    });
-    // Un devoir de groupe n'est visible que si ce groupe est l'un des siens (ancêtres compris).
+    const candidats = await Devoir.findAll({ where: { id_cours: modules, type: "fichier" }, ...options });
     const mesGroupes = new Set(groupes);
-    const visibles = candidats.filter((d) => !d.id_groupe || mesGroupes.has(d.id_groupe));
+    return candidats.filter((d) => !d.id_groupe || mesGroupes.has(d.id_groupe));
+};
+
+/** Groupes de l'étudiant qui suivent chaque module : [{ id_cours, id_groupe }]. */
+const groupesDesModules = async (idsCours, groupes) => {
+    const enseignements = await Enseignement.findAll({
+        attributes: ["id_enseignement"],
+        include: [
+            { model: CoursComposante, as: "composante", where: { id_cours: idsCours }, attributes: ["id_cours"] },
+            { model: Groupe, as: "groupes", where: { id_groupe: groupes }, attributes: ["id_groupe"], through: { attributes: [] } },
+        ],
+    });
+    return enseignements.flatMap((e) => e.groupes.map((g) => ({ id_cours: e.composante.id_cours, id_groupe: g.id_groupe })));
+};
+
+/**
+ * Classes où l'étudiant a un devoir, pour « Mes cours » : [{ id_cours, id_groupe, auteurs }].
+ * Un devoir donné à tout le module prend les groupes de l'étudiant qui le suivent. Vide si les devoirs sont fermés.
+ */
+export const classesAvecDevoirs = async (user, groupes) => {
+    if (!devoirsFichierActifs() || !groupes.length) return [];
+    const devoirs = await devoirsVisibles(user, groupes, { attributes: ["id_cours", "id_groupe", "id_user_enseignant"] });
+    const pourTous = [...new Set(devoirs.filter((d) => !d.id_groupe).map((d) => d.id_cours))];
+    const suivis = pourTous.length ? await groupesDesModules(pourTous, groupes) : [];
+    return devoirs.flatMap((d) => {
+        const cibles = d.id_groupe ? [d.id_groupe] : suivis.filter((s) => s.id_cours === d.id_cours).map((s) => s.id_groupe);
+        return cibles.map((id_groupe) => ({ id_cours: d.id_cours, id_groupe, auteurs: [d.id_user_enseignant] }));
+    });
+};
+
+const listeEtudiant = async (user) => {
+    const groupes = await groupesDeLEtudiant(user.id_user);
+    const visibles = await devoirsVisibles(user, groupes, { include: INCLUDE, order: [["date_limite", "ASC"]] });
     const mesRendus = visibles.length
         ? await DevoirRendu.findAll({
               where: { id_devoir: visibles.map((d) => d.id_devoir), id_user: user.id_user },

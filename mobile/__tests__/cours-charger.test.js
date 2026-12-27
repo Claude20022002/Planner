@@ -96,7 +96,7 @@ test('sans réseau, le cours vient de sa copie : titres et poids, sans sondage',
   expect(copie.annonces[0].titre).toBe('Salle changée');
   expect(chargerProjets).toHaveBeenCalledWith(1, 100);
   expect(copie.projets.map((p) => p.id)).toEqual([7]);
-  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'documents', 'enseignants', 'espaces', 'nouveaute', 'projets', 'seances']);
+  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'devoirs', 'documents', 'enseignants', 'espaces', 'nouveaute', 'projets', 'seances']);
   expect(JSON.stringify(mockMemoire.get('cours.2'))).not.toMatch(/sondage|question/i);
 });
 

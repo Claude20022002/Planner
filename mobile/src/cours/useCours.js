@@ -1,9 +1,23 @@
 // Rôle : état des écrans de « Mes cours » : la liste (copie d'abord, puis le serveur, puis les nouveautés), la page d'un cours et celles qui s'ouvrent depuis elle.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireEspacesEnCache, lireSondages, lireVus, marquerVu } from './chargerCours';
 import { compterNouveaux, estNouveau } from './donneesCours';
 
 const ETAT_INITIAL = { chargement: true, erreur: false, horsLigne: false, rafraichit: false };
+
+/** Relit au retour sur l'écran, sans roue ni attente : un devoir rendu ne doit plus se lire « À rendre » */
+function useRelectureAuRetour(charger) {
+  const derniere = useRef(charger);
+  const dejaVu = useRef(false);
+  useEffect(() => {
+    derniere.current = charger;
+  }, [charger]);
+  useFocusEffect(useCallback(() => {
+    if (dejaVu.current) derniere.current();
+    dejaVu.current = true;
+  }, []));
+}
 
 /** La liste : { donnees, nouveaux: Set d'id_cours, supportsNouveaux: { id_cours: nombre }, etat, recharger, tirer } */
 export function useListeCours() {
@@ -57,6 +71,7 @@ export function useListeCours() {
       actif.current = false;
     };
   }, [charger, compterEnCache]);
+  useRelectureAuRetour(charger);
 
   const recharger = () => {
     setEtat((e) => ({ ...e, chargement: true, erreur: false }));
@@ -139,6 +154,7 @@ export function useEspaceCours(cours) {
       actif.current = false;
     };
   }, [id, charger, rechargerSondages]);
+  useRelectureAuRetour(charger);
 
   const recharger = () => {
     setEtat((e) => ({ ...e, chargement: true, erreur: false }));
