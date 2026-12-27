@@ -24,8 +24,8 @@ import { fr as projetsEnseignantFr, en as projetsEnseignantEn } from './enseigna
  */
 const fr = {
   ...partageFr,
-  // « Reportée · date à venir » du partage avec le web : sans point médian dans l'application (§ 10)
-  status: { ...partageFr.status, a_reprogrammer: 'Reportée, date à venir' },
+  // Un cours se reporte, il ne s'annule pas (chef, 26 déc.) : un seul mot dans l'application ; le partage avec le web garde les siens
+  status: { ...partageFr.status, a_reprogrammer: 'Reportée', annule: 'Reportée' },
   board: {
     ...partageFr.board,
     noSessionsBody: 'Aucune séance n’est prévue dans les prochains jours. Les nouvelles séances apparaîtront ici quand l’école les ajoutera à votre emploi du temps.',
@@ -124,8 +124,8 @@ const fr = {
     },
     fiche: {
       reporteeTexte: 'Cette séance a été déplacée. Voici le nouveau créneau.',
-      aReprogrammerTexte: 'Cette séance n’aura pas lieu à cette date. Sa nouvelle date vous sera communiquée.',
-      annuleeTexte: 'Cette séance n’aura pas lieu.',
+      aReprogrammerTexte: 'Cette séance est reportée. Sa nouvelle date vous sera communiquée.',
+      annuleeTexte: 'Cette séance est reportée. Sa nouvelle date vous sera communiquée.',
       initialement: 'Prévue au départ',
       nouvelleDate: 'Nouveau créneau',
       supports: 'Supports du cours',
@@ -784,7 +784,7 @@ const fr = {
 
 const en = {
   ...partageEn,
-  status: { ...partageEn.status, a_reprogrammer: 'Postponed, date to come' },
+  status: { ...partageEn.status, a_reprogrammer: 'Rescheduled', annule: 'Rescheduled' },
   board: {
     ...partageEn.board,
     noSessionsBody: 'No classes are scheduled for the next few days. New classes will appear here when your school adds them to your timetable.',
@@ -882,8 +882,8 @@ const en = {
     },
     fiche: {
       reporteeTexte: 'This session has been moved. Here is the new slot.',
-      aReprogrammerTexte: 'This session will not take place on this date. You will be told its new date.',
-      annuleeTexte: 'This session will not take place.',
+      aReprogrammerTexte: 'This session has been rescheduled. You will be told its new date.',
+      annuleeTexte: 'This session has been rescheduled. You will be told its new date.',
       initialement: 'Originally',
       nouvelleDate: 'New slot',
       supports: 'Course materials',
