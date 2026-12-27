@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { ecrireCache, lireCache, viderCache } from '../cache';
@@ -8,9 +8,14 @@ import { oublierCarriere } from '../compte/carriere';
 import { oublierPhotos } from '../compte/photo';
 import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
 import { lireRefus } from '../refus/phrase';
+import { DUREE_MS } from '../ui/mouvement';
 
 /** Rôle du dernier compte accueilli, dans le cache de l'application (`planner.cache.role`, vidé à la déconnexion). */
 const CLE_ROLE = 'role';
+
+/** Le voile de départ reste au moins ce temps : plus court, il clignoterait au lieu de se lire comme une étape. */
+export const DUREE_MIN_DEPART_MS = 800;
+const attendre = (ms) => new Promise((suite) => { setTimeout(suite, ms); });
 
 /** Une étape de purge qui échoue n'empêche pas les suivantes (lot 13u). */
 const etape = (action) => {
@@ -63,6 +68,9 @@ export function AuthProvider({ children }) {
   const [utilisateur, setUtilisateur] = useState(null);
   // Démarrage à froid hors réseau : le rôle gardé tient lieu de compte jusqu'à la première réponse du serveur
   const [roleGarde, setRoleGarde] = useState(null);
+  // Déconnexion en cours : le voile (VoileDeconnexion.jsx) couvre l'application
+  const [depart, setDepart] = useState(false);
+  const enDepart = useRef(false);
 
   const oublier = useCallback(async () => {
     await definirJetons(null);
@@ -184,16 +192,25 @@ export function AuthProvider({ children }) {
   );
 
   const deconnexion = useCallback(async () => {
-    await desinscrireDesNotifications();
-    await fermerSession();
-    await oublier();
+    if (enDepart.current) return;
+    enDepart.current = true;
+    setDepart(true);
+    try {
+      await Promise.all([desinscrireDesNotifications().then(fermerSession), attendre(DUREE_MIN_DEPART_MS)]);
+      await oublier();
+      // L'écran de connexion se pose sous le voile avant qu'il s'efface
+      await attendre(DUREE_MS);
+    } finally {
+      enDepart.current = false;
+      setDepart(false);
+    }
   }, [oublier]);
 
   // Rôle de la session pour les écrans : celui du compte, ou celui gardé quand le serveur n'a pas répondu au démarrage
   const role = roleDeLaSession(utilisateur, roleGarde);
   const valeur = useMemo(
-    () => ({ etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion }),
-    [etat, utilisateur, role, connexion, verifierCode, choisirMotDePasse, deconnexion]
+    () => ({ etat, utilisateur, role, depart, connexion, verifierCode, choisirMotDePasse, deconnexion }),
+    [etat, utilisateur, role, depart, connexion, verifierCode, choisirMotDePasse, deconnexion]
   );
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }

@@ -17,6 +17,7 @@ import { restaurerReglagePieces } from '../ui/reglagePieces';
 import { nommerEcole, restaurerLangue } from '../i18n';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
 import { GardeSession } from '../auth/garde';
+import VoileDeconnexion from '../auth/VoileDeconnexion';
 import { poserChemin, relireNonLues, viderNonLues } from '../alertes/compteNonLues';
 import { poserNombreIcone } from '../push';
 import { restaurerTheme, ThemeProvider, useTheme } from '../theme';
@@ -156,6 +157,7 @@ function Pile() {
           ))}
         </Stack>
       </GardeSession>
+      <VoileDeconnexion />
       {intro ? <IntroPlanner logo={adresseLogo(ecole)} nom={nomOuverture(ecole)} produit={ecole.produit} police={polices.panneauGras} onFin={finIntro} /> : null}
     </>
   );

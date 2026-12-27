@@ -10,6 +10,7 @@
 | 3 | « Prévenir le groupe d'un retard », « Écrire au groupe », les devoirs, supports et questions d'une séance ne s'affichent jamais | la réponse de l'emploi du temps ne donne ni `id_cours` ni `id_groupe` | les deux identifiants sont ajoutés à `seanceApi` |
 | 4 | Glisser le menu des applications vers le bas ne le ferme pas | seule la poignée écoutait le geste ; le contenu défilant le prenait | toute la feuille se glisse quand son contenu est en haut (`verre/Defilement.jsx`) ; avec un champ de saisie, l'en-tête seulement |
 | 5 | Mon service : la carte « Ma charge » passe sur les onglets ; un vide coupe le texte de Disponibilités | la rangée d'onglets (`cours/Parties.jsx`) partageait la hauteur libre avec la liste | hauteur fixée par son contenu ; même garde pour les filtres de la Bibliothèque et les défis du terminal |
+| 6 | La déconnexion coupe l'application d'un coup | l'écran de connexion remplaçait Compte sans transition, et rien ne montrait l'attente | une confirmation (RI-07), puis un voile « Déconnexion… » de 0,8 s au moins qui s'efface en fondu sur l'écran de connexion (`auth/VoileDeconnexion.jsx`) |
 
 **Mouvement** : le reflet dure 1 400 ms, hors des durées de la charte (RI-22). C'est une exception, comme l'ouverture animée : le chef a demandé un squelette qui se lise comme un chargement. Avec le mouvement réduit, le squelette reste immobile.
 
