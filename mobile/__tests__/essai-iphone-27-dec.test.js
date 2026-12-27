@@ -1,0 +1,62 @@
+// Rôle : régressions de l'essai sur iPhone du 27 décembre : texte centré dans les champs d'une ligne, squelette qui se lit comme un chargement.
+import fs from 'fs';
+import path from 'path';
+import React from 'react';
+import { StyleSheet, TextInput } from 'react-native';
+import { act, create } from 'react-test-renderer';
+
+let mockReduire = false;
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: jest.requireActual('react-native').View },
+  useReducedMotion: () => mockReduire,
+}));
+
+const ChampTexte = require('../src/formulaire/ChampTexte').default;
+const { SqueletteListe } = require('../src/ui/Squelette');
+const { DUREE_REFLET_MS } = require('../src/ui/mouvement');
+const { TAILLES_TEXTE } = require('../echelle');
+
+const SRC = path.join(__dirname, '..', 'src');
+const monter = (element) => {
+  let rendu;
+  act(() => { rendu = create(element); });
+  return rendu;
+};
+
+describe('champs d’une ligne', () => {
+  test('la taille de la charte, sans interligne : sur iPhone, il pousse le texte vers le bas', () => {
+    const style = StyleSheet.flatten(monter(<ChampTexte libelle="Titre" />).root.findByType(TextInput).props.style);
+    expect(style.fontSize).toBe(TAILLES_TEXTE.base.px);
+    expect(style.lineHeight).toBeUndefined();
+  });
+
+  // Les classes de taille de Tailwind posent toutes un interligne
+  test('aucun TextInput ne reprend une classe de taille, sauf en plusieurs lignes', () => {
+    const fautifs = fs.readdirSync(SRC, { recursive: true }).map(String).filter((f) => f.endsWith('.jsx')).flatMap((f) => {
+      const texte = fs.readFileSync(path.join(SRC, f), 'utf8');
+      return [...texte.matchAll(/<TextInput[\s\S]*?\/>/g)]
+        .filter(([champ]) => !/multiline/.test(champ) && /\btext-(xs|sm|base|lg|2xl|3xl|5xl)\b/.test(champ))
+        .map(() => f);
+    });
+    expect(fautifs).toEqual([]);
+  });
+});
+
+describe('squelette', () => {
+  const reflets = () => monter(<SqueletteListe nombre={2} libelle="Chargement…" />).root.findAll((n) => n.props.testID === 'reflet' && typeof n.type !== 'string');
+
+  test('un reflet le traverse en boucle', () => {
+    mockReduire = false;
+    const trouves = reflets();
+    expect(trouves.length).toBeGreaterThan(0);
+    const style = StyleSheet.flatten(trouves[0].props.style);
+    expect(style).toMatchObject({ animationDuration: DUREE_REFLET_MS, animationIterationCount: 'infinite' });
+    expect(style.experimental_backgroundImage).toMatch(/^linear-gradient\(90deg, #[0-9A-Fa-f]{6}00 0%, #[0-9A-Fa-f]{8} 50%, #[0-9A-Fa-f]{6}00 100%\)$/);
+  });
+
+  test('immobile quand le téléphone demande moins de mouvement (RI-22)', () => {
+    mockReduire = true;
+    expect(reflets()).toHaveLength(0);
+  });
+});
