@@ -50,13 +50,14 @@ Défauts trouvés et corrigés, chacun avec son test :
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-25 lot A → en cours, code terminé, PR #712 ; essai sur téléphone à faire
-- La tuile « Mon service » (#694) n'est pas encore là : la coordination l'ajoute à la fusion de #694.
+- Relu par la coordination le 27 déc., rien à corriger. Elle a poussé `632fa5569` : ce code réuni avec #694, donc avec la tuile « Mon service ». La fiche à jour n'y est pas encore.
+- Le chef essaie l'application sur son iPhone le 27 déc.
 - « Quiz et jeux » reste le titre de secours du pilotage (`direct/textes.js`).
 - « Un support » dit « Un document ou un lien » : le téléphone n'envoie pas de fichier vidéo, contrairement à la maquette.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de la coordination.
+1. Corriger ce que l'essai du chef montrera.
 2. Voir les écrans sur un téléphone (320 dp, 200 %, arabe, TalkBack).
 
 Avant de retirer ce dossier, enlever la jonction `mobile\node_modules` (elle pointe vers `mob-23-l1`), puis `git worktree remove`.
@@ -75,7 +76,9 @@ la conception docs/conception/application/mob-25-espace-du-prof.md, la mission m
 et cette fiche (docs/sessions/2026-12-26-feat-mob-25-a-quiz-classe.md).
 Fait : la page d'une classe (86590cbaa), l'écran Quiz (da55ca94d) et « Créer » (fd04b8c19, 4d5efed78),
 les tuiles et « Un devoir » (bec88481b). PR #712, tenue par la coordination.
-Reste : corriger ce que l'essai sur téléphone montrera (320 dp, texte à 200 %, arabe, TalkBack).
+Tête poussée : 632fa5569. Les commits locaux en plus ne sont que de la documentation.
+Reste : corriger ce que l'essai sur téléphone montrera (320 dp, texte à 200 %, arabe, TalkBack) ;
+puis les lots B, D, E et F du plan, quand la coordination les donne.
 Ne pas toucher à mobile/src/cours, aux écrans de l'étudiant, ni à l'éditeur de question (lot B).
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
