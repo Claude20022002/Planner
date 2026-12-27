@@ -48,9 +48,7 @@ const fr = {
       idees: { titre: 'Idées de projet', aide: 'Les idées de l’école, et la vôtre' },
       bibliotheque: { titre: 'Bibliothèque', aide: 'Les documents de l’école' },
       classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs étudiants' },
-      direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
       quiz: { titre: 'Quiz', aide: 'Écrire un quiz, seul ou avec l’IA, le donner à une classe et lire les résultats' },
-      formulaires: { titre: 'Formulaires', aide: 'Une question à choix pour une classe, et ses résultats' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -806,9 +804,7 @@ const en = {
       idees: { titre: 'Project ideas', aide: 'Ideas from the school, and yours' },
       bibliotheque: { titre: 'Library', aide: 'Documents from the school' },
       classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
-      direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
       quiz: { titre: 'Quizzes', aide: 'Write a quiz, on your own or with AI, give it to a class and read the results' },
-      formulaires: { titre: 'Forms', aide: 'A multiple-choice question for a class, and its results' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
@@ -1589,10 +1585,6 @@ i18n.use(initReactI18next).init({
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },
 });
-
-// Noms courts des tuiles Quiz et Formulaires (MOB-16 lot 6), fondus dans ceux de la feuille Applications
-i18n.addResourceBundle('fr', 'translation', { app: { applications: { noms: { quiz: 'Quiz', formulaires: 'Formulaires' } } } }, true, true);
-i18n.addResourceBundle('en', 'translation', { app: { applications: { noms: { quiz: 'Quizzes', formulaires: 'Forms' } } } }, true, true);
 
 /** {{ecole}}, {{nomEcole}} et {{produit}} dans tous les textes (identité lue au lancement, src/ecole.js) */
 export const nommerEcole = ({ nom, nom_court: ecole, produit }) => {

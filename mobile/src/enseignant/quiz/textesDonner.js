@@ -25,7 +25,7 @@ export const fr = {
   voirQuestions: 'Voir les questions',
   quizIntrouvable: 'Ce quiz n’existe plus.',
   horsDirect: 'Une question de ce quiz ne se pose pas en direct. Choisissez « À faire seul ».',
-  donnerPerdu: 'L’envoi n’a pas été confirmé. Réessayez : la classe ne recevra pas le quiz deux fois.',
+  donnerPerdu: 'L’envoi n’a pas été confirmé. Réessayez. La classe ne recevra pas le quiz deux fois.',
   donnerEchec: 'Le quiz n’a pas été donné. Réessayez.',
 };
 
@@ -54,6 +54,6 @@ export const en = {
   voirQuestions: 'See the questions',
   quizIntrouvable: 'This quiz no longer exists.',
   horsDirect: 'One question in this quiz can’t be asked live. Choose “On their own”.',
-  donnerPerdu: 'It wasn’t confirmed. Try again: the class won’t get the quiz twice.',
+  donnerPerdu: 'It wasn’t confirmed. Try again. The class won’t get the quiz twice.',
   donnerEchec: 'The quiz wasn’t given. Try again.',
 };

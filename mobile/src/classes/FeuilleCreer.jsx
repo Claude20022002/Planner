@@ -23,7 +23,7 @@ const ACTIONS = [
   { cle: 'annonce', icone: Megaphone, ouverte: ({ publiable }) => publiable !== false, chemin: ({ cle }) => cheminDePartie(cle, 'annonces', { saisie: true }) },
   { cle: 'quiz', icone: ListChecks, ouverte: () => true, chemin: ({ idGroupe }) => `/quiz-enseignant?groupe=${idGroupe}` },
   { cle: 'sondage', icone: ChartColumn, ouverte: ({ sondages }) => Boolean(sondages), chemin: ({ cle, nom }) => cheminDesSondages(cle, nom, { saisie: true }) },
-  { cle: 'devoir', icone: ClipboardList, ouverte: () => DEVOIRS_FICHIER_ACTIFS, chemin: ({ cle }) => cheminDePartie(cle, 'devoirs') },
+  { cle: 'devoir', icone: ClipboardList, ouverte: () => DEVOIRS_FICHIER_ACTIFS, chemin: ({ cle }) => cheminDePartie(cle, 'devoirs', { saisie: true }) },
 ];
 
 /** `classe` : `{ cle, idGroupe, groupe, nom, publiable, sondages }`, ce que la page d'une classe a lu. */

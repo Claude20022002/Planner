@@ -82,9 +82,9 @@ const choisirJour = async (rendu, iso) => {
 };
 const postes = () => client.planner.mock.calls.filter(([c, o]) => c === '/devoirs' && o?.method === 'POST');
 
-const ouvrirDevoirs = async () => {
+const ouvrirDevoirs = async (params = {}) => {
   Object.keys(parametres).forEach((k) => delete parametres[k]);
-  Object.assign(parametres, { classe: '3-10' });
+  Object.assign(parametres, { classe: '3-10', ...params });
   return monter(DevoirsClasse);
 };
 const remplir = async (rendu, { titre = 'TP réseaux', jour = JOUR } = {}) => {
@@ -127,6 +127,17 @@ describe('partie Devoirs de la classe', () => {
     const rendu = await monter(UneClasse);
     await appuyer(rendu, `${TX.partie}, 1`);
     expect(routeur.push).toHaveBeenCalledWith('/classes/3-10/devoirs');
+  });
+
+  test('« Créer » propose « Un devoir », qui ouvre la saisie ; la ligne « Devoirs » ouvre la liste', async () => {
+    Object.keys(parametres).forEach((k) => delete parametres[k]);
+    Object.assign(parametres, { classe: '3-10' });
+    const page = await monter(UneClasse);
+    await appuyer(page, 'Créer pour TD1');
+    await appuyer(page, 'Un devoir, Un travail à rendre, avec une date');
+    expect(routeur.push).toHaveBeenLastCalledWith('/classes/3-10/devoirs?ecrire=1');
+    expect(champ(await ouvrirDevoirs({ ecrire: '1' }), TX.titre)).toBeTruthy();
+    expect(champ(await ouvrirDevoirs(), TX.titre)).toBeUndefined();
   });
 
   test('la liste ne garde que les devoirs de ce groupe', async () => {
