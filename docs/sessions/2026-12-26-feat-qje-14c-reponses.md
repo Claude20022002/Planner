@@ -1,4 +1,4 @@
-# Session du 2026-12-26 · QJE-14c · `feat/qje-14c-reponses`
+# Session du 2026-12-26, close le 27 · QJE-14c · `feat/qje-14c-reponses`
 
 | | |
 |---|---|
@@ -26,6 +26,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
 - `042180d8c` : réouverture bornée par la limite de six mois, nombres dans la langue, participation sans pluriel.
 - `f9bdd132e` : parcours corrigé, coins et contour de focus d'« À remplir », trait en double sous la dernière ouverture.
+- `6d7e1a645` : coins et contour de focus de « Mes résultats », local, non poussé.
 
 ## Vérifié
 
@@ -54,7 +55,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal de la coordination (`main` est gelé), après la fusion de QJE-19 lot 1a (#710) : prendre `main` (conflit certain dans `sessions.js`, garder les deux côtés), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI.
+1. Au signal de la coordination (`main` est gelé), après la fusion de QJE-19 lot 1a (#710) : prendre `main` (fusion simulée le 27 déc. avec la branche de #710 : un seul conflit, `sessions.js` ; garder les deux côtés, avec `refuserCopieNotee` avant le cas du direct dans `resultatsSession`), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI (depuis #713, les trois lots tournent même si l'un échoue).
 2. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
 3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 4. Relecture de sécurité, puis fusion par le chef.
@@ -73,7 +74,8 @@ dans le dossier ..\travaux-planner\qje-14c-reponses.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
-Reste, au signal de la coordination : garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
+Tête poussée : f9bdd132e ; les commits suivants sont locaux (fiche, et 6d7e1a645 pour Quiz.jsx).
+Reste, au signal de la coordination, après la fusion de #710 : prendre main, garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur.
