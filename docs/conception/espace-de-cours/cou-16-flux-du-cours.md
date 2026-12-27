@@ -8,7 +8,7 @@
 | Maquette | [maquette.html](cou-16/maquette.html), [téléphone](cou-16/maquette-telephone.png), [site](cou-16/maquette-site.png) |
 | Migration | celle de MOB-24, lot B (0135, réservée, pas encore écrite), avec une colonne changée (§ 6) |
 | Identifiant | COU-16, à confirmer par la coordination de VS Code |
-| **Validé** | en attente. Accord du chef sur trois principes, le 2026-12-27 (§ 3, A à C) |
+| **Validé** | par le chef (Claude20022002), le 2026-12-27 : « Oui pour les quatre propositions et la colonne dans la migration », après « Oui pour les trois propositions » (§ 3, A à C) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -43,10 +43,10 @@ Principes acceptés par le chef le 27 décembre (« Oui pour les trois propositi
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Comment ranger un devoir sous un thème ? | Le prof choisit le thème en créant le devoir, sans obligation. Un devoir sans thème va dans « Autres devoirs ». La colonne entre dans la migration 0135, déjà acceptée, à la place de `Devoirs.nature` : le thème dit déjà CM, TD ou TP. | | lot 1 |
-| 2 | Dans quel ordre lire les thèmes ? | Le thème où le prof a publié en dernier vient en tête. Dans un thème, les devoirs d'abord, puis les supports dans l'ordre du prof. | | lots 2 et 3 |
-| 3 | Où va la liste des devoirs de l'étudiant sur le site ? | Dans « À faire » seulement. Elle quitte Activités et Quiz, pour ne pas être à trois endroits. | | lot 3 |
-| 4 | Un devoir peut-il être sans date limite, comme sur les captures ? | Non, la date reste obligatoire : la règle de retard et les rappels en dépendent. | | lot 1 |
+| 1 | Comment ranger un devoir sous un thème ? | Le prof choisit le thème en créant le devoir, sans obligation. Un devoir sans thème va dans « Autres devoirs ». La colonne entre dans la migration 0135, déjà acceptée, à la place de `Devoirs.nature` : le thème dit déjà CM, TD ou TP. | oui, comme proposé (27 déc.) | lot 1 |
+| 2 | Dans quel ordre lire les thèmes ? | Le thème où le prof a publié en dernier vient en tête. Dans un thème, les devoirs d'abord, puis les supports dans l'ordre du prof. | oui, comme proposé (27 déc.) | lots 2 et 3 |
+| 3 | Où va la liste des devoirs de l'étudiant sur le site ? | Dans « À faire » seulement. Elle quitte Activités et Quiz, pour ne pas être à trois endroits. | oui, comme proposé (27 déc.) | lot 3 |
+| 4 | Un devoir peut-il être sans date limite, comme sur les captures ? | Non, la date reste obligatoire : la règle de retard et les rappels en dépendent. | oui, comme proposé (27 déc.) | lot 1 |
 
 ## 4. Solution
 
