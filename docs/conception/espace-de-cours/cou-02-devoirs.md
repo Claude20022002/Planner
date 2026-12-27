@@ -174,6 +174,8 @@ Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir
 
 Les deux drapeaux restent éteints. `DEVOIRS_FICHIER_ACTIFS` du site (`shared/fonctions.js`) et la variable du serveur ne passent pas à `true` ici. Les allumer est une décision du chef, à la mise en service : un commit d'une ligne à part, pas dans ce lot.
 
+**Mise en service décidée par le chef le 27 déc. 2026**, branche `feat/cou-02-ouvrir-devoirs` : le drapeau partagé passe à `true`, les deux modèles d'environnement portent la variable du serveur. Le chef fusionne lui-même, et pose `DEVOIRS_FICHIER_ACTIFS=true` au déploiement.
+
 #### Notifications
 
 À la création, une notification « Nouveau devoir » par étudiant visé, une seule. À la première note, une notification « Devoir corrigé » pour cet étudiant, une seule : changer la note ensuite n'en renvoie pas. Mêmes titres que les devoirs-quiz (`services/quiz/devoirs.js`, `creerNotificationsMultiples`). Le lien ouvre `/jeux/devoirs-fichier/:id`.

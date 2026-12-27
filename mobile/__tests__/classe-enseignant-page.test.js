@@ -38,6 +38,7 @@ beforeEach(() => {
     espace: espaceDe('G1', [{ id_support: 1, titre: 'Chapitre 1', visible: true, createdAt: '2026-12-20T09:00:00Z' }, { id_support: 2, titre: 'Chapitre 2', visible: false, createdAt: '2026-12-22T09:00:00Z' }]),
     eleves: { etudiants: ELEVES },
     annonces: { data: [{ id: 1, titre: 'A', cible: 'Groupe G1', date: '2026-12-24T09:00:00Z' }, { id: 2, titre: 'B', cible: 'Groupe G10', date: '2026-12-25T09:00:00Z' }] },
+    devoirs: { data: [{ id: 1, titre: 'TP 1', type: 'fichier', id_cours: 2, id_groupe: 10, date_limite: '2027-01-04T22:59:00Z' }, { id: 2, titre: 'Autre classe', type: 'fichier', id_cours: 2, id_groupe: 20, date_limite: '2027-01-04T22:59:00Z' }] },
     droits: { peut_repondre: true },
     fils: { fils: [...fils(2, 'a_repondre'), ...fils(4, 'avec_reponse')], curseur: null },
     sansReponse: { fils: [], curseur: null },
@@ -50,6 +51,7 @@ beforeEach(() => {
     if (/^\/classes\/.*\/supports$/.test(chemin)) return lire(reponses.espace);
     if (chemin.endsWith('/eleves')) return lire(reponses.eleves);
     if (chemin.endsWith('/sondages')) return lire(reponses.sondages);
+    if (chemin === '/devoirs/fichiers') return lire(reponses.devoirs);
     if (chemin === '/annonces/envoyees') return lire(reponses.annonces);
     if (/\/fils\?filtre=sans_reponse/.test(chemin)) return lire(reponses.sansReponse);
     if (chemin.endsWith('/fils')) return lire(reponses.fils);
@@ -81,6 +83,7 @@ describe('la page', () => {
       'Étudiants, 4',
       'Supports, 2, Dernier ajout le 22 déc.',
       'Annonces, 1, Dernière le 24 déc.',
+      'Devoirs, 1',
       'Quiz, 2, 1 en cours',
       'Questions, 6, 2 sans réponse',
       'Sondages, 3, 1 en cours',
@@ -95,7 +98,7 @@ describe('la page', () => {
     const rendu = await ouvrir(UneClasse);
     for (const libelle of lignes(rendu)) await toucher(rendu, libelle);
     expect(routeur.push.mock.calls.map(([chemin]) => chemin)).toEqual([
-      '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/quiz-enseignant?groupe=10', '/classes/2-10/questions',
+      '/classes/2-10/eleves', '/classes/2-10/supports', '/classes/2-10/annonces', '/classes/2-10/devoirs', '/quiz-enseignant?groupe=10', '/classes/2-10/questions',
       { pathname: '/formulaires/[classe]', params: { classe: '2-10', nom: 'Algèbre, G1' } },
     ]);
   });
@@ -128,7 +131,9 @@ describe('la page', () => {
     reponses.eleves = () => Promise.reject(refus(500));
     reponses.annonces = () => Promise.reject(refus(500));
     reponses.fils = () => Promise.reject(refus(500));
-    expect(lignes(await ouvrir(UneClasse)).slice(0, 5)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Quiz, 2, 1 en cours', 'Questions']);
+    // Le serveur a gardé les devoirs fermés (503) : la ligne reste, son écran le dit
+    reponses.devoirs = () => Promise.reject(refus(503));
+    expect(lignes(await ouvrir(UneClasse)).slice(0, 6)).toEqual(['Étudiants', 'Supports, 2, Dernier ajout le 22 déc.', 'Annonces', 'Devoirs', 'Quiz, 2, 1 en cours', 'Questions']);
   });
 
   test('ouverte sans page derrière elle, le retour mène à Mes classes', async () => {
@@ -163,13 +168,14 @@ describe('anciennes adresses', () => {
     ['supports', undefined, '/classes/2-10/supports'],
     ['eleves', undefined, '/classes/2-10/eleves'],
     ['questions', undefined, '/classes/2-10/questions'],
+    ['devoirs', undefined, '/classes/2-10/devoirs'],
     ['annonces', '1', '/classes/2-10/annonces?ecrire=1'],
     ['supports', '1', '/classes/2-10/supports'],
   ])('partie=%s, ecrire=%s', async (partie, ecrire, attendu) => {
     expect(renvoi(await ouvrir(UneClasse, { partie, ecrire }))).toBe(attendu);
   });
 
-  test.each(['devoirs', 'inconnue', 'constructor'])('partie=%s, fermée ou inconnue : la page de la classe', async (partie) => {
+  test.each(['inconnue', 'constructor'])('partie=%s, inconnue : la page de la classe', async (partie) => {
     const rendu = await ouvrir(UneClasse, { partie });
     expect(renvoi(rendu)).toBeUndefined();
     expect(lignes(rendu)).toContain('Étudiants, 4');
