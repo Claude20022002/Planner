@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { aujourdhui } from '../../../../shared/dates.js';
 import CarteCours from '../../cours/CarteCours';
+import { direEcheance } from '../../cours/devoirsCours';
 import { classerParSeance } from '../../cours/donneesCours';
 import { direNouveaux, textesCours } from '../../cours/textes';
 import { useListeCours } from '../../cours/useCours';
@@ -27,8 +28,8 @@ export default function MesCours() {
   const vide = Boolean(donnees) && !etat.chargement && cours.length === 0;
 
   const { avec, sans } = classerParSeance(cours, aujourdhui());
-  // Une seule nouveauté par cours : les supports comptés, sinon « Nouveau » (un sondage)
-  const nouveaute = (c) => direNouveaux(tx, supportsNouveaux?.[c.id_cours] ?? 0) || (nouveaux.has(c.id_cours) ? tx.nouveau : '');
+  // Une seule nouveauté par cours : l'échéance d'abord, puis les supports comptés, sinon « Nouveau » (un sondage)
+  const nouveaute = (c) => direEcheance(c, tx.aRendre, i18n.language) || direNouveaux(tx, supportsNouveaux?.[c.id_cours] ?? 0) || (nouveaux.has(c.id_cours) ? tx.nouveau : '');
 
   const ouvrir = (c) => router.push({ pathname: '/cours/[classe]', params: { classe: String(c.id_cours), nom: c.nom_cours, ligne: c.code_cours ?? '' } });
   const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;

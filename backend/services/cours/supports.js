@@ -18,6 +18,7 @@ import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { servicesDesCours } from "../enseignants/servicesDuCours.js";
+import { classesAvecDevoirs } from "../devoirs/listeFichier.js";
 
 /**
  * Supports d'une classe : documents (déposés depuis la classe ou épinglés depuis la Bibliothèque)
@@ -252,11 +253,12 @@ export const nomsEnseignants = (ids, options = {}) => Users.findAll({
     ...options,
 });
 
-/** « Mes cours » : séances publiées, supports et questions. */
+/** « Mes cours » : séances publiées, supports, questions et devoirs avec fichier. */
 export const mesCours = async (user, maintenant = new Date()) => {
-    const { annee, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { questions: true });
+    const { annee, groupes, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { questions: true });
+    const devoirs = await classesAvecDevoirs(user, groupes);
     const classes = new Map();
-    for (const s of [...seances, ...sections, ...classesAvecQuestions]) {
+    for (const s of [...seances, ...sections, ...classesAvecQuestions, ...devoirs]) {
         const cle = cleClasse(s.id_cours, s.id_groupe);
         const classe = classes.get(cle) ?? { idCours: s.id_cours, idGroupe: s.id_groupe, ids: new Set(), lignes: [] };
         if (s.ligne) {

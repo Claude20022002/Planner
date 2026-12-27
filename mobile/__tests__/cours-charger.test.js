@@ -1,5 +1,7 @@
 // Rôle : lectures de « Mes cours et supports » (conception, § 4 et § 6.1) : copie hors ligne, classes réunies, sondages hors copie, Bibliothèque cachée tant que Q14 n'est pas faite.
 const mockMemoire = new Map();
+// Les devoirs ont leurs propres tests : ici l'interrupteur reste éteint, même quand l'application l'allume
+jest.mock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../shared/fonctions.js'), DEVOIRS_FICHIER_ACTIFS: false }));
 jest.mock('../src/cache', () => ({
   lireCache: jest.fn(async (cle) => mockMemoire.get(cle) ?? null),
   ecrireCache: jest.fn(async (cle, donnees, le = new Date()) => mockMemoire.set(cle, { donnees, le: le.toISOString() })),
@@ -96,7 +98,7 @@ test('sans réseau, le cours vient de sa copie : titres et poids, sans sondage',
   expect(copie.annonces[0].titre).toBe('Salle changée');
   expect(chargerProjets).toHaveBeenCalledWith(1, 100);
   expect(copie.projets.map((p) => p.id)).toEqual([7]);
-  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'documents', 'enseignants', 'espaces', 'nouveaute', 'projets', 'seances']);
+  expect(Object.keys(mockMemoire.get('cours.2').donnees).sort()).toEqual(['annonces', 'devoirs', 'documents', 'enseignants', 'espaces', 'nouveaute', 'projets', 'seances']);
   expect(JSON.stringify(mockMemoire.get('cours.2'))).not.toMatch(/sondage|question/i);
 });
 
