@@ -26,9 +26,6 @@ jest.spyOn(fichiers, 'effacerCopiesStage').mockImplementation(mockEffacer);
 const AsyncStorage = require('@react-native-async-storage/async-storage');
 const i18n = require('../src/i18n').default;
 const { fr, en } = require('../src/enseignant/stages/textes');
-// Fondus par i18n.js quand la tuile est branchée ; posés ici pour que ces tests n'en dépendent pas
-i18n.addResourceBundle('fr', 'translation', { app: fr }, true, true);
-i18n.addResourceBundle('en', 'translation', { app: en }, true, true);
 const client = require('../src/api/client');
 const api = require('../src/enseignant/stages/api');
 const Liste = require('../src/app/stages-encadres/index').default;

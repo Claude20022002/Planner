@@ -6,9 +6,7 @@ jest.doMock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifie
 const { act, monter } = doublerEcrans(jest, { parametres });
 
 const Network = require('expo-network');
-const i18n = require('../src/i18n').default;
 const { fr } = require('../src/enseignant/stages/textes');
-i18n.addResourceBundle('fr', 'translation', { app: fr }, true, true);
 const client = require('../src/api/client');
 const Echanges = require('../src/app/stages-encadres/echanges').default;
 

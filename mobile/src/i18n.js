@@ -17,6 +17,7 @@ import { fr as questionsClasseFr, en as questionsClasseEn } from './enseignant/q
 import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js';
 import { fr as formulairesProfFr, en as formulairesProfEn } from './enseignant/formulaires/textes.js';
 import { fr as projetsEnseignantFr, en as projetsEnseignantEn } from './enseignant/projets/textes.js';
+import { fr as stagesEncadresFr, en as stagesEncadresEn } from './enseignant/stages/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -51,6 +52,7 @@ const fr = {
       direct: { titre: 'Quiz et jeux', aide: 'Lancer un quiz ou un jeu, avec le code et le QR' },
       quiz: { titre: 'Mes quiz', aide: 'Créer un QCM, un brouillon par l’IA, ouvrir une passation et lire ses résultats' },
       formulaires: { titre: 'Formulaires', aide: 'Une question à choix pour une classe, et ses résultats' },
+      stages: { titre: 'Stages encadrés', aide: 'Le suivi, les remises et les messages des étudiants que vous encadrez' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -809,6 +811,7 @@ const en = {
       direct: { titre: 'Quizzes and games', aide: 'Start a quiz or a game, with the code and the QR' },
       quiz: { titre: 'My quizzes', aide: 'Create a quiz, an AI draft, open a session and read its results' },
       formulaires: { titre: 'Forms', aide: 'A multiple-choice question for a class, and its results' },
+      stages: { titre: 'Supervised internships', aide: 'Follow-up, submissions and messages for the students you supervise' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
@@ -1555,7 +1558,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...projetsEnseignantFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...projetsEnseignantFr, ...stagesEncadresFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1571,7 +1574,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...projetsEnseignantEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...projetsEnseignantEn, ...stagesEncadresEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',
