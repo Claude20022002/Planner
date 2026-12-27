@@ -58,6 +58,42 @@ describe('feuille', () => {
     expect(fermer).toHaveBeenCalledTimes(1);
   });
 
+  // Essai iPhone du 27 déc. : le menu des applications ne se fermait que par sa petite poignée
+  test('toute la feuille se glisse, sauf un contenu descendu et une feuille avec saisie', async () => {
+    const Defilement = require('../src/verre/Defilement').default;
+    const { ScrollView, View } = require('react-native');
+    const vers = { dx: 0, dy: 30 };
+    const espion = jest.spyOn(PanResponder, 'create');
+    const rendu = await monter(Feuille, { titre: 'Applications', fermer: () => {}, children: <Defilement><View /></Defilement> });
+    const [contenu, entete] = espion.mock.calls.slice(-2).map(([g]) => g.onMoveShouldSetPanResponder);
+    espion.mockRestore();
+    const defile = () => rendu.root.findByType(ScrollView).props;
+    const mesurer = (cadre, hauteur) => act(async () => {
+      defile().onLayout({ nativeEvent: { layout: { height: cadre } } });
+      defile().onContentSizeChange(300, hauteur);
+    });
+    expect(contenu(null, vers)).toBe(true);
+    await mesurer(500, 900);
+    expect(defile().scrollEnabled).toBe(true);
+    await act(async () => defile().onScroll({ nativeEvent: { contentOffset: { y: 120 } } }));
+    expect(contenu(null, vers)).toBe(false);
+    expect(entete(null, vers)).toBe(true);
+    await act(async () => defile().onScroll({ nativeEvent: { contentOffset: { y: 0 } } }));
+    expect(contenu(null, vers)).toBe(true);
+    // Un contenu qui tient dans la feuille ne prend pas le geste
+    await mesurer(500, 400);
+    expect(defile().scrollEnabled).toBe(false);
+
+    const poseurs = (r) => r.root.findAll((n) => typeof n.type === 'string' && n.props.onMoveShouldSetResponder).length;
+    expect(poseurs(rendu)).toBe(2);
+    expect(poseurs((await ouvrir({ titre: 'Motif', clavier: true })).rendu)).toBe(1);
+  });
+
+  test('une feuille qui défile passe par Defilement, sinon elle ne pourrait plus remonter', () => {
+    const fautives = sources.filter((f) => !f.startsWith('verre') && /<Feuille\b/.test(lire(f)) && /<(ScrollView|FlatList|SectionList)\b/.test(lire(f)));
+    expect(fautives).toEqual([]);
+  });
+
   test('un grand glissé ferme, un petit non', async () => {
     const { fermer, gestes } = await ouvrir({ titre: 'Filtres' });
     await act(async () => gestes.onPanResponderRelease(null, { dx: 0, dy: 20, vy: 0.1 }));

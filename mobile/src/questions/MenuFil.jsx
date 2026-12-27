@@ -1,6 +1,6 @@
 // Rôle : actions rares d'une question (G5-14) : signaler, retirer la sienne. Derrière « Plus » dans l'en-tête, pour laisser la page à la lecture.
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import { Message } from '../board/Ecran';
 import Appui from '../ui/Appui';
@@ -8,6 +8,7 @@ import BoutonEntete from '../ui/BoutonEntete';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import { Filet } from '../ui/Groupe';
+import Defilement from '../verre/Defilement';
 import Feuille from '../verre/Feuille';
 import { MOTIFS, peutRetirer, peutSignaler } from './logique';
 
@@ -78,7 +79,7 @@ export default function MenuFil({ fil, tx, onSignaler, onRetirer }) {
       <BoutonEntete icone={EllipsisVertical} libelle={tx.fil.plus} onPress={() => setVue('actions')} />
       {vue ? (
         <Feuille titre={signalement ? tx.fil.signalement.titre : tx.fil.plus} fermer={fermer} style={{ maxHeight: '88%' }}>
-          <ScrollView>
+          <Defilement>
             {vue === 'actions' ? (
               <View>
                 {signalables.map((cible, i) => (
@@ -93,7 +94,7 @@ export default function MenuFil({ fil, tx, onSignaler, onRetirer }) {
             ) : null}
             {signalement ? <ChoixMotif key={vue} tx={tx} envoi={envoi.enCours} erreur={envoi.erreur} onEnvoyer={envoyer} /> : null}
             {vue === 'transmis' ? <View accessibilityLiveRegion="polite"><Message>{tx.fil.signalement.envoye}</Message></View> : null}
-          </ScrollView>
+          </Defilement>
         </Feuille>
       ) : null}
     </>

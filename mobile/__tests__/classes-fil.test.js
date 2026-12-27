@@ -3,6 +3,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {}, useReducedMotion: () => true }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (cle) => {

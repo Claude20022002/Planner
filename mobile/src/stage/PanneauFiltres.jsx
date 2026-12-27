@@ -1,8 +1,9 @@
 // Rôle : panneau des filtres d'offres. Une seule action pleine : voir les offres comptées.
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FILTRES_PERIODE, TRIS_OFFRES } from './offres';
 import Appui from '../ui/Appui';
+import Defilement from '../verre/Defilement';
 import Feuille from '../verre/Feuille';
 
 function Rangee({ etiquette, options, valeur, onChoisir }) {
@@ -52,7 +53,7 @@ export default function PanneauFiltres({
   const voir = nombre === 1 ? t('app.stages.voirUneOffre') : t('app.stages.voirOffres', { count: nombre });
   return (
     <Feuille visible={visible} titre={t('app.stages.filtres')} fermer={fermer} style={{ maxHeight: '88%' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <Defilement contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Rangee
           etiquette={t('app.stages.ville')}
           options={[{ id: null, nom: t('app.stages.toutesVilles') }, ...villes.map((nom) => ({ id: nom, nom }))]}
@@ -73,7 +74,7 @@ export default function PanneauFiltres({
         <Appui onPress={fermer} accessibilityRole="button" accessibilityLabel={voir} className="mb-2 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{voir}</Text>
         </Appui>
-      </ScrollView>
+      </Defilement>
     </Feuille>
   );
 }
