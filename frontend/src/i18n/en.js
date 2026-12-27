@@ -1004,7 +1004,7 @@ const en = {
       "profQuizDirect": {
         "titre": "Run a live quiz during class",
         "etapes": [
-          "In “My quizzes”, click “Share” next to the quiz.",
+          "In “Quizzes”, click “Share” next to the quiz.",
           "Choose “Live”, the class if you want its students notified, then “Start live”: the screen to project opens.",
           "Students scan the QR code or enter the code in “Quiz”, then click “Start”."
         ],
@@ -1152,7 +1152,7 @@ const en = {
     myClasses: 'My classes',
     myCourses: 'My courses',
     myService: 'My teaching',
-    myQuizzes: 'My quizzes',
+    myQuizzes: 'Quizzes',
     takeQuiz: 'Quizzes',
     myAvailability: 'My availability',
     myReports: 'My reschedule requests',
@@ -1208,7 +1208,7 @@ const en = {
     conventions: 'Internship agreements',
   },
   mesQuiz: {
-    dansPlanner: 'In My quizzes (code and QR code)',
+    dansPlanner: 'In “Quizzes” (code and QR code)',
     diffuserQuiz: 'Share the quiz {{titre}}',
     ouvrir: 'Open',
     tous: 'See all {{count}} quizzes',
@@ -1226,7 +1226,7 @@ const en = {
     erreurChargement: 'The quiz could not be loaded.',
     erreurEnregistrement: 'The quiz could not be saved.',
   },
-  // Seul reste le nombre de questions, repris par les listes de « Mes quiz » (ancien quiz en direct retiré, SC-3)
+  // Seul reste le nombre de questions, repris par les listes de « Quiz » (ancien quiz en direct retiré, SC-3)
   quizDirect: {
     lancer: {
       questions_one: '{{count}} question',
@@ -1302,7 +1302,7 @@ const en = {
     // Address opened while live quizzes are not open for the school (ME-0c)
     quizFerme: {
       titre: 'Live quizzes from this service are not open for your school',
-      aide: 'Your quizzes in “My quizzes” and the games are still available.',
+      aide: 'Your quizzes and the games are still available.',
       retour: 'Go to activities',
     },
     titre: 'Activities',
@@ -1431,7 +1431,7 @@ const en = {
       resumeEnseignant_other: '{{count}} submissions · average {{moyenne}}/20',
     },
     quizIa: {
-      titre: 'My quizzes',
+      titre: 'Quizzes',
       generationEnCours: 'The AI is reading your material and writing the questions. It usually takes less than a minute.',
       creationEnCours: 'Creating the quiz…',
       echec: 'The generation failed. Start it again.',

@@ -54,7 +54,7 @@ router.get(
     authenticateToken,
     requireRole("etudiant"),
     planification(async (req, res) => {
-        res.json(await seancesDeLEtudiant(req.user.id_user, { du: req.query.du, au: req.query.au, aujourdhui: aujourdhui() }));
+        res.json(await seancesDeLEtudiant(req.user.id_user, { du: req.query.du, au: req.query.au, aujourdhui: aujourdhui(), sansRemplacees: true }));
     })
 );
 

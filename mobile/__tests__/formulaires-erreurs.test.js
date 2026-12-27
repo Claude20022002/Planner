@@ -22,7 +22,7 @@ const mockApi = {
 };
 jest.mock('../src/api/donnees', () => mockApi);
 jest.mock('../src/stage/photo', () => ({ choisirPhoto: jest.fn(), formatTaille: () => '5 Mo', PHOTO_MAX_OCTETS: 1, PhotoTropLourde: class extends Error {} }));
-const mockPush = { notificationsActives: jest.fn(async () => false), etatAutorisation: jest.fn(async () => 'refusee'), inscrireAuxNotifications: jest.fn(), desinscrireDesNotifications: jest.fn() };
+const mockPush = { pushActive: true, notificationsActives: jest.fn(async () => false), etatAutorisation: jest.fn(async () => 'refusee'), inscrireAuxNotifications: jest.fn(), desinscrireDesNotifications: jest.fn() };
 jest.mock('../src/push', () => mockPush);
 const mockDemander = jest.fn();
 jest.mock('../src/documents/demandesApi', () => ({

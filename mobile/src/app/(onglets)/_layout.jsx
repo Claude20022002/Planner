@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { deciderGarde } from '../../auth/garde';
 import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
+import { pushActive } from '../../push';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import BarreOnglets from '../../navigation/BarreOnglets';
 import FeuilleApplications from '../../navigation/FeuilleApplications';
@@ -90,7 +91,7 @@ export default function Onglets() {
       {/* Feuille Applications, par-dessus l'onglet courant : Études et Ressources, ou les tuiles de l'enseignant */}
       <FeuilleApplications />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
-      <PropositionAlertes />
+      {pushActive ? <PropositionAlertes /> : null}
     </>
   );
 }
