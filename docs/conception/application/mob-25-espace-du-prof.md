@@ -62,6 +62,32 @@ Le chef veut que chaque action vise directement une classe. Il a proposé un men
 - **Quiz reste une application** : le prof y garde ses quiz et les relance dans plusieurs classes. Depuis une classe, « Un quiz » propose d'en écrire un ou d'en prendre un déjà prêt, et « Donner aux étudiants » a cette classe cochée.
 - `/formulaires` renvoie vers « Mes classes » ; `/formulaires/[classe]` reste.
 
+### Avenant du 27 déc. : l'éditeur comme Google Forms, tous les types, suivi animé
+
+Demande du chef, le 27 décembre, capture de Google Forms à l'appui : « Sur les quiz on ne peut pas rajouter d'autre question d'autre forme. Je veux vraiment un Google Form. […] et avec système de suivi des réponses animé et interactif comme Wooclap. » Cet avenant remplace la réponse 5 (quatre types) et complète le § 4.2. Visé par la coordination de Cursor, par délégation : fonction M, sans migration, sans donnée nouvelle, dans la direction que le chef a donnée.
+
+**L'éditeur (lot B).** Un quiz a trois onglets, comme dans Google Forms.
+
+- **Questions.** En tête, une carte avec le titre et la description, qui s'écrivent sur place. Puis une carte par question, une seule ouverte à la fois. « Ajouter une question » ouvre la liste des types, chacun avec son icône et une phrase. Le type se change ensuite dans la carte. Une carte se duplique, monte, descend et se supprime.
+- **Types écrits sur le téléphone** : choix unique, cases à cocher, vrai ou faux, réponse courte, nombre, remise en ordre, association, texte à trous, réponse rédigée. La liste dit lesquels ne se posent pas en direct. Une zone sur une image se modifie sur le site.
+- **Texte à trous** : le prof met entre crochets ce que l'étudiant doit trouver, par exemple « La capitale du Maroc est [Rabat]. » Une barre sépare deux réponses acceptées : [Rabat/Ribat]. Un texte dont un trou a une liste déroulante se modifie sur le site.
+- **Réponses.** Les classes qui ont reçu le quiz, avec le nombre de copies, puis la réussite question par question en barres pour la plus récente. L'écran se relit tout seul tant que le quiz est ouvert.
+- **Paramètres.** Temps total, ordre des questions et des réponses, nombre d'essais, moment de la correction. Ce sont les réglages que le serveur a déjà.
+- **Enregistrement.** Une carte s'enregistre quand on la quitte. Si elle est incomplète ou si l'envoi échoue, elle reste ouverte avec la raison.
+
+**Le suivi en direct.** L'écran de pilotage montre le temps qui reste, le nombre de réponses reçues sur le nombre d'étudiants présents, et à la correction des barres qui se remplissent, le nuage des réponses courtes et le nombre de réponses justes. Le classement s'affiche en lignes. « Voir les réponses arriver » montre les barres avant la correction, sur le téléphone du prof seulement : l'écran projeté ne change pas, pour que personne ne suive les autres. Le serveur ajoute pour cela `suivi` à la vue du prof quand elle est demandée avec `?suivi=1` : un nombre par réponse, sans nom ni bonne réponse.
+
+**Hors de ce lot.** Sondage, nuage de mots, échelle et question ouverte en direct sont le lot 1 de [QJE-19](../jeux/qje-19-quiz-complet.md), qui dépend de l'anonymat de la migration 0085. L'image d'une question viendra dans un lot à part. « Obligatoire » n'existe pas dans un quiz noté : une absence de réponse vaut zéro. Les sections restent aux formulaires (lot E).
+
+| Fichier | Rôle |
+|---|---|
+| `mobile/src/app/quiz-enseignant/[id].jsx` | les trois onglets |
+| `mobile/src/enseignant/quiz/editeur/` | cartes, champs par type, liste des types, onglets, brouillons |
+| `mobile/src/direct/suivi/` | compteur, barres, nuage, classement |
+| `backend/services/studio/direct.js`, `backend/routes/quizDirectRoutes.js` | `suivi` |
+
+Tests ajoutés : chaque type se lit, s'écrit et repart identique vers le serveur ; une carte incomplète ne se ferme pas ; une carte vide jamais touchée disparaît sans message ; un échec garde la saisie ; dupliquer et déplacer ; réglages envoyés seuls ; `suivi` absent sans la demande, refusé à un autre prof, sans nom ni bonne réponse ; mouvement réduit.
+
 ## 4. Solution
 
 ### 4.1 Applications et Quiz
