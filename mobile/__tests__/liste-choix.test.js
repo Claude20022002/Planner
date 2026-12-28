@@ -8,6 +8,8 @@ const ListeChoix = require('../src/formulaire/ListeChoix').default;
 
 const OPTIONS = [{ id: null, nom: 'Toutes' }, { id: 1, nom: 'Informatique' }, { id: 2, nom: 'Réseaux' }];
 const toucher = async (rendu, libelle) => act(async () => { bouton(rendu, libelle).props.onPress(); });
+/** Touche un choix de la liste ouverte, et non le champ qui montre la même valeur */
+const prendre = async (rendu, nom) => act(async () => { rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityRole === 'radio' && n.props.accessibilityLabel === nom)[0].props.onPress(); });
 const choix = (rendu) => parRole(rendu, 'radio').map((r) => [r.props.accessibilityLabel, r.props.accessibilityState.selected]);
 
 test('fermée, elle montre et dit la valeur ; ouverte, les choix, le courant coché ; choisir la ferme', async () => {
@@ -17,7 +19,7 @@ test('fermée, elle montre et dit la valeur ; ouverte, les choix, le courant coc
   expect(texteEcrit(rendu)).not.toContain('Réseaux');
   await toucher(rendu, 'Filière, liste de choix, Informatique');
   expect(choix(rendu)).toEqual([['Toutes', false], ['Informatique', true], ['Réseaux', false]]);
-  await toucher(rendu, 'Réseaux');
+  await prendre(rendu, 'Réseaux');
   expect(onChoisir).toHaveBeenCalledTimes(1);
   expect(onChoisir).toHaveBeenCalledWith(2);
   expect(choix(rendu)).toEqual([]);
@@ -31,7 +33,7 @@ test('« Fermer » ne choisit rien ; un choix vide se lit et se choisit comme le
   expect(choix(rendu)).toEqual([]);
   expect(onChoisir).not.toHaveBeenCalled();
   await toucher(rendu, 'Filière, liste de choix, Toutes');
-  await toucher(rendu, 'Toutes');
+  await prendre(rendu, 'Toutes');
   expect(onChoisir).toHaveBeenCalledWith(null);
 });
 
@@ -65,7 +67,7 @@ test('dans les filtres de l’annuaire, choisir une filière ferme la liste et g
   const [fermer, appliquer] = [jest.fn(), jest.fn()];
   const rendu = await monter(FiltresAnciens, { filtres: { recherche: '', promotion: '', filiere: '', secteur: '' }, filieres: [{ id: 3, nom: 'Informatique' }], appliquer, fermer });
   await toucher(rendu, 'Filière, liste de choix, Toutes');
-  await toucher(rendu, 'Informatique');
+  await prendre(rendu, 'Informatique');
   expect(choix(rendu)).toEqual([]);
   expect(fermer).not.toHaveBeenCalled();
   expect(bouton(rendu, 'Filière, liste de choix, Informatique')).toBeTruthy();
@@ -80,7 +82,7 @@ test.each([
   expect(choix(rendu)).toEqual([]);
   expect(texteEcrit(rendu)).not.toContain('Tous les niveaux');
   await toucher(rendu, champ);
-  await toucher(rendu, option);
+  await prendre(rendu, option);
   expect(rappels[rappel]).toHaveBeenCalledWith(attendu);
   expect(rappels.fermer).not.toHaveBeenCalled();
 });
@@ -90,6 +92,8 @@ test('la liste est dans le contenu du panneau : elle s’ouvre par-dessus lui, p
   const Feuille = require('../src/verre/Feuille').default;
   const rendu = await monter(Panneau, { visible: true, filieres: [], type: null, idFiliere: null, nombre: 0, fermer: jest.fn(), onType: jest.fn(), onFiliere: jest.fn(), onEffacer: jest.fn() });
   await toucher(rendu, 'Type, liste de choix, Tous les types');
-  const [panneau] = rendu.root.findAllByType(Feuille);
-  expect(panneau.findAllByType(Feuille)).toHaveLength(1);
+  const feuilles = rendu.root.findAllByType(Feuille);
+  expect(feuilles.map((f) => f.props.titre)).toEqual(['Filtres', 'Type']);
+  // La recherche compte aussi le panneau lui-même
+  expect(feuilles[0].findAllByType(Feuille)).toHaveLength(2);
 });

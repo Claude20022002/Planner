@@ -153,7 +153,8 @@ describe('créer un projet', () => {
     const rendu = await ouvrir(Nouveau);
     // Les filières sont dans une liste : elle s'ouvre pour être lue
     await appuyer(rendu, `${TX.filiere}, liste de choix, Réseaux`);
-    expect(rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radio').map((n) => n.props.accessibilityLabel)).toEqual(['Réseaux']);
+    const filieres = rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radiogroup' && n.props.accessibilityLabel === TX.filiere)[0];
+    expect(filieres.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radio').map((n) => n.props.accessibilityLabel)).toEqual(['Réseaux']);
     expect(texteEcrit(rendu)).not.toContain('Génie informatique');
     await appuyer(rendu, 'Fermer');
     await remplir(rendu);
