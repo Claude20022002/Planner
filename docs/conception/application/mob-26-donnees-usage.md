@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Module | [MOB](../../plan/modules/MOB-application.md) · demande du chef, 28 déc. 2026. **Identifiant MOB-26 à confirmer par la coordination de VS Code** |
+| Module | [MOB](../../plan/modules/MOB-application.md) · demande du chef, 28 déc. 2026. Identifiant MOB-26 confirmé, inscription demandée le 28 déc. |
 | Branche | `etude/mob-26-donnees-usage`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
 | **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide COU-17 et MOB-26 ». Les six propositions sont acceptées. L'avis du juriste reste dû avant toute donnée réelle |
@@ -120,7 +120,7 @@ Deux limites, dites clairement : une personne qui a deux téléphones compte pou
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `shared/mesureMobile.js` | créé | la liste fermée | 80 |
-| migration (numéro à réserver), `backend/models/MesureMobile.js` et `EnvoiMesureMobile.js` | créés | les totaux du jour ; les jetons d'envoi | 60 et 25 |
+| migration 0139, `backend/models/MesureMobile.js` et `EnvoiMesureMobile.js` | créés | les totaux du jour ; les jetons d'envoi | 60 et 25 |
 | `backend/services/statistiques/mesuresMobile.js` | créé | ajouter, clore, masquer, lire, exporter, purger | 220 |
 | `backend/routes/statistiquesRoutes.js` | modifié | envoi, lecture, export | — |
 | `backend/services/taches/periodiques.js` | modifié | la purge, par école | — |
@@ -134,7 +134,7 @@ Deux limites, dites clairement : une personne qui a deux téléphones compte pou
 
 Une première table, `MesuresMobile` : jour, rôle, version, système, mesure, nom, résultat ou tranche, total, nombre de téléphones. Une ligne par combinaison ; un envoi augmente le total, et le nombre de téléphones d'un. Aucune clé vers un compte. Une seconde table, `EnvoisMesureMobile`, garde les jetons d'envoi et leur date 8 jours. Une colonne de plus dans `ConfigurationEtablissement`, à « non » par défaut.
 
-**Numéro de migration : à réserver.** La migration n'ajoute que du neuf et ne touche à aucune donnée existante.
+**Migration 0139**, inscription demandée le 28 déc. La migration n'ajoute que du neuf et ne touche à aucune donnée existante.
 
 ## 7. Sécurité, protection des données et exigences produit
 
