@@ -1,4 +1,4 @@
-// Rôle : textes de la remise d'un devoir (COU-02, suivi des rendus), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
+// Rôle : textes de la remise d'un devoir (COU-02, suivi des rendus ; COU-17, points à vérifier), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
 
 export const fr = {
   remise: {
@@ -24,6 +24,10 @@ export const fr = {
     remplacer: 'Remplacer ma copie',
     arrivee: 'Votre copie est arrivée.',
     commentaire: 'Commentaire de l’enseignant',
+    points: 'À vérifier avant d’envoyer',
+    pointsAide: 'Relisez votre copie et cochez chaque point. Planner ne les vérifie pas à votre place.',
+    pointsRestants: 'Il reste {{count}} point à cocher avant d’envoyer.',
+    pointsRestants_other: 'Il reste {{count}} points à cocher avant d’envoyer.',
     minutes: '{{count}} minute',
     minutes_other: '{{count}} minutes',
     heures: '{{count}} heure',
@@ -57,6 +61,10 @@ export const en = {
     remplacer: 'Replace my work',
     arrivee: 'Your work has arrived.',
     commentaire: 'Teacher’s comment',
+    points: 'Check before you send',
+    pointsAide: 'Go over your work and tick each item. Planner doesn’t check them for you.',
+    pointsRestants: '{{count}} item left to tick before you send.',
+    pointsRestants_other: '{{count}} items left to tick before you send.',
     minutes: '{{count}} minute',
     minutes_other: '{{count}} minutes',
     heures: '{{count}} hour',
