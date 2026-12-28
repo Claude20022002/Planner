@@ -1,23 +1,26 @@
-// Rôle : nouvelle déclaration de disponibilité (MOB-23, lot 2), le formulaire du site en plein écran : le jour, puis l'heure (chef, 27 déc.), du et au (période en cours proposée), disponible ou indisponible, vœu ou raison ; contrôles du site seulement, saisie gardée si l'envoi échoue.
+// Rôle : déclarer ses disponibilités en une fois (MOB-23) : une période, disponible ou non, vœu ou raison, puis plusieurs jours et leurs heures ; un seul envoi, on reste sur l'écran, et la saisie est gardée si l'envoi échoue.
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useNetworkState } from 'expo-network';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { aujourdhui } from '../../../../shared/dates.js';
+import { CRENEAUX_MAX } from '../../../../shared/disponibilites.js';
 import { useAuth } from '../../auth/AuthContext';
 import Ecran from '../../board/Ecran';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampDate from '../../formulaire/ChampDate';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
-import { chargerAnnees, chargerCreneaux, creerDeclaration } from '../../enseignant/service/api';
-import {
-  VOEUX, cleEchec, corpsDeclaration, creneauxParJour, declarationVide, erreursDeclaration, periodeProposee, reseauCoupe,
-} from '../../enseignant/service/regles';
+import RappelErreurs from '../../formulaire/RappelErreurs';
+import useErreursChamps from '../../formulaire/useErreursChamps';
+import { chargerAnnees, chargerCreneaux, chargerDeclarations, declarerCreneaux } from '../../enseignant/service/api';
+import ChoixCreneaux from '../../enseignant/service/ChoixCreneaux';
+import { VOEUX, cleEchec, corpsLot, creneauxParJour, declarationVide, erreursDeclaration, periodeProposee, reseauCoupe } from '../../enseignant/service/regles';
+import { SELECTION_VIDE, dejaDeclares, retirerPris } from '../../enseignant/service/selection';
 import { textesService } from '../../enseignant/service/textes';
-import { deA } from '../../quand';
 import FeuilleChoix from '../../etudes/FeuilleChoix';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ChampListe from '../../ui/ChampListe';
@@ -25,26 +28,34 @@ import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture from '../../ui/EtatLecture';
 import { annoncer } from '../../ui/annoncer';
 
-export default function NouvelleDeclaration() {
+export default function DeclarerDisponibilites() {
   const router = useRouter();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tx = textesService(i18n.language);
+  const margeBas = useSafeAreaInsets().bottom;
   const { utilisateur } = useAuth() ?? {};
+  const idEnseignant = utilisateur?.id_user;
   const coupe = reseauCoupe(useNetworkState());
-  const [jours, setJours] = useState(null);
+  const [grille, setGrille] = useState([]);
+  const [declarations, setDeclarations] = useState([]);
   const [lecture, setLecture] = useState('chargement');
   const [form, setForm] = useState(() => declarationVide(utilisateur?.statut, null));
-  const [erreurs, setErreurs] = useState({});
+  const [selection, setSelection] = useState(SELECTION_VIDE);
   const [echec, setEchec] = useState('');
+  const [recu, setRecu] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  const [feuille, setFeuille] = useState(null);
+  const [voeuOuvert, setVoeuOuvert] = useState(false);
+  const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
   const enCours = useRef(false);
+  // Une relecture en retard n'efface pas ce qu'un envoi plus récent vient d'ajouter
+  const envois = useRef(0);
 
   // La lecture pose l'état à sa réponse seulement ; « Réessayer » repasse d'abord en chargement
   const lire = () =>
-    Promise.all([chargerCreneaux(), chargerAnnees().catch(() => [])]).then(
-      ([creneaux, annees]) => {
-        setJours(creneauxParJour(creneaux));
+    Promise.all([chargerCreneaux(), chargerDeclarations(idEnseignant), chargerAnnees().catch(() => [])]).then(
+      ([creneaux, existantes, annees]) => {
+        setGrille(creneauxParJour(creneaux));
+        setDeclarations(existantes);
         const periode = periodeProposee(annees, aujourdhui());
         setForm((f) => (f.date_debut || f.date_fin ? f : { ...f, date_debut: periode?.date_debut ?? '', date_fin: periode?.date_fin ?? '' }));
         setLecture(null);
@@ -57,58 +68,61 @@ export default function NouvelleDeclaration() {
   };
   useEffect(() => { lire(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const pris = dejaDeclares(grille, declarations, form);
+  const total = selection.heures.length;
+
   const changer = (champ) => (valeur) => {
-    setForm((f) => ({ ...f, [champ]: valeur }));
-    setErreurs((e) => ({ ...e, [champ === 'id_creneau' ? 'creneau' : champ === 'date_debut' ? 'debut' : champ === 'date_fin' ? 'fin' : champ]: undefined }));
+    const suivant = { ...form, [champ]: valeur };
+    setForm(suivant);
+    setSelection((s) => retirerPris(s, dejaDeclares(grille, declarations, suivant)));
+    setRecu('');
+    corriger(champ);
+  };
+  const choisir = (suivante) => {
+    setSelection(suivante);
+    setRecu('');
   };
 
   const enregistrer = async () => {
     if (enCours.current) return;
-    const trouvees = erreursDeclaration(form);
-    setErreurs(trouvees);
-    const premiere = Object.values(trouvees)[0];
-    if (premiere) {
-      annoncer(tx[premiere]);
-      return;
-    }
-    if (coupe) {
-      setEchec(tx.horsLigne);
-      annoncer(tx.horsLigne);
-      return;
-    }
+    const trouvees = Object.entries(erreursDeclaration(form)).map(([champ, cle]) => [champ, tx[cle]]);
+    montrer(Object.fromEntries(trouvees), t('app.formulaire.aCorriger', { count: trouvees.length }));
+    if (trouvees.length) return;
     enCours.current = true;
     setEnvoi(true);
     setEchec('');
+    setRecu('');
     try {
-      await creerDeclaration(corpsDeclaration(form));
-      annoncer(tx.enregistree);
-      router.back();
+      const corps = corpsLot(form, selection.heures);
+      const reponse = await declarerCreneaux(corps);
+      envois.current += 1;
+      const ce = envois.current;
+      const phrase = tx.bilan(reponse?.creees ?? 0, reponse?.deja ?? 0, reponse?.contraires?.length ?? 0);
+      setRecu(phrase);
+      annoncer(phrase);
+      setForm((f) => ({ ...f, raison_indisponibilite: '' }));
+      // Marqués tout de suite, puis relus : la relecture peut échouer sans rien perdre
+      const { id_creneaux: ids, ...commun } = corps;
+      setSelection((s) => ({ ...s, heures: s.heures.filter((id) => !ids.includes(id)), manques: {} }));
+      const ecrits = ids.filter((id) => !reponse?.contraires?.includes(id));
+      setDeclarations((d) => [...d, ...ecrits.map((id_creneau) => ({ ...commun, id_creneau }))]);
+      chargerDeclarations(idEnseignant).then((lues) => { if (ce === envois.current) setDeclarations(lues); }, () => {});
     } catch (erreur) {
-      const cle = cleEchec(erreur);
-      setEchec(tx[cle]);
-      annoncer(tx[cle]);
+      setEchec(tx[cleEchec(erreur)]);
     } finally {
       enCours.current = false;
       setEnvoi(false);
     }
   };
 
-  const heures = (jours ?? []).find((j) => j.jour === form.jour)?.liste ?? [];
-  const nomHeure = (c) => deA(c.heure_debut, c.heure_fin, i18n.language, { majuscule: true });
-  const heureChoisie = heures.find((c) => c.id_creneau === form.id_creneau);
-  // Un autre jour a d'autres heures : l'heure choisie est à reprendre
-  const choisirJour = (jour) => {
-    setForm((f) => (f.jour === jour ? f : { ...f, jour, id_creneau: null }));
-    setErreurs((e) => ({ ...e, creneau: undefined }));
-  };
-  const FEUILLES = {
-    jour: { titre: tx.jour, options: (jours ?? []).map(({ jour }) => ({ cle: jour, libelle: tx.jours[jour] ?? jour, choisi: jour === form.jour, onPress: () => choisirJour(jour) })) },
-    heure: { titre: tx.heure, options: heures.map((c) => ({ cle: c.id_creneau, libelle: nomHeure(c), choisi: c.id_creneau === form.id_creneau, onPress: () => changer('id_creneau')(c.id_creneau) })) },
-    voeu: { titre: tx.voeu, options: VOEUX.map((v) => ({ cle: v, libelle: tx.voeux[v], choisi: v === form.preference, onPress: () => changer('preference')(v) })) },
-  };
+  let raison = '';
+  if (coupe) raison = tx.horsLigne;
+  else if (!selection.jours.length) raison = tx.jourRequis;
+  else if (!total) raison = tx.heureRequise;
+  else if (total > CRENEAUX_MAX) raison = tx.tropDeCreneaux(CRENEAUX_MAX);
 
   const retour = <BoutonEntete icone={ArrowLeft} libelle={tx.retour} onPress={() => router.back()} />;
-  const libelleErreur = (cle) => (cle ? tx[cle] : '');
+  const suivi = (champ) => ({ erreur: erreurs[champ], surPlace: placer(champ) });
 
   return (
     <Ecran titre={tx.titreAjout} espaces={false} retour={retour}>
@@ -117,47 +131,41 @@ export default function NouvelleDeclaration() {
         <EtatLecture etat={lecture} phrase={lecture === 'horsLigne' ? tx.horsLigneLecture : tx.echecLecture} libelleReessayer={tx.reessayer} onReessayer={charger} />
       ) : null}
       {lecture === null ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingHorizontal: 16, paddingBottom: 24 }}>
-          <ChampListe
-            libelle={tx.jour}
-            valeur={form.jour ? tx.jours[form.jour] ?? form.jour : ''}
-            placeholder={tx.choisirJour}
-            onPress={() => setFeuille('jour')}
-            erreur={form.jour ? '' : libelleErreur(erreurs.creneau)}
-          />
-          <ChampListe
-            libelle={tx.heure}
-            valeur={heureChoisie ? nomHeure(heureChoisie) : ''}
-            placeholder={tx.choisirHeure}
-            onPress={() => setFeuille('heure')}
-            desactive={!form.jour}
-            aide={form.jour ? '' : tx.jourAvant}
-            erreur={form.jour ? libelleErreur(erreurs.creneau) : ''}
-          />
-          <ChampDate libelle={tx.depuis} valeur={form.date_debut} onChoisir={changer('date_debut')} erreur={libelleErreur(erreurs.debut)} />
-          <ChampDate libelle={tx.jusqua} valeur={form.date_fin} min={form.date_debut || undefined} onChoisir={changer('date_fin')} erreur={libelleErreur(erreurs.fin)} />
-          <Choix
-            libelle={tx.jeSuis}
-            options={[{ id: 'oui', nom: tx.disponible }, { id: 'non', nom: tx.indisponible }]}
-            valeur={form.disponible ? 'oui' : 'non'}
-            onChoisir={(v) => setForm((f) => ({ ...f, disponible: v === 'oui' }))}
-          />
-          {form.disponible ? (
-            <ChampListe libelle={tx.voeu} valeur={tx.voeux[form.preference]} onPress={() => setFeuille('voeu')} />
-          ) : (
-            <ChampTexte
-              libelle={tx.raison}
-              aide={tx.raisonAide}
-              value={form.raison_indisponibilite}
-              onChangeText={changer('raison_indisponibilite')}
-              accessibilityLabel={tx.raison}
-            />
-          )}
-          {echec ? <ErreurAction>{echec}</ErreurAction> : null}
-          <BoutonEnvoi titre={tx.enregistrer} onPress={enregistrer} envoi={envoi} raison={coupe ? tx.horsLigne : ''} />
-        </ScrollView>
+        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView ref={defile} className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
+            <View className="gap-4 px-4">
+              <RappelErreurs nombre={nombre} />
+              <ChampDate libelle={tx.depuis} valeur={form.date_debut} onChoisir={changer('date_debut')} {...suivi('date_debut')} />
+              <ChampDate libelle={tx.jusqua} valeur={form.date_fin} min={form.date_debut || undefined} onChoisir={changer('date_fin')} {...suivi('date_fin')} />
+              <Choix
+                libelle={tx.jeSuis}
+                options={[{ id: 'oui', nom: tx.disponible }, { id: 'non', nom: tx.indisponible }]}
+                valeur={form.disponible ? 'oui' : 'non'}
+                onChoisir={(v) => changer('disponible')(v === 'oui')}
+              />
+              {form.disponible ? (
+                <ChampListe libelle={tx.voeu} valeur={tx.voeux[form.preference]} onPress={() => setVoeuOuvert(true)} />
+              ) : (
+                <ChampTexte libelle={tx.raison} aide={tx.raisonAide} value={form.raison_indisponibilite} onChangeText={changer('raison_indisponibilite')} />
+              )}
+              <ChoixCreneaux grille={grille} selection={selection} pris={pris} tx={tx} langue={i18n.language} onChanger={choisir} />
+            </View>
+          </ScrollView>
+          <View className="gap-2 border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
+            {echec ? <ErreurAction>{echec}</ErreurAction> : null}
+            {recu ? <Text className="font-demi text-base leading-6 text-lettre">{recu}</Text> : null}
+            <BoutonEnvoi titre={tx.enregistrerCreneaux(total)} onPress={enregistrer} envoi={envoi} raison={raison} />
+          </View>
+        </KeyboardAvoidingView>
       ) : null}
-      {feuille ? <FeuilleChoix visible fermer={() => setFeuille(null)} {...FEUILLES[feuille]} /> : null}
+      {voeuOuvert ? (
+        <FeuilleChoix
+          visible
+          fermer={() => setVoeuOuvert(false)}
+          titre={tx.voeu}
+          options={VOEUX.map((v) => ({ cle: v, libelle: tx.voeux[v], choisi: v === form.preference, onPress: () => changer('preference')(v) }))}
+        />
+      ) : null}
     </Ecran>
   );
 }
