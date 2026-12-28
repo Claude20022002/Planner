@@ -5,7 +5,7 @@
 | Module | QUA · correctif des tests, sans chantier |
 | Branche | `fix/qua-attente-deux-ecoles`, depuis `origin/main` (`c003fa528`) |
 | Rédigé par | Claude Code (Opus 5.6), le 28 décembre 2026 |
-| **Validé** | en attente du visa de la coordination |
+| **Validé** | visa de la coordination Cursor, 28 déc. |
 
 ## 1. La cause
 

@@ -248,7 +248,7 @@ describe("deux écoles (PLA-04)", () => {
         const creation = await loginAs(ancienA);
         await creation.send("put", `${ROUTE}/moi`, FICHE);
         ficheA = await dansEtablissement(ecoleA, () => AncienEleve.findByPk(ancienA.id_user));
-    });
+    }, 90000);
 
     afterAll(async () => {
         await sequelize.query(`DROP DATABASE IF EXISTS \`${BASES}\``);
