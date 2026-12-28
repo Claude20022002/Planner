@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demande du chef, 28 déc. 2026, pendant l'essai sur iPhone |
 | Branche | `feat/mob-23-disponibilites-semaine`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | en attente ; aucun code avant |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`eaeeb7447`), sous réserve de la question 1 ; le chef y a répondu le même jour : « oui pour montrer sans effacer » |
 
 **Mots du chef** : « dans l'écran declarer une disponibilité pour le prof, il faut qu'il puisse choisir plusieurs jours à la fois, un moyen pour qu'il enregistre toute ses disponibilités sans faire d'allez retour d'écran jour par jour ».
 
@@ -15,7 +15,7 @@ Tout est lu dans le code. Rien n'a été lancé.
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Un créneau est déjà déclaré, et le prof dit maintenant le contraire. Que fait l'application ? | elle montre la déclaration existante et **ne l'écrase jamais** ; le prof la supprime d'abord dans sa liste. Une **exception de quelques jours** n'est pas une contradiction : une semaine d'absence n'empêche pas de se déclarer disponible tout le semestre | | l'étape 2 |
+| 1 | Un créneau est déjà déclaré, et le prof dit maintenant le contraire. Que fait l'application ? | elle montre la déclaration existante et **ne l'écrase jamais** ; le prof la supprime d'abord dans sa liste. Une **exception de quelques jours** n'est pas une contradiction : une semaine d'absence n'empêche pas de se déclarer disponible tout le semestre | **oui**, chef, 28 déc. : « oui pour montrer sans effacer » | levé |
 
 ## 1. Objet et critère de « terminé »
 
@@ -159,11 +159,11 @@ Public servi d'abord : le supérieur. Les jours et les heures viennent de la gri
 
 ## 8. Tests
 
-**Serveur** : lot complet ; créneau inconnu, liste vide, doublon, 101 créneaux, dates inversées, avec à chaque fois « rien n'est écrit » ; identifiant d'un collègue dans le corps ; même envoi deux fois, l'un après l'autre puis en même temps, pour un prof sans aucune déclaration ; existante contraire laissée intacte ; semaine d'absence, puis semestre disponible : créé ; droits par rôle ; route actuelle inchangée.
+**Serveur** : lot complet ; créneau inconnu, liste vide, doublon, 101 créneaux, dates inversées, avec à chaque fois « rien n'est écrit » ; identifiant d'un collègue dans le corps ; même envoi deux fois, l'un après l'autre puis en même temps, pour un prof sans aucune déclaration ; existante contraire laissée intacte ; semaine d'absence, puis semestre disponible : créé, et `disponibiliteEnseignant` voit ce vacataire disponible hors de cette semaine, indisponible pendant ; droits par rôle ; route actuelle inchangée.
 
 **Règle partagée** : une ligne de test par ligne du tableau du § 4.3, bords de dates compris.
 
-**Téléphone** : le total sur le bouton ; « Toute la journée » saute ce qui est déjà déclaré ; « Mêmes heures » avec un jour qui n'a pas les mêmes créneaux ; échec d'envoi, saisie gardée ; après succès, l'écran reste et les créneaux sont marqués ; double appui, un seul envoi. À adapter : `disponibilites-ecrans.test.js`, `service-regles.test.js`.
+**Téléphone** : le total sur le bouton ; « Toute la journée » saute ce qui est déjà déclaré ; « Mêmes heures » avec un jour qui n'a pas les mêmes créneaux ; échec d'envoi, saisie gardée ; après succès, l'écran reste et les créneaux sont marqués ; le bouton retour ramène à la liste, qui montre les nouvelles déclarations ; double appui, un seul envoi. À adapter : `disponibilites-ecrans.test.js`, `service-regles.test.js`.
 
 **À revoir par le chef sur son iPhone** : déclarer trois jours d'un coup, puis « Mêmes heures ».
 
