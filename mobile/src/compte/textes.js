@@ -4,6 +4,7 @@ export const textesCompte = (langue) => ((langue || '').startsWith('en') ? en : 
 
 const fr = {
   motDePasseAide: 'Choisissez un nouveau mot de passe.',
+  reglages: 'Réglages',
   surLeWeb: 'Sur le web',
   surLeWebAide: 'Ouvre le site complet, sans vous reconnecter.',
   photoLabel: 'Photo de profil. Touchez pour la changer.',
@@ -37,6 +38,7 @@ const fr = {
 
 const en = {
   motDePasseAide: 'Choose a new password.',
+  reglages: 'Settings',
   surLeWeb: 'On the web',
   surLeWebAide: 'Opens the full site, without signing in again.',
   photoLabel: 'Profile photo. Tap to change it.',

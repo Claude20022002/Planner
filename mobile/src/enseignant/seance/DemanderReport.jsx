@@ -14,6 +14,7 @@ import ChampTexte, { Libelle } from '../../formulaire/ChampTexte';
 import Appui from '../../ui/Appui';
 import ErreurAction from '../../ui/ErreurAction';
 import Icone from '../../ui/Icone';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { annoncer } from '../../ui/annoncer';
 import { envoyerDemandeReport, propositionsReport } from './api';
 import { rappelSeance, textesSeance, titreSeance } from './textes';
@@ -131,12 +132,11 @@ export default function DemanderReport({ seance, onRetour, onEnvoyee }) {
   };
 
   if (recu) {
-    const message = recu === 'en_cours' ? tx.etats.en_attente : tx.reportEnvoyee;
     return (
       <View className="gap-4 px-4 pb-4">
-        <Text className="font-demi text-base leading-6 text-lettre" accessibilityLiveRegion="polite">
-          {message}
-        </Text>
+        {recu === 'en_cours' ? (
+          <Text className="font-demi text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{tx.etats.en_attente}</Text>
+        ) : <EnvoiReussi>{tx.reportEnvoyee}</EnvoiReussi>}
         <Appui onPress={onRetour} accessibilityRole="button" accessibilityLabel={tx.retour} exterieur="self-start" className={LIEN}>
           <Text className="font-demi text-base text-accent">{tx.retour}</Text>
         </Appui>

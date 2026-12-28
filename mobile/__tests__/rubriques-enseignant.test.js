@@ -1,4 +1,4 @@
-// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2, 4 et 7a ; MOB-25, lot A) : routes existantes, un logo par tuile, lots non livrés absents, aucun « bientôt ».
+// Rôle : tuiles de l'enseignant (MOB-23, lots 1, 2, 3, 4 et 7a ; MOB-25, lot A) : routes existantes, un logo par tuile, lots non livrés absents, aucun « bientôt ».
 import fs from 'fs';
 import path from 'path';
 import { logoDe } from '../src/navigation/logosModules';
@@ -14,8 +14,8 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles sont Mes classes, Quiz, Mes projets, Mon service, Mes documents, Bibliothèque : ni « Quiz et jeux », ni Formulaires', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'quiz', 'projets', 'service', 'documents', 'bibliotheque']);
+test('les tuiles sont Mes classes, Quiz, Mes projets, Mon service, Stages encadrés, Mes documents, Bibliothèque : ni « Quiz et jeux », ni Formulaires', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'quiz', 'projets', 'service', 'stages', 'documents', 'bibliotheque']);
 });
 
 test('deux tuiles n’ont jamais le même logo', () => {
@@ -29,7 +29,7 @@ test.each(RUBRIQUES_ENSEIGNANT.map((r) => [r.cle, r.chemin]))('la tuile %s ouvre
 
 test('aucune tuile d’un lot non livré, ni d’écran bientôt', () => {
   const cles = rubriquesEnseignantVisibles().map((r) => r.cle);
-  for (const absente of ['stages', 'carriere', 'fiche']) expect(cles).not.toContain(absente);
+  for (const absente of ['carriere', 'fiche']) expect(cles).not.toContain(absente);
   const feuille = fs.readFileSync(path.join(__dirname, '..', 'src', 'navigation', 'FeuilleApplications.jsx'), 'utf8');
   expect(feuille).not.toMatch(/bientôt|coming soon/i);
 });

@@ -13,6 +13,7 @@ import { cleEchecIdee, motifsIdee, preparerDepot } from '../bibliotheque/idee';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import ChampTexte from '../formulaire/ChampTexte';
 import Choix from '../formulaire/Choix';
+import ListeChoix from '../formulaire/ListeChoix';
 import RappelErreurs from '../formulaire/RappelErreurs';
 import useErreursChamps from '../formulaire/useErreursChamps';
 import BoutonEntete from '../ui/BoutonEntete';
@@ -78,12 +79,11 @@ export default function Idee() {
             {champ('titre', { libelle: t('app.idee.titreChamp'), maxLength: 150 })}
             {champ('description', { libelle: t('app.idee.description'), aide: t('app.idee.descriptionAide'), maxLength: 2000, multiline: true, compteur: true })}
             {filieres.length ? (
-              <Choix
+              <ListeChoix
                 libelle={t('app.idee.filiere')}
                 options={[{ id: null, nom: t('app.idee.filiereAucune') }, ...filieres.map((f) => ({ id: f.id, nom: [f.code, f.nom].filter(Boolean).join(', ') }))]}
                 valeur={champs.id_filiere}
                 onChoisir={maj('id_filiere')}
-                defilant
               />
             ) : null}
             {champ('niveau', { libelle: t('app.idee.niveau'), maxLength: 50 })}

@@ -1,7 +1,7 @@
 // Rôle : absences de l'étudiant, lues sur le serveur, et dépôt d'un justificatif.
 import { useCallback, useRef, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -25,8 +25,10 @@ import {
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import Groupe from '../../ui/Groupe';
 import PastilleStatut from '../../ui/PastilleStatut';
+import { useMessageLaisse } from '../../ui/messageLaisse';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
 import { revenirVersApplications } from '../../navigation/applications';
@@ -35,7 +37,7 @@ const DEPART = { chargement: true, erreur: false, horsLigne: false, eteinte: fal
 
 export default function EcranAbsences() {
   const router = useRouter();
-  const envoye = useLocalSearchParams().envoye === '1';
+  const recu = useMessageLaisse('absences');
   const { i18n, t } = useTranslation();
   const { couleurs } = useTheme();
   const { width, fontScale } = useWindowDimensions();
@@ -184,7 +186,7 @@ export default function EcranAbsences() {
               onIndisponible={sansFiltre}
             />
             {bornes?.tronquee ? <Message>{remplir(filtreTx.periodeLongue, { date: dateCourte(bornes.au, i18n.language) })}</Message> : null}
-            {envoye ? <Message>{tx.envoye}</Message> : null}
+            <EnvoiReussi classe="p-4">{recu}</EnvoiReussi>
             {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
             {etat.chargement && !resume ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
             {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (

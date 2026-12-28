@@ -4,6 +4,9 @@ import { act, create } from 'react-test-renderer';
 import { Text, View } from 'react-native';
 
 const mockReplace = jest.fn();
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => () => null);
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace }),
   useLocalSearchParams: () => ({ seances: '12,13' }),
@@ -46,10 +49,12 @@ const { planner } = require('../src/api/client');
 
 const PDF = { uri: 'file:///cache/fictif.pdf', octets: 2048, type: 'application/pdf' };
 const prefixe = 'app.justificatifs.depot.';
+// La barre commune à tous les envois porte son propre bouton (retours du 28 déc., § 4.3 bis)
+const ARRETER = 'app.envoi.arreter';
 let rendu;
 const fetchInitial = global.fetch;
 const xhrInitial = global.XMLHttpRequest;
-const bouton = (cle) => rendu.root.findAll((n) => n.type === View && n.props.accessibilityRole === 'button' && n.props.accessibilityLabel === prefixe + cle)[0];
+const bouton = (cle) => rendu.root.findAll((n) => n.type === View && n.props.accessibilityRole === 'button' && n.props.accessibilityLabel === (cle === 'arreter' ? ARRETER : prefixe + cle))[0];
 const progression = () => rendu.root.findAll((n) => n.type === View && n.props.accessibilityRole === 'progressbar')[0];
 const textes = () => rendu.root.findAllByType(Text).map((n) => [].concat(n.props.children).join(''));
 let requete;
@@ -101,7 +106,7 @@ test('un PDF fictif part en entier, puis la liste des absences s\'ouvre', async 
   expect(requete.open).toHaveBeenCalledWith('POST', 'https://planner.test/api/justificatifs?seances=12,13');
   expect(requete.send).toHaveBeenCalledWith(contenu);
   expect(requete.setRequestHeader).toHaveBeenCalledWith('Content-Type', 'application/pdf');
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
+  expect(mockReplace).toHaveBeenCalledWith('/etudes/absences');
 });
 
 test('un fichier lu à une autre taille ne part pas, et l\'écran le dit', async () => {
@@ -165,7 +170,7 @@ test('un arrêt trop tardif : les absences relues disent que le fichier est arri
   planner.mockImplementationOnce(async () => ({ data: [{ id_affectation: 12, etat: 'en_attente' }, { id_affectation: 13, etat: 'en_attente' }] }));
   await act(async () => { await bouton('arreter').props.onPress(); });
   expect(textes()).not.toContain(prefixe + 'arrete');
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
+  expect(mockReplace).toHaveBeenCalledWith('/etudes/absences');
 });
 
 test('un arrêt sans pouvoir relire les absences : l’écran le dit et garde le fichier', async () => {

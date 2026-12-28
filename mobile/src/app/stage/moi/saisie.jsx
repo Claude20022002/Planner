@@ -16,6 +16,7 @@ import useErreursChamps from '../../../formulaire/useErreursChamps';
 import { cleEchecConvention, erreursConvention, preparerConvention } from '../../../stage/convention';
 import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import { laisserMessage } from '../../../ui/messageLaisse';
 import { Squelette } from '../../../ui/Squelette';
 
 const VIDE = { entreprise: '', ville: '', poste: '', missions: '', date_debut: '', date_fin: '', tuteur: { nom: '', fonction: '', email: '', telephone: '' } };
@@ -84,6 +85,7 @@ export default function SaisieConvention() {
     try {
       if (id) await modifierConvention(id, prepare.corps);
       else await creerConvention(prepare.corps);
+      laisserMessage('monStage', t('app.convention.merci'));
       router.back();
     } catch (erreur) {
       setEtat({ envoi: false, cle: cleEchecConvention(erreur) === 'horsLigne' ? 'horsLigne' : 'enregistrementErreur', chargement: false });

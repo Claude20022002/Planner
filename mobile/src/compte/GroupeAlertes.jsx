@@ -1,11 +1,11 @@
 // Rôle : groupe Alertes du Compte. Si le téléphone les refuse, l'écran le dit et ouvre ses réglages (G10-3).
 import { useEffect, useState } from 'react';
-import { AppState, Linking, Switch, Text, View } from 'react-native';
+import { AppState, Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { desinscrireDesNotifications, etatAutorisation, inscrireAuxNotifications, notificationsActives, pushActive } from '../push';
-import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import LigneBascule from './LigneBascule';
 
 const lireEtat = async () => ({ inscrit: await notificationsActives(), autorisation: await etatAutorisation().catch(() => null) });
 
@@ -21,7 +21,6 @@ export default function GroupeAlertes({ children }) {
 
 function ReglagePush() {
   const { t } = useTranslation();
-  const { couleurs } = useTheme();
   const [etat, setEtat] = useState({ inscrit: false, autorisation: null });
   const [occupe, setOccupe] = useState(false);
   const [echec, setEchec] = useState(false);
@@ -60,13 +59,7 @@ function ReglagePush() {
   return (
     <>
       <Text className="px-4 pt-3 font-texte text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.tableau.alertes')}</Text>
-      <View className="min-h-12 flex-row items-center gap-3 px-4 py-3">
-        <View className="flex-1">
-          <Text className="font-texte text-base text-lettre">{t('app.compte.notifications')}</Text>
-          <Text className="mt-1 font-texte text-sm text-lettre-attenuee">{t('app.compte.notificationsAide')}</Text>
-        </View>
-        <Switch value={etat.inscrit && !coupees} disabled={occupe} onValueChange={basculer} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={t('app.compte.notifications')} />
-      </View>
+      <LigneBascule titre={t('app.compte.notifications')} aide={t('app.compte.notificationsAide')} valeur={etat.inscrit && !coupees} onChanger={basculer} desactive={occupe} />
       {coupees ? (
         <View className="px-4 pb-2">
           <Text className="font-texte text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{t('app.compte.alertesCoupees')}</Text>
