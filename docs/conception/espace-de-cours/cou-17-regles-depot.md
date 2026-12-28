@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · demande du chef du 28 déc. 2026 |
-| Identifiant | COU-17, à confirmer par la coordination de VS Code |
+| Identifiant | COU-17, confirmé ; inscription demandée le 28 déc. |
 | Branche | `etude/cou-17-regles-depot` |
 | Rédigé par | Claude Code (Opus 5.6), le 2026-12-28 |
 | **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide COU-17 et MOB-26 ». Les neuf propositions du § 3 sont acceptées |
@@ -127,7 +127,7 @@ Les points cochés ne sont **pas enregistrés** : c'est un rappel, pas une preuv
 |---|---|---|---|
 | `shared/fonctions.js`, `backend/.env.example` | modifiés | interrupteur `REGLES_DEPOT_ACTIVES`, écrans et serveur, éteint au départ | |
 | `shared/devoirs/reglesDepot.js` | créé | familles de types, poids proposés, bornes : une seule liste pour les trois côtés | 60 |
-| `backend/migrations/<numéro à réserver>-regles-depot-devoirs.js` | créé | trois colonnes | 60 |
+| `backend/migrations/0138-regles-depot-devoirs.js` | créé | trois colonnes | 60 |
 | `backend/models/Devoir.js` | modifié | les trois colonnes | |
 | `backend/services/devoirs/reglesDepot.js` | créé | § 4.4 | 110 |
 | `backend/services/devoirs/fichiers.js`, `rendusFichier.js`, `reglesRetard.js` (en-tête du devoir) | modifiés | contrôle au dépôt, règles rendues à l'écran, règles du dernier devoir de la classe | |
@@ -140,7 +140,7 @@ Les points cochés ne sont **pas enregistrés** : c'est un rappel, pas une preuv
 
 ## 6. Données et migration
 
-Table `Devoirs`, module COU. Numéro **à réserver** auprès de la coordination après le « validé ».
+Table `Devoirs`, module COU. Migration **0138**, inscription demandée le 28 déc.
 
 | Colonne | Type | Vide |
 |---|---|---|
