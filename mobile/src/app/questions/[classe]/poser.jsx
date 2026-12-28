@@ -13,7 +13,8 @@ import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
-import { reussir } from '../../../ui/haptique';
+import { laisserMessage } from '../../../ui/messageLaisse';
+import { SAISIE } from '../../../ui/saisie';
 
 export default function PoserQuestion() {
   const router = useRouter();
@@ -64,8 +65,8 @@ export default function PoserQuestion() {
       }
       setEnvoi({ en_cours: true, message: '', ok: false });
       await poserQuestion(classe.idCours, classe.idGroupe, { titre, texte, reference_demande: reference.current.valeur });
-      reussir();
       setEnvoi({ en_cours: false, message: '', ok: true });
+      laisserMessage('questions', tx.poser.envoyee);
       router.back(); // la liste se relit au retour
     } catch (erreur) {
       const cle = cleErreur(erreur);
@@ -97,8 +98,8 @@ export default function PoserQuestion() {
           placeholder={placeholderLibelle}
           placeholderTextColor={couleurs.lettreAttenuee}
           editable={!envoi.en_cours}
-          className={`rounded-petit border bg-cellule px-4 py-3 text-lettre font-texte text-base ${erreur ? 'border-annule' : 'border-bord'}`}
-          style={{ minHeight: lignes > 1 ? 180 : 48 }}
+          className={`rounded-petit border bg-cellule px-4 py-3 text-lettre font-texte ${lignes > 1 ? 'text-base' : ''} ${erreur ? 'border-annule' : 'border-bord'}`}
+          style={lignes > 1 ? { minHeight: 180 } : { ...SAISIE, minHeight: 48 }}
         />
         <View className="flex-row justify-between">
           {erreur ? <Text className="text-annule font-texte text-sm flex-1">{erreur}</Text> : <View className="flex-1" />}

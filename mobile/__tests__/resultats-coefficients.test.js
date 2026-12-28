@@ -6,6 +6,8 @@ import EcranResultats from '../src/app/etudes/resultats';
 import EcranResultat from '../src/app/etudes/resultat';
 import { lirePublications, vueDetail } from '../src/etudes/resultatsApi';
 
+// La feuille des choix charge le moteur d'animation, qui ne démarre pas hors d'un téléphone
+jest.mock('../src/verre/Defilement', () => require('../aides-test/feuille'));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 jest.setTimeout(60000);

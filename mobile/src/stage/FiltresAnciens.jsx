@@ -1,13 +1,14 @@
 // Rôle : feuille des filtres de l'annuaire (promotion, filière, secteur) ; le bouton dit combien de fiches attendent (G9-18).
 import { useEffect, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { chargerAnciens } from '../api/donnees';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import ChampTexte from '../formulaire/ChampTexte';
-import Choix from '../formulaire/Choix';
+import ListeChoix from '../formulaire/ListeChoix';
 import { annoncer } from '../ui/annoncer';
 import Appui from '../ui/Appui';
+import Defilement from '../verre/Defilement';
 import Feuille from '../verre/Feuille';
 
 const ATTENTE_MS = 400;
@@ -53,7 +54,7 @@ export default function FiltresAnciens({ filtres, filieres, appliquer, fermer })
 
   return (
     <Feuille titre={t('app.anciens.filtres')} fermer={fermer} clavier style={{ maxHeight: '88%' }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <Defilement contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
         <ChampTexte
           libelle={t('app.anciens.promotion')}
           aide={t('app.anciens.promotionAide')}
@@ -64,14 +65,14 @@ export default function FiltresAnciens({ filtres, filieres, appliquer, fermer })
           maxLength={4}
         />
         <ChampTexte libelle={t('app.anciens.secteur')} value={secteur} onChangeText={maj('secteur')} maxLength={100} returnKeyType="done" />
-        {filieres.length ? <Choix libelle={t('app.anciens.filiere')} options={options} valeur={filiere} onChoisir={maj('filiere')} /> : null}
+        {filieres.length ? <ListeChoix libelle={t('app.anciens.filiere')} options={options} valeur={filiere} onChoisir={maj('filiere')} /> : null}
         {promotion || filiere || secteur ? (
           <Appui onPress={() => { setBrouillon(SANS_FILTRE); setErreur(''); }} accessibilityRole="button" className="min-h-12 justify-center">
             <Text className="font-demi text-base text-lettre">{t('app.anciens.effacerFiltres')}</Text>
           </Appui>
         ) : null}
         <BoutonEnvoi titre={connu ? t('app.anciens.voir', { count: compte.total }) : t('app.anciens.voirResultats')} onPress={voir} classe="mb-2" />
-      </ScrollView>
+      </Defilement>
     </Feuille>
   );
 }

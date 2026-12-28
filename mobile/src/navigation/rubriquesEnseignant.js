@@ -1,19 +1,26 @@
-// Rôle : tuiles de la feuille Applications de l'enseignant (MOB-23, lots 1, 5 et 7a ; MOB-16 lot 6) : seulement les lots livrés, sans écran « bientôt ».
+// Rôle : tuiles de la feuille Applications de l'enseignant (MOB-23, lots 1 à 5 et 7a ; MOB-25, lot A) : seulement les lots livrés, sans écran « bientôt ».
 
-/** Lot 1 : Mes classes, Quiz et jeux, Bibliothèque ; lot 5 : Mes quiz et Formulaires ; lot 7a : Mes documents, dans Mon travail. Les lots suivants n'apparaissent pas. */
+/**
+ * Enseigner : Mes classes, Quiz, Mes projets ; Mon travail : Mon service, Stages encadrés, Mes documents ; Ressources : Bibliothèque.
+ * Les lots suivants n'apparaissent pas. Les sondages se créent dans une classe : ils n'ont plus de tuile.
+ */
 export const GROUPES_ENSEIGNANT = [
   {
     cle: 'enseigner',
     rubriques: [
       { cle: 'classes', chemin: '/classes' },
-      { cle: 'direct', chemin: '/direct' },
       { cle: 'quiz', chemin: '/quiz-enseignant' },
-      { cle: 'formulaires', chemin: '/formulaires' },
+      // MOB-23, lot 4 : ses projets de filière ; même tuile « Mes projets » que l'étudiant, écrans de l'enseignant
+      { cle: 'projets', chemin: '/projets-enseignant' },
     ],
   },
   {
     cle: 'travail',
-    rubriques: [{ cle: 'documents', chemin: '/documents' }],
+    rubriques: [
+      { cle: 'service', chemin: '/service' },
+      { cle: 'stages', chemin: '/stages-encadres' },
+      { cle: 'documents', chemin: '/documents' },
+    ],
   },
   {
     cle: 'ressources',

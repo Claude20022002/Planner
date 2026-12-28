@@ -1,18 +1,20 @@
 // Rôle : brouillon d'un quiz par l'IA du serveur (MOB-23 lot 5) : source (sujet, support d'une classe, fichier), nombre, difficulté, attente, puis la relecture.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
 import { lireIa } from '../../enseignant/quiz/api';
 import ChoixSource from '../../enseignant/quiz/ChoixSource';
 import { compte } from '../../enseignant/quiz/compte';
+import { classeSuivie } from '../../enseignant/quiz/donner';
 import { AttenteArretee, DIFFICULTES, NOMBRE_DEFAUT, SUJET, attendreGeneration, disponibilite, lancerSurSujet } from '../../enseignant/quiz/generation';
 import { lancerSurFichier, lancerSurSupport } from '../../enseignant/quiz/sourcesFichier';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
 import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -39,6 +41,7 @@ export default function GenererQuiz() {
   const { t, i18n } = useTranslation();
   const { couleurs } = useTheme();
   const router = useRouter();
+  const { groupe } = useLocalSearchParams();
   const [dispo, setDispo] = useState(null);
   const [lecture, setLecture] = useState(null);
   const [source, setSource] = useState('sujet');
@@ -67,7 +70,7 @@ export default function GenererQuiz() {
       const { id_questionnaire: idQuiz } =
         source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await lancerSurFichier(cible.fichier, reglages) : await lancerSurSujet({ sujet, ...reglages });
       await attendreGeneration(idQuiz, { signal: arret.current.signal });
-      router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz) } });
+      router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz), ...classeSuivie(groupe) } });
     } catch (e) {
       if (e instanceof AttenteArretee) {
         if (e.raison === 'delai') setMessage(t('app.quizProf.ia.delai'));
@@ -89,7 +92,7 @@ export default function GenererQuiz() {
         <ScrollView keyboardShouldPersistTaps="handled">
           <View className="gap-4 px-4 py-4">
             <ChampSource source={source} setSource={setSource} setCible={setCible} attente={attente} sujet={sujet} setSujet={setSujet} t={t} />
-            <Choix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
+            <ListeChoix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
             <Choix libelle={t('app.quizProf.ia.difficulte')} options={DIFFICULTES.map((d) => ({ id: d, nom: t(`app.quizProf.ia.difficultes.${d}`) }))} valeur={difficulte} onChoisir={setDifficulte} />
             <Text className="font-texte text-sm text-lettre-attenuee">{compte(t, 'app.quizProf.ia.restantes', dispo.restantes)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.quizProf.ia.rappel')}</Text>

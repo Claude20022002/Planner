@@ -51,7 +51,7 @@ export const prendreCheminGarde = () => {
 
 /** Enveloppe la pile : sans session, un écran hors liste va à la connexion ou à l’installation. */
 export function GardeSession({ children }) {
-  const { etat } = useAuth();
+  const { etat, depart } = useAuth();
   const chemin = usePathname();
   const router = useRouter();
   const { couleurs } = useTheme();
@@ -59,8 +59,9 @@ export function GardeSession({ children }) {
   const retourFait = useRef(false);
 
   useEffect(() => {
-    if (decision.garder) garderChemin(decision.garder);
-  }, [decision.garder]);
+    // Un départ voulu ne garde rien : le compte suivant arrive sur l'accueil, pas sur la page quittée
+    if (decision.garder && !depart) garderChemin(decision.garder);
+  }, [decision.garder, depart]);
 
   useEffect(() => {
     if (etat !== 'connecte' || retourFait.current) return undefined;

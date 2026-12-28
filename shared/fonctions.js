@@ -9,11 +9,12 @@
 export const DEVOIRS_ACTIFS = false;
 
 /**
- * Devoirs avec rendu de fichier (COU-02). Éteint : les écrans du lot b restent dans le code
- * mais ne s'affichent pas. Le serveur a son propre drapeau. Les allumer est un commit
- * à part, à la mise en service. Passer à true pour montrer les écrans.
+ * Devoirs avec rendu de fichier (COU-02), ouverts par décision du chef de projet, le 27 décembre 2026.
+ * Le serveur a son propre drapeau, la variable DEVOIRS_FICHIER_ACTIFS : les deux s'ouvrent ensemble,
+ * avec le stockage des fichiers (S3_*). Serveur fermé, les écrans disent que les devoirs sont
+ * indisponibles. Passer à false pour masquer les écrans.
  */
-export const DEVOIRS_FICHIER_ACTIFS = false;
+export const DEVOIRS_FICHIER_ACTIFS = true;
 
 /**
  * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,

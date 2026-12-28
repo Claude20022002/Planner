@@ -3,6 +3,7 @@
 export const fr = {
   projets: {
     titre: 'Mes projets',
+    groupes: { cours: 'Projets de vos cours', annuel: 'Projets de l’année' },
     annuel: 'Projet annuel : {{nom}}',
     prochainJalon: 'Prochain jalon : {{titre}}, {{date}}',
     aucunJalon: 'Aucun jalon à venir',
@@ -32,6 +33,7 @@ export const fr = {
     adresseAide: 'Saisissez une adresse qui commence par https://.',
     choisi: 'Fichier choisi : {{poids}}',
     poidsAvant: 'Poids du fichier : {{poids}}. Rien ne part tant que vous n’appuyez pas sur le bouton de dépôt.',
+    arrive: 'Votre rendu est arrivé.',
     deposeLe: 'Rendu déposé le {{date}}',
     horsLigneDepot: 'Vous êtes hors connexion. Le dépôt se fait en ligne.',
     formatsFichier: 'PDF, DOCX, PNG, JPEG ou WebP, 20 Mio au plus.',
@@ -62,6 +64,7 @@ export const fr = {
 export const en = {
   projets: {
     titre: 'My projects',
+    groupes: { cours: 'Projects for your courses', annuel: 'Projects for the year' },
     annuel: 'Annual project: {{nom}}',
     prochainJalon: 'Next milestone: {{titre}}, {{date}}',
     aucunJalon: 'No upcoming milestone',
@@ -91,6 +94,7 @@ export const en = {
     adresseAide: 'Enter an address that starts with https://.',
     choisi: 'File chosen: {{poids}}',
     poidsAvant: 'File size: {{poids}}. Nothing is sent until you tap the submit button.',
+    arrive: 'Your work has arrived.',
     deposeLe: 'Work submitted on {{date}}',
     horsLigneDepot: 'You’re offline. Submit when you’re back online.',
     formatsFichier: 'PDF, DOCX, PNG, JPEG or WebP, 20 MiB at most.',

@@ -1,12 +1,13 @@
 // Rôle : formulaire d'une annonce au groupe (MOB-16, lot 2), commun à l'onglet Annonces et à l'avis de retard : public confirmé avant l'envoi, champs requis, refus et réponse perdue sans perdre la saisie.
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { chargerAnnoncesClasse, ecrireAnnonceClasse, joindrePieceAnnonce, phrasePlafond } from './annonces';
 import { retrouverPublication } from './cibles';
 import { choisirPieceAnnonce } from './choix';
 import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
+import Interrupteur from '../formulaire/Interrupteur';
 import Appui from '../ui/Appui';
 import ErreurAction from '../ui/ErreurAction';
 import { annoncer } from '../ui/annoncer';
@@ -58,7 +59,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       else if (erreur?.statut === 403) echouer(t('app.classes.refusGroupe'));
       else if (reponsePerdue(erreur)) {
         // Avant toute nouvelle tentative : l'annonce est peut-être partie
-        const retrouvee = await chargerAnnoncesClasse(nomGroupe).then((liste) => retrouverPublication(liste, { titre: propres.titre, nomGroupe }), () => null);
+        const retrouvee = await chargerAnnoncesClasse().then((liste) => retrouverPublication(liste, { titre: propres.titre, nomGroupe }), () => null);
         if (retrouvee) {
           setEnvoi(false);
           return onPubliee?.();
@@ -101,10 +102,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       />
       {options ? (
         <>
-          <View className="min-h-12 flex-row items-center justify-between">
-            <Text className="font-texte text-base text-lettre">{t('app.classes.courriel')}</Text>
-            <Switch value={courriel} onValueChange={setCourriel} accessibilityLabel={t('app.classes.courriel')} />
-          </View>
+          <Interrupteur libelle={t('app.classes.courriel')} valeur={courriel} onChanger={setCourriel} />
           <Appui onPress={async () => setPiece(await choisirPieceAnnonce())} accessibilityRole="button" accessibilityLabel={t('app.classes.piece')} className="min-h-12 justify-center">
             <Text className="font-texte text-base text-lettre">{piece?.nom || t('app.classes.piece')}</Text>
           </Appui>

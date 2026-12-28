@@ -1,4 +1,4 @@
-// Rôle : données pures de « Mes cours et supports » : une carte par cours, bloc de la Bibliothèque, Flux, « Nouveau » (conception mob-ab-c-cours-et-supports, § 4).
+// Rôle : données pures de « Mes cours et supports » : une carte par cours, tri par prochaine séance, sections, bloc de la Bibliothèque, Flux, « Nouveau » (conceptions mob-ab-c-cours-et-supports, § 4, et mob-24-page-du-cours).
 import { fusionnerEnseignants, plusProcheSeance } from './ficheCours';
 
 /** Types de la Bibliothèque qui viennent dans le cours (Q2) ; « article » reste dans la Bibliothèque */
@@ -58,33 +58,21 @@ export const rangerParType = (documents) =>
 
 const VIDEO_LIEN = /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be|vimeo\.com)\/|\.(?:mp4|webm|mov)(?:[?#]|$)/i;
 
-const typeSupport = (support) => {
+/** documents, liens ou videos : l'icône et le format écrits sur la ligne */
+export const typeSupport = (support) => {
   const lien = support.type === 'lien';
   if (support.type_mime?.toLowerCase().startsWith('video/') || (lien && VIDEO_LIEN.test(support.url ?? ''))) return 'videos';
   return lien ? 'liens' : 'documents';
 };
 
-/** Classe les supports publiés, en gardant leur section et leur classe d'origine. */
-export const rangerSupports = (espaces) => ['documents', 'liens', 'videos'].map((type) => ({
-  type,
-  espaces: espaces.map(({ classe, sections }) => ({
-    classe,
-    sections: sections.map((section) => ({
-      ...section,
-      supports: section.supports.filter((support) => typeSupport(support) === type),
-    })).filter((section) => section.supports.length),
-  })).filter((espace) => espace.sections.length),
-})).filter((groupe) => groupe.espaces.length);
-
-/** Résumé des supports visibles. Le serveur donne leurs auteurs, pas les enseignants affectés. */
-export const resumerSupports = (copie) => {
-  const supports = (copie.espaces ?? []).flatMap((e) => e.sections.flatMap((s) => s.supports));
-  const auteurs = new Set();
-  for (const { auteur } of supports) {
-    const nom = [auteur?.prenom, auteur?.nom].filter(Boolean).join(' ').trim();
-    if (nom) auteurs.add(nom);
-  }
-  return { nombre: supports.length + (copie.documents?.length ?? 0), auteurs: [...auteurs] };
+/** Les cours qui ont une séance à venir, de la plus proche à la plus lointaine, puis les autres (MOB-24, § 4.1) */
+export const classerParSeance = (cours, jour) => {
+  const aVenir = (c) => Boolean(c.prochaine_seance?.date >= jour);
+  const cle = (c) => `${c.prochaine_seance.date} ${c.prochaine_seance.heure_debut}`;
+  return {
+    avec: (cours ?? []).filter(aVenir).sort((a, b) => cle(a).localeCompare(cle(b))),
+    sans: (cours ?? []).filter((c) => !aVenir(c)),
+  };
 };
 
 const date = (valeur) => {
@@ -125,6 +113,20 @@ export const derniereNouveaute = ({ espaces, documents, sondages }) => {
 
 /** « Nouveau » : quelque chose est arrivé après ma dernière visite. Jamais vu : pas de pastille (le premier passage sert de repère). */
 export const estNouveau = (nouveaute, vuLe) => Boolean(nouveaute && vuLe && date(nouveaute) > date(vuLe));
+
+/**
+ * Les sections du cours qui ont un support, toutes classes réunies : { id, titre, groupe, supports, nouveaux }.
+ * Chaque support porte `nouveau` ; le groupe n'est donné que si le cours réunit plusieurs classes.
+ */
+export const listerSections = (espaces, vuLe) => (espaces ?? []).flatMap(({ classe, sections }) => sections
+  .filter((s) => s.supports.length)
+  .map((s) => {
+    const supports = s.supports.map((x) => ({ ...x, nouveau: estNouveau(x.createdAt, vuLe) }));
+    return { id: s.id_section, titre: s.titre, groupe: espaces.length > 1 ? classe.nom_groupe : null, supports, nouveaux: supports.filter((x) => x.nouveau).length };
+  }));
+
+/** Nombre de supports arrivés depuis ma dernière visite */
+export const compterNouveaux = (espaces, vuLe) => listerSections(espaces, vuLe).reduce((total, s) => total + s.nouveaux, 0);
 
 /**
  * Les dates de visite après un chargement de la liste : un cours vu pour la première fois prend

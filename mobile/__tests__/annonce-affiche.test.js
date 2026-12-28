@@ -8,6 +8,7 @@ const mockRouteur = { back: jest.fn(), canGoBack: () => true, push: jest.fn(), r
 const mockCopie = { fichier: null };
 const mockReseau = { mode: 'auto' };
 
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {}, useReducedMotion: () => true }));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-router', () => ({ useRouter: () => mockRouteur, useLocalSearchParams: () => ({ id: '7' }) }));
 jest.mock('react-i18next', () => ({

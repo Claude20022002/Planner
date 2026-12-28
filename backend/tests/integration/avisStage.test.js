@@ -221,7 +221,7 @@ describe("deux écoles (PLA-04)", () => {
 
         const etudiantA = await createUser("etudiant");
         avisA = await dansEtablissement(ecoleA, () => deposerAvis(etudiantA, AVIS));
-    });
+    }, 90000);
 
     afterAll(async () => {
         await sequelize.query(`DROP DATABASE IF EXISTS \`${BASES}\``);

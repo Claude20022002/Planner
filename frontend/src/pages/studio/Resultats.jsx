@@ -2,31 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Chip, CircularProgress, LinearProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
-import { ArrowBack, Download, QrCode2, Refresh, WarningAmber } from '@mui/icons-material';
+import { ArrowBack, Download, EmojiEvents, PlayArrow, QrCode2, Refresh, WarningAmber } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import CopieDialog from '../../components/studio/resultats/CopieDialog';
+import Indicateur from '../../components/studio/resultats/Indicateur';
+import ResultatsDirect from '../../components/studio/resultats/ResultatsDirect';
 import SaisieCopieDialog from '../../components/studio/resultats/SaisieCopieDialog';
 import CodeAcces from '../../components/studio/editeur/CodeAcces';
 import { IconeType } from '../../components/studio/typesQuestion';
 import { studioAPI } from '../../services/studioApi';
 import { useToast } from '../../contexts/ToastContext';
+import { actionsDirect, estDirect } from '../../utils/passationDirect';
 
 /**
  * Résultats d'une passation : indicateurs (sur la meilleure copie de chaque étudiant), liste des
  * copies (ouvrir pour corriger à la main), analyse des questions (facilité, discrimination,
- * réponses choisies) pour repérer une question ambiguë ou fausse.
+ * réponses choisies) pour repérer une question ambiguë ou fausse. Un quiz en direct n'a pas de
+ * copies : ResultatsDirect montre la réussite de la classe, sans nom.
  */
-
-function Indicateur({ libelle, valeur }) {
-  return (
-    <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, minWidth: 0 }}>
-      <Typography variant="caption" color="text.secondary" component="p">
-        {libelle}
-      </Typography>
-      <Typography sx={{ fontSize: 28, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{valeur ?? '—'}</Typography>
-    </Paper>
-  );
-}
 
 const duree = (s) => (s === null ? '—' : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}`);
 
@@ -50,10 +43,11 @@ export default function Resultats() {
   if (erreur) return <DashboardLayout><Alert severity="error">{erreur}</Alert></DashboardLayout>;
   if (!r) return <DashboardLayout><CircularProgress aria-label={t('common.loading')} /></DashboardLayout>;
   const s = r.statistiques;
+  const direct = estDirect(r.session) ? actionsDirect(r.session) : null;
   const pct = (v) => (v === null || v === undefined ? null : `${v} %`);
 
-  return (
-    <DashboardLayout>
+  const entete = (
+    <>
       <Button startIcon={<ArrowBack />} onClick={() => navigate(`/studio-quiz/${r.session.id_questionnaire}?onglet=passations`)} sx={{ mb: 1 }}>
         {t('studio.passation.liste')}
       </Button>
@@ -63,12 +57,23 @@ export default function Resultats() {
             {t('studio.resultats.titre')} · {r.session.titre}
           </Typography>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}>
+            {direct && <Chip size="small" color="primary" variant="outlined" label={t('studio.direct.etiquette')} />}
             <Chip size="small" label={r.session.code} sx={{ fontWeight: 700, letterSpacing: '0.12em' }} />
             <Chip size="small" color={r.session.statut === 'ouverte' ? 'success' : 'default'} label={r.session.statut === 'ouverte' ? t('studio.passation.ouverte') : t('studio.passation.fermee')} />
           </Stack>
         </Box>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {r.session.statut === 'ouverte' && (
+          {direct?.reprendre && (
+            <Button variant="contained" startIcon={<PlayArrow />} onClick={() => navigate(`/studio-quiz/direct/${id}`)}>
+              {t('studio.direct.reprendre')}
+            </Button>
+          )}
+          {direct?.classement && (
+            <Button variant="outlined" startIcon={<EmojiEvents />} onClick={() => navigate(`/studio-quiz/direct/${id}`)}>
+              {t('studio.direct.classement')}
+            </Button>
+          )}
+          {(direct ? direct.code : r.session.statut === 'ouverte') && (
             <Button startIcon={<QrCode2 />} onClick={() => setQr((v) => !v)}>
               {t('studio.passation.qr')}
             </Button>
@@ -76,14 +81,16 @@ export default function Resultats() {
           <Button startIcon={<Refresh />} onClick={charger}>
             {t('studio.resultats.actualiser')}
           </Button>
-          {r.session.id_groupe && (
+          {!direct && r.session.id_groupe && (
             <Button variant="outlined" onClick={() => setSaisie(true)}>
               {t('studio.resultats.saisirCopie')}
             </Button>
           )}
-          <Button variant="contained" startIcon={<Download />} onClick={() => studioAPI.resultatsCsv(id, r.session.code).catch((e) => toast.error(e.message))}>
-            {t('studio.resultats.exporter')}
-          </Button>
+          {!direct && (
+            <Button variant="contained" startIcon={<Download />} onClick={() => studioAPI.resultatsCsv(id, r.session.code).catch((e) => toast.error(e.message))}>
+              {t('studio.resultats.exporter')}
+            </Button>
+          )}
         </Stack>
       </Stack>
       {qr && (
@@ -91,7 +98,20 @@ export default function Resultats() {
           <CodeAcces code={r.session.code} titre={r.session.titre} />
         </Paper>
       )}
+    </>
+  );
 
+  if (direct) {
+    return (
+      <DashboardLayout>
+        {entete}
+        <ResultatsDirect resultats={r} />
+      </DashboardLayout>
+    );
+  }
+  return (
+    <DashboardLayout>
+      {entete}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, 1fr)' }, gap: 1.5, mb: 3 }}>
         <Indicateur libelle={t('studio.resultats.copies')} valeur={s.copies} />
         <Indicateur libelle={t('studio.resultats.moyenne')} valeur={pct(s.moyenne)} />

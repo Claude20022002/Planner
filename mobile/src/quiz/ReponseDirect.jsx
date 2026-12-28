@@ -8,6 +8,7 @@ import { basculer, deplacer, estBonChoix } from './direct';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import { SAISIE } from '../ui/saisie';
 
 const CHOIX = 'min-h-14 flex-row items-center gap-2 rounded-petit border-2 bg-cellule px-4 py-2';
 
@@ -69,7 +70,8 @@ export default function ReponseDirect({ question, valeur, onChange, desactive = 
               maxLength={200}
               placeholder={t(numerique ? 'app.direct.nombre' : 'app.direct.reponse')}
               placeholderTextColor={couleurs.lettreAttenuee}
-              className="min-h-12 flex-1 rounded-commande border border-filet px-3 font-texte text-base text-lettre"
+              className="min-h-12 flex-1 rounded-commande border border-filet px-3 font-texte text-lettre"
+              style={SAISIE}
               accessibilityLabel={t(numerique ? 'app.direct.nombre' : 'app.direct.reponse')}
             />
             {numerique && question.unite ? <Text className="font-texte text-base text-lettre">{question.unite}</Text> : null}

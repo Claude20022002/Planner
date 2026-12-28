@@ -4,8 +4,8 @@ import { Alert, Box, Button, Checkbox, FormControlLabel, Paper, TextField, Typog
 import { useTranslation } from 'react-i18next';
 import { ecrireMaFiche, lireMaFiche } from '../../services/ficheEnseignantApi';
 import ApercuFiche from './ApercuFiche';
-import CvFiche from './CvFiche';
-import { LIMITES, cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from './ficheEnseignant';
+import CvFiche from './CvFiche.jsx';
+import { LIMITES, cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from './ficheEnseignant.js';
 
 const champSx = { minHeight: 44 };
 

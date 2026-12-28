@@ -1,5 +1,7 @@
 /* eslint-disable max-lines -- fichier de traductions, long par nature */
 /** Textes du Studio quiz (français), fusionnés sous la clé « studio » par i18n/index.js. */
+import textesDirect from './studio.direct.js';
+
 const studio = {
   types: {
     choix_unique: { nom: 'Choix unique', aide: 'Une seule bonne réponse parmi plusieurs options.' },
@@ -26,7 +28,7 @@ const studio = {
     ignorees_other: '{{count}} questions n’ont pas pu être reprises (sondages ou diapositives).',
   },
   banque: {
-    titre: 'Mes quiz',
+    titre: 'Quiz',
     sousTitre: 'Votre banque de quiz : créez-les à la main ou avec l’IA, puis diffusez-les à vos étudiants avec un code ou un QR code.',
     creer: 'Créer un quiz',
     recherche: 'Rechercher un quiz',
@@ -113,7 +115,7 @@ const studio = {
     indisponible: 'Pas encore activé pour l’école',
   },
   editeur: {
-    retour: 'Mes quiz',
+    retour: 'Retour aux quiz',
     onglets: { questions: 'Questions', reglages: 'Réglages', passations: 'Diffusions' },
     apercu: 'Aperçu',
     apercuAide: 'Passer le quiz comme un étudiant, sans que cela compte.',
@@ -391,6 +393,7 @@ const studio = {
     aucunEleveSaisie: 'Tous les élèves de la classe ont déjà une copie, ou aucun n’est inscrit.',
     saisieEnseignant: 'Saisie par l’enseignant',
   },
+  direct: textesDirect.fr,
   joueur: {
     rejoindreTitre: 'Rejoindre un quiz ou un jeu',
     rejoindreAide: 'Saisissez le code que votre enseignant affiche au tableau, ou scannez son QR code.',

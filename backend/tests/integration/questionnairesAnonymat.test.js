@@ -125,10 +125,7 @@ test("l'anonymat d'un questionnaire déjà rempli ne change plus", async () => {
     expect(r.status).toBe(409);
 });
 
-/**
- * E3. La garde vient de QJE-19, lot 1a (services/studio/participations.js), qui fusionne avant 14c ;
- * il restera à y compter les réponses anonymes. D'ici là, ce test échoue, et 14c ne fusionne pas.
- */
+/** E3. La garde vient de QJE-19, lot 1a (services/studio/participations.js) : elle compte aussi les réponses anonymes. */
 test("supprimer une passation ou un questionnaire anonyme déjà rempli est refusé, les réponses restent", async () => {
     const { id, q, session } = await ouvrirAnonyme();
     await envoyer(classe.etudiants[0], session, { [q]: "o1" });

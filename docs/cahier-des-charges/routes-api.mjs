@@ -30,6 +30,16 @@ const fichiers = fs.readdirSync(dossierRoutes).filter((f) => f.endsWith('.js')).
 const chargeurs = [path.join(backend, 'app.js'), ...fichiers.map((f) => path.join(dossierRoutes, f))]
   .map((f) => ({ f, code: sansCommentaires(lire(f)) }));
 
+// Le chemin que app.js passe à app.use() pour le routeur importé de routes/<fichier>, s'il y en a un.
+// Sert quand le fichier ne dit son préfixe ni en tête ni dans une constante (1.4.1, point F5).
+function montageDansApp(fichier) {
+  const app = chargeurs[0].code;
+  const base = fichier.replace(/\.js$/, '');
+  const nom = app.match(new RegExp(`import\\s+(\\w+)[^;]*?from\\s+["']\\./routes/${base}\\.js["']`))?.[1];
+  if (!nom) return '';
+  return app.match(new RegExp(`app\\.use\\(\\s*["'](\\/api[^"']*)["']\\s*,[^)]*\\b${nom}\\b`))?.[1] ?? '';
+}
+
 // Le premier bloc de commentaire du fichier, en une ligne
 function commentaireDeTete(texte) {
   const bloc = texte.match(/^\s*(?:\/\*\*?([\s\S]*?)\*\/|((?:\s*\/\/.*\n)+))/);
@@ -51,7 +61,7 @@ for (const f of fichiers) {
     if (a) { compte[a[1]]++; compte.n++; }
   }
   const prefixe = tete.match(/\/api[\w\-/:.]*/)?.[0]
-    ?? texte.match(/export const MONTAGE\w*\s*=\s*["'](\/api[^"']*)["']/)?.[1] ?? '';
+    ?? texte.match(/export const MONTAGE\w*\s*=\s*["'](\/api[^"']*)["']/)?.[1] ?? montageDansApp(f);
   const phrase = (tete.replace(/^Rôle\s*:\s*routes?[^:]*?\([^)]*\)\s*:\s*/i, '').replace(/^Rôle\s*:\s*/i, '') || '—')
     .replace(/\|/g, '/');
   const role = phrase.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[0];
@@ -68,6 +78,10 @@ for (const l of lignes) {
   if (parent) l.prefixe = parent.prefixe;
 }
 
+// Contrôle : un fichier monté a toujours un préfixe, sinon la table serait fausse
+const sansPrefixe = lignes.filter((l) => l.monte && !l.prefixe).map((l) => l.f);
+if (sansPrefixe.length) throw new Error(`Fichiers montés sans préfixe trouvé : ${sansPrefixe.join(', ')}`);
+
 lignes.sort((a, b) => (a.prefixe || '~').localeCompare(b.prefixe || '~') || a.f.localeCompare(b.f));
 const parVerbe = (c) => VERBES.filter((v) => c[v] > 0).map((v) => `${c[v]} ${v.toUpperCase()}`).join(', ') || '—';
 const cel = (l) => [
@@ -78,9 +92,12 @@ const sortie = [
   '<!-- Produit par routes-api.mjs d\'après backend/routes/ : ne pas modifier à la main. -->',
   '',
   '| Préfixe | Routes | Par verbe | Rôle (fichier) |',
-  '|---|---:|---|---|',
+  // Largeurs relatives (tirets lus par cdc.lua) : la dernière colonne doit tenir les noms de fichiers longs
+  `|${'-'.repeat(24)}|${'-'.repeat(8)}:|${'-'.repeat(22)}|${'-'.repeat(46)}|`,
   ...lignes.map((l) => `| ${cel(l).join(' | ')} |`),
   `| **Total des routes montées** | **${total.n}** | ${parVerbe(total)} | ${lignes.filter((l) => l.monte).length} fichiers montés sur ${lignes.length} |`,
+  '',
+  "Table: Les routes de l'API, par fichier de routes : préfixe, nombre, verbes et rôle.",
   '',
 ].join('\n');
 fs.writeFileSync(path.join(dossier, 'routes-api.md'), sortie);

@@ -1,5 +1,7 @@
 /* eslint-disable max-lines -- fichier de traductions, long par nature */
 /** Quiz Studio texts (English), merged under the "studio" key by i18n/index.js. */
+import textesDirect from './studio.direct.js';
+
 const studio = {
   types: {
     choix_unique: { nom: 'Single choice', aide: 'One correct answer among several options.' },
@@ -26,7 +28,7 @@ const studio = {
     ignorees_other: '{{count}} questions could not be carried over (polls or slides).',
   },
   banque: {
-    titre: 'My quizzes',
+    titre: 'Quizzes',
     sousTitre: 'Your quiz bank: build them by hand or with AI, then open a session with a code for your students.',
     creer: 'Create a quiz',
     recherche: 'Search quizzes',
@@ -113,7 +115,7 @@ const studio = {
     indisponible: 'Not configured on this server',
   },
   editeur: {
-    retour: 'My quizzes',
+    retour: 'Back to quizzes',
     onglets: { questions: 'Questions', reglages: 'Settings', passations: 'Sessions' },
     apercu: 'Preview',
     apercuAide: 'Take the quiz as a student, without it counting.',
@@ -391,6 +393,7 @@ const studio = {
     aucunEleveSaisie: 'Every student in the class already has an attempt, or none are enrolled.',
     saisieEnseignant: 'Entered by teacher',
   },
+  direct: textesDirect.en,
   joueur: {
     rejoindreTitre: 'Join a quiz or a game',
     rejoindreAide: 'Enter the code your teacher shows on the board, or scan its QR code.',

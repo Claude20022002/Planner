@@ -1,4 +1,4 @@
-// Rôle : les formulaires d'une classe (MOB-23 lot 5, sondages EC-9) : nouveau formulaire, statistiques de chacun, clôture.
+// Rôle : les sondages d'une classe (MOB-23 lot 5, EC-9) : nouveau sondage, statistiques de chacun, clôture.
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -12,6 +12,7 @@ import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import confirmer from '../../ui/confirmer';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import { couleursRoue } from '../../ui/rafraichir';
@@ -32,6 +33,7 @@ export default function FormulairesClasse() {
   const [nouveau, setNouveau] = useState(false);
   const [occupe, setOccupe] = useState(null);
   const [refus, setRefus] = useState('');
+  const [recu, setRecu] = useState('');
   const [rafraichit, setRafraichit] = useState(false);
 
   const charger = useCallback(() => {
@@ -79,7 +81,7 @@ export default function FormulairesClasse() {
           {!etat.actif ? <Text className="px-4 pt-4 font-texte text-base text-lettre">{t('app.formulairesProf.fermes')}</Text> : null}
           {etat.actif && !etat.gere ? <Text className="px-4 pt-4 font-texte text-base text-lettre">{t('app.formulairesProf.nonGeree')}</Text> : null}
           {peutEcrire && !nouveau ? (
-            <Appui onPress={() => setNouveau(true)} accessibilityRole="button" className="mx-4 my-3 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+            <Appui onPress={() => { setRecu(''); setNouveau(true); }} accessibilityRole="button" className="mx-4 my-3 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
               <Text className="font-demi text-base text-sur-accent">{t('app.formulairesProf.nouveau')}</Text>
             </Appui>
           ) : null}
@@ -90,10 +92,12 @@ export default function FormulairesClasse() {
               onAnnuler={() => setNouveau(false)}
               onEnvoye={() => {
                 setNouveau(false);
+                setRecu(t('app.formulairesProf.envoye'));
                 charger();
               }}
             />
           ) : null}
+          <EnvoiReussi classe="px-4 pb-2">{recu}</EnvoiReussi>
           {refus ? <Text className="px-4 pb-2 font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{refus}</Text> : null}
           {etat.actif && !etat.sondages.length && !nouveau ? <EtatLecture etat="vide" phrase={t('app.formulairesProf.aucun')} /> : null}
           {etat.sondages.map((s) => (

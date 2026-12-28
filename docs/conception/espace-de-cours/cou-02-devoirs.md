@@ -174,6 +174,8 @@ Le filtre « sans objet » de l'écran étudiant : la page montre un seul devoir
 
 Les deux drapeaux restent éteints. `DEVOIRS_FICHIER_ACTIFS` du site (`shared/fonctions.js`) et la variable du serveur ne passent pas à `true` ici. Les allumer est une décision du chef, à la mise en service : un commit d'une ligne à part, pas dans ce lot.
 
+**Mise en service décidée par le chef le 27 déc. 2026**, branche `feat/cou-02-ouvrir-devoirs` : le drapeau partagé passe à `true`, les deux modèles d'environnement portent la variable du serveur. Le chef fusionne lui-même, et pose `DEVOIRS_FICHIER_ACTIFS=true` au déploiement.
+
 #### Notifications
 
 À la création, une notification « Nouveau devoir » par étudiant visé, une seule. À la première note, une notification « Devoir corrigé » pour cet étudiant, une seule : changer la note ensuite n'en renvoie pas. Mêmes titres que les devoirs-quiz (`services/quiz/devoirs.js`, `creerNotificationsMultiples`). Le lien ouvre `/jeux/devoirs-fichier/:id`.
@@ -302,3 +304,36 @@ Retour arrière : flag `false` ; domaine MinIO inutilisé.
 - Antivirus produit.
 - COU-03 commentaires, COU-06 export.
 - `suivi.md` / `decisions.md` (coordinateur).
+
+## 12. Avenant du 27 décembre : suivi des rendus et règle de retard
+
+Demande du chef, le 27 décembre, après l'essai sur son iPhone : « Il faut que le prof voie le nombre d'étudiants qui déposent, mettre des conditions ou une règle en cas de dépôt tardif, et l'étudiant doit savoir quand un rapport ou devoir est remis, sinon en retard. »
+
+### 12.1 Lot 1 : le suivi (sans migration ni donnée nouvelle)
+
+Visé par la coordination de Cursor, par délégation, dans la direction donnée par le chef.
+
+- **Enseignant.** Chaque devoir de la classe dit « 3 copies rendues sur 22, dont 1 en retard ». La fiche du devoir porte le même compte, puis, pour chaque étudiant, le moment de la remise : « Rendu le 26 déc., 14 h, à temps » ou « en retard de 2 jours ».
+- **Étudiant.** Son devoir dit toujours où il en est : à rendre avant telle date ; en retard, avec ce qui reste possible ; rendu à temps ; rendu en retard, et de combien. Après la date limite, l'écran prévient qu'un remplacement sera marqué en retard. Le bouton devient « Remplacer ma copie » une fois la copie arrivée. Le commentaire de l'enseignant s'affiche avec la note.
+- **Serveur.** La liste de l'enseignant ajoute `retards`, le nombre de copies en retard. L'heure du serveur fait foi, comme aujourd'hui.
+
+### 12.2 Lot 2 : la règle de retard (migration 0136 ; plan et migration validés par le chef le 27 décembre)
+
+Aujourd'hui, une copie tardive est toujours acceptée et marquée en retard (question 5). L'enseignant pourrait choisir la règle en donnant le devoir.
+
+| N° | Question | Proposition | Réponse du chef | Bloque |
+|---|---|---|---|---|
+| 20 | Quelles règles ? | Trois choix : **accepter en retard**, marqué (par défaut, comme aujourd'hui) ; **accepter jusqu'à une seconde date**, marqué, puis fermé ; **fermer à la date limite**. | **oui, comme proposé (27 déc.)** | oui |
+| 21 | Une pénalité sur la note ? | **Aucun retrait automatique.** L'enseignant voit le retard à côté de la copie et décide de la note. | **oui, comme proposé (27 déc.)** | oui |
+| 22 | Changer la règle ou la date après la publication ? | Oui, **pour donner plus de temps seulement**. Les étudiants reçoivent une notification. | **oui, comme proposé (27 déc.)** | oui |
+| 23 | Un délai pour un seul étudiant (malade, panne) ? | Oui, depuis sa ligne dans la fiche du devoir : « Accorder un délai », avec une date. Sans motif écrit : c'est une donnée personnelle dont on n'a pas besoin. | **oui, comme proposé (27 déc.)** | oui |
+| 24 | Un envoi commencé avant la fermeture et arrivé après ? | **Cinq minutes de tolérance** à la fermeture, pour une connexion lente. La copie reste marquée en retard. | **oui, comme proposé (27 déc.)** | non |
+
+- **Écran de l'enseignant** : sous la date limite, « Après la date limite », trois choix ; la seconde date ne paraît que pour le deuxième.
+- **Écran de l'étudiant** : la règle est écrite avant l'échéance (« Dépôt possible jusqu'au 6 janv., marqué en retard » ou « Aucun dépôt après cette date »). Fermé, le bouton disparaît et l'écran dit pourquoi.
+- **Données** : sur `Devoirs`, `regle_retard` (`accepter`, `delai`, `fermer`, défaut `accepter`) et `date_fermeture` (nulle) ; une table des délais accordés (devoir, étudiant, date). Les devoirs existants gardent la règle d'aujourd'hui. Migration **0136**, réversible tant qu'aucune règle ni aucun délai n'est posé.
+- **Serveur** : le contrôle se fait au dépôt, avant de ranger le fichier ; un refus répond 409 avec le code `DEPOT_FERME`. Le délai accordé se supprime avec le compte de l'étudiant.
+- **Site** : même choix dans le formulaire du devoir et même refus côté étudiant. « Donner plus de temps » et « Accorder un délai » sont au téléphone seulement ; le site montre la règle et les nouvelles dates.
+- **Tests** : les trois règles avant, pendant et après ; la tolérance ; un délai accordé à un étudiant n'ouvre rien aux autres ; un étudiant ne lit pas le délai d'un autre ; un devoir d'avant la migration.
+- **Précisions** : un délai accordé devient la date limite de cet étudiant, sa copie n'est pas en retard jusque-là ; le dépôt ferme ensuite selon la règle du devoir. Quand l'enseignant donne plus de temps, une copie déjà déposée dans le nouveau délai n'est plus en retard. Une copie notée ne reçoit pas de délai. Les délais partent avec les fichiers à la purge de deux ans, et à l'anonymisation du compte.
+- **Routes** : `PUT /api/devoirs/:id/echeance` (`date_limite`, `regle_retard`, `date_fermeture`) et `PUT /api/devoirs/:id/delais/:idUser` (`jusqu_au`), droit `devoirs.ecrire`, enseignant de la classe seulement. Un étudiant hors de la classe répond 404.

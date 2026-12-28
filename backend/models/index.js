@@ -87,6 +87,7 @@ export const QuizResultat = resolveur("QuizResultat");
 export const Devoir = resolveur("Devoir");
 export const DevoirRendu = resolveur("DevoirRendu");
 export const FichierDevoir = resolveur("FichierDevoir");
+export const DelaiDevoir = resolveur("DelaiDevoir");
 export const AbonnementCalendrier = resolveur("AbonnementCalendrier");
 export const EnvoiEdt = resolveur("EnvoiEdt");
 export const PreparationAppel = resolveur("PreparationAppel");
