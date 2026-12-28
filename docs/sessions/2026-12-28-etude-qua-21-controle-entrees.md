@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6), session « Audit de sécurité » |
 | Chantier | QUA |
 | Dossier de travail | `..\travaux-planner\qua-21-controle-entrees` |
-| Dernier commit | `706517904` pour le plan, puis cette fiche |
+| Dernier commit | celui de cette fiche |
 
 ## Objectif de la session
 
@@ -31,7 +31,7 @@ Celles du § 3 du plan.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination, puis réponses et validation du chef.
+1. Réponses du chef aux trois questions, puis sa validation. La relecture de la coordination est intégrée : champs vidés, codes de refus, ordre des étapes.
 2. Étape 1 : le module et ses tests, sans toucher à une route.
 
 ## Commandes pour le chef de projet

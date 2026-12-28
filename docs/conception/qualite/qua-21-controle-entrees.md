@@ -102,7 +102,13 @@ router.put("/:id", authenticateToken, exigerDroit("exemple.ecrire"), modifierFic
 | `liste(type, { max })` | une liste, **maximum obligatoire** | une valeur seule, trop d'éléments, doublon si `unique` |
 | `objet({ … })` | un objet fermé, comme le corps | un champ non déclaré |
 
-Trois précisions : `.facultatif()` permet l'absence, `.ouNul()` permet `null`, et l'un n'entraîne pas l'autre. Un vide ou un `null` ne vaut jamais 0.
+Trois ouvertures, chacune écrite à part, et l'une n'entraîne pas l'autre :
+
+- `.facultatif()` : le champ peut manquer ;
+- `.ouNul()` : `null` est admis ;
+- `.ouVide()` : `""` est admis, pour un **texte seulement**, là où le vide veut dire « effacer ». Le service en fait un `null`, comme aujourd'hui. Un nombre, une date ou un choix n'ont pas cette ouverture : un vide ne vaut jamais 0.
+
+Un texte fait seulement d'espaces compte comme vide. La longueur se compte en caractères, sans les espaces du début et de la fin, comme le font déjà les services. Le texte transmis, lui, n'est pas changé.
 
 Dans l'adresse, tout arrive en texte. `identifiant`, `entier`, `booleen` et `date` y lisent leur écriture exacte, et **la valeur reste un texte**, comme aujourd'hui : les contrôleurs ne changent pas.
 
@@ -128,6 +134,7 @@ Une déclaration fausse arrête le serveur, donc les tests :
 
 - Dix violations au plus. La valeur reçue n'est **jamais** répétée, ni dans la réponse, ni dans le journal.
 - `regle` et `limite` permettent aux écrans de traduire (EP-16). Les trois langues ont une phrase par règle.
+- Des écrans installés reconnaissent un refus à son `code` et à son texte (la fiche de l'enseignant, par exemple). Une route ancienne garde donc les siens : `entrees({ … }, { code: "FICHE_ENSEIGNANT_INVALIDE", messages: { … } })`. Une route neuve n'en a pas besoin.
 - Tant que des écrans lisent encore `error` et `errors[0].message`, la réponse les porte aussi. Ils partent à la dernière étape.
 
 ### 4.5 Le passage, sans rien casser
@@ -141,7 +148,15 @@ Une route **neuve** est toujours en `refuser`. Une route **ancienne** passe d'ab
 
 **La note** : méthode, modèle de l'adresse et nom du champ, une seule fois par démarrage du serveur. Un nom de champ vient du client : il n'est écrit que s'il a la forme d'un nom (lettres, chiffres, `_`, 40 au plus), sinon « autre ». Deux cents notes au plus. Ni valeur, ni compte, ni adresse IP.
 
-Un champ que le contrôleur lit et que la déclaration oublie disparaîtrait. Deux parades : la déclaration se fait d'après ce que lit le contrôleur **et** ce qu'envoient le site et le téléphone, et les tests d'intégration de la route passent avant et après.
+**Avant de choisir un type sur une route ancienne**, l'auteur de la PR relève trois choses et les écrit dans la PR :
+
+1. ce que lit le contrôleur ou le service : un champ oublié dans la déclaration disparaîtrait ;
+2. ce qu'envoient le site **et** le téléphone, versions installées comprises : champs vides, `null`, nombres en texte ;
+3. ce qu'ils lisent d'un refus : code et texte.
+
+Un écart attendu s'écrit dans la déclaration (`.ouVide()`, `.ouNul()`), il ne se découvre pas en production. Les tests d'intégration de la route passent avant et après.
+
+**Le cas qui sert de modèle : la fiche de l'enseignant.** Le site et le téléphone envoient tous les champs à chaque fois, avec `""` pour ceux qui sont vidés. Chaque texte y est donc `.facultatif().ouNul().ouVide()`.
 
 ### 4.6 Le test de toutes les routes
 
@@ -151,7 +166,7 @@ Un champ que le contrôleur lit et que la déclaration oublie disparaîtrait. De
 2. l'ordre session, droit, entrées, portée est vérifié ;
 3. les routes pas encore passées au module sont dans une **liste figée**. Le test échoue si une route neuve y entre, si une route déjà déclarée y reste, ou si une entrée ne correspond à aucune route. La liste ne peut que rétrécir ;
 4. les routes en `observer` ont une date de fin. Passé cette date, le test le rappelle sans échouer : une CI ne doit pas dépendre du jour ;
-5. pour chaque déclaration, des refus sont **fabriqués** : champ en trop, mauvais type, liste à la place d'une valeur, `null`, vide, trop long, hors bornes, trop d'éléments. Sans base ni réseau, donc en quelques secondes.
+5. pour chaque déclaration, des refus sont **fabriqués** : champ en trop, mauvais type, liste à la place d'une valeur, trop long, hors bornes, trop d'éléments, et `null` ou vide là où la déclaration ne les admet pas. Sans base ni réseau, donc en quelques secondes.
 
 La liste figée dit « pas encore déclarée ici ». Elle ne dit rien du contrôle que la route fait déjà à sa façon.
 
@@ -206,6 +221,7 @@ Aucun pays supposé : pas de format de téléphone, de devise ni de fuseau écri
 
 - **Types** : pour chacun, valeurs acceptées, refusées et aux bornes ; texte avec accents, arabe et emoji (longueur comptée en caractères).
 - **Déclaration** : chaque refus au démarrage du § 4.3.
+- **Corps réels** : la fiche de l'enseignant, avec le corps que construit `corpsEnvoi` au site et au téléphone. Tous les champs vides, un seul vidé, tous remplis : accepté, et le champ vidé est effacé en base. Un corps réel de ce genre pour chaque route ancienne qui admet le vide.
 - **Copie** : un champ inconnu n'arrive jamais au contrôleur, dans les deux modes, `__proto__` et `constructor` compris.
 - **Réponse** : elle ne contient jamais la valeur reçue, vérifié avec une valeur reconnaissable ; le journal non plus.
 - **Toutes les routes** : § 4.6. Le test est d'abord prouvé sur de petites applications d'essai, comme `routes.declarees.test.js`.
@@ -216,24 +232,26 @@ Aucun pays supposé : pas de format de téléphone, de devise ni de fuseau écri
 
 Une étape, une PR, une relecture. Les effectifs sont à recompter à chaque étape.
 
+Les étapes sont écrites **dans l'ordre où elles se font**.
+
 | Étape | Contenu | Écritures | Taille |
 |---|---|---|---|
 | 0 | Ce plan, validé par le chef | — | — |
 | 1 | Le module, ses tests, le test de toutes les routes, la liste figée. **Aucune route changée** | 0 | M |
 | 2 | Connexion, comptes, étudiants, enseignants, appartenances | 44 | M |
-| 3 | Devoirs, passations, quiz, quiz en direct | 24 | M |
 | 4 | Cours, sondages, annonces, bibliothèque, activités, idées | 36 | M |
 | 5 | Stages : offres, conventions, suivi, remises, avis, anciens | 27 | M |
 | 6 | Séances, reports, imprévus, disponibilités, réservations, examens | 40 | M |
 | 7 a et b | Référentiel, calendrier, salles, campus, école, moteur, génération | 73 | deux M |
 | 8 | Présences, justificatifs, documents, jeux | 47 | M |
+| 3 | Devoirs, passations, quiz, quiz en direct | 24 | M |
 | 9 | Évaluations, projets, studio, assistant | 61 | M |
 | 10 | Routes montées à part dans `app.js` | 3 | S |
 | 11 a, b et c | Les lectures : filtres et pages (278 routes) | 0 | trois M |
 | 12 | Passage à `refuser` partout ; retrait de la liste figée, de `validationMiddleware.js` et des anciens champs d'erreur | 0 | M |
 
-- L'étape 1 peut commencer dès la validation : elle ne touche aucune route.
-- Les étapes 2 à 11 attendent que les PR ouvertes sur les mêmes fichiers soient fusionnées. La coordination fixe leur ordre.
+- L'étape 1 commence dès la validation : elle ne touche aucune route.
+- Aucune des étapes 2 à 11 ne commence avant la fusion des lots en cours sur les mêmes fichiers. L'étape 3 passe après l'étape 8, car plusieurs de ces lots changent les routes des devoirs et des quiz.
 - Dès l'étape 1 fusionnée, **toute route neuve utilise le module**. Les PR déjà ouvertes à ce moment entrent dans la liste figée.
 
 ## 10. Risques et retour arrière
@@ -242,6 +260,7 @@ Une étape, une PR, une relecture. Les effectifs sont à recompter à chaque ét
 |---|---|
 | un écran envoie un champ oublié dans la déclaration | `observer` d'abord ; relevé des envois du site et du téléphone dans chaque PR ; tests du module |
 | une ancienne application installée reçoit un refus | 30 jours en `observer`, et `refuser` seulement quand plus rien n'est noté |
+| un client installé envoie `""` ou `null` pour effacer | relevé du § 4.5 avant de choisir le type ; `.ouVide()` ou `.ouNul()` écrit dans la déclaration ; test avec le corps réel |
 | une limite trop courte bloque un vrai usage | limites prises sur les colonnes ; le message dit la limite |
 | deux contrôles en parallèle pendant des semaines | l'ancien contrôle d'une route est retiré dans la même PR que sa déclaration |
 | conflits avec les autres branches | une étape par module, après les PR ouvertes |
