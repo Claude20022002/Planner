@@ -21,9 +21,11 @@ Donner à un quiz en direct un historique et des résultats, et empêcher de l'e
 - `7ba75b36e` : `participations.js` (`compterParticipations`, `refuserSiParticipations`), les deux suppressions, leurs tests. QJE-14c s'appuie sur ce commit : une table de plus s'ajoute dans `COMPTES`.
 - `5b458ed54` : `resultatsDirect.js`, `listerSessions`, `resultatsSession`, les deux écrans du site, les textes en trois langues.
 
+- `cf049b942` (28 déc.) : fusion de `main` à `c003fa528`, sans conflit. `main` n'y change que les titres « Quiz » et le suivi du prof (`?suivi=1`), hors de l'historique.
+
 ## Vérifié
 
-Mis à jour le 27 décembre. La PR #710 est en brouillon ; la CI est entièrement verte à `c7efc1960`.
+Mis à jour le 28 décembre. La PR #710 est en brouillon ; la CI est entièrement verte à `c7efc1960`, avant la fusion de `main`.
 
 | Contrôle | Résultat |
 |---|---|
@@ -32,6 +34,7 @@ Mis à jour le 27 décembre. La PR #710 est en brouillon ; la CI est entièremen
 | Site (CI) | 586 sur 586, lint et compilation verts |
 | Parcours (CI) | 217 passés, 3 ignorés ; `quizDirect.spec.cjs` passe avec l'étape ajoutée, en français |
 | Régression, sur le poste | avec les anciens `sessions.js` et `questionnaires.js`, 13 tests unitaires sur 17 échouent |
+| Après la fusion de `main`, sur le poste | `participationsQuiz` et `resultatsDirect` 17 sur 17 ; `passationDirect.test.js` 7 sur 7 et cinq fichiers de tests des textes 12 sur 12 ; ESLint sans erreur (`backend` entier, `frontend/src`) ; neutralité verte |
 | Relecture par la coordination | aucun défaut bloquant ; `passationDirect.test.js` 7 sur 7 |
 
 ### Non vérifié
@@ -40,7 +43,7 @@ Mis à jour le 27 décembre. La PR #710 est en brouillon ; la CI est entièremen
 - Les 13 échecs n'ont pas été détaillés test par test, faute de mémoire.
 - Aucune vue à l'écran en français ni en arabe ; poids de la page et de la réponse pour 20 questions non mesurés.
 - Les textes arabes du bloc `studio.direct` ne sont pas relus. La coordination l'a demandé au chef.
-- La fusion de `main` n'est pas faite. Essai à blanc le 27 décembre sur `70321d09b` : aucun conflit.
+- Après la fusion de `main` : ni la CI, ni les tests MySQL, ni les parcours n'ont encore tourné.
 
 ## Écarts avec le plan
 
@@ -57,12 +60,13 @@ Mis à jour le 27 décembre. La PR #710 est en brouillon ; la CI est entièremen
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé et relu, CI verte (#710, brouillon) ; vue à l'écran et relecture de l'arabe attendues
+- Signalé : `frontend/src/i18n/studio.ar.js` passe de 288 à 318 lignes avec ce lot (avertissement ESLint, règle des 300 lignes). Proposition : sortir le bloc `direct` dans un fichier à part.
 - Signalé, hors du lot : `desactivation/regles.js` ne compte pas les réponses en direct ; `modifierSession` accepte de rouvrir un direct terminé ; ces deux écrans du site n'ont pas d'arabe hors du bloc `studio.direct`.
 - Jonctions à enlever avant `git worktree remove` : `backend\node_modules` et `frontend\node_modules`, vers `adm-01d-navigation`.
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal, fusionner `main`, puis relancer les tests ciblés. #710 fusionne avant #709 (QJE-14c), qui reprend `participations.js`.
+1. Pousser la fusion de `main` (coordination) et lire la CI. #710 fusionne avant #709 (QJE-14c), qui reprend `participations.js`.
 2. Au signal, vue à l'écran en français et en arabe, et poids pour 20 questions, à écrire dans la PR.
 3. Corriger les textes arabes d'après la relecture du chef.
 4. Le téléphone, après la fusion de MOB-25 lot A : un plan court d'abord.
@@ -84,7 +88,8 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-19-1a-historique-direct.md et cette fiche
 (docs/sessions/2026-12-26-feat-qje-19-1a-historique-direct.md).
 Fait : garde de suppression (7ba75b36e), historique et résultats (5b458ed54). PR #710 en brouillon, CI verte à c7efc1960.
-Reste : fusion de main au signal, vue à l'écran en français et en arabe, poids pour 20 questions, relecture de l'arabe.
+main fusionnée en local le 28 déc. (cf049b942), tests ciblés verts.
+Reste : CI après la fusion, vue à l'écran en français et en arabe, poids pour 20 questions, relecture de l'arabe.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
