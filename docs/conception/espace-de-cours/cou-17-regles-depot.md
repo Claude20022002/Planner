@@ -46,7 +46,7 @@ L'enseignant ne peut donc écrire ses exigences que dans la consigne, et personn
 | 3 | Imposer un nom de fichier ? | Non. Un nom imposé fait échouer des copies correctes. Le nom de l'étudiant est déjà à côté de sa copie. | | oui |
 | 4 | Accepter plusieurs fichiers par copie ? | Pas dans ce plan. Un fichier par copie est la décision de COU-02 (question 11) ; en accepter plusieurs change la copie, sa lecture et sa conservation : une fonction à part. | | oui |
 | 5 | Règles par devoir, ou réutilisables ? | **Par devoir, déjà remplies** avec celles du dernier devoir que l'enseignant a donné à la même classe. Il change ce qu'il veut. Pas d'écran de modèles à gérer. | | oui |
-| 6 | Changer une règle après la publication ? | Oui, **pour l'assouplir seulement**, comme pour le retard : ajouter un type, augmenter le poids, retirer un point. Une copie déjà déposée reste valable. | | oui |
+| 6 | Changer une règle après la publication ? | Oui, **pour l'assouplir seulement**, comme pour le retard : ajouter un type, augmenter le poids, retirer un point. Corriger les mots d'un point est permis (faute de frappe), en ajouter un ne l'est pas. Une copie déjà déposée reste valable. | | oui |
 | 7 | Une copie qui ne respecte pas une règle : refusée ou signalée ? | **Refusée** pour le type et le poids, avec la raison et ce qui est attendu. Un étudiant bloqué peut toujours rendre sur papier, et l'enseignant note sans fichier (COU-02). | | oui |
 | 8 | Site et téléphone ? | Les deux, enseignant et étudiant. | | non |
 | 9 | Les projets et les remises de stage suivent-ils les mêmes règles ? | Pas maintenant. Les projets ont déjà un type par jalon, les stages leurs dépôts. Le contrôle est écrit pour pouvoir leur servir plus tard. | | oui |
@@ -98,16 +98,26 @@ L'enseignant pressé n'ouvre pas la feuille. Dans la fiche d'un devoir publié, 
 - Le sélecteur du téléphone ne propose que les types acceptés.
 - Les points à vérifier sont des cases. Le bouton d'envoi dit ce qui manque tant qu'une case est vide.
 - Un refus dit ce qui était attendu : « Ce devoir accepte PDF ou Word. Votre fichier est une image. »
+- **Un refus ne prolonge pas le délai, et l'écran le dit.** Sous la raison, il écrit le temps qui reste, selon la règle de retard du devoir et le délai accordé à cet étudiant :
+
+| Situation au moment du refus | Ce que lit l'étudiant |
+|---|---|
+| Avant la date limite | « Rien n'a été déposé. Il vous reste 12 minutes pour rendre à temps. » |
+| Date limite passée, dépôt encore ouvert | « Rien n'a été déposé. Vous pouvez encore rendre jusqu'au 14 janv., 23 h 59 ; la copie sera marquée en retard. » |
+| Dépôt fermé entre-temps | « Rien n'a été déposé. Le dépôt est fermé. Parlez-en à votre enseignant. » |
+| Une copie était déjà déposée | « Votre copie précédente est gardée. », puis le temps qui reste pour la remplacer |
+
+L'heure vient du serveur, dans la réponse du refus, pas de l'horloge du téléphone. L'enseignant peut accorder un délai à cet étudiant, comme aujourd'hui. La tolérance de cinq minutes (COU-02, question 24) vaut aussi pour un second essai ; l'écran ne la promet pas.
 
 ### 4.4 Contrôle au dépôt
 
 `backend/services/devoirs/reglesDepot.js` (nouveau), calculs seuls, sans base :
 
 - `lireReglesDepot(donnees)` : vérifie et range les règles reçues ;
-- `resserre(avant, apres)` : vrai si un changement retire quelque chose, donc à refuser ;
+- `resserre(avant, apres)` : vrai si un changement retire un type, baisse le poids ou ajoute un point, donc à refuser ; des mots corrigés dans un point ne resserrent pas ;
 - `limitesDe(devoir)` : types et poids qui valent vraiment, croisés avec ceux de Planner.
 
-`verifierFichierDevoir` reçoit ces limites pour une copie. Le type retenu est celui du **contenu**, comme aujourd'hui. Refus : `400 TYPE_REFUSE` et `413 POIDS_REFUSE`.
+`verifierFichierDevoir` reçoit ces limites pour une copie. Le type retenu est celui du **contenu**, comme aujourd'hui. Refus : `400 TYPE_REFUSE` et `413 POIDS_REFUSE`, avec la date limite et la fermeture qui valent pour cet étudiant et l'heure du serveur.
 
 Les points cochés ne sont **pas enregistrés** : c'est un rappel, pas une preuve contre l'étudiant. Le serveur ne prétend donc pas les vérifier.
 
@@ -115,6 +125,7 @@ Les points cochés ne sont **pas enregistrés** : c'est un rappel, pas une preuv
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
+| `shared/fonctions.js`, `backend/.env.example` | modifiés | interrupteur `REGLES_DEPOT_ACTIVES`, écrans et serveur, éteint au départ | |
 | `shared/devoirs/reglesDepot.js` | créé | familles de types, poids proposés, bornes : une seule liste pour les trois côtés | 60 |
 | `backend/migrations/<numéro à réserver>-regles-depot-devoirs.js` | créé | trois colonnes | 60 |
 | `backend/models/Devoir.js` | modifié | les trois colonnes | |
@@ -171,8 +182,10 @@ Public servi d'abord : le supérieur.
 
 ## 8. Tests
 
-- **Règles** : vide égale aujourd'hui ; valeur inconnue refusée ; aucune famille refusée ; plus de cinq points ou texte trop long refusés ; ce qui resserre est refusé, ce qui assouplit passe.
+- **Règles** : vide égale aujourd'hui ; valeur inconnue refusée ; aucune famille refusée ; plus de cinq points ou texte trop long refusés ; un point corrigé après la publication accepté, un point ajouté refusé ; ce qui resserre est refusé, ce qui assouplit passe.
 - **Dépôt** : chaque famille acceptée et refusée d'après le contenu réel ; une image renommée en `.pdf` refusée ; juste sous et juste au-dessus du poids ; l'énoncé non soumis à la règle ; un remplacement refusé garde l'ancienne copie.
+- **Refus et délai** : le temps qui reste est juste avant la date limite, après elle et après la fermeture ; il suit le délai accordé à l'étudiant ; une copie précédente est gardée et l'écran le dit.
+- **Interrupteur** : éteint, aucune ligne chez l'enseignant et création refusée ; une règle déjà posée reste appliquée.
 - **Droits** : un autre enseignant ne change pas la règle ; un étudiant hors de la classe reçoit 404 ; deux écoles isolées.
 - **Écrans** : règles lues avant le bouton ; cases à cocher et ce qui manque ; préremplissage avec le dernier devoir de la même classe, jamais celui d'une autre ; français, anglais et arabe ; 320 px, texte à 200 %.
 - **Migration** : devoirs d'avant inchangés ; retour arrière refusé si une règle existe.
@@ -187,7 +200,7 @@ Public servi d'abord : le supérieur.
 ## 10. Risques et retour arrière
 
 - **Trop de règles bloquent des copies** : trois au plus, toutes facultatives, et la note sans fichier reste possible.
-- **Ancienne application** : elle ne montre pas les règles et reçoit le refus du serveur, avec sa phrase générale. Les règles ne sont proposées à l'enseignant qu'une fois l'application de l'étudiant publiée avec leur affichage.
+- **Ancienne application** : elle ne montre pas les règles et reçoit le refus du serveur, avec sa phrase générale. Un interrupteur d'installation, `REGLES_DEPOT_ACTIVES`, est **éteint au départ**. Comme `DEVOIRS_FICHIER_ACTIFS`, il est double : une constante partagée pour les écrans et une variable du serveur, ouvertes ensemble. Éteint : l'enseignant ne voit pas la ligne « Règles de dépôt » et le serveur refuse d'en créer. Le chef l'allume quand l'application qui affiche les règles est publiée. L'éteindre ensuite n'efface rien : les règles déjà posées restent lues et appliquées.
 - **Retour** : retirer les écrans laisse des colonnes vides ou ignorées, sans perte.
 
 ## 11. Hors périmètre
