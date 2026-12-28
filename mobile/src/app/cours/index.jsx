@@ -1,14 +1,17 @@
-// Rôle : « Mes cours » (MOB-24) : les cours par prochaine séance, puis ceux qui n'en ont pas ; sur le réseau et hors ligne.
+// Rôle : « Mes cours » (COU-16) : « À faire », puis les cours par prochaine séance, puis ceux qui n'en ont pas ; sur le réseau et hors ligne.
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ListChecks from 'lucide-react-native/icons/list-checks';
+import { classerAFaire } from '../../../../shared/cours/flux.js';
 import { aujourdhui } from '../../../../shared/dates.js';
 import CarteCours from '../../cours/CarteCours';
 import { direEcheance } from '../../cours/devoirsCours';
 import { classerParSeance } from '../../cours/donneesCours';
-import { direNouveaux, textesCours } from '../../cours/textes';
+import LigneCours, { Rond } from '../../cours/LigneCours';
+import { direAFaire, direNouveaux, textesCours } from '../../cours/textes';
 import { useListeCours } from '../../cours/useCours';
 import EtatsEcran from '../../etudes/EtatsEcran';
 import { useTheme } from '../../theme';
@@ -29,7 +32,7 @@ export default function MesCours() {
 
   const { avec, sans } = classerParSeance(cours, aujourdhui());
   // Une seule nouveauté par cours : l'échéance d'abord, puis les supports comptés, sinon « Nouveau » (un sondage)
-  const nouveaute = (c) => direEcheance(c, tx.aRendre, i18n.language) || direNouveaux(tx, supportsNouveaux?.[c.id_cours] ?? 0) || (nouveaux.has(c.id_cours) ? tx.nouveau : '');
+  const nouveaute = (c) => direEcheance(donnees.aFaire?.devoirs, c.id_cours, tx.aRendre, i18n.language) || direNouveaux(tx, supportsNouveaux?.[c.id_cours] ?? 0) || (nouveaux.has(c.id_cours) ? tx.nouveau : '');
 
   const ouvrir = (c) => router.push({ pathname: '/cours/[classe]', params: { classe: String(c.id_cours), nom: c.nom_cours, ligne: c.code_cours ?? '' } });
   const retour = <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
@@ -53,6 +56,11 @@ export default function MesCours() {
             </View>
           ) : null}
         </View>
+        {cours.length && donnees.aFaire?.actif ? (
+          <Groupe classe="mx-4 mb-4">
+            <LigneCours tete={<Rond icone={ListChecks} fort />} titre={tx.aFaire.titre} details={[donnees.aFaire.devoirs && direAFaire(tx, classerAFaire(donnees.aFaire.devoirs))]} aide={tx.aFaire.aide} onPress={() => router.push('/cours/a-faire')} />
+          </Groupe>
+        ) : null}
         <Groupe>
           {avec.map((c) => <CarteCours key={c.id_cours} cours={c} seance={c.prochaine_seance} nouveaute={nouveaute(c)} langue={i18n.language} onPress={() => ouvrir(c)} />)}
         </Groupe>

@@ -1,7 +1,8 @@
 /**
  * Parcours « espace de cours » (docs/archives/plans/espace-de-cours.md, lots E-3 et E-5) : l'enseignante
  * ouvre sa classe depuis Mes classes, dépose un fichier et ajoute un lien, en masque un ; un
- * étudiant de la classe retrouve le cours dans « Mes cours » et n'y voit que ce qui est publié.
+ * étudiant de la classe retrouve le cours dans « Mes cours » et n'y voit que ce qui est publié, dans le
+ * Flux et dans « Travaux et devoirs » (COU-16) ; l'onglet reste dans l'adresse.
  * La Bibliothèque est la fausse de fausseBibliotheque.mjs. PARCOURS_CAPTURES=<dossier> enregistre
  * des captures des écrans, pour la relecture visuelle.
  * UIX-03, vague 2 (page 2) : « Mes cours », côté étudiant, passe l'audit axe-core une fois chargée.
@@ -84,16 +85,40 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   const etu = await browser.newPage();
   await seConnecter(etu, { email: etudiants[0].email, motDePasse, role: "etudiant" });
   await etu.goto("/mes-cours");
-  await expect(etu.getByRole("button", { name: new RegExp(seance.cours) })).toBeVisible();
+  await expect(etu.getByRole("link", { name: new RegExp(seance.cours) })).toBeVisible();
   await expect(etu.locator("main .MuiSkeleton-root")).toHaveCount(0);
   await verifierAxe(etu);
-  await etu.getByRole("button", { name: new RegExp(seance.cours) }).click();
-  await expect(etu.getByText("Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
+  await etu.getByRole("link", { name: new RegExp(seance.cours) }).click();
+  await expect(etu.getByRole("tab", { name: "Flux", selected: true })).toBeVisible({ timeout: 20_000 });
+  await expect(etu.getByText("Support : Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByText("Le modèle OSI")).toBeVisible();
   await expect(etu.getByText("La directive NIS 2")).toHaveCount(0);
   await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
   await expect(etu.getByRole("button", { name: /Actions pour/ })).toHaveCount(0);
   await capturer(etu, "espace-etudiant");
+  await verifierAxe(etu);
+
+  // « Travaux et devoirs » : la section est un thème ; l'onglet survit au rechargement, au clavier aussi
+  await etu.getByRole("tab", { name: "Flux" }).focus();
+  await etu.keyboard.press("ArrowRight");
+  await etu.keyboard.press("Enter");
+  await expect(etu).toHaveURL(/[?]onglet=travaux$/);
+  await etu.reload();
+  await expect(etu.getByRole("tab", { name: "Travaux et devoirs", selected: true })).toBeVisible({ timeout: 20_000 });
+  await expect(etu.getByRole("heading", { name: "Général" })).toBeVisible();
+  await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
+  await verifierAxe(etu);
+  await capturer(etu, "espace-etudiant-travaux");
+
+  // 320 px : rien ne déborde, dans aucun des deux onglets (WCAG 1.4.10)
+  const taille = etu.viewportSize();
+  await etu.setViewportSize({ width: 320, height: 640 });
+  for (const onglet of ["Travaux et devoirs", "Flux"]) {
+    await etu.getByRole("tab", { name: onglet }).click();
+    await expect(etu.getByText("Chapitre 1 Introduction")).toBeVisible();
+    expect(await etu.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), onglet).toBe(true);
+  }
+  await etu.setViewportSize(taille);
 
   // Dates d'ouverture (lot EC-1) : le modèle OSI est programmé pour demain ; l'enseignante le voit
   // marqué « Ouvre le … », l'étudiant ne le voit plus jusqu'à ce que la date soit retirée

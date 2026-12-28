@@ -171,7 +171,7 @@ export default function Jeux() {
 
         {/* ── Mes quiz (créer, relire) : la zone quiz de l'enseignant, en haut (R-6) ── */}
         {accueil && <ZoneQuizEtDevoirs enseignant={enseignant} />}
-        {accueil && <ZoneDevoirsFichier enseignant={enseignant} />}
+        {accueil && enseignant && <ZoneDevoirsFichier />}
 
         {/* ── Jeux de mes modules ─────────────────────────────────────── */}
         {(enseignant || modules.length > 0) && (

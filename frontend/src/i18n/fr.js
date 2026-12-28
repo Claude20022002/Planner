@@ -579,9 +579,6 @@ const fr = {
       lienExpire: 'Ce lien a expiré. Cliquez de nouveau sur le document pour l’ouvrir.',
     },
     mesCours: 'Mes cours',
-    mesCoursAide: 'Les supports que vos enseignants partagent avec vos classes.',
-    aucunCours: 'Aucun support pour l’instant',
-    aucunCoursAide: 'Vos enseignants n’ont encore rien partagé avec vos classes. Les documents de toute l’école sont dans la Bibliothèque.',
     introuvable: 'Cette classe n’existe pas ou ne fait pas partie des vôtres.',
     general: 'Général',
     videEnseignant: 'Aucun support dans cette classe',
@@ -1122,12 +1119,20 @@ const fr = {
           "La correction d’un devoir est visible après la date limite."
         ]
       },
+      "etuAFaire": {
+        "titre": "Voir et rendre mes devoirs",
+        "etapes": [
+          "Ouvrez « Mes cours », puis « À faire » : les devoirs de tous vos cours y sont, en retard, à rendre et rendus.",
+          "Ouvrez un devoir pour lire les consignes et déposer votre copie.",
+          "La note et le commentaire de votre enseignant s’affichent au même endroit."
+        ]
+      },
       "etuCours": {
         "titre": "Retrouver les supports de mes cours",
         "etapes": [
-          "Ouvrez « Mes cours » : une carte par module que vous suivez.",
-          "Ouvrez un module : ses supports sont rangés en sections, et un document s’ouvre dans un nouvel onglet.",
-          "Sur le téléphone, ils sont en tête de l’onglet « Bibliothèque » de l’application."
+          "Ouvrez « Mes cours » : une ligne par cours que vous suivez.",
+          "Ouvrez un cours : « Flux » montre les dernières publications, « Travaux et devoirs » range les supports et les devoirs par thème.",
+          "Touchez un document pour le télécharger ; un lien s’ouvre dans un nouvel onglet."
         ],
         "note": "Vous ne voyez que ce que vos enseignants ont partagé avec vos classes. Les documents de toute l’école sont dans la Bibliothèque."
       },
