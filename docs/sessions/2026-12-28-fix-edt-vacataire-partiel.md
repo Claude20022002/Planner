@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6), session « Recettes du téléphone » |
 | Chantier | EDT |
 | Dossier de travail | `..\travaux-planner\edt-vacataire-partiel` |
-| Dernier commit | `4e17ef800` (code), puis cette fiche |
+| Dernier commit | `bdb6f77ee` (code, après relecture), puis cette fiche |
 
 ## Objectif de la session
 
@@ -21,10 +21,14 @@ Lot V1 bis de `docs/conception/emploi-du-temps/edt-voeux-enseignants.md` (branch
   - `timefold/vacataires.js` (fonctions pures) compte, pour chaque créneau, les dates libres et les compare à celles que demandent les séances de l'enseignant. Trop court : fermé si les autres créneaux suffisent, sinon ouvert avec un avertissement.
   - Même type d'avertissement qu'avant (`disponibilites_insuffisantes`, avec `partielles`) : ni catalogue ni contrat du moteur changés.
   - « Préparer le semestre » nomme ces vacataires avant toute génération (`preparationVacataires.js`). L'étape reste « en cours », son pourcentage ne baisse pas.
+- `bdb6f77ee`, après la relecture de la coordination :
+  - quand une séance reste sans place et qu'un créneau de son vacataire a été fermé, « À corriger » nomme l'enseignant et dit pourquoi ; rien si tout est placé ;
+  - « Préparer le semestre » ne lit plus la raison des indisponibilités ;
+  - `ajouterJours` passe dans `timefold/dates.js`, pour que la règle reste sans accès à la base (`contratGeneration.test.js` l'a montré).
 
 ## Vérifié
 
-- Sept fichiers de tests purs : 52 verts, dont 12 nouveaux. Sans la règle, 5 des 12 échouent.
+- Dix fichiers de tests purs : 70 verts, dont 14 nouveaux. Sans la règle, 5 des 12 premiers échouaient.
 - ESLint sur `services/generation`, `services/planning`, les deux tests touchés et les trois fichiers du site : 0 erreur. Neutralité bonne.
 - Reste à la CI : le nouveau test avec base dans `preparation.test.js` (écrit, **jamais lancé**), les autres tests avec base et les suites entières.
 - Aucune génération réelle lancée ; l'écran « Préparer le semestre » n'a pas été regardé.
@@ -35,13 +39,13 @@ Aucune en attente.
 
 ## État laissé
 
-- Vœux des enseignants, lot V1 bis → codé, à relire
-- `probleme.js` : 306 lignes sur cette branche, sous 300 une fois réunie avec `fix/edt-voeu-date`, qui en retire 12.
+- Vœux des enseignants, lot V1 bis → codé, corrigé après une première relecture
+- `probleme.js` : 307 lignes sur cette branche, sous 300 une fois réunie avec `fix/edt-voeu-date`, qui en retire 12.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture.
-2. Après la fusion de `fix/edt-voeu-date`, réunir main ici : un conflit attendu dans `probleme.js` (garder les deux règles, les vœux d'abord, la fermeture ensuite) et relancer les tests des deux lots.
+1. Après la fusion de `fix/edt-voeu-date`, réunir main ici : un conflit attendu dans `probleme.js` (garder les deux règles, les vœux d'abord, la fermeture ensuite) et relancer les tests des deux lots.
+2. Envoyer un seul SHA à la coordination, pour sa seconde relecture.
 3. PR et CI ; lire d'abord `preparation.test.js` et `generation.test.js`.
 
 ## Commandes pour le chef de projet
