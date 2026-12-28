@@ -4,6 +4,7 @@ import { Image, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ErreurConnexion, useAuth } from '../auth/AuthContext';
+import { identifiantPropre } from '../auth/regles';
 import { Bouton, Champ, ChampMotDePasse, EcranAcces, Lien, Message } from '../auth/Formulaire';
 import { adresseLogo, identiteEcole } from '../ecole';
 import LogoPlanner from '../intro/LogoPlanner';
@@ -55,15 +56,16 @@ export default function Connexion() {
   };
 
   const valider = () => {
+    const propre = identifiantPropre(identifiant);
     const vides = {
-      ...(identifiant.trim() ? {} : { identifiant: t('app.connexion.manqueIdentifiant') }),
+      ...(propre ? {} : { identifiant: t('app.connexion.manqueIdentifiant') }),
       ...(motDePasse ? {} : { motDePasse: t('app.connexion.manqueMotDePasse') }),
     };
     setManques(vides);
     if (Object.keys(vides).length) return setErreur('');
     return tenter(async () => {
       try {
-        const { defi: nouveau } = await connexion(identifiant.trim(), motDePasse);
+        const { defi: nouveau } = await connexion(propre, motDePasse);
         setMotDePasse('');
         if (nouveau) {
           setDefi(nouveau);
