@@ -135,10 +135,10 @@ const nomSeance = (a) => `${a.module}${a.type_seance ? ` (${a.type_seance})` : "
 
 /**
  * Ce qu'il faut corriger avant de relancer, chaque point avec son lien : enseignants à revoir,
- * enseignements sans enseignant ou sans classe, enseignements incomplets.
+ * enseignements sans enseignant ou sans classe, enseignements incomplets, vœux trop courts pour compter.
  * @returns {{ type: string, texte: string, lien: string }[]}
  */
-export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], ecartes = [] }) => {
+export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], ecartes = [], voeuxCourts = 0 }) => {
     const points = [];
     for (const a of avertissements) {
         if (a.type === "plafond_hebdomadaire") {
@@ -181,6 +181,13 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
             type: "creneaux_ecartes",
             texte: `${e.enseignant} : ${pluriel(e.modules.length, "module")} sans place (${e.modules.join(", ")}), et ${e.creneaux > 1 ? `${e.creneaux} de ses créneaux ont été écartés, car ils ne couvrent` : "un de ses créneaux a été écarté, car il ne couvre"} pas assez de dates de la période. Demandez-lui de ${e.creneaux > 1 ? "les" : "le"} prolonger.`,
             lien: `/gestion/enseignants?enseignant=${e.id_user}`,
+        });
+    }
+    if (voeuxCourts) {
+        points.push({
+            type: "voeux_courts",
+            texte: `${voeuxCourts} ${voeuxCourts > 1 ? "vœux d'enseignants couvrent" : "vœu d'enseignant couvre"} moins de la moitié de la période : la semaine type n'en tient pas compte.`,
+            lien: "/gestion/enseignants",
         });
     }
     return points;

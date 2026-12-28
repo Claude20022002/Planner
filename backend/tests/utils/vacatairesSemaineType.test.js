@@ -1,6 +1,7 @@
 import { analyserVacataire, creneauxEcartes, fermerCreneauxTropCourts } from "../../services/generation/timefold/vacataires.js";
 import { avertissementsAvantGeneration } from "../../services/generation/timefold/avertissements.js";
 import { aCorriger } from "../../services/generation/timefold/rapport.js";
+import { voeuxDeLaSemaineType } from "../../services/generation/timefold/voeux.js";
 
 // Vacataire disponible sur une partie de la période : ses créneaux trop courts ne prennent pas la semaine type
 
@@ -116,5 +117,25 @@ describe("créneau fermé et séance sans place", () => {
     test("tout est placé, ou la séance sans place est celle d'un autre : rien à dire", () => {
         expect(corriger({ enseignements: [{ id_enseignement: 1, complet: true, lecons_non_placees: 0 }] })).toEqual([]);
         expect(corriger({ leconsEnConflit: ["b", "occ-1"] })).toEqual([]);
+    });
+});
+
+describe("vœux datés, puis fermeture", () => {
+    test("un créneau de septembre préféré ne compte pas comme vœu et se ferme ; le vœu du créneau complet reste", () => {
+        const enseignants = [{ id_user: 10, statut: "vacataire" }];
+        const declarations = [dispo(1, SEPTEMBRE, { preference: "prefere" }), dispo(3, periode.date_fin, { preference: "eviter" })];
+        const { voeux, voeuxCourts } = voeuxDeLaSemaineType({ enseignants, declarations, creneaux, periode });
+        const lecons = [{ id: "a", enseignants: [10], regime: "initiale", longueur: 1 }];
+        const index = { a: { heures_prevues: 18, seances_par_semaine: 1, semaine_debut: null, semaine_fin: null } };
+        const retenus = fermerCreneauxTropCourts({ voeux, enseignants, lecons, index, occupations: [], creneaux, declarations, periode, debut });
+        const types = Object.fromEntries(retenus.voeux.map((v) => [v.creneauId, v.type]));
+        expect(types).toEqual({ 1: "INDISPONIBLE", 2: "INDISPONIBLE", 3: "EVITER", 4: "INDISPONIBLE" });
+        expect(retenus.voeux).toHaveLength(4);
+        expect([voeuxCourts, retenus.fermes.get(10)]).toEqual([1, 1]);
+    });
+
+    test("le rapport dit les deux, chacun une fois", () => {
+        const ecartes = [{ id_user: 10, enseignant: "Nadia Sefrioui", creneaux: 1, modules: ["Réseaux"] }];
+        expect(aCorriger({ ecartes, voeuxCourts: 1 }).map((p) => p.type)).toEqual(["creneaux_ecartes", "voeux_courts"]);
     });
 });
