@@ -28,7 +28,7 @@ Savoir ce qui sert, ce qui bloque et ce qui est lent dans l'application, pour ch
 1. rien n'est mesuré tant que l'école **et** la personne n'ont pas dit oui ;
 2. une personne qui dit oui voit exactement ce qui part, et peut dire non à tout moment ;
 3. aucune ligne gardée ne désigne une personne, ni un téléphone ;
-4. l'administration de l'école lit les totaux, et peut les exporter ;
+4. l'administration de l'école lit les totaux, et peut les exporter ; aucun chiffre lu ou exporté ne repose sur moins de 5 téléphones ;
 5. une ligne de plus de 90 jours est effacée, école par école ;
 6. le registre et la page publique des envois disent la même chose que le code.
 
@@ -63,10 +63,10 @@ sequenceDiagram
     P->>T: dit oui dans Compte
     T->>T: additionne sur la journée
     T->>S: totaux des jours finis, une fois par jour
-    S->>S: retire le compte, garde le rôle, ajoute aux totaux
+    S->>S: retire le compte, garde le rôle, ajoute une seule fois
     S-->>T: reçu : le téléphone efface les siens
-    A->>S: lit et exporte les totaux
-    Note over S: chaque nuit, efface au-delà de 90 jours
+    A->>S: lit et exporte les jours clos, 5 téléphones au moins par chiffre
+    Note over S: chaque nuit, clôt un jour, efface les petites cases et au-delà de 90 jours
     P->>T: dit non : ce qui n'est pas parti est effacé
 ```
 
@@ -80,9 +80,9 @@ Une **liste fermée**, écrite dans `shared/mesureMobile.js` et lue par le tél�
 | Action | réussie, abandonnée ou refusée, pour une douzaine d'actions : rendre une copie, déposer un support, valider sa présence, faire l'appel, poser une question… | où les gens s'arrêtent |
 | Erreur | le code (404, 500) ou « coupure », et l'écran | ce qui casse |
 | Lenteur | tranche d'attente : moins de 1 s, 1 à 3, 3 à 10, plus de 10 | ce qui est lent |
-| Téléphones | un par envoi, sans numéro | combien de téléphones derrière un chiffre |
+| Version du système | « iOS 26 », « Android 16 », comptée à part, jamais croisée avec un écran | quels téléphones prendre en charge |
 
-Avec chaque total : le jour, le rôle, la version de l'application, le système.
+Avec chaque total : le jour, le rôle, la version de l'application, « iPhone » ou « Android », et le **nombre de téléphones** qui y ont contribué ce jour-là.
 
 **Jamais dans ces totaux** : nom, compte, identifiant de l'installation, adresse IP, position, texte écrit, recherche, note, présence, nom de cours ou de fichier, message d'erreur, heure exacte.
 
@@ -97,8 +97,22 @@ Avec chaque total : le jour, le rôle, la version de l'application, le système.
 
 - La route demande une session, pour qu'un inconnu ne fausse pas les chiffres. Le rôle vient de la session, pas du téléphone. Le compte et l'identifiant de l'installation ne sont **ni écrits ni gardés** avec les totaux.
 - Une limite d'envois par compte protège la route, avec le limiteur existant (T-02) : son compteur ne contient aucun total.
-- Une réponse perdue peut faire compter un jour deux fois. On l'accepte : l'éviter demanderait un numéro par téléphone.
-- **Petits nombres** : un rôle représenté par moins de 5 téléphones sur la période s'affiche « trop peu de téléphones ». Sans cela, les chiffres de trois profs parleraient de chacun d'eux.
+- **Un jour, un envoi, compté une fois.** Le téléphone envoie chaque jour fini à part, avec un jeton tiré au hasard pour ce seul jour. Le serveur garde les jetons reçus 8 jours, dans une table à part, sans compte ni lien avec les totaux. Un renvoi porte le même jeton : il est reconnu et ignoré. Deux jours d'un même téléphone ont deux jetons : rien ne les relie.
+- Un jour se **clôt au bout de 8 jours**. Avant, il ne s'affiche pas ; après, plus rien ne s'y ajoute.
+
+### Le seuil de 5 téléphones
+
+Une **case** est un chiffre au plus fin : un jour, un rôle, une version, iPhone ou Android, une mesure, un nom, un résultat. Un téléphone compte au plus une fois par case et par jour.
+
+1. Une case de moins de 5 téléphones est **masquée**. Le seuil se juge jour par jour : dix jours d'un seul prof font dix cases à 1, toutes masquées.
+2. La règle vaut pour **chaque découpage**, à l'écran et dans l'export : par rôle, par version, par système, par écran.
+3. Un total ne s'additionne qu'à partir de cases visibles. Sinon, une soustraction rendrait le chiffre masqué.
+4. L'écran dit « trop peu de téléphones », sans donner le nombre.
+5. À la clôture du jour, les cases masquées sont **effacées** de la base. Elles y restent donc 8 jours au plus.
+6. Afficher les seuls jours clos évite une autre fuite : comparer la lecture d'hier à celle d'aujourd'hui montrerait l'apport du dernier téléphone arrivé.
+
+Deux limites, dites clairement : une personne qui a deux téléphones compte pour deux ; une petite école verra surtout des cases masquées. C'est voulu.
+
 - Lecture dans Suivi, à côté de l'usage du mois, réservée aux mêmes droits.
 
 ## 5. Fichiers créés ou modifiés
@@ -106,8 +120,8 @@ Avec chaque total : le jour, le rôle, la version de l'application, le système.
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `shared/mesureMobile.js` | créé | la liste fermée | 80 |
-| migration (numéro à réserver) et `backend/models/MesureMobile.js` | créés | les totaux du jour | 60 |
-| `backend/services/statistiques/mesuresMobile.js` | créé | ajouter, lire, exporter, purger | 180 |
+| migration (numéro à réserver), `backend/models/MesureMobile.js` et `EnvoiMesureMobile.js` | créés | les totaux du jour ; les jetons d'envoi | 60 et 25 |
+| `backend/services/statistiques/mesuresMobile.js` | créé | ajouter, clore, masquer, lire, exporter, purger | 220 |
 | `backend/routes/statistiquesRoutes.js` | modifié | envoi, lecture, export | — |
 | `backend/services/taches/periodiques.js` | modifié | la purge, par école | — |
 | `backend/services/etablissement/fonctionnalites.js` | modifié | l'interrupteur de l'école | — |
@@ -118,7 +132,7 @@ Avec chaque total : le jour, le rôle, la version de l'application, le système.
 
 ## 6. Données et migration
 
-Une table, `MesuresMobile` : jour, rôle, version, système, mesure, nom, résultat ou tranche, total. Une ligne par combinaison ; un envoi augmente les totaux. Aucune clé vers un compte. Une colonne de plus dans `ConfigurationEtablissement`, à « non » par défaut.
+Une première table, `MesuresMobile` : jour, rôle, version, système, mesure, nom, résultat ou tranche, total, nombre de téléphones. Une ligne par combinaison ; un envoi augmente le total, et le nombre de téléphones d'un. Aucune clé vers un compte. Une seconde table, `EnvoisMesureMobile`, garde les jetons d'envoi et leur date 8 jours. Une colonne de plus dans `ConfigurationEtablissement`, à « non » par défaut.
 
 **Numéro de migration : à réserver.** La migration n'ajoute que du neuf et ne touche à aucune donnée existante.
 
@@ -130,10 +144,10 @@ Une table, `MesuresMobile` : jour, rôle, version, système, mesure, nom, résul
 | **Base légale**, à confirmer par l'école | le consentement (loi 09-08, art. 4, 1er alinéa ; RGPD, art. 6-1-a) : il se retire sans rien perdre |
 | **Information** | la phrase de l'interrupteur et « Voir ce qui part », avant tout envoi |
 | **Mineurs** | question 3. Aucune donnée réelle de mineur avant le contrat, le dossier CNDP et le test d'intrusion |
-| **Durée** | 90 jours sur le serveur, 7 jours au plus sur le téléphone |
+| **Durée** | 90 jours sur le serveur ; 8 jours pour les cases masquées et les jetons d'envoi ; 7 jours au plus sur le téléphone |
 | **Accès et effacement** | les totaux gardés ne se rattachent plus à une personne : on ne peut ni les lui montrer ni les retirer après coup. La phrase d'information le dit ; « Voir ce qui part » donne l'accès avant l'envoi |
 | **Registre** | un traitement nouveau (T-26 si le numéro est libre), et le modèle dans la table du § 4, dans la même PR que le code |
-| **Journaux** | en production, le journal du serveur note l'adresse IP, l'heure et l'adresse appelée de **chaque** requête (`backend/middleware/loggerMiddleware.js`), donc aussi de cet envoi. On y lit qu'un téléphone a envoyé ses totaux, pas ce qu'ils contiennent. Un test prouve que ni les totaux ni le compte n'y entrent. Au choix de la coordination : exclure cette route du journal |
+| **Journaux** | en production, le journal du serveur note l'adresse IP, l'heure et l'adresse appelée de **chaque** requête (`backend/middleware/loggerMiddleware.js`), donc aussi de cet envoi. On y lit qu'un téléphone a envoyé ses totaux, pas ce qu'ils contiennent. Un test prouve que ni les totaux ni le compte n'y entrent. **À trancher à l'étape 2** : exclure ou non cette route du journal. Recommandation : l'exclure quand l'envoi réussit, et garder les refus, utiles à la sécurité |
 | **Isolation** | la table est dans la base de l'école ; lecture, écriture et purge passent par son contexte |
 | **Analyse d'impact** | une trace d'usage est à examiner (`docs/plan/conformite.md`, § 7) : le plan donne la description, la nécessité, les risques (petits nombres, détournement) et les mesures |
 
@@ -167,7 +181,10 @@ Public servi d'abord : le supérieur.
 - Téléphone : éteint, rien n'est compté ni envoyé ; éteindre ou se déconnecter efface ; l'adresse envoyée n'a aucun numéro ; « Voir ce qui part » montre exactement le corps envoyé.
 - Serveur : école fermée, refus ; nom hors liste, refus ; rôle pris dans la session ; aucune colonne ne désigne une personne ; ni compte, ni installation, ni totaux dans le journal.
 - Purge : 91 jours, effacé ; 89 jours, gardé ; dans chaque école.
-- Lecture : 4 téléphones, masqué ; 5, affiché ; droits par rôle ; export protégé contre les formules.
+- Seuil : 4 téléphones, masqué ; 5, affiché. **Un prof seul pendant 10 jours reste masqué**, à l'écran et dans l'export. **Une version portée par un seul téléphone reste masquée**, même si son rôle passe le seuil. Le total ne permet pas de la retrouver par soustraction.
+- Renvoi : le même jeton deux fois, l'un après l'autre puis en même temps, ne compte qu'une fois, pour le total comme pour le nombre de téléphones.
+- Jour non clos : ni affiché, ni exporté. Jour clos : un envoi tardif est refusé, les cases masquées sont effacées.
+- Lecture : droits par rôle ; export protégé contre les formules.
 - Deux écoles : les totaux de l'une n'apparaissent pas dans l'autre.
 
 ## 9. Étapes de livraison
@@ -183,7 +200,7 @@ Public servi d'abord : le supérieur.
 | Risque | Parade |
 |---|---|
 | peu de personnes disent oui | c'est le prix d'un vrai choix ; les chiffres donnent une tendance, à croiser avec les retours directs |
-| les chiffres servent à juger un prof | seuil de 5 téléphones, aucun détail par classe ou par cours, finalité écrite |
+| les chiffres servent à juger un prof | seuil de 5 téléphones par jour et par case, totaux sans les cases masquées, aucun détail par classe ou par cours, finalité écrite |
 | la liste s'allonge sans contrôle | liste fermée ; tout ajout passe par une PR et le registre |
 | la mesure ralentit l'application | addition en mémoire, un envoi par jour, silence en cas d'échec |
 
