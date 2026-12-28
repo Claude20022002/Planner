@@ -579,9 +579,6 @@ const en = {
     },
     titrePage: 'Course space',
     mesCours: 'My courses',
-    mesCoursAide: 'Materials your teachers share with your classes.',
-    aucunCours: 'No materials yet',
-    aucunCoursAide: 'Your teachers have not shared anything with your classes yet. Documents for the whole school are in the Library.',
     introuvable: 'This class does not exist or is not one of yours.',
     general: 'General',
     videEnseignant: 'No materials in this class',
@@ -1122,12 +1119,20 @@ const en = {
           "The answers to an assignment are visible after the deadline."
         ]
       },
+      "etuAFaire": {
+        "titre": "See and hand in my assignments",
+        "etapes": [
+          "Open “My courses”, then “To do”: the assignments of all your courses are there, late, to hand in and handed in.",
+          "Open an assignment to read the instructions and hand in your work.",
+          "Your teacher’s grade and comment appear in the same place."
+        ]
+      },
       "etuCours": {
         "titre": "Find the materials of my courses",
         "etapes": [
-          "Open “My courses”: one card per module you follow.",
-          "Open a module: its materials are arranged in sections, and a document opens in a new tab.",
-          "On the phone, they come first in the “Library” tab of the app."
+          "Open “My courses”: one line per course you follow.",
+          "Open a course: “Stream” shows the latest posts, “Classwork” groups materials and assignments by topic.",
+          "Select a document to download it; a link opens in a new tab."
         ],
         "note": "You only see what your teachers shared with your classes. Documents for the whole school are in the Library."
       },
