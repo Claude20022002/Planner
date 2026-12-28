@@ -28,6 +28,8 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - `f9bdd132e` : parcours corrigé, coins et contour de focus d'« À remplir », trait en double sous la dernière ouverture.
 - `6d7e1a645` : coins et contour de focus de « Mes résultats ».
 - **28 déc., après la fusion de #710** : `main` (24a19fd62) réunie. Un seul conflit, `sessions.js`, les deux côtés gardés (`refuserCopieNotee` avant le cas du direct). `participations.js` compte aussi `ReponseAnonyme` ; `participationsQuiz.test.js` le prouve. Le test d'intégration de la garde n'a pas changé, seul son commentaire.
+- `6ca484baa` (28 déc.) : contrôle strict des entrées, règle du chef du même jour. `entreesQuestionnaire.js` : champs acceptés et types, route par route ; une réponse à une question absente est refusée (§ 4.2 du plan) ; un nombre s'écrit en décimal ordinaire ; identifiants et filtres d'adresse mal écrits refusés. Un test par refus.
+- `75c57d141` : `main` (efa2967ea) et le correctif du téléphone (#735) réunis, sans conflit.
 
 ## Vérifié
 
@@ -39,6 +41,9 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Parcours Playwright à `be7bf59ad` : 217 passés, 1 échec, 1 instable, 3 ignorés, 3 non lancés. L'échec et l'instable sont dans `questionnaire.spec.cjs`, et viennent du test : « Se déconnecter » cherché sur `/applications`, où il est rangé derrière « Votre compte » ; titre en double au second essai. Les deux premiers tests du fichier passent. Corrigé dans `f9bdd132e`.
 - **CI de #709 à `f9bdd132e`**, lue par la coordination : parcours, 222 passés, 3 ignorés, aucun échec ; les cinq de `questionnaire.spec.cjs` passent du premier coup (poste partagé, synthèse, anglais et arabe compris). Unitaires du serveur 2151 sur 2151 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, et le seul échec attendu (la garde). Le lot 3 n'a toujours pas tourné.
 - **28 déc., après la réunion de `main`**, sur le poste, sans base : 191 tests du serveur sur 191 (participations, résultats du direct, règles et synthèse des questionnaires, architecture, habilitations, lectures de l'enseignant) ; 30 du site sur 30 (textes, répondre, passation en direct, jours du parcours) ; ESLint, 0 erreur sur `backend` et `frontend/src` ; neutralité verte. Tests d'intégration et parcours : pas relancés ici, à lire en CI.
+- **Mutations sans base** (28 déc.) : 58 tests verts sans mutation, puis huit gardes retirées une à une, et le test prévu échoue à chaque fois : seuil (passation, question, ligne de grille, valeur 3), pas de synthèse avant la fermeture, réponses hors chemin écartées, obligatoires du seul chemin, suppression.
+- **Entrées** (28 déc.) : 206 tests du serveur sur 206 et 10 du site sur 10 avant la réunion ; routes déclarées, entrées et architecture relancées après. ESLint, 0 erreur sur `backend` ; neutralité verte. `questionnairesEntrees.test.js` demande MySQL : écrit, jamais lancé, à lire en CI.
+- Clients lus : le site et le téléphone n'envoient à ces routes que des champs de la liste permise.
 - Lu : aucune migration arrivée par `main` ne touche les tables du studio, donc la descente de 0085 puis 0084 ne devrait pas en être gênée ; aucun appel à l'ancien `refuserSessionReelle`.
 - Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
 
@@ -59,7 +64,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 ## Reste à faire, dans l'ordre
 
 1. Lire la CI de cette tête : les trois lots d'intégration doivent être verts. Le lot 3 n'a jamais tourné, le lire en entier.
-2. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge, suppression).
+2. Vérifier par mutation, avec MySQL et au signal de la coordination : classe, double envoi, purge. Les autres gardes sont faites.
 3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 4. Relecture de sécurité, puis fusion par le chef.
 5. Après #702 : « À remplir » sur le téléphone.
@@ -77,8 +82,8 @@ dans le dossier ..\travaux-planner\qje-14c-reponses.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
-main réunie le 28 déc., après la fusion de #710 ; la garde de suppression compte les réponses anonymes.
-Reste : CI de la tête (lot 3 d'intégration à lire en entier), mutations des gardes, écrans vus et poids, relecture de sécurité,
+main réunie le 28 déc., après la fusion de #710 ; la garde de suppression compte les réponses anonymes ; contrôle strict des entrées.
+Reste : CI de la tête (lot 3 d'intégration à lire en entier), mutations avec MySQL (classe, double envoi, purge), écrans vus et poids, relecture de sécurité,
 fusion par le chef ; puis le téléphone.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
