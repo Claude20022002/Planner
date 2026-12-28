@@ -9,6 +9,8 @@ import { RegleQuestionnaire, calculerChemin, ecarterHorsChemin, obligatoiresManq
 
 export const LONGUEUR_COURTE = 300;
 const NOMBRE_MAX = 1e12;
+// Écriture décimale ordinaire, virgule ou point : ni « 1e3 » ni « 0x10 »
+const DECIMAL = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/;
 
 const refuser = (message) => {
     throw new RegleQuestionnaire("REPONSE_INVALIDE", message);
@@ -54,6 +56,7 @@ const LECTEURS = {
     },
     numerique: (question, valeur) => {
         if (typeof valeur === "string" && !valeur.trim()) return null;
+        if (typeof valeur === "string" && !DECIMAL.test(valeur.trim())) refuser("Un nombre est attendu");
         const nombre = typeof valeur === "string" ? Number(valeur.trim().replace(",", ".")) : valeur;
         if (typeof nombre !== "number" || !Number.isFinite(nombre) || Math.abs(nombre) > NOMBRE_MAX) refuser("Un nombre est attendu");
         return nombre;
@@ -71,11 +74,13 @@ export const verifierReponse = (question, valeur) => {
 };
 
 /**
- * Lit un envoi complet. Une réponse à une question inconnue est ignorée, comme une réponse hors du chemin.
+ * Lit un envoi complet. Une réponse à une question inconnue est refusée ; hors du chemin, elle est écartée.
  * @returns {{ reponses: object, manquants: number[] }} réponses du chemin, et obligatoires sans réponse
  */
 export const lireReponses = ({ sections = [], questions = [], reponses: brutes }) => {
     if (!estObjet(brutes)) refuser("Réponses illisibles");
+    const connues = new Set(questions.map((q) => String(q.id_question)));
+    if (Object.keys(brutes).some((cle) => !connues.has(cle))) refuser("Une réponse vise une question absente du questionnaire");
     const propres = {};
     for (const question of questions) {
         const cle = String(question.id_question);

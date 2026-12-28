@@ -11,6 +11,7 @@ import { instantLocal } from "../calendrier/ics.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { mesClasses } from "../planning/mesClasses.js";
 import { jourEcole } from "../stages/conservation.js";
+import { lireChangement, lireFiltre, lireOuverture } from "./entreesQuestionnaire.js";
 import { estQuestionnaire, exigerQuestionnairesOuverts, questionnairesActifs, refuserPassageAnonyme, rejouerSautsEtSuites } from "./natureQuestionnaire.js";
 import { prevenirLaClasse } from "./notificationsQuestionnaire.js";
 import { questionnaireDe } from "./questionnaires.js";
@@ -46,16 +47,17 @@ const verifierDateDeFin = (closeLe, options) => {
 /** La classe visée est l'une de celles de l'auteur ; le module se déduit quand il n'y en a qu'un. */
 const lireClasse = async (user, idGroupe, idCours) => {
     if (!idGroupe) throw new ErreurMetier("Choisissez la classe qui répond", 400, "CLASSE_REQUISE");
-    const siennes = (await mesClasses(user)).filter((c) => c.id_groupe === Number(idGroupe));
+    const siennes = (await mesClasses(user)).filter((c) => c.id_groupe === idGroupe);
     if (!siennes.length) throw new ErreurMetier("Ce groupe n'est pas l'une de vos classes", 403);
     if (!idCours) return { id_groupe: siennes[0].id_groupe, id_cours: siennes.length === 1 ? siennes[0].id_cours : null };
-    const classe = siennes.find((c) => c.id_cours === Number(idCours));
+    const classe = siennes.find((c) => c.id_cours === idCours);
     if (!classe) throw new ErreurMetier("Vous n'enseignez pas ce module à cette classe", 403);
     return { id_groupe: classe.id_groupe, id_cours: classe.id_cours };
 };
 
-const ouvrirQuestionnaire = async (user, quiz, { titre, id_groupe, id_cours, close_le, modification, prevenir } = {}) => {
+const ouvrirQuestionnaire = async (user, quiz, corps) => {
     await exigerQuestionnairesOuverts();
+    const { titre, id_groupe, id_cours, close_le, modification, prevenir } = lireOuverture(corps);
     const cle = { where: { id_questionnaire: quiz.id_questionnaire } };
     const [questions, sections] = await Promise.all([
         QuestionQuiz.findAll({ ...cle, order: [["ordre", "ASC"], ["id_question", "ASC"]] }),
@@ -91,12 +93,11 @@ const ouvrirQuestionnaire = async (user, quiz, { titre, id_groupe, id_cours, clo
 export const ouvrirPassation = async (user, idQuestionnaire, corps = {}) => {
     const quiz = await questionnaireDe(user, idQuestionnaire);
     if (!estQuestionnaire(quiz) || corps?.essai === true) return ouvrirSession(user, idQuestionnaire, corps);
-    return ouvrirQuestionnaire(user, quiz, corps ?? {});
+    return ouvrirQuestionnaire(user, quiz, corps);
 };
 
 /** Champs à écrire pour cette demande, ou {} si rien ne change. Lève le refus sinon. */
 const changementsDe = (session, { statut, close_le }, maintenant) => {
-    if (statut !== undefined && !["ouverte", "fermee"].includes(statut)) throw new ErreurMetier("Statut : ouverte ou fermee", 400);
     const ouvert = estOuvert(session, maintenant);
     if (statut === "fermee") return ouvert ? { statut: "fermee", fermeture: maintenant } : {};
     if (close_le === undefined && (statut === undefined || ouvert)) return {};
@@ -105,13 +106,14 @@ const changementsDe = (session, { statut, close_le }, maintenant) => {
     return { statut: "ouverte", close_le: dernierJour, fermeture: finDuJour(dernierJour) };
 };
 
-const modifierQuestionnaireOuvert = async (id, demande) => {
+const modifierQuestionnaireOuvert = async (id, corps) => {
     await exigerQuestionnairesOuverts();
+    const demande = lireChangement(corps);
     return enTransaction(async (transaction) => {
         // Verrou exclusif : les envois en cours finissent avant la fermeture, les suivants la voient
         const session = await SessionQuiz.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
         if (!session) throw new ErreurMetier("Passation introuvable", 404);
-        const maj = changementsDe(session, demande ?? {}, new Date());
+        const maj = changementsDe(session, demande, new Date());
         if (Object.keys(maj).length) await session.update(maj, { transaction });
         return vuePassation(session);
     });
@@ -127,7 +129,7 @@ export const modifierPassation = async (user, id, demande = {}) => {
  * disparaît quand l'école a fermé les questionnaires, comme il disparaît de la banque.
  */
 export const listerPassations = async (user, filtres) => {
-    const sessions = await listerSessions(user, filtres);
+    const sessions = await listerSessions(user, { id_questionnaire: lireFiltre(filtres?.id_questionnaire, "Quiz") });
     if (!sessions.some(estQuestionnaire)) return sessions;
     const actifs = await questionnairesActifs();
     const anonymes = sessions.filter((s) => estQuestionnaire(s) && s.anonyme).map((s) => s.id_session);

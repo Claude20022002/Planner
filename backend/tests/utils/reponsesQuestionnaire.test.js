@@ -34,6 +34,8 @@ describe("Une réponse par type", () => {
         ["numerique", 3.5, 3.5],
         ["numerique", " 3,5 ", 3.5],
         ["numerique", 0, 0],
+        ["numerique", "-2.", -2],
+        ["numerique", ",5", 0.5],
         ["reponse_courte", "Atelier B", "Atelier B"],
         ["reponse_libre", "Très clair", "Très clair"],
     ])("%s : %j est accepté", (type, valeur, attendu) => {
@@ -57,6 +59,10 @@ describe("Une réponse par type", () => {
         ["numerique", "beaucoup"],
         ["numerique", true],
         ["numerique", 1e13],
+        ["numerique", "0x10"],
+        ["numerique", "1e3"],
+        ["numerique", "."],
+        ["numerique", "1 000"],
         ["reponse_courte", "x".repeat(LONGUEUR_COURTE + 1)],
         ["reponse_courte", 12],
         ["reponse_libre", "x".repeat(21)],
@@ -101,8 +107,10 @@ describe("Envoi complet", () => {
         expect(lire({}).manquants).toContain(10);
     });
 
-    test("question inconnue ignorée, réponse invalide refusée même hors du chemin, corps illisible refusé", () => {
-        expect(lire({ 10: "o2", 12: { l1: "c1", l2: "c1" }, 99: "x" }).reponses).not.toHaveProperty("99");
+    test("question inconnue, réponse invalide même hors du chemin, corps illisible : refusés", () => {
+        const complet = { 10: "o2", 12: { l1: "c1", l2: "c1" } };
+        for (const cle of ["99", "010", "1e1", "reponses"]) expect(codeDe(() => lire({ ...complet, [cle]: "o1" }))).toBe("REPONSE_INVALIDE");
+        expect(codeDe(() => lire(JSON.parse('{"10":"o1","__proto__":{"11":4}}')))).toBe("REPONSE_INVALIDE");
         expect(codeDe(() => lire({ 10: "o2", 11: 42 }))).toBe("REPONSE_INVALIDE");
         for (const brut of [null, undefined, [], "o1"]) expect(codeDe(() => lire(brut))).toBe("REPONSE_INVALIDE");
     });

@@ -13,6 +13,7 @@ import { lireReponses, vueQuestionnaire } from "../../../shared/quiz/studio/repo
 import { aRole } from "../habilitations/roles.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { groupesDuRepondant } from "./classeQuestionnaire.js";
+import { lireFiltreARemplir } from "./entreesQuestionnaire.js";
 import { enRegle, estQuestionnaire, exigerQuestionnairesOuverts, questionnairesActifs } from "./natureQuestionnaire.js";
 import { estModifiable, estOuvert } from "./passationQuestionnaire.js";
 
@@ -54,13 +55,14 @@ const AVEC_AUTEUR = [
 ];
 
 /** « À remplir » : questionnaires ouverts des classes de l'étudiant, avec ceux déjà remplis. */
-export const listerARemplir = async (user, { id_cours } = {}) => {
+export const listerARemplir = async (user, filtres) => {
     exigerEtudiant(user);
+    const { id_cours } = lireFiltreARemplir(filtres);
     if (!(await questionnairesActifs())) return { actif: false, questionnaires: [] };
     const groupes = await groupesDuRepondant(user);
     if (!groupes.length) return { actif: true, questionnaires: [] };
     const sessions = await SessionQuiz.findAll({
-        where: { nature: "questionnaire", essai: false, statut: "ouverte", fermeture: { [Op.gt]: new Date() }, id_groupe: groupes, ...(id_cours ? { id_cours: Number(id_cours) || 0 } : {}) },
+        where: { nature: "questionnaire", essai: false, statut: "ouverte", fermeture: { [Op.gt]: new Date() }, id_groupe: groupes, ...(id_cours ? { id_cours } : {}) },
         include: AVEC_AUTEUR,
         order: [["fermeture", "ASC"], ["id_session", "ASC"]],
         limit: 100,

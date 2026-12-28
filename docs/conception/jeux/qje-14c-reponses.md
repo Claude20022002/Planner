@@ -98,6 +98,7 @@ sequenceDiagram
 ```
 
 - **Le client n'est jamais cru.** Il calcule le chemin pour l'affichage ; le serveur le recalcule sur la copie figée. Une option inconnue, une note hors de l'échelle ou une ligne de grille inconnue est refusée (400). Une réponse hors du chemin est écartée sans erreur.
+- **Contrôle strict des entrées** (règle du chef, 28 déc. 2026 : tout ce qui vient d'un client se contrôle, sans confiance). Chaque route de 14c a une liste fermée de champs : un champ en trop, un mauvais type, un identifiant ou un filtre mal écrit est refusé (400), sans rien écrire. Une réponse à une question absente de la passation est refusée aussi ; elle était ignorée jusque-là. Un nombre s'écrit en décimal ordinaire, virgule ou point.
 - **Une seule réponse.** En anonyme, la clé (passation, étudiant) refuse la seconde, et la transaction n'écrit alors rien. En nominatif, la table n'a pas de clé unique : la passation est verrouillée pendant l'envoi.
 - **Fermeture.** L'heure est relue après le verrou : un envoi arrive avant la fermeture ou reçoit `QUESTIONNAIRE_FERME`.
 - **Coupure pendant l'envoi.** Le brouillon reste. Si l'étudiant renvoie et que la première réponse était arrivée, le serveur dit `DEJA_REPONDU` et l'écran affiche « Votre réponse est déjà enregistrée ».
@@ -176,6 +177,7 @@ Refus codés (EP-4) : `QUESTIONNAIRES_FERMES`, `QUIZ_AUTRE_CLASSE` (403), `QUEST
 | `backend/services/studio/classeQuestionnaire.js` | créé | étudiants et groupes de l'année en cours (E7) | 25 lignes |
 | `backend/tests/habilitations/routesDeclarees/adaptateurs.js` | modifié | la route de la synthèse | + 1 |
 | `backend/services/studio/passationQuestionnaire.js` | créé | ouvrir, dates, fermer, rouvrir | 180 lignes |
+| `backend/services/studio/entreesQuestionnaire.js` | créé | champs acceptés et types, par route (ajouté le 28 déc.) | 80 lignes |
 | `backend/services/studio/reponsesQuestionnaire.js` | créé | accès, « À remplir », envoi, modification, médias | 250 lignes |
 | `backend/services/studio/syntheseQuestionnaire.js` | créé | synthèse et seuils | 150 lignes |
 | `backend/services/studio/notificationsQuestionnaire.js` | créé | destinataires et plafond | 90 lignes |
@@ -251,6 +253,7 @@ Public d'abord : le supérieur. Rien ne dépend d'un pays, d'une langue ou d'un 
 | Niveau | Fichier | Ce qu'il prouve |
 |---|---|---|
 | Unitaire | `backend/tests/utils/reponsesQuestionnaire.test.js` | chaque type : bonne forme acceptée ; option, note, ligne inconnues refusées ; grille incomplète et texte d'espaces absents (E4) |
+| Unitaire et intégration | `backend/tests/utils/entreesQuestionnaire.test.js`, `backend/tests/integration/questionnairesEntrees.test.js` | un refus par cas : champ en trop, mauvais type, trop long, identifiant ou filtre mal écrit, question inconnue ; rien n'est écrit |
 | Unitaire | `backend/tests/utils/syntheseQuestionnaire.test.js` | calcul par type ; seuil par passation et par question ; rien d'autre que le nombre hors `visible` |
 | Intégration | `backend/tests/integration/questionnairesReponses.test.js` | chemin refait et réponses hors chemin écartées ; obligatoire manquant ; autre classe, autre année, interrupteur éteint : 403 ; deux envois simultanés : une seule réponse, dans les deux modes ; envoi après fermeture refusé ; modification permise, interdite, refusée en anonyme |
 | Intégration | `backend/tests/integration/questionnairesAnonymat.test.js` | colonnes exactes des deux tables ; panne entre les deux écritures : aucune ne reste ; `updatedAt` de la passation inchangé ; pas de synthèse avant la fermeture ; pas de réouverture ; E3 ; aucune route ne rend un étudiant |

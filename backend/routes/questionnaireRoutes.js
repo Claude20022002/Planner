@@ -5,6 +5,8 @@ import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { corpsErreur } from "../utils/erreurs.js";
+import { identifiantInvalide, lireIdentifiant } from "../utils/identifiantAdresse.js";
+import { lireEnvoi } from "../services/studio/entreesQuestionnaire.js";
 import { diffuserMedia } from "../services/studio/medias.js";
 import { lireQuestionnaire, listerARemplir, mediaDuQuestionnaire, modifierReponse, repondre } from "../services/studio/reponsesQuestionnaire.js";
 
@@ -21,6 +23,8 @@ router.use(authenticateToken);
 // Droit des passations (annexe R244 à R250). Le rôle étudiant et la classe se vérifient dans le service.
 router.use(exigerDroit("jeux.jouer"));
 
+for (const nom of ["id", "idMedia"]) router.param(nom, (req, res, next, valeur) => (lireIdentifiant(valeur) === null ? identifiantInvalide(res) : next()));
+
 const limiteEnvois = createRateLimiter({
     nom: "questionnaire-envoi",
     persistant: true,
@@ -35,7 +39,7 @@ const route = (fn, statut = 200) => planification(async (req, res) => res.status
 /** Un envoi incomplet rend la liste des questions à compléter, pour y mener l'étudiant. */
 const envoi = (fn, statut) => planification(async (req, res) => {
     try {
-        res.status(statut).json(await fn(req.user, req.params.id, req.body?.reponses));
+        res.status(statut).json(await fn(req.user, req.params.id, lireEnvoi(req.body)));
     } catch (erreur) {
         if (erreur.code !== "OBLIGATOIRE_MANQUANT") throw erreur;
         res.status(erreur.status).json(corpsErreur(erreur.status, erreur.message, { code: erreur.code, donnees: { questions: erreur.questions } }));
