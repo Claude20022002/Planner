@@ -10,7 +10,7 @@
 | Identifiant | COU-17 |
 | Branche | `feat/cou-17-serveur` (PR #734, brouillon, à ne pas fusionner telle quelle) |
 | Rédigé par | Claude Code (Opus 5.6), révisé le 2026-12-28 |
-| **Validé** | **en attente.** La validation du matin du 28 déc. ne vaut plus : elle portait sur trois règles, dont deux sont retirées |
+| **Validé** | par le chef le 28 déc. 2026, réponse transmise par la coordination : « Oui, garde COU-17 avec les points à vérifier seulement ». Cette validation remplace celle du matin, qui portait sur trois règles |
 
 ## 1. Ce que le chef a décidé
 
@@ -20,16 +20,16 @@ Le 28 déc. 2026, après l'écriture du serveur, message transmis par la coordin
 
 - **Retiré** : le choix des types de fichier et du poids par l'enseignant.
 - **Inchangé** : les limites de Planner, les mêmes pour tous les devoirs. PDF, Word, PowerPoint, PNG, JPEG, WebP ; 20 Mo ; contenu du fichier vérifié.
-- **À décider** : garder les points à vérifier seuls, ou abandonner COU-17 (question 1).
+- **Gardé** : les points à vérifier, seuls (question 1).
 
 ## 2. Questions
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Garder les points à vérifier seuls, ou abandonner COU-17 ? | **Les garder.** L'étudiant coche chaque point avant d'envoyer, ce qu'une consigne ne demande pas. L'abandon reste possible sans perte : l'enseignant écrit déjà ses exigences dans la consigne, et il évite les écrans du téléphone et du site. | | oui |
-| 2 | Renommer l'interrupteur et les routes, qui parlent de « règles de dépôt » ? | Oui : `POINTS_A_VERIFIER_ACTIFS` et `points-a-verifier`. Rien n'est fusionné, le changement ne coûte rien. | | non |
+| 1 | Garder les points à vérifier seuls, ou abandonner COU-17 ? | **Les garder.** L'étudiant coche chaque point avant d'envoyer, ce qu'une consigne ne demande pas. L'abandon reste possible sans perte : l'enseignant écrit déjà ses exigences dans la consigne, et il évite les écrans du téléphone et du site. | **« Oui, garde COU-17 avec les points à vérifier seulement »** | oui |
+| 2 | Renommer l'interrupteur et les routes, qui parlent de « règles de dépôt » ? | Oui : `POINTS_A_VERIFIER_ACTIFS` et `points-a-verifier`. Rien n'est fusionné, le changement ne coûte rien. | **oui**, tranché par la coordination (interne au module) | non |
 
-Réponses du 28 déc. au matin qui tiennent encore, si la question 1 reçoit « garder » :
+Réponses du 28 déc. au matin qui tiennent encore :
 
 - seulement les copies d'un devoir, ni les projets, ni les stages, ni les quiz ;
 - ni nom de fichier imposé, ni plusieurs fichiers par copie ;
@@ -56,7 +56,7 @@ Interrupteur éteint au départ : `503` pour écrire, changer ou préremplir ; l
 
 ## 4. Données et migration
 
-Migration **0138**, déjà attribuée, réécrite avec **une seule colonne** de `Devoirs` : `points_a_verifier` (JSON, facultative). Elle n'a été jouée qu'en CI, jamais sur une base gardée : la réécrire est donc sans danger. À revérifier avant de le faire. Le retour arrière est refusé tant qu'un devoir porte des points.
+Migration **0138**, déjà attribuée, réécrite avec **une seule colonne** de `Devoirs` : `points_a_verifier` (JSON, facultative). Elle n'a été jouée qu'en CI, jamais sur une base gardée (vérifié par la coordination le 28 déc.) : la réécrire est donc sans danger. Le retour arrière est refusé tant qu'un devoir porte des points.
 
 ## 5. Ce qui change dans le code de la PR #734
 
@@ -69,8 +69,6 @@ Migration **0138**, déjà attribuée, réécrite avec **une seule colonne** de 
 | `backend/services/planning/enseignements.js`, `backend/utils/erreursPlanning.js` | retirer les champs en plus des erreurs, devenus inutiles |
 | `docs/api/ERREURS.md` | retirer `TYPE_REFUSE` et `POIDS_REFUSE` |
 | service, routes, interrupteur, tests | réduits aux points, renommés selon la question 2 |
-
-Si le chef abandonne COU-17 : aucun code à écrire, la PR #734 se ferme sans fusion et le numéro 0138 se libère.
 
 ## 6. Sécurité et contextes
 
@@ -91,7 +89,7 @@ Si le chef abandonne COU-17 : aucun code à écrire, la PR #734 se ferme sans fu
 
 ## 8. Étapes
 
-1. Cette révision, validée par le chef.
+1. Cette révision, validée par le chef le 28 déc.
 2. Serveur réduit aux points (S), sur la même branche. Relecture, CI, fusion par le chef.
 3. Téléphone (S), après #724 et #731.
 4. Site (S), après COU-16 lot 3.
