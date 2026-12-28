@@ -20,6 +20,7 @@ Le prof déclare plusieurs jours de disponibilité en une fois, sans revenir à 
 - `adf6ad015` : plan, visa et réponse du chef.
 - `5dea961b4` : serveur. `POST /api/disponibilites/lot`, service `services/enseignants/disponibilites.js`, règle partagée `shared/disponibilites.js`, route déclarée.
 - Commit de cette fiche : téléphone. Écran réécrit, `ChoixCreneaux.jsx`, `selection.js`, textes français et anglais ; l'envoi d'un seul créneau n'existe plus dans l'application. La limite de 100 créneaux passe dans `shared/disponibilites.js`, lue des deux côtés.
+- Après la relecture : la phrase du bilan dit « déclarés autrement », vraie aussi quand seul le vœu diffère (`disponibilites-declarer` relancé, 5 tests verts) ; #727 et #728 réunis (`cd301fa6b`), sans test relancé sur le poste.
 
 Précisions prises dans le cadre du plan :
 

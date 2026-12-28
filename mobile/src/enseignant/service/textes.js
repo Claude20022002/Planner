@@ -64,7 +64,7 @@ export const fr = {
   bilan: (creees, deja, contraires) => [
     creees > 1 ? `${creees} créneaux enregistrés.` : creees ? '1 créneau enregistré.' : 'Rien de nouveau à enregistrer.',
     deja > 1 ? `${deja} étaient déjà déclarés.` : deja ? '1 était déjà déclaré.' : '',
-    contraires > 1 ? `${contraires} disent le contraire et n’ont pas changé.` : contraires ? '1 dit le contraire et n’a pas changé.' : '',
+    contraires > 1 ? `${contraires} étaient déclarés autrement et n’ont pas changé.` : contraires ? '1 était déclaré autrement et n’a pas changé.' : '',
   ].filter(Boolean).join(' '),
   supprimerQuoi: (creneau) => `Supprimer la déclaration du ${creneau}`,
   confirmerSuppression: (creneau) => `La déclaration du ${creneau} sera supprimée.`,
@@ -155,7 +155,7 @@ export const en = {
   bilan: (creees, deja, contraires) => [
     creees > 1 ? `${creees} slots saved.` : creees ? '1 slot saved.' : 'Nothing new to save.',
     deja > 1 ? `${deja} were already declared.` : deja ? '1 was already declared.' : '',
-    contraires > 1 ? `${contraires} say the opposite and were not changed.` : contraires ? '1 says the opposite and was not changed.' : '',
+    contraires > 1 ? `${contraires} were declared differently and were not changed.` : contraires ? '1 was declared differently and was not changed.' : '',
   ].filter(Boolean).join(' '),
   supprimerQuoi: (creneau) => `Delete the declaration for ${creneau}`,
   confirmerSuppression: (creneau) => `The declaration for ${creneau} will be deleted.`,
