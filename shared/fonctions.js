@@ -17,6 +17,13 @@ export const DEVOIRS_ACTIFS = false;
 export const DEVOIRS_FICHIER_ACTIFS = true;
 
 /**
+ * Points à vérifier écrits par l'enseignant sur un devoir (COU-17) : l'étudiant les coche avant d'envoyer sa copie.
+ * Éteint : l'enseignant ne voit pas la ligne « Points à vérifier ». Le serveur a son propre drapeau, la variable
+ * POINTS_A_VERIFIER_ACTIFS : les deux s'ouvrent ensemble, quand l'application qui affiche les points est publiée.
+ */
+export const POINTS_A_VERIFIER_ACTIFS = false;
+
+/**
  * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,
  * aucune page, aucun appel au serveur, qui a son propre drapeau (JUSTIFICATIFS_ACTIFS). Les deux s'ouvrent
  * ensemble, jamais l'un sans l'autre, avec l'accord écrit du chef et la liste de contrôle d'activation.

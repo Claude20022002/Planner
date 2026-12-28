@@ -6,7 +6,7 @@ jest.doMock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifie
 const { act, monter } = doublerEcrans(jest, { parametres });
 
 const { fr } = require('../src/enseignant/stages/textes');
-const { ECART_GROUPE_MS, rangerFil } = require('../src/enseignant/stages/fil');
+const { ECART_GROUPE_MS, rangerFil } = require('../src/stage/fil');
 const client = require('../src/api/client');
 const Echanges = require('../src/app/stages-encadres/echanges').default;
 const RemisesStage = require('../src/enseignant/stages/RemisesStage').default;
