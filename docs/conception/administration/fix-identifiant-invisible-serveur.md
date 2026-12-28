@@ -6,7 +6,7 @@
 | Branche | `fix/adm-identifiant-serveur`, depuis `origin/main` (`c003fa528`) : ce plan seul |
 | Rédigé par | Claude Opus 5.6, session « Recettes du téléphone », le 2026-12-28, à la demande du chef |
 | Taille | S : une règle partagée, une recherche de compte, sans migration |
-| **Validé** | en attente du chef. **Aucun code avant** : c'est la connexion |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide l'étude et le plan ». Code après la fusion de `fix/mob-identifiant-invisible` |
 
 ## 1. Le défaut
 
@@ -36,8 +36,8 @@ Le second cas est le plus gênant : un compte **créé** avec un caractère invi
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | À la création ou à l'import d'un compte, retire-t-on le caractère, ou refuse-t-on la ligne ? | le retirer sans rien dire, comme les espaces au bord : la personne qui importe ne peut pas le voir, donc pas le corriger | |
-| 2 | Que fait-on des comptes déjà enregistrés avec un tel caractère ? | ne rien changer en masse. Une lecture seule, lancée par le chef, donne leur nombre (§ 5) ; l'administration les corrige un par un dans Utilisateurs | |
+| 1 | À la création ou à l'import d'un compte, retire-t-on le caractère, ou refuse-t-on la ligne ? | le retirer sans rien dire, comme les espaces au bord : la personne qui importe ne peut pas le voir, donc pas le corriger | **oui** |
+| 2 | Que fait-on des comptes déjà enregistrés avec un tel caractère ? | ne rien changer en masse. Une lecture seule, lancée par le chef, donne leur nombre (§ 5) ; l'administration les corrige un par un dans Utilisateurs | **oui** |
 
 ## 4. Solution
 
@@ -107,7 +107,7 @@ Elle sera essayée sur une base fictive avant d'être donnée au chef.
 
 ## 8. Étapes
 
-1. Réponses et « validé » du chef.
+1. Fait le 28 déc. : réponses et « validé » du chef.
 2. Code après la fusion de `fix/mob-identifiant-invisible`, qui porte la règle à déplacer. Une seule PR.
 3. Relecture de sécurité, CI, fusion par le chef.
 4. Après la mise en service : la lecture du § 5, puis les corrections par l'administration s'il y en a.
