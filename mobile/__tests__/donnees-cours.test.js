@@ -1,14 +1,13 @@
-// Rôle : règles pures de « Mes cours et supports » (conception, § 4) : une carte par cours, bloc de la Bibliothèque, Flux, « Nouveau », textes alignés.
+// Rôle : règles pures de « Mes cours et supports » (conception, § 4) : une carte par cours, bloc de la Bibliothèque, « Nouveau », textes alignés.
 import {
-  construireFlux,
   derniereNouveaute,
   documentsDuCours,
-  estNouveau,
   lireClasse,
   rangerParType,
   regrouperParCours,
   reperesDeVisite,
 } from '../src/cours/donneesCours';
+import { estNouveau } from '../../shared/cours/flux.js';
 import { en, fr, textesCours } from '../src/cours/textes';
 
 const MAINTENANT = new Date('2026-12-09T10:00:00Z');
@@ -51,23 +50,6 @@ test('le bloc est rangé Cours, TD, TP, puis annales et exercices ensemble ; un 
     ['tp', ['t']],
     ['entrainement', ['e', 'x']],
   ]);
-});
-
-test('le Flux : 30 derniers jours, du plus récent au plus ancien, avec le groupe seulement si le cours réunit deux classes', () => {
-  const espaces = [espace(4, 'Promotion', [support(1, 3), support(2, 40)]), espace(5, 'Groupe TD', [support(3, 1, { type: 'lien' })])];
-  const flux = construireFlux({ espaces, documents: [doc('a', 'cours', 2)], maintenant: MAINTENANT });
-  expect(flux.map((e) => [e.cle, e.genre, e.groupe])).toEqual([
-    ['s-3', 'lien', 'Groupe TD'],
-    ['d-a', 'document', null],
-    ['s-1', 'support', 'Promotion'],
-  ]);
-  const seul = construireFlux({ espaces: [espaces[0]], documents: [], maintenant: MAINTENANT });
-  expect(seul.map((e) => e.groupe)).toEqual([null]);
-});
-
-test('le Flux s\'arrête à 20 éléments et ignore une date absente', () => {
-  const beaucoup = Array.from({ length: 25 }, (_, i) => support(i + 1, 1));
-  expect(construireFlux({ espaces: [espace(4, 'P', [...beaucoup, support(99, 1, { createdAt: null })])], documents: [], maintenant: MAINTENANT })).toHaveLength(20);
 });
 
 test('« Nouveau » : une date du cours après la dernière visite ; jamais vu, pas de pastille', () => {

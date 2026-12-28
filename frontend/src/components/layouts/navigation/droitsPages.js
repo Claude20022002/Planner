@@ -101,6 +101,7 @@ export const DROITS_PAGES = Object.freeze({
   '/emploi-du-temps/etudiant': roles(ETUDIANT),
   '/presence': roles(ETUDIANT),
   '/mes-cours': roles(ETUDIANT),
+  '/mes-cours/a-faire': roles(ETUDIANT),
   '/mes-cours/:idCours/:idGroupe': roles(ETUDIANT),
   '/quiz': roles(ETUDIANT),
   '/quiz/code/:code': roles(ETUDIANT),

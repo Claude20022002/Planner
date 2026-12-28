@@ -103,8 +103,8 @@ test("sondage : l'enseignante pose une question, une étudiante répond, anonyme
   await expect(prof.getByText("Sondage clos.")).toBeVisible();
   await expect(carte.getByText("Fermé", { exact: true })).toBeVisible();
   await etu.reload();
-  // La page est chargée : ses supports (parcours espaceCours passé avant) ou la classe vide
-  await expect(etu.getByRole("heading", { name: "Général" }).or(etu.getByText("Votre enseignant n’a encore rien partagé ici.")).first()).toBeVisible({ timeout: 20_000 });
+  // Le Flux est chargé : ses publications (parcours espaceCours passé avant) ou le cours vide
+  await expect(etu.getByRole("heading", { name: "Publications" }).or(etu.getByText("Votre prof n’a encore rien publié dans ce cours.")).first()).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByRole("region", { name: QUESTION })).toHaveCount(0);
 
   // Ménage : le sondage est supprimé

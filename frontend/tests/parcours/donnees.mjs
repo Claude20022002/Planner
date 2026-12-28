@@ -14,7 +14,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { creerGrille } from "./grille.mjs";
-import { jourDePublication, joursDeLaClasse } from "./jours.mjs";
+import { joursDeLaClasse, joursDesParcours } from "./jours.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
 import { preparerHoraires } from "./donneesHoraires.mjs";
@@ -47,13 +47,17 @@ export const preparerDonnees = async (racine) => {
   const changeDeTelephone = await createUser("etudiant", { prenom: "Rania", nom: "Kettani", email: "etu.telephone.parcours@exemple.hestim.test" });
   await AppareilEtudiant.create({ id_user: changeDeTelephone.id_user, appareil: empreinteAppareil(TELEPHONES.ancien), lie_le: new Date() });
   const fixture = await createPlanningFixture({ admin, enseignant: enseignante, etudiant: etudiants[0] });
+  // 28 places au lieu de 40 : assez pour la classe (25), pas pour la promotion de 40 à générer, qui prendrait sinon la salle au second semestre
+  await fixture.salle.update({ capacite: 28 });
   for (const e of etudiants.slice(1)) await Appartenir.create({ id_user_etudiant: e.id_user, id_groupe: fixture.groupe.id_groupe });
 
   const maintenant = new Date();
   const aujourdhui = maintenant.toLocaleDateString("en-CA", { timeZone: fuseau() });
   const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
   const { hier, demain, aDistance } = joursDeLaClasse(aujourdhui);
-  const jourPublication = jourDePublication(aujourdhui);
+  const jours = joursDesParcours(aujourdhui);
+  // La séance fixe naît le 4 janvier 2027, date que vérifient les tests du serveur : ici, elle passe au premier lundi libre, avant toute lecture
+  await fixture.affectation.update({ date_seance: jours.seanceFixe });
   // 24:00 reste après 23:59 dans la comparaison du serveur. S'il revient autrement, on s'arrête.
   const creneauTouteLaJournee = async (jourSemaine) => {
     const cree = await Creneau.create({ jour_semaine: jourSemaine, heure_debut: "00:00:00", heure_fin: "24:00:00", duree_minutes: 1440 });
@@ -83,7 +87,7 @@ export const preparerDonnees = async (racine) => {
   const seanceHier = await seanceDu(hier, creneau.id_creneau, null);
 
   // Les étudiants ne voient un mois qu'une fois publié : ceux de la séance du jour, du lendemain, de la séance à distance, de la séance fixe et du parcours de publication le sont
-  const moisPublies = [...new Set([aujourdhui, demain, seanceADistance.date_seance, String(fixture.affectation.date_seance).slice(0, 10), jourPublication].map((d) => String(d).slice(0, 7)))];
+  const moisPublies = [...new Set([aujourdhui, demain, seanceADistance.date_seance, jours.seanceFixe, jours.publication].map((d) => String(d).slice(0, 7)))];
   // Avec les séances telles que publiées : c'est cette version que lisent les étudiants
   const { lignesDuMois } = await serveur("services/calendrier/envoiEdt.js");
   for (const mois of moisPublies) {
@@ -92,7 +96,7 @@ export const preparerDonnees = async (racine) => {
   // Séance écrite après l'envoi, sans toucher EnvoiEdt : le parcours de publication
   // y lit un changement en masse, encore invisible des étudiants (publication.spec)
   const seanceNonPubliee = await Affectation.create({
-    date_seance: jourPublication,
+    date_seance: jours.publication,
     statut: fixture.affectation.statut,
     id_cours: fixture.cours.id_cours,
     id_groupe: fixture.groupe.id_groupe,
@@ -131,10 +135,11 @@ export const preparerDonnees = async (racine) => {
     seance: { id: seance.id_affectation, date: aujourdhui, cours: fixture.cours.nom_cours, groupe: fixture.groupe.nom_groupe },
     seanceADistance: { id: seanceADistance.id_affectation, date: String(seanceADistance.date_seance).slice(0, 10) },
     seanceHier: { id: seanceHier.id_affectation, date: String(seanceHier.date_seance).slice(0, 10) },
-    // Séance déjà planifiée lundi 4 janvier 2027 à 9 h (createPlanningFixture) : le parcours des séances la percute
-    seanceFixe: { id: fixture.affectation.id_affectation, date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
+    // Séance déjà planifiée un lundi à 9 h (createPlanningFixture) : le parcours des séances la percute
+    seanceFixe: { id: fixture.affectation.id_affectation, date: jours.seanceFixe, salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
     seanceNonPubliee: seanceNonPubliee.id_affectation,
-    jourPublication,
+    // Les jours des parcours « séances », « réservation », « report » et « publication » (jours.mjs)
+    jours,
     generation,
     iiia,
     horaires,

@@ -1,14 +1,13 @@
 // Rôle : lectures de « Mes cours et supports » et leur copie sur le téléphone (conception mob-ab-c-cours-et-supports, § 4 et § 6.1), sans rendu.
-import { DEVOIRS_FICHIER_ACTIFS } from '../../../shared/fonctions.js';
-import { chargerDevoirsFichier, chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSeances, chargerSondages } from '../api/donnees';
+import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSeances, chargerSondages } from '../api/donnees';
 import { chargerAnnoncesCours, chargerEnseignantsCours } from '../api/ficheCours';
 import { troisProchaines } from './ficheCours';
-import { ErreurApi } from '../api/client';
 import { chargerProjets } from '../projets/api';
 import { projetsDuCours } from '../projets/lire';
 import { ecrireCache, lireCache } from '../cache';
 import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite } from './donneesCours';
-import { devoirsATrier, poserEcheances } from './devoirsCours';
+import { estFermee, lireDevoirsEnCache, lireMesDevoirs } from './chargerDevoirs';
+import { devoirsDuCours } from './devoirsCours';
 
 /**
  * Le bloc « De la Bibliothèque » reste caché tant que la fiche d'un document ne lit pas la
@@ -24,30 +23,24 @@ const CLE_LISTE = 'cours.liste';
 const CLE_VUS = 'cours.vus';
 export const cleCours = (idCours) => `cours.${idCours}`;
 
-/** Échec du réseau : la copie s'affiche avec son heure */
-export const horsLigne = (erreur) => erreur instanceof ErreurApi && erreur.code === 'RESEAU';
-
-/** Mes devoirs avec fichier ; null si la lecture échoue (la dernière copie reste alors), [] si l'interrupteur est éteint */
-const lireDevoirs = () => (DEVOIRS_FICHIER_ACTIFS ? chargerDevoirsFichier().catch(() => null) : Promise.resolve([]));
-
-/** Mes cours, une carte par cours ; en cas d'échec, la dernière copie, sinon l'erreur */
+/** Mes cours, une carte par cours, et `aFaire`, mes devoirs de tous les cours ; en cas d'échec, la dernière copie, sinon l'erreur */
 export const lireListe = async (maintenant = new Date()) => {
   try {
-    const [classes, devoirs] = await Promise.all([chargerMesCours(), lireDevoirs()]);
-    const cours = poserEcheances(regrouperParCours(classes), devoirs, devoirs ? null : (await lireCache(CLE_LISTE))?.donnees);
+    const [classes, aFaire] = await Promise.all([chargerMesCours(), lireMesDevoirs(maintenant)]);
+    const cours = regrouperParCours(classes);
     await ecrireCache(CLE_LISTE, cours, maintenant);
     await ecrireCache(CLE_VUS, reperesDeVisite((await lireCache(CLE_VUS))?.donnees, cours, maintenant), maintenant);
-    return { cours, misAJour: maintenant.toISOString(), horsLigne: false };
+    return { cours, aFaire, misAJour: maintenant.toISOString(), horsLigne: false };
   } catch (erreur) {
     const copie = await lireCache(CLE_LISTE);
     if (!copie) throw erreur;
-    return { cours: copie.donnees, misAJour: copie.le, horsLigne: true };
+    return { cours: copie.donnees, aFaire: await lireDevoirsEnCache(), misAJour: copie.le, horsLigne: true };
   }
 };
 
 export const lireListeEnCache = async () => {
   const copie = await lireCache(CLE_LISTE);
-  return copie ? { cours: copie.donnees, misAJour: copie.le, horsLigne: false } : null;
+  return copie ? { cours: copie.donnees, aFaire: await lireDevoirsEnCache(), misAJour: copie.le, horsLigne: false } : null;
 };
 
 /** Dates de dernière visite, par cours */
@@ -94,25 +87,27 @@ const lireDocuments = async (idCours) => {
 };
 
 /**
- * Un cours : espaces de ses classes et documents de la Bibliothèque, copiés sur le téléphone
- * (titres, poids, dates ; jamais les questions ni les sondages). Échec : la dernière copie.
+ * Ce qui entoure les supports : enseignants, annonces, séances, projets et devoirs. Une partie qui échoue
+ * garde sa dernière copie, et `partiel` le dit ; une partie fermée par l'école est vide, sans message.
  */
 const lireFicheCours = async (cours, maintenant) => {
+  const copie = (await lireCache(cleCours(cours.id_cours)))?.donnees;
   const jusqua = new Date(maintenant.getTime() + 60 * 864e5);
-  const [enseignants, annonces, emploi, projets, devoirs] = await Promise.all([
-    chargerEnseignantsCours(cours.id_cours).catch(() => []),
-    chargerAnnoncesCours(cours.id_cours).catch(() => ({ annonces: [] })),
-    chargerSeances(maintenant, jusqua).catch(() => ({ seances: [] })),
-    chargerProjets(1, PROJETS_LUS).catch(() => ({ projets: [] })),
-    lireDevoirs(),
-  ]);
-  return {
-    enseignants: enseignants ?? [],
-    annonces: annonces?.annonces ?? [],
-    seances: troisProchaines(emploi?.seances, cours.id_cours, cours.code_cours, maintenant),
-    projets: projetsDuCours(projets?.projets, cours.id_cours),
-    devoirs: devoirs ? devoirsATrier(devoirs, cours.id_cours) : ((await lireCache(cleCours(cours.id_cours)))?.donnees?.devoirs ?? []),
+  let partiel = false;
+  const garder = (cle) => (erreur) => {
+    if (estFermee(erreur)) return [];
+    partiel = true;
+    return copie?.[cle] ?? [];
   };
+  const [enseignants, annonces, seances, projets, mesDevoirs] = await Promise.all([
+    chargerEnseignantsCours(cours.id_cours).then((e) => e ?? []).catch(garder('enseignants')),
+    chargerAnnoncesCours(cours.id_cours).then((a) => a?.annonces ?? []).catch(garder('annonces')),
+    chargerSeances(maintenant, jusqua).then((e) => troisProchaines(e?.seances, cours.id_cours, cours.code_cours, maintenant)).catch(garder('seances')),
+    chargerProjets(1, PROJETS_LUS).then((p) => projetsDuCours(p?.projets, cours.id_cours)).catch(garder('projets')),
+    lireMesDevoirs(maintenant),
+  ]);
+  const devoirs = devoirsDuCours(mesDevoirs.devoirs, cours.id_cours, maintenant);
+  return { fiche: { enseignants, annonces, seances, projets, devoirs }, partiel: partiel || mesDevoirs.echec };
 };
 
 const copieCours = (donnees, le, horsLigne) => ({
@@ -123,17 +118,22 @@ const copieCours = (donnees, le, horsLigne) => ({
   seances: donnees.seances ?? [],
   projets: donnees.projets ?? [],
   devoirs: donnees.devoirs ?? [],
+  partiel: false,
   misAJour: le,
   horsLigne,
 });
 
+/**
+ * Un cours : espaces de ses classes et documents de la Bibliothèque, copiés sur le téléphone
+ * (titres, poids, dates ; jamais les questions ni les sondages). Échec : la dernière copie.
+ */
 export const lireCours = async (cours, maintenant = new Date()) => {
   try {
-    const [espaces, documentsBruts, fiche] = await Promise.all([lireEspaces(cours), lireDocuments(cours.id_cours), lireFicheCours(cours, maintenant)]);
+    const [espaces, documentsBruts, { fiche, partiel }] = await Promise.all([lireEspaces(cours), lireDocuments(cours.id_cours), lireFicheCours(cours, maintenant)]);
     const documents = documentsDuCours(documentsBruts, espaces);
     const paquet = { espaces, documents, nouveaute: derniereNouveaute({ espaces, documents }), ...fiche };
     await ecrireCache(cleCours(cours.id_cours), paquet, maintenant);
-    return copieCours(paquet, maintenant.toISOString(), false);
+    return { ...copieCours(paquet, maintenant.toISOString(), false), partiel };
   } catch (erreur) {
     const copie = await lireCache(cleCours(cours.id_cours));
     if (!copie) throw erreur;

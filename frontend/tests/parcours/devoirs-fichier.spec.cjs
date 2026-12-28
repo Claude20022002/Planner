@@ -46,12 +46,18 @@ test('devoirs fichier : chaque écran, des deux rôles, sans violation d’acces
 
   const eleve = await browser.newPage();
   await seConnecter(eleve, { email: etudiants[0].email, motDePasse, role: 'etudiant' });
+  // « À faire » est sa seule liste (COU-16) : l'ancienne adresse y mène, Quiz ne la montre plus
   await eleve.goto('/quiz');
-  await expect(eleve.getByRole('heading', { name: 'Devoirs à rendre' })).toBeVisible();
-  await expect(eleve.getByRole('heading', { name: 'Dossier 2099' })).toBeVisible();
+  await expect(eleve.getByRole('main')).toBeVisible();
+  await expect(eleve.getByText('Dossier 2099')).toHaveCount(0);
+  await eleve.goto('/jeux/devoirs-fichier');
+  await expect(eleve).toHaveURL(/\/mes-cours\/a-faire$/);
+  await expect(eleve.getByRole('heading', { name: 'À rendre' })).toBeVisible();
   await verifierAccessibilite(eleve);
-  await eleve.getByRole('button', { name: 'Ouvrir' }).click();
+  await eleve.getByRole('link', { name: /Dossier 2099/ }).click();
   await expect(eleve.getByRole('heading', { level: 1, name: 'Dossier 2099' })).toBeVisible();
   await expect(eleve.getByText('Rendre un PDF.')).toBeVisible();
   await verifierAccessibilite(eleve);
+  await eleve.getByRole('link', { name: 'Retour aux devoirs' }).click();
+  await expect(eleve).toHaveURL(/\/mes-cours\/a-faire$/);
 });
