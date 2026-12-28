@@ -8,7 +8,7 @@
 |---|---|
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) · demande du chef du 28 déc. 2026 |
 | Identifiant | COU-17 |
-| Branche | `feat/cou-17-serveur` (PR #734, brouillon, à ne pas fusionner telle quelle) |
+| Branche | `feat/cou-17-serveur` (PR #734, réduite aux points à vérifier ; fusion par le chef) |
 | Rédigé par | Claude Code (Opus 5.6), révisé le 2026-12-28 |
 | **Validé** | par le chef le 28 déc. 2026, réponse transmise par la coordination : « Oui, garde COU-17 avec les points à vérifier seulement ». Cette validation remplace celle du matin, qui portait sur trois règles |
 
