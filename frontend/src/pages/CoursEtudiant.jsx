@@ -34,7 +34,7 @@ function Contenu({ donnees, idGroupe, sondages, chargerSondages, vuLe }) {
         onChange={(_, valeur) => setParametres(parametresDe(valeur), { replace: true })}
         aria-label={t('coursEtudiant.onglets.libelle')}
         variant="scrollable"
-        allowScrollButtonsMobile
+        scrollButtons={false}
         sx={{ marginBlock: 2, borderBlockEnd: '1px solid', borderColor: 'divider' }}
       >
         {ONGLETS.map((o) => <Tab key={o} id={`onglet-${o}`} value={o} label={t(`coursEtudiant.onglets.${o}`)} sx={{ minBlockSize: 48, fontSize: '0.9375rem' }} />)}

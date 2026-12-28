@@ -80,7 +80,8 @@ export default function OngletFlux({ donnees, prochaine, sondages, onRechargerSo
             </Groupe>
           )}
           {questions}
-          {montrer && <SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} />}
+          {/* SondagesOuverts porte déjà sa marge du bas : elle ne s'ajoute pas à l'espace de la colonne */}
+          {montrer && sondages.length > 0 && <Box sx={{ marginBlockEnd: -3 }}><SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} /></Box>}
           {montrer && aVenir.length > 0 && <Partie titre={t('coursEtudiant.flux.aVenir')}>{aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} />)}</Partie>}
         </Box>
       )}

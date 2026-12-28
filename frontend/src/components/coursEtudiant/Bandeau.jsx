@@ -17,7 +17,7 @@ function Motif({ couleur }) {
 export default function Bandeau({ cours }) {
   const groupes = cours.classes.map((c) => c.nom_groupe).filter(Boolean).join(', ');
   return (
-    <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 4, minBlockSize: 116, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 0.5, paddingInline: 2.5, paddingBlock: 2, bgcolor: charte['bleu-nuit'] }}>
+    <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '20px', minBlockSize: 116, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 0.5, paddingInline: 2.5, paddingBlock: 2, bgcolor: charte['bleu-nuit'] }}>
       <Motif couleur={couleurCours(cours)} />
       <Typography variant="h1" component="h2" sx={{ position: 'relative', color: charte.blanc, maxInlineSize: '80%', overflowWrap: 'anywhere' }}>{cours.nom_cours}</Typography>
       {groupes && <Typography sx={{ position: 'relative', color: charte['bleu-pale'], maxInlineSize: '80%', overflowWrap: 'anywhere' }}>{groupes}</Typography>}
