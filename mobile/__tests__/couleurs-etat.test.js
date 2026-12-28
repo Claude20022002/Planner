@@ -101,9 +101,8 @@ describe('roue, interrupteurs et messages d\'erreur', () => {
 
   test('un interrupteur ouvert est en couleur d\'action (G9-15, G10-11)', () => {
     const pistes = sources.flatMap(({ nom, code }) => [...code.matchAll(/trackColor=\{\{ true: ([\w.]+)/g)].map((m) => [nom, m[1]]));
-    // Les formulaires partagent formulaire/Interrupteur.jsx
-    expect(pistes.length).toBeGreaterThanOrEqual(3);
-    for (const [, couleur] of pistes) expect(couleur).toBe('couleurs.accent');
+    // Un seul interrupteur dans l'application depuis le 28 déc. : tous les écrans passent par lui
+    expect(pistes).toEqual([['ui/Bascule.jsx', 'couleurs.accent']]);
   });
 
   test('aucun texte n\'est écrit en orange, sauf l\'état « bloquée » d\'une demande (G2-9, G7-5, G7-9, G9-10)', () => {

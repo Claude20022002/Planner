@@ -1,9 +1,12 @@
 // Rôle : régression du lot 2 de l'audit MOB-15, au rendu : une erreur est en « annule » avec une icône et s'annonce ; un jour sans cours se lit sans la couleur.
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { THEMES } from '../src/theme';
 
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => 'coche');
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), replace: jest.fn(), canGoBack: () => true }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
@@ -31,6 +34,7 @@ jest.mock('lucide-react-native/icons/x', () => 'croix');
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const Icone = require('../src/ui/Icone').default;
+const { reussir } = require('../src/ui/haptique');
 const ErreurAnnoncee = require('../src/ui/ErreurAnnoncee').default;
 const Telephone = require('../src/app/telephone').default;
 const VueMois = require('../src/semaine/VueMois').default;
@@ -54,7 +58,9 @@ test('une erreur d\'action : couleur « annule », icône d\'alerte, annoncée ;
   expect((await monter(<ErreurAnnoncee>{''}</ErreurAnnoncee>)).toJSON()).toBeNull();
 });
 
-test('nouveau téléphone : l\'échec est en « annule » avec son icône, le succès en vert, tous deux annoncés (G2-9)', async () => {
+test('nouveau téléphone : l\'échec est en « annule » avec son icône, le succès a sa coche et sa vibration, tous deux annoncés (G2-9 ; coche : retours du 28 déc.)', async () => {
+  const dit = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+  dit.mockClear();
   chargerDemandeTelephone.mockResolvedValue(null);
   demanderChangementTelephone.mockRejectedValueOnce(new Error('Refus fictif.')).mockResolvedValueOnce({ statut: 'en_attente' });
   const rendu = await monter(<Telephone />);
@@ -66,12 +72,16 @@ test('nouveau téléphone : l\'échec est en « annule » avec son icône, le su
   expect(echec.props.className).toMatch(/\btext-annule\b/);
   expect(annonce(echec)).toBe(true);
   expect(icones(rendu)).toContain('alerte');
+  expect(icones(rendu)).not.toContain('coche');
+  expect(reussir).not.toHaveBeenCalled();
 
   await act(async () => { await bouton().props.onPress(); });
-  const succes = texte(rendu, 'app.telephone.envoyee');
-  expect(succes.props.className).toMatch(/\btext-en-cours\b/);
-  expect(annonce(succes)).toBe(true);
+  expect(texte(rendu, 'app.telephone.envoyee')).toBeDefined();
+  expect(icones(rendu)).toContain('coche');
   expect(icones(rendu)).not.toContain('alerte');
+  expect(dit.mock.calls.filter(([phrase]) => phrase === 'app.telephone.envoyee')).toHaveLength(1);
+  expect(reussir).toHaveBeenCalledTimes(1);
+  dit.mockRestore();
 });
 
 test('vue Mois : un jour férié et les vacances ont chacun leur icône, reprise dans la légende (G4-5)', async () => {

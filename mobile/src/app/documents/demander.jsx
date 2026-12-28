@@ -16,6 +16,7 @@ import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import ChampListe from '../../ui/ChampListe';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import { laisserMessage } from '../../ui/messageLaisse';
 import BoutonEntete from '../../ui/BoutonEntete';
 import { roleDuCompte } from '../../api/donnees';
 import FormulaireEnseignant from './formulaireEnseignant';
@@ -63,6 +64,7 @@ function DemanderEtudiant() {
         return;
       }
       const creee = await envoyerDemande({ codeCatalogue: choisi, libelle, usage });
+      laisserMessage('demande', tx.arrivee);
       router.replace(`/demandes/${creee.id}`);
     } catch (erreur) {
       setMessage(tx[cleErreur(erreur)] || tx.erreur);

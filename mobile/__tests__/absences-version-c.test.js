@@ -10,6 +10,8 @@ import { fr } from '../src/etudes/textes';
 import { mesAbsences, mesDepots, retirerDepot } from '../src/justificatifs/api';
 
 const mockPush = jest.fn();
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useLocalSearchParams: () => ({}),
