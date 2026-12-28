@@ -1,4 +1,4 @@
-# Session du 2026-12-26 · MOB-25 lot C · `feat/mob-25-c-catalogue-jeux`
+# Session du 2026-12-26, reprise le 28 · MOB-25 lot C · `feat/mob-25-c-catalogue-jeux`
 
 | | |
 |---|---|
@@ -21,6 +21,7 @@ Coder le catalogue des jeux du prof, sur ordinateur.
 - `af08b88f4` : le catalogue (jeu de la semaine, « Reprendre », un rayon par domaine, recherche, fiche), les accroches dans `shared/jeux/accroches.js`, les textes dans `catalogueJeux.fr.js` et `catalogueJeux.en.js`.
 - `b43d162ac` : le message ne s'affiche que sous 900 px sur un appareil tactile sans souris. Un ordinateur zoomé garde le catalogue.
 - Commit de cette fiche : les tests d'écran ouvrent leur fausse session avec les vrais droits du rôle ; ligne du module JEU.
+- 28 déc. : `main` (`c003fa528`) réunie. Trois conflits, tous dans le plan `mob-25-espace-du-prof.md` et sa maquette (`maquette.html`, `maquette.png`) : la version de `main` est gardée. Elle contient déjà la règle des 900 px propre au lot C (§ 4.6) ; rien du lot n'est perdu. Aucun conflit dans le code.
 
 ## Vérifié
 
@@ -32,11 +33,13 @@ Coder le catalogue des jeux du prof, sur ordinateur.
 | Tests d'écran (`tests/simulations/catalogue.spec.cjs`) | **aucun résultat valable** : un seul passage, voir plus bas |
 | Suite Node complète du site, construction du site, parcours avec le vrai serveur | **non lancés** sur cette branche |
 
+Ces résultats datent du 26 décembre. **Après la réunion du 28, seul `verifier-neutre.mjs` a tourné** ; par lecture : les textes retirés ne sont plus appelés, et `main` n'a changé aucun fichier de code du lot, sauf `fr.js` et `en.js`, réunis sans conflit.
+
 **Le passage des tests d'écran (26 décembre, 16 h 46 à 16 h 53)** : sur 32 cas, aucun réussi, 16 en échec, 1 coupé avant de commencer (n° 32) et 15 sautés exprès (un cas d'ordinateur ne tourne pas sur le projet du téléphone, et inversement) ; arrêté par la limite de sept minutes que la session avait fixée. Dans les 16 échecs, la page affichait « Vous n'avez pas accès à cette page » : la fausse session n'envoyait ni `roles` ni `droits`, exigés depuis ADM-01 lot d. **Le catalogue n'a donc encore été vu dans aucun navigateur.** La fausse session est corrigée dans `catalogue.spec.cjs` et dans `games.spec.cjs`, qui avait le même défaut. Vérifié en Node seulement : avec ces droits, `/jeux` s'ouvre au prof et à l'étudiant.
 
 ## Écarts avec le plan
 
-- Le seuil de 900 px ne vaut que pour un petit appareil tactile sans souris (coordination, 26 décembre) : un prof qui zoome à 200 % garde ses jeux. La coordination corrige le § 4.6 sur `etude/mob-25-espace-du-prof`.
+- Le seuil de 900 px ne vaut que pour un petit appareil tactile sans souris (coordination, 26 décembre) : un prof qui zoome à 200 % garde ses jeux. Le § 4.6 de `main` le dit.
 - Les rayons suivent l'ordre des domaines de `shared/jeux/catalogue.js` ; la maquette met Gestion et logistique en deuxième.
 - Une recherche ou un domaine choisi masque le jeu de la semaine et « Reprendre ».
 - Un jeu fini n'est plus dans « Reprendre ».
@@ -60,7 +63,7 @@ Aucune.
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal de la coordination et avec 1,5 Go libre au moins : prendre `main` (le défaut signalé ci-dessus y est corrigé, #708), puis lien temporaire de `backend/node_modules` vers `..\adm-01d-navigation\backend\node_modules` (même fichier de versions ; les droits et les solutions en dépendent), puis `catalogue.spec.cjs`, puis `games.spec.cjs`. Les captures vont dans le dossier donné par `CATALOGUE_CAPTURES`.
+1. ESLint et tests ciblés sur la réunion, puis, au signal de la coordination et avec 1,5 Go libre au moins (le défaut signalé ci-dessus est corrigé par #708) : lien temporaire de `backend/node_modules` vers `..\adm-01d-navigation\backend\node_modules` (même fichier de versions ; les droits et les solutions en dépendent), puis `catalogue.spec.cjs`, puis `games.spec.cjs`. Les captures vont dans le dossier donné par `CATALOGUE_CAPTURES`.
 2. Regarder chaque capture, à côté de la maquette, et corriger. À la fermeture de la fiche d'un jeu, le contenu peut disparaître avant la fenêtre : si cela se voit, garder le dernier jeu pendant l'animation.
 3. Suite Node complète du site, puis sa construction, pour vérifier que les images y sont.
 4. Relecture par la coordination de ce qui aura changé depuis `1e1512f13`. Le parcours `sessionsJeu.spec.cjs`, adapté, passera dans la CI.
@@ -81,8 +84,8 @@ dans le dossier ..\travaux-planner\mob-25-c-catalogue-jeux.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/application/mob-25-espace-du-prof.md (§ 4.6)
 et cette fiche (docs/sessions/2026-12-26-feat-mob-25-c-catalogue-jeux.md).
-Fait : le code, ses tests Node, les tests d'écran écrits et leur fausse session corrigée.
-Reste : passer les tests d'écran au signal de la coordination, regarder les captures, construire le site.
+Fait : le code, ses tests Node, les tests d'écran écrits et leur fausse session corrigée, main réunie le 28 déc.
+Reste : ESLint et tests ciblés, passer les tests d'écran au signal de la coordination, regarder les captures, construire le site.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; verrou de tests ; ni Docker ni ports 5000 et 8200 ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.

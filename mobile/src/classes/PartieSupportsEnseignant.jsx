@@ -16,6 +16,7 @@ import EtatLecture from '../ui/EtatLecture';
 
 const DELAI_ARRETER_MS = 10_000;
 
+/** Un seul bouton d'ajout à la fois : créer les sections, puis « Ajouter », qui laisse sa place au choix et au formulaire. */
 export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, lecture, onReessayer }) {
   const { t } = useTranslation();
   const [choix, setChoix] = useState(null);
@@ -136,13 +137,13 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           <BoutonEnvoi titre={t('app.classes.creerSections')} onPress={creerTrois} />
         </View>
       ) : null}
-      <Appui onPress={() => { setRecu(''); setChoix('menu'); }} accessibilityRole="button" accessibilityLabel={t('app.classes.ajouter')} className="mx-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+      {sections.length && !choix ? <Appui onPress={() => { setRecu(''); setChoix('menu'); }} accessibilityRole="button" accessibilityLabel={t('app.classes.ajouter')} className="mx-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
         <Text className="font-demi text-base text-sur-accent">{t('app.classes.ajouter')}</Text>
-      </Appui>
+      </Appui> : null}
       {choix === 'menu' ? (
         <View className="mx-4 gap-2">
           {[
-            ['fichier', t('app.classes.fichier'), async () => { setFichier(await choisirFichierSupport()); setChoix('fichier'); }],
+            ['fichier', t('app.classes.fichier'), async () => { const choisi = await choisirFichierSupport(); if (choisi) { setFichier(choisi); setChoix('fichier'); } }],
             ['lien', t('app.classes.lien'), () => setChoix('lien')],
           ].map(([cle, libelle, action]) => (
             <Appui key={cle} onPress={action} accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
@@ -177,6 +178,11 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           onArreter={peutArreter ? () => controle.current?.abort() : undefined}
           onEnvoyer={lancerDepot}
         />
+      ) : null}
+      {choix && pourcent === null ? (
+        <Appui onPress={() => { setChoix(null); setFichier(null); setRefus(''); }} accessibilityRole="button" accessibilityLabel={t('app.commun.annuler')} className="mx-4 min-h-12 items-center justify-center">
+          <Text className="font-demi text-sm text-lettre-attenuee">{t('app.commun.annuler')}</Text>
+        </Appui>
       ) : null}
       <ListeSupports espace={espace} />
     </View>

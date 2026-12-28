@@ -44,9 +44,9 @@ for (const etat of ["eteint", "allume"]) {
     await expect(espaces.getByRole("button").filter({ hasText: "Quiz en direct pendant la séance" })).toHaveCount(1);
     await page.keyboard.press("Escape");
 
-    // Studio « Mes quiz » : toujours ouvert ; l'import depuis l'ancien service seulement si allumé
+    // Studio « Quiz » : toujours ouvert ; l'import depuis l'ancien service seulement si allumé
     await page.goto("/studio-quiz");
-    await expect(page.getByRole("heading", { name: "Mes quiz", level: 1 })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Quiz", exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("button", { name: "Créer un quiz" }).first()).toBeVisible();
     await expect(page.getByText("Vous avez encore 2 quiz dans l’ancien service de quiz", { exact: false })).toHaveCount(visible ? 1 : 0);
   });

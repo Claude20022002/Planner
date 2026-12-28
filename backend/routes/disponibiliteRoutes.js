@@ -1,26 +1,50 @@
 // Rôle : routes des disponibilités (/api/disponibilites) : lire, créer, modifier ou supprimer les disponibilités des enseignants.
 import express from "express";
 import { Disponibilite, Users, Creneau } from "../models/index.js";
+import { enTransaction } from "../models/acces.js";
 import {
     authenticateToken,
     requireAdmin,
     requireEnseignant,
 } from "../middleware/index.js";
 import { detailErreur } from "../middleware/errorHandler.js";
-import { pick } from "../utils/validationHelper.js";
+import { exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
+import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
+import { aDroit, droitSansPortee } from "../services/habilitations/matrice.js";
+import { isValidDateISO, pick } from "../utils/validationHelper.js";
 
 const router = express.Router();
 
-// Toutes les routes nécessitent une authentification
+router.use(authenticateToken);
+
+const lireIdentifiant = (req, res, next, valeur, nom) => {
+    const id = Number(valeur);
+    if (!/^\d+$/.test(valeur) || id < 1 || id > 2147483647) {
+        return res.status(400).json({ message: "Identifiant invalide" });
+    }
+    req.params[nom] = id;
+    return next();
+};
+router.param("id_enseignant", lireIdentifiant);
+router.param("id", lireIdentifiant);
+
+const DROIT_LECTURE = "disponibilites.lire";
+const lirePourEnseignant = exigerDroitOuSoi(DROIT_LECTURE, "id_enseignant");
+const dansPorteeDeLecture = (user, idEnseignant) =>
+    droitSansPortee(user, DROIT_LECTURE) || aUnServiceDansPortee(user, idEnseignant, DROIT_LECTURE);
+const introuvable = "Disponibilité non trouvée";
+
+const creneau = { model: Creneau, as: "creneau" };
+const associations = [
+    { model: Users, as: "enseignant", attributes: ["id_user", "prenom", "nom"] },
+    creneau,
+];
 
 // 🔍 Récupérer toutes les disponibilités (admin uniquement)
-router.get("/", authenticateToken, requireAdmin, async (req, res) => {
+router.get("/", requireAdmin, async (req, res) => {
     try {
         const disponibilites = await Disponibilite.findAll({
-            include: [
-                { model: Users, as: "enseignant" },
-                { model: Creneau, as: "creneau" },
-            ],
+            include: associations,
         });
         res.json(disponibilites);
     } catch (error) {
@@ -31,56 +55,41 @@ router.get("/", authenticateToken, requireAdmin, async (req, res) => {
     }
 });
 
-// 🔍 Récupérer les disponibilités d'un enseignant (avant /:id pour éviter le shadowing)
-// Accessible par l'enseignant concerné ou l'admin
-router.get("/enseignant/:id_enseignant", authenticateToken, requireEnseignant, async (req, res) => {
+// Récupérer les déclarations de l'enseignant, avec ou sans filtre sur les indisponibilités.
+const listerPourEnseignant = (filtre = {}) => async (req, res) => {
     try {
+        const idEnseignant = req.params.id_enseignant;
+        if (!req.estSoi && !(await dansPorteeDeLecture(req.user, idEnseignant))) {
+            return res.status(404).json({ message: introuvable });
+        }
         const disponibilites = await Disponibilite.findAll({
-            where: { id_user_enseignant: req.params.id_enseignant },
-            include: [{ model: Creneau, as: "creneau" }],
+            where: { id_user_enseignant: idEnseignant, ...filtre },
+            include: [creneau],
         });
         res.json(disponibilites);
-    } catch (error) {
-        res.status(500).json({
-            message: "Erreur de récupération des disponibilités",
-            error: detailErreur(error),
-        });
-    }
-});
-
-// 🔍 Récupérer les indisponibilités d'un enseignant (avant /:id pour éviter le shadowing)
-// Accessible par l'enseignant concerné ou l'admin
-router.get("/enseignant/:id_enseignant/indisponibilites", authenticateToken, requireEnseignant, async (req, res) => {
-    try {
-        const indisponibilites = await Disponibilite.findAll({
-            where: {
-                id_user_enseignant: req.params.id_enseignant,
-                disponible: false,
-            },
-            include: [{ model: Creneau, as: "creneau" }],
-        });
-        res.json(indisponibilites);
     } catch (error) {
         res.status(500).json({
             message: "Erreur de récupération des indisponibilités",
             error: detailErreur(error),
         });
     }
-});
+};
+router.get("/enseignant/:id_enseignant", lirePourEnseignant, listerPourEnseignant());
+router.get("/enseignant/:id_enseignant/indisponibilites", lirePourEnseignant, listerPourEnseignant({ disponible: false }));
 
-// 🔍 Récupérer une disponibilité par ID (tout utilisateur authentifié)
-router.get("/:id", authenticateToken, requireEnseignant, async (req, res) => {
+// Récupérer une disponibilité à partir de son identifiant.
+router.get("/:id", async (req, res) => {
     try {
         const disponibilite = await Disponibilite.findByPk(req.params.id, {
-            include: [
-                { model: Users, as: "enseignant" },
-                { model: Creneau, as: "creneau" },
-            ],
+            include: associations,
         });
         if (!disponibilite) {
-            return res
-                .status(404)
-                .json({ message: "Disponibilité non trouvée" });
+            return res.status(404).json({ message: introuvable });
+        }
+        const idEnseignant = disponibilite.id_user_enseignant;
+        if (idEnseignant !== req.user.id_user &&
+            !(aDroit(req.user, DROIT_LECTURE) && await dansPorteeDeLecture(req.user, idEnseignant))) {
+            return res.status(404).json({ message: introuvable });
         }
         res.json(disponibilite);
     } catch (error) {
@@ -104,18 +113,22 @@ const preparerDisponibilite = (req) => {
 const proprietaireOuAdmin = (req, disponibilite) =>
     req.user.role === "admin" || disponibilite.id_user_enseignant === req.user.id_user;
 
+// Comparer les dates civiles au format AAAA-MM-JJ normalisé par le modèle.
+const datesDansLOrdre = ({ date_debut, date_fin }) =>
+    isValidDateISO(date_debut) && isValidDateISO(date_fin) && date_debut <= date_fin;
+const datesInvalides = "Choisissez une date de fin égale ou postérieure à la date de début.";
+
 // ➕ Créer une disponibilité (enseignant pour lui-même, ou admin)
-router.post("/", authenticateToken, requireEnseignant, async (req, res) => {
+router.post("/", requireEnseignant, async (req, res) => {
     try {
-        const disponibilite = await Disponibilite.create(preparerDisponibilite(req));
+        const disponibilite = Disponibilite.build(preparerDisponibilite(req));
+        if (!datesDansLOrdre(disponibilite)) {
+            return res.status(400).json({ message: datesInvalides });
+        }
+        await disponibilite.save();
         const disponibiliteComplete = await Disponibilite.findByPk(
             disponibilite.id_disponibilite,
-            {
-                include: [
-                    { model: Users, as: "enseignant" },
-                    { model: Creneau, as: "creneau" },
-                ],
-            }
+            { include: associations }
         );
         res.status(201).json(disponibiliteComplete);
     } catch (error) {
@@ -127,28 +140,26 @@ router.post("/", authenticateToken, requireEnseignant, async (req, res) => {
 });
 
 // ✏️ Mettre à jour une disponibilité (enseignant ou admin)
-router.put("/:id", authenticateToken, requireEnseignant, async (req, res) => {
+router.put("/:id", requireEnseignant, async (req, res) => {
     try {
-        const disponibilite = await Disponibilite.findByPk(req.params.id);
-        if (!disponibilite) {
-            return res
-                .status(404)
-                .json({ message: "Disponibilité non trouvée" });
-        }
-        if (!proprietaireOuAdmin(req, disponibilite)) {
-            return res.status(403).json({ message: "Accès interdit", error: "Vous ne pouvez modifier que vos propres disponibilités" });
-        }
-        await disponibilite.update(preparerDisponibilite(req));
-        const disponibiliteComplete = await Disponibilite.findByPk(
-            disponibilite.id_disponibilite,
-            {
-                include: [
-                    { model: Users, as: "enseignant" },
-                    { model: Creneau, as: "creneau" },
-                ],
+        const { statut, corps } = await enTransaction(async (transaction) => {
+            // La date conservée est lue sous verrou pendant la mise à jour.
+            const disponibilite = await Disponibilite.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+            if (!disponibilite) {
+                return { statut: 404, corps: { message: introuvable } };
             }
-        );
-        res.json(disponibiliteComplete);
+            if (!proprietaireOuAdmin(req, disponibilite)) {
+                return { statut: 403, corps: { message: "Accès interdit", error: "Vous ne pouvez modifier que vos propres disponibilités" } };
+            }
+            disponibilite.set(preparerDisponibilite(req));
+            if (!datesDansLOrdre(disponibilite)) {
+                return { statut: 400, corps: { message: datesInvalides } };
+            }
+            await disponibilite.save({ transaction });
+            const corps = await Disponibilite.findByPk(disponibilite.id_disponibilite, { include: associations, transaction });
+            return { statut: 200, corps };
+        });
+        res.status(statut).json(corps);
     } catch (error) {
         res.status(400).json({
             message: "Erreur lors de la mise à jour de la disponibilité",
@@ -158,7 +169,7 @@ router.put("/:id", authenticateToken, requireEnseignant, async (req, res) => {
 });
 
 // 🗑️ Supprimer une disponibilité (l'enseignant concerné ou l'administration)
-router.delete("/:id", authenticateToken, requireEnseignant, async (req, res) => {
+router.delete("/:id", requireEnseignant, async (req, res) => {
     try {
         const disponibilite = await Disponibilite.findByPk(req.params.id);
         if (!disponibilite) {

@@ -11,7 +11,7 @@ import { diffuserMedia } from "../services/studio/medias.js";
  * Quiz en direct du Studio (docs/archives/plans/sortie-classquiz.md, lot SC-1a).
  * Enseignant :
  *  - POST /api/quiz-direct                 { id_questionnaire, titre?, id_groupe?, id_affectation?, duree_question_s? }
- *  - GET  /api/quiz-direct/:id             l'écran à projeter
+ *  - GET  /api/quiz-direct/:id             l'écran à projeter ; ?suivi=1 : avec les réponses déjà reçues, sans nom
  *  - POST /api/quiz-direct/:id/suivante    première question, ou la suivante (après la dernière : fin)
  *  - POST /api/quiz-direct/:id/fermer      fermer la question avant la fin du chrono
  *  - POST /api/quiz-direct/:id/classement  montrer le classement après la correction
@@ -41,7 +41,7 @@ router.use(
 const route = (fn, statut = 200) => planification(async (req, res) => res.status(statut).json(await fn(req)));
 
 router.post("/", route((req) => lancerDirect(req.user, req.body?.id_questionnaire, req.body ?? {}), 201));
-router.get("/:id", route((req) => vueEnseignant(req.user, req.params.id)));
+router.get("/:id", route((req) => vueEnseignant(req.user, req.params.id, { suivi: req.query.suivi === "1" })));
 for (const action of ["suivante", "fermer", "classement", "terminer"]) {
     router.post(`/:id/${action}`, route((req) => agirDirect(req.user, req.params.id, action)));
 }

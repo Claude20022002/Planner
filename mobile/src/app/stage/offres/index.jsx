@@ -31,6 +31,7 @@ import EtatLecture from '../../../ui/EtatLecture';
 import { couleursRoue } from '../../../ui/rafraichir';
 import { heure } from '../../../quand';
 import { revenirVersApplications } from '../../../navigation/applications';
+import { SAISIE } from '../../../ui/saisie';
 
 export default function OffresDeStage() {
   const { t, i18n } = useTranslation();
@@ -130,7 +131,8 @@ export default function OffresDeStage() {
             onChangeText={setRecherche}
             placeholder={t('app.stages.rechercher')}
             placeholderTextColor={couleurs.lettreAttenuee}
-            className="min-h-12 flex-1 font-texte text-base text-lettre"
+            className="min-h-12 flex-1 font-texte text-lettre"
+            style={SAISIE}
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel={t('app.stages.rechercher')}

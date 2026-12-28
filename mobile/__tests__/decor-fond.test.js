@@ -44,6 +44,6 @@ test.each([
   [['navigation', 'FeuilleApplications.jsx']],
 ])('%s : les nuages derrière le contenu, les feuilles en dernier, jamais sous un texte', (fichier) => {
   const source = lire(...fichier);
-  expect(source).toMatch(/<Nuages \/>\s*<ScrollView/);
-  expect(source).toMatch(/<DecorFond \/>\s*<\/ScrollView>/);
+  expect(source).toMatch(/<Nuages \/>\s*<(ScrollView|Defilement)/);
+  expect(source).toMatch(/<DecorFond \/>\s*<\/(ScrollView|Defilement)>/);
 });

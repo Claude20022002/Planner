@@ -18,13 +18,13 @@ export const devoirsFichierAPI = {
 };
 
 const echecDe = (xhr) => {
-  let message = '';
+  let refus = null;
   try {
-    message = JSON.parse(xhr.responseText)?.message || '';
+    refus = JSON.parse(xhr.responseText);
   } catch {
-    message = '';
+    refus = null;
   }
-  return Object.assign(new Error(message || 'envoi'), { status: xhr.status || 0 });
+  return Object.assign(new Error(refus?.message || 'envoi'), { status: xhr.status || 0, code: refus?.code });
 };
 
 const uneFois = (chemin, fichier, onProgression, csrf, etat) =>

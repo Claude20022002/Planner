@@ -3,6 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 import { caseRobot, champsSimulation, resumeSimulation, tableauxSimulation } from '../../../shared/simulations/presentation.js';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
+import { SAISIE } from '../ui/saisie';
 
 export function BoutonSimulation({ children, onPress, disabled = false, selected = false }) {
   return (
@@ -68,7 +69,8 @@ export default function AtelierSimulation({ jeu, defi, etat, session, t, texte =
             value={valeurs[champ.cle] ?? ''}
             editable={!occupe}
             onChangeText={(v) => session.saisir(champ.cle, v)}
-            className="min-h-12 rounded-commande border border-lettre-attenuee px-3 font-texte text-base text-lettre"
+            className="min-h-12 rounded-commande border border-lettre-attenuee px-3 font-texte text-lettre"
+            style={SAISIE}
             placeholderTextColor={couleurs.lettreAttenuee}
             inputMode={champ.texte ? 'text' : 'numeric'}
             maxLength={champ.texte ? 160 : 3}

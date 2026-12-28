@@ -1,4 +1,4 @@
-// Rôle : partie « Devoirs » d'une classe de l'enseignant (MOB-16, lot 5a), derrière DEVOIRS_FICHIER_ACTIFS : devoirs donnés au groupe, « Donner un devoir », reçu ; serveur fermé, échec et liste vide lisibles.
+// Rôle : partie « Devoirs » d'une classe de l'enseignant (MOB-16, lot 5a), derrière DEVOIRS_FICHIER_ACTIFS : devoirs donnés au groupe avec le nombre d'étudiants qui ont rendu, « Donner un devoir », reçu ; serveur fermé, échec et liste vide lisibles.
 import { useCallback, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -8,7 +8,9 @@ import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import Groupe from '../../ui/Groupe';
 import Appui from '../../ui/Appui';
 import { annoncer } from '../../ui/annoncer';
+import { chargerEleves } from '../../classes/api';
 import { chargerDevoirsClasse, devoirsFermes } from './api';
+import { direBilan } from './etats';
 import FormulaireDevoir from './FormulaireDevoir';
 
 /** « 12 janv., 23 h 59 », écrit par quand.js comme partout dans l'application. */
@@ -18,6 +20,7 @@ export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [devoirs, setDevoirs] = useState([]);
+  const [attendus, setAttendus] = useState(0);
   const [lecture, setLecture] = useState('chargement');
   const [ouvert, setOuvert] = useState(false);
   const [recu, setRecu] = useState('');
@@ -27,9 +30,14 @@ export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
     const ici = ++numero.current;
     setLecture((l) => (l === 'chargement' ? l : null));
     try {
-      const liste = await chargerDevoirsClasse(idCours, idGroupe);
+      // Sans l'effectif, les lignes perdent seulement « sur 22 »
+      const [liste, effectif] = await Promise.all([
+        chargerDevoirsClasse(idCours, idGroupe),
+        chargerEleves(idCours, idGroupe).then((r) => (r?.etudiants ?? []).length, () => 0),
+      ]);
       if (ici !== numero.current) return;
       setDevoirs(liste);
+      setAttendus(effectif);
       setLecture(null);
     } catch (erreur) {
       if (ici === numero.current) setLecture(devoirsFermes(erreur) ? 'ferme' : classerLecture(erreur));
@@ -64,7 +72,7 @@ export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
         </Appui>
       ) : (
         <View className="px-4">
-          <FormulaireDevoir idCours={idCours} idGroupe={idGroupe} nomGroupe={nomGroupe} onPublie={publie} />
+          <FormulaireDevoir idCours={idCours} idGroupe={idGroupe} nomGroupe={nomGroupe} onPublie={publie} onAnnuler={() => setOuvert(false)} />
         </View>
       )}
       {!devoirs.length && !ouvert ? <EtatLecture etat="vide" phrase={t('app.devoirsEnseignant.vide')} /> : null}
@@ -80,7 +88,7 @@ export default function PartieDevoirs({ idCours, idGroupe, nomGroupe }) {
           >
             <Text className="font-demi text-base text-lettre">{d.titre}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.aRendre', { date: echeanceEcrite(d.date_limite, i18n.language) })}</Text>
-            <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.rendus', { count: d.rendus })}</Text>
+            <Text className="font-texte text-sm text-lettre-attenuee">{direBilan({ rendus: d.rendus, attendus, retards: d.retards }, t)}</Text>
           </Appui>
         ))}
       </Groupe>

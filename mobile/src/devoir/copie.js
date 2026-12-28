@@ -69,7 +69,8 @@ export const envoyerCopie = async (id, fichier, { signal, surProgression } = {})
       await planner(`${chemin}/fichier`);
       reponse = await partir();
     }
-    return reponse.ok ? { ok: true } : { ok: false, raison: 'echec' };
+    if (reponse.ok) return { ok: true };
+    return { ok: false, raison: reponse.code === 'DEPOT_FERME' ? 'ferme' : 'echec' };
   } catch {
     return { ok: false, raison: signal?.aborted ? 'arrete' : 'echec' };
   }

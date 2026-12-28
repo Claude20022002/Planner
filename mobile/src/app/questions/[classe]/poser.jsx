@@ -14,6 +14,7 @@ import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import { reussir } from '../../../ui/haptique';
+import { SAISIE } from '../../../ui/saisie';
 
 export default function PoserQuestion() {
   const router = useRouter();
@@ -97,8 +98,8 @@ export default function PoserQuestion() {
           placeholder={placeholderLibelle}
           placeholderTextColor={couleurs.lettreAttenuee}
           editable={!envoi.en_cours}
-          className={`rounded-petit border bg-cellule px-4 py-3 text-lettre font-texte text-base ${erreur ? 'border-annule' : 'border-bord'}`}
-          style={{ minHeight: lignes > 1 ? 180 : 48 }}
+          className={`rounded-petit border bg-cellule px-4 py-3 text-lettre font-texte ${lignes > 1 ? 'text-base' : ''} ${erreur ? 'border-annule' : 'border-bord'}`}
+          style={lignes > 1 ? { minHeight: 180 } : { ...SAISIE, minHeight: 48 }}
         />
         <View className="flex-row justify-between">
           {erreur ? <Text className="text-annule font-texte text-sm flex-1">{erreur}</Text> : <View className="flex-1" />}

@@ -16,7 +16,7 @@ const studio = {
     grille_choix: { nom: 'شبكة اختيارات', aide: 'علامة واحدة في كل صف.' },
   },
   banque: {
-    titre: 'اختباراتي',
+    titre: 'الاختبارات',
     sousTitre: 'بنك اختباراتك: أنشئها بنفسك أو بالذكاء الاصطناعي، ثم وزّعها على طلابك برمز أو برمز QR.',
     creer: 'إنشاء اختبار',
     recherche: 'البحث عن اختبار',
@@ -74,7 +74,7 @@ const studio = {
     importIllisible: 'هذا الملف ليس اختبارًا مُصدَّرًا من الاستوديو.',
   },
   editeur: {
-    retour: 'اختباراتي',
+    retour: 'العودة إلى الاختبارات',
     onglets: { questions: 'الأسئلة', reglages: 'الإعدادات', passations: 'التوزيعات' },
     apercu: 'معاينة',
     apercuAide: 'أداء الاختبار كطالب، دون احتسابه.',

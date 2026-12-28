@@ -20,6 +20,14 @@ export const modifierQuestion = (idQuestion, question) => planner(`${STUDIO}/que
 
 export const marquerRelue = (idQuestion) => planner(`${STUDIO}/questions/${idQuestion}/relue`, { method: 'POST' });
 
+export const dupliquerQuestion = (idQuestion) => planner(`${STUDIO}/questions/${idQuestion}/dupliquer`, { method: 'POST' });
+
+/** `ids` : toutes les questions du quiz, dans le nouvel ordre. Rend le quiz complet. */
+export const ordonnerQuestions = (idQuiz, ids) => planner(`${STUDIO}/questionnaires/${idQuiz}/ordre`, { method: 'PUT', body: { ids } });
+
+/** `champs` : titre, description ou reglages ; un réglage absent garde sa valeur. Rend le quiz complet. */
+export const modifierQuiz = (idQuiz, champs) => planner(`${STUDIO}/questionnaires/${idQuiz}`, { method: 'PUT', body: champs });
+
 export const supprimerQuestion = (idQuestion) => planner(`${STUDIO}/questions/${idQuestion}`, { method: 'DELETE' });
 
 /** Une autre question du même type, tirée de la même source (quota d'IA du serveur). */

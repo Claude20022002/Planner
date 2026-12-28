@@ -20,8 +20,8 @@ jest.doMock('expo-keep-awake', () => ({
 }));
 
 const vueQuestion = {
-  titre: 'Révision', etape: 'question', code: 'ABC234', joueurs: 2,
-  question: { enonce: 'Combien font deux et deux ?' },
+  titre: 'Révision', etape: 'question', code: 'ABC234', joueurs: 2, reponses_recues: 1, index: 0, total: 3, duree_s: 20,
+  question: { type: 'choix_unique', enonce: 'Combien font deux et deux ?', options: [{ id: 'o1', texte: 'Quatre' }, { id: 'o2', texte: 'Cinq' }] },
 };
 const vueJeu = { statut: 'ouverte', code: 'JKMNPQ' };
 
@@ -48,10 +48,10 @@ const boutonsAlerte = () => {
 test('un rejet de agirQuizDirect affiche l’erreur et garde l’étape', async () => {
   mockLancer.agirQuizDirect.mockRejectedValue({ code: 'RESEAU' });
   const rendu = await monter(require('../src/app/direct/quiz/[id]').default);
-  await act(async () => { await bouton(rendu, 'Question suivante').props.onPress(); });
+  await act(async () => { await bouton(rendu, 'Fermer les réponses').props.onPress(); });
   expect(texteEcrit(rendu)).toMatch(/Pas de connexion/);
   expect(texteEcrit(rendu)).toMatch(/Combien font deux et deux/);
-  expect(bouton(rendu, 'Question suivante')).toBeTruthy();
+  expect(bouton(rendu, 'Fermer les réponses')).toBeTruthy();
 });
 
 test('un rejet de terminerJeu affiche l’erreur et garde la partie ouverte', async () => {
@@ -65,11 +65,11 @@ test('un rejet de terminerJeu affiche l’erreur et garde la partie ouverte', as
   expect(texteEcrit(rendu)).not.toMatch(/C’est terminé/);
 });
 
-test('deux appuis rapides sur Suivante n’appellent agirQuizDirect qu’une fois', async () => {
+test('deux appuis rapides n’appellent agirQuizDirect qu’une fois', async () => {
   let finir;
   mockLancer.agirQuizDirect.mockImplementation(() => new Promise((resolve) => { finir = resolve; }));
   const rendu = await monter(require('../src/app/direct/quiz/[id]').default);
-  const suivant = bouton(rendu, 'Question suivante');
+  const suivant = bouton(rendu, 'Fermer les réponses');
   await act(async () => {
     suivant.props.onPress();
     suivant.props.onPress();
@@ -84,7 +84,7 @@ test('Terminer le quiz n’appelle agirQuizDirect qu’après la confirmation', 
   expect(mockLancer.agirQuizDirect).not.toHaveBeenCalled();
   expect(Alert.alert).toHaveBeenCalledTimes(1);
   const [, message] = Alert.alert.mock.calls[0];
-  expect(message).toBe('Les élèves ne pourront plus répondre.');
+  expect(message).toBe('Les étudiants ne pourront plus répondre.');
   const { continuer, terminer } = boutonsAlerte();
   expect(continuer.text).toBe('Continuer');
   expect(terminer.text).toBe('Terminer la partie');
@@ -107,4 +107,58 @@ test('Terminer le jeu n’appelle terminerJeu qu’après la confirmation', asyn
   await act(async () => { await boutonsAlerte().terminer.onPress(); });
   expect(mockLancer.terminerJeu).toHaveBeenCalledTimes(1);
   expect(mockLancer.terminerJeu).toHaveBeenCalledWith('7');
+});
+
+const ouvrirQuiz = async (vue) => {
+  mockLancer.vueQuizDirect.mockResolvedValue(vue);
+  return monter(require('../src/app/direct/quiz/[id]').default);
+};
+const etiquettes = (rendu) => rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityLabel).map((n) => n.props.accessibilityLabel.replace(/\u00a0|\u202f/g, ' '));
+
+test('pendant la question : le compte des réponses, et leur répartition seulement si le prof la demande', async () => {
+  const rendu = await ouvrirQuiz(vueQuestion);
+  expect(etiquettes(rendu)).toContain('1 réponse sur 2');
+  expect(texteEcrit(rendu)).toContain('Question 1 sur 3');
+  expect(mockLancer.vueQuizDirect).toHaveBeenLastCalledWith('7', { suivi: false });
+  mockLancer.vueQuizDirect.mockResolvedValue({ ...vueQuestion, suivi: { repartition: [{ id: 'o1', nombre: 1 }, { id: 'o2', nombre: 0 }], nuage: null } });
+  const interrupteur = rendu.root.findAll((n) => n.props.accessibilityLabel === 'Voir les réponses arriver' && typeof n.props.onValueChange === 'function')[0];
+  await act(async () => { interrupteur.props.onValueChange(true); });
+  expect(mockLancer.vueQuizDirect).toHaveBeenLastCalledWith('7', { suivi: true });
+  expect(etiquettes(rendu)).toContain('Quatre, 1 réponse, 100 %');
+  // Le vote est ouvert : rien ne dit laquelle est la bonne
+  expect(etiquettes(rendu).join(' ')).not.toContain('Bonne réponse');
+});
+
+test('à la correction : les bonnes réponses, les barres, la suite et le classement', async () => {
+  const vue = {
+    ...vueQuestion, etape: 'correction', index: 2, reponses_recues: 2,
+    correction: { bonne_reponse: 'o1', explication: 'Deux fois deux.', repartition: [{ id: 'o1', nombre: 1 }, { id: 'o2', nombre: 1 }], nuage: null, justes: 1 },
+  };
+  mockLancer.agirQuizDirect.mockResolvedValue(vue);
+  const rendu = await ouvrirQuiz(vue);
+  expect(etiquettes(rendu)).toEqual(expect.arrayContaining(['1 bonne réponse sur 2', 'Quatre, Bonne réponse, 1 réponse, 50 %', 'Cinq, 1 réponse, 50 %']));
+  expect(texteEcrit(rendu)).toContain('Deux fois deux.');
+  // Dernière question : la suite est le classement final
+  await act(async () => { await bouton(rendu, 'Voir le classement final').props.onPress(); });
+  expect(mockLancer.agirQuizDirect).toHaveBeenLastCalledWith('7', 'suivante');
+  await act(async () => { await bouton(rendu, 'Montrer le classement').props.onPress(); });
+  expect(mockLancer.agirQuizDirect).toHaveBeenLastCalledWith('7', 'classement');
+});
+
+test('réponse courte : le nuage et la réponse attendue ; plus un mot revient, plus il est grand', async () => {
+  const { tailleDuMot } = require('../src/direct/suivi/Nuage');
+  expect(tailleDuMot(1, 5)).toBeLessThan(tailleDuMot(3, 5));
+  expect(tailleDuMot(3, 5)).toBeLessThan(tailleDuMot(5, 5));
+  const rendu = await ouvrirQuiz({
+    ...vueQuestion, etape: 'correction', reponses_recues: 3, question: { type: 'reponse_courte', enonce: 'Capitale du Maroc ?' },
+    correction: { bonne_reponse: ['Rabat'], explication: null, repartition: null, nuage: [{ texte: 'Rabat', nombre: 2 }, { texte: 'Fès', nombre: 1 }], justes: 2 },
+  });
+  expect(etiquettes(rendu)).toEqual(expect.arrayContaining(['Rabat, 2 réponses', 'Fès, 1 réponse']));
+  expect(texteEcrit(rendu)).toContain('Réponse attendue : Rabat');
+});
+
+test('le classement final nomme les joueurs avec leurs points', async () => {
+  const rendu = await ouvrirQuiz({ ...vueQuestion, etape: 'termine', question: undefined, classement: [{ id_user: 4, rang: 1, prenom: 'Aya', nom: 'Fictive', points: 1500 }], equipes: null });
+  expect(etiquettes(rendu)).toContain('1. Aya Fictive, 1 500 points');
+  expect(bouton(rendu, 'Terminer')).toBeUndefined();
 });
