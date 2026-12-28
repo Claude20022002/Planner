@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demandes du chef, 28 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-retours-essai-28-dec`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2) |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). **À viser** : le § 4.3 bis, ajouté le 28 déc. à la demande du chef |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé : ni test, ni émulateur. Les chemins partent de `mobile/src/`.
 
@@ -133,6 +133,24 @@ sequenceDiagram
 
 Trois phrases manquent, en français et en anglais : rendu de projet arrivé, fiche d'ancien enregistrée, stage enregistré.
 
+### 4.3 bis Chargement d'un fichier : lent, puis d'un coup
+
+Demande du chef, 28 déc. : « une animation pour le chargement d'un support téléversé avec un rythme lent puis accélérer d'un coup ». Elle vaut pour tout envoi de fichier : support, énoncé, copie, rendu de projet.
+
+| Moment | Ce que montre la barre | Texte |
+|---|---|---|
+| Le fichier part | elle avance doucement (320 ms, courbe de la charte) vers 85 % de la part vraiment partie | le pourcentage réel, comme aujourd'hui |
+| Tout est parti, le serveur vérifie | elle attend à 85 % | « Fichier envoyé, vérification en cours. » |
+| Le serveur confirme | elle file jusqu'au bout en 200 ms, en accélérant | aucun |
+| Aussitôt après | la coche du § 4.3 prend sa place | la phrase de réussite |
+| Refus, arrêt, réponse perdue | elle disparaît, sans filer | le message actuel |
+
+- **Rien d'inventé** : la barre ne dépasse jamais ce qui est parti, et elle n'arrive au bout qu'avec la réponse du serveur. Aucune attente n'est ajoutée : la réussite est annoncée et la vibration part dès la réponse, pendant que la barre file.
+- **Envoi de moins d'une seconde** : la barre ne paraît pas pendant l'envoi (règle actuelle). Elle part de zéro à la réponse et file, puis la coche paraît.
+- **Mouvement réduit** : la barre se pose à sa place sans glisser ; à la réponse, la coche seule.
+- **Lecteur d'écran** : il lit toujours le pourcentage réel, jamais celui du dessin.
+- **Code** : `ui/ProgressionEnvoi.jsx` (barre animée) et `ui/EnvoiReussi.jsx` (propriété `fichier`, qui fait filer la barre avant la coche). Les écrans d'envoi ne calculent rien.
+
 ## 5. Fichiers créés ou modifiés
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
@@ -187,6 +205,7 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ou à une éc
 - Compte : un étudiant voit Carrière, un prof non ; langue et apparence changent depuis leur ligne.
 - `EnvoiReussi` : une vibration, une annonce, état final sous mouvement réduit.
 - Pour la copie, le rendu et le support : coche après la réponse ; aucune après un refus, un arrêt ou une réponse perdue.
+- `ProgressionEnvoi` : le pourcentage lu reste le vrai ; la barre ne dépasse pas ce qui est parti et n'est pleine qu'après la réponse ; « vérification en cours » quand tout est parti ; rien ne file après un refus ou un arrêt.
 - Stage : la marge du bouton.
 - Calendrier : glisser change de mois ; un petit mouvement ou un mouvement vertical ne change rien ; arrêt au mois minimum et maximum ; sens inversé de droite à gauche.
 - À adapter : `cibles-roles`, `carriere`, `ancien`, `convention`, `bibliotheque-liste`, `bibliotheque-liens`, `offres-postuler-ecrans`, `formulaires-enseignant`, `quiz-enseignant-ecrans`, `projets-depot`, `justificatifsDeposerEcran`, `classe-enseignant-actions`, `mise-en-page`, `reprise-visuelle`, `textes-ecrans`.
