@@ -193,3 +193,104 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 - **Hors ligne ou lecture en échec.** Les devoirs de la dernière copie restent affichés : une échéance ne disparaît pas sur une coupure.
 - **Hors du lot.** La fiche et le CV de l'enseignant gardent leur règle d'accès.
 - **Tests.** Serveur : cours ajouté par un devoir, une seule carte, interrupteur éteint, devoir d'une autre classe. Téléphone : ordre, phrases, ouverture, priorité de l'échéance, copie gardée, interrupteur éteint.
+
+## Avenant du 28 déc. : plan court des lots B et C, sur `main` à c003fa528
+
+`main` a beaucoup changé depuis le 26 décembre : #723 (COU-16, lot 1) a pris une partie du lot B. Cet avenant dit ce qui existe, ce qui reste et dans quels fichiers.
+
+| | |
+|---|---|
+| Branches | `feat/mob-24-b-titre`, puis `feat/mob-24-c-saisie` |
+| Taille | B : S ; C : M |
+| Migration | aucune |
+| **Visa du lot B** | en attente (coordination) ; la copie attend les questions 8 et 9 |
+| **Visa du lot C** | en attente (coordination) ; questions 8 à 10 au chef |
+
+### Ce qui existe
+
+| Élément | État sur `main` | Où |
+|---|---|---|
+| Colonne `FicheEnseignant.titre` | créée, ni lue ni écrite | `backend/migrations/0135-themes-devoirs-seances.js:6`, `backend/models/FicheEnseignant.js:8` |
+| Nature et objectif d'une section | lus, écrits et contrôlés par le serveur | `backend/services/cours/sections.js:27-42`, `:81`, `:85`, `:99` |
+| Section avec un objectif et sans support, visible à l'étudiant | fait | `backend/services/cours/sections.js:80` |
+| Affichage du titre sur le téléphone | prêt : `nomDe` écrit le titre dès que le serveur l'envoie | `mobile/src/cours/ficheCours.js:8` |
+| Affichage de la nature et de l'objectif sur le téléphone | dans COU-16, lot 2 (#724) | `mobile/src/cours/OngletTravaux.jsx` de sa branche |
+| Filtre `cours` de la liste des projets | **manque** : la page du cours lit 100 projets et trie elle-même | `backend/routes/projetsFiliereRoutes.js:61-65`, `mobile/src/cours/chargerCours.js:21-22` |
+| Copie vers les autres groupes | **manque** : aucune route | |
+| Saisie du titre, de la nature et de l'objectif | **manque** sur le site et sur le téléphone | |
+
+### Différences avec le plan du 26 décembre
+
+| Différence | Qui décide |
+|---|---|
+| `Devoirs.nature` est retirée : le thème la remplace | déjà validé par le chef (COU-16, § 6) |
+| La copie demande une route du serveur, absente du tableau du § 5. Elle entre dans le lot B, le lot C reste sans serveur | coordination |
+| Les règles de la copie ne sont pas écrites au § 3 | **chef**, questions 8 et 9 |
+| Le plan dit « séance », le site et le téléphone disent « section », le formulaire du devoir dit « Thème » | **chef**, question 10 |
+
+### Questions au chef
+
+| N° | Question | Proposition | Réponse | Bloque |
+|---|---|---|---|---|
+| 8 | Un autre groupe a déjà une section du même titre. Que fait la copie ? | Elle remplit sa nature et son objectif s'ils sont vides, et ne remplace jamais un texte déjà écrit. Une section absente est créée à la fin. | | B (copie), C |
+| 9 | Que copie-t-on ? | Toutes les sections de la classe en une fois : titre, nature, objectif, état masqué et dates d'ouverture. Ni support ni devoir. Sans l'état et les dates, une section cachée ici s'ouvrirait ailleurs. | | B (copie), C |
+| 10 | Quel mot lit le prof ? | « Section », partout, y compris dans le formulaire du devoir. « Séance » reste le mot de l'emploi du temps. | | C |
+
+### Lot B, serveur
+
+- **Titre.** `PUT /moi/fiche-enseignant` accepte `titre` : `M.`, `Mme`, `Dr`, `Pr`, `PhD` ; vide ou `null` le retire ; toute autre valeur est refusée (400). Un ancien téléphone qui n'envoie pas `titre` ne l'efface pas. `Enseignants.grade` n'est jamais lu.
+- **Lecture.** Le titre accompagne le nom du prof dans les réponses que l'étudiant lit pour un cours : liste des cours, fiche, auteur d'un support, d'un devoir ou d'une annonce, réponse à une question. Sans titre, la réponse ne change pas. Une seule requête par liste.
+- **Copie.** `POST /classes/:idCours/:idGroupe/sections/copie`, corps `{ groupes: [id] }`, 10 groupes au plus, comme COU-15. `classeAutorisee` avec `gerer` pour la classe de départ et pour chaque groupe. Tout ou rien : un groupe refusé (404) n'écrit rien. Les titres se comparent sans tenir compte des majuscules ni des espaces de bord. Copier deux fois ne crée aucun doublon.
+- **Projets.** `GET /projets-filiere?cours=<id>` ajoute une condition à la règle de visibilité et ne la remplace pas. Une valeur invalide est refusée (400).
+
+| Fichier | Rôle | Taille |
+|---|---|---|
+| `backend/services/enseignants/titres.js` (créé) | valeurs admises, contrôle, lecture des titres d'une liste de comptes | 40 l. |
+| `backend/services/enseignants/fiche.js` | titre écrit, relu et montré à l'étudiant | 136 → 150 l. |
+| `backend/services/cours/supports.js` | titre dans « Mes cours » | 297 l. : reste sous 300 |
+| `backend/services/cours/sections.js` | titre de l'auteur d'un support | 143 → 150 l. |
+| `backend/services/devoirs/listeFichier.js`, `backend/services/annonces/lecture.js`, `backend/services/cours/questions/lecture.js` | titre de l'auteur | quelques lignes |
+| `backend/services/cours/copieSections.js` (créé) | copie vers les autres groupes | 90 l. |
+| `backend/routes/espaceCoursRoutes.js` | route de la copie | 174 → 180 l. |
+| `backend/routes/projetsFiliereRoutes.js`, `backend/services/vieScolaire/projetsFiliere.js` | filtre `cours` | quelques lignes |
+| `docs/conformite/registre-traitements.md` | titre ajouté aux données de T-25 | 1 l. |
+
+**Conflits.** Aucun de ces fichiers n'est touché par #724, #710 ou #709, lus le 28 décembre. COU-16, lot 3, n'a pas encore de commit ; son prompt lui interdit le serveur. COU-15 touchera `supports.js`, `sections.js`, `annonces/lecture.js` et `espaceCoursRoutes.js` : pas en même temps que le lot B non plus. Si un test des habilitations oblige à déclarer la nouvelle route dans `backend/tests/habilitations/routesDeclarees/adaptateurs.js`, que #709 modifie aussi, la coordination est prévenue avant.
+
+**Tests.**
+
+- Titre : chaque valeur admise, valeur hors liste, retrait, champ absent qui ne l'efface pas, compte qui n'est pas enseignant refusé. Il est absent des réponses quand le prof n'a rien choisi, même si `grade` est rempli. Il disparaît avec la fiche à l'anonymisation.
+- Copie : groupe étranger refusé et rien d'écrit, y compris dans les groupes permis ; section créée, complétée, laissée telle quelle ; seconde copie sans doublon ; section masquée ou à venir toujours cachée à l'étudiant de l'autre groupe ; onze groupes refusés.
+- Projets : filtre exact, projet d'un autre étudiant toujours invisible, valeur invalide.
+- Suites à relancer : `ficheEnseignant`, `devoirsThemes`, `desactivation`, `routes.cours`, `espaceCoursNatif`, `mesCoursEmploiDuTemps`, `annoncesDuCours` et celles des projets de filière.
+
+### Lot C, saisie par le prof
+
+Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers est à relire à ce moment-là.
+
+| Action | Site | Téléphone |
+|---|---|---|
+| Choisir son titre | Paramètres, carte de la fiche, premier champ ; l'aperçu montre « Dr » devant le nom | Compte, fiche, premier champ |
+| Écrire titre, nature et objectif | menu de la section : « Modifier » **remplace** « Renommer » ; mêmes champs dans « Nouvelle section » | toucher l'en-tête d'une section ouvre une feuille |
+| Créer une section | bouton actuel, inchangé | « Section » dans le menu du bouton « Ajouter », à côté de « Fichier » et « Lien » |
+| Copier vers ses autres groupes | sous la dernière section, à côté de « Nouvelle section » ; caché si le prof n'a pas d'autre groupe dans ce module | sous la liste des sections, même règle |
+
+Les groupes proposés viennent de `GET /enseignants/mes-classes`, filtrés sur le module. Après la copie, une phrase dit combien de sections ont été créées et complétées. Un refus garde la saisie. Les titres (« Dr », « Mme ») s'écrivent de la même façon dans les trois langues.
+
+| Fichier | Rôle |
+|---|---|
+| `frontend/src/components/parametres/ficheEnseignant.js`, `FicheEnseignant.jsx`, `ApercuFiche.jsx` | titre |
+| `frontend/src/components/espaceCours/SaisieDialog.jsx` | champ à choix, champ sur plusieurs lignes, compteur |
+| `frontend/src/components/espaceCours/SectionCours.jsx` | nature et objectif affichés, « Modifier » |
+| `frontend/src/components/espaceCours/CopieSectionsDialog.jsx` (créé) | choix des groupes |
+| `frontend/src/hooks/useEspaceCours.js` (204 l.), `frontend/src/services/espaceCours.js` | actions ; le hook ne dépasse pas 230 l. |
+| `frontend/src/pages/EspaceClasse.jsx` | un bouton ; #709 modifie aussi ce fichier |
+| `frontend/src/i18n/` : `fr.js`, `en.js`, `annuaire.*.js`, `ficheEnseignant.*.js` | textes, là où sont déjà ceux de ces écrans |
+| `mobile/src/compte/ficheEnseignant.js`, `ficheTextes.js`, `mobile/src/app/compte/fiche-enseignant.jsx` | titre, avec `formulaire/Choix.jsx` |
+| `mobile/src/enseignant/supports/FeuilleSection.jsx`, `CopieSections.jsx` (créés) | saisie d'une section ; choix des groupes |
+| `mobile/src/enseignant/supports/ListeSupports.jsx`, `mobile/src/classes/PartieSupportsEnseignant.jsx` (190 l.), `api.js`, `textes.js` | ouverture des feuilles, appels, textes |
+| `mobile/src/cours/chargerCours.js` | lit les projets avec le filtre `cours` |
+
+**Tests.** Site : fiche avec et sans titre, section modifiée puis relue, copie, clavier, axe-core, 320 px, texte à 200 % ; parcours `espaceCours`. Téléphone : fiche, feuille d'une section, « Ajouter » reste le seul bouton d'ajout, copie, hors ligne. Partout : français, anglais, arabe de droite à gauche, clair et sombre.
+
+**Retour arrière.** Chaque lot se retire en revenant sur son commit. Un titre déjà écrit reste en base et n'est plus lu.
