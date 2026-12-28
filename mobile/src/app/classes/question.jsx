@@ -14,7 +14,7 @@ import { textesQuestions } from '../../questions/textes';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture from '../../ui/EtatLecture';
-import { annoncer } from '../../ui/annoncer';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 
 export default function QuestionDeLaClasse() {
   const router = useRouter();
@@ -60,7 +60,6 @@ export default function QuestionDeLaClasse() {
     setRedaction(false);
     setConflit(false);
     setRecu(phrase);
-    annoncer(phrase);
     relire();
   };
 
@@ -82,7 +81,7 @@ export default function QuestionDeLaClasse() {
               <Text className="font-demi text-lg text-lettre">{fil.titre}</Text>
               <Text className="font-texte text-base leading-6 text-lettre">{fil.texte}</Text>
             </View>
-            {recu ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
+            <EnvoiReussi>{recu}</EnvoiReussi>
             {fil.reponse ? (
               <View className="gap-2 rounded-carte bg-cellule p-4">
                 <Text className="font-demi text-sm text-lettre-attenuee">{tx.fil.reponse}</Text>

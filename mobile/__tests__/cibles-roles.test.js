@@ -119,18 +119,27 @@ describe('retour de stage (G9-13, G9-14)', () => {
   });
 });
 
-test('fiche d’ancien : filière et situation sont des choix uniques (G9-22)', async () => {
+test('fiche d’ancien : filière et situation sont des choix uniques, chacun dans sa liste (G9-22 ; essai du 28 déc.)', async () => {
+  const { act } = require('react-test-renderer');
   const rendu = await monter(require('../src/app/stage/anciens/saisie').default);
-  expect(parRole(rendu, 'radiogroup').map((g) => g.props.accessibilityLabel)).toEqual(['Filière', 'Situation']);
-  const radios = parRole(rendu, 'radio');
-  expect(radios.length).toBeGreaterThan(3);
-  for (const r of radios) expect(typeof r.props.accessibilityState.checked).toBe('boolean');
+  expect(parRole(rendu, 'radiogroup')).toEqual([]);
+  let lus = 0;
+  for (const libelle of ['Filière', 'Situation']) {
+    const champ = rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityLabel?.startsWith(`${libelle}, liste de choix`))[0];
+    await act(async () => { champ.props.onPress(); });
+    expect(parRole(rendu, 'radiogroup').map((g) => g.props.accessibilityLabel)).toEqual([libelle]);
+    const radios = parRole(rendu, 'radio');
+    lus += radios.length;
+    for (const r of radios) expect(typeof r.props.accessibilityState.selected).toBe('boolean');
+    await act(async () => { rendu.root.findAll((n) => typeof n.props.onPress === 'function' && n.props.accessibilityLabel === 'Fermer')[0].props.onPress(); });
+  }
+  expect(lus).toBeGreaterThan(3);
 });
 
 test('chaque groupe du Compte a son titre, lu comme un titre (G10-7)', () => {
   const compte = lire('app', '(onglets)', 'compte.jsx') + lire('compte', 'GroupeAlertes.jsx');
-  for (const cle of ['app.tableau.alertes', 'app.compte.langue', 'app.compte.theme']) {
-    expect(compte).toMatch(new RegExp(`accessibilityRole="header">\\{t\\('${cle.replace(/\./g, '\\.')}'\\)\\}`));
-  }
+  expect(compte).toMatch(/accessibilityRole="header">\{t\('app\.tableau\.alertes'\)\}/);
+  // Langue et apparence tiennent en une ligne chacune depuis le 28 déc., sous un seul titre
+  expect(lire('compte', 'GroupeReglages.jsx')).toMatch(/accessibilityRole="header">\{textes\.reglages\}/);
   for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
 });

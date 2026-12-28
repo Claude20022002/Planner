@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import EtatLecture from '../../ui/EtatLecture';
 import Appui from '../../ui/Appui';
-import { annoncer } from '../../ui/annoncer';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { formaterPoids } from '../../apercu/signatures';
 import { routeApercuCopie } from './fichiers';
 import { direRendu } from '../../devoir/remise';
@@ -44,7 +44,6 @@ export default function Copies({ idDevoir, dateLimite, copies, onChange }) {
   const fait = (phrase) => {
     fermer();
     setRecu(phrase);
-    annoncer(phrase);
     onChange?.();
   };
 
@@ -54,7 +53,7 @@ export default function Copies({ idDevoir, dateLimite, copies, onChange }) {
     <View className="gap-3">
       <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.devoirsEnseignant.copies')}</Text>
       <Text className="font-texte text-base text-lettre">{direBilan(bilanCopies(copies), t)}</Text>
-      {recu ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
+      <EnvoiReussi>{recu}</EnvoiReussi>
       {trierCopies(copies).map((c) => {
         const etat = etatCopie(c);
         const poids = formaterPoids(c.fichier?.taille);

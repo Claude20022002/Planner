@@ -2,6 +2,9 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => () => null);
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (cle) => {

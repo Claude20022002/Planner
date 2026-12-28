@@ -12,6 +12,7 @@ import { cleEtat } from '../telephone/etat';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEntete from '../ui/BoutonEntete';
+import EnvoiReussi from '../ui/EnvoiReussi';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import { Squelette } from '../ui/Squelette';
 
@@ -59,7 +60,7 @@ export default function Telephone() {
           )}
           <ChampTexte libelle={t('app.telephone.motif')} aide={t('app.telephone.motifExemple')} value={motif} onChangeText={setMotif} maxLength={255} />
           <BoutonEnvoi titre={t('app.telephone.declarer')} onPress={declarer} envoi={envoi.enCours} />
-          {envoi.ok ? <Text accessibilityLiveRegion="polite" className="font-demi text-base leading-6 text-en-cours">{t('app.telephone.envoyee')}</Text> : null}
+          <EnvoiReussi>{envoi.ok ? t('app.telephone.envoyee') : ''}</EnvoiReussi>
           <ErreurAnnoncee>{envoi.erreur}</ErreurAnnoncee>
         </View>
       </ScrollView>

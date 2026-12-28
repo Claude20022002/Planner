@@ -14,6 +14,7 @@ import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import PiedAction from '../../ui/PiedAction';
 import confirmer from '../../ui/confirmer';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { useMessageLaisse } from '../../ui/messageLaisse';
 
 export default function Idees() {
@@ -81,7 +82,7 @@ export default function Idees() {
   return (
     <Ecran titre={t('app.rubriques.idees.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
-        {message ? <Message>{message}</Message> : null}
+        <EnvoiReussi classe="p-4">{message}</EnvoiReussi>
         <Text className="px-4 pb-2 pt-4 font-demi text-base text-lettre" accessibilityRole="header">{t('app.bibliotheque.projets')}</Text>
         {chargement ? <EtatLecture etat="chargement" libelleChargement={t('app.commun.chargement')} /> : null}
         {!chargement && lecture ? (

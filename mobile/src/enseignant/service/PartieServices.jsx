@@ -1,6 +1,7 @@
 // Rôle : onglet Services de Mon service (MOB-23, lot 2) : charge de l'année, « à accepter », sections Proposés, Acceptés, Refusés ; accepter part tout de suite, refuser passe par le motif ; hors ligne, rien ne part.
 import { useRef, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture from '../../ui/EtatLecture';
 import { annoncer } from '../../ui/annoncer';
@@ -59,7 +60,6 @@ export default function PartieServices({ services, charge, tx, langue, coupe, on
       const phrase = statut === 'accepte' ? tx.accepte : tx.refuse;
       setRefus(null);
       setRecu(phrase);
-      annoncer(phrase);
       onRecharger();
     } catch (erreur) {
       const cle = cleEchec(erreur);
@@ -82,7 +82,7 @@ export default function PartieServices({ services, charge, tx, langue, coupe, on
         <Text className="font-demi text-base text-lettre">{aTraiter > 0 ? tx.aTraiter(aTraiter) : tx.toutTraite}</Text>
         <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{tx.intro}</Text>
       </View>
-      {recu ? <Text className="px-4 font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
+      <EnvoiReussi classe="px-4">{recu}</EnvoiReussi>
       {echec && !refus ? <View className="px-4"><ErreurAction>{echec}</ErreurAction></View> : null}
       {sections.length === 0 ? <EtatLecture etat="vide" phrase={tx.videServices} /> : null}
       {sections.map(({ statut, liste }) => (
