@@ -60,7 +60,9 @@ const { Users, Affectation, Creneau } = await import(pathToFileURL(path.join(rac
 const admin = await Users.findOne({ where: { email: donnees.admin.email } });
 const enseignantHorsLigne = await createUser("enseignant");
 const eleveHorsLigne = await createUser("etudiant");
-const { affectation } = await createPlanningFixture({ admin, enseignant: enseignantHorsLigne, etudiant: eleveHorsLigne });
+const { affectation, salle } = await createPlanningFixture({ admin, enseignant: enseignantHorsLigne, etudiant: eleveHorsLigne });
+// Trop petite pour la promotion de 40 à générer, comme la salle de la classe (donnees.mjs)
+await salle.update({ capacite: 28 });
 // Même jour que donnees.mjs : le fuseau de l'école, pas la date UTC. Le lendemain existe déjà pour
 // la classe ; l'appel hors ligne ne l'avait pas, et minuit rendait l'unique séance « hier » (409).
 const fuseau = process.env.APP_TIMEZONE || "UTC";

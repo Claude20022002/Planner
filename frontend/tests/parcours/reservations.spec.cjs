@@ -8,7 +8,7 @@ const { test, expect } = require("@playwright/test");
 const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test("réservation : l'administration réserve une salle pour un événement", async ({ page }) => {
-  const { admin, motDePasse, seanceFixe } = lireDonnees();
+  const { admin, motDePasse, seanceFixe, jours } = lireDonnees();
   await seConnecter(page, { email: admin.email, motDePasse, role: "admin" });
   await page.goto("/reservations");
   await page.getByRole("button", { name: "Nouvelle réservation" }).first().click();
@@ -16,7 +16,7 @@ test("réservation : l'administration réserve une salle pour un événement", a
   const formulaire = page.getByRole("dialog", { name: "Nouvelle réservation" });
   await expect(formulaire.getByRole("combobox", { name: "Type" })).toHaveText("Événement");
   await formulaire.getByRole("textbox", { name: "Intitulé" }).fill("Conférence métiers");
-  await formulaire.getByLabel("Date").fill("2027-01-05");
+  await formulaire.getByLabel("Date").fill(jours.reservation);
   await formulaire.getByLabel("Début").fill("18:00");
   await formulaire.getByLabel("Fin").fill("20:00");
   // Plus de « Sans salle » : une salle est choisie dans la liste

@@ -6,7 +6,7 @@
 | Branche | `fix/qua-parcours-dates`, depuis `0a98e4703` ; `main` y sera réunie après la fusion de #728 |
 | À fusionner | au plus tard le 2 janvier 2027 |
 | Rédigé par | Claude Code (Opus 5.6), le 28 décembre 2026 |
-| **Validé** | en attente du visa de la coordination |
+| **Validé** | par la coordination (Cursor), le 28 décembre 2026, avec le troisième correctif du § 5 |
 
 Tout ce qui suit est lu dans le code, non essayé, sauf mention contraire. Aucun fichier de l'application ne change, et aucun attendu n'est affaibli.
 
