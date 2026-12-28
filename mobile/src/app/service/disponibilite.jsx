@@ -25,8 +25,9 @@ import FeuilleChoix from '../../etudes/FeuilleChoix';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ChampListe from '../../ui/ChampListe';
 import ErreurAction from '../../ui/ErreurAction';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import EtatLecture from '../../ui/EtatLecture';
-import { annoncer } from '../../ui/annoncer';
+import { useAnnonceIphone } from '../../ui/annoncer';
 
 export default function DeclarerDisponibilites() {
   const router = useRouter();
@@ -43,6 +44,9 @@ export default function DeclarerDisponibilites() {
   const [selection, setSelection] = useState(SELECTION_VIDE);
   const [echec, setEchec] = useState('');
   const [recu, setRecu] = useState('');
+  const [sansAjout, setSansAjout] = useState(''); // le serveur a répondu, mais rien n'a été ajouté : ni coche ni vibration
+  useAnnonceIphone(sansAjout);
+  const effacerBilan = () => { setRecu(''); setSansAjout(''); };
   const [envoi, setEnvoi] = useState(false);
   const [voeuOuvert, setVoeuOuvert] = useState(false);
   const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
@@ -75,12 +79,12 @@ export default function DeclarerDisponibilites() {
     const suivant = { ...form, [champ]: valeur };
     setForm(suivant);
     setSelection((s) => retirerPris(s, dejaDeclares(grille, declarations, suivant)));
-    setRecu('');
+    effacerBilan();
     corriger(champ);
   };
   const choisir = (suivante) => {
     setSelection(suivante);
-    setRecu('');
+    effacerBilan();
   };
 
   const enregistrer = async () => {
@@ -91,15 +95,15 @@ export default function DeclarerDisponibilites() {
     enCours.current = true;
     setEnvoi(true);
     setEchec('');
-    setRecu('');
+    effacerBilan();
     try {
       const corps = corpsLot(form, selection.heures);
       const reponse = await declarerCreneaux(corps);
       envois.current += 1;
       const ce = envois.current;
       const phrase = tx.bilan(reponse?.creees ?? 0, reponse?.deja ?? 0, reponse?.contraires?.length ?? 0);
-      setRecu(phrase);
-      annoncer(phrase);
+      if (reponse?.creees) setRecu(phrase);
+      else setSansAjout(phrase);
       setForm((f) => ({ ...f, raison_indisponibilite: '' }));
       // Marqués tout de suite, puis relus : la relecture peut échouer sans rien perdre
       const { id_creneaux: ids, ...commun } = corps;
@@ -153,7 +157,8 @@ export default function DeclarerDisponibilites() {
           </ScrollView>
           <View className="gap-2 border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
             {echec ? <ErreurAction>{echec}</ErreurAction> : null}
-            {recu ? <Text className="font-demi text-base leading-6 text-lettre">{recu}</Text> : null}
+            <EnvoiReussi>{recu}</EnvoiReussi>
+            {sansAjout ? <Text className="font-texte text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{sansAjout}</Text> : null}
             <BoutonEnvoi titre={tx.enregistrerCreneaux(total)} onPress={enregistrer} envoi={envoi} raison={raison} />
           </View>
         </KeyboardAvoidingView>
