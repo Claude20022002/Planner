@@ -16,7 +16,7 @@ function EcranDevoirs() {
   const classe = useClasse();
   return (
     <EcranClasse titre={t('app.devoirsEnseignant.partie')} sousTitre={nomClasse(classe.espace)} classe={classe} retour={`/classes/${classe.cle}`}>
-      <PartieDevoirs idCours={classe.idCours} idGroupe={classe.idGroupe} nomGroupe={classe.espace?.classe?.nom_groupe} />
+      <PartieDevoirs idCours={classe.idCours} idGroupe={classe.idGroupe} nomGroupe={classe.espace?.classe?.nom_groupe} themes={classe.espace?.sections} />
     </EcranClasse>
   );
 }

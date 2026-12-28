@@ -1,6 +1,6 @@
-// Rôle : devoirs de l'enseignant (MOB-16, lot 5a), interrupteur allumé pour le test : partie « Devoirs » de la classe, liste du groupe, serveur fermé, formulaire (groupe confirmé, champs requis, date à venir), publication, énoncé joint ou en échec, refus et réponse perdue sans perte de saisie, fiche du devoir.
+// Rôle : devoirs de l'enseignant (MOB-16, lot 5a), interrupteur allumé pour le test : partie « Devoirs » de la classe, liste du groupe, serveur fermé, formulaire (groupe confirmé, champs requis, thème facultatif, date à venir), publication, énoncé joint ou en échec, refus et réponse perdue sans perte de saisie, fiche du devoir.
 import { AccessibilityInfo } from 'react-native';
-import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
+import { doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const routeur = {};
 const parametres = {};
@@ -39,13 +39,14 @@ let liste;
 let creation;
 let eleves;
 let detail;
+let sections;
 const serveur = () => {
   client.planner.mockImplementation((chemin, options = {}) => {
     if (chemin === '/devoirs/fichiers') return typeof liste === 'function' ? liste() : Promise.resolve(liste);
     if (chemin === '/devoirs' && options.method === 'POST') return creation(options.body);
     if (chemin === '/devoirs/77/fichier') return Promise.resolve(detail);
     if (chemin === '/annonces/cibles') return Promise.resolve({ publics: [], groupes: [] });
-    if (chemin.endsWith('/supports')) return Promise.resolve({ classe: { nom_cours: 'Réseaux', nom_groupe: 'TD1' }, sections: [] });
+    if (chemin.endsWith('/supports')) return Promise.resolve({ classe: { nom_cours: 'Réseaux', nom_groupe: 'TD1' }, sections });
     if (chemin.endsWith('/eleves')) return eleves();
     return Promise.resolve([]);
   });
@@ -102,6 +103,7 @@ beforeEach(() => {
   creation = () => Promise.resolve({ devoir: DEVOIR_10, notifies: 12 });
   detail = { devoir: DEVOIR_10, enonce: { nom: 'sujet.pdf', type_mime: 'application/pdf', taille: 2 * 1048576 }, copies: [] };
   statutEnvoi = 200;
+  sections = [];
   envois = [];
   global.XMLHttpRequest = FauxXhr;
   Picker.getDocumentAsync.mockResolvedValue({ canceled: true });
@@ -189,6 +191,25 @@ describe('donner un devoir', () => {
     expect(postes()[0][1].body).toEqual({ type: 'fichier', titre: 'TP réseaux', consignes: 'Rendre le schéma.', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE, regle_retard: 'accepter' });
     expect(texteEcrit(rendu)).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
     expect(envois).toHaveLength(0);
+  });
+
+  test('le thème est facultatif : proposé avec les sections de la classe, « Sans thème » au départ, envoyé une fois choisi', async () => {
+    sections = [{ id_section: 5, titre: 'Requêtes', supports: [] }, { id_section: 6, titre: 'Jointures', supports: [] }];
+    const rendu = await ouvrirDevoirs();
+    await remplir(rendu);
+    const coche = () => parRole(rendu, 'radio').filter((n) => n.props.accessibilityState.checked).map((n) => n.props.accessibilityLabel);
+    expect(coche()).toContain(TX.sansTheme);
+    await appuyer(rendu, 'Jointures');
+    expect(coche()).toContain('Jointures');
+    expect(coche()).not.toContain(TX.sansTheme);
+    await appuyer(rendu, TX.publier);
+    expect(postes()[0][1].body).toMatchObject({ id_section: 6 });
+  });
+
+  test('une classe sans section : pas de choix de thème', async () => {
+    const rendu = await ouvrirDevoirs();
+    await appuyer(rendu, TX.donner);
+    expect(texteEcrit(rendu)).not.toContain(TX.sansTheme);
   });
 
   test('l’énoncé choisi part en PUT brut après la création', async () => {

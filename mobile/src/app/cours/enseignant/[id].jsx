@@ -12,6 +12,7 @@ import { textesCours } from '../../../cours/textes';
 import { useCoursDeLaListe, useCopieCours } from '../../../cours/useCours';
 import EtatsEcran from '../../../etudes/EtatsEcran';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EtatLecture from '../../../ui/EtatLecture';
 
 /** `id` : l'enseignant ; `classe` : « idCours » ou « idCours-idGroupe », le cours d'où l'on vient */
 export default function FicheEnseignantCours() {
@@ -30,7 +31,8 @@ export default function FicheEnseignantCours() {
     <Ecran titre={cours?.nom_cours || params.nom || tx.titre} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
         {cours ? <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer }} langue={i18n.language} onReessayer={recharger} /> : null}
-        {introuvable || (donnees && !enseignant) ? <Message>{tx.aPropos.introuvable}</Message> : null}
+        {donnees?.partiel && !enseignant ? <EtatLecture etat="echec" phrase={tx.espace.partiel} libelleReessayer={tx.reessayer} onReessayer={recharger} /> : null}
+        {introuvable || (donnees && !donnees.partiel && !enseignant) ? <Message>{tx.aPropos.introuvable}</Message> : null}
         {enseignant ? <CarteEnseignant enseignant={enseignant} tx={tx.aPropos} idCours={cours.id_cours} horsLigne={reseau.isConnected === false} /> : null}
       </ScrollView>
     </Ecran>
