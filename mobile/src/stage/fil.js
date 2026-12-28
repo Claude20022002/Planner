@@ -1,5 +1,8 @@
 // Rôle : ranger le fil d'un stage comme une conversation (MOB-23, lot 3, avenant du 28 déc.) : un séparateur par jour, et les messages qui se suivent regroupés. Sans affichage.
-import { jour } from '../../quand';
+import { jour } from '../quand';
+
+/** Les textes de la conversation, selon qui lit : `referent` ou `etudiant`. */
+export const espaceDuFil = (lecteur) => (lecteur === 'etudiant' ? 'app.monStage' : 'app.stagesEncadres');
 
 const JOUR = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
 /** Au-delà, le même auteur commence un nouveau groupe, avec sa propre heure. */

@@ -1,16 +1,17 @@
-// Rôle : écrire à l'étudiant (MOB-23, lot 3), dans la barre du bas de la conversation : rien ne part hors connexion ; après une réponse perdue, le texte reste et la même clé repart, sans doublon.
+// Rôle : écrire dans le fil d'un stage (MOB-23, lot 3), dans la barre du bas de la conversation : rien ne part hors connexion ; après une réponse perdue, le texte reste et la même clé repart, sans doublon.
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import * as Network from 'expo-network';
 import { useTranslation } from 'react-i18next';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
-import { nouvelleReference } from '../../questions/api';
-import { reseauCoupe } from '../../questions/logique';
-import { useTheme } from '../../theme';
-import Appui from '../../ui/Appui';
-import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
-import Icone from '../../ui/Icone';
-import { cleRefusMessage, envoyerMessage, LIMITE_MESSAGE } from './api';
+import { nouvelleReference } from '../questions/api';
+import { reseauCoupe } from '../questions/logique';
+import { useTheme } from '../theme';
+import Appui from '../ui/Appui';
+import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import Icone from '../ui/Icone';
+import { espaceDuFil } from './fil';
+import { cleRefusMessage, envoyerMessage, LIMITE_MESSAGE } from './monStage';
 
 // Le champ grandit avec le texte, puis défile : la conversation reste visible au-dessus
 const HAUTEUR_MAX = { maxHeight: 132 };
@@ -26,9 +27,9 @@ const horsConnexion = async () => {
 };
 
 /** `amorce` : « Rapport : », déjà écrit et modifiable ; seule, elle ne fait pas un message. `recu` : la phrase du dernier envoi réussi, jusqu'à la saisie suivante. `onRefus` reçoit la clé du refus. */
-export default function EcrireMessage({ id, amorce = '', recu = '', onEnvoye, onRefus }) {
+export default function EcrireMessage({ id, lecteur, amorce = '', recu = '', onEnvoye, onRefus }) {
   const { t } = useTranslation();
-  const tx = (cle) => t(`app.stagesEncadres.${cle}`);
+  const tx = (cle) => t(`${espaceDuFil(lecteur)}.${cle}`);
   const { couleurs } = useTheme();
   const [texte, setTexte] = useState(amorce);
   const [erreur, setErreur] = useState('');
