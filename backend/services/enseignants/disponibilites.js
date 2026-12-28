@@ -3,9 +3,8 @@ import { PREFERENCES_CRENEAU } from "../../config/referentiel.js";
 import { enTransaction } from "../../models/acces.js";
 import { Creneau, Disponibilite, Users } from "../../models/index.js";
 import { isValidDateISO, pick } from "../../utils/validationHelper.js";
-import { A_CREER, CONTRAIRE, comparerDeclaration, DEJA } from "../../../shared/disponibilites.js";
+import { A_CREER, comparerDeclaration, CONTRAIRE, CRENEAUX_MAX, DEJA } from "../../../shared/disponibilites.js";
 
-export const CRENEAUX_MAX = 100;
 const ID_MAX = 2147483647;
 const OCTETS_TEXTE = 65535; // colonne TEXT
 

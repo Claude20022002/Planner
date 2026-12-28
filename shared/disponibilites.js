@@ -8,6 +8,9 @@
  * exception, pas une contradiction. La raison d'une indisponibilité ne compte pas.
  */
 
+/** Créneaux d'un seul envoi, au plus. */
+export const CRENEAUX_MAX = 100;
+
 export const A_CREER = 'a_creer';
 export const DEJA = 'deja';
 export const CONTRAIRE = 'contraire';
