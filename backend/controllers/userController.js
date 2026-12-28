@@ -9,6 +9,7 @@ import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { changerActif } from "../services/desactivation/desactivation.js";
 import { aUnHistorique } from "../services/desactivation/regles.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 import { estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
 import { filtreComptes, ordreComptes } from "../services/recherche/listes.js";
@@ -24,6 +25,14 @@ const CHAMPS_SENSIBLES = ["role", "actif", "identifiant", "email"];
 const SELF_EDITABLE_FIELDS = ["nom", "prenom", "telephone", "avatar_url"];
 // Champs modifiables par un administrateur
 const ADMIN_EDITABLE_FIELDS = [...SELF_EDITABLE_FIELDS, "identifiant", "email", "role", "actif"];
+
+/**
+ * Le compte lu en base est celui de la session, ou la session porte le droit donné. Ce contrôle
+ * porte sur la ligne réellement lue : il double celui de la route, fait sur l'adresse.
+ */
+const estSienOuDroit = (req, user, droit) => user.id_user === req.user.id_user || aDroit(req.user, droit);
+const refuserCompte = (res) =>
+    res.status(403).json({ message: "Accès refusé", error: "Votre rôle ne permet pas cette action", code: "DROIT_REQUIS" });
 
 // 🔍 Récupérer tous les utilisateurs (avec pagination)
 export const getAllUsers = asyncHandler(async (req, res) => {
@@ -55,6 +64,7 @@ export const getUserById = asyncHandler(async (req, res) => {
             error: `Aucun utilisateur trouvé avec l'ID ${req.params.id}`,
         });
     }
+    if (!estSienOuDroit(req, user, "comptes.lire")) return refuserCompte(res);
 
     res.json(user);
 });
@@ -90,6 +100,7 @@ export const updateUser = asyncHandler(async (req, res) => {
             error: `Aucun utilisateur trouvé avec l'ID ${req.params.id}`,
         });
     }
+    if (!estSienOuDroit(req, user, "comptes.ecrire")) return refuserCompte(res);
 
     // Liste blanche selon le rôle : un utilisateur ne peut jamais modifier son propre rôle, ni
     // son statut actif. L'identifiant (clé de connexion, VSC-03) et l'adresse sont réservés à

@@ -23,6 +23,7 @@ import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import { Filet } from '../../ui/Groupe';
 import Icone from '../../ui/Icone';
+import confirmer from '../../ui/confirmer';
 import { changerHaptique, haptiqueActif } from '../../ui/haptique';
 import { changerReglagePieces, toujoursTelecharger } from '../../ui/reglagePieces';
 import { useMargeOnglets } from '../../verre/Verre';
@@ -67,6 +68,13 @@ export default function Compte() {
   const textes = textesCompte(i18n.language);
   const fiche = textesFiche(i18n.language);
   const [erreurAgenda, setErreurAgenda] = useState(false);
+  const demanderDeconnexion = () => confirmer({
+    titre: t('app.compte.deconnexionTitre'),
+    message: t('app.compte.deconnexionMessage'),
+    annuler: t('app.commun.annuler'),
+    action: t('app.compte.deconnexion'),
+    surAction: deconnexion,
+  });
   const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
   const [vibrations, setVibrations] = useState(haptiqueActif());
   const [pieces, setPieces] = useState(toujoursTelecharger());
@@ -186,7 +194,7 @@ export default function Compte() {
 
         <Bloc rang={9}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-            <Appui onPress={deconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
+            <Appui onPress={demanderDeconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
               <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>
             </Appui>
           </View>

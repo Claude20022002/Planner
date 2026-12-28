@@ -127,8 +127,21 @@ const correctionDe = async (session, question) => {
     };
 };
 
-/** L'écran de l'enseignant, à projeter : étape, chrono, question, réponses reçues, correction, classement. */
-export const vueEnseignant = async (user, id) => {
+/**
+ * Réponses déjà reçues, avant la correction : un nombre par choix, ou les mots d'une réponse courte. Ni nom, ni bonne
+ * réponse. Seul le téléphone de l'enseignant le demande (MOB-25, lot B) : projeté, il ferait suivre les autres.
+ */
+const suiviDe = async (session, question) => {
+    const lignes = await ReponseDirect.findAll({ where: { id_session: session.id_session, index_question: session.direct_index }, attributes: ["reponse"], raw: true });
+    const reponses = lignes.map((r) => r.reponse);
+    return { repartition: repartition(question, reponses), nuage: question.type === "reponse_courte" ? nuageDeMots(reponses.filter((r) => typeof r === "string")) : null };
+};
+
+/**
+ * L'écran de l'enseignant, à projeter : étape, chrono, question, réponses reçues, correction, classement.
+ * `suivi` ajoute les réponses déjà reçues pendant la question.
+ */
+export const vueEnseignant = async (user, id, { suivi = false } = {}) => {
     const session = await actualiser(await sessionDirectDe(user, id));
     const etape = session.direct_etape;
     const question = session.direct_index !== null && session.direct_index >= 0 ? session.questions[session.direct_index] : null;
@@ -161,6 +174,7 @@ export const vueEnseignant = async (user, id) => {
         vue.question = vueEtudiant(question);
         vue.media = await infosMedia(question);
     }
+    if (question && etape === "question" && suivi) vue.suivi = await suiviDe(session, question);
     if (question && etape !== "question") vue.correction = await correctionDe(session, question);
     if (etape === "classement" || etape === "termine") {
         vue.classement = await scores(session);

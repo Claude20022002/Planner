@@ -72,9 +72,6 @@ export const ADAPTATEURS = [
             "PUT /api/calendrier/periodes/:id", // R42
             "DELETE /api/calendrier/periodes/:id", // R43
             "GET /api/disponibilites", // R92
-            "GET /api/disponibilites/enseignant/:id_enseignant", // R93
-            "GET /api/disponibilites/enseignant/:id_enseignant/indisponibilites", // R94
-            "GET /api/disponibilites/:id", // R95
             "POST /api/disponibilites", // R96
             "PUT /api/disponibilites/:id", // R97
             "DELETE /api/disponibilites/:id", // R98

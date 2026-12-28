@@ -5,6 +5,7 @@ import X from 'lucide-react-native/icons/x';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import { SAISIE } from '../ui/saisie';
 
 export default function RechercheDocuments({ saisie, onSaisie, onEffacer, t }) {
   const { couleurs } = useTheme();
@@ -16,7 +17,8 @@ export default function RechercheDocuments({ saisie, onSaisie, onEffacer, t }) {
         onChangeText={onSaisie}
         placeholder={t('app.bibliotheque.rechercher')}
         placeholderTextColor={couleurs.lettreAttenuee}
-        className="min-h-12 flex-1 font-texte text-base text-lettre"
+        className="min-h-12 flex-1 font-texte text-lettre"
+        style={SAISIE}
         returnKeyType="search"
         autoCorrect={false}
         accessibilityLabel={t('app.bibliotheque.rechercher')}

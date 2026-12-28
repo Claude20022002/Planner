@@ -7,8 +7,8 @@ import { doublerEcrans, parEtiquette, parRole, texteEcrit, bouton } from '../aid
 jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null }));
 jest.mock('../src/ui/BadgeEcole', () => () => null);
 const { act, monter } = doublerEcrans(jest, {});
-const { PanResponder, Text } = require('react-native');
-const { commence, doitFermer } = require('../src/verre/glisser');
+const { Text } = require('react-native');
+const { doitFermer, dureeDescente, suivreDoigt } = require('../src/verre/glisser');
 
 const SRC = path.join(__dirname, '..', 'src');
 const sources = fs.readdirSync(SRC, { recursive: true }).map(String).filter((f) => /\.jsx?$/.test(f));
@@ -27,10 +27,7 @@ test('les durées viennent de la charte', () => {
   expect(sources.filter((f) => !f.startsWith('intro') && /duration: ?\d/.test(lire(f)))).toEqual([]);
 });
 
-test('le glissé : vers le bas seulement, assez loin ou assez vite', () => {
-  expect(commence({ dx: 0, dy: 20 })).toBe(true);
-  expect(commence({ dx: 30, dy: 20 })).toBe(false);
-  expect(commence({ dx: 0, dy: -20 })).toBe(false);
+test('le lâcher : assez loin ou assez vite, et sans être remonté', () => {
   expect(doitFermer({ dy: 120, vy: 0.1 })).toBe(true);
   expect(doitFermer({ dy: 30, vy: 1.2 })).toBe(true);
   expect(doitFermer({ dy: 30, vy: 0.1 })).toBe(false);
@@ -38,16 +35,34 @@ test('le glissé : vers le bas seulement, assez loin ou assez vite', () => {
   expect(doitFermer({ dy: 120, vy: -0.4 })).toBe(false);
 });
 
+test('la feuille suit le doigt depuis zéro, une fois le contenu en haut', () => {
+  // Contenu descendu : la feuille attend, et le point de départ suit le doigt
+  expect(suivreDoigt({ doigt: 50, depart: 8, defile: 120 })).toEqual({ y: 0, depart: 50 });
+  expect(suivreDoigt({ doigt: 80, depart: 50, defile: 0 })).toEqual({ y: 30, depart: 50 });
+  // Le doigt remonte plus haut que son départ : elle reste à sa place, et repartira de là
+  expect(suivreDoigt({ doigt: 20, depart: 50, defile: 0 })).toEqual({ y: 0, depart: 20 });
+});
+
+test('la descente dure selon le chemin et la vitesse du doigt, dans les durées de la charte', () => {
+  expect(dureeDescente(500)).toBe(320);
+  expect(dureeDescente(500, 0.2)).toBe(320);
+  expect(dureeDescente(300, 5)).toBeCloseTo((1 / 0.22) * 60, 0);
+  expect(dureeDescente(300, 20)).toBe(200);
+  expect(dureeDescente(0)).toBe(0);
+});
+
 describe('feuille', () => {
   const Feuille = require('../src/verre/Feuille').default;
+  const { usePanGesture, useNativeGesture } = require('react-native-gesture-handler');
+  /** Les deux gestes du dernier rendu : toute la feuille, puis son en-tête */
+  const derniersGestes = () => usePanGesture.mock.calls.slice(-2).map(([g]) => g);
   const ouvrir = async (props) => {
-    const espion = jest.spyOn(PanResponder, 'create');
     const fermer = jest.fn();
     const rendu = await monter(Feuille, { fermer, children: <Text>Contenu</Text>, ...props });
-    const gestes = espion.mock.calls.at(-1)[0];
-    espion.mockRestore();
-    return { rendu, fermer, gestes };
+    const [geste, entete] = derniersGestes();
+    return { rendu, fermer, geste, entete };
   };
+  const hauteurs = (rendu, h) => act(async () => { rendu.root.findAll((n) => typeof n.type === 'string' && n.props.onLayout && [n.props.style].flat(3).some((s) => s?.overflow === 'hidden'))[0].props.onLayout({ nativeEvent: { layout: { height: h } } }); });
 
   test('avec un titre : « Fermer » est écrit à côté, une seule fois pour le lecteur d’écran', async () => {
     const { rendu, fermer } = await ouvrir({ titre: 'Filtres' });
@@ -58,63 +73,125 @@ describe('feuille', () => {
     expect(fermer).toHaveBeenCalledTimes(1);
   });
 
-  test('un grand glissé ferme, un petit non', async () => {
-    const { fermer, gestes } = await ouvrir({ titre: 'Filtres' });
-    await act(async () => gestes.onPanResponderRelease(null, { dx: 0, dy: 20, vy: 0.1 }));
-    expect(fermer).not.toHaveBeenCalled();
-    await act(async () => gestes.onPanResponderRelease(null, { dx: 0, dy: 200, vy: 0.2 }));
-    expect(fermer).toHaveBeenCalledTimes(1);
+  // Essai iPhone du 27 déc. : le menu des applications ne se fermait que par sa petite poignée
+  test('toute la feuille se glisse, avec son contenu ; une feuille avec saisie, par son en-tête seulement', async () => {
+    const Defilement = require('../src/verre/Defilement').default;
+    const { ScrollView, View } = require('react-native');
+    const contenu = <Defilement><View /></Defilement>;
+    const { rendu, geste, entete } = await ouvrir({ titre: 'Applications', children: contenu });
+    expect([geste.enabled, entete.enabled]).toEqual([true, undefined]);
+    // Le défilement et le glissé lisent le même doigt, et rien ne s'étire
+    expect(useNativeGesture.mock.calls.at(-1)[0].simultaneousWith).toEqual(expect.objectContaining({ enabled: true }));
+    const defile = () => rendu.root.findByType(ScrollView).props;
+    const mesurer = (cadre, hauteur) => act(async () => {
+      defile().onLayout({ nativeEvent: { layout: { height: cadre } } });
+      defile().onContentSizeChange(300, hauteur);
+    });
+    await mesurer(500, 520);
+    expect([defile().scrollEnabled, defile().bounces]).toEqual([true, false]);
+    await mesurer(500, 400);
+    expect(defile().scrollEnabled).toBe(false);
+
+    useNativeGesture.mockClear();
+    const saisie = await ouvrir({ titre: 'Motif', clavier: true, children: contenu });
+    expect([saisie.geste.enabled, saisie.entete.enabled]).toEqual([false, undefined]);
+    expect(useNativeGesture).not.toHaveBeenCalled();
   });
 
-  describe('avec mouvement (relecture du 12 déc.)', () => {
+  test('une feuille qui défile passe par Defilement, sinon elle ne pourrait plus remonter', () => {
+    const fautives = sources.filter((f) => !f.startsWith('verre') && /<Feuille\b/.test(lire(f)) && /<(ScrollView|FlatList|SectionList)\b/.test(lire(f)));
+    expect(fautives).toEqual([]);
+  });
+
+  describe('au doigt', () => {
     const Reanimated = require('react-native-reanimated');
-    const { DUREE_MS } = require('../src/ui/mouvement');
-    const GRAND_GLISSE = { dx: 0, dy: 200, vy: 0.2 };
-    const original = Reanimated.useReducedMotion;
+    const original = { ...Reanimated };
+    // Des valeurs qui changent vraiment, et une animation qui dit sa durée
+    let durees;
     beforeEach(() => {
       jest.useFakeTimers();
+      durees = [];
+      const { useState } = React;
+      Reanimated.useSharedValue = (v) => useState(() => { let x = v; return { get: () => x, set: (n) => { x = n; } }; })[0];
+      Reanimated.withTiming.mockImplementation((v, o) => { durees.push(o.duration); return v; });
       Reanimated.useReducedMotion = () => false;
     });
     afterEach(() => {
       jest.useRealTimers();
-      Reanimated.useReducedMotion = original;
+      Object.assign(Reanimated, original);
+      Reanimated.withTiming.mockImplementation((v) => v);
+    });
+    const attendre = (ms) => act(async () => { jest.advanceTimersByTime(ms); });
+    const glisser = (geste, dy, vitesse = 0) => act(async () => {
+      geste.onActivate({ translationY: 8 });
+      geste.onUpdate({ translationY: 8 + dy });
+      geste.onDeactivate({ translationY: 8 + dy, velocityY: vitesse * 1000, canceled: false });
     });
     const redessiner = (rendu, props) => act(async () => rendu.update(React.createElement(Feuille, { titre: 'Filtres', ...props })));
-    const attendre = () => act(() => { jest.advanceTimersByTime(DUREE_MS * 3); });
 
-    test('un parent redessiné pendant le glissé ne refait pas les gestes ; la dernière fonction reçue ferme', async () => {
-      const espion = jest.spyOn(PanResponder, 'create');
+    test('un grand glissé ferme après la descente, un petit remonte', async () => {
+      const { rendu, fermer, geste } = await ouvrir({ titre: 'Filtres' });
+      await hauteurs(rendu, 400);
+      await glisser(geste, 20, 0.1);
+      await attendre(1000);
+      expect(fermer).not.toHaveBeenCalled();
+      expect(durees.at(-1)).toBe(200);
+      await glisser(geste, 200, 0.2);
+      expect(durees.at(-1)).toBe(320);
+      expect(fermer).not.toHaveBeenCalled();
+      await attendre(320);
+      expect(fermer).toHaveBeenCalledTimes(1);
+    });
+
+    test('« Fermer » descend aussi, et ne ferme qu’une fois même touché deux fois', async () => {
+      const { rendu, fermer } = await ouvrir({ titre: 'Filtres' });
+      await act(async () => bouton(rendu, 'Fermer').props.onPress());
+      await act(async () => bouton(rendu, 'Fermer').props.onPress());
+      expect(fermer).not.toHaveBeenCalled();
+      await attendre(1000);
+      expect(fermer).toHaveBeenCalledTimes(1);
+    });
+
+    test('la dernière fonction reçue ferme ; rouverte ou retirée, l’ancienne fermeture ne part plus', async () => {
       const [premiere, seconde] = [jest.fn(), jest.fn()];
-      const rendu = await monter(Feuille, { titre: 'Filtres', fermer: premiere });
-      const appels = espion.mock.calls.length;
-      const gestes = espion.mock.calls.at(-1)[0];
+      const { rendu, geste } = await ouvrir({ titre: 'Filtres', fermer: premiere });
+      await glisser(geste, 200);
       await redessiner(rendu, { fermer: seconde });
-      expect(espion).toHaveBeenCalledTimes(appels);
-      espion.mockRestore();
-      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
-      expect(seconde).not.toHaveBeenCalled();
-      attendre();
-      expect(premiere).not.toHaveBeenCalled();
+      await attendre(320);
+      expect([premiere.mock.calls.length, seconde.mock.calls.length]).toEqual([0, 1]);
+
+      await glisser(derniersGestes()[0], 200);
+      await redessiner(rendu, { fermer: seconde, visible: false });
+      await redessiner(rendu, { fermer: seconde, visible: true });
+      await attendre(1000);
+      expect(seconde).toHaveBeenCalledTimes(1);
+
+      await glisser(derniersGestes()[0], 200);
+      await act(async () => rendu.update(null));
+      await attendre(1000);
       expect(seconde).toHaveBeenCalledTimes(1);
     });
 
-    test('fermée pendant la descente : une seule fois ; rouverte ou retirée : l’ancienne fermeture ne part plus', async () => {
-      const { rendu, fermer, gestes } = await ouvrir({ titre: 'Filtres' });
-      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
-      await act(async () => bouton(rendu, 'Fermer').props.onPress());
-      attendre();
-      expect(fermer).toHaveBeenCalledTimes(1);
+    test('si le parent la garde ouverte, elle remonte au lieu de bloquer l’écran', async () => {
+      const { geste } = await ouvrir({ titre: 'Filtres' });
+      await glisser(geste, 200);
+      const avant = durees.length;
+      await attendre(1000);
+      expect(durees.slice(avant)).toEqual([200]);
+    });
 
-      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
-      await redessiner(rendu, { fermer, visible: false });
-      await redessiner(rendu, { fermer, visible: true });
-      attendre();
-      expect(fermer).toHaveBeenCalledTimes(1);
-
-      await act(async () => gestes.onPanResponderRelease(null, GRAND_GLISSE));
-      await act(async () => rendu.update(null));
-      attendre();
-      expect(fermer).toHaveBeenCalledTimes(1);
+    test('« douce » : fermée par le parent, elle descend, sans se laisser toucher ; sinon elle part tout de suite', async () => {
+      const { Modal } = require('react-native');
+      const montee = (rendu) => rendu.root.findByType(Modal).props.visible;
+      const { rendu, fermer } = await ouvrir({ titre: 'Filtres', douce: true });
+      await redessiner(rendu, { fermer, douce: true, visible: false });
+      expect(montee(rendu)).toBe(true);
+      expect(rendu.root.findAll((n) => n.props.pointerEvents === 'none').length).toBeGreaterThan(0);
+      await attendre(320);
+      expect(montee(rendu)).toBe(false);
+      const autre = await ouvrir({ titre: 'Filtres' });
+      await redessiner(autre.rendu, { fermer, visible: false });
+      expect(montee(autre.rendu)).toBe(false);
     });
   });
 

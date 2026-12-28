@@ -26,7 +26,7 @@ const studio = {
     ignorees_other: '{{count}} questions could not be carried over (polls or slides).',
   },
   banque: {
-    titre: 'My quizzes',
+    titre: 'Quizzes',
     sousTitre: 'Your quiz bank: build them by hand or with AI, then open a session with a code for your students.',
     creer: 'Create a quiz',
     recherche: 'Search quizzes',
@@ -113,7 +113,7 @@ const studio = {
     indisponible: 'Not configured on this server',
   },
   editeur: {
-    retour: 'My quizzes',
+    retour: 'Back to quizzes',
     onglets: { questions: 'Questions', reglages: 'Settings', passations: 'Sessions' },
     apercu: 'Preview',
     apercuAide: 'Take the quiz as a student, without it counting.',

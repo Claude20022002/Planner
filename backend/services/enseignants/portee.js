@@ -11,9 +11,9 @@ export const composanteDansPortee = (condition) => ({
     include: [{ model: Cours, as: "cours", required: true, attributes: [], where: condition }],
 });
 
-/** R113 : au moins un service dans la portée du compte. */
-export const aUnServiceDansPortee = async (user, idUser) => {
-    const condition = await conditionPortee(user, { droit: "enseignants.disponibilite" });
+/** Vérifie qu'un service appartient à la portée du compte pour le droit donné. */
+export const aUnServiceDansPortee = async (user, idUser, droit = "enseignants.disponibilite") => {
+    const condition = await conditionPortee(user, { droit });
     const service = await EnseignementEnseignant.findOne({
         where: { id_user: idUser },
         include: [

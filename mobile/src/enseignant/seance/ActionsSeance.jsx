@@ -1,10 +1,9 @@
-// Rôle : feuille des actions d'une séance pour l'enseignant (MOB-16, lots 1b et 2) : faire l'appel (MOB-02), écrire au groupe, prévenir d'un retard, déclarer une absence pour la journée, demander un report ; chaque action n'a que ses propres conditions.
+// Rôle : feuille des actions d'une séance pour l'enseignant (MOB-16, lots 1b et 2) : demander un report, faire l'appel (MOB-02), écrire au groupe, prévenir d'un retard ; chaque action n'a que ses propres conditions. L'absence se déclare dans Mon service (chef, 27 déc.).
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import CalendarClock from 'lucide-react-native/icons/calendar-clock';
-import CalendarOff from 'lucide-react-native/icons/calendar-off';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import Clock from 'lucide-react-native/icons/clock';
 import Megaphone from 'lucide-react-native/icons/megaphone';
@@ -19,7 +18,6 @@ import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
 import Feuille from '../../verre/Feuille';
 import { chargerDemandesReport, demandeDeLaSeance, STATUTS_REPORT_EN_COURS } from './api';
-import DeclarerAbsence from './DeclarerAbsence';
 import DemanderReport from './DemanderReport';
 import PrevenirRetard from './PrevenirRetard';
 import { peutPrevenirRetard } from './retard';
@@ -30,8 +28,8 @@ const BOUTON = 'min-h-12 flex-row items-center justify-center gap-2 rounded-peti
 /**
  * Montée seulement quand elle est ouverte, comme la feuille d'une date.
  * L'appel suit `peut_appeler` et le jour de la séance (MOB-02) ; le report n'est proposé qu'au
- * titulaire, pour une séance à venir qui n'est pas annulée et sans demande en cours ; l'absence
- * vaut pour la journée du calendrier, quel que soit l'enseignant de la séance.
+ * titulaire, pour une séance à venir qui n'est pas annulée et sans demande en cours, en tête de la feuille.
+ * L'absence n'y est plus : elle bloque la journée entière, pas la séance touchée (chef, 27 déc.).
  */
 export default function ActionsSeance({ seance, fermer }) {
   const router = useRouter();
@@ -65,16 +63,15 @@ export default function ActionsSeance({ seance, fermer }) {
   const reportEnCours = Boolean(demande && STATUTS_REPORT_EN_COURS.includes(demande.statut_demande));
   const appel = peutFaireLAppel(seance);
   const report = titulaire && seance.status !== 'annule' && Boolean(seance.date) && seance.date >= aujourdhui() && !reportEnCours;
-  const absence = Boolean(seance.date);
   const classe = classeDeLaSeance(seance);
   const retard = peutPrevenirRetard(seance, idUtilisateur, maintenant);
-  const TITRES = { absence: tx.titreAbsence, report: tx.demanderReport, retard: tx.prevenirRetard };
+  const rien = !report && !etat && !appel && !classe && !retard;
+  const TITRES = { report: tx.demanderReport, retard: tx.prevenirRetard };
   const titre = TITRES[mode] ?? tx.actions;
   const retour = () => setMode('actions');
 
   return (
     <Feuille titre={titre} fermer={fermer} clavier={mode !== 'actions'}>
-      {mode === 'absence' ? <DeclarerAbsence seance={seance} onRetour={retour} /> : null}
       {mode === 'retard' ? <PrevenirRetard seance={seance} onRetour={retour} /> : null}
       {mode === 'report' ? (
         <DemanderReport
@@ -89,6 +86,16 @@ export default function ActionsSeance({ seance, fermer }) {
             <Text className="font-demi text-base text-lettre">{titreSeance(seance)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{rappelSeance(seance, langue)}</Text>
           </View>
+          {/* Une seule action pleine : l'appel le jour même, sinon le report */}
+          {etat ? (
+            <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{tx.etats[etat]}</Text>
+          ) : null}
+          {report ? (
+            <Appui onPress={() => setMode('report')} accessibilityRole="button" accessibilityLabel={tx.demanderReport} className={`${BOUTON} ${appel ? 'border border-filet' : 'bg-accent'}`}>
+              <Icone de={CalendarClock} taille={20} couleur={appel ? couleurs.accent : couleurs.surAccent} />
+              <Text className={appel ? 'font-demi text-base text-accent' : 'font-gras text-base text-sur-accent'}>{tx.demanderReport}</Text>
+            </Appui>
+          ) : null}
           {appel ? (
             <Appui
               haptique
@@ -124,21 +131,7 @@ export default function ActionsSeance({ seance, fermer }) {
               <Text className="font-demi text-base text-accent">{tx.prevenirRetard}</Text>
             </Appui>
           ) : null}
-          {etat ? (
-            <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{tx.etats[etat]}</Text>
-          ) : null}
-          {report ? (
-            <Appui onPress={() => setMode('report')} accessibilityRole="button" accessibilityLabel={tx.demanderReport} className={`${BOUTON} border border-filet`}>
-              <Icone de={CalendarClock} taille={20} couleur={couleurs.accent} />
-              <Text className="font-demi text-base text-accent">{tx.demanderReport}</Text>
-            </Appui>
-          ) : null}
-          {absence ? (
-            <Appui onPress={() => setMode('absence')} accessibilityRole="button" accessibilityLabel={tx.declarerAbsence} className={`${BOUTON} border border-filet`}>
-              <Icone de={CalendarOff} taille={20} couleur={couleurs.accent} />
-              <Text className="font-demi text-base text-accent">{tx.declarerAbsence}</Text>
-            </Appui>
-          ) : null}
+          {rien ? <Text className="font-texte text-base text-lettre-attenuee">{tx.aucuneAction}</Text> : null}
         </View>
       ) : null}
     </Feuille>

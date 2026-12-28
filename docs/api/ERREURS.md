@@ -61,6 +61,8 @@ Codes particuliers :
 | Jeux | 409 | `SESSION_JEU_TERMINEE`, `JEU_AU_TABLEAU`, `JEU_SUR_TELEPHONE` |
 | Quiz | 400 | `CODE_INVALIDE` (format du code d’entrée) |
 | Quiz | 403 | `QUIZ_AUTRE_CLASSE` |
+| Devoirs avec fichier | 409 | `DEPOT_FERME` (la règle du devoir ne prend plus de copie) |
+| Devoirs avec fichier | 400 | `DELAI_REDUIT` (une date ou une règle qui retirerait du temps) |
 | Présences, téléphone, jeux et cours | 403 | `ETUDIANTS_SEULEMENT` |
 | Mot de passe | 400 | `MOT_DE_PASSE_TROP_COURT`, `MOT_DE_PASSE_TROP_LONG`, `MOT_DE_PASSE_COURANT`, `MOT_DE_PASSE_PERSONNEL`, `MOT_DE_PASSE_DIVULGUE` |
 | Changement du mot de passe | 400 | `MOT_DE_PASSE_ACTUEL_INCORRECT`, `MOT_DE_PASSE_INCHANGE` |

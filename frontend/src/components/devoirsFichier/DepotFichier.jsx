@@ -1,6 +1,6 @@
 /**
  * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
- * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement.
+ * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { avisFichier, cleErreurDepot, poidsLisible } from './phrases';
 
 const cible = { minHeight: 44 };
 
-export default function DepotFichier({ existant, bloque, envoyer, onFini, libelleDeposer, libelleRemplacer }) {
+export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer }) {
   const { t } = useTranslation();
   const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
   const [fichier, setFichier] = useState(null);
@@ -39,7 +39,9 @@ export default function DepotFichier({ existant, bloque, envoyer, onFini, libell
       setErreur(null);
       onFini?.();
     } catch (e) {
-      if (!e?.arrete) setErreur(cleErreurDepot(e?.status));
+      if (!e?.arrete) setErreur(cleErreurDepot(e?.status, e?.code));
+      // Fermé pendant l'envoi : la page relue montre pourquoi
+      if (e?.code === 'DEPOT_FERME') onFini?.();
     } finally {
       setProgres(null);
       setCoupe(null);
@@ -60,7 +62,7 @@ export default function DepotFichier({ existant, bloque, envoyer, onFini, libell
       )}
       {bloque ? (
         <Typography role="status">{t('devoirsFichier.dejaNotee')}</Typography>
-      ) : (
+      ) : ferme ? null : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button component="label" variant={fichier ? 'outlined' : 'contained'} sx={cible}>
             {t('devoirsFichier.choisir')}

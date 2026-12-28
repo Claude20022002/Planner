@@ -33,19 +33,11 @@ npx expo lint
 npx expo-doctor
 ```
 
-Les notifications push ne fonctionnent pas dans Expo Go sur Android : il faut une version
-de développement (`npx eas-cli@latest build --profile development`).
+Les notifications push ne fonctionnent pas dans Expo Go sur Android. Tester leur réception dans une construction qui les active.
 
-## Construire l'APK et publier
+## Construire et essayer l'application
 
-1. Une fois, avec le compte Expo de l'école : `npx eas-cli@latest init` (ajoute l'identifiant
-   de projet dans `app.json`, nécessaire aux notifications push), puis activer la
-   « sécurité renforcée des push » et créer un jeton d'accès Expo → `EXPO_ACCESS_TOKEN` de Planner.
-2. Démonstration (APK installable) : `npx eas-cli@latest build --platform android --profile preview`.
-3. Play Store (AAB) : `npx eas-cli@latest build --platform android --profile production`.
-
-L'adresse proposée en production (`EXPO_PUBLIC_API_URL`) est fixée dans `eas.json` : elle sert sans écran
-tant que l'utilisateur n'en choisit pas une autre (« Adresse de l'école : … · Changer », sur la connexion).
+Le profil Android `preview` produit un APK installable. Le profil Android `production` produit l'AAB du test interne Google Play. Ce profil coupe le push et prend l'adresse de recette dans l'environnement EAS `production`. Le profil iOS `development` prépare un client pour un iPhone inscrit dans le projet EAS. Les prérequis, les commandes du chef et les preuves à recueillir sont dans la [recette MOB-19](../docs/conception/application/mob-19-recette.md).
 
 ## Sécurité
 

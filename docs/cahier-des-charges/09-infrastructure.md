@@ -80,7 +80,7 @@ Table: Le besoin en processeur.
 ## Stockage et sauvegardes
 
 | Besoin | Valeur | Provenance |
-|---|---|---|
+|----------------------------|------------------------------------------|------------------------------|
 | Disque de la machine | 75 Go, 66 Go libres avant Planner | mesuré (15 nov.) |
 | Volumes de données | MySQL, PostgreSQL, MinIO, fichiers du Quiz | configuré, compose |
 | Sauvegarde | chaque nuit ; export des bases et des fichiers, chiffrement GPG, envoi hors du serveur par rclone | configuré, `deploy/vps/sauvegarder.sh` |
@@ -106,7 +106,7 @@ Table: Le réseau.
 
 ## Mesures du solveur
 
-Le solveur est le composant qui demande le plus de calcul. Quatre séries existent ; seule E6b a tourné sur le serveur de référence.
+Le solveur est le composant qui demande le plus de calcul. Six séries existent : MOT-02, le jeu simplifié de 20 000 étudiants et le cas réel ont tourné sur un poste ; E6b, E6c et les pistes de MOT-14 ont tourné sur le serveur de référence.
 
 ### Série MOT-02 (21 nov.) : supérieur sur deux campus
 
@@ -181,7 +181,7 @@ Le PAR10 compte un calcul résolu à sa durée, et tout autre résultat (échec,
 
 Le noyau tient les sept critères. Les 132 calculs de Timefold classés « invalides » ne sont pas une panne du banc : au bout de 60 s sur un fil, Timefold rend un planning complet mais encore infaisable (de 1 à 29 fautes dures selon son propre score, que le vérificateur recompte exactement) ; sur les cas serrés qu'il résout, sa première solution faisable arrive en 45 s de médiane, et jamais sur le scénario S5 serré. Le protocole les compte 600 s.
 
-E6b porte sur des cas synthétiques de développement. Elle ne dit rien de la taille d'une école réelle et n'entre donc pas dans le tableau de dimensionnement ci-dessous. Le chef a demandé le 20 décembre une contre-mesure sur les instances encore scellées (graines 301 à 303 et jeu public ITC-2007, instances paires), avec les mêmes seuils. Le passage du noyau en production (Timefold gardé en relais) est une décision du chef, prise après le verdict de cette contre-mesure. Le serveur de référence fait tourner le solveur avec une limite de 640 Mio : le pic relevé pendant E6b, 211,5 Mio au plus, y tient (*calculé* : 211,5 sur 640, soit un tiers de la limite).
+E6b porte sur des cas synthétiques de développement. Elle ne dit rien de la taille d'une école réelle et n'entre donc pas dans le tableau de dimensionnement ci-dessous. Le chef a demandé le 20 décembre une contre-mesure sur les instances encore scellées (graines 301 à 303 et jeu public ITC-2007, instances paires), avec les mêmes seuils. Le chef a décidé le passage du noyau en production (Timefold gardé en relais) après le verdict de cette contre-mesure, le 21 décembre (section suivante). Le serveur de référence fait tourner le solveur avec une limite de 640 Mio : le pic relevé pendant E6b, 211,5 Mio au plus, y tient (*calculé* : 211,5 sur 640, soit un tiers de la limite).
 
 ### E6c, puis la bascule du noyau (21 déc.)
 

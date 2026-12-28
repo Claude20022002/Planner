@@ -4,6 +4,8 @@ import sequelize from "../config/db.js";
 
 export default sequelize.define("FicheEnseignant", {
     id_user: { type: DataTypes.INTEGER, primaryKey: true, allowNull: false },
+    // Titre choisi par l'enseignant (« Dr », « Pr »…), jamais deviné ; écrit par MOB-24, lot B
+    titre: DataTypes.STRING(10),
     email_contact: DataTypes.STRING(254),
     lien_linkedin: DataTypes.STRING(300),
     lien_site: DataTypes.STRING(300),

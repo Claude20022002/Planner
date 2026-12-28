@@ -14,6 +14,7 @@ import { ordreAffichage, reponseCases, texteSimple } from './partie';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
+import { SAISIE_GRANDE } from '../ui/saisie';
 
 const BLANC = { color: jetons.blanc };
 
@@ -103,7 +104,8 @@ export default function QuestionPartie({ question: q, mode, finLe, repondre, tem
                 autoFocus
                 placeholder={t('app.quiz.votreReponse')}
                 placeholderTextColor={couleurs.lettreAttenuee}
-                className="min-h-12 rounded-commande border border-bord px-3 font-texte text-lg text-lettre"
+                className="min-h-12 rounded-commande border border-bord px-3 font-texte text-lettre"
+                style={SAISIE_GRANDE}
                 accessibilityLabel={t('app.quiz.votreReponse')}
                 onSubmitEditing={() => texte.trim() && repondre(texte.trim())}
               />
