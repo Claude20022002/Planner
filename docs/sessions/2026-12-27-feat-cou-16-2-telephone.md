@@ -51,13 +51,8 @@
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : COU-16 → lot 2 codé, en essai chez le chef ; lot 3 (site) à faire.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : COU-16 → lot 2 fusionné ; lot 3 (site) : voir sa fiche.
 
 ## Prompt de reprise
 
-```text
-Tu reprends COU-16, lot 2 (téléphone), sur feat/cou-16-2-telephone.
-Lis AGENTS.md, docs/conception/espace-de-cours/cou-16-flux-du-cours.md et cette fiche.
-Le code et les tests sont faits. Reste : les remarques du chef après son essai sur l'iPhone, relier à main une fois le lot 1 fusionné, ouvrir la PR, puis demander l'accord de fusion.
-Ensuite : lot 3, le site, avec les règles de shared/cours/flux.js.
-```
+Lot fusionné le 28 déc. (#724, `ef5a1c49e`). La suite est dans la [fiche du lot 3](2026-12-28-feat-cou-16-3-site.md).
