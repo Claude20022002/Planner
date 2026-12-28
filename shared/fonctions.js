@@ -17,6 +17,14 @@ export const DEVOIRS_ACTIFS = false;
 export const DEVOIRS_FICHIER_ACTIFS = true;
 
 /**
+ * Règles de dépôt posées par l'enseignant sur un devoir (COU-17) : types de fichier, poids, points à vérifier.
+ * Éteint : l'enseignant ne voit pas la ligne « Règles de dépôt ». Le serveur a son propre drapeau, la variable
+ * REGLES_DEPOT_ACTIVES : les deux s'ouvrent ensemble, quand l'application qui affiche les règles est publiée.
+ * Une règle déjà posée reste lue et appliquée, même éteint.
+ */
+export const REGLES_DEPOT_ACTIVES = false;
+
+/**
  * Justificatifs d'absence (VSC-03a) : l'étudiant dépose, la scolarité décide. Éteint : aucune entrée de menu,
  * aucune page, aucun appel au serveur, qui a son propre drapeau (JUSTIFICATIFS_ACTIFS). Les deux s'ouvrent
  * ensemble, jamais l'un sans l'autre, avec l'accord écrit du chef et la liste de contrôle d'activation.
