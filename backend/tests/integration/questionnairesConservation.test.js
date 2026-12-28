@@ -27,7 +27,7 @@ const VEILLE = new Date("2028-01-15T12:00:00Z");
 const JOUR = new Date("2028-01-16T12:00:00Z");
 
 const passation = async ({ nature = "questionnaire", anonyme = false, fermeture = FIN, auteur = prof, repondant = etudiant } = {}) => {
-    const quiz = await Questionnaire.create({ id_user: auteur.id_user, titre: "Avis", nature, anonyme });
+    const quiz = await Questionnaire.create({ id_user: auteur.id_user, titre: "Avis", reglages: {}, nature, anonyme });
     const session = await SessionQuiz.create({ id_questionnaire: quiz.id_questionnaire, id_user: auteur.id_user, nature, anonyme, titre: "Avis", code: `CONS${(codes += 1)}`, questions: [], sections: [], reglages: {}, statut: "ouverte", fermeture, essai: false });
     const cle = { id_session: session.id_session };
     if (anonyme) {
