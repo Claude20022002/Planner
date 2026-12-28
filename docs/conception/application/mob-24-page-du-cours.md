@@ -239,13 +239,15 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 ### Lot B, serveur
 
 - **Titre.** `PUT /moi/fiche-enseignant` accepte `titre` : `M.`, `Mme`, `Dr`, `Pr`, `PhD` ; vide ou `null` le retire ; toute autre valeur est refusée (400). Un ancien téléphone qui n'envoie pas `titre` ne l'efface pas. `Enseignants.grade` n'est jamais lu.
-- **Lecture.** Le titre accompagne le nom du prof dans les réponses que l'étudiant lit pour un cours : liste des cours, fiche, auteur d'un support, d'un devoir ou d'une annonce, réponse à une question. Sans titre, la réponse ne change pas. Une seule requête par liste.
+- **Lecture.** Le titre accompagne le nom du prof dans les réponses que l'étudiant lit pour un cours : liste des cours, fiche, auteur d'un support, d'un devoir ou d'une annonce, réponse à une question. Sans titre, la réponse ne change pas. Il vient par jointure, dans la requête qui charge déjà le nom : aucune requête de plus. Un compte désactivé garde son nom là où il s'affichait déjà, sans titre. La liste des annonces envoyées, lue par l'administration, ne montre pas le titre.
 - **Copie.** `POST /classes/:idCours/:idGroupe/sections/copie`, corps `{ groupes: [id] }`, 10 groupes au plus, comme COU-15. `classeAutorisee` avec `gerer` pour la classe de départ et pour chaque groupe. Tout ou rien : un groupe refusé (404) n'écrit rien. Les titres se comparent sans tenir compte des majuscules ni des espaces de bord. Copier deux fois ne crée aucun doublon.
 - **Projets.** `GET /projets-filiere?cours=<id>` ajoute une condition à la règle de visibilité et ne la remplace pas. Une valeur invalide est refusée (400).
+- **Entrées strictes** (règle du chef du 28 déc.). Titre et `cours` : type et valeur contrôlés avant toute lecture en base. Un champ inconnu de la fiche reste ignoré, comme avant, pour les applications installées. La route de copie, neuve, refusera tout champ inconnu.
 
 | Fichier | Rôle | Taille |
 |---|---|---|
-| `backend/services/enseignants/titres.js` (créé) | valeurs admises, contrôle, lecture des titres d'une liste de comptes | 40 l. |
+| `shared/titresEnseignant.js` (créé) | les cinq valeurs admises, communes au serveur, au site et au téléphone | 5 l. |
+| `backend/services/enseignants/titres.js` (créé) | jointure et vue d'un compte avec son titre | 25 l. |
 | `backend/services/enseignants/fiche.js` | titre écrit, relu et montré à l'étudiant | 136 → 150 l. |
 | `backend/services/cours/supports.js` | titre dans « Mes cours » | 297 l. : reste sous 300 |
 | `backend/services/cours/sections.js` | titre de l'auteur d'un support | 143 → 150 l. |

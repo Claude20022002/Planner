@@ -18,6 +18,7 @@ import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { servicesDesCours } from "../enseignants/servicesDuCours.js";
+import { COMPTE_AVEC_TITRE, vueEnseignant } from "../enseignants/titres.js";
 import { classesAvecDevoirs } from "../devoirs/listeFichier.js";
 
 /**
@@ -277,7 +278,7 @@ export const mesCours = async (user, maintenant = new Date()) => {
         const cle = cleClasse(s.id_cours, s.id_groupe);
         if (espaces.has(cle)) classes.get(cle).ids.add(s.id_user);
     }
-    const noms = await nomsEnseignants([...classes.values()].flatMap(({ ids }) => [...ids]), { raw: true });
+    const noms = await nomsEnseignants([...classes.values()].flatMap(({ ids }) => [...ids]), COMPTE_AVEC_TITRE);
     const jour = maintenant.toLocaleDateString("en-CA", { timeZone: FUSEAU_ECOLE });
     const heure = maintenant.toLocaleTimeString("en-GB", { timeZone: FUSEAU_ECOLE, hour: "2-digit", minute: "2-digit" });
     const resultat = await Promise.all([...classes.values()].map(async (classe) => {
@@ -289,7 +290,7 @@ export const mesCours = async (user, maintenant = new Date()) => {
             id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours,
             id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe,
             ...(classe.questions_actives === true && { questions_actives: true }),
-            enseignants: noms.filter((n) => classe.ids.has(n.id_user)),
+            enseignants: noms.filter((n) => classe.ids.has(n.id_user)).map(vueEnseignant),
             prochaine_seance: prochaine ? { id_affectation: prochaine.id, date: prochaine.date, heure_debut: prochaine.debut, heure_fin: prochaine.fin, salle: prochaine.salle ?? null } : null,
         };
     }));
