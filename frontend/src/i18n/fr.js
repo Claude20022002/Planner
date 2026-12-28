@@ -393,6 +393,7 @@ const fr = {
       groupsOk_other: '{{count}} promotions en place',
       services: 'Enseignements avec un principal accepté : {{assigned}} sur {{total}} · à accepter : {{pending}}',
       availabilityMissing: 'Sans disponibilité : {{names}}',
+      availabilityShort: 'Pas assez de dates pour donner toutes les heures : {{names}}',
       availabilityOk_one: '{{count}} vacataire, qui a déclaré ses disponibilités',
       availabilityOk_other: '{{count}} vacataires, tous ont déclaré leurs disponibilités',
       generation: 'Enseignements planifiés : {{planned}} · séances : {{sessions}}',

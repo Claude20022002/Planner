@@ -22,6 +22,8 @@ const ETAPES_ADMIN = new Set(['calendrier', 'generation', 'publication']);
 // Écrans accessibles à un responsable de filière (les autres sont réservés à l'administration)
 const ECRANS_RESPONSABLE = new Set(['maquette', 'groupes', 'services']);
 
+const noms = (personnes) => personnes.map((v) => `${v.prenom[0]}. ${v.nom}`).join(', ');
+
 /**
  * Assistant « Préparer le semestre » (phase P4) : pour chaque filière, les 8 étapes et leur
  * avancement, calculés à partir des données ; chaque étape mène à l'écran où la faire avancer.
@@ -87,7 +89,10 @@ export default function Preparation() {
             case 'services':
                 return t('prep.details.services', { assigned: d.pourvus, total: d.enseignements, pending: d.a_accepter });
             case 'disponibilites':
-                return d.sans_disponibilite.length ? t('prep.details.availabilityMissing', { names: d.sans_disponibilite.map((v) => `${v.prenom[0]}. ${v.nom}`).join(', ') }) : t('prep.details.availabilityOk', { count: d.vacataires });
+                return [
+                    d.sans_disponibilite.length && t('prep.details.availabilityMissing', { names: noms(d.sans_disponibilite) }),
+                    d.disponibilite_courte?.length && t('prep.details.availabilityShort', { names: noms(d.disponibilite_courte) }),
+                ].filter(Boolean).join(' · ') || t('prep.details.availabilityOk', { count: d.vacataires });
             case 'generation':
                 return t('prep.details.generation', { planned: d.planifies, sessions: d.seances });
             case 'revue':
