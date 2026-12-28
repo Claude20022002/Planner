@@ -1,16 +1,13 @@
 import { FUSEAU_ECOLE } from "../../../config/fuseau.js";
 import { minutes } from "../../planning/affectationRules.js";
+import { ajouterJours } from "./dates.js";
 
 /**
  * Règles de date et de volume du déploiement de la semaine type (recette du 20 octobre, M-1 et M-2),
  * à part pour pouvoir les tester sans base de données.
  */
 
-export const ajouterJours = (iso, n) => {
-    const d = new Date(`${iso}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + n);
-    return d.toISOString().slice(0, 10);
-};
+export { ajouterJours };
 
 /**
  * Première date où une séance peut être créée. Jamais dans le passé, ni aujourd'hui : les créneaux

@@ -275,6 +275,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         exclus: exclus.map(({ cibles, ...resume }) => resume),
         exclusionsDetaillees: exclus, selectionVide: enseignements.length === 0,
         avertissements,
+        creneauxFermes: retenus.fermes,
         probleme: {
             dureeSecondes,
             creneaux,

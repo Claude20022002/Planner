@@ -73,7 +73,7 @@ const chargerDonnees = async ({ filieres, periode }) => {
     const vacataires = idsEngages.length ? await Enseignant.findAll({ where: { id_user: idsEngages, statut: "vacataire" }, include: [{ model: Users, as: "user", attributes: ["id_user", "nom", "prenom"] }] }) : [];
     const [disponibilites, seances, conflits] = await Promise.all([
         vacataires.length
-            ? Disponibilite.findAll({ where: { id_user_enseignant: vacataires.map((v) => v.id_user), date_debut: { [Op.lte]: periode.date_fin }, date_fin: { [Op.gte]: periode.date_debut } } })
+            ? Disponibilite.findAll({ where: { id_user_enseignant: vacataires.map((v) => v.id_user), date_debut: { [Op.lte]: periode.date_fin }, date_fin: { [Op.gte]: periode.date_debut } }, attributes: ["id_user_enseignant", "id_creneau", "disponible", "date_debut", "date_fin"] })
             : [],
         enseignements.length
             ? Affectation.findAll({

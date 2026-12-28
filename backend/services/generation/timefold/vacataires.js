@@ -1,4 +1,4 @@
-import { ajouterJours } from "./volume.js";
+import { ajouterJours } from "./dates.js";
 
 /**
  * Vacataire disponible sur une partie de la période (étude des vœux, lot V1 bis). La semaine type se
@@ -95,10 +95,11 @@ export const analyserVacataire = ({ seances, creneaux, declarations, occupes = n
 /**
  * Applique la règle à tous les vacataires d'un problème : leurs créneaux trop courts deviennent
  * « indisponible » dans les vœux envoyés au solveur.
- * @returns {{ voeux: object[], partiels: Map<number, { seances, creneaux_libres }> }}
+ * @returns {{ voeux: object[], partiels: Map<number, { seances, creneaux_libres }>, fermes: Map<number, number> }} `fermes` : nombre de créneaux fermés par enseignant
  */
 export const fermerCreneauxTropCourts = ({ voeux, enseignants, lecons, index, occupations, creneaux, declarations, periode, debut }) => {
     const partiels = new Map();
+    const parEnseignant = new Map();
     let retenus = voeux;
     for (const { id_user: id } of enseignants.filter((e) => e.statut === "vacataire")) {
         const seances = lecons.filter((l) => l.enseignants.includes(id)).map((l) => {
@@ -111,7 +112,25 @@ export const fermerCreneauxTropCourts = ({ voeux, enseignants, lecons, index, oc
         if (manque) partiels.set(id, manque);
         if (!aFermer.length) continue;
         const fermes = new Set(aFermer);
+        parEnseignant.set(id, fermes.size);
         retenus = [...retenus.filter((v) => v.enseignantId !== id || !fermes.has(v.creneauId)), ...[...fermes].map((creneauId) => ({ enseignantId: id, creneauId, type: "INDISPONIBLE" }))];
     }
-    return { voeux: retenus, partiels };
+    return { voeux: retenus, partiels, fermes: parEnseignant };
+};
+
+/**
+ * Vacataires dont une séance n'a pas trouvé sa place alors que des créneaux leur ont été fermés : le groupe
+ * ou la salle prenait peut-être les autres. À dire dans le rapport ; rien si tout est placé.
+ * @param {object} donnees fermes (ci-dessus), probleme, index, leconsEnConflit (identifiants), enseignements (déploiement)
+ * @returns {{ id_user, enseignant, creneaux, modules: string[] }[]}
+ */
+export const creneauxEcartes = ({ fermes = new Map(), probleme, index, leconsEnConflit = [], enseignements = [] }) => {
+    const enConflit = new Set(leconsEnConflit);
+    const sansPlace = new Set(enseignements.filter((e) => !e.complet && e.lecons_non_placees).map((e) => e.id_enseignement));
+    const touchees = probleme.lecons.filter((l) => index[l.id] && (enConflit.has(l.id) || sansPlace.has(index[l.id].id_enseignement)));
+    const noms = new Map(probleme.enseignants.map((e) => [Number(e.id), e.nom]));
+    return [...fermes].flatMap(([id, creneaux]) => {
+        const modules = [...new Set(touchees.filter((l) => l.enseignants.includes(id)).map((l) => index[l.id].module))];
+        return modules.length ? [{ id_user: id, enseignant: noms.get(id) ?? `Enseignant ${id}`, creneaux, modules }] : [];
+    });
 };

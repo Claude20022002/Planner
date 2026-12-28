@@ -10,6 +10,7 @@ import { construireProbleme, pourLeSolveur } from "./probleme.js";
 import { arreterCalcul, attendreSolution, lancerCalcul, SolveurIndisponible } from "./solveurClient.js";
 import { deployerSemaineType } from "./deploiement.js";
 import { solutionEnCours } from "./suivi.js";
+import { creneauxEcartes } from "./vacataires.js";
 import { aCorriger, bilanCalcul, dureeAutomatique, origineCalcul, resume } from "./rapport.js";
 import { accorder } from "../../../../shared/accords.js";
 import { contexteCourant } from "../../../contexte/etablissement.js";
@@ -41,7 +42,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
     const explications = { etatPreparation: null, lignes: [] };
     try {
         await etape(session, "preparation", { progress: 5, last_message: "Préparation : enseignements, salles et disponibilités" });
-        const { probleme, index, exclus, exclusionsDetaillees, avertissements, periode, selectionVide } = await construireProbleme({
+        const { probleme, index, exclus, exclusionsDetaillees, avertissements, creneauxFermes, periode, selectionVide } = await construireProbleme({
             id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60,
         });
         Object.assign(explications, preuvesPreparation({ exclus: exclusionsDetaillees ?? exclus, avertissements, selectionVide, index }));
@@ -90,11 +91,12 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
 
         const nonPlaces = deploiement.enseignements.filter((e) => !e.complet);
         const leconsEnConflit = (etat.leconsEnConflit ?? []).filter((l) => index[l]).map((l) => index[l].module);
+        const ecartes = creneauxEcartes({ fermes: creneauxFermes, probleme, index, leconsEnConflit: etat.leconsEnConflit, enseignements: deploiement.enseignements });
         const calcul = origineCalcul(etat);
         const rapport = {
             // Ce que lit l'administration (M-3) : des chiffres positifs, puis quoi corriger et où
             resume: resume({ enseignements: deploiement.enseignements, exclus, creees: deploiement.creees }),
-            a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit }),
+            a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit, ecartes }),
             ...bilanCalcul({ calcul, etat, index, probleme }),
             // Ancien champ, lu par l'écran actuel en attendant le résumé : les conflits à l'arrivée (toujours 0),
             // et non plus le score interne du solveur, qui affichait « −142 »

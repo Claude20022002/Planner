@@ -138,7 +138,7 @@ const nomSeance = (a) => `${a.module}${a.type_seance ? ` (${a.type_seance})` : "
  * enseignements sans enseignant ou sans classe, enseignements incomplets.
  * @returns {{ type: string, texte: string, lien: string }[]}
  */
-export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [] }) => {
+export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], ecartes = [] }) => {
     const points = [];
     for (const a of avertissements) {
         if (a.type === "plafond_hebdomadaire") {
@@ -175,6 +175,13 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
     const modules = [...new Set(leconsEnConflit)];
     if (modules.length) {
         points.push({ type: "semaine_type", texte: `La semaine type n'a pas trouvé de place sans conflit pour ${pluriel(modules.length, "module")} (${modules.slice(0, 5).join(", ")}${modules.length > 5 ? "…" : ""}) : ouvrez des créneaux ou des salles, puis relancez.`, lien: "/gestion/enseignants" });
+    }
+    for (const e of ecartes) {
+        points.push({
+            type: "creneaux_ecartes",
+            texte: `${e.enseignant} : ${pluriel(e.modules.length, "module")} sans place (${e.modules.join(", ")}), et ${e.creneaux > 1 ? `${e.creneaux} de ses créneaux ont été écartés, car ils ne couvrent` : "un de ses créneaux a été écarté, car il ne couvre"} pas assez de dates de la période. Demandez-lui de ${e.creneaux > 1 ? "les" : "le"} prolonger.`,
+            lien: `/gestion/enseignants?enseignant=${e.id_user}`,
+        });
     }
     return points;
 };

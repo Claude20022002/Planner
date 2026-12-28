@@ -1,4 +1,4 @@
-import { analyserVacataire, fermerCreneauxTropCourts } from "../../services/generation/timefold/vacataires.js";
+import { analyserVacataire, creneauxEcartes, fermerCreneauxTropCourts } from "../../services/generation/timefold/vacataires.js";
 import { avertissementsAvantGeneration } from "../../services/generation/timefold/avertissements.js";
 import { aCorriger } from "../../services/generation/timefold/rapport.js";
 
@@ -73,14 +73,15 @@ describe("dans le problème envoyé au solveur", () => {
     const autre = { enseignantId: 11, creneauId: 1, type: "PREFERE" };
 
     test("le créneau fermé remplace son vœu, sans doublon ; les autres enseignants gardent les leurs", () => {
-        const { voeux, partiels } = fermer("vacataire", [eviter, autre], [dispo(1, SEPTEMBRE), dispo(3)]);
+        const { voeux, partiels, fermes } = fermer("vacataire", [eviter, autre], [dispo(1, SEPTEMBRE), dispo(3)]);
+        expect([...fermes]).toEqual([[10, 1]]);
         expect(voeux).toEqual([autre, { enseignantId: 10, creneauId: 1, type: "INDISPONIBLE" }]);
         expect(partiels.size).toBe(0);
     });
 
     test("un permanent n'est jamais concerné", () => {
         const voeux = [eviter];
-        expect(fermer("permanent", voeux, [dispo(1, SEPTEMBRE)])).toEqual({ voeux, partiels: new Map() });
+        expect(fermer("permanent", voeux, [dispo(1, SEPTEMBRE)])).toEqual({ voeux, partiels: new Map(), fermes: new Map() });
     });
 
     test("le manque devient un avertissement, puis une ligne du rapport", () => {
@@ -89,5 +90,31 @@ describe("dans le problème envoyé au solveur", () => {
         const avertissements = avertissementsAvantGeneration({ enseignants, voeux, partiels, lecons, creneaux });
         expect(avertissements).toEqual([{ type: "disponibilites_insuffisantes", id_user: 10, enseignant: "Nadia Sefrioui", statut: "vacataire", seances: 1, creneaux_libres: 0, partielles: true }]);
         expect(aCorriger({ avertissements })).toEqual([expect.objectContaining({ texte: expect.stringContaining("des heures risquent de manquer (1 séance par semaine, dont 0 avec assez de dates)"), lien: "/gestion/enseignants?enseignant=10" })]);
+    });
+});
+
+describe("créneau fermé et séance sans place", () => {
+    const info = (id_enseignement, module) => ({ id_enseignement, module });
+    const index = { a: info(1, "Réseaux"), b: info(2, "Design") };
+    const probleme = {
+        lecons: [{ id: "a", enseignants: [10] }, { id: "b", enseignants: [11] }, { id: "occ-1", enseignants: [10], epinglee: true }],
+        enseignants: [{ id: "10", nom: "Nadia Sefrioui" }, { id: "11", nom: "Adil Benkirane" }],
+    };
+    const corriger = (plus) => aCorriger({ ecartes: creneauxEcartes({ fermes: new Map([[10, 1]]), probleme, index, ...plus }) });
+
+    test("la séance en conflit d'un vacataire au créneau fermé : le rapport le nomme et dit pourquoi", () => {
+        const attendu = [{
+            type: "creneaux_ecartes",
+            texte: "Nadia Sefrioui : 1 module sans place (Réseaux), et un de ses créneaux a été écarté, car il ne couvre pas assez de dates de la période. Demandez-lui de le prolonger.",
+            lien: "/gestion/enseignants?enseignant=10",
+        }];
+        expect(corriger({ leconsEnConflit: ["a", "b"] })).toEqual(attendu);
+        // Leçon laissée sans place par le calcul, donc jamais déployée
+        expect(corriger({ enseignements: [{ id_enseignement: 1, complet: false, lecons_non_placees: 1 }] }).at(-1)).toEqual(attendu[0]);
+    });
+
+    test("tout est placé, ou la séance sans place est celle d'un autre : rien à dire", () => {
+        expect(corriger({ enseignements: [{ id_enseignement: 1, complet: true, lecons_non_placees: 0 }] })).toEqual([]);
+        expect(corriger({ leconsEnConflit: ["b", "occ-1"] })).toEqual([]);
     });
 });
