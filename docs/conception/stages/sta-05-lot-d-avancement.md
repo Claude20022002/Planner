@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Module | [STA](../../plan/modules/STA-stages-alternance.md) · suite de [STA-05](sta-05-mon-stage.md) ; chantier STA **non ouvert** : accord du chef à demander (question 11) |
+| Module | [STA](../../plan/modules/STA-stages-alternance.md) · suite de [STA-05](sta-05-mon-stage.md) ; chantier STA **non ouvert** : ouverture décidée à la question 11 |
 | Branche | `etude/sta-05-etats-avancement`, depuis `origin/main` `c003fa528` : ce plan seul |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | en attente du chef. **Aucun code avant**, sauf le lot D1 : il est le lot C, « Application », du [plan accepté le 18 déc.](sta-05-mon-stage.md) (question 6) ; il ne lui manque que l'accord de commencer (question 11) |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide le plan des états d'avancement ». **D1** (lot C, « Application », du [plan accepté le 18 déc.](sta-05-mon-stage.md)) commence dès la fusion de #714 et de #726. **D2 à D4** attendent la fin d'un chantier ouvert et, pour D2, un numéro de migration |
 
 **Mots du chef**, 28 déc. 2026 :
 
@@ -62,7 +62,7 @@ Les mettre dans `JalonsStage` obligerait à casser son unicité et à mêler deu
 
 ## 3. Questions et réponses
 
-Réponse du chef aux questions 1 à 6, le 28 déc. : « Oui à tout ».
+Réponses du chef le 28 déc. : « Oui à tout » (questions 1 à 6), puis « Oui à tout, je valide le plan des états d'avancement » (question 5 confirmée, 7 à 12).
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
@@ -70,16 +70,16 @@ Réponse du chef aux questions 1 à 6, le 28 déc. : « Oui à tout ».
 | 2 | À quel rythme ? | l'encadrant choisit chaque semaine, toutes les deux semaines, chaque mois, ou sans date fixe ; l'étudiant peut toujours en envoyer un de plus | **oui** | — |
 | 3 | Que fait l'encadrant ? | il les voit par date, les marque comme lus et répond dans la conversation ; pas de note | **oui** | — |
 | 4 | Et si un état manque ? | il s'affiche en retard, l'étudiant reçoit un rappel ; le rapport final se dépose quand même | **oui** | — |
-| 5 | Qui peut les lire ? | l'étudiant, son encadrant, les personnes de l'école qui suivent déjà le stage ; pas le tuteur de l'entreprise | **oui**, à confirmer pour le responsable de la filière (voir sous le tableau) | lot D2 |
+| 5 | Qui peut les lire ? | l'étudiant, son encadrant, les personnes de l'école qui suivent déjà le stage ; pas le tuteur de l'entreprise | **oui**, confirmé pour le responsable de la filière | — |
 | 6 | L'étudiant fait-il tout depuis son téléphone ? | oui : états d'avancement et conversation | **oui** | — |
-| 7 | Comment l'école fixe-t-elle la date limite du rapport et de la présentation ? | l'administration la fixe par année, pour toute l'école, une filière, ou une filière et un niveau ; la plus précise compte. L'encadrant peut donner une autre date à un étudiant, comme aujourd'hui. L'école peut toujours **reculer** sa date ; elle ne peut l'**avancer** que vers une date à venir. Dans les deux cas, les étudiants concernés reçoivent la nouvelle date | | lot D2 |
-| 8 | Quel fichier peut accompagner un état ? | un PDF ou une photo, 5 Mo au plus. Le rapport et la présentation gardent leurs 20 Mo | | lot D2 |
-| 9 | Prévient-on par une notification ? | oui : l'encadrant quand un état arrive, et chacun quand l'autre lui écrit. Une seule notification tant qu'elle n'est pas lue, et jamais le contenu dedans | | lot D2 |
-| 10 | Si la date du rapport tombe avant la fin du stage, que deviennent la conversation et les états ? | ils restent ouverts jusqu'à 30 jours après la **fin du stage** au plus tôt. Aujourd'hui, ils pourraient se fermer pendant le stage. L'effacement reste 90 jours après la clôture | | lot D2 |
-| 11 | Commence-t-on ? | oui pour D1, déjà accepté le 18 déc. comme lot C : dès la fusion de #714 et de #726. Le reste après le « validé » de ce plan, quand un des chantiers ouverts se termine | | tout |
-| 12 | L'étudiant peut-il retirer un état envoyé par erreur ? | oui, tant que l'encadrant ne l'a pas marqué comme lu. Le texte et le fichier sont effacés, et la date redevient attendue. L'écran dit que l'école a pu le lire avant | | lot D2 |
+| 7 | Comment l'école fixe-t-elle la date limite du rapport et de la présentation ? | l'administration la fixe par année, pour toute l'école, une filière, ou une filière et un niveau ; la plus précise compte. L'encadrant peut donner une autre date à un étudiant, comme aujourd'hui. L'école peut toujours **reculer** sa date ; elle ne peut l'**avancer** que vers une date à venir. Dans les deux cas, les étudiants concernés reçoivent la nouvelle date | **oui** | — |
+| 8 | Quel fichier peut accompagner un état ? | un PDF ou une photo, 5 Mo au plus. Le rapport et la présentation gardent leurs 20 Mo | **oui** | — |
+| 9 | Prévient-on par une notification ? | oui : l'encadrant quand un état arrive, et chacun quand l'autre lui écrit. Une seule notification tant qu'elle n'est pas lue, et jamais le contenu dedans | **oui** | — |
+| 10 | Si la date du rapport tombe avant la fin du stage, que deviennent la conversation et les états ? | ils restent ouverts jusqu'à 30 jours après la **fin du stage** au plus tôt. Aujourd'hui, ils pourraient se fermer pendant le stage. L'effacement reste 90 jours après la clôture | **oui** | — |
+| 11 | Commence-t-on ? | oui pour D1, déjà accepté le 18 déc. comme lot C : dès la fusion de #714 et de #726. Le reste après le « validé » de ce plan, quand un des chantiers ouverts se termine | **oui** | — |
+| 12 | L'étudiant peut-il retirer un état envoyé par erreur ? | oui, tant que l'encadrant ne l'a pas marqué comme lu. Le texte et le fichier sont effacés, et la date redevient attendue. L'écran dit que l'école a pu le lire avant | **oui** | — |
 
-**Question 5, lue dans le code** : « les personnes de l'école qui suivent déjà le stage » sont celles du **suivi**, c'est-à-dire l'administration et le responsable de la filière. Elles liront donc les états d'avancement, sans gagner aucun accès à la conversation, au rapport ni à la présentation. L'étudiant le voit écrit avant d'envoyer. STA-05 écarte ce responsable des contenus privés du stage : le chef doit donc confirmer son « oui » en le sachant.
+**Question 5, lue dans le code** : « les personnes de l'école qui suivent déjà le stage » sont celles du **suivi**, c'est-à-dire l'administration et le responsable de la filière. Elles liront donc les états d'avancement, sans gagner aucun accès à la conversation, au rapport ni à la présentation. L'étudiant le voit écrit avant d'envoyer. STA-05 écarte ce responsable des contenus privés du stage : le chef a confirmé son « oui » en le sachant.
 
 ## 4. Solution
 
@@ -165,7 +165,7 @@ Les bulles de #714 disent « encadrant à droite ». Elles diront « **moi** à 
 | Lot | Contenu | Migration | Attend |
 |---|---|---|---|
 | **D1** (lot C du 18 déc.) | Téléphone de l'étudiant : conversation, dates limites, dépôt du rapport et de la présentation. Le serveur sait déjà tout faire | non | #714, #726 |
-| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **oui** | « validé » du plan ; questions 5, 7 à 10 et 12 |
+| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **oui** | un chantier terminé, numéro de migration |
 | **D3** | Téléphone : états d'avancement, étudiant et encadrant | non | D1, D2 |
 | **D4** | Site : états, rythme, dates limites de l'école | non | D2 |
 
@@ -267,8 +267,8 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ; « encadran
 
 ## 9. Étapes de livraison
 
-1. Relecture par la coordination, puis réponses du chef aux questions 7 à 12, sa confirmation de la question 5 et son « validé ».
-2. **D1**, une PR, dès l'accord de commencer : ce que le chef verra le plus vite, sans migration.
+1. Fait le 28 déc. : relecture de la coordination, réponses et « validé » du chef.
+2. **D1**, une PR, dès la fusion de #714 et de #726 : ce que le chef verra le plus vite, sans migration.
 3. **D2**, une PR : numéro de migration réservé, recette sur une base peuplée de données fictives. Fusion par le chef.
 4. **D3**, puis **D4**, une PR chacune.
 

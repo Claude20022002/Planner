@@ -31,17 +31,17 @@ Lecture du code seulement : `services/stages/`, routes, modèles, écrans du sit
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 6 | contenu, rythme, retour, retard, lecteurs, téléphone | oui à tout, chef, 28 déc. | closes |
-| 5 | le responsable de la filière lit-il aussi les états ? | à confirmer | au chef |
-| 7 à 12 | date de l'école, fichier, notifications, clôture, ouverture du travail, retrait | | au chef |
+| 5 | le responsable de la filière lit-il aussi les états ? | oui, chef, 28 déc. | close |
+| 7 à 12 | date de l'école, fichier, notifications, clôture, ouverture du travail, retrait | oui à tout, chef, 28 déc. | closes |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` : STA-05 lot D → conçu, en attente du chef
+- État de la fonction, pour `suivi.md` : STA-05 lot D → validé par le chef ; D1 après #714 et #726
 - Chantier STA : non ouvert ; numéro de migration non réservé
 
 ## Reste à faire, dans l'ordre
 
-1. Réponses 7 à 12, confirmation de la 5 et « validé » du chef. Le numéro de migration se demande ensuite.
+1. Numéro de migration pour D2 : demandé à la coordination.
 2. Lot D1, après la fusion de #714 et de #726.
 
 ## Commandes pour le chef de projet
@@ -56,9 +56,9 @@ etude/sta-05-etats-avancement, dans le dossier ..\travaux-planner\sta-etats-avan
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/stages/sta-05-lot-d-avancement.md et cette fiche
 (docs/sessions/2026-12-28-etude-sta-05-etats-avancement.md).
-Fait : le plan ; réponses 1 à 6 du chef.
-Reste : réponses 7 à 12, confirmation de la question 5 et « validé » du chef. Le lot D1 est déjà conçu
-(lot C du 18 déc.) : il n'attend que l'accord de commencer, #714 et #726.
+Fait : le plan ; réponses 1 à 12 du chef.
+Le chef a validé le plan le 28 déc.
+Reste : le lot D1 dès la fusion de #714 et de #726, puis D2 à D4 quand un chantier ouvert se termine.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
