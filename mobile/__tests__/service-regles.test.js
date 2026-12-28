@@ -1,6 +1,6 @@
 // Rôle : logique de Mon service (MOB-23, lot 2) : sections et compte à traiter, heures, créneaux et tri, période proposée, contrôles du formulaire repris du site, corps envoyés, clés d'échec.
 import {
-  cleEchec, corpsDeclaration, creneauxParJour, declarationVide, erreursAbsence, erreursDeclaration, heuresService, nombreATraiter,
+  cleEchec, corpsLot, creneauxParJour, declarationVide, erreursAbsence, erreursDeclaration, heuresService, nombreATraiter,
   periodeProposee, sectionsServices, trierDeclarations,
 } from '../src/enseignant/service/regles';
 import { fr, en, libelleCreneau } from '../src/enseignant/service/textes';
@@ -50,18 +50,18 @@ test('le formulaire vide est « disponible » pour un vacataire, « indisponible
   expect(declarationVide(undefined, { date_debut: '2027-01-05', date_fin: '2027-06-30' })).toMatchObject({ date_debut: '2027-01-05', date_fin: '2027-06-30' });
 });
 
-test('contrôles du site seulement : créneau, dates, fin au plus tôt le début', () => {
-  expect(erreursDeclaration({ jour: 'lundi', id_creneau: null, date_debut: '2027-01-05', date_fin: '2027-01-05' })).toEqual({ creneau: 'heureRequise' });
-  expect(erreursDeclaration({ id_creneau: null, date_debut: '', date_fin: '' })).toEqual({ creneau: 'jourRequis', debut: 'dateRequise', fin: 'dateRequise' });
-  expect(erreursDeclaration({ id_creneau: 2, date_debut: '2027-01-10', date_fin: '2027-01-05' })).toEqual({ fin: 'finAvantDebut' });
-  expect(erreursDeclaration({ id_creneau: 2, date_debut: '2027-01-05', date_fin: '2027-01-05' })).toEqual({});
+test('contrôles : dates remplies, fin au plus tôt le début, champ par champ', () => {
+  expect(erreursDeclaration({ date_debut: '', date_fin: '' })).toEqual({ date_debut: 'dateRequise', date_fin: 'dateRequise' });
+  expect(erreursDeclaration({ date_debut: '2027-01-10', date_fin: '2027-01-05' })).toEqual({ date_fin: 'finAvantDebut' });
+  expect(erreursDeclaration({ date_debut: '2027-01-05', date_fin: '2027-01-05' })).toEqual({});
 });
 
 test('le vœu ne part que pour « disponible », la raison que pour « indisponible »', () => {
-  const base = { id_creneau: '2', date_debut: '2027-01-05', date_fin: '2027-06-30', preference: 'eviter', raison_indisponibilite: '  jury  ' };
-  expect(corpsDeclaration({ ...base, disponible: true })).toEqual({ id_creneau: 2, date_debut: '2027-01-05', date_fin: '2027-06-30', disponible: true, preference: 'eviter', raison_indisponibilite: null });
-  expect(corpsDeclaration({ ...base, disponible: false })).toEqual({ id_creneau: 2, date_debut: '2027-01-05', date_fin: '2027-06-30', disponible: false, preference: 'neutre', raison_indisponibilite: 'jury' });
-  expect(corpsDeclaration({ ...base, disponible: false, raison_indisponibilite: '  ' }).raison_indisponibilite).toBeNull();
+  const base = { date_debut: '2027-01-05', date_fin: '2027-06-30', preference: 'eviter', raison_indisponibilite: '  jury  ' };
+  const commun = { id_creneaux: [2, 4], date_debut: '2027-01-05', date_fin: '2027-06-30' };
+  expect(corpsLot({ ...base, disponible: true }, ['2', 4])).toEqual({ ...commun, disponible: true, preference: 'eviter', raison_indisponibilite: null });
+  expect(corpsLot({ ...base, disponible: false }, [2, 4])).toEqual({ ...commun, disponible: false, preference: 'neutre', raison_indisponibilite: 'jury' });
+  expect(corpsLot({ ...base, disponible: false, raison_indisponibilite: '  ' }, [2]).raison_indisponibilite).toBeNull();
 });
 
 test('l’absence exige ses dates dans l’ordre et un motif', () => {

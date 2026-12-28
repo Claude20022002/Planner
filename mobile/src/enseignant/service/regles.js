@@ -56,8 +56,6 @@ export const periodeProposee = (annees, jour) => {
 
 /** Le formulaire vide : disponible par défaut pour un vacataire (opt-in), indisponible sinon (comme le site). */
 export const declarationVide = (statut, periode) => ({
-  jour: '',
-  id_creneau: null,
   date_debut: periode?.date_debut ?? '',
   date_fin: periode?.date_fin ?? '',
   disponible: statut === 'vacataire',
@@ -65,19 +63,18 @@ export const declarationVide = (statut, periode) => ({
   raison_indisponibilite: '',
 });
 
-/** Contrôles du site, pas plus : créneau choisi (le jour, puis l'heure), dates remplies, fin au plus tôt le début. Renvoie les clés d'erreur par champ. */
+/** Dates remplies, fin au plus tôt le début : les clés d'erreur par champ. Les créneaux manquants se disent sous le bouton. */
 export const erreursDeclaration = (f) => {
   const erreurs = {};
-  if (!f?.id_creneau) erreurs.creneau = f?.jour ? 'heureRequise' : 'jourRequis';
-  if (!f?.date_debut) erreurs.debut = 'dateRequise';
-  if (!f?.date_fin) erreurs.fin = 'dateRequise';
-  else if (f?.date_debut && f.date_fin < f.date_debut) erreurs.fin = 'finAvantDebut';
+  if (!f?.date_debut) erreurs.date_debut = 'dateRequise';
+  if (!f?.date_fin) erreurs.date_fin = 'dateRequise';
+  else if (f?.date_debut && f.date_fin < f.date_debut) erreurs.date_fin = 'finAvantDebut';
   return erreurs;
 };
 
 /** Le corps envoyé : le vœu ne vaut que pour « disponible », la raison que pour « indisponible ». */
-export const corpsDeclaration = (f) => ({
-  id_creneau: Number(f.id_creneau),
+export const corpsLot = (f, idsCreneaux) => ({
+  id_creneaux: idsCreneaux.map(Number),
   date_debut: f.date_debut,
   date_fin: f.date_fin,
   disponible: Boolean(f.disponible),
