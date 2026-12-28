@@ -46,7 +46,7 @@ test('énoncé d’un devoir : une relecture coupée puis réussie ne redit pas 
   const api = require('../src/enseignant/devoirs/api');
   const envoi = require('../src/enseignant/devoirs/useEnvoiEnonce');
   const TX = require('../src/enseignant/devoirs/textes').fr.devoirsEnseignant;
-  const fiche = { devoir: { id: 9, titre: 'TP fictif', date_limite: '2099-01-10T22:59:00.000Z' }, enonce: null, copies: [] };
+  const fiche = { devoir: { id: 9, titre: 'TP fictif', date_limite: '2099-01-10T22:59:00.000Z', points_a_verifier: [] }, enonce: null, copies: [] };
   jest.spyOn(envoi, 'choisirEnonce').mockResolvedValue({ uri: 'file:///e.pdf', nom: 'e.pdf', type: 'application/pdf', octets: 10 });
   jest.spyOn(api, 'joindreEnonce').mockResolvedValue({});
   const lire = jest.spyOn(api, 'chargerDevoir').mockResolvedValueOnce(fiche).mockRejectedValueOnce(Object.assign(new Error('panne'), { statut: 500 })).mockResolvedValue(fiche);
