@@ -37,11 +37,11 @@ Lecture du code seulement : `services/stages/`, routes, modèles, écrans du sit
 ## État laissé
 
 - État de la fonction, pour `suivi.md` : STA-05 lot D → validé par le chef ; D1 après #714 et #726
-- Chantier STA : non ouvert ; numéro de migration non réservé
+- Chantier STA : non ouvert ; migration 0137, inscription dans `suivi.md` demandée le 28 déc.
 
 ## Reste à faire, dans l'ordre
 
-1. Numéro de migration pour D2 : demandé à la coordination.
+1. Migration de D2 : 0137. Vérifier son inscription dans `suivi.md` avant d'écrire D2.
 2. Lot D1, après la fusion de #714 et de #726.
 
 ## Commandes pour le chef de projet

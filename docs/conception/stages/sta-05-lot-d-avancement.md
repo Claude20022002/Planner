@@ -5,7 +5,7 @@
 | Module | [STA](../../plan/modules/STA-stages-alternance.md) · suite de [STA-05](sta-05-mon-stage.md) ; chantier STA **non ouvert** : ouverture décidée à la question 11 |
 | Branche | `etude/sta-05-etats-avancement`, depuis `origin/main` `c003fa528` : ce plan seul |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide le plan des états d'avancement ». **D1** (lot C, « Application », du [plan accepté le 18 déc.](sta-05-mon-stage.md)) commence dès la fusion de #714 et de #726. **D2 à D4** attendent la fin d'un chantier ouvert et, pour D2, un numéro de migration |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide le plan des états d'avancement ». **D1** (lot C, « Application », du [plan accepté le 18 déc.](sta-05-mon-stage.md)) commence dès la fusion de #714 et de #726. **D2 à D4** attendent la fin d'un chantier ouvert. Migration de D2 : **0137**, inscription dans `suivi.md` demandée le 28 déc. |
 
 **Mots du chef**, 28 déc. 2026 :
 
@@ -165,7 +165,7 @@ Les bulles de #714 disent « encadrant à droite ». Elles diront « **moi** à 
 | Lot | Contenu | Migration | Attend |
 |---|---|---|---|
 | **D1** (lot C du 18 déc.) | Téléphone de l'étudiant : conversation, dates limites, dépôt du rapport et de la présentation. Le serveur sait déjà tout faire | non | #714, #726 |
-| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **oui** | un chantier terminé, numéro de migration |
+| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **0137** | un chantier terminé |
 | **D3** | Téléphone : états d'avancement, étudiant et encadrant | non | D1, D2 |
 | **D4** | Site : états, rythme, dates limites de l'école | non | D2 |
 
@@ -174,7 +174,7 @@ Les bulles de #714 disent « encadrant à droite ». Elles diront « **moi** à 
 | `mobile/src/stage/{BulleMessage,FilStage,EcrireMessage}.jsx`, `fil.js` | déplacés de `enseignant/stages/`, modifiés | la conversation, vue par « moi » (D1) | inchangée |
 | `mobile/src/app/stage/moi/[id].jsx` | modifié | quatre parties ; la déclaration sort dans `stage/DeclarationStage.jsx` (D1) | 120 |
 | `mobile/src/stage/DepotsStage.jsx`, `depots.js` | créés | rapport et présentation (D1) | 180, 100 |
-| `backend/migrations/<à réserver>-avancement-stage.js` | créé | § 6 (D2) | 90 |
+| `backend/migrations/0137-avancement-stage.js` | créé | § 6 (D2) | 90 |
 | `shared/avancementStage.js` | créé | dates attendues, date d'un envoi, état affiché (D2) | 110 |
 | `backend/models/remisesStage.js`, `stages.js` | modifiés | modèles (D2) | — |
 | `backend/services/stages/avancement.js` | créé | écrire, lire, marquer, papier, rythme, fichier (D2) | 220 |
@@ -204,7 +204,7 @@ Et `GET`, `PUT` et `DELETE /api/stages/dates-limites`, pour l'administration.
 
 ## 6. Données et migration
 
-Une migration, **numéro à réserver** par la coordination. Elle ajoute, sans modifier les données existantes.
+Une migration, **0137**, inscription dans `suivi.md` demandée le 28 déc. Elle ajoute, sans modifier les données existantes.
 
 | Table | Colonnes |
 |---|---|
@@ -269,7 +269,7 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ; « encadran
 
 1. Fait le 28 déc. : relecture de la coordination, réponses et « validé » du chef.
 2. **D1**, une PR, dès la fusion de #714 et de #726 : ce que le chef verra le plus vite, sans migration.
-3. **D2**, une PR : numéro de migration réservé, recette sur une base peuplée de données fictives. Fusion par le chef.
+3. **D2**, une PR : migration 0137, recette sur une base peuplée de données fictives. Fusion par le chef.
 4. **D3**, puis **D4**, une PR chacune.
 
 ## 10. Risques et retour arrière
