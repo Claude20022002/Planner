@@ -1,4 +1,4 @@
-// Rôle : appels serveur de Mon service (MOB-23, lot 2) : services proposés et réponse, charge de l'année, déclarations de disponibilité, créneaux, années, absence sur une période. Routes existantes, rien de nouveau.
+// Rôle : appels serveur de Mon service (MOB-23, lot 2) : services proposés et réponse, charge de l'année, déclarations de disponibilité, créneaux, années, absence sur une période.
 import { planner } from '../../api/client';
 
 const listeDe = (valeur) => (Array.isArray(valeur) ? valeur : []);
@@ -32,8 +32,8 @@ export const chargerCreneaux = async () => {
 
 export const chargerAnnees = async () => listeDe(await planner('/calendrier/annees'));
 
-/** Le serveur impose l'enseignant de la session : le corps ne le porte pas. */
-export const creerDeclaration = (corps) => planner('/disponibilites', { method: 'POST', body: corps });
+/** Plusieurs créneaux en un envoi, tout ou rien : { creees, deja, contraires }. Le serveur impose l'enseignant de la session. */
+export const declarerCreneaux = (corps) => planner('/disponibilites/lot', { method: 'POST', body: corps });
 
 export const supprimerDeclaration = (idDisponibilite) => planner(`/disponibilites/${encodeURIComponent(idDisponibilite)}`, { method: 'DELETE' });
 

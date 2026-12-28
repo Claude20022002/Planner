@@ -73,6 +73,7 @@ export const ADAPTATEURS = [
             "DELETE /api/calendrier/periodes/:id", // R43
             "GET /api/disponibilites", // R92
             "POST /api/disponibilites", // R96
+            "POST /api/disponibilites/lot", // MOB-23
             "PUT /api/disponibilites/:id", // R97
             "DELETE /api/disponibilites/:id", // R98
             "GET /api/evenements/:id/apercu-horaire", // A053
