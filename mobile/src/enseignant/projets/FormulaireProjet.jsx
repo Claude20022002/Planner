@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import ChampTexte, { Libelle } from '../../formulaire/ChampTexte';
 import ChampDate from '../../formulaire/ChampDate';
 import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
@@ -82,13 +83,13 @@ export default function FormulaireProjet({ utilisateur, onCree }) {
   const annee = base.annees.find((a) => a.id === champs.idAnnee);
   return (
     <View className="gap-4">
-      <Choix libelle={tx('filiere')} options={base.filieres} valeur={champs.idFiliere} onChoisir={(id) => changer('idFiliere', id, 'filiere')} erreur={erreurs.filiere} defilant />
-      <Choix libelle={tx('annee')} options={base.annees} valeur={champs.idAnnee} onChoisir={(id) => changer('idAnnee', id, 'annee')} erreur={erreurs.annee} />
+      <ListeChoix libelle={tx('filiere')} options={base.filieres} valeur={champs.idFiliere} onChoisir={(id) => changer('idFiliere', id, 'filiere')} erreur={erreurs.filiere} />
+      <ListeChoix libelle={tx('annee')} options={base.annees} valeur={champs.idAnnee} onChoisir={(id) => changer('idAnnee', id, 'annee')} erreur={erreurs.annee} />
       <ChampTexte libelle={tx('titreProjet')} value={champs.titre} maxLength={255} erreur={erreurs.titre} onChangeText={(v) => changer('titre', v, 'titre')} />
       <ChampTexte libelle={tx('description')} value={champs.description} multiline maxLength={5000} onChangeText={(v) => changer('description', v)} />
       <Choix libelle={tx('rattachement')} options={[{ id: 'cours', nom: tx('auCours') }, { id: 'annuel', nom: tx('annuel') }]} valeur={champs.type} onChoisir={(v) => changer('type', v, 'rattachement')} />
       {champs.type === 'cours'
-        ? <Choix libelle={tx('cours')} options={choix.cours} valeur={champs.idCours} onChoisir={(id) => changer('idCours', id, 'rattachement')} erreur={erreurs.rattachement} defilant />
+        ? <ListeChoix libelle={tx('cours')} options={choix.cours} valeur={champs.idCours} onChoisir={(id) => changer('idCours', id, 'rattachement')} erreur={erreurs.rattachement} />
         : <ChampTexte libelle={tx('nomAnnuel')} value={champs.nomAnnuel} maxLength={255} erreur={erreurs.rattachement} onChangeText={(v) => changer('nomAnnuel', v, 'rattachement')} />}
       <View className="gap-1" accessibilityLabel={tx('groupes')}>
         <Libelle>{tx('groupes')}</Libelle>

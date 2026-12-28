@@ -1,4 +1,5 @@
-// Rôle : données pures de « Mes cours et supports » : une carte par cours, tri par prochaine séance, sections, bloc de la Bibliothèque, Flux, « Nouveau » (conceptions mob-ab-c-cours-et-supports, § 4, et mob-24-page-du-cours).
+// Rôle : données pures de « Mes cours et supports » : une carte par cours, tri par prochaine séance, bloc de la Bibliothèque, « Nouveau » (conceptions mob-ab-c-cours-et-supports, § 4, et mob-24-page-du-cours) ; les règles du Flux et des thèmes sont dans shared/cours/flux.js.
+import { estNouveau } from '../../../shared/cours/flux.js';
 import { fusionnerEnseignants, plusProcheSeance } from './ficheCours';
 
 /** Types de la Bibliothèque qui viennent dans le cours (Q2) ; « article » reste dans la Bibliothèque */
@@ -11,10 +12,6 @@ export const GROUPES_BIBLIOTHEQUE = [
   { cle: 'tp', types: ['tp'] },
   { cle: 'entrainement', types: ['examen', 'exercice'] },
 ];
-
-export const JOURS_FLUX = 30;
-export const MAX_FLUX = 20;
-const JOUR_MS = 864e5;
 
 // « 12 » (le cours entier) ou « 12-4 » (lien de notification : cours et groupe)
 const CLASSE = /^(\d{1,10})(?:-(\d{1,10}))?$/;
@@ -80,27 +77,6 @@ const date = (valeur) => {
   return Number.isNaN(t) ? null : t;
 };
 
-/**
- * Le Flux, sans les sondages (affichés en tête par l'écran) : supports publiés et documents ajoutés
- * depuis `JOURS_FLUX` jours, du plus récent au plus ancien, `MAX_FLUX` au plus. Le nom du groupe
- * n'est donné que si le cours réunit plusieurs classes.
- */
-export const construireFlux = ({ espaces, documents, annonces, maintenant = new Date() }) => {
-  const depuis = maintenant.getTime() - JOURS_FLUX * JOUR_MS;
-  const plusieurs = (espaces ?? []).length > 1;
-  const supports = (espaces ?? []).flatMap((e) =>
-    e.sections.flatMap((s) =>
-      s.supports.map((x) => ({ cle: `s-${x.id_support}`, genre: x.type === 'lien' ? 'lien' : 'support', titre: x.titre, date: date(x.createdAt), support: x, groupe: plusieurs ? e.classe.nom_groupe : null }))
-    )
-  );
-  const ajoutes = (documents ?? []).map((d) => ({ cle: `d-${d.uid}`, genre: 'document', titre: d.titre, date: date(d.depose_le), document: d, groupe: null }));
-  const pubs = (annonces ?? []).map((a) => ({ cle: `a-${a.id}`, genre: 'annonce', titre: a.titre, date: date(a.date), annonce: a, groupe: null }));
-  return [...supports, ...ajoutes, ...pubs]
-    .filter((x) => x.date !== null && x.date >= depuis && x.date <= maintenant.getTime() + JOUR_MS)
-    .sort((a, b) => b.date - a.date)
-    .slice(0, MAX_FLUX);
-};
-
 /** La date la plus récente du cours (support, document ou sondage), en ISO ; null s'il n'y a rien */
 export const derniereNouveaute = ({ espaces, documents, sondages }) => {
   const dates = [
@@ -111,22 +87,8 @@ export const derniereNouveaute = ({ espaces, documents, sondages }) => {
   return dates.length ? new Date(Math.max(...dates)).toISOString() : null;
 };
 
-/** « Nouveau » : quelque chose est arrivé après ma dernière visite. Jamais vu : pas de pastille (le premier passage sert de repère). */
-export const estNouveau = (nouveaute, vuLe) => Boolean(nouveaute && vuLe && date(nouveaute) > date(vuLe));
-
-/**
- * Les sections du cours qui ont un support, toutes classes réunies : { id, titre, groupe, supports, nouveaux }.
- * Chaque support porte `nouveau` ; le groupe n'est donné que si le cours réunit plusieurs classes.
- */
-export const listerSections = (espaces, vuLe) => (espaces ?? []).flatMap(({ classe, sections }) => sections
-  .filter((s) => s.supports.length)
-  .map((s) => {
-    const supports = s.supports.map((x) => ({ ...x, nouveau: estNouveau(x.createdAt, vuLe) }));
-    return { id: s.id_section, titre: s.titre, groupe: espaces.length > 1 ? classe.nom_groupe : null, supports, nouveaux: supports.filter((x) => x.nouveau).length };
-  }));
-
 /** Nombre de supports arrivés depuis ma dernière visite */
-export const compterNouveaux = (espaces, vuLe) => listerSections(espaces, vuLe).reduce((total, s) => total + s.nouveaux, 0);
+export const compterNouveaux = (espaces, vuLe) => (espaces ?? []).flatMap((e) => e.sections.flatMap((s) => s.supports)).filter((x) => estNouveau(x.createdAt, vuLe)).length;
 
 /**
  * Les dates de visite après un chargement de la liste : un cours vu pour la première fois prend

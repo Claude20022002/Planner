@@ -11,7 +11,7 @@ export const nomsEnseignants = (enseignants) => (enseignants ?? []).map(nomDe).f
 
 export const ficheRemplie = (fiche) => CHAMPS_FICHE.some((champ) => Boolean(fiche?.[champ]));
 
-/** Sa fiche dit-elle plus que son nom ? Sinon la ligne du cours ne s'ouvre pas */
+/** Sa fiche dit-elle plus que son nom ? Sinon elle s'ouvre quand même, et le dit */
 export const aUneFiche = (fiche) => ficheRemplie(fiche) || fiche?.cv === true;
 
 const IMAGE = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i;

@@ -6,12 +6,12 @@
  * Séances d'un enseignant à lui, dans la semaine du lundi 5 au vendredi 9 juillet 2027 (après le S2) :
  * une par jour au rang 1 (elles changent d'horaire), une au rang 2 le mercredi (elle garde ses heures et
  * chevauche celle du rang 1 : trois conflits), plus le vendredi d'avant et le lundi d'après (hors période).
+ * Ces dates sont dans jours.mjs : les autres parcours évitent ces lundis, où la salle est prise.
  */
+import { HORAIRES_SAISONNIERS } from "./jours.mjs";
 
-const SEMAINE = ["2027-07-05", "2027-07-06", "2027-07-07", "2027-07-08", "2027-07-09"];
+const { avant: AVANT, semaine: SEMAINE, apres: APRES } = HORAIRES_SAISONNIERS;
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"];
-const AVANT = "2027-07-02";
-const APRES = "2027-07-12";
 
 /** Crée la filière, la grille, l'enseignant et les séances ; rend ce que lit le parcours. */
 export const preparerHoraires = async ({ createUser, Filiere, Groupe, Cours, Creneau, Affectation }, { admin, salle }) => {

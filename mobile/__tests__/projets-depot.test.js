@@ -262,8 +262,46 @@ describe('écran', () => {
     await act(async () => bouton(rendu, 'Choisir un fichier').props.onPress());
     await act(async () => bouton(rendu, 'Déposer mon rendu').props.onPress());
     expect(texteEcrit(rendu)).toContain('L’envoi a été coupé. Réessayez.');
+    expect(texteEcrit(rendu)).not.toContain('Votre rendu est arrivé.');
     await act(async () => bouton(rendu, 'Déposer mon rendu').props.onPress());
     expect(putsFaits).toBe(2);
+  });
+
+  test('rendu déposé : la confirmation, même si la relecture qui suit échoue', async () => {
+    let depose = false;
+    global.fetch.mockImplementation(async (url, options) => {
+      if (options?.method === 'PUT') {
+        depose = true;
+        return json(200, { version: 'v1', confirme_le: '2026-12-22T10:00:00.000Z' }, '"v1"');
+      }
+      if (depose) throw new Error('coupé');
+      return getRendu({ etat: 'a_rendre', peut_rendre: true, rendu: null });
+    });
+    const rendu = await pret();
+    await act(async () => bouton(rendu, 'Choisir un fichier').props.onPress());
+    await act(async () => bouton(rendu, 'Déposer mon rendu').props.onPress());
+    expect(texteEcrit(rendu)).toContain('Votre rendu est arrivé.');
+    expect(texteEcrit(rendu)).not.toContain('Réessayez');
+  });
+
+  test('arrivé, relecture lente : la confirmation, et plus rien à arrêter', async () => {
+    let depose = false;
+    global.fetch.mockImplementation(async (url, options) => {
+      if (options?.method === 'PUT') {
+        depose = true;
+        return json(200, { version: 'v1', confirme_le: '2026-12-22T10:00:00.000Z' }, '"v1"');
+      }
+      if (depose) return new Promise(() => {});
+      return getRendu({ etat: 'a_rendre', peut_rendre: true, rendu: null });
+    });
+    const rendu = await pret();
+    await act(async () => bouton(rendu, 'Choisir un fichier').props.onPress());
+    jest.useFakeTimers();
+    await act(async () => { bouton(rendu, 'Déposer mon rendu').props.onPress(); });
+    await act(async () => { jest.advanceTimersByTime(20_000); });
+    expect(texteEcrit(rendu)).toContain('Votre rendu est arrivé.');
+    expect(bouton(rendu, 'Arrêter')).toBeUndefined();
+    jest.useRealTimers();
   });
 
   test('jalon lien : le champ envoie le JSON', async () => {
@@ -315,6 +353,7 @@ describe('écran', () => {
     await act(async () => bouton(rendu, 'Arrêter').props.onPress());
     expect(effacerCopie).toHaveBeenCalled();
     expect(texteEcrit(rendu)).toContain('L’envoi a été arrêté. Rien n’a été déposé.');
+    expect(texteEcrit(rendu)).not.toContain('Votre rendu est arrivé.');
     jest.useRealTimers();
   });
 

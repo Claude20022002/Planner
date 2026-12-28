@@ -6,11 +6,12 @@
  *  - pages : pages où la fiche est proposée en premier (début du chemin) ;
  *  - lien : page ouverte par « Y aller » ;
  *  - responsable : réservée aux responsables de filière.
- *  - devoirs : ne s'affiche que si les devoirs sont actifs (lot D-1).
+ *  - devoirs : ne s'affiche que si les devoirs sont actifs (lot D-1) ;
+ *  - devoirsFichier : ne s'affiche que si les devoirs à rendre en fichier sont ouverts (COU-02).
  * Une fiche ne décrit que ce qui existe à l'écran : la mettre à jour avec la page qu'elle explique.
  * Devoirs masqués : les textes qui les citent ont une variante « _sansDevoirs » (CONTEXTE_DEVOIRS).
  */
-import { DEVOIRS_ACTIFS } from '../../../../shared/fonctions.js';
+import { DEVOIRS_ACTIFS, DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
 
 export const FICHES = [
   // ── Administration ───────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ export const FICHES = [
   { id: 'etuEdt', roles: ['etudiant'], theme: 'etudiant', pages: ['/dashboard/etudiant', '/emploi-du-temps'], lien: '/emploi-du-temps/etudiant' },
   { id: 'etuPresence', roles: ['etudiant'], theme: 'etudiant', pages: ['/presence', '/dashboard/etudiant'], lien: null },
   { id: 'etuDevoirs', roles: ['etudiant'], theme: 'etudiant', pages: ['/quiz'], lien: '/quiz' },
+  { id: 'etuAFaire', roles: ['etudiant'], devoirsFichier: true, theme: 'etudiant', pages: ['/mes-cours', '/jeux/devoirs-fichier'], lien: '/mes-cours/a-faire' },
   { id: 'etuCours', roles: ['etudiant'], theme: 'etudiant', pages: ['/mes-cours', '/dashboard/etudiant'], lien: '/mes-cours' },
   { id: 'etuAnnonces', roles: ['etudiant'], theme: 'etudiant', pages: ['/annonces', '/notifications'], lien: '/annonces' },
 ];
@@ -56,7 +58,7 @@ export const THEMES = ['seance', 'classe', 'planning', 'annee', 'quotidien', 'co
 
 /** Fiches visibles par cet utilisateur. */
 export const fichesPour = (role, responsable = false) =>
-  FICHES.filter((f) => f.roles.includes(role) && (!f.responsable || responsable) && (!f.devoirs || DEVOIRS_ACTIFS));
+  FICHES.filter((f) => f.roles.includes(role) && (!f.responsable || responsable) && (!f.devoirs || DEVOIRS_ACTIFS) && (!f.devoirsFichier || DEVOIRS_FICHIER_ACTIFS));
 
 /** La fiche concerne-t-elle la page ouverte ? */
 export const concernePage = (fiche, chemin) => fiche.pages.some((p) => chemin === p || chemin.startsWith(`${p}/`) || (p.length > 1 && chemin.startsWith(p)));

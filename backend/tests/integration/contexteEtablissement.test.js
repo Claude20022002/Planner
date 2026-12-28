@@ -81,7 +81,7 @@ beforeAll(async () => {
     filiereA = await dansA(() => Filiere.create({ code_filiere: "ALPHA", nom_filiere: "Filière de A" }));
     filiereB = await dansB(() => Filiere.create({ code_filiere: "BETA", nom_filiere: "Filière de B" }));
     expect(anneeA.id_annee).not.toBe(anneeB.id_annee);
-});
+}, 90000);
 
 afterAll(async () => {
     oublierEtablissements();

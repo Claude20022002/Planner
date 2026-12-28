@@ -14,6 +14,7 @@
  */
 import { pathToFileURL } from "node:url";
 import path from "node:path";
+import { FERIE_ESSAI } from "./jours.mjs";
 
 /** Crée la filière GEN et ce qu'il faut pour la générer ; rend ce que le parcours vérifie. */
 export const preparerGeneration = async (racine, admin, grille) => {
@@ -59,7 +60,7 @@ export const preparerGeneration = async (racine, admin, grille) => {
   ]);
   // Un vacataire n'est disponible que sur les créneaux qu'il déclare : ici le mardi matin
   await m.Disponibilite.bulkCreate(mardi.map((c) => ({ id_user_enseignant: vacataire.id_user, id_creneau: c.id_creneau, date_debut: "2027-03-01", date_fin: "2027-05-22", disponible: true })));
-  await m.Evenement.create({ titre: "Férié du parcours", date_debut: "2027-03-15", date_fin: "2027-03-15", type_evenement: "ferie", portee: "etablissement", bloque_affectations: true, id_user_createur: admin.id_user });
+  await m.Evenement.create({ titre: "Férié du parcours", date_debut: FERIE_ESSAI, date_fin: FERIE_ESSAI, type_evenement: "ferie", portee: "etablissement", bloque_affectations: true, id_user_createur: admin.id_user });
 
   // Séance récurrente posée à la main (deux lundis à 13 h 30) : épinglée, le solveur la contourne
   const autre = await m.Cours.create({ code_cours: "GEN-AUT", nom_cours: "Projet tutoré", niveau: "4ème année", volume_horaire: 10, type_cours: "CM", semestre: "S8", id_filiere: filiere.id_filiere });
@@ -73,6 +74,6 @@ export const preparerGeneration = async (racine, admin, grille) => {
     creneaux: { mardi: mardi.map((c) => c.id_creneau), lundiApresMidi: lundi[2].id_creneau },
     enseignants: { permanent: permanent.id_user, vacataire: vacataire.id_user },
     enseignements: { cm: ensCm.id_enseignement, tp: ensTp.id_enseignement },
-    ferie: "2027-03-15",
+    ferie: FERIE_ESSAI,
   };
 };

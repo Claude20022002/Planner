@@ -59,7 +59,7 @@ test('du cours de l’étudiant à la réponse et au rétablissement par le resp
   const responsable = await browser.newPage({ baseURL });
   try {
     await ouvrir(eleve, { depuisMesCours: true, onRequete: simuler('etudiant') });
-    await eleve.getByRole('button', { name: /Cours de test/ }).click();
+    await eleve.getByRole('link', { name: /Cours de test/ }).click();
     await bouton(eleve, 'Questions').click();
     await expect(eleve.getByText('Il n’y a pas encore de question dans ce groupe.')).toBeVisible();
     expect(await violationsAxe(eleve)).toEqual([]);

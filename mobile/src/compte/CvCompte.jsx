@@ -6,11 +6,13 @@ import { deposerMonCv, lireMaFiche, retirerMonCv } from '../api/ficheCours';
 import { cleErreurCv, cvDepuisServeur, dateDepotCv, deposerCvApresAvis, retirerCvPuisRelire } from './cvFiche';
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 
 const SELECTEUR_PRESENT = typeof DocumentPicker.getDocumentAsync === 'function';
 
 export default function CvCompte({ cv, langue, tx, onCv }) {
   const [erreur, setErreur] = useState('');
+  const [recu, setRecu] = useState(''); // CV déposé : la coche ; `succes` : CV retiré, une phrase seule
   const [succes, setSucces] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const depose = Boolean(cv?.depose_le);
@@ -19,6 +21,7 @@ export default function CvCompte({ cv, langue, tx, onCv }) {
   const deposer = async () => {
     setErreur('');
     setSucces('');
+    setRecu('');
     let choix;
     try {
       choix = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false });
@@ -39,7 +42,7 @@ export default function CvCompte({ cv, langue, tx, onCv }) {
         return;
       }
       onCv(resultat.cv);
-      setSucces(tx.cvSucces);
+      setRecu(tx.cvSucces);
     } catch (e) {
       setErreur(tx.erreurs[cleErreurCv(e)] ?? tx.erreurs.cvEchec);
     } finally {
@@ -51,6 +54,7 @@ export default function CvCompte({ cv, langue, tx, onCv }) {
     setEnvoi(true);
     setErreur('');
     setSucces('');
+    setRecu('');
     try {
       const fiche = await retirerCvPuisRelire(retirerMonCv, lireMaFiche);
       onCv(cvDepuisServeur(fiche));
@@ -80,6 +84,7 @@ export default function CvCompte({ cv, langue, tx, onCv }) {
         </Appui>
       ) : null}
       {erreur ? <ErreurAnnoncee>{erreur}</ErreurAnnoncee> : null}
+      <ProgressionEnvoi pourcent={null} recu={recu} />
       {succes ? <Text className="font-texte text-base text-lettre">{succes}</Text> : null}
     </View>
   );

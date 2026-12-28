@@ -20,6 +20,7 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
+import { laisserMessage } from '../../ui/messageLaisse';
 import BoutonEntete from '../../ui/BoutonEntete';
 
 export default function FormulaireEnseignant() {
@@ -72,6 +73,7 @@ export default function FormulaireEnseignant() {
       if (!reference.current) reference.current = nouvelleReference();
       const corps = corpsDepotEnseignant({ code: choisi, debut, fin, texte, reference: reference.current });
       const creee = await envoyerDemandeEnseignant(corps);
+      laisserMessage('demande', te.arrivee);
       router.replace(`/demandes/${creee.id}`);
     } catch (erreur) {
       setMessage(tx[cleErreur(erreur)] || tx.erreur);

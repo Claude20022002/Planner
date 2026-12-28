@@ -1,4 +1,6 @@
 /** Textes du Studio quiz (arabe), clés de la banque, du dialogue et de l'éditeur (QJE-14b). */
+import textesDirect from './studio.direct.js';
+
 const studio = {
   types: {
     choix_unique: { nom: 'اختيار واحد', aide: 'إجابة واحدة صحيحة من بين عدة خيارات.' },
@@ -248,6 +250,7 @@ const studio = {
     deposeOk: 'أُضيفت الوسائط',
     types: { image: 'صورة', audio: 'صوت', video: 'فيديو' },
   },
+  direct: textesDirect.ar,
   joueur: {
     saisie: 'إجابتك',
     precedent: 'السابق',

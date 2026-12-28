@@ -1,7 +1,6 @@
-// Rôle : règles pures de MOB-24, lot A : tri des cours par prochaine séance, sections et nouveaux supports, phrases de comptage, partie visée par les anciens liens.
-import { classerParSeance, compterNouveaux, listerSections, typeSupport } from '../src/cours/donneesCours';
-import { direNouveaux, direSupports, textesCours } from '../src/cours/textes';
-import { partieVisee } from '../src/cours/useHauteur';
+// Rôle : règles pures de « Mes cours » (MOB-24, COU-16) : tri des cours par prochaine séance, nouveaux supports, phrases de comptage.
+import { classerParSeance, compterNouveaux, typeSupport } from '../src/cours/donneesCours';
+import { direAFaire, direNouveaux, textesCours } from '../src/cours/textes';
 
 const VU = '2026-12-20T10:00:00Z';
 const support = (id, jour) => ({ id_support: id, type: 'document', titre: `Support ${id}`, createdAt: `2026-12-${jour}T10:00:00Z` });
@@ -16,13 +15,6 @@ test('les cours vont par prochaine séance ; sans séance, ou avec une date pass
   expect(avec.map((c) => c.id_cours)).toEqual([4, 3, 2]);
   expect(sans.map((c) => c.id_cours)).toEqual([1, 5]);
   expect(classerParSeance(undefined, '2026-12-26')).toEqual({ avec: [], sans: [] });
-});
-
-test('les sections gardent leur ordre, sans section vide ; le groupe seulement si le cours réunit deux classes', () => {
-  expect(listerSections(espaces, VU).map((s) => [s.id, s.titre, s.groupe, s.supports.length, s.nouveaux])).toEqual([[3, 'Chapitre 1', 'Promotion', 2, 1], [5, 'Série 1', 'TD 1', 1, 1]]);
-  expect(listerSections(espaces.slice(0, 1), VU)[0].groupe).toBeNull();
-  expect(listerSections(espaces, VU)[0].supports.map((s) => s.nouveau)).toEqual([false, true]);
-  expect(listerSections(undefined, VU)).toEqual([]);
 });
 
 test('jamais venu : rien n\'est nouveau', () => {
@@ -42,20 +34,10 @@ test('les nombres s\'écrivent au singulier et au pluriel ; zéro ne s\'écrit p
   const [fr, en] = [textesCours('fr'), textesCours('en')];
   expect([0, 1, 3].map((n) => direNouveaux(fr, n))).toEqual(['', '1 nouveau support', '3 nouveaux supports']);
   expect([0, 1, 3].map((n) => direNouveaux(en, n))).toEqual(['', '1 new material', '3 new materials']);
-  expect([direSupports(fr, 1), direSupports(fr, 4, 1), direSupports(fr, 4, 2)]).toEqual(['1 support', '4 supports, dont 1 nouveau', '4 supports, dont 2 nouveaux']);
-  expect([direSupports(en, 1), direSupports(en, 4, 1), direSupports(en, 4, 2)]).toEqual(['1 material', '4 materials, 1 new', '4 materials, 2 new']);
 });
 
-test.each([
-  ['flux', ['supports', 'annonces'], 'supports'],
-  ['flux', ['enseignant', 'annonces'], 'annonces'],
-  ['supports', ['enseignant', 'supports'], 'supports'],
-  ['questions', ['questions', 'supports'], 'questions'],
-  ['questions', ['supports'], undefined],
-  ['aPropos', ['enseignant'], 'enseignant'],
-  ['inconnue', ['supports'], undefined],
-  ['constructor', ['supports'], undefined],
-  [undefined, ['supports'], undefined],
-])('partie=%s, avec %j à l\'écran, vise %s', (demandee, affichees, attendue) => {
-  expect(partieVisee(demandee, affichees)).toBe(attendue);
+test('la ligne « À faire » dit le nombre à rendre et combien sont en retard', () => {
+  const dire = (langue) => [[0, 0], [1, 0], [1, 1], [3, 0], [3, 1]].map(([nombre, nombreEnRetard]) => direAFaire(textesCours(langue), { nombre, nombreEnRetard }));
+  expect(dire('fr')).toEqual(['Aucun devoir à rendre', '1 devoir à rendre', '1 devoir à rendre, en retard', '3 devoirs à rendre', '3 devoirs à rendre, dont 1 en retard']);
+  expect(dire('en')).toEqual(['No assignment to hand in', '1 assignment to hand in', '1 assignment to hand in, late', '3 assignments to hand in', '3 assignments to hand in, 1 late']);
 });

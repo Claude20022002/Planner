@@ -55,7 +55,7 @@ Principes acceptés par le chef le 27 décembre (« Oui pour les trois propositi
 - Première ligne : « À faire », avec le nombre de devoirs à rendre et de devoirs en retard. Sans devoir à rendre, la ligne dit « Aucun devoir à rendre » et s'ouvre quand même, car les devoirs rendus s'y lisent.
 - Ensuite une ligne par cours : pastille, nom, prof et groupe, prochaine séance, puis une seule nouveauté. L'échéance passe avant les supports.
 - L'ordre ne change pas : prochaine séance d'abord, puis « Sans séance prévue ».
-- La couleur d'une pastille vient des couleurs `ligne-1` à `ligne-6` de la charte, choisie d'après l'identifiant du cours. Un cours garde donc sa couleur partout. Le nom est toujours écrit à côté (RI-20).
+- La couleur d'une pastille vient des couleurs `ligne-1` à `ligne-6` de la charte, choisie d'après le code du cours, comme dans l'emploi du temps (son identifiant s'il n'a pas de code). Un cours garde donc sa couleur partout. Le nom est toujours écrit à côté (RI-20).
 
 ### 4.2 Le cours
 
@@ -71,6 +71,7 @@ Le bandeau montre le nom du cours et le groupe, sur le bleu nuit de la charte, a
 | **Travaux et devoirs** | un bloc par thème : ses devoirs, puis ses supports | la fiche du devoir, ou le support |
 | | « Autres devoirs », puis le projet du cours | la fiche du devoir ou du projet |
 
+- La ligne du prof s'ouvre toujours, sur le téléphone et sur le site. Une fiche vide dit qu'elle n'est pas encore remplie (demande du chef après son essai, 28 décembre).
 - Une partie vide ne s'affiche pas. Un cours sans rien dit : « Votre prof n'a encore rien publié dans ce cours. »
 - Une publication s'ouvre et ne se gère pas. Aucun bouton d'action n'est ajouté : le dépôt reste dans la fiche du devoir.
 - « Nouveau » marque ce qui est arrivé depuis la dernière visite, sur le téléphone, comme aujourd'hui.
@@ -121,7 +122,20 @@ Les lots 2 et 3 peuvent se faire en même temps : ils ne partagent aucun fichier
 | `mobile/src/app/cours/a-faire.jsx` (créé) | 2 | À faire |
 | `mobile/src/cours/BlocSupports.jsx`, `BlocARendre.jsx`, `BlocAnnonces.jsx`, `mobile/src/app/cours/supports/` | 2 | retirés s'ils n'ont plus d'usage |
 | `frontend/src/pages/MesCours.jsx`, `CoursEtudiant.jsx` et `AFaire.jsx` (créés) | 3 | les pages de l'étudiant ; `EspaceClasse.jsx` reste au prof |
+| `frontend/src/components/coursEtudiant/` (créé), `frontend/src/hooks/useCoursEtudiant.js`, `frontend/src/services/coursEtudiant.js` (créés) | 3 | les parties des trois pages, leurs lectures et leurs calculs |
+| `frontend/src/routes/etudiant.jsx`, `frontend/src/i18n/coursEtudiant.*.js` (créés) | 3 | les adresses ; les textes en français, anglais et arabe |
+| `frontend/src/components/devoirsFichier/FormulaireDevoir.jsx` | 3 | le choix du thème par le prof |
 | `frontend/src/pages/jeux/Jeux.jsx`, `frontend/src/pages/studio/Quiz.jsx` | 3 | la liste de l'étudiant en est retirée |
+
+Fichiers du lot 3 ajoutés au plan, acceptés par la coordination le 28 décembre :
+
+| Fichier | Changement |
+|---|---|
+| `frontend/src/components/layouts/navigation/droitsPages.js` | la ligne de `/mes-cours/a-faire`, pour l'étudiant ; aucun autre droit |
+| `frontend/src/pages/jeux/DevoirFichier.jsx` | le retour de l'étudiant mène à « À faire » ; celui du prof ne change pas |
+| `frontend/src/pages/jeux/DevoirsFichier.jsx`, `frontend/src/components/devoirsFichier/ZoneDevoirsFichier.jsx` | l'ancienne adresse de l'étudiant mène à « À faire » ; la liste ne sert plus qu'au prof |
+| `frontend/src/hooks/useOuvrirSupport.js` (créé), `useEspaceCours.js` | l'ouverture d'un support, sortie telle quelle pour servir aux deux rôles |
+| `frontend/src/components/aide/fiches.js` et ses textes | une fiche d'aide sur « À faire », cachée si les devoirs sont éteints |
 
 ### 5.1 Règles communes
 

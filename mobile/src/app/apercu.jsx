@@ -14,6 +14,7 @@ import { copieFichierEvenement, telechargerFichierEvenement } from '../evenement
 import { copieFichierProjet, telechargerFichierProjet } from '../projets/fichiers';
 import { SOURCE_COPIE_ETUDIANT, copieEtudiantGardee, telechargerCopieEtudiant } from '../enseignant/devoirs/fichiers';
 import { SOURCE_RENDU, renduGarde, telechargerRendu } from '../enseignant/projets/fichiers';
+import { SOURCE_REMISE, remiseGardee, telechargerRemise } from '../enseignant/stages/fichiers';
 import { poidsConnu } from '../bibliotheque/lire';
 import { formaterPoids, modeDuType } from '../apercu/signatures';
 import { fichierLocalAutorise, mimeDeNature, natureDuFichier } from '../apercu/fichierLocal';
@@ -41,6 +42,7 @@ const copieExistante = (source, id, uri, mime, taille, rang, etudiant, jalon, re
     // Copie d'un étudiant lue par l'enseignant (MOB-16, lot 5b) : seulement depuis le dossier isolé
     if (source === SOURCE_COPIE_ETUDIANT && id && etudiant) return copieEtudiantGardee(id, etudiant, taille, mime);
     if (source === SOURCE_RENDU && id && jalon && rendu) return renduGarde(id, jalon, rendu, taille, mime);
+    if (source === SOURCE_REMISE && id && rang) return remiseGardee(id, rang, taille, mime);
     if (source === 'support' || source === 'devoir-enonce' || source === 'devoir-copie' || source === 'bibliotheque') return dejaLa(source, id, mime, taille);
   } catch {
     return null;
@@ -157,7 +159,9 @@ export default function Apercu() {
               ? telechargerCopieEtudiant(id, etudiant, meta.taille, meta.mime, setProgression)
               : source === SOURCE_RENDU
                 ? telechargerRendu(id, jalon, rendu, meta.taille, meta.mime, setProgression)
-                : lancerLien(source, id, meta.mime, meta.taille);
+                : source === SOURCE_REMISE
+                  ? telechargerRemise(id, rang, meta.taille, meta.mime, setProgression)
+                  : lancerLien(source, id, meta.mime, meta.taille);
       annulation.current = cours.annuler;
       coupure.current = cours.interrompre;
       const local = await cours.promesse;

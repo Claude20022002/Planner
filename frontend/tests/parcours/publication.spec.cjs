@@ -20,15 +20,15 @@ const envoyer = async (page, methode, url, data) => {
   return reponse.json();
 };
 
-/** Les séances de janvier 2027 que voit l'étudiante dans l'EDT du mois de sa classe. */
-const seancesVues = async (page, idGroupe) => {
-  const reponse = await page.request.get(`/api/emplois-du-temps/groupe/${idGroupe}/mensuel?mois=2027-01`);
+/** Les séances que voit l'étudiante dans l'EDT de ce mois (AAAA-MM) pour sa classe. */
+const seancesVues = async (page, idGroupe, mois) => {
+  const reponse = await page.request.get(`/api/emplois-du-temps/groupe/${idGroupe}/mensuel?mois=${mois}`);
   expect(reponse.ok()).toBeTruthy();
   const edt = await reponse.json();
   return edt.semaines.flatMap((s) => s.jours).flatMap((j) => [...j.matin, ...j.apres_midi]).flatMap((c) => c.id_affectations ?? []);
 };
 
-/** Retire la séance même si elle a déjà disparu, pour laisser le 25 janvier libre. */
+/** Retire la séance même si elle a déjà disparu, pour laisser le jour de publication libre. */
 const retirer = async (page, id) => {
   if (!id) return;
   const jeton = await page.request.get("/api/auth/csrf-token");
@@ -36,13 +36,16 @@ const retirer = async (page, id) => {
   await page.request.fetch(`/api/affectations/${id}`, { method: "DELETE", headers: { "X-CSRF-Token": decodeURIComponent(csrf) } });
 };
 
+/** La séance fixe, par son identifiant : une autre séance de la classe peut tomber le même jour. */
 const seanceFixeDe = async (page, seanceFixe) => {
-  const liste = await (await page.request.get(`/api/affectations?date_seance=${seanceFixe.date}&limit=100`)).json();
-  return (liste.data ?? liste).find((s) => s.groupe?.nom_groupe === seanceFixe.groupe);
+  const reponse = await page.request.get(`/api/affectations/${seanceFixe.id}`);
+  expect(reponse.ok(), `séance fixe ${seanceFixe.id} : ${reponse.status()}`).toBeTruthy();
+  return reponse.json();
 };
 
 test("un changement en masse attend « Publier les changements »", async ({ browser }) => {
-  const { admin, etudiants, motDePasse, seanceFixe, seanceNonPubliee } = lireDonnees();
+  const { admin, etudiants, motDePasse, seanceFixe, seanceNonPubliee, jours } = lireDonnees();
+  const mois = jours.publication.slice(0, 7);
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
   const etu = await (await browser.newContext()).newPage();
@@ -50,22 +53,23 @@ test("un changement en masse attend « Publier les changements »", async ({ bro
   const fixe = await seanceFixeDe(adm, seanceFixe);
 
   try {
-    expect(await seancesVues(etu, fixe.id_groupe)).not.toContain(seanceNonPubliee);
-    await adm.goto(`/emploi-du-temps/mensuel?groupe=${fixe.id_groupe}&mois=2027-01`);
+    expect(await seancesVues(etu, fixe.id_groupe, mois)).not.toContain(seanceNonPubliee);
+    await adm.goto(`/emploi-du-temps/mensuel?groupe=${fixe.id_groupe}&mois=${mois}`);
     const alerte = adm.getByRole("alert").filter({ hasText: "Changements non publiés" });
     await expect(alerte.getByRole("button", { name: `${seanceFixe.groupe} · 1 changement` })).toBeVisible();
     await verifierAxe(adm);
     await alerte.getByRole("button", { name: "Publier les changements" }).click();
     await adm.getByRole("dialog").getByRole("button", { name: "Publier les changements" }).click();
     await expect(adm.getByText("Les étudiants voient la version à jour.")).toBeVisible();
-    expect(await seancesVues(etu, fixe.id_groupe)).toContain(seanceNonPubliee);
+    expect(await seancesVues(etu, fixe.id_groupe, mois)).toContain(seanceNonPubliee);
   } finally {
     await retirer(adm, seanceNonPubliee);
   }
 });
 
 test("une création et une suppression ponctuelles se voient aussitôt", async ({ browser }) => {
-  const { admin, etudiants, motDePasse, seanceFixe } = lireDonnees();
+  const { admin, etudiants, motDePasse, seanceFixe, jours } = lireDonnees();
+  const mois = jours.publication.slice(0, 7);
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
   const etu = await (await browser.newContext()).newPage();
@@ -75,19 +79,19 @@ test("une création et une suppression ponctuelles se voient aussitôt", async (
 
   try {
     ({ affectation: ajoutee } = await envoyer(adm, "POST", "/api/affectations", {
-      date_seance: "2027-01-25",
+      date_seance: jours.publication,
       id_cours: fixe.id_cours,
       id_groupe: fixe.id_groupe,
       id_user_enseignant: fixe.id_user_enseignant,
       id_salle: fixe.id_salle,
       id_creneau: fixe.id_creneau,
     }));
-    expect(await seancesVues(etu, fixe.id_groupe)).toContain(ajoutee.id_affectation);
-    await adm.goto(`/emploi-du-temps/mensuel?groupe=${fixe.id_groupe}&mois=2027-01`);
+    expect(await seancesVues(etu, fixe.id_groupe, mois)).toContain(ajoutee.id_affectation);
+    await adm.goto(`/emploi-du-temps/mensuel?groupe=${fixe.id_groupe}&mois=${mois}`);
     await expect(adm.getByText("Les étudiants voient la version à jour.")).toBeVisible();
     await expect(adm.getByRole("alert").filter({ hasText: "Changements non publiés" })).toHaveCount(0);
     await envoyer(adm, "DELETE", `/api/affectations/${ajoutee.id_affectation}`);
-    expect(await seancesVues(etu, fixe.id_groupe)).not.toContain(ajoutee.id_affectation);
+    expect(await seancesVues(etu, fixe.id_groupe, mois)).not.toContain(ajoutee.id_affectation);
     await adm.reload();
     await expect(adm.getByText("Les étudiants voient la version à jour.")).toBeVisible();
   } finally {

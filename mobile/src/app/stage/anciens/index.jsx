@@ -16,8 +16,10 @@ import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import confirmer from '../../../ui/confirmer';
+import EnvoiReussi from '../../../ui/EnvoiReussi';
 import Icone from '../../../ui/Icone';
 import EtatLecture from '../../../ui/EtatLecture';
+import { useMessageLaisse } from '../../../ui/messageLaisse';
 
 const VIDES = { recherche: '', filiere: '', promotion: '', secteur: '' };
 
@@ -50,6 +52,7 @@ export default function Anciens() {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
+  const message = useMessageLaisse('anciens');
   const [filtres, setFiltres] = useState(VIDES);
   const [recherche, setRecherche] = useState('');
   const [feuille, setFeuille] = useState(false);
@@ -113,6 +116,7 @@ export default function Anciens() {
     <Ecran titre={t('app.anciens.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }} keyboardShouldPersistTaps="handled">
         <View className="gap-3 px-4 pt-4">
+          <EnvoiReussi>{message}</EnvoiReussi>
           {visible ? (
             <View className="gap-1">
               <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.anciens.maFiche')}</Text>

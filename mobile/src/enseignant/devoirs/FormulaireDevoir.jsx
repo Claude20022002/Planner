@@ -1,8 +1,9 @@
-// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, date limite (jour et heure de l'école), règle de retard (COU-02) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
+// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, thème facultatif (COU-16), date limite (jour et heure de l'école), règle de retard (COU-02) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ChampTexte from '../../formulaire/ChampTexte';
+import Choix from '../../formulaire/Choix';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 import ErreurAction from '../../ui/ErreurAction';
@@ -27,14 +28,15 @@ const retrouver = async ({ idCours, idGroupe, titre, instant }) => {
   return liste.find((d) => d.titre === titre && Date.parse(d.date_limite) === instant.getTime()) ?? null;
 };
 
-/** `onPublie({ devoir, sansEnonce })` : le devoir existe ; `sansEnonce` si l'énoncé n'a pas suivi. */
-export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPublie, onAnnuler }) {
+/** `themes` : les sections de la classe, [{ id_section, titre }]. `onPublie({ devoir, sansEnonce })` : le devoir existe ; `sansEnonce` si l'énoncé n'a pas suivi. */
+export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes = [], onPublie, onAnnuler }) {
   const { t } = useTranslation();
   const [titre, setTitre] = useState('');
   const [consignes, setConsignes] = useState('');
   const [limite, setLimite] = useState(ECHEANCE_VIDE);
   const [suite, setSuite] = useState({ regle: 'accepter', fermeture: ECHEANCE_VIDE });
   const [enonce, setEnonce] = useState(null);
+  const [theme, setTheme] = useState(null);
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
@@ -59,7 +61,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
     setEnvoi(true);
     let devoir;
     try {
-      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant, regle, fermeture });
+      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, idSection: theme, dateLimite: instant, regle, fermeture });
     } catch (erreur) {
       if (reponsePerdue(erreur)) devoir = await retrouver({ idCours, idGroupe, titre: propre, instant });
       if (!devoir) {
@@ -102,6 +104,12 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
           </Appui>
         ) : <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.enonceAide')}</Text>}
       </View>
+      {themes.length ? (
+        <View className="gap-1">
+          <Choix libelle={t('app.devoirsEnseignant.theme')} options={[{ id: null, nom: t('app.devoirsEnseignant.sansTheme') }, ...themes.map((s) => ({ id: s.id_section, nom: s.titre }))]} valeur={theme} onChoisir={setTheme} />
+          <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.themeAide')}</Text>
+        </View>
+      ) : null}
       <ChoixEcheance libelle={t('app.devoirsEnseignant.dateLimite')} libelleHeure={t('app.devoirsEnseignant.heure')} valeur={limite} erreur={erreurs.date} onChanger={(v) => { setLimite(v); effacer('date'); }} />
       <ChoixRegle valeur={suite} erreur={erreurs.fermeture} onChanger={(v) => { setSuite(v); effacer('fermeture'); }} />
       <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.confirmation', { groupe: nomGroupe || '' })}</Text>
