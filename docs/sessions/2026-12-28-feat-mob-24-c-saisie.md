@@ -21,6 +21,7 @@ Donner au prof la saisie de son titre, et celle du titre, de la nature et de l'o
 - Section, sur le site : « Modifier » remplace « Renommer », avec les trois champs, repris dans « Nouvelle section ». La nature et l'objectif se lisent dans la section.
 - Section, sur le téléphone : un crayon dans l'en-tête ouvre la feuille « Modifier la section » ; « Section » entre dans le menu d'ajout. Le bouton « Ajouter un support » devient « Ajouter », puisqu'il ajoute aussi une section.
 - Une saisie refusée ou hors connexion reste dans la feuille du téléphone.
+- Retouche de relecture : sur le téléphone, une réponse perdue (réseau coupé, 5xx hors 503) dit « peut-être pas enregistrée ». Pour une création, la classe est relue et la phrase demande de vérifier la liste ; pour une modification, elle invite à réessayer.
 - `shared/cours/section.js` : natures, longueurs et corps envoyé, communs aux deux ; un test le compare aux natures du serveur.
 - La page du cours, sur le téléphone, lit les projets avec le filtre `cours`.
 

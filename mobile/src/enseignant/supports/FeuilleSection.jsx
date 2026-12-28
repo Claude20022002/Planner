@@ -1,8 +1,9 @@
-// Rôle : feuille « Nouvelle section » ou « Modifier la section » (MOB-24, lot C) : titre, nature et objectif, gardés si l'envoi échoue.
+// Rôle : feuille « Nouvelle section » ou « Modifier la section » (MOB-24, lot C) : titre, nature et objectif, gardés si l'envoi échoue ; une réponse perdue n'est jamais dite « pas enregistrée ».
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { corpsSection, NATURES_SECTION, OBJECTIF_SECTION_MAX, TITRE_SECTION_MAX } from '../../../../shared/cours/section.js';
 import { creerSection, modifierSection } from '../../classes/api';
+import { reponsePerdue } from '../../classes/depot';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
@@ -11,10 +12,14 @@ import ErreurAction from '../../ui/ErreurAction';
 import Defilement from '../../verre/Defilement';
 import Feuille from '../../verre/Feuille';
 
-const horsLigne = (erreur) => erreur?.code === 'RESEAU' || Number(erreur?.statut) === 0;
+/** Réponse perdue : la section a pu être enregistrée. Recommencer une modification est sans effet ; recommencer une création ferait un doublon. */
+const clePhrase = (erreur, section) => {
+  if (!reponsePerdue(erreur)) return 'app.classes.sectionEchec';
+  return section ? 'app.classes.modificationIncertaine' : 'app.classes.creationIncertaine';
+};
 
-/** `section` : celle à modifier, ou null pour en créer une dans la classe. `onEnregistree()` relit la classe. */
-export default function FeuilleSection({ idCours, idGroupe, section = null, onEnregistree, fermer }) {
+/** `section` : celle à modifier, ou null pour en créer une dans la classe. `relire()` relit la classe, sans fermer la feuille. */
+export default function FeuilleSection({ idCours, idGroupe, section = null, relire, fermer }) {
   const { t } = useTranslation();
   const [titre, setTitre] = useState(section?.titre ?? '');
   const [nature, setNature] = useState(section?.nature ?? null);
@@ -36,13 +41,15 @@ export default function FeuilleSection({ idCours, idGroupe, section = null, onEn
       if (section) await modifierSection(section.id_section, corps);
       else await creerSection(idCours, idGroupe, corps.titre, { nature: corps.nature, objectif: corps.objectif });
     } catch (erreur) {
-      setEchec(t(horsLigne(erreur) ? 'app.classes.sectionHorsLigne' : 'app.classes.sectionEchec'));
+      setEchec(t(clePhrase(erreur, section)));
       setEnvoi(false);
+      // La liste relue montre au prof si sa section est arrivée
+      if (!section && reponsePerdue(erreur)) relire?.();
       return;
     }
     annoncer(t('app.classes.sectionEnregistree', { section: corps.titre }));
     fermer();
-    onEnregistree?.();
+    relire?.();
   };
 
   const natures = [{ id: null, nom: t('app.classes.natureAucune') }, ...NATURES_SECTION.map((id) => ({ id, nom: t(`app.classes.natures.${id}`) }))];

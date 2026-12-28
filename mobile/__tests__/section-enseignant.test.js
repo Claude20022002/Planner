@@ -30,6 +30,9 @@ jest.mock('../src/verre/Feuille', () => {
   const { Text, View } = require('react-native');
   return ({ titre, children }) => <View><Text>{titre}</Text>{children}</View>;
 });
+jest.mock('../src/config', () => ({ apiPlanner: () => 'https://exemple.test/api', configurationSure: () => true }));
+jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
+jest.mock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
 jest.mock('../src/classes/api', () => ({ creerSection: jest.fn(), modifierSection: jest.fn(), lecteursDuSupport: jest.fn(async () => []) }));
 
 const { creerSection, modifierSection } = require('../src/classes/api');
@@ -51,16 +54,16 @@ const monter = async (element) => {
 };
 const ouvrir = async (section) => {
   const fermer = jest.fn();
-  const onEnregistree = jest.fn();
-  const rendu = await monter(<FeuilleSection idCours={2} idGroupe={10} section={section} fermer={fermer} onEnregistree={onEnregistree} />);
-  return { rendu, fermer, onEnregistree };
+  const relire = jest.fn();
+  const rendu = await monter(<FeuilleSection idCours={2} idGroupe={10} section={section} fermer={fermer} relire={relire} />);
+  return { rendu, fermer, relire };
 };
 
 beforeEach(() => jest.clearAllMocks());
 
 test('modifier : les valeurs actuelles sont là ; ce qui est vidé part à null', async () => {
   modifierSection.mockResolvedValue({});
-  const { rendu, fermer, onEnregistree } = await ouvrir(SECTION);
+  const { rendu, fermer, relire } = await ouvrir(SECTION);
   expect(parLibelle(rendu, 'Titre', 'onChangeText').props.value).toBe('Requêtes');
   expect(parLibelle(rendu, 'Travaux pratiques', 'onPress').props.accessibilityState).toEqual({ checked: true });
   expect(textes(rendu)).toContain('20 / 300');
@@ -70,7 +73,7 @@ test('modifier : les valeurs actuelles sont là ; ce qui est vidé part à null'
   expect(modifierSection).toHaveBeenCalledWith(4, { titre: 'Requêtes', nature: null, objectif: null });
   expect(creerSection).not.toHaveBeenCalled();
   expect(fermer).toHaveBeenCalledTimes(1);
-  expect(onEnregistree).toHaveBeenCalledTimes(1);
+  expect(relire).toHaveBeenCalledTimes(1);
   expect(annoncer).toHaveBeenLastCalledWith('Section « Requêtes » enregistrée.');
 });
 
@@ -96,16 +99,33 @@ test('sans titre, rien ne part et le champ dit ce qui manque', async () => {
 
 test.each([
   [{ statut: 400 }, 'La section n’a pas été enregistrée. Vérifiez les champs, puis réessayez.'],
-  [{ statut: 0, code: 'RESEAU' }, 'Vous êtes hors connexion. La section n’a pas été enregistrée : réessayez en ligne.'],
-])('un échec se dit et garde la saisie (%j)', async (refus, phrase) => {
+  [{ statut: 0, code: 'RESEAU' }, 'La section n’est peut-être pas enregistrée : réessayez.'],
+  [{ statut: 502 }, 'La section n’est peut-être pas enregistrée : réessayez.'],
+])('modifier : un échec se dit et garde la saisie (%j)', async (refus, phrase) => {
   modifierSection.mockRejectedValue(Object.assign(new Error('refus'), refus));
-  const { rendu, fermer, onEnregistree } = await ouvrir(SECTION);
+  const { rendu, fermer, relire } = await ouvrir(SECTION);
   await ecrire(rendu, 'Titre', 'Jointures');
   await toucher(rendu, 'Enregistrer');
   expect(textes(rendu)).toContain(phrase);
   expect(parLibelle(rendu, 'Titre', 'onChangeText').props.value).toBe('Jointures');
   expect(fermer).not.toHaveBeenCalled();
-  expect(onEnregistree).not.toHaveBeenCalled();
+  expect(relire).not.toHaveBeenCalled();
+});
+
+test.each([
+  [{ statut: 0, code: 'RESEAU' }, 'La section n’est peut-être pas enregistrée : vérifiez la liste avant de recommencer.', 1],
+  [{ statut: 502 }, 'La section n’est peut-être pas enregistrée : vérifiez la liste avant de recommencer.', 1],
+  [{ statut: 400 }, 'La section n’a pas été enregistrée. Vérifiez les champs, puis réessayez.', 0],
+])('créer : une réponse perdue relit la classe, un refus non ; la saisie reste (%j)', async (refus, phrase, relectures) => {
+  creerSection.mockRejectedValue(Object.assign(new Error('refus'), refus));
+  const { rendu, fermer, relire } = await ouvrir(null);
+  await ecrire(rendu, 'Titre', 'Jointures');
+  await toucher(rendu, 'Créer la section');
+  expect(textes(rendu)).toContain(phrase);
+  expect(relire).toHaveBeenCalledTimes(relectures);
+  expect(creerSection).toHaveBeenCalledTimes(1);
+  expect(parLibelle(rendu, 'Titre', 'onChangeText').props.value).toBe('Jointures');
+  expect(fermer).not.toHaveBeenCalled();
 });
 
 test('la liste montre la nature et l\'objectif, et ouvre la section choisie', async () => {

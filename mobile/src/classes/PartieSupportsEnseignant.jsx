@@ -192,7 +192,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
         </Appui>
       ) : null}
       <ListeSupports espace={espace} onModifierSection={(s) => setEdition({ section: s })} />
-      {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} onEnregistree={onReessayer} fermer={() => setEdition(null)} /> : null}
+      {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} relire={onReessayer} fermer={() => setEdition(null)} /> : null}
     </View>
   );
 }
