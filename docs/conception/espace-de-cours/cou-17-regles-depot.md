@@ -74,9 +74,26 @@ Migration **0138**, déjà attribuée, réécrite avec **une seule colonne** de 
 
 - **Droits** : écrire ou changer les points demande `devoirs.ecrire` et de gérer ce devoir. Un étudiant hors de la classe reçoit 404. Deux écoles restent isolées.
 - **Texte** : borné en nombre et en longueur, affiché tel quel, jamais comme du HTML.
+- **Entrées contrôlées par le serveur, sans confiance** : voir § 6 bis.
 - **Fichiers** : l'enseignant n'agit sur aucune limite de dépôt.
 - **Données personnelles** : aucune donnée nouvelle sur l'étudiant.
 - **EP-18** : un étudiant sans téléphone rend sur papier et l'enseignant note sans fichier ; les points se lisent ou se projettent avec la consigne.
+
+## 6 bis. Contrôle des entrées
+
+Règle du chef pour tout Planner, le 28 déc. 2026, transmise par la coordination : « Il faut des contrôle toute les entrer utilisateurs de façon stricte (zero trust) ».
+
+| Entrée | Contrôle | Sinon |
+|---|---|---|
+| `points_a_verifier` | une liste de textes ; cinq au plus, 120 caractères au plus chacun, jugés sur ce qui est reçu, avant tout nettoyage | 400 |
+| caractères de contrôle, retour à la ligne et tabulation compris, et caractères cassés | **refusés** | 400 |
+| caractères invisibles (espace sans largeur, marques de sens d'écriture) | **retirés** : un texte arabe collé en contient souvent, et l'enseignant ne peut ni les voir ni les corriger | |
+| corps de `PUT …/points-a-verifier` | un objet avec ce seul champ, présent | 400 |
+| `id_cours`, `id_groupe` de `GET …/points-a-verifier` | entiers positifs, une seule valeur chacun, aucun autre paramètre | 400 |
+| classe demandée | une classe où cet enseignant peut donner un devoir, comme à la création | 404 |
+| `types_acceptes`, `poids_max_mo` à la création | rien n'est enregistré | |
+
+Le compte et l'école viennent de la session. Tout est jugé avant la première lecture en base, sauf la classe, qui en a besoin. Les autres champs de `POST /api/devoirs` ne changent pas ici : c'est un autre travail.
 
 ## 7. Tests
 
@@ -84,6 +101,7 @@ Migration **0138**, déjà attribuée, réécrite avec **une seule colonne** de 
 - Après la publication : point retiré ou corrigé accepté, point ajouté refusé.
 - Dépôt : mêmes types et même poids qu'aujourd'hui, avec ou sans points.
 - Préremplissage : même classe seulement, jamais les points d'un autre enseignant.
+- Un refus testé pour chaque ligne du § 6 bis.
 - Droits, deux écoles, interrupteur éteint, migration dans les deux sens.
 - Écrans : ce qui manque avant l'envoi ; français, anglais et arabe ; 320 px, texte à 200 %.
 
