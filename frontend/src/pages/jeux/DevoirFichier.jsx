@@ -19,6 +19,8 @@ import DepotFichier from '../../components/devoirsFichier/DepotFichier';
 import Copies from '../../components/devoirsFichier/Copies';
 
 const cible = { minHeight: 44 };
+// L'étudiant vient d'« À faire », seule liste de ses devoirs (COU-16)
+const A_FAIRE = '/mes-cours/a-faire';
 const dateEcrite = (iso, langue) => new Date(iso).toLocaleString(localeEcran(langue), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 /** Ce que permet la règle de retard, sous la date limite (COU-02, lot 2). */
@@ -90,12 +92,12 @@ function Etudiant({ id }) {
   const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
   if (etat !== 'contenu') {
     return (
-      <Coquille retour="/quiz">
+      <Coquille retour={A_FAIRE}>
         <EtatsDevoir
           etat={etat}
           textes={textes}
           onReessayer={charger}
-          onAction={() => navigate('/quiz')}
+          onAction={() => navigate(A_FAIRE)}
         />
       </Coquille>
     );
@@ -104,7 +106,7 @@ function Etudiant({ id }) {
   const date = dateEcrite(devoir.date_limite, i18n.language);
   const note = rendu?.note !== null && rendu?.note !== undefined;
   return (
-    <Coquille retour="/quiz">
+    <Coquille retour={A_FAIRE}>
       <Typography variant="h5" component="h1">{devoir.titre}</Typography>
       <Typography variant="body2">{t(devoir.ouvert ? 'devoirsFichier.avant' : 'devoirsFichier.clos', { date })}</Typography>
       <RegleRetard devoir={devoir} />
@@ -143,6 +145,6 @@ export default function DevoirFichier() {
   const { id } = useParams();
   const { user } = useAuth();
   const enseignant = user?.role === 'enseignant';
-  if (!DEVOIRS_FICHIER_ACTIFS) return <Navigate to={enseignant ? '/jeux' : '/quiz'} replace />;
+  if (!DEVOIRS_FICHIER_ACTIFS) return <Navigate to={enseignant ? '/jeux' : '/mes-cours'} replace />;
   return enseignant ? <Enseignant id={id} /> : <Etudiant id={id} />;
 }
