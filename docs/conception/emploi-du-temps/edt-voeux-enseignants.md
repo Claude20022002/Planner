@@ -5,7 +5,7 @@
 | Module | [EDT](../../plan/modules/EDT-emploi-du-temps.md), avec le moteur [MOT](../../plan/modules/MOT-moteur.md) · identifiant **à attribuer** par le coordinateur |
 | Branche | `etude/edt-voeux-enseignants`, depuis `origin/main` (`c003fa528`) : ce document seul |
 | Rédigé par | Claude Opus 5.6, session « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | en attente du chef. **Aucun code avant**, et l'application mobile reste la priorité |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide l'étude et le plan ». V1 d'abord ; V2 à V4 après l'application mobile et la fusion du réajustement |
 
 **Mots du chef**, 28 déc. 2026 : « Il faut que les disponibilités de l'enseignant permet ensuite au solver l'organisation ou réorganisation (réajusté) les emploi du temps en sachant les jours à éviter et ceux préféré ».
 
@@ -54,11 +54,11 @@ Une indisponibilité, elle, ne bloque la semaine type que si elle couvre toute l
 
 | N° | Question | Proposition | Réponse | Lot |
 |---|---|---|---|---|
-| 1 | La semaine type est la même toute la période. Quand un vœu daté compte-t-il ? | s'il couvre au moins la moitié de la période. Plus court, il ne pèse pas sur la génération, mais reste visible à ses dates dans le studio | | V1 |
-| 2 | Au réajustement, quand le créneau préféré passe-t-il devant ? | quand il demande de déplacer la séance d'autant de jours que les autres. On ne déplace pas une séance plus loin pour un vœu | | V2 |
-| 3 | Comment montrer une séance sur un créneau « à éviter » ? | une ligne « À savoir », en bas de la liste, jamais comme une erreur | | V3 |
-| 4 | Qui prévenir quand un enseignant change ses disponibilités, et comment ? | les personnes qui gèrent le planning ; un seul message par envoi, seulement si des séances à venir sont touchées, avec leur nombre | | V4 |
-| 5 | Quand le faire ? | V1 seul, dès qu'une session est libre : c'est un défaut et il ne dépend de rien. Le reste après l'application mobile et la fusion du réajustement | | tout |
+| 1 | La semaine type est la même toute la période. Quand un vœu daté compte-t-il ? | s'il couvre au moins la moitié de la période. Plus court, il ne pèse pas sur la génération, mais reste visible à ses dates dans le studio | **oui** | V1 |
+| 2 | Au réajustement, quand le créneau préféré passe-t-il devant ? | quand il demande de déplacer la séance d'autant de jours que les autres. On ne déplace pas une séance plus loin pour un vœu | **oui** | V2 |
+| 3 | Comment montrer une séance sur un créneau « à éviter » ? | une ligne « À savoir », en bas de la liste, jamais comme une erreur | **oui** | V3 |
+| 4 | Qui prévenir quand un enseignant change ses disponibilités, et comment ? | les personnes qui gèrent le planning ; un seul message par envoi, seulement si des séances à venir sont touchées, avec leur nombre | **oui** | V4 |
+| 5 | Quand le faire ? | V1 seul, dès qu'une session est libre : c'est un défaut et il ne dépend de rien. Le reste après l'application mobile et la fusion du réajustement | **oui** | tout |
 
 ## 4. Solution
 

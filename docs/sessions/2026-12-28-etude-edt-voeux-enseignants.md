@@ -13,7 +13,7 @@ Dire ce que le moteur fait des disponibilités et des vœux, et ce qu'il manque 
 
 ## Plan
 
-[edt-voeux-enseignants.md](../conception/emploi-du-temps/edt-voeux-enseignants.md), en attente du chef.
+[edt-voeux-enseignants.md](../conception/emploi-du-temps/edt-voeux-enseignants.md), validé par le chef le 28 déc.
 
 ## Fait
 
@@ -27,15 +27,15 @@ Lecture du code et des tests seulement. Aucun calcul, aucun test lancé. Le déf
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 5 | vœu daté, préféré, à éviter, message, moment | | au chef |
+| 1 à 5 | vœu daté, préféré, à éviter, message, moment | oui à tout, chef, 28 déc. | closes |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` : étude écrite, identifiant à attribuer
+- État de la fonction, pour `suivi.md` : étude validée par le chef, identifiant à attribuer
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture, réponses 1 à 5 et « validé » du chef.
+1. Relecture par la coordination.
 2. V1, qui ne dépend de rien ; V2 à V4 après la fusion d'EDT-09 E7 et de P2, et de #730.
 
 ## Commandes pour le chef de projet
@@ -50,7 +50,7 @@ dans le dossier ..\travaux-planner\edt-voeux-enseignants.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/emploi-du-temps/edt-voeux-enseignants.md et cette fiche
 (docs/sessions/2026-12-28-etude-edt-voeux-enseignants.md).
-Fait : l'étude. Reste : réponses 1 à 5 et « validé » du chef, puis le lot V1.
+Fait : l'étude. Reste : le lot V1 (validé le 28 déc.), puis V2 à V4 après la fusion du réajustement.
 Règles : pas de code hors du plan validé ; MOT-14 reste en pause, les poids ne changent pas ;
 questions avant toute supposition ; fiche à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
