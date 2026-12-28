@@ -14,6 +14,7 @@ import { lancerSurFichier, lancerSurSupport } from '../../enseignant/quiz/source
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
 import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -91,7 +92,7 @@ export default function GenererQuiz() {
         <ScrollView keyboardShouldPersistTaps="handled">
           <View className="gap-4 px-4 py-4">
             <ChampSource source={source} setSource={setSource} setCible={setCible} attente={attente} sujet={sujet} setSujet={setSujet} t={t} />
-            <Choix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
+            <ListeChoix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
             <Choix libelle={t('app.quizProf.ia.difficulte')} options={DIFFICULTES.map((d) => ({ id: d, nom: t(`app.quizProf.ia.difficultes.${d}`) }))} valeur={difficulte} onChoisir={setDifficulte} />
             <Text className="font-texte text-sm text-lettre-attenuee">{compte(t, 'app.quizProf.ia.restantes', dispo.restantes)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.quizProf.ia.rappel')}</Text>

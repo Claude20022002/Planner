@@ -10,7 +10,7 @@ import Ecran from '../../../board/Ecran';
 import { chargerFilieres, chargerMaFiche, enregistrerMaFiche } from '../../../api/donnees';
 import BoutonEnvoi from '../../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../../formulaire/ChampTexte';
-import Choix from '../../../formulaire/Choix';
+import ListeChoix from '../../../formulaire/ListeChoix';
 import Interrupteur from '../../../formulaire/Interrupteur';
 import RappelErreurs from '../../../formulaire/RappelErreurs';
 import useErreursChamps from '../../../formulaire/useErreursChamps';
@@ -104,9 +104,9 @@ export default function SaisieAncien() {
             <View className="gap-3 px-4 pt-4">
               <RappelErreurs nombre={nombre} />
               {champ('promotion', { libelle: t('app.anciens.promotion'), aide: t('app.anciens.promotionAide'), maxLength: 4, keyboardType: 'number-pad' })}
-              <Choix libelle={t('app.anciens.filiere')} options={optionsFilieres} valeur={champs.id_filiere} onChoisir={maj('id_filiere')} {...suivi('id_filiere')} />
+              <ListeChoix libelle={t('app.anciens.filiere')} options={optionsFilieres} valeur={champs.id_filiere} onChoisir={maj('id_filiere')} {...suivi('id_filiere')} />
               {champ('niveau_atteint', { libelle: t('app.anciens.niveau'), maxLength: 50 })}
-              <Choix libelle={t('app.anciens.situation')} options={optionsSituations} valeur={champs.situation} onChoisir={maj('situation')} {...suivi('situation')} />
+              <ListeChoix libelle={t('app.anciens.situation')} options={optionsSituations} valeur={champs.situation} onChoisir={maj('situation')} {...suivi('situation')} />
               {champ('entreprise', { libelle: t('app.anciens.entreprise'), maxLength: 150 })}
               {champ('ville', { libelle: t('app.anciens.ville'), maxLength: 100 })}
               {champ('secteur', { libelle: t('app.anciens.secteur'), maxLength: 100 })}

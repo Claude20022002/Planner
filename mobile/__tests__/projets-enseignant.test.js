@@ -151,7 +151,11 @@ describe('créer un projet', () => {
 
   test('seule la filière gérée est proposée ; le brouillon part, puis la fiche s’ouvre', async () => {
     const rendu = await ouvrir(Nouveau);
+    // Les filières sont dans une liste : elle s'ouvre pour être lue
+    await appuyer(rendu, `${TX.filiere}, liste de choix, Réseaux`);
+    expect(rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radio').map((n) => n.props.accessibilityLabel)).toEqual(['Réseaux']);
     expect(texteEcrit(rendu)).not.toContain('Génie informatique');
+    await appuyer(rendu, 'Fermer');
     await remplir(rendu);
     await appuyer(rendu, TX.enregistrer);
     expect(appels('POST', /^\/projets-filiere$/)[0][1].body).toEqual({ id_filiere: 2, id_annee: 7, titre: 'Capteur fictif', id_cours: 4, etat: 'brouillon', groupes: [42], jalons: [] });
