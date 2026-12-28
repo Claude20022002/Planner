@@ -135,10 +135,10 @@ const nomSeance = (a) => `${a.module}${a.type_seance ? ` (${a.type_seance})` : "
 
 /**
  * Ce qu'il faut corriger avant de relancer, chaque point avec son lien : enseignants à revoir,
- * enseignements sans enseignant ou sans classe, enseignements incomplets.
+ * enseignements sans enseignant ou sans classe, enseignements incomplets, vœux trop courts pour compter.
  * @returns {{ type: string, texte: string, lien: string }[]}
  */
-export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [] }) => {
+export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], voeuxCourts = 0 }) => {
     const points = [];
     for (const a of avertissements) {
         if (a.type === "plafond_hebdomadaire") {
@@ -173,6 +173,13 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
     const modules = [...new Set(leconsEnConflit)];
     if (modules.length) {
         points.push({ type: "semaine_type", texte: `La semaine type n'a pas trouvé de place sans conflit pour ${pluriel(modules.length, "module")} (${modules.slice(0, 5).join(", ")}${modules.length > 5 ? "…" : ""}) : ouvrez des créneaux ou des salles, puis relancez.`, lien: "/gestion/enseignants" });
+    }
+    if (voeuxCourts) {
+        points.push({
+            type: "voeux_courts",
+            texte: `${voeuxCourts} ${voeuxCourts > 1 ? "vœux d'enseignants couvrent" : "vœu d'enseignant couvre"} moins de la moitié de la période : la semaine type n'en tient pas compte.`,
+            lien: "/gestion/enseignants",
+        });
     }
     return points;
 };
