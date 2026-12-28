@@ -25,6 +25,7 @@ import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
 import { decrireExclusion, groupeVise } from "./preuvesGeneration.js";
 import { tousLesComptages } from "./comptagesFins.js";
+import { voeuxDeLaSemaineType } from "./voeux.js";
 
 /**
  * Construit le problème de la semaine type envoyé au solveur Timefold (phase E).
@@ -227,21 +228,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     const declarations = await Disponibilite.findAll({
         where: { id_user_enseignant: [...enseignantsUtilises], date_debut: { [Op.lte]: periode.date_fin }, date_fin: { [Op.gte]: periode.date_debut } },
     });
-    const voeux = [];
-    for (const e of enseignantsInfos) {
-        const siennes = declarations.filter((d) => d.id_user_enseignant === e.id_user);
-        const disponibles = new Set(siennes.filter((d) => d.disponible).map((d) => d.id_creneau));
-        for (const c of creneaux) {
-            // Une indisponibilité ponctuelle ne bloque pas la semaine type : le déploiement saute la date
-            const bloquante = siennes.some((d) => !d.disponible && d.id_creneau === c.id && d.date_debut <= periode.date_debut && d.date_fin >= periode.date_fin);
-            if (bloquante || (e.statut === "vacataire" && !disponibles.has(c.id))) {
-                voeux.push({ enseignantId: e.id_user, creneauId: c.id, type: "INDISPONIBLE" });
-                continue;
-            }
-            const preference = siennes.find((d) => d.disponible && d.id_creneau === c.id && d.preference !== "neutre")?.preference;
-            if (preference) voeux.push({ enseignantId: e.id_user, creneauId: c.id, type: preference === "eviter" ? "EVITER" : "PREFERE" });
-        }
-    }
+    const { voeux, voeuxCourts } = voeuxDeLaSemaineType({ enseignants: enseignantsInfos, declarations, creneaux, periode });
 
     // Ce qu'aucun calcul ne peut résoudre (disponibilités insuffisantes, plafond hebdomadaire dépassé)
     // est signalé avant tout
@@ -269,6 +256,7 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         exclus: exclus.map(({ cibles, ...resume }) => resume),
         exclusionsDetaillees: exclus, selectionVide: enseignements.length === 0,
         avertissements,
+        voeuxCourts,
         probleme: {
             dureeSecondes,
             creneaux,
