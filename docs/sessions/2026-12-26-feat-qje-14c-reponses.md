@@ -1,4 +1,4 @@
-# Session du 2026-12-26, close le 27 · QJE-14c · `feat/qje-14c-reponses`
+# Session du 2026-12-26, reprise le 28 · QJE-14c · `feat/qje-14c-reponses`
 
 | | |
 |---|---|
@@ -26,7 +26,8 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Puis trois commits : date limite rendue avec chaque ouverture ; l'étudiant répond sur le site ; ouverture, synthèse et parcours.
 - `042180d8c` : réouverture bornée par la limite de six mois, nombres dans la langue, participation sans pluriel.
 - `f9bdd132e` : parcours corrigé, coins et contour de focus d'« À remplir », trait en double sous la dernière ouverture.
-- `6d7e1a645` : coins et contour de focus de « Mes résultats », local, non poussé.
+- `6d7e1a645` : coins et contour de focus de « Mes résultats ».
+- **28 déc., après la fusion de #710** : `main` (24a19fd62) réunie. Un seul conflit, `sessions.js`, les deux côtés gardés (`refuserCopieNotee` avant le cas du direct). `participations.js` compte aussi `ReponseAnonyme` ; `participationsQuiz.test.js` le prouve. Le test d'intégration de la garde n'a pas changé, seul son commentaire.
 
 ## Vérifié
 
@@ -37,6 +38,8 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - **Le lot 3 d'intégration n'a pas tourné** : le job s'arrête au premier lot en échec. Ses suites ne sont pas vertes ; on le saura une fois la garde en place, après la fusion de #710.
 - Parcours Playwright à `be7bf59ad` : 217 passés, 1 échec, 1 instable, 3 ignorés, 3 non lancés. L'échec et l'instable sont dans `questionnaire.spec.cjs`, et viennent du test : « Se déconnecter » cherché sur `/applications`, où il est rangé derrière « Votre compte » ; titre en double au second essai. Les deux premiers tests du fichier passent. Corrigé dans `f9bdd132e`.
 - **CI de #709 à `f9bdd132e`**, lue par la coordination : parcours, 222 passés, 3 ignorés, aucun échec ; les cinq de `questionnaire.spec.cjs` passent du premier coup (poste partagé, synthèse, anglais et arabe compris). Unitaires du serveur 2151 sur 2151 ; intégration, lot 1 : 595 sur 595 ; lot 2 : 581 passés, 4 ignorés, et le seul échec attendu (la garde). Le lot 3 n'a toujours pas tourné.
+- **28 déc., après la réunion de `main`**, sur le poste, sans base : 191 tests du serveur sur 191 (participations, résultats du direct, règles et synthèse des questionnaires, architecture, habilitations, lectures de l'enseignant) ; 30 du site sur 30 (textes, répondre, passation en direct, jours du parcours) ; ESLint, 0 erreur sur `backend` et `frontend/src` ; neutralité verte. Tests d'intégration et parcours : pas relancés ici, à lire en CI.
+- Lu : aucune migration arrivée par `main` ne touche les tables du studio, donc la descente de 0085 puis 0084 ne devrait pas en être gênée ; aucun appel à l'ancien `refuserSessionReelle`.
 - Aucun écran n'a été vu dans un navigateur. Les gardes n'ont pas encore été vérifiées par mutation (§ 8 du plan).
 
 ## Questions
@@ -47,16 +50,16 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), CI verte sauf la garde attendue ; lot 3 d'intégration à voir.
-- **Un test échoue exprès** : `questionnairesAnonymat.test.js`, « supprimer une passation ou un questionnaire anonyme déjà rempli est refusé ». La garde vient de QJE-19 lot 1a (`services/studio/participations.js`) ; il faudra y compter les réponses anonymes. **14c ne fusionne pas avant.**
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), réunie avec `main` le 28 déc. ; CI à lire, lot 3 d'intégration compris.
+- La garde de suppression est en place : le test de `questionnairesAnonymat.test.js` qui échouait exprès doit maintenant passer. À confirmer en CI, le poste n'a pas de base de test.
 - Écarts avec le plan : le § 5 est à jour des fichiers ajoutés. « À remplir » se filtre par module seul, sans filtre de groupe (le groupe est déjà celui de l'étudiant).
-- Défaut antérieur à 14c, corrigé ici à la demande de la coordination (27 déc.) : dans `frontend/src/pages/studio/Quiz.jsx`, le fond des lignes de « Mes résultats » dépassait des coins arrondis du cadre. Contour de focus passé à l'intérieur, sinon le cadre le couperait. Syntaxe seulement, pas encore passé en CI.
-- Jonction `backend\node_modules` vers `adm-01d-navigation` : la retirer (`cmd /c rmdir`) avant de supprimer le dossier.
+- Défaut antérieur à 14c, corrigé ici à la demande de la coordination (27 déc.) : dans `frontend/src/pages/studio/Quiz.jsx`, le fond des lignes de « Mes résultats » dépassait des coins arrondis du cadre. Contour de focus passé à l'intérieur, sinon le cadre le couperait. ESLint sans erreur le 28 déc., pas encore passé en CI ni vu à l'écran.
+- Deux jonctions vers `adm-01d-navigation`, `backend\node_modules` et `frontend\node_modules` (celle-ci depuis le 28 déc.) : les retirer (`cmd /c rmdir`) avant de supprimer le dossier.
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal de la coordination (`main` est gelé), après la fusion de QJE-19 lot 1a (#710) : prendre `main` (fusion simulée le 27 déc. avec la branche de #710 : un seul conflit, `sessions.js` ; garder les deux côtés, avec `refuserCopieNotee` avant le cas du direct dans `resultatsSession`), compter les réponses anonymes dans `COMPTES` de `participations.js`, puis lire le lot 3 d'intégration en CI (depuis #713, les trois lots tournent même si l'un échoue).
-2. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge).
+1. Lire la CI de cette tête : les trois lots d'intégration doivent être verts. Le lot 3 n'a jamais tourné, le lire en entier.
+2. Vérifier chaque garde par mutation (seuil, chemin, classe, double envoi, purge, suppression).
 3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 4. Relecture de sécurité, puis fusion par le chef.
 5. Après #702 : « À remplir » sur le téléphone.
@@ -74,8 +77,9 @@ dans le dossier ..\travaux-planner\qje-14c-reponses.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
-Tête poussée : f9bdd132e ; les commits suivants sont locaux (fiche, et 6d7e1a645 pour Quiz.jsx).
-Reste, au signal de la coordination, après la fusion de #710 : prendre main, garde de suppression après QJE-19 lot 1a, mutations, écrans vus, relecture de sécurité, téléphone après #702.
+main réunie le 28 déc., après la fusion de #710 ; la garde de suppression compte les réponses anonymes.
+Reste : CI de la tête (lot 3 d'intégration à lire en entier), mutations des gardes, écrans vus et poids, relecture de sécurité,
+fusion par le chef ; puis le téléphone.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push ; pas de co-auteur.
