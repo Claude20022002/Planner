@@ -12,7 +12,7 @@ import { classeDeLaSeance } from '../../seance/donnees';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
-import { annoncer } from '../../ui/annoncer';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { heuresArrivee, texteRetard } from './retard';
 import { rappelSeance, textesSeance, titreSeance } from './textes';
 
@@ -53,7 +53,7 @@ export default function PrevenirRetard({ seance, onRetour }) {
   if (recu) {
     return (
       <View className="gap-4 px-4 pb-4">
-        <Text className="font-demi text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{recu}</Text>
+        <EnvoiReussi>{recu}</EnvoiReussi>
         {retour}
       </View>
     );
@@ -98,9 +98,7 @@ export default function PrevenirRetard({ seance, onRetour }) {
             options={false}
             verifier={() => (choix ? '' : tx.heureRequise)}
             onPubliee={() => {
-              const phrase = t('app.classes.annoncePubliee', { groupe: nom });
-              setRecu(phrase);
-              annoncer(phrase);
+              setRecu(t('app.classes.annoncePubliee', { groupe: nom }));
             }}
           />
         </>

@@ -13,7 +13,6 @@ import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
-import { annoncer } from '../ui/annoncer';
 import { choisirCopie } from './copie';
 import { direRemise } from './remise';
 import useEnvoiCopie from './useEnvoiCopie';
@@ -32,6 +31,7 @@ export default function DevoirFichier() {
   const [detail, setDetail] = useState(null);
   const [erreur, setErreur] = useState('');
   const [attente, setAttente] = useState(null); // copie choisie, pas encore arrivée : un échec la garde
+  const [recu, setRecu] = useState(''); // seulement après la réponse du serveur
   const copie = useEnvoiCopie();
 
   const lire = useCallback(() => planner(`/devoirs/${encodeURIComponent(id)}/fichier`), [id]);
@@ -50,11 +50,12 @@ export default function DevoirFichier() {
 
   const partir = async (choisi) => {
     setErreur('');
+    setRecu('');
     setAttente(choisi);
     const fait = await copie.envoyer(id, choisi);
     if (fait.ok) {
       setAttente(null);
-      annoncer(t('app.remise.arrivee'));
+      setRecu(t('app.remise.arrivee'));
     }
     else if (fait.raison === 'signature') {
       setAttente(null);
@@ -68,6 +69,7 @@ export default function DevoirFichier() {
 
   const rendre = async () => {
     setErreur('');
+    setRecu(''); // jamais la coche d'avant à côté d'une erreur
     const choisi = await choisirCopie();
     if (choisi.ok) {
       await partir(choisi);
@@ -126,7 +128,7 @@ export default function DevoirFichier() {
                   </Appui>
                 ) : null}
                 {depot && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} /> : null}
-                <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} />
+                <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} recu={recu} />
               </View>
             ) : null}
           </View>

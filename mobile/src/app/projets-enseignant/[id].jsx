@@ -10,7 +10,7 @@ import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import ErreurAction from '../../ui/ErreurAction';
 import Appui from '../../ui/Appui';
-import { annoncer } from '../../ui/annoncer';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { phraseRefus } from '../../refus/phrase';
 import { jour } from '../../quand';
 import { libelleRattachement } from '../../projets/lire';
@@ -41,7 +41,9 @@ export default function ProjetEnseignant() {
       setProjet(lu);
       setLecture(lu ? null : 'introuvable');
     } catch (e) {
-      if (ici === numero.current) setLecture(classerLecture(e));
+      if (ici !== numero.current) return;
+      setLecture(classerLecture(e));
+      setRecu(''); // sinon la coche reviendrait, annoncée une seconde fois, à la relecture
     }
   }, [id]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
@@ -54,7 +56,6 @@ export default function ProjetEnseignant() {
       await publierProjet(id);
       const phrase = tx('projetPublie');
       setRecu(phrase);
-      annoncer(phrase);
       charger();
     } catch (e) {
       setRefus(reponsePerdue(e) ? tx('publicationNonConfirmee') : phraseRefus(t, e, 'app.projetsEnseignant.publicationNonConfirmee'));
@@ -70,7 +71,7 @@ export default function ProjetEnseignant() {
       {lecture && !['chargement', 'introuvable'].includes(lecture) ? <EtatLecture etat={lecture} phrase={tx('echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}
       {!lecture && projet ? (
         <ScrollView contentContainerStyle={{ gap: 12, padding: 16, paddingBottom: 32 }}>
-          {recu ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
+          <EnvoiReussi>{recu}</EnvoiReussi>
           {projet.etat ? <Text className="font-texte text-sm text-lettre-attenuee">{tx(projet.etat)}</Text> : null}
           {projet.rattachement ? <Text className="font-texte text-base text-lettre">{libelleRattachement(projet.rattachement, t)}</Text> : null}
           {projet.description ? <Text className="font-texte text-base leading-6 text-lettre">{projet.description}</Text> : null}

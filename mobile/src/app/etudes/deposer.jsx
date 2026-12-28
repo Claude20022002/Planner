@@ -17,6 +17,8 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Icone from '../../ui/Icone';
+import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
+import { laisserMessage } from '../../ui/messageLaisse';
 import { annoncer, useAnnonceIphone } from '../../ui/annoncer';
 
 const DELAI_PROGRESSION_MS = 1_000;
@@ -111,6 +113,12 @@ export default function Deposer() {
   };
 
   const raison = envoiBloque({ ids, fichier, coupe });
+  /** Le reçu paraît une fois sur la liste des absences, et pas quand on y revient plus tard */
+  const partirAvecRecu = () => {
+    laisserMessage('absences', tx.envoye);
+    router.replace('/etudes/absences');
+  };
+
   const envoyer = async () => {
     if (raison || !commencer('envoi')) return;
     setMessage('');
@@ -153,7 +161,7 @@ export default function Deposer() {
       });
       if (signal.aborted) return;
       garder(null);
-      router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });
+      partirAvecRecu();
     } catch (erreur) {
       if (!signal.aborted) setMessage(t(`app.justificatifs.erreurs.${cleErreur(erreur)}`));
     } finally {
@@ -170,7 +178,7 @@ export default function Deposer() {
     terminer();
     if (relues && depotRecu(relues, ids)) {
       garder(null);
-      router.replace({ pathname: '/etudes/absences', params: { envoye: '1' } });
+      partirAvecRecu();
       return;
     }
     const phrase = t(relues ? 'app.justificatifs.depot.arrete' : 'app.justificatifs.depot.arreteInconnu');
@@ -189,7 +197,6 @@ export default function Deposer() {
   }) : '';
   const attendre = etape === 'reduction' || etape === 'envoi';
   const libelleEnvoi = attendre ? t(`app.justificatifs.depot.${etape}`) : tx.envoyer;
-  const libelleArret = t('app.justificatifs.depot.arreter');
   const desactive = Boolean(raison) || occupe;
   useAnnonceIphone(attendre ? libelleEnvoi : '');
 
@@ -255,27 +262,7 @@ export default function Deposer() {
             {libelleEnvoi}
           </Text>
         </Appui>
-        {progression !== null ? (
-          <View
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={t('app.justificatifs.depot.envoi')}
-            accessibilityValue={{ min: 0, max: 100, now: progression }}
-            className="gap-2"
-          >
-            <View className="h-2 overflow-hidden rounded-pilule bg-filet">
-              <View className="h-2 bg-accent" style={{ width: `${progression}%` }} />
-            </View>
-            <Text className="font-texte text-sm text-lettre">
-              {t('app.justificatifs.depot.progression', { pourcent: progression })}
-            </Text>
-          </View>
-        ) : null}
-        {peutArreter && progression !== null && progression < 100 ? (
-          <Appui onPress={arreter} accessibilityRole="button" accessibilityLabel={libelleArret} className="min-h-12 items-center justify-center rounded-petit border border-bord px-4 py-3">
-            <Text className="font-demi text-base text-lettre">{libelleArret}</Text>
-          </Appui>
-        ) : null}
+        <ProgressionEnvoi pourcent={progression} onArreter={peutArreter ? arreter : undefined} />
       </ScrollView>
     </Ecran>
   );

@@ -6,13 +6,13 @@ import { useTheme } from '../theme';
 import Appui from './Appui';
 import Icone from './Icone';
 
-/** `aide` : la règle écrite dessous ; `erreur` prend sa place ; `desactive` : le champ attend un autre choix. */
-export default function ChampListe({ libelle, valeur, placeholder, listeLibelle, onPress, aide, erreur, desactive = false }) {
+/** `aide` : la règle écrite dessous ; `erreur` prend sa place ; `desactive` : le champ attend un autre choix ; `surPlace` : reçoit la position du champ, pour y revenir s'il est en erreur. */
+export default function ChampListe({ libelle, valeur, placeholder, listeLibelle, onPress, aide, erreur, surPlace, desactive = false }) {
   const { couleurs } = useTheme();
   const affiche = valeur || placeholder;
   const nom = [libelle, listeLibelle, valeur || placeholder].filter(Boolean).join(', ');
   return (
-    <View className="gap-1">
+    <View className="gap-1" onLayout={surPlace}>
       <Libelle>{libelle}</Libelle>
       <Appui
         onPress={onPress}
