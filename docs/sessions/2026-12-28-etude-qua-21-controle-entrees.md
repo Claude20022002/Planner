@@ -23,16 +23,16 @@
 
 ## Questions
 
-Celles du § 3 du plan.
+Aucune : le chef a répondu aux trois questions du § 3 et validé le plan le 28 déc. 2026.
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QUA-21 → plan écrit, en attente de validation. Identifiant à confirmer.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QUA-21 → plan validé par le chef le 28 déc. 2026 ; étape 1 à faire. Identifiant à confirmer.
 
 ## Reste à faire, dans l'ordre
 
-1. Réponses du chef aux trois questions, puis sa validation. La relecture de la coordination est intégrée : champs vidés, codes de refus, ordre des étapes.
-2. Étape 1 : le module et ses tests, sans toucher à une route.
+1. Étape 1 : le module et ses tests, sans toucher à une route.
+2. Les étapes 2 à 11, après la fusion des lots en cours sur les mêmes fichiers.
 
 ## Commandes pour le chef de projet
 
@@ -47,9 +47,9 @@ Tu reprends QUA-21 (contrôle commun des entrées) du chantier QUA, sur la branc
 dans le dossier ..\travaux-planner\qua-21-controle-entrees.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/qualite/qua-21-controle-entrees.md et cette fiche.
-Fait : le plan.
-Reste : les réponses du chef aux trois questions et sa validation, puis l'étape 1.
-Questions en attente : § 3 du plan.
+Fait : le plan, validé par le chef le 28 déc. 2026.
+Reste : l'étape 1.
+Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```

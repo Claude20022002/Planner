@@ -5,7 +5,7 @@
 | Module | [QUA](../../plan/modules/QUA-qualite-docs.md) · identifiant **à confirmer** par la coordination |
 | Branche | `etude/qua-21-controle-entrees`, depuis `origin/main` `d1948ba94` |
 | Rédigé par | session Claude « Audit de sécurité », le 2026-12-28 |
-| **Validé** | en attente. Le principe est accepté par le chef le 28 déc. 2026 : un contrôle commun, par étapes, après un plan qu'il valide |
+| **Validé** | par le chef de projet, le 28 déc. 2026, avec les trois propositions du § 3. Réponse donnée à la coordination de Cursor |
 
 ## 1. Objet et critère de « terminé »
 
@@ -36,9 +36,9 @@ Règle du chef, 28 déc. 2026 : tout ce qui vient d'un utilisateur se contrôle 
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Quand un texte est trop long, le coupe-t-on ou le refuse-t-on ? | on le refuse avec un message clair : rien ne se perd sans que la personne le sache | | étape 1 |
-| 2 | Un téléphone pas encore à jour peut envoyer un champ que le serveur ne connaît plus. Que fait-on ? | pendant 30 jours, le champ est ignoré et noté, le reste est accepté ; ensuite l'envoi est refusé | | étape 2 |
-| 3 | Écrit-on ce contrôle nous-mêmes, ou ajoute-t-on une bibliothèque ? | nous-mêmes : un petit module sans dépendance nouvelle, que l'équipe lit en entier | | étape 1 |
+| 1 | Quand un texte est trop long, le coupe-t-on ou le refuse-t-on ? | on le refuse avec un message clair : rien ne se perd sans que la personne le sache | oui, 28 déc. 2026 | étape 1 |
+| 2 | Un téléphone pas encore à jour peut envoyer un champ que le serveur ne connaît plus. Que fait-on ? | pendant 30 jours, le champ est ignoré et noté, le reste est accepté ; ensuite l'envoi est refusé | oui, 30 jours au moins, 28 déc. 2026 | étape 2 |
+| 3 | Écrit-on ce contrôle nous-mêmes, ou ajoute-t-on une bibliothèque ? | nous-mêmes : un petit module sans dépendance nouvelle, que l'équipe lit en entier | oui, 28 déc. 2026 | étape 1 |
 
 ## 4. Solution
 
