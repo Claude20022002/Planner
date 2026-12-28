@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6) |
 | Chantier | MOB, avec COU |
 | Dossier de travail | `..\travaux-planner\mob-24-b-titre` |
-| Dernier commit | `c8ca1a453` (plan), puis cette fiche |
+| Dernier commit | `c8ca1a453` (plan), `97dfc8461` (fiche), puis le visa noté |
 
 ## Objectif de la session
 
@@ -37,14 +37,14 @@ Aucun code.
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lots B et C → plan court écrit, à viser
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lots B et C → titre et filtre `cours` visés le 28 déc., à coder au signal ; copie et lot C en attente du chef
 - Chantier MOB : lots B et C de MOB-24 à coder
 
 ## Reste à faire, dans l'ordre
 
-1. Visa de la coordination ; réponses du chef aux questions 8 à 10.
-2. Lot B, au signal de la coordination. Le titre et le filtre des projets ne dépendent d'aucune question ; la copie attend les questions 8 et 9.
-3. Lot C, après la fusion du lot 3 de COU-16, jamais en même temps que COU-15.
+1. Réponses du chef aux questions 8 à 10, à envoyer à la coordination.
+2. Lot B, au signal de la coordination, après les tests de #714 et #710 : titre et filtre d'abord ; la copie dans un commit à part, après les réponses 8 et 9.
+3. Lot C : refaire la liste des fichiers et demander le visa, après la fusion du lot 3 de COU-16, jamais en même temps que COU-15.
 
 ## Commandes pour le chef de projet
 
@@ -62,12 +62,12 @@ dans le dossier ..\travaux-planner\mob-24-b-titre.
 Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md, AGENTS.md,
 l'avenant du 28 déc. de docs/conception/application/mob-24-page-du-cours.md et cette fiche
 (docs/sessions/2026-12-28-feat-mob-24-b-titre.md).
-Fait : le plan court. Aucun code.
+Fait : le plan court ; titre et filtre visés par la coordination le 28 déc. Aucun code.
 Reste : le lot B (titre, filtre des projets, copie des sections), puis le lot C (saisie).
 Questions en attente : 8, 9 et 10, au chef ; elles ne bloquent ni le titre ni le filtre.
-Première action : te présenter à « Coordination Cursor pour Planner », demander le visa, les réponses
-et le signal de départ ; prendre main s'il a avancé ; recomparer les fichiers avec les PR ouvertes.
-Aucun node_modules dans ce dossier : rien n'y a été installé.
+Première action : te présenter à « Coordination Cursor pour Planner », lui donner les réponses du chef
+et demander le signal de départ ; prendre main s'il a avancé ; recomparer les fichiers avec les PR ouvertes.
+Aucun node_modules dans ce dossier : n'installe rien, la coordination dira quelle jonction prendre.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```

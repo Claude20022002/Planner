@@ -203,8 +203,8 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 | Branches | `feat/mob-24-b-titre`, puis `feat/mob-24-c-saisie` |
 | Taille | B : S ; C : M |
 | Migration | aucune |
-| **Visa du lot B** | en attente (coordination) ; la copie attend les questions 8 et 9 |
-| **Visa du lot C** | en attente (coordination) ; questions 8 à 10 au chef |
+| **Visa du lot B** | titre et filtre `cours` : visés par la coordination de Cursor le 28 déc. 2026, code à son signal. Copie : route acceptée dans ce lot, dans un commit à part, pas avant les réponses du chef aux questions 8 et 9 |
+| **Visa du lot C** | pas encore : après les réponses aux questions 8 à 10 et la fusion du lot 3 de COU-16 |
 
 ### Ce qui existe
 
@@ -260,13 +260,14 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 **Tests.**
 
 - Titre : chaque valeur admise, valeur hors liste, retrait, champ absent qui ne l'efface pas, compte qui n'est pas enseignant refusé. Il est absent des réponses quand le prof n'a rien choisi, même si `grade` est rempli. Il disparaît avec la fiche à l'anonymisation.
+- Confidentialité et coût : l'étudiant ne reçoit aucun nom ni titre d'un prof en plus de ceux qu'il lit déjà ; les titres d'une liste se lisent en une seule requête, quel que soit le nombre de profs.
 - Copie : groupe étranger refusé et rien d'écrit, y compris dans les groupes permis ; section créée, complétée, laissée telle quelle ; seconde copie sans doublon ; section masquée ou à venir toujours cachée à l'étudiant de l'autre groupe ; onze groupes refusés.
 - Projets : filtre exact, projet d'un autre étudiant toujours invisible, valeur invalide.
 - Suites à relancer : `ficheEnseignant`, `devoirsThemes`, `desactivation`, `routes.cours`, `espaceCoursNatif`, `mesCoursEmploiDuTemps`, `annoncesDuCours` et celles des projets de filière.
 
 ### Lot C, saisie par le prof
 
-Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers est à relire à ce moment-là.
+Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers ci-dessous sera refaite à ce moment-là : le lot 3 de COU-16 sort déjà l'ouverture d'un support de `useEspaceCours.js`, dans `useOuvrirSupport.js`.
 
 | Action | Site | Téléphone |
 |---|---|---|
