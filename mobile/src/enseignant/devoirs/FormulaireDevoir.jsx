@@ -1,5 +1,5 @@
-// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, thème facultatif (COU-16), date limite (jour et heure de l'école), règle de retard (COU-02) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
-import { useState } from 'react';
+// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, thème facultatif (COU-16), date limite (jour et heure de l'école), règle de retard (COU-02), points à vérifier facultatifs, repris du dernier devoir de la classe (COU-17) ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie.
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ChampTexte from '../../formulaire/ChampTexte';
@@ -11,7 +11,10 @@ import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
 import { annoncer } from '../../ui/annoncer';
 import { phraseRefus } from '../../refus/phrase';
 import { formaterPoids } from '../../apercu/signatures';
-import { chargerDevoirsClasse, creerDevoir, devoirsFermes } from './api';
+import { pointsSaisis } from '../../../../shared/devoirs/pointsAVerifier.js';
+import { POINTS_A_VERIFIER_ACTIFS } from '../../../../shared/fonctions.js';
+import { chargerDerniersPoints, chargerDevoirsClasse, creerDevoir, devoirsFermes, pointsFermes } from './api';
+import ChampsPoints from './ChampsPoints';
 import ChoixEcheance from './ChoixEcheance';
 import ChoixRegle from './ChoixRegle';
 import { ECHEANCE_VIDE, lireEcheance } from './regle';
@@ -20,7 +23,7 @@ import useEnvoiEnonce, { choisirEnonce } from './useEnvoiEnonce';
 const CONSIGNES_MAX = 5000;
 
 /** Réponse perdue : pas de statut (réseau, délai) ou erreur du serveur ; un 4xx est un refus sûr. */
-const reponsePerdue = (erreur) => !erreur?.statut || (erreur.statut >= 500 && !devoirsFermes(erreur)) || erreur.statut === 408;
+const reponsePerdue = (erreur) => !erreur?.statut || (erreur.statut >= 500 && !devoirsFermes(erreur) && !pointsFermes(erreur)) || erreur.statut === 408;
 
 /** Le devoir est peut-être parti : même titre et même échéance dans la liste de la classe. */
 const retrouver = async ({ idCours, idGroupe, titre, instant }) => {
@@ -37,10 +40,29 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
   const [suite, setSuite] = useState({ regle: 'accepter', fermeture: ECHEANCE_VIDE });
   const [enonce, setEnonce] = useState(null);
   const [theme, setTheme] = useState(null);
+  const [points, setPoints] = useState([]);
+  const [repris, setRepris] = useState(false);
+  const [avecPoints, setAvecPoints] = useState(POINTS_A_VERIFIER_ACTIFS);
+  const touches = useRef(false); // une saisie commencée ne se fait pas remplacer
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const { envoyer, pourcent, arreter } = useEnvoiEnonce();
+
+  useEffect(() => {
+    if (!POINTS_A_VERIFIER_ACTIFS) return undefined;
+    let ici = true;
+    chargerDerniersPoints(idCours, idGroupe).then(
+      (derniers) => {
+        if (!ici || touches.current || !derniers.length) return;
+        setPoints(derniers);
+        setRepris(true);
+      },
+      // Sans les anciens points, le formulaire sert quand même ; fermés sur le serveur, ils ne se proposent pas
+      (erreur) => { if (ici && pointsFermes(erreur)) setAvecPoints(false); }
+    );
+    return () => { ici = false; };
+  }, [idCours, idGroupe]);
 
   const verifier = () => {
     const manque = {};
@@ -61,12 +83,13 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
     setEnvoi(true);
     let devoir;
     try {
-      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, idSection: theme, dateLimite: instant, regle, fermeture });
+      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, idSection: theme, dateLimite: instant, regle, fermeture, points: avecPoints ? pointsSaisis(points) : [] });
     } catch (erreur) {
       if (reponsePerdue(erreur)) devoir = await retrouver({ idCours, idGroupe, titre: propre, instant });
       if (!devoir) {
         setEnvoi(false);
         if (devoirsFermes(erreur)) return setRefus(t('app.devoirsEnseignant.ferme'));
+        if (pointsFermes(erreur)) return setRefus(t('app.devoirsEnseignant.pointsRefuses'));
         return setRefus(reponsePerdue(erreur) ? t('app.devoirsEnseignant.nonConfirme') : phraseRefus(t, erreur, 'app.devoirsEnseignant.nonConfirme'));
       }
     }
@@ -112,6 +135,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
       ) : null}
       <ChoixEcheance libelle={t('app.devoirsEnseignant.dateLimite')} libelleHeure={t('app.devoirsEnseignant.heure')} valeur={limite} erreur={erreurs.date} onChanger={(v) => { setLimite(v); effacer('date'); }} />
       <ChoixRegle valeur={suite} erreur={erreurs.fermeture} onChanger={(v) => { setSuite(v); effacer('fermeture'); }} />
+      {avecPoints ? <ChampsPoints lignes={points} aide={t(repris ? 'app.devoirsEnseignant.pointsRepris' : 'app.devoirsEnseignant.pointsAide')} onChanger={(v) => { touches.current = true; setPoints(v); }} /> : null}
       <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.confirmation', { groupe: nomGroupe || '' })}</Text>
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
       <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
