@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "playwright test --config=playwright.parcours.config.cjs",
-    "test:unit": "node --import ./scripts/import-json-tests.mjs --import ./scripts/horloge-tests.mjs --test \"src/**/*.test.js\"",
+    "test:unit": "node --import ./scripts/import-json-tests.mjs --import ./scripts/horloge-tests.mjs --test \"src/**/*.test.js\" \"tests/parcours/*.test.mjs\"",
     "test:parcours": "playwright test --config=playwright.parcours.config.cjs",
     "test:premier-admin": "playwright test --config=playwright.premier-admin.config.cjs",
     "test:recette": "node tests/recette/lancer.mjs",
