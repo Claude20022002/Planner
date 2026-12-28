@@ -5,7 +5,7 @@
 | Module | [STA](../../plan/modules/STA-stages-alternance.md) · suite de [STA-05](sta-05-mon-stage.md) ; chantier STA **non ouvert** : accord du chef à demander (question 11) |
 | Branche | `etude/sta-05-etats-avancement`, depuis `origin/main` `c003fa528` : ce plan seul |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | en attente du chef. **Aucun code avant** : migration et données d'étudiants |
+| **Validé** | en attente du chef. **Aucun code avant**, sauf le lot D1 : il est le lot C, « Application », du [plan accepté le 18 déc.](sta-05-mon-stage.md) (question 6) ; il ne lui manque que l'accord de commencer (question 11) |
 
 **Mots du chef**, 28 déc. 2026 :
 
@@ -70,15 +70,16 @@ Réponse du chef aux questions 1 à 6, le 28 déc. : « Oui à tout ».
 | 2 | À quel rythme ? | l'encadrant choisit chaque semaine, toutes les deux semaines, chaque mois, ou sans date fixe ; l'étudiant peut toujours en envoyer un de plus | **oui** | — |
 | 3 | Que fait l'encadrant ? | il les voit par date, les marque comme lus et répond dans la conversation ; pas de note | **oui** | — |
 | 4 | Et si un état manque ? | il s'affiche en retard, l'étudiant reçoit un rappel ; le rapport final se dépose quand même | **oui** | — |
-| 5 | Qui peut les lire ? | l'étudiant, son encadrant, les personnes de l'école qui suivent déjà le stage ; pas le tuteur de l'entreprise | **oui** | — |
+| 5 | Qui peut les lire ? | l'étudiant, son encadrant, les personnes de l'école qui suivent déjà le stage ; pas le tuteur de l'entreprise | **oui**, à confirmer pour le responsable de la filière (voir sous le tableau) | lot D2 |
 | 6 | L'étudiant fait-il tout depuis son téléphone ? | oui : états d'avancement et conversation | **oui** | — |
-| 7 | Comment l'école fixe-t-elle la date limite du rapport et de la présentation ? | l'administration la fixe par année, pour toute l'école, une filière, ou une filière et un niveau ; la plus précise compte. L'encadrant peut donner une autre date à un étudiant, comme aujourd'hui | | lot D2 |
+| 7 | Comment l'école fixe-t-elle la date limite du rapport et de la présentation ? | l'administration la fixe par année, pour toute l'école, une filière, ou une filière et un niveau ; la plus précise compte. L'encadrant peut donner une autre date à un étudiant, comme aujourd'hui. L'école peut toujours **reculer** sa date ; elle ne peut l'**avancer** que vers une date à venir. Dans les deux cas, les étudiants concernés reçoivent la nouvelle date | | lot D2 |
 | 8 | Quel fichier peut accompagner un état ? | un PDF ou une photo, 5 Mo au plus. Le rapport et la présentation gardent leurs 20 Mo | | lot D2 |
 | 9 | Prévient-on par une notification ? | oui : l'encadrant quand un état arrive, et chacun quand l'autre lui écrit. Une seule notification tant qu'elle n'est pas lue, et jamais le contenu dedans | | lot D2 |
 | 10 | Si la date du rapport tombe avant la fin du stage, que deviennent la conversation et les états ? | ils restent ouverts jusqu'à 30 jours après la **fin du stage** au plus tôt. Aujourd'hui, ils pourraient se fermer pendant le stage. L'effacement reste 90 jours après la clôture | | lot D2 |
-| 11 | Ouvre-t-on ce travail maintenant ? | oui pour le lot D1, sans migration, dès la fusion de #714 et de #726 ; le reste quand un des chantiers ouverts se termine | | tout |
+| 11 | Commence-t-on ? | oui pour D1, déjà accepté le 18 déc. comme lot C : dès la fusion de #714 et de #726. Le reste après le « validé » de ce plan, quand un des chantiers ouverts se termine | | tout |
+| 12 | L'étudiant peut-il retirer un état envoyé par erreur ? | oui, tant que l'encadrant ne l'a pas marqué comme lu. Le texte et le fichier sont effacés, et la date redevient attendue. L'écran dit que l'école a pu le lire avant | | lot D2 |
 
-**Question 5, lue dans le code** : « les personnes de l'école qui suivent déjà le stage » sont celles du **suivi**, c'est-à-dire l'administration et le responsable de la filière. Elles liront donc les états d'avancement, sans gagner aucun accès à la conversation, au rapport ni à la présentation. L'étudiant le voit écrit avant d'envoyer.
+**Question 5, lue dans le code** : « les personnes de l'école qui suivent déjà le stage » sont celles du **suivi**, c'est-à-dire l'administration et le responsable de la filière. Elles liront donc les états d'avancement, sans gagner aucun accès à la conversation, au rapport ni à la présentation. L'étudiant le voit écrit avant d'envoyer. STA-05 écarte ce responsable des contenus privés du stage : le chef doit donc confirmer son « oui » en le sachant.
 
 ## 4. Solution
 
@@ -117,7 +118,9 @@ sequenceDiagram
 - Le **texte part d'abord**, le fichier ensuite : sur un réseau faible, l'encadrant a au moins le texte. Un fichier qui n'arrive pas se renvoie seul.
 - Une clé de répétition par envoi (`cle_client`, comme les messages) : un double appui ne crée qu'un état.
 - « Fait » et « À venir » sont obligatoires, « Difficultés » facultatif ; 2 000 caractères chacun, comme un message.
-- Un état envoyé ne se modifie pas et ne s'efface pas : on en envoie un autre. L'encadrant ne lit jamais un texte qui a changé dans son dos.
+- Un état envoyé ne se modifie pas : l'encadrant ne lit jamais un texte qui a changé dans son dos.
+- **Un envoi par erreur se retire** (question 12), tant que l'encadrant ne l'a pas marqué comme lu et que le stage n'est pas clos. Le texte et le fichier sont effacés de la base, la date redevient attendue, et sa notification ne mène plus à aucun texte. Lecture et retrait prennent le même verrou : le premier arrivé l'emporte. Un état lu ne se retire plus ; un état sur papier, noté par l'encadrant, non plus.
+- L'administration et le responsable de la filière ont pu lire l'état avant son retrait, et une sauvegarde le garde jusqu'à son remplacement. La confirmation dit : « Il sera effacé. Votre école a pu le lire avant. »
 - **Sans appareil** : l'encadrant note « reçu sur papier », avec la date.
 
 ### 4.3 La date limite de l'école
@@ -126,12 +129,20 @@ Trois sources, dans cet ordre : la date donnée par l'encadrant à cet étudiant
 
 - La fiche dit d'où vient la date : « Date de l'école » ou « Date donnée par votre encadrant ».
 - L'année est celle qui contient la fin du stage. Le **niveau est figé** sur la convention à sa signature, comme la filière l'est déjà : un passage en année supérieure ne change pas la date.
-- Une date de l'école ne se choisit pas dans le passé et **ne rouvre jamais un stage déjà clos**.
-- Avant d'enregistrer, l'administration lit combien de stages sont concernés.
+- L'école peut toujours **reculer** sa date. Elle ne peut l'**avancer** que vers une date à venir. Aucune des deux **ne rouvre un stage déjà clos** (§ 4.4).
+- Avant d'enregistrer, l'administration lit combien de stages sont concernés. Un étudiant dont la date vient de son encadrant n'est pas concerné.
+- Chaque étudiant dont la date change reçoit **une** notification : la nouvelle date, rien d'autre. Un second changement avant lecture remplace la première.
+- **Supprimer** une date de l'école remet la source suivante, avec les mêmes règles et la même notification.
 
 ### 4.4 Un seul calcul de la clôture
 
 Le calcul écrit trois fois devient une fonction, `calendrierStage`, dans `conservation.js` : dates effectives, clôture, effacement. Les remises, la conversation, les états et la purge la lisent. La clôture ne tombe jamais avant 30 jours après la fin du stage (question 10).
+
+**Un stage clos le reste.** Ce nouveau calcul, comme une date de l'école reculée, pourrait rouvrir un stage dont le contenu est peut-être déjà effacé. La clôture se **fige** donc : une colonne, `cloture_figee_le`, sur la convention. Remplie, elle remplace le calcul, et l'effacement tombe 90 jours après elle : il ne recule pas. Elle s'écrit à trois moments, et ne se réécrit jamais :
+
+1. **par la migration**, avec le calcul d'aujourd'hui, pour chaque stage déjà clos ce jour-là ;
+2. par la tâche de chaque jour, dès qu'un stage est clos ;
+3. avant tout changement d'une date de l'école, dans la même transaction, pour les stages concernés déjà clos.
 
 ### 4.5 Les écrans
 
@@ -153,8 +164,8 @@ Les bulles de #714 disent « encadrant à droite ». Elles diront « **moi** à 
 
 | Lot | Contenu | Migration | Attend |
 |---|---|---|---|
-| **D1** | Téléphone de l'étudiant : conversation, dates limites, dépôt du rapport et de la présentation. Le serveur sait déjà tout faire | non | #714, #726 |
-| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **oui** | questions 7 à 10 |
+| **D1** (lot C du 18 déc.) | Téléphone de l'étudiant : conversation, dates limites, dépôt du rapport et de la présentation. Le serveur sait déjà tout faire | non | #714, #726 |
+| **D2** | Serveur : états, rythme, dates de l'école, clôture unique, notifications et rappels | **oui** | « validé » du plan ; questions 5, 7 à 10 et 12 |
 | **D3** | Téléphone : états d'avancement, étudiant et encadrant | non | D1, D2 |
 | **D4** | Site : états, rythme, dates limites de l'école | non | D2 |
 
@@ -184,6 +195,7 @@ Les bulles de #714 disent « encadrant à droite ». Elles diront « **moi** à 
 | `GET /avancements` | ceux du suivi | dates attendues, états, rythme, capacités |
 | `POST /avancements` | l'étudiant | `{ fait, a_venir, difficultes, cle_client }` → 201 |
 | `PUT` et `GET /avancements/:etat/fichier` | l'étudiant dépose ; ceux du suivi lisent | corps brut, une seule fois par état ; lecture avec poids et reprise |
+| `DELETE /avancements/:etat` | l'étudiant | retire un état non lu ; 409 s'il est lu ou si le stage est clos |
 | `PUT /avancements/:etat/lu` | l'encadrant | rejouable sans effet |
 | `PUT /avancements/papier` | l'encadrant | `{ periode_le, remis_le }` |
 | `PATCH /avancements/rythme` | l'encadrant | `{ rythme, premiere_le }` |
@@ -192,16 +204,16 @@ Et `GET`, `PUT` et `DELETE /api/stages/dates-limites`, pour l'administration.
 
 ## 6. Données et migration
 
-Une migration, **numéro à réserver** par la coordination. Elle ajoute sans rien transformer.
+Une migration, **numéro à réserver** par la coordination. Elle ajoute, sans modifier les données existantes.
 
 | Table | Colonnes |
 |---|---|
 | `EtatsAvancementStage` (nouvelle) | `id_etat` ; `id_convention` (suppression en cascade) ; `periode_le` (date attendue, vide pour un envoi « en plus ») ; `canal` (`numerique`, `papier`) ; `fait`, `a_venir`, `difficultes` (vides pour le papier) ; `remis_le` (papier) ; `cle_client` ; `envoye_le` ; `lu_le` ; nom, type, taille et empreinte du fichier. Uniques : `(id_convention, cle_client)` et `(id_convention, periode_le)` |
 | `FichiersEtatAvancement` (nouvelle) | `id_etat`, `contenu` : dans la base de l'école, comme les remises |
 | `EcheancesStage` (nouvelle) | année, filière (vide : toute l'école), niveau (vide : tous), `type`, `echeance_le`, `posee_le`, `id_auteur`. MySQL accepte plusieurs lignes vides dans une clé unique : une colonne calculée porte l'unicité |
-| `ConventionsStage` (complétée) | `rythme_avancement` (`semaine`, `deux_semaines`, `mois`, vide), `premier_avancement_le`, `niveau` |
+| `ConventionsStage` (complétée) | `rythme_avancement` (`semaine`, `deux_semaines`, `mois`, vide), `premier_avancement_le`, `niveau`, `cloture_figee_le` |
 
-**Base qui a déjà des données** : les conventions signées restent « sans date fixe », sans date d'école ; rien ne passe en retard le jour de la mise en service. Leur `niveau` est repris du compte de l'étudiant. Une convention signée reste figée : comme l'encadrant et le lien du tuteur, le rythme est du suivi, pas du contrat.
+**Base qui a déjà des données** : les conventions signées restent « sans date fixe », sans date d'école ; rien ne passe en retard le jour de la mise en service. Leur `niveau` est repris du compte de l'étudiant. Les stages déjà clos reçoivent leur `cloture_figee_le` (§ 4.4) ; un stage encore ouvert la garde vide. Une convention signée reste figée : comme l'encadrant et le lien du tuteur, le rythme est du suivi, pas du contrat.
 
 **Taille** : à 5 Mo par état et un état par semaine, un stage de six mois peut peser 130 Mo dans la base et dans chaque sauvegarde, si chaque état porte un fichier au maximum. C'est la raison des 5 Mo de la question 8. À mesurer avant l'ouverture.
 
@@ -242,11 +254,12 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ; « encadran
 
 - **Dates** (`shared/avancementStage.js`) : chaque rythme ; 31 janvier puis février ; première et dernière date ; rythme changé en cours de stage ; date d'un envoi dans chacun des quatre cas du § 4.1 ; changement de jour au fuseau de l'école.
 - **États** : envoi, double envoi l'un après l'autre et en même temps ; texte vide ou trop long ; fichier refusé (type, contenu, taille) ; papier ; « lu » rejoué ; stage non signé, clos, effacé.
+- **Retrait** : texte et fichier absents de la base, date de nouveau attendue, nouvel envoi possible ; refusé après lecture, après clôture, par un autre compte ; retrait et lecture en même temps, un seul réussit.
 - **Droits** : étudiant, autre étudiant, encadrant, ancien encadrant, autre enseignant, responsable de la filière et d'une autre, administration, tuteur ; deux écoles aux mêmes identifiants. Le responsable de filière lit les états et reçoit toujours 404 sur la conversation et les remises.
-- **Dates de l'école** : ordre des trois sources ; filière et niveau contre filière seule ; étudiant passé au niveau suivant ; date passée refusée ; stage clos non rouvert.
-- **Clôture** : dates limites avant la fin du stage, la conversation reste ouverte ; les quatre lecteurs du calcul donnent la même date ; purge rejouable, états et fichiers compris.
+- **Dates de l'école** : ordre des trois sources ; filière et niveau contre filière seule ; étudiant passé au niveau suivant ; date passée refusée ; reculée, avancée, supprimée ; une seule notification, aucune à qui tient sa date de son encadrant ; stage clos non rouvert.
+- **Clôture** : dates limites avant la fin du stage, la conversation reste ouverte ; les quatre lecteurs du calcul donnent la même date ; purge rejouable, états et fichiers compris. **Stage clos avant la mise en service, dont le nouveau calcul donnerait une clôture à venir** : il reste clos, sa date d'effacement est la même avant et après, un envoi est refusé (409).
 - **Rappels** : un seul par date ; aucun avant la date, après réception, sans date fixe, après la fin du stage ; ni texte ni nom dans la notification.
-- **Migration** : base peuplée, aller et retour.
+- **Migration** : base peuplée (stage ouvert, clos, déjà effacé), aller et retour ; clôture figée pour les seuls stages clos.
 - **Téléphone** : « moi » en couleur et de mon côté pour les deux comptes ; coche seulement après la réponse ; saisie gardée après un échec ; de droite à gauche.
 - **Parcours du site** : rythme, envoi, lecture, réponse ; date de l'école, puis date donnée par l'encadrant.
 
@@ -254,8 +267,8 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ; « encadran
 
 ## 9. Étapes de livraison
 
-1. Relecture par la coordination, puis réponses du chef aux questions 7 à 11 et son « validé ».
-2. **D1**, une PR : ce que le chef verra le plus vite, sans migration.
+1. Relecture par la coordination, puis réponses du chef aux questions 7 à 12, sa confirmation de la question 5 et son « validé ».
+2. **D1**, une PR, dès l'accord de commencer : ce que le chef verra le plus vite, sans migration.
 3. **D2**, une PR : numéro de migration réservé, recette sur une base peuplée de données fictives. Fusion par le chef.
 4. **D3**, puis **D4**, une PR chacune.
 
@@ -263,7 +276,7 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ; « encadran
 
 | Risque | Parade |
 |---|---|
-| le calcul de la clôture change ce qui s'efface | il ne fait que retarder l'effacement ; test sur les conventions existantes avant et après |
+| le calcul de la clôture change ce qui s'efface | les stages clos gardent leur clôture, figée par la migration ; pour les autres, l'effacement ne peut que tomber plus tard ; test avant et après sur une base peuplée |
 | l'étudiant se confie en croyant n'écrire qu'à son encadrant | « Lu par votre encadrant et l'école » au-dessus du champ |
 | trop de rappels | un par date manquée ; aucun si l'encadrant n'a pas choisi de rythme |
 | conflit avec #714 (bulles déplacées) | D1 part après sa fusion |

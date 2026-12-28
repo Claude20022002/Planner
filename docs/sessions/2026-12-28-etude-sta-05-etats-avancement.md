@@ -20,6 +20,8 @@
 - Le plan, en quatre lots. Le premier (téléphone de l'étudiant) ne demande aucune migration.
 - La ligne STA-05 du fichier du module.
 
+- Cinq corrections après la relecture de la coordination : D1 est le lot C déjà accepté, clôture figée des stages clos, retrait d'un état non lu (question 12), question 5 à confirmer, date de l'école déplacée.
+
 ## Vérifié
 
 Lecture du code seulement : `services/stages/`, routes, modèles, écrans du site et du téléphone. Aucun test lancé, aucun code écrit.
@@ -29,7 +31,8 @@ Lecture du code seulement : `services/stages/`, routes, modèles, écrans du sit
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 6 | contenu, rythme, retour, retard, lecteurs, téléphone | oui à tout, chef, 28 déc. | closes |
-| 7 à 11 | date de l'école, fichier, notifications, clôture, ouverture du travail | | au chef, après relecture |
+| 5 | le responsable de la filière lit-il aussi les états ? | à confirmer | au chef |
+| 7 à 12 | date de l'école, fichier, notifications, clôture, ouverture du travail, retrait | | au chef |
 
 ## État laissé
 
@@ -38,7 +41,7 @@ Lecture du code seulement : `services/stages/`, routes, modèles, écrans du sit
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination, puis réponses 7 à 11 et « validé » du chef.
+1. Réponses 7 à 12, confirmation de la 5 et « validé » du chef. Le numéro de migration se demande ensuite.
 2. Lot D1, après la fusion de #714 et de #726.
 
 ## Commandes pour le chef de projet
@@ -54,7 +57,8 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 docs/conception/stages/sta-05-lot-d-avancement.md et cette fiche
 (docs/sessions/2026-12-28-etude-sta-05-etats-avancement.md).
 Fait : le plan ; réponses 1 à 6 du chef.
-Reste : réponses 7 à 11 et « validé » du chef, puis le lot D1.
+Reste : réponses 7 à 12, confirmation de la question 5 et « validé » du chef. Le lot D1 est déjà conçu
+(lot C du 18 déc.) : il n'attend que l'accord de commencer, #714 et #726.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
