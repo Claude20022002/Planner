@@ -9,7 +9,7 @@ import { remplir } from '../etudes/textes';
 import { heure, jour } from '../quand';
 import Appui from '../ui/Appui';
 import Groupe from '../ui/Groupe';
-import { aUneFiche, nomDe } from './ficheCours';
+import { nomDe } from './ficheCours';
 import LigneCours, { Rond } from './LigneCours';
 import { EchecSupport, iconeSupport, LigneDevoir } from './lignesTravail';
 import Partie from './Partie';
@@ -47,7 +47,7 @@ export default function OngletFlux({ cours, prochaine, enseignants, sondages, do
       <Groupe classe="mx-4 mt-4">
         {prochaine ? <LigneSeance key="seance" prochaine={prochaine} tx={tx.prochaine} langue={langue} onPress={prochaine.seance ? () => ouvrir.seance(prochaine.seance) : undefined} /> : null}
         {enseignants.map((e) => (
-          <LigneCours key={`prof-${e.id_user}`} tete={<PhotoEnseignant enseignant={e} taille={TETE_PHOTO} />} titre={nomDe(e)} details={[tx.aPropos.titre]} aide={tx.aPropos.voirFiche} onPress={aUneFiche(e) ? () => ouvrir.enseignant(e) : undefined} />
+          <LigneCours key={`prof-${e.id_user}`} tete={<PhotoEnseignant enseignant={e} taille={TETE_PHOTO} />} titre={nomDe(e)} details={[tx.aPropos.titre]} aide={tx.aPropos.voirFiche} onPress={() => ouvrir.enseignant(e)} />
         ))}
       </Groupe>
       {classesAvecQuestions(cours).length ? <PartieQuestions cours={cours} tx={tx} onOuvrir={ouvrir.questions} /> : null}

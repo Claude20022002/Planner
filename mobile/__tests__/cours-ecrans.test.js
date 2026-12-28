@@ -228,13 +228,13 @@ describe('Page d\'un cours', () => {
     expect(texteEcrit(rendu)).toMatch(/Ce support n’est plus disponible/);
   });
 
-  test('un cours encore vide : une seule phrase, aucune partie vide ; un enseignant sans fiche ne s\'ouvre pas', async () => {
+  test('un cours encore vide : une seule phrase, aucune partie vide', async () => {
     parametres.classe = '2';
     poserPage({ espaces: [], documents: [], enseignants: [{ id_user: 9, prenom: 'Karim', nom: 'Benali' }] });
     const rendu = await monter(PageDuCours);
     expect(entetes(rendu)).toEqual(['Mes cours', 'Bases de données']);
     expect(texteEcrit(rendu)).toMatch(/Votre prof n’a encore rien publié dans ce cours\./);
-    expect(parRole(rendu, 'button').map((b) => b.props.accessibilityLabel)).toEqual(['Retour']);
+    expect(parRole(rendu, 'button').map((b) => b.props.accessibilityLabel)).toEqual(['Retour', 'Karim Benali, Votre prof']);
     await travaux(rendu);
     expect(texteEcrit(rendu)).toMatch(/Votre prof n’a encore rien publié dans ce cours\./);
   });
@@ -289,5 +289,23 @@ describe('Fiche ouverte depuis le cours', () => {
     expect(parEtiquette(rendu, 'Bureau, B214')).toHaveLength(1);
     parametres.id = '99';
     expect(texteEcrit(await monter(Fiche))).toMatch(/Cette fiche n’est plus disponible/);
+  });
+
+  test('un prof sans fiche : sa ligne s\'ouvre et la fiche le dit (essai du chef, 28 déc.)', async () => {
+    parametres.classe = '2';
+    poserPage({ espaces: [], documents: [], enseignants: [{ id_user: 9, prenom: 'Karim', nom: 'Benali' }] });
+    await toucher(await monter(PageDuCours), /^Karim Benali/);
+    const { pathname, params } = routeur.push.mock.lastCall[0];
+    expect(pathname).toBe('/cours/enseignant/[id]');
+    Object.assign(parametres, params);
+    expect(texteEcrit(await monter(Fiche))).toMatch(/Karim Benali n’a pas encore rempli sa fiche/);
+  });
+
+  test('profs non lus : la fiche propose de réessayer, sans dire qu\'elle n\'existe plus', async () => {
+    Object.assign(parametres, { classe: '2', id: '8' });
+    poserPage({ espaces: [], documents: [], enseignants: [], partiel: true });
+    const texte = texteEcrit(await monter(Fiche));
+    expect(texte).toMatch(/Une partie de ce cours n’a pas pu s’afficher.*Réessayer/);
+    expect(texte).not.toMatch(/plus disponible/);
   });
 });

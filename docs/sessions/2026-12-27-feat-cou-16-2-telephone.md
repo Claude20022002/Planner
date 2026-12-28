@@ -25,6 +25,12 @@
 - Les devoirs ont une seule copie sur le téléphone, sans la consigne. L'école ferme la fonction : la copie s'efface.
 - Une lecture qui échoue (annonces, devoirs, projets, séances, enseignants) garde sa dernière copie ; l'écran le dit et propose de réessayer. Avant, elle passait pour vide.
 
+## Remarque du chef après son essai (28 déc.)
+
+- « Votre prof » s'ouvre toujours. Avant, la ligne d'un prof sans fiche ne réagissait pas ; la fiche dit maintenant qu'elle n'est pas encore remplie.
+- Si les profs n'ont pas pu être lus, la fiche propose de réessayer au lieu de dire qu'elle n'existe plus.
+- Trois tests échouent sans la correction, passent avec.
+
 ## Écarts et choix à connaître
 
 - **Couleur d'un cours** : d'après son code, et non son identifiant, pour garder celle de l'emploi du temps. Plan corrigé (§ 4.1).
