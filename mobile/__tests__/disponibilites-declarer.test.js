@@ -1,4 +1,5 @@
 // Rôle : l'écran « Déclarer ses disponibilités » (MOB-23) : plusieurs jours en un envoi, total sur le bouton, créneaux marqués après l'envoi, saisie gardée après un échec, un seul envoi au double appui.
+import { AccessibilityInfo } from 'react-native';
 import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const session = { utilisateur: { id_user: 7, statut: 'vacataire' }, role: 'enseignant' };
@@ -10,6 +11,7 @@ const { act, monter } = doublerEcrans(jest, { routeur });
 
 const client = require('../src/api/client');
 const Ecran = require('../src/app/service/disponibilite').default;
+const EnvoiReussi = require('../src/ui/EnvoiReussi').default;
 const { fr } = require('../src/enseignant/service/textes');
 const { deA } = require('../src/quand');
 
@@ -110,4 +112,23 @@ test('un créneau que le serveur dit contraire n’est pas marqué comme enregis
   await appuyer(rendu, fr.enregistrerCreneaux(1));
   expect(texteEcrit(rendu)).toContain(fr.bilan(0, 0, 1));
   expect(etat(rendu, HUIT('lundi'))).toEqual({ checked: false, disabled: false });
+});
+
+test.each([
+  ['enregistré', { creees: 1, deja: 0, contraires: [] }, 1],
+  ['déjà déclaré', { creees: 0, deja: 1, contraires: [] }, 0],
+  ['déclaré autrement', { creees: 0, deja: 0, contraires: [1] }, 0],
+])('%s : la phrase est lue une fois, avec la coche seulement si un créneau est ajouté', async (_nom, bilan, coches) => {
+  const annonce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+  annonce.mockClear(); // les tests d'avant ont annoncé les mêmes phrases
+  reponse = () => Promise.resolve(bilan);
+  const rendu = await monter(Ecran);
+  await appuyer(rendu, fr.jours.lundi);
+  await appuyer(rendu, HUIT('lundi'));
+  await appuyer(rendu, fr.enregistrerCreneaux(1));
+  const phrase = fr.bilan(bilan.creees, bilan.deja, bilan.contraires.length);
+  expect(texteEcrit(rendu)).toContain(phrase);
+  expect(rendu.root.findByType(EnvoiReussi).findAll((n) => n.type === 'icone-check')).toHaveLength(coches);
+  expect(annonce.mock.calls.filter(([dit]) => dit === phrase)).toHaveLength(1);
+  annonce.mockRestore();
 });
