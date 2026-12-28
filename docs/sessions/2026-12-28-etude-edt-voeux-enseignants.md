@@ -28,6 +28,7 @@ Lecture du code et des tests seulement. Aucun calcul, aucun test lancé. Le déf
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 5 | vœu daté, préféré, à éviter, message, moment | oui à tout, chef, 28 déc. | closes |
+| 6 | vacataire disponible sur une partie de la période | | au chef |
 
 ## État laissé
 
