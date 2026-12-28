@@ -106,6 +106,35 @@ sequenceDiagram
 - **Envoi** : hors connexion, rien ne part. Après une réponse perdue, le texte reste et la même `cle_client` repart ; le serveur rend alors le même message.
 - **Fichier** : bouton présent si `capacites.telecharger` et `remise.fichier`. L'identité locale porte la version de la remise : un rapport remplacé n'ouvre pas l'ancien. Le PDF se lit dans l'application ; le PPTX passe par « Ouvrir avec… », comme les autres PPTX.
 
+### Avenant du 28 déc. : une vraie conversation, et « Déposé » après un dépôt
+
+Demande du chef après son essai sur iPhone, le 28 décembre, rapportée par la session des recettes : « Pour le stage, il faut faire en sorte que les échange paraissent vraiment comme des messages messenger et une fois un rapport ou présentation déposer (avec une deadline prévue par l'établissement pour les dépôts de rapports de stage et présentation) la bulle à rendre devient remis ou déposer. » Visé par la coordination de Cursor le même jour : téléphone seul, sans changement du serveur.
+
+**La conversation** (`FilStage.jsx`, `BulleMessage.jsx`, `fil.js`, `EcrireMessage.jsx`)
+
+- Le référent d'un côté, dans la couleur d'action ; l'étudiant en face, sur la couleur des cartes. Une bulle prend 82 % de la largeur au plus. Les côtés sont le début et la fin de la ligne : l'écran se retourne en arabe.
+- Un séparateur par jour. Les messages du même auteur envoyés à cinq minutes d'écart au plus forment un groupe ; l'heure s'écrit en petit sous le dernier.
+- Le lecteur d'écran lit d'un seul tenant l'auteur, la date avec l'heure, et le texte, pour chaque message.
+- Le dernier message est visible à l'ouverture, quand le clavier s'ouvre et après un envoi. Qui a remonté le fil n'est pas ramené en bas, sauf s'il envoie. « Messages précédents » ajoute au-dessus sans déplacer ceux qu'on lit.
+- Le champ et un bouton rond « Envoyer à l'étudiant » restent en bas, au-dessus du clavier. Le champ grandit avec le texte, puis défile. Le compteur ne paraît que dans les 200 derniers caractères.
+- Les conditions du visa ne changent pas : « Message envoyé à l'étudiant. », texte gardé et même clé après une réponse perdue.
+
+**Les remises** (`RemisesStage.jsx`)
+
+| Remise | Pastille | Dates écrites |
+|---|---|---|
+| attendue | « À rendre », ou « En retard » après l'échéance | « À rendre pour le … » |
+| déposée en ligne | « Déposé », ou « Déposé en retard » | « Déposé le … » |
+| remise sur papier | « Remis », ou « Remis en retard » | « Remis sur papier le … » |
+
+Ces mots s'accordent : « Déposé » et « Remis » pour un rapport, « Déposée » et « Remise » pour une présentation.
+
+**Limite connue.** Le serveur dit le rôle de l'auteur, pas son nom. Si le référent a changé, les messages de l'ancien sont du même côté que ceux du nouveau ; le lecteur d'écran dit « Référent de l'école » pour les deux.
+
+**Hors de ce lot**, questions au chef : la date limite fixée par l'établissement, le dépôt et les échanges depuis le téléphone de l'étudiant.
+
+Tests : `stages-encadres-conversation.test.js` (côté de chaque auteur, regroupement, jours, bas de page, lecture d'écran, pastille avant et après dépôt, papier et en ligne, retard).
+
 ## 5. Fichiers
 
 | Fichier | Créé / modifié | Rôle | Taille visée |

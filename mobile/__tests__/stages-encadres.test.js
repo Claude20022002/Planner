@@ -128,7 +128,7 @@ describe('la fiche', () => {
   test('montre l’étudiant, l’entreprise, les dates, les remises, les trois jalons et la présence', async () => {
     const rendu = await ouvrirFiche();
     const lu = texteEcrit(rendu).replace(/\u00a0/g, ' ');
-    for (const attendu of ['Étudiante Un', 'Stage chez Atelier fictif', 'Du 1er oct. 2026 au 31 déc. 2026', 'Rendu', 'À rendre', 'Déposé le 20 déc. 2026', 'Lire le rapport (1,0 Mo)', 'Démarrage', 'Mi-parcours', 'Bilan', 'Justifié', '87,5 % de présence']) expect(lu).toContain(attendu);
+    for (const attendu of ['Étudiante Un', 'Stage chez Atelier fictif', 'Du 1er oct. 2026 au 31 déc. 2026', 'Déposé', 'À rendre', 'Déposé le 20 déc. 2026', 'Lire le rapport (1,0 Mo)', 'Démarrage', 'Mi-parcours', 'Bilan', 'Justifié', '87,5 % de présence']) expect(lu).toContain(attendu);
     await appuyer(rendu, TX.lire.rapport.replace('{{poids}}', '1,0 Mo'));
     expect(routeur.push).toHaveBeenLastCalledWith({ pathname: '/apercu', params: { source: 'stage-remise', id: '9', rang: 'rapport-3', titre: 'rapport.pdf', nom: 'rapport.pdf', mime: 'application/pdf', taille: '1048576' } });
     await appuyer(rendu, TX.commenterQuoi.rapport);
@@ -142,8 +142,9 @@ describe('la fiche', () => {
       { ...REMISES[1], etat: 'rendu', canal: 'papier', version: 1, confirme_le: '2026-12-22T10:00:00Z', remis_le: '2026-12-21' },
     ] });
     const lu = texteEcrit(await ouvrirFiche());
-    expect(lu).toContain(TX.etats.rendu_en_retard);
-    expect(lu).toContain('Remis sur papier le 21 déc. 2026');
+    expect(lu).toContain(TX.recus.rapport.depose_en_retard);
+    expect(lu).toContain(TX.recus.presentation.remis);
+    expect(lu).toContain('Remise sur papier le 21 déc. 2026');
   });
 
   test('stage non confié (404) : la phrase, rien de l’étudiant, aucun autre appel, et ses copies partent', async () => {

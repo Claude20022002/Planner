@@ -1,4 +1,4 @@
-// Rôle : les deux remises d'un stage pour le référent (MOB-23, lot 3) : échéance, état en mot, reçu, lecture dans l'aperçu avec le poids écrit sur le bouton, et « Commenter », qui ouvre le fil avec l'étudiant.
+// Rôle : les deux remises d'un stage pour le référent (MOB-23, lot 3) : échéance tant qu'elle est attendue, état en mot, reçu, lecture dans l'aperçu avec le poids écrit sur le bouton, et « Commenter », qui ouvre le fil avec l'étudiant.
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +18,11 @@ function Bouton({ libelle, lu = libelle, onPress }) {
   );
 }
 
-/** « En retard » vaut pour une remise attendue et pour une remise reçue après l'échéance : deux phrases ici. */
-const etatDe = (r) => (r.etat === 'en_retard' && r.deposee ? 'rendu_en_retard' : r.etat);
+/**
+ * Clé du texte de l'état. Avant le dépôt, l'état du serveur. Après, ce qui s'est passé, accordé avec la remise : « Déposé » en ligne, « Remis » sur papier. Le serveur dit
+ * « en_retard » pour une remise attendue comme pour une remise reçue après l'échéance.
+ */
+const etatDe = (r) => (r.deposee ? `recus.${r.type}.${r.canal === 'papier' ? 'remis' : 'depose'}${r.etat === 'en_retard' ? '_en_retard' : ''}` : `etats.${r.etat}`);
 
 export default function RemisesStage({ fiche }) {
   const { t, i18n } = useTranslation();
@@ -34,10 +37,10 @@ export default function RemisesStage({ fiche }) {
       {fiche.remises.map((r) => (
         <View key={r.type} className="gap-2 rounded-petit bg-cellule p-4">
           <Text className="font-demi text-base text-lettre">{tx(`types.${r.type}`)}</Text>
-          <PastilleStatut>{tx(`etats.${etatDe(r)}`)}</PastilleStatut>
-          {r.echeance ? <Text className="font-texte text-sm text-lettre-attenuee">{tx('echeance', { date: date(r.echeance) })}</Text> : null}
-          {r.canal === 'papier' && r.remise ? <Text className="font-texte text-sm text-lettre-attenuee">{tx('papier', { date: date(r.remise) })}</Text> : null}
-          {r.canal === 'numerique' && r.deposee ? <Text className="font-texte text-sm text-lettre-attenuee">{tx('deposee', { date: date(r.deposee) })}</Text> : null}
+          <PastilleStatut>{tx(etatDe(r))}</PastilleStatut>
+          {r.echeance && !r.deposee ? <Text className="font-texte text-sm text-lettre-attenuee">{tx('echeance', { date: date(r.echeance) })}</Text> : null}
+          {r.canal === 'papier' && r.remise ? <Text className="font-texte text-sm text-lettre-attenuee">{tx(`papier.${r.type}`, { date: date(r.remise) })}</Text> : null}
+          {r.canal === 'numerique' && r.deposee ? <Text className="font-texte text-sm text-lettre-attenuee">{tx(`deposee.${r.type}`, { date: date(r.deposee) })}</Text> : null}
           {r.fichier && fiche.peut.telecharger ? (
             <Bouton libelle={tx(`lire.${r.type}`, { poids: formaterPoids(r.fichier.taille) })} onPress={() => router.push(routeApercuRemise(fiche.id, r))} />
           ) : null}

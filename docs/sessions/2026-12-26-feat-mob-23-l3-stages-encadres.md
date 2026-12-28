@@ -27,6 +27,10 @@ L'enseignant référent retrouve sur le téléphone les stages qu'il encadre, li
   - Un `git merge` direct donnait 37 conflits, presque tous faux. La réunion part de `git merge-tree` avec la base `632fa5569` (l'ancienne tête du dessous) : il reste un vrai conflit, `mobile/src/i18n.js`, où les textes `remise` de `main` et `stagesEncadres` du lot sont gardés.
   - « Mon travail » : service, stages, documents.
   - Le code et les tests du lot sont les mêmes que dans la branche de l'essai iPhone (`d8c82d2b4`).
+- 28 déc., retouches demandées par le chef (avenant du plan, visé par la coordination) :
+  - les échanges se lisent comme une conversation, avec le champ en bas : `BulleMessage.jsx` et `fil.js` créés, `FilStage.jsx` et `EcrireMessage.jsx` repris ;
+  - une remise reçue dit « Déposé » ou « Remis » (« Déposée », « Remise » pour une présentation), avec « en retard » s'il le faut, et perd « À rendre pour le … ». **Supposition** : le chef a vu la ligne « À rendre pour le … » rester sous un dépôt fait ; ses mots ne le disent pas exactement ;
+  - hors de ce lot, questions au chef par la coordination : la date limite fixée par l'établissement, le dépôt et les échanges depuis le téléphone de l'étudiant.
 
 Deux écarts de forme avec le plan :
 - le champ d'envoi a son propre fichier, `EcrireMessage.jsx` ;
@@ -49,6 +53,7 @@ Les cinq conditions du visa :
 - 27 déc., sur la tête fusionnée `8f20fb131`, en `--runInBand` : 13 suites, 98 tests verts (stages, rubriques, feuille Applications, les sept suites de règles d'interface). Avant la seconde fusion, qui ne touche pas l'aperçu : `onglets`, `apercu`, `projets-rendu-apercu` et `devoirs-copie-apercu` verts.
 - Le branchement est tenu par les tests : retirés en même temps, les lignes de l'aperçu et la fusion des textes français font échouer 19 tests, dont les deux de l'écran d'aperçu. Les tests du lot ne posent plus eux-mêmes leurs textes.
 - 28 déc., sur la réunion avec `c003fa528` : suite mobile complète en trois parts (`--maxWorkers=1 --shard=n/3`), 223 suites et 1 824 tests verts (677, 578 et 569). ESLint sur `mobile/src` : 0 erreur, 3 avertissements dans `i18n.js` sur des lignes que le lot ne change pas. `verifier-neutre.mjs` sans erreur.
+- 28 déc., sur les deux retouches : tests ciblés en un seul processus (stages encadrés, rubriques de l'enseignant et règles d'interface), 14 suites et 109 tests verts. ESLint sur `mobile/src` : 0 erreur, les 3 mêmes avertissements dans `i18n.js`. Les fichiers de tests ne sont pas dans ce contrôle : la configuration ESLint du téléphone ne déclare pas les mots de Jest (`test`, `expect`), et ne signale rien d'autre sur les deux du lot. `verifier-neutre.mjs` sans erreur. La suite entière n'a pas été relancée après les retouches : la CI la fait.
 - **Pas vérifié** : l'émulateur, un vrai téléphone, un vrai serveur. L'aperçu n'est vérifié que par des tests d'écran, avec un moteur de téléchargement simulé.
 
 ## Questions
@@ -60,14 +65,14 @@ Les cinq conditions du visa :
 ## État laissé
 
 - MOB-23 lot 3 → codée, à jour sur `main` ; relecture de la coordination, CI et recette attendues.
-- Le chef a ce lot dans son essai iPhone. Sa remarque éventuelle est attendue : la PR reste en brouillon d'ici là.
+- Le chef a essayé ce lot sur son iPhone et a demandé deux retouches, faites le 28 déc. (voir « Fait »). Il doit revoir le résultat : la PR reste en brouillon d'ici là.
 - `mobile/node_modules` est une **jonction** vers `mob-03-image-lancement-court`. La retirer (`cmd /c rmdir`) avant `git worktree remove`.
 
 ## Reste à faire, dans l'ordre
 
 1. Relecture par la coordination, qui pousse ; corriger ce que la CI signale.
-2. Réponse du chef après son essai iPhone.
-3. Recette à l'émulateur, au signal de la coordination et sous le verrou. Noter ici les données créées et la façon de les retirer.
+2. Le chef revoit les deux retouches sur son iPhone (la coordination les réunit dans son essai).
+3. Recette à l'émulateur, au signal de la coordination et sous le verrou. **Premier point, sur Android** : clavier ouvert, la barre d'écriture reste-t-elle au-dessus ? `KeyboardAvoidingView` n'y fait rien ; tout dépend du redimensionnement de la fenêtre. Noter ici les données créées et la façon de les retirer.
 
 ## Commandes pour le chef de projet
 
@@ -86,7 +91,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/application/mob-23-l3-stages-encadres.md (visée, cinq conditions)
 et cette fiche (docs/sessions/2026-12-26-feat-mob-23-l3-stages-encadres.md).
 Fait : enseignant/stages/, les trois écrans et leurs tests, tuile, textes et aperçu branchés (664b3d7e3), main réunie le 28 déc. (PR #714, brouillon).
-Reste : corrections de la CI et de la relecture, remarque du chef après son essai iPhone, puis la recette à l'émulateur au signal de la coordination.
+Reste : corrections de la CI et de la relecture, avis du chef sur les deux retouches du 28 déc., puis la recette à l'émulateur au signal de la coordination.
 Questions en attente : aucune pour ce lot.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ; Jest ciblé en --runInBand,
 une commande à la fois, jamais pendant une recette à l'émulateur ; fiche à jour en fin de session,
