@@ -9,7 +9,7 @@
 | Identifiant | COU-17, à confirmer par la coordination de VS Code |
 | Branche | `etude/cou-17-regles-depot` |
 | Rédigé par | Claude Code (Opus 5.6), le 2026-12-28 |
-| **Validé** | en attente. Migration et choix de produit : le chef seul valide |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide COU-17 et MOB-26 ». Les neuf propositions du § 3 sont acceptées |
 
 ## 1. Objet et critère de « terminé »
 
@@ -41,15 +41,15 @@ L'enseignant ne peut donc écrire ses exigences que dans la consigne, et personn
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | « Supports des étudiants » : est-ce bien la copie rendue pour un devoir ? | Oui, seulement les copies. | | oui |
-| 2 | Quelles règles ? | **Trois** : les types de fichier (PDF, Word, PowerPoint, image), le poids maximal (5, 10 ou 20 Mo), et jusqu'à cinq **points à vérifier** écrits par l'enseignant (« J'ai mis mon nom sur la première page »). L'étudiant coche ces points avant d'envoyer. Planner ne peut pas les contrôler lui-même, et le dit. | | oui |
-| 3 | Imposer un nom de fichier ? | Non. Un nom imposé fait échouer des copies correctes. Le nom de l'étudiant est déjà à côté de sa copie. | | oui |
-| 4 | Accepter plusieurs fichiers par copie ? | Pas dans ce plan. Un fichier par copie est la décision de COU-02 (question 11) ; en accepter plusieurs change la copie, sa lecture et sa conservation : une fonction à part. | | oui |
-| 5 | Règles par devoir, ou réutilisables ? | **Par devoir, déjà remplies** avec celles du dernier devoir que l'enseignant a donné à la même classe. Il change ce qu'il veut. Pas d'écran de modèles à gérer. | | oui |
-| 6 | Changer une règle après la publication ? | Oui, **pour l'assouplir seulement**, comme pour le retard : ajouter un type, augmenter le poids, retirer un point. Corriger les mots d'un point est permis (faute de frappe), en ajouter un ne l'est pas. Une copie déjà déposée reste valable. | | oui |
-| 7 | Une copie qui ne respecte pas une règle : refusée ou signalée ? | **Refusée** pour le type et le poids, avec la raison et ce qui est attendu. Un étudiant bloqué peut toujours rendre sur papier, et l'enseignant note sans fichier (COU-02). | | oui |
-| 8 | Site et téléphone ? | Les deux, enseignant et étudiant. | | non |
-| 9 | Les projets et les remises de stage suivent-ils les mêmes règles ? | Pas maintenant. Les projets ont déjà un type par jalon, les stages leurs dépôts. Le contrôle est écrit pour pouvoir leur servir plus tard. | | oui |
+| 1 | « Supports des étudiants » : est-ce bien la copie rendue pour un devoir ? | Oui, seulement les copies. | **oui** | oui |
+| 2 | Quelles règles ? | **Trois** : les types de fichier (PDF, Word, PowerPoint, image), le poids maximal (5, 10 ou 20 Mo), et jusqu'à cinq **points à vérifier** écrits par l'enseignant (« J'ai mis mon nom sur la première page »). L'étudiant coche ces points avant d'envoyer. Planner ne peut pas les contrôler lui-même, et le dit. | **oui** | oui |
+| 3 | Imposer un nom de fichier ? | Non. Un nom imposé fait échouer des copies correctes. Le nom de l'étudiant est déjà à côté de sa copie. | **oui** | oui |
+| 4 | Accepter plusieurs fichiers par copie ? | Pas dans ce plan. Un fichier par copie est la décision de COU-02 (question 11) ; en accepter plusieurs change la copie, sa lecture et sa conservation : une fonction à part. | **oui** | oui |
+| 5 | Règles par devoir, ou réutilisables ? | **Par devoir, déjà remplies** avec celles du dernier devoir que l'enseignant a donné à la même classe. Il change ce qu'il veut. Pas d'écran de modèles à gérer. | **oui** | oui |
+| 6 | Changer une règle après la publication ? | Oui, **pour l'assouplir seulement**, comme pour le retard : ajouter un type, augmenter le poids, retirer un point. Corriger les mots d'un point est permis (faute de frappe), en ajouter un ne l'est pas. Une copie déjà déposée reste valable. | **oui** | oui |
+| 7 | Une copie qui ne respecte pas une règle : refusée ou signalée ? | **Refusée** pour le type et le poids, avec la raison et ce qui est attendu. Un étudiant bloqué peut toujours rendre sur papier, et l'enseignant note sans fichier (COU-02). | **oui** | oui |
+| 8 | Site et téléphone ? | Les deux, enseignant et étudiant. | **oui** | non |
+| 9 | Les projets et les remises de stage suivent-ils les mêmes règles ? | Pas maintenant. Les projets ont déjà un type par jalon, les stages leurs dépôts. Le contrôle est écrit pour pouvoir leur servir plus tard. | **oui** | oui |
 
 ## 4. Solution
 
