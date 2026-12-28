@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demandes du chef, 28 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-retours-essai-28-dec`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions. Le § 4.4 (heure limite) est visé le même jour (`aa92c6785`), à condition que l'erreur d'heure paraisse sous l'heure : écrit au § 4.4. **Aucun code avant la fusion de #724** |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions. Le § 4.4 (heure limite) est visé le même jour (`aa92c6785`), à condition que l'erreur d'heure paraisse sous l'heure : écrit au § 4.4. La coordination a levé l'attente de #724 le même jour : codé sur `feat/mob-heure-limite`, à réunir avec `main` après sa fusion |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé : ni test, ni émulateur. Les chemins partent de `mobile/src/`.
 
@@ -185,7 +185,7 @@ Demande du chef, 28 déc. : « il faut un moyen simple et efficace de mettre leu
 | `PlusDeTemps` : toute la classe | l'heure actuelle du devoir déjà cochée, ou écrite dans « Autre heure » | rien dans le fichier |
 | `PlusDeTemps` : un étudiant | les cinq pastilles, 23 h 59 cochée | rien dans le fichier |
 
-**Fichiers** : `enseignant/devoirs/ChoixEcheance.jsx` (moins de 80 lignes), `enseignant/choixDate.js` (`HEURES_COURANTES` remplace `HEURES`, `heureInvalide`), `enseignant/devoirs/textes.js` (deux textes, français et anglais). #724 touche `FormulaireDevoir.jsx` et ses textes : **code après sa fusion**.
+**Fichiers** : `enseignant/devoirs/ChoixEcheance.jsx` (moins de 80 lignes), `enseignant/choixDate.js` (`HEURES_COURANTES` remplace `HEURES`, `heureInvalide`), `enseignant/devoirs/textes.js` (deux textes, français et anglais). #724 touche `FormulaireDevoir.jsx` et ses textes : ce lot ne modifie pas le premier, et réunit `main` après sa fusion.
 
 **Tests** : une pastille règle l'heure en un appui ; « 1420 » part à 14:20, à l'heure de l'école ; « 2500 », « 14 » et un champ vide refusés, sans envoi ; **date bonne et heure « 2500 » : la phrase est sous l'heure, pas sous la date** ; date absente et heure « 2500 » : « Choisissez une date limite. » sous la date ; heure du site gardée si rien n'est touché ; « Donner plus de temps » compare toujours la bonne heure ; les règles de date (passée, à plus d'un an) inchangées. À adapter : `devoirs-enseignant.test.js`.
 
