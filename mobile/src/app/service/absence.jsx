@@ -15,6 +15,7 @@ import { cleEchec, erreursAbsence, reseauCoupe } from '../../enseignant/service/
 import { textesService } from '../../enseignant/service/textes';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAction from '../../ui/ErreurAction';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { annoncer } from '../../ui/annoncer';
 
 export default function AbsencePeriode() {
@@ -55,7 +56,6 @@ export default function AbsencePeriode() {
       const reponse = await declarerAbsencePeriode({ ...absence, motif: absence.motif.trim() });
       const phrase = tx.absenceEnregistree(Array.isArray(reponse?.seances) ? reponse.seances.length : 0);
       setRecu(phrase);
-      annoncer(phrase);
     } catch (erreur) {
       const cle = cleEchec(erreur);
       setEchec(tx[cle]);
@@ -73,7 +73,7 @@ export default function AbsencePeriode() {
     <Ecran titre={tx.declarerAbsence} espaces={false} retour={retour}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingHorizontal: 16, paddingBottom: 24 }}>
         {recu ? (
-          <Text className="font-demi text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{recu}</Text>
+          <EnvoiReussi>{recu}</EnvoiReussi>
         ) : (
           <>
             <Text className="font-texte text-base leading-6 text-lettre">{tx.absenceIntro}</Text>

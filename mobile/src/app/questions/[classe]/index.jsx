@@ -16,7 +16,9 @@ import { textesQuestions } from '../../../questions/textes';
 import { lineColor, useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EnvoiReussi from '../../../ui/EnvoiReussi';
 import Icone from '../../../ui/Icone';
+import { useMessageLaisse } from '../../../ui/messageLaisse';
 import { SqueletteListe } from '../../../ui/Squelette';
 import { couleursRoue } from '../../../ui/rafraichir';
 import { heure } from '../../../quand';
@@ -42,6 +44,7 @@ function CarteFil({ fil, tx, langue, onPress }) {
 
 export default function QuestionsDeLaClasse() {
   const router = useRouter();
+  const message = useMessageLaisse('questions');
   const { i18n } = useTranslation();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
@@ -147,6 +150,7 @@ export default function QuestionsDeLaClasse() {
         contentContainerStyle={{ paddingBottom: margeBas + 128, paddingHorizontal: 16, paddingTop: 12, gap: 12 }}
         refreshControl={<RefreshControl refreshing={liste.rafraichit} onRefresh={() => charger(null, { silencieux: true, tirer: true })} {...couleursRoue(couleurs)} />}
       >
+        <EnvoiReussi>{message}</EnvoiReussi>
         {ligne ? (
           <View className="flex-row items-center gap-2">
             <View className="w-3 h-3 rounded-commande" style={{ backgroundColor: lineColor(ligne) }} />

@@ -17,6 +17,7 @@ import useErreursChamps from '../../../formulaire/useErreursChamps';
 import { SITUATIONS, cleEchecAncien, erreursFiche, preparerFiche } from '../../../stage/ancien';
 import ErreurAnnoncee from '../../../ui/ErreurAnnoncee';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import { laisserMessage } from '../../../ui/messageLaisse';
 import { Squelette } from '../../../ui/Squelette';
 
 const VIDE = { promotion: '', id_filiere: '', niveau_atteint: '', situation: '', entreprise: '', ville: '', secteur: '', presentation: '', lien_externe: '', nom_complet: false, consent: false };
@@ -83,6 +84,7 @@ export default function SaisieAncien() {
     }
     try {
       await enregistrerMaFiche(prepare.corps);
+      laisserMessage('anciens', t('app.anciens.merci'));
       router.back();
     } catch (erreur) {
       setEtat({ envoi: false, cle: cleEchecAncien(erreur) === 'horsLigne' ? 'enregistrementHorsLigne' : 'enregistrementErreur', chargement: false });

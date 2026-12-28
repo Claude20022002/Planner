@@ -183,6 +183,22 @@ describe('fiche du projet', () => {
     expect(texteEcrit(rendu)).toContain(TX.projetPublie);
   });
 
+  test('publié, puis une relecture ratée et reprise : la réussite n’est annoncée qu’une fois', async () => {
+    let panne = false;
+    reponses.unshift(
+      [/^PATCH \/projets-filiere\/9$/, () => { panne = true; return Promise.resolve({ ...DETAIL, etat: 'publie' }); }],
+      [/^GET \/projets-filiere\/9$/, () => (panne ? Promise.reject(new Error('coupé')) : Promise.resolve(DETAIL))],
+    );
+    const rendu = await ouvrir(Fiche, { id: '9' });
+    AccessibilityInfo.announceForAccessibility.mockClear(); // le test d'avant publie aussi
+    await appuyer(rendu, TX.publier);
+    panne = false;
+    await appuyer(rendu, 'Réessayer');
+    expect(texteEcrit(rendu)).toContain('Capteur fictif');
+    expect(texteEcrit(rendu)).not.toContain(TX.projetPublie);
+    expect(AccessibilityInfo.announceForAccessibility.mock.calls.filter(([dit]) => dit === TX.projetPublie).length).toBeLessThanOrEqual(1);
+  });
+
   test('sans groupe, la publication n’est pas proposée et dit pourquoi', async () => {
     reponses.unshift([/^GET \/projets-filiere\/9$/, { ...DETAIL, gestion: { groupes: [] } }]);
     const texte = texteEcrit(await ouvrir(Fiche, { id: '9' }));

@@ -1,16 +1,15 @@
-// Rôle : formulaire de dépôt d'un support (MOB-23, lot 1 ; textes du § 12 : MOB-16, lot 3) : lien ou fichier, section, publier ou brouillon, progression, envoi.
+// Rôle : formulaire de dépôt d'un support (MOB-23, lot 1 ; textes du § 12 : MOB-16, lot 3) : lien ou fichier, section, publier ou brouillon, envoi.
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ChampTexte from '../../formulaire/ChampTexte';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
-import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
 
 /**
  * Sans état : PartieSupportsEnseignant garde la saisie, pour qu'elle reste après un refus.
- * `mode` : 'lien' ou 'fichier' ; `onArreter` : absent tant que l'envoi ne dure pas.
+ * `mode` : 'lien' ou 'fichier'.
  */
-export default function FormulaireSupport({ mode, fichier, lien, onLien, sections, section, onSection, publier, onPublier, pourcent, onArreter, onEnvoyer }) {
+export default function FormulaireSupport({ mode, fichier, lien, onLien, sections, section, onSection, publier, onPublier, onEnvoyer }) {
   const { t } = useTranslation();
   return (
     <View className="gap-3 px-4">
@@ -34,7 +33,6 @@ export default function FormulaireSupport({ mode, fichier, lien, onLien, section
       <Appui onPress={() => onPublier(false)} accessibilityRole="button" accessibilityState={{ selected: !publier }} className="min-h-12 justify-center">
         <Text className="font-texte text-base text-lettre">{!publier ? '● ' : ''}{t('app.classes.brouillon')}</Text>
       </Appui>
-      {pourcent != null ? <ProgressionEnvoi pourcent={pourcent} onArreter={onArreter} /> : null}
       <BoutonEnvoi titre={t(publier ? 'app.classes.deposer' : 'app.classes.enregistrerBrouillon')} onPress={onEnvoyer} raison={section ? '' : t('app.classes.sectionRequise')} />
     </View>
   );

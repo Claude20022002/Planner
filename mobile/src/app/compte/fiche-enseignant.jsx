@@ -14,6 +14,7 @@ import { cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from '../../comp
 import { textesFiche } from '../../compte/ficheTextes';
 import Interrupteur from '../../formulaire/Interrupteur';
 import BoutonEntete from '../../ui/BoutonEntete';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 
 export default function FicheEnseignantCompte() {
@@ -87,7 +88,7 @@ export default function FicheEnseignantCompte() {
             </View>
             <CvCompte cv={cv} langue={i18n.language} tx={tx} onCv={setCv} />
             {erreur ? <ErreurAnnoncee classe="mt-2">{erreur}</ErreurAnnoncee> : null}
-            {succes ? <Text className="mt-2 font-texte text-base text-lettre">{succes}</Text> : null}
+            <EnvoiReussi classe="mt-2">{succes}</EnvoiReussi>
             <Bouton titre={tx.enregistrer} onPress={enregistrer} envoi={envoi} />
           </View>
         ) : null}
