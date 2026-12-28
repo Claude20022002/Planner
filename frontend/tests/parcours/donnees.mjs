@@ -14,6 +14,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { creerGrille } from "./grille.mjs";
+import { jourDePublication, joursDeLaClasse } from "./jours.mjs";
 import { preparerGeneration } from "./donneesGeneration.mjs";
 import { preparerIiia } from "./donneesIiia.mjs";
 import { preparerHoraires } from "./donneesHoraires.mjs";
@@ -51,11 +52,8 @@ export const preparerDonnees = async (racine) => {
   const maintenant = new Date();
   const aujourdhui = maintenant.toLocaleDateString("en-CA", { timeZone: fuseau() });
   const jourDe = (date) => JOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
-  const plusTard = (date, jours) => {
-    const d = new Date(`${date}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + jours);
-    return d.toISOString().slice(0, 10);
-  };
+  const { hier, demain, aDistance } = joursDeLaClasse(aujourdhui);
+  const jourPublication = jourDePublication(aujourdhui);
   // 24:00 reste après 23:59 dans la comparaison du serveur. S'il revient autrement, on s'arrête.
   const creneauTouteLaJournee = async (jourSemaine) => {
     const cree = await Creneau.create({ jour_semaine: jourSemaine, heure_debut: "00:00:00", heure_fin: "24:00:00", duree_minutes: 1440 });
@@ -76,26 +74,25 @@ export const preparerDonnees = async (racine) => {
     id_user_admin: admin.id_user,
   });
   const seance = await seanceDu(aujourdhui, creneau.id_creneau, fixture.salle.id_salle);
-  const demain = plusTard(aujourdhui, 1);
   const creneauDemain = await creneauTouteLaJournee(jourDe(demain));
   await seanceDu(demain, creneauDemain.id_creneau, fixture.salle.id_salle);
   // La même séance dans une semaine, à distance (sans salle) : son lien de visio (lot EC-11, lienVisio.spec)
-  const seanceADistance = await seanceDu(plusTard(aujourdhui, 7), creneau.id_creneau, null);
+  const seanceADistance = await seanceDu(aDistance, creneau.id_creneau, null);
   // Une séance d'hier sans appel, à distance elle aussi (aucune salle prise, aucun créneau de plus) :
   // l'appel fait sur papier s'y saisit après coup (M-1, appelApresCoup.spec)
-  const seanceHier = await seanceDu(plusTard(aujourdhui, -1), creneau.id_creneau, null);
+  const seanceHier = await seanceDu(hier, creneau.id_creneau, null);
 
-  // Les étudiants ne voient un mois qu'une fois publié : ceux de la séance du jour, du lendemain, de la séance à distance et de la séance fixe de la classe le sont
-  const moisPublies = [...new Set([aujourdhui, demain, seanceADistance.date_seance, String(fixture.affectation.date_seance).slice(0, 10)].map((d) => String(d).slice(0, 7)))];
+  // Les étudiants ne voient un mois qu'une fois publié : ceux de la séance du jour, du lendemain, de la séance à distance, de la séance fixe et du parcours de publication le sont
+  const moisPublies = [...new Set([aujourdhui, demain, seanceADistance.date_seance, String(fixture.affectation.date_seance).slice(0, 10), jourPublication].map((d) => String(d).slice(0, 7)))];
   // Avec les séances telles que publiées : c'est cette version que lisent les étudiants
   const { lignesDuMois } = await serveur("services/calendrier/envoiEdt.js");
   for (const mois of moisPublies) {
     await EnvoiEdt.create({ id_groupe: fixture.groupe.id_groupe, mois, seances: await lignesDuMois(fixture.groupe, mois), envoye_le: new Date(), nb_destinataires: etudiants.length });
   }
-  // Séance du 25 janvier écrite après l'envoi, sans toucher EnvoiEdt : le parcours de publication
+  // Séance écrite après l'envoi, sans toucher EnvoiEdt : le parcours de publication
   // y lit un changement en masse, encore invisible des étudiants (publication.spec)
   const seanceNonPubliee = await Affectation.create({
-    date_seance: "2027-01-25",
+    date_seance: jourPublication,
     statut: fixture.affectation.statut,
     id_cours: fixture.cours.id_cours,
     id_groupe: fixture.groupe.id_groupe,
@@ -135,8 +132,9 @@ export const preparerDonnees = async (racine) => {
     seanceADistance: { id: seanceADistance.id_affectation, date: String(seanceADistance.date_seance).slice(0, 10) },
     seanceHier: { id: seanceHier.id_affectation, date: String(seanceHier.date_seance).slice(0, 10) },
     // Séance déjà planifiée lundi 4 janvier 2027 à 9 h (createPlanningFixture) : le parcours des séances la percute
-    seanceFixe: { date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
+    seanceFixe: { id: fixture.affectation.id_affectation, date: String(fixture.affectation.date_seance).slice(0, 10), salle: fixture.salle.nom_salle, groupe: fixture.groupe.nom_groupe, autreGroupe: fixture.autreGroupe.nom_groupe },
     seanceNonPubliee: seanceNonPubliee.id_affectation,
+    jourPublication,
     generation,
     iiia,
     horaires,
