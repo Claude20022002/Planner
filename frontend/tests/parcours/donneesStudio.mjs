@@ -2,7 +2,8 @@
  * Données du parcours du studio de planification (EDT-09 E2, studio-e2.spec.cjs ; plan de travail § 13 et pas 7).
  * Une filière du régime « executive », que n'utilise aucun autre parcours, avec sa grille, sa salle, son enseignante
  * et son groupe : aucune génération ni aucun autre parcours ne pose de séance sur ces entités. La semaine est relative
- * au jour du passage (dans quatre semaines), pour que « date passée » ne la rattrape jamais.
+ * au jour du passage (dans quatre semaines, ou cinq si ce lundi est férié : jours.mjs), pour que « date passée » ne la
+ * rattrape jamais.
  *
  * Une fois la séance du lundi au 1ᵉʳ créneau choisie : mardi au 1ᵉʳ créneau est « Impossible » (le groupe, la salle
  * et l'enseignante y ont déjà la séance du mardi) ; mercredi au 1ᵉʳ créneau est « Possible, mais » (vœu « à éviter »
@@ -10,21 +11,10 @@
  * planification de la filière (sans forçage) et direction.
  * Tous les noms sont fictifs.
  */
+import { plusTard, semainesDuStudio } from "./jours.mjs";
 
 const JOURS = ["lundi", "mardi", "mercredi"];
 const HEURES = [["09:00", "10:30"], ["10:45", "12:15"]];
-
-const lundiDans = (semaines) => {
-  const d = new Date();
-  d.setUTCHours(12, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() + 7 * semaines - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-};
-const plus = (date, jours) => {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + jours);
-  return d.toISOString().slice(0, 10);
-};
 
 /** Crée la filière, la grille, la salle, l'enseignante, les séances et les deux comptes ; rend ce que lit le parcours. */
 export const preparerStudio = async ({ serveur, createUser, admin }) => {
@@ -40,7 +30,8 @@ export const preparerStudio = async ({ serveur, createUser, admin }) => {
     id_filiere: filiere.id_filiere,
   });
   const nord = await Campus.findOne({ where: { code: "N" } });
-  const salle = await Salle.create({ nom_salle: "STU-101", type_salle: "Salle de cours", capacite: 40, id_campus: nord.id_campus });
+  // Trop petite pour la promotion de 40 à générer, comme la salle de la classe (donnees.mjs)
+  const salle = await Salle.create({ nom_salle: "STU-101", type_salle: "Salle de cours", capacite: 28, id_campus: nord.id_campus });
   const enseignante = await createUser("enseignant", { prenom: "Leïla", nom: "Studio", email: "prof.studio.parcours@exemple.hestim.test" });
 
   const grille = {};
@@ -51,15 +42,15 @@ export const preparerStudio = async ({ serveur, createUser, admin }) => {
       grille[jour].push(await Creneau.create(creneau));
     }
   }
-  const lundi = lundiDans(4);
+  const { lundi, vide } = semainesDuStudio(new Date().toISOString().slice(0, 10));
   const seance = (decalage, jour) => Affectation.create({
-    date_seance: plus(lundi, decalage), statut: "planifie", id_cours: cours.id_cours, id_groupe: groupe.id_groupe,
+    date_seance: plusTard(lundi, decalage), statut: "planifie", id_cours: cours.id_cours, id_groupe: groupe.id_groupe,
     id_user_enseignant: enseignante.id_user, id_salle: salle.id_salle, id_creneau: grille[jour][0].id_creneau, id_user_admin: admin.id_user,
   });
   const aChoisir = await seance(0, "lundi");
   const occupe = await seance(1, "mardi");
   await Disponibilite.create({
-    id_user_enseignant: enseignante.id_user, id_creneau: grille.mercredi[0].id_creneau, date_debut: lundi, date_fin: plus(lundi, 6),
+    id_user_enseignant: enseignante.id_user, id_creneau: grille.mercredi[0].id_creneau, date_debut: lundi, date_fin: plusTard(lundi, 6),
     disponible: true, preference: "eviter",
   });
 
@@ -71,7 +62,7 @@ export const preparerStudio = async ({ serveur, createUser, admin }) => {
   };
   return {
     lundi,
-    vide: plus(lundi, 21),
+    vide,
     groupe: { id: groupe.id_groupe, nom: groupe.nom_groupe },
     cours: cours.nom_cours,
     salle: salle.nom_salle,

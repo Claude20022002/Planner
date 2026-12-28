@@ -1,13 +1,17 @@
-// Rôle : devoirs avec fichier de l'enseignant (MOB-16, lots 5a et 5b ; COU-02) : liste d'une classe, création, énoncé avec progression et Arrêter, détail ; lecture nettoyée des réponses de /api/devoirs.
+// Rôle : devoirs avec fichier de l'enseignant (MOB-16, lots 5a et 5b ; COU-02, COU-17) : liste d'une classe, création, énoncé avec progression et Arrêter, détail ; lecture nettoyée des réponses de /api/devoirs.
 import { apiPlanner, configurationSure } from '../../config';
 import { ErreurApi, entetesAuthentifies, planner, renouvelerJetons } from '../../api/client';
 import { lireFichierLocal } from '../../justificatifs/lecture';
+import { pointsLus } from '../../../../shared/devoirs/pointsAVerifier.js';
 
 export const TAILLE_MAX_ENONCE = 20 * 1024 * 1024;
 export const CODE_FERMES = 'DEVOIRS_FICHIER_FERMES';
 
 /** Le serveur a son interrupteur fermé (503, code DEVOIRS_FICHIER_FERMES). */
 export const devoirsFermes = (erreur) => erreur?.statut === 503 && erreur?.code === CODE_FERMES;
+
+/** Les points à vérifier ont leur propre interrupteur sur le serveur (COU-17). */
+export const pointsFermes = (erreur) => erreur?.statut === 503 && erreur?.code === 'POINTS_A_VERIFIER_FERMES';
 
 const identifiant = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 const texte = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -29,6 +33,7 @@ export const lireDevoir = (d) => {
     moyenne: nombre(d.moyenne),
     regle_retard: ['delai', 'fermer'].includes(d.regle_retard) ? d.regle_retard : 'accepter',
     date_fermeture: typeof d.date_fermeture === 'string' ? d.date_fermeture : null,
+    points_a_verifier: pointsLus(d.points_a_verifier),
   };
 };
 
@@ -42,8 +47,8 @@ export const chargerDevoirsClasse = async (idCours, idGroupe) => {
     .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
 };
 
-/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles. Rend le devoir lu. */
-export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null }) => {
+/** Crée le devoir fichier pour ce groupe ; `idSection` : le thème choisi, ou rien ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, idSection = null, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
   const cree = await planner('/devoirs', {
     method: 'POST',
     body: {
@@ -54,7 +59,9 @@ export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLim
       id_groupe: Number(idGroupe),
       date_limite: dateLimite.toISOString(),
       regle_retard: regle,
+      ...(idSection ? { id_section: idSection } : {}),
       ...(fermeture ? { date_fermeture: fermeture.toISOString() } : {}),
+      ...(points.length ? { points_a_verifier: points } : {}),
     },
   });
   return lireDevoir(cree?.devoir ?? cree) ?? { id: identifiant(cree?.id) };
@@ -128,6 +135,13 @@ export const noterCopie = (id, idUser, { note, commentaire }) =>
 
 /** Plus de temps pour toute la classe : `{ date_limite?, regle_retard?, date_fermeture? }`. Le serveur refuse d'en retirer. */
 export const changerEcheance = (id, change) => planner(`/devoirs/${id}/echeance`, { method: 'PUT', body: change });
+
+/** Points du dernier devoir de cet enseignant dans cette classe, pour préremplir (COU-17). */
+export const chargerDerniersPoints = async (idCours, idGroupe) =>
+  pointsLus((await planner(`/devoirs/points-a-verifier?id_cours=${Number(idCours)}&id_groupe=${Number(idGroupe)}`))?.points_a_verifier);
+
+/** Corrige ou retire des points d'un devoir publié : la liste remplace l'ancienne, vide elle les retire tous. */
+export const changerPoints = (id, points) => planner(`/devoirs/${id}/points-a-verifier`, { method: 'PUT', body: { points_a_verifier: points.length ? points : null } });
 
 /** Sa propre date limite pour un étudiant. */
 export const accorderDelai = (id, idUser, instant) => planner(`/devoirs/${id}/delais/${idUser}`, { method: 'PUT', body: { jusqu_au: instant.toISOString() } });

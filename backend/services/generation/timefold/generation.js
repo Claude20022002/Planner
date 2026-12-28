@@ -41,7 +41,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
     const explications = { etatPreparation: null, lignes: [] };
     try {
         await etape(session, "preparation", { progress: 5, last_message: "Préparation : enseignements, salles et disponibilités" });
-        const { probleme, index, exclus, exclusionsDetaillees, avertissements, periode, selectionVide } = await construireProbleme({
+        const { probleme, index, exclus, exclusionsDetaillees, avertissements, voeuxCourts, periode, selectionVide } = await construireProbleme({
             id_periode, id_filieres, dureeSecondes: dureeSecondes ?? 60,
         });
         Object.assign(explications, preuvesPreparation({ exclus: exclusionsDetaillees ?? exclus, avertissements, selectionVide, index }));
@@ -94,7 +94,7 @@ const executer = async (session, { id_periode, id_filieres, dureeSecondes, user 
         const rapport = {
             // Ce que lit l'administration (M-3) : des chiffres positifs, puis quoi corriger et où
             resume: resume({ enseignements: deploiement.enseignements, exclus, creees: deploiement.creees }),
-            a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit }),
+            a_corriger: aCorriger({ avertissements, exclus, enseignements: deploiement.enseignements, leconsEnConflit, voeuxCourts }),
             ...bilanCalcul({ calcul, etat, index, probleme }),
             // Ancien champ, lu par l'écran actuel en attendant le résumé : les conflits à l'arrivée (toujours 0),
             // et non plus le score interne du solveur, qui affichait « −142 »

@@ -10,7 +10,7 @@ import en from '../../i18n/devoirsFichier.en.js';
 import { EtatsDevoir } from './etats.js';
 import { appliquerErreur, avisFichier, cleErreur, cleErreurDepot, cleRegle, etatListe, lireEcheance, poidsLisible, REGLES_RETARD } from './phrases.js';
 
-const ecrans = ['listeEnseignant', 'listeEtudiant', 'copies', 'formulaire', 'etudiant'];
+const ecrans = ['listeEnseignant', 'copies', 'formulaire', 'etudiant'];
 const etats = ['chargement', 'echec', 'vide', 'aucun'];
 
 const rendu = (ecran, etat, langue) => renderToStaticMarkup(createElement(EtatsDevoir, {

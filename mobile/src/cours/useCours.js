@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { lireCours, lireCoursEnCache, lireListe, lireListeEnCache, lireNouveautes, lireEspacesEnCache, lireSondages, lireVus, marquerVu } from './chargerCours';
-import { compterNouveaux, estNouveau } from './donneesCours';
+import { estNouveau } from '../../../shared/cours/flux.js';
+import { compterNouveaux } from './donneesCours';
 
 const ETAT_INITIAL = { chargement: true, erreur: false, horsLigne: false, rafraichit: false };
 
 /** Relit au retour sur l'écran, sans roue ni attente : un devoir rendu ne doit plus se lire « À rendre » */
-function useRelectureAuRetour(charger) {
+export function useRelectureAuRetour(charger) {
   const derniere = useRef(charger);
   const dejaVu = useRef(false);
   useEffect(() => {
@@ -172,7 +173,7 @@ export function useEspaceCours(cours) {
 }
 
 /**
- * Une page ouverte depuis le cours (supports, fiche d'un enseignant) : la copie que le cours vient
+ * Une page ouverte depuis le cours (fiche d'un enseignant) : la copie que le cours vient
  * d'écrire, sans rien relire sur le réseau ; sans copie, une lecture. Rend { donnees, etat, recharger }.
  */
 export function useCopieCours(cours) {

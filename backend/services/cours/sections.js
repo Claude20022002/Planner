@@ -2,6 +2,7 @@
 import { Op } from "sequelize";
 import { TYPES_COMPOSANTE } from "../../config/referentiel.js";
 import { SectionCours, SupportCours, Users } from "../../models/index.js";
+import { COMPTE_AVEC_TITRE, vueEnseignant } from "../enseignants/titres.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { classeAutorisee, modereClasse } from "./droits.js";
 import { permissionsLectures } from "./lecturesSupports.js";
@@ -55,7 +56,7 @@ const versSupport = (s, user, { moderateur }) => ({
     visible: s.visible,
     visible_du: s.visible_du,
     visible_jusqu_au: s.visible_jusqu_au,
-    auteur: s.auteur ? { id_user: s.auteur.id_user, nom: s.auteur.nom, prenom: s.auteur.prenom } : null,
+    auteur: vueEnseignant(s.auteur),
     modifiable: moderateur || s.id_user_auteur === user.id_user,
     createdAt: s.createdAt,
 });
@@ -68,7 +69,7 @@ export const lireEspace = async (user, idCours, idGroupe) => {
     const sections = await SectionCours.findAll({
         // L'étudiant ne voit que ce qui est publié et ouvert aujourd'hui (interrupteur et dates, lot EC-1)
         where: { id_cours: cours.id_cours, id_groupe: groupe.id_groupe, ...(gere ? {} : conditionOuverte()) },
-        include: [{ model: SupportCours, as: "supports", required: false, ...(gere ? {} : { where: conditionOuverte() }), include: [{ model: Users, as: "auteur", attributes: ["id_user", "nom", "prenom"] }] }],
+        include: [{ model: SupportCours, as: "supports", required: false, ...(gere ? {} : { where: conditionOuverte() }), include: [{ model: Users, as: "auteur", ...COMPTE_AVEC_TITRE }] }],
         order: [["ordre", "ASC"], ["id_section", "ASC"], [{ model: SupportCours, as: "supports" }, "ordre", "ASC"], [{ model: SupportCours, as: "supports" }, "id_support", "ASC"]],
     });
     return {
