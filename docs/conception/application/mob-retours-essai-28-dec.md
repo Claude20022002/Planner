@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demandes du chef, 28 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-retours-essai-28-dec`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions. **Le § 4.4 (heure limite) attend le visa de la coordination** ; aucun code avant ce visa et la fusion de #724 |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions. Le § 4.4 (heure limite) est visé le même jour (`aa92c6785`), à condition que l'erreur d'heure paraisse sous l'heure : écrit au § 4.4. **Aucun code avant la fusion de #724** |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé : ni test, ni émulateur. Les chemins partent de `mobile/src/`.
 
@@ -172,6 +172,7 @@ Demande du chef, 28 déc. : « il faut un moyen simple et efficace de mettre leu
 **L'heure libre** : un champ « Autre heure », clavier de chiffres, quatre chiffres suffisent ; « 1420 » s'écrit « 14:20 » tout seul. Sans dépendance nouvelle : le sélecteur d'heure du système en demanderait une. Une liste de demi-heures ne serait pas une heure libre.
 
 - Heure impossible (« 25:00 ») ou incomplète : « Écrivez une heure entre 00:00 et 23:59. », sous le champ, et rien ne part. **Aujourd'hui `verifierEcheance` remplace en silence une heure illisible par 23:59** ; avec un champ libre, ce serait une date limite que le prof n'a pas choisie. Elle rendra l'erreur `heureInvalide`.
+- **L'erreur se place dans `ChoixEcheance`**, sans changer les trois appelants. Ils lui donnent une seule phrase, déjà traduite. `verifierEcheance` contrôle le jour d'abord : si le jour est rempli et l'heure illisible, la phrase est celle de l'heure et paraît sous le champ d'heure ; dans tous les autres cas, elle reste sous la date. `choixDate.js` donne `heureLisible`, utilisée par les deux : une seule règle.
 - Une heure déjà posée hors des quatre (14:20 depuis le site) ouvre « Autre heure » avec sa valeur.
 - Choisir une pastille referme le champ. Les pastilles sont des boutons radio ; elles passent à la ligne à 320 px et à 200 %.
 
@@ -186,7 +187,7 @@ Demande du chef, 28 déc. : « il faut un moyen simple et efficace de mettre leu
 
 **Fichiers** : `enseignant/devoirs/ChoixEcheance.jsx` (moins de 80 lignes), `enseignant/choixDate.js` (`HEURES_COURANTES` remplace `HEURES`, `heureInvalide`), `enseignant/devoirs/textes.js` (deux textes, français et anglais). #724 touche `FormulaireDevoir.jsx` et ses textes : **code après sa fusion**.
 
-**Tests** : une pastille règle l'heure en un appui ; « 1420 » part à 14:20, à l'heure de l'école ; « 2500 », « 14 » et un champ vide refusés, sans envoi ; heure du site gardée si rien n'est touché ; « Donner plus de temps » compare toujours la bonne heure ; les règles de date (passée, à plus d'un an) inchangées. À adapter : `devoirs-enseignant.test.js`.
+**Tests** : une pastille règle l'heure en un appui ; « 1420 » part à 14:20, à l'heure de l'école ; « 2500 », « 14 » et un champ vide refusés, sans envoi ; **date bonne et heure « 2500 » : la phrase est sous l'heure, pas sous la date** ; date absente et heure « 2500 » : « Choisissez une date limite. » sous la date ; heure du site gardée si rien n'est touché ; « Donner plus de temps » compare toujours la bonne heure ; les règles de date (passée, à plus d'un an) inchangées. À adapter : `devoirs-enseignant.test.js`.
 
 **À revoir par le chef sur son iPhone** : créer un devoir pour 18 h, puis un autre pour 14 h 20.
 
