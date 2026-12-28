@@ -85,7 +85,7 @@ test('Mon stage place le référent sous le tuteur, avant le suivi', () => {
   const detail = lire('stage', 'DeclarationStage.jsx');
   const ecran = lire('app', 'stage', 'moi', '[id].jsx');
   const tuteur = detail.indexOf("t('app.convention.tuteur')");
-  const referent = detail.indexOf('<ReferentEcole convention={convention} />');
+  const referent = detail.indexOf('<ReferentEcole convention={convention}');
   const declaration = ecran.indexOf('<DeclarationStage');
   expect(tuteur).toBeGreaterThan(-1);
   expect(referent).toBeGreaterThan(tuteur);

@@ -94,6 +94,8 @@ export default function MonStage() {
 
   const signee = convention?.statut === 'signee';
   const cles = ['declaration', ...(signee ? ['suivi', 'depots'] : []), ...(signee && vue?.peut.echanger ? ['echanges'] : [])];
+  // Une seule façon d'écrire au référent : Échanges s'il est ouvert, sinon l'e-mail. Rien pendant la lecture : le bouton paraîtrait puis partirait
+  const parCourriel = !signee || (lectureVue !== 'chargement' && !vue?.peut.ecrire);
   const active = cles.includes(choisie) ? choisie : 'declaration';
   const montee = (partie) => cles.includes(partie) && ouvertes.includes(partie);
   const etat = (lecture, phrase) => (
@@ -111,7 +113,7 @@ export default function MonStage() {
       {convention === null ? <Message>{t(`app.convention.${cle || 'erreur'}`)}</Message> : null}
       {convention && cle ? <ErreurAnnoncee classe="px-4 pb-2">{t(`app.convention.${cle}`)}</ErreurAnnoncee> : null}
       {cles.length > 1 ? <Parties parties={cles.map((c) => ({ cle: c, libelle: t(`app.monStage.partie.${c}`) }))} active={active} onChoisir={choisir} libelle={t('app.monStage.parties')} /> : null}
-      {convention ? page('declaration', <DeclarationStage id={id} convention={convention} onConvention={setConvention} onSupprimee={() => router.back()} />) : null}
+      {convention ? page('declaration', <DeclarationStage id={id} convention={convention} ecrireReferent={parCourriel} onConvention={setConvention} onSupprimee={() => router.back()} />) : null}
       {page('suivi', suivi ? <SuiviStage suivi={suivi} /> : etat(lectureSuivi, 'suiviEchec'))}
       {page('depots', vue ? <DepotsStage idStage={id} vue={vue} onVue={apresDepot} /> : etat(lectureVue, 'echec'))}
       {montee('echanges') ? (

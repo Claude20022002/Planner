@@ -193,3 +193,22 @@ describe('le dépôt', () => {
     expect(texteEcrit(rendu)).toContain('Vous êtes hors connexion');
   });
 });
+
+describe('écrire au référent : une seule façon à la fois', () => {
+  const REFERENT = { nom: 'Référent Fictif', email: 'referent@ecole.example' };
+  const panne = Object.assign(new Error('panne'), { statut: 500 });
+  test.each([
+    ['avant la signature', 'brouillon', null, true],
+    ['signée, Échanges ouvert', 'signee', monStage(), false],
+    ['signée, Échanges fermé par le serveur', 'signee', monStage({ capacites: { ...OUVERT, echanger: false, ecrire_message: false } }), true],
+    ['signée, échanges clos : lisibles, mais plus d’envoi', 'signee', monStage({ capacites: { ...OUVERT, ecrire_message: false } }), true],
+    ['signée, lecture en échec', 'signee', panne, true],
+  ])('%s', async (_nom, statut, lue, courriel) => {
+    reponses['/conventions-stage/9'] = { ...CONVENTION, statut, referent: REFERENT };
+    reponses['/conventions-stage/9/mon-stage'] = lue;
+    const rendu = await ouvrir();
+    expect(actifs(rendu, `Écrire à ${REFERENT.nom}`).length > 0).toBe(courriel);
+    // L'adresse reste lisible dans tous les cas
+    expect(texteEcrit(rendu)).toContain(REFERENT.email);
+  });
+});
