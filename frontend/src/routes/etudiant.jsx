@@ -11,7 +11,8 @@ import { gardees } from './gardes';
 const EmploiDuTempsEtudiant = lazy(() => import('../pages/emploi-du-temps/EmploiDuTempsEtudiant'));
 const Presence = lazy(() => import('../pages/Presence'));
 const MesCours = lazy(() => import('../pages/MesCours'));
-const EspaceClasse = lazy(() => import('../pages/EspaceClasse'));
+const AFaire = lazy(() => import('../pages/AFaire'));
+const CoursEtudiant = lazy(() => import('../pages/CoursEtudiant'));
 const QuizEtudiant = lazy(() => import('../pages/studio/Quiz'));
 const DirectJoueur = lazy(() => import('../pages/studio/DirectJoueur'));
 const Epreuve = lazy(() => import('../pages/studio/Epreuve'));
@@ -24,7 +25,9 @@ export const routesEtudiant = () => [
   ...gardees([
     ['/presence', Presence],
     ['/mes-cours', MesCours],
-    ['/mes-cours/:idCours/:idGroupe', EspaceClasse],
+    ['/mes-cours/a-faire', AFaire],
+    // Les notifications déjà envoyées portent cette adresse : elle reste celle d'une classe du cours
+    ['/mes-cours/:idCours/:idGroupe', CoursEtudiant],
     // Deux accès, sur téléphone comme sur ordinateur : le code, ou le QR (/quiz/code/…)
     ['/quiz', QuizEtudiant],
     ['/quiz/code/:code', QuizEtudiant],
