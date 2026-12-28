@@ -1,5 +1,5 @@
 // Rôle : la conversation d'un stage et l'état d'une remise après dépôt (MOB-23, lot 3, retouches du chef du 28 déc.) : côté de chaque auteur, regroupement, bas de page, et « Déposé » ou « Remis » à la place de « À rendre ». Données fictives.
-import { doublerEcrans, parEtiquette, texteEcrit } from '../aides-test/ecrans';
+import { doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 
 const parametres = { id: '9' };
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
@@ -25,7 +25,7 @@ const FIL = [
   message(4, 'referent', le(21, 18, 30), 'Bon plan, continuez.'),
 ];
 let pages;
-const bulle = (rendu, texte) => parEtiquette(rendu, new RegExp(`${texte.replace(/[.?]/g, '\\$&')}$`))[0];
+const bulle = (rendu, texte) => rendu.root.findAll((n) => typeof n.type === 'string' && (n.props.accessibilityLabel ?? '').endsWith(texte))[0];
 
 beforeEach(() => {
   pages = { 1: { total: 4, messages: FIL.map(recu), lecture_seule: false } };
