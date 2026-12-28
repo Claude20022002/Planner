@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import X from 'lucide-react-native/icons/x';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
-import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
 import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
@@ -60,7 +60,7 @@ export default function NouveauSondage({ idCours, idGroupe, onEnvoye, onAnnuler 
           <Text className="font-demi text-sm text-accent">{t('app.formulairesProf.ajouterChoix')}</Text>
         </Appui>
       ) : null}
-      <Choix libelle={t('app.formulairesProf.fin')} options={FINS_PROPOSEES.map((j) => ({ id: j === null ? 'aucune' : String(j), nom: t(`app.formulairesProf.fins.${j === null ? 'aucune' : j}`) }))} valeur={fin} onChoisir={setFin} />
+      <ListeChoix libelle={t('app.formulairesProf.fin')} options={FINS_PROPOSEES.map((j) => ({ id: j === null ? 'aucune' : String(j), nom: t(`app.formulairesProf.fins.${j === null ? 'aucune' : j}`) }))} valeur={fin} onChoisir={setFin} />
       <Text className="font-texte text-sm text-lettre-attenuee">{t('app.formulairesProf.envoyerAide')}</Text>
       {erreur ? <Text className="font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{erreur}</Text> : null}
       <BoutonEnvoi titre={t('app.formulairesProf.envoyer')} onPress={envoyer} envoi={envoi} />

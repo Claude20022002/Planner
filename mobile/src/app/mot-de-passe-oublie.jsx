@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { planner } from '../api/client';
-import { lireLienReinitialisation } from '../auth/regles';
+import { identifiantPropre, lireLienReinitialisation } from '../auth/regles';
 import { Bouton, Champ, EcranAcces, Lien, Message } from '../auth/Formulaire';
 
 /**
@@ -23,12 +23,13 @@ export default function MotDePasseOublie() {
   const [envoi, setEnvoi] = useState(false);
 
   const demander = async () => {
+    const propre = identifiantPropre(identifiant);
     setErreur('');
-    setManque(identifiant.trim() ? '' : t('app.connexion.manqueIdentifiant'));
-    if (!identifiant.trim()) return;
+    setManque(propre ? '' : t('app.connexion.manqueIdentifiant'));
+    if (!propre) return;
     setEnvoi(true);
     try {
-      await planner('/auth/forgot-password', { method: 'POST', body: { identifiant: identifiant.trim() }, auth: false });
+      await planner('/auth/forgot-password', { method: 'POST', body: { identifiant: propre }, auth: false });
       setEtape('envoye');
     } catch (e) {
       setErreur(t(e.statut === 429 ? 'app.connexion.erreurTrop' : 'app.connexion.erreurReseau'));

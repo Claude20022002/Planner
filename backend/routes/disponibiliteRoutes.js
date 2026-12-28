@@ -9,9 +9,10 @@ import {
 } from "../middleware/index.js";
 import { detailErreur } from "../middleware/errorHandler.js";
 import { exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
+import { journaliserErreurHttp } from "../middleware/loggerMiddleware.js";
+import { datesDansLOrdre, datesInvalides, declarerLot, preparerDisponibilite } from "../services/enseignants/disponibilites.js";
 import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { aDroit, droitSansPortee } from "../services/habilitations/matrice.js";
-import { isValidDateISO, pick } from "../utils/validationHelper.js";
 
 const router = express.Router();
 
@@ -100,28 +101,13 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// Champs modifiables d'une déclaration ; l'enseignant concerné vient de la session pour un enseignant
-const DISPONIBILITE_FIELDS = ["disponible", "raison_indisponibilite", "preference", "date_debut", "date_fin", "id_creneau", "id_user_enseignant"];
-
-const preparerDisponibilite = (req) => {
-    const data = pick(req.body, DISPONIBILITE_FIELDS);
-    // Un enseignant ne déclare que pour lui-même ; l'administration peut déclarer pour n'importe qui
-    if (req.user.role !== "admin") data.id_user_enseignant = req.user.id_user;
-    return data;
-};
-
 const proprietaireOuAdmin = (req, disponibilite) =>
     req.user.role === "admin" || disponibilite.id_user_enseignant === req.user.id_user;
-
-// Comparer les dates civiles au format AAAA-MM-JJ normalisé par le modèle.
-const datesDansLOrdre = ({ date_debut, date_fin }) =>
-    isValidDateISO(date_debut) && isValidDateISO(date_fin) && date_debut <= date_fin;
-const datesInvalides = "Choisissez une date de fin égale ou postérieure à la date de début.";
 
 // ➕ Créer une disponibilité (enseignant pour lui-même, ou admin)
 router.post("/", requireEnseignant, async (req, res) => {
     try {
-        const disponibilite = Disponibilite.build(preparerDisponibilite(req));
+        const disponibilite = Disponibilite.build(preparerDisponibilite(req.user, req.body));
         if (!datesDansLOrdre(disponibilite)) {
             return res.status(400).json({ message: datesInvalides });
         }
@@ -139,6 +125,18 @@ router.post("/", requireEnseignant, async (req, res) => {
     }
 });
 
+// ➕ Déclarer plusieurs créneaux d'un coup : tout est écrit, ou rien (MOB-23)
+router.post("/lot", requireEnseignant, async (req, res) => {
+    try {
+        const { statut, corps } = await declarerLot(req.user, req.body);
+        res.status(statut).json(corps);
+    } catch (error) {
+        // Le message de la base peut citer la raison, qui touche parfois à la santé : il ne sort pas d'ici.
+        journaliserErreurHttp(req, 500, { name: error.name, code: error.original?.code });
+        res.status(500).json({ message: "Vos disponibilités n'ont pas pu être enregistrées. Réessayez." });
+    }
+});
+
 // ✏️ Mettre à jour une disponibilité (enseignant ou admin)
 router.put("/:id", requireEnseignant, async (req, res) => {
     try {
@@ -151,7 +149,7 @@ router.put("/:id", requireEnseignant, async (req, res) => {
             if (!proprietaireOuAdmin(req, disponibilite)) {
                 return { statut: 403, corps: { message: "Accès interdit", error: "Vous ne pouvez modifier que vos propres disponibilités" } };
             }
-            disponibilite.set(preparerDisponibilite(req));
+            disponibilite.set(preparerDisponibilite(req.user, req.body));
             if (!datesDansLOrdre(disponibilite)) {
                 return { statut: 400, corps: { message: datesInvalides } };
             }

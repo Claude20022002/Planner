@@ -6,6 +6,10 @@ import * as DocumentPicker from 'expo-document-picker';
 import { textesFiche } from '../src/compte/ficheTextes';
 import { avisFichierCv, TAILLE_MAX_CV } from '../src/compte/cvFiche';
 
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => () => null);
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('../src/ui/Appui', () => {
   const { View: Vue } = require('react-native');
   return ({ children, className, exterieur, haptique, ...props }) => <Vue {...props}>{children}</Vue>;

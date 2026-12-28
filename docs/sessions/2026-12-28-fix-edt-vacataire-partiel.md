@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6), session « Recettes du téléphone » |
 | Chantier | EDT |
 | Dossier de travail | `..\travaux-planner\edt-vacataire-partiel` |
-| Dernier commit | la réunion avec `fix/edt-voeu-date` (#733, `791ab7ff5`), qui porte cette fiche |
+| Dernier commit | la réunion avec main (`a6a44d43d`, #733 comprise), qui porte cette fiche |
 
 ## Objectif de la session
 
@@ -31,7 +31,7 @@ Lot V1 bis de `docs/conception/emploi-du-temps/edt-voeux-enseignants.md` (branch
 
 ## Vérifié
 
-- Après la réunion : 13 fichiers de tests purs, 109 verts ; ESLint sur `services/generation`, `services/planning` et `tests/utils`, 0 erreur ; neutralité bonne.
+- Après chaque réunion (tête de #733, puis main) : 13 fichiers de tests purs, 109 verts ; ESLint sur `services/generation`, `services/planning` et `tests/utils`, 0 erreur ; neutralité bonne.
 - Avant la réunion :
 
   - Dix fichiers de tests purs : 70 verts, dont 14 nouveaux. Sans la règle, 5 des 12 premiers échouaient.
@@ -47,13 +47,11 @@ Aucune en attente.
 
 - Vœux des enseignants, lot V1 bis → codé, corrigé après une première relecture
 - `probleme.js` : 295 lignes après la réunion.
-- La branche contient les commits de #733 : elle se fusionne après elle.
+- Seconde relecture de la coordination : bonne, rien à corriger.
 
 ## Reste à faire, dans l'ordre
 
-1. Seconde relecture de la coordination, sur la réunion.
-2. Après la fusion de #733 (un seul commit sur main), réunir main ici, avec `791ab7ff5` comme base commune, et relancer les tests des deux lots.
-3. PR et CI ; lire d'abord `preparation.test.js` et `generation.test.js`.
+1. PR et CI ; lire d'abord `preparation.test.js` et `generation.test.js`.
 
 ## Commandes pour le chef de projet
 
@@ -71,8 +69,8 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/emploi-du-temps/edt-voeux-enseignants.md
 (branche etude/edt-voeux-enseignants) et cette fiche.
 Fait : la règle des vacataires et l'avertissement dans « Préparer le semestre ».
-La branche est réunie avec fix/edt-voeu-date (#733, 791ab7ff5).
-Reste : seconde relecture ; réunir main après la fusion de #733 (base commune 791ab7ff5) ; CI.
+La branche est relue et réunie avec main (a6a44d43d, #733 comprise).
+Reste : PR, CI, fusion par le chef.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.

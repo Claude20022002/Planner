@@ -12,6 +12,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import BoutonEntete from '../../ui/BoutonEntete';
 import Groupe from '../../ui/Groupe';
 import LigneMenu from '../../ui/LigneMenu';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import { useMessageLaisse } from '../../ui/messageLaisse';
 
 const LIGNES = [
@@ -29,7 +30,7 @@ export default function Stage() {
   return (
     <Ecran titre={t('app.rubriques.stage.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
-        {message ? <Message>{message}</Message> : null}
+        <EnvoiReussi classe="p-4">{message}</EnvoiReussi>
         <Groupe classe="mx-4 mt-4">
           {LIGNES.map((ligne) => (
             <LigneMenu

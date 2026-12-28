@@ -22,6 +22,8 @@ jest.mock('../src/ui/Appui', () => {
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('lucide-react-native/icons/check', () => () => null);
 jest.mock('../src/verre/Feuille', () => require('../aides-test/feuille'));
+// Le contenu défilant charge le moteur d'animation, qui ne démarre pas hors d'un téléphone
+jest.mock('../src/verre/Defilement', () => require('../aides-test/feuille'));
 
 const { aujourdhui } = require('../../shared/dates.js');
 const { planner } = require('../src/api/client');

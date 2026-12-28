@@ -77,8 +77,24 @@ test('copie arrivée : annoncée, et l’écran passe de « À rendre » à « R
   mockCopie.envoyerCopie.mockResolvedValue({ ok: true });
   mockPlanner.mockResolvedValue(fiche({ limite, rendu: remis() }));
   await act(async () => { await bouton(rendu, 'Rendre ma copie').props.onPress(); });
-  expect(annonce).toHaveBeenCalledWith('Votre copie est arrivée.');
+  expect(annonce.mock.calls).toEqual([['Votre copie est arrivée.']]);
   expect(texteEcrit(rendu)).toMatch(/Rendu le .+, à temps/);
+  annonce.mockRestore();
+});
+
+test('copie arrivée, puis un mauvais fichier choisi : l’erreur seule, sans la coche d’avant', async () => {
+  const annonce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+  const limite = dans(48 * HEURE);
+  const rendu = await ouvrir(fiche({ limite }));
+  mockCopie.choisirCopie.mockResolvedValueOnce({ ok: true, uri: 'file:///fictif.pdf', nom: 'fictif.pdf', mime: 'application/pdf' });
+  mockCopie.envoyerCopie.mockResolvedValue({ ok: true });
+  mockPlanner.mockResolvedValue(fiche({ limite, rendu: remis() }));
+  await act(async () => { await bouton(rendu, 'Rendre ma copie').props.onPress(); });
+  expect(texteEcrit(rendu)).toContain('Votre copie est arrivée.');
+  mockCopie.choisirCopie.mockResolvedValueOnce({ ok: false, raison: 'signature' });
+  await act(async () => { await bouton(rendu, 'Remplacer ma copie').props.onPress(); });
+  expect(texteEcrit(rendu)).not.toContain('Votre copie est arrivée.');
+  expect(annonce.mock.calls.filter(([dit]) => dit === 'Votre copie est arrivée.')).toHaveLength(1);
   annonce.mockRestore();
 });
 
@@ -117,6 +133,7 @@ describe('règle de retard (COU-02, lot 2)', () => {
     mockPlanner.mockResolvedValue(avec(dans(-HEURE), { regle_retard: 'fermer', date_fermeture: dans(-HEURE), depot_ouvert: false }));
     await act(async () => { await bouton(rendu, 'Rendre ma copie').props.onPress(); });
     expect(texteEcrit(rendu)).toContain('Votre copie n’est pas partie : le dépôt est fermé.');
+    expect(texteEcrit(rendu)).not.toContain('Votre copie est arrivée.');
     expect(bouton(rendu, 'Rendre ma copie')).toBeFalsy();
     expect(bouton(rendu, 'Renvoyer fictif.pdf')).toBeFalsy();
   });

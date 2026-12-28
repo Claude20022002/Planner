@@ -13,7 +13,7 @@ import { textesQuestions } from '../../../questions/textes';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
-import { reussir } from '../../../ui/haptique';
+import { laisserMessage } from '../../../ui/messageLaisse';
 import { SAISIE } from '../../../ui/saisie';
 
 export default function PoserQuestion() {
@@ -65,8 +65,8 @@ export default function PoserQuestion() {
       }
       setEnvoi({ en_cours: true, message: '', ok: false });
       await poserQuestion(classe.idCours, classe.idGroupe, { titre, texte, reference_demande: reference.current.valeur });
-      reussir();
       setEnvoi({ en_cours: false, message: '', ok: true });
+      laisserMessage('questions', tx.poser.envoyee);
       router.back(); // la liste se relit au retour
     } catch (erreur) {
       const cle = cleErreur(erreur);
