@@ -13,11 +13,11 @@ const absent = (erreur) => Number(erreur?.statut) === 404;
 
 /**
  * Une page de la liste : `{ projets, page, suite, garde }`. `garde` est la date ISO de la copie montrée hors
- * réseau, sinon null. Seule la page 1 est gardée. Un 404 donne la liste vide ; les autres erreurs remontent.
+ * réseau, sinon null. Seule la page 1 est gardée. `limite` : 100 au plus (page d'un cours, MOB-24). Un 404 donne la liste vide ; les autres erreurs remontent.
  */
-export const chargerProjets = async (page = 1) => {
+export const chargerProjets = async (page = 1, limite = LIMITE_PROJETS) => {
   try {
-    const liste = lireListe(await planner(`/projets-filiere?page=${page}&limite=${LIMITE_PROJETS}`), page);
+    const liste = lireListe(await planner(`/projets-filiere?page=${page}&limite=${limite}`), page);
     if (page === 1) await ecrireCache(CLE_LISTE, liste);
     return { ...liste, garde: null };
   } catch (erreur) {

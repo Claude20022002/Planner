@@ -30,6 +30,12 @@ test('la première page se lit par 20 et se garde ; la suivante ne se garde pas'
   expect(JSON.parse(await AsyncStorage.getItem('planner.cache.projets')).donnees.page).toBe(1);
 });
 
+test('la page d\'un cours lit plus de projets d\'un coup', async () => {
+  planner.mockResolvedValueOnce(LISTE);
+  await chargerProjets(1, 100);
+  expect(planner).toHaveBeenCalledWith('/projets-filiere?page=1&limite=100');
+});
+
 test('hors réseau, la liste gardée revient avec sa date ; sans copie, l’erreur remonte', async () => {
   planner.mockRejectedValueOnce(RESEAU);
   await expect(chargerProjets()).rejects.toBe(RESEAU);

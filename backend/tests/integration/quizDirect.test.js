@@ -141,6 +141,18 @@ describe("Une partie, de bout en bout", () => {
         expect((await repondre(e, direct, 0, "o2")).body).toEqual({ envoyee: true });
         expect((await repondre(e, direct, 0, "o1")).body.code).toBe("DEJA_REPONDU");
         expect((await ecran(e, direct)).body.repondu).toBe(true);
+
+        // Le suivi (MOB-25, lot B) : demandé par le téléphone du prof seulement, sans nom ni bonne réponse
+        const chemin = `/api/quiz-direct/${direct.id_session}`;
+        expect((await p.get(chemin)).body.suivi).toBeUndefined();
+        const suivie = (await p.get(`${chemin}?suivi=1`)).body;
+        expect(suivie).toMatchObject({ etape: "question", reponses_recues: 1 });
+        expect(suivie.suivi).toEqual({ repartition: [{ id: "o1", nombre: 0 }, { id: "o2", nombre: 1 }, { id: "o3", nombre: 0 }], nuage: null });
+        expect(JSON.stringify(suivie)).not.toMatch(/bonne|Obame/);
+        expect((await (await loginAs(collegue)).get(`${chemin}?suivi=1`)).status).toBe(404);
+        expect((await e.get(`${chemin}?suivi=1`)).status).toBe(403);
+        expect((await ecran(e, direct)).body.suivi).toBeUndefined();
+
         expect((await repondre(c, direct, 0, "o1")).status).toBe(200);
 
         const vue = (await p.get(`/api/quiz-direct/${direct.id_session}`)).body;

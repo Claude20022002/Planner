@@ -146,7 +146,7 @@ export default {
       confirme: 'Confirmed',
       realise: 'Held',
       annule: 'Rescheduled, date to come',
-      reporte: 'Postponed',
+      reporte: 'Rescheduled',
       a_reprogrammer: 'To reschedule',
     },
   },

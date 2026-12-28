@@ -25,7 +25,7 @@ const direct = {
     terminerTexte: 'Les étudiants ne pourront plus répondre. Les points déjà gagnés sont gardés.',
     pleinEcran: 'Plein écran',
     quitterPleinEcran: 'Quitter le plein écran',
-    retour: 'Retour à Mes quiz',
+    retour: 'Retour aux quiz',
     attente: 'Les étudiants scannent le QR code ou saisissent le code dans « Quiz ».',
     arrives_one: '{{count}} étudiant est là',
     arrives_other: '{{count}} étudiants sont là',

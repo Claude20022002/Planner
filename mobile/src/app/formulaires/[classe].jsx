@@ -1,4 +1,4 @@
-// Rôle : les formulaires d'une classe (MOB-23 lot 5, sondages EC-9) : nouveau formulaire, statistiques de chacun, clôture.
+// Rôle : les sondages d'une classe (MOB-23 lot 5, EC-9) : nouveau sondage, statistiques de chacun, clôture.
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';

@@ -1,4 +1,4 @@
-# Session du 2026-12-26 · correctif « Reportée » · `fix/seance-reportee-partout`
+# Session du 2026-12-26, reprise le 28 · correctif « Reportée » · `fix/seance-reportee-partout`
 
 | | |
 |---|---|
@@ -22,6 +22,9 @@ Un cours se reporte, il ne s'annule pas (chef, 26 déc.) : dire « Reportée » 
 - `f433c0b8c` : textes du serveur, de l'agenda et du site ; `nAPasLieu` dans `shared/session.js` ; `annule` et `a_reprogrammer` en gris, ni rouge ni barré ; phrase « Sa nouvelle date vous sera communiquée » dans la fiche ; lien de visioconférence et action du tableau de bord cachés aussi pour `a_reprogrammer` ; tests.
 - `441ca111c` : phrase commune des trois avis, tests, plan (correction C) et cette fiche.
 - Commit suivant, après le premier passage de la CI (#711) : `regles.test.js`, l'empreinte des vidéos de la page Planification (voir « CI ») et un message oublié (`traitementHoraire.js:30`).
+
+- 28 déc. : `main` (`c003fa528`) réunie sans conflit. Les textes qu'elle a ajoutés depuis `cd2acd4fb` (site, téléphone, serveur, courriels, trois langues) ne disent « annulée » d'aucune séance retirée.
+- 28 déc. : dans le studio en anglais, `reporte` se dit « Rescheduled » et non plus « Postponed » (`studioPlanification.en.js`), accepté par la coordination et ajouté au plan.
 
 Inchangés : les valeurs en base (`annule`, `a_reprogrammer`, `reporte`) et `STATUS:CANCELLED` dans l'agenda.
 
@@ -56,15 +59,27 @@ Entièrement verte : trois lots d'intégration, mobile, vitrine et parcours comp
 
 **Défaut trouvé à la relecture, corrigé.** Trois avis (séance retirée à la main, journée sans cours, enseignant désactivé) ont un lien sans date et une date ISO dans le message. Sous « Séance reportée », le bandeau « aujourd'hui / demain » du téléphone ne lit que la date en toutes lettres : il les aurait perdus. Les trois messages prennent la forme qu'il lit, par `messageSeanceReportee` (`backend/services/planning/reports.js`). La désactivation charge maintenant le nom du cours, qu'elle ne donnait pas.
 
+### Reprise du 28 décembre, sur la réunion avec `c003fa528`
+
+- Tests ciblés, verts : site (`seanceReportee` deux fichiers, `studioPlanification`) 8, serveur (`edtFichier`) 7, téléphone (`bandeau-changements`) 17, vitrine (`presentation-emploi`) 2. L'empreinte des vidéos n'a pas à changer.
+- ESLint : 0 erreur ; 16 avertissements dans `frontend/src`, 17 dans `backend`. `verifier-neutre.mjs` sans erreur.
+- Les tests avec base (MySQL) n'ont pas tourné sur le poste : la CI les lance.
+- **Écrans pas encore regardés.** La vue est prête, avec l'API simulée et des données fictives : `travaux-planner\hors-depot\vue-711-reportee\vue.mjs`.
+
+## Trouvé hors du périmètre
+
+Des textes du téléphone, plus anciens que ce correctif, parlent encore d'un cours « annulé » : `mobile/src/i18n.js`, lignes 429, 435 et 474, et en anglais 1190, 1196 et 1235 (numéros de `c003fa528`). Non corrigés ici : la coordination attribuera un correctif à part, après la fusion de #714 et de #724.
+
 ## État laissé
 
 - État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, #711 en brouillon, CI verte à `649388471`, écrans à regarder avant la fusion.
+- `node_modules` sont trois **jonctions** : `frontend` et `backend` vers `adm-01d-navigation`, `mobile` vers `mob-03-image-lancement-court` (`package-lock.json` identiques). Les retirer une à une, le lien seul (`cmd /c rmdir "frontend\node_modules"`, puis `backend`, puis `mobile`), avant `git worktree remove`.
 - Les notifications déjà envoyées gardent « Séance annulée » : seules les nouvelles changent.
 
 ## Reste à faire, dans l'ordre
 
 1. Au signal de la coordination (poste libre) : regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre. Aucun push avant ce signal.
-2. Fusionner #711 (coordination), une fois le gel de `main` levé.
+2. Fusionner #711 (coordination).
 3. Après cette fusion, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
 
 ## Commandes pour le chef de projet
@@ -82,7 +97,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/planning/seance-reportee-partout.md et cette fiche
 (docs/sessions/2026-12-26-fix-seance-reportee-partout.md).
 Fait : textes, aspect gris, tests écrits, catalogue du moteur, deux échecs du premier passage de la CI corrigés (#711).
-CI verte à 649388471. Reste : regarder les écrans en clair et en sombre, au signal de la coordination, puis la fusion par elle.
+main (c003fa528) réunie le 28 déc., tests ciblés verts. Reste : regarder les écrans (vue simulée prête, hors-depot\vue-711-reportee) en clair et en sombre, au signal de la coordination, puis la fusion par elle.
 Questions en attente : relecture de l'arabe du studio.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.

@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { deciderGarde } from '../../auth/garde';
 import { poserRoleDuCompte } from '../../api/donnees';
 import { origine } from '../../config';
+import { pushActive } from '../../push';
 import PropositionAlertes from '../../alertes/PropositionAlertes';
 import BarreOnglets from '../../navigation/BarreOnglets';
 import FeuilleApplications from '../../navigation/FeuilleApplications';
@@ -57,7 +58,7 @@ export default function Onglets() {
 
   return (
     <>
-      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire) }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
+      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire), sceneStyle: { backgroundColor: couleurs.fond } }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
         <Tabs.Screen name="index" options={{ title: t('app.onglets.aujourdhui') }} />
         <Tabs.Screen name="semaine" options={{ title: t('app.onglets.planning') }} />
         {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
@@ -90,7 +91,7 @@ export default function Onglets() {
       {/* Feuille Applications, par-dessus l'onglet courant : Études et Ressources, ou les tuiles de l'enseignant */}
       <FeuilleApplications />
       {/* Premier lancement : proposer les alertes des changements (R-11) */}
-      <PropositionAlertes />
+      {pushActive ? <PropositionAlertes /> : null}
     </>
   );
 }

@@ -13,6 +13,7 @@ import Appui from '../ui/Appui';
 import Icone from '../ui/Icone';
 import DetailJour from './DetailJour';
 import { evenementsDuJour as evenementsDe, examensDuJour as examensDe } from './jour';
+import { nAPasLieu } from './lieu';
 import { MARGE_CALENDRIER, TYPES_LIBRES, bilanMois, joursGrilleMois, pointsDuJour } from './mois';
 
 /** Jours sans cours : une icône par type, dans la case comme dans la légende (RI-20) ; teinte à 15 % */
@@ -20,7 +21,7 @@ const ICONE_LIBRE = { vacances: TreePalm, ferie: Flag };
 const teinteLibre = (type) => `${couleurDeType(type)}26`;
 
 /**
- * Chaque jour montre un point par cours (à la couleur du cours, du statut s'il est reporté ou annulé),
+ * Chaque jour montre un point par cours (à la couleur du cours, du statut s'il est reporté, gris s'il n'a pas lieu),
  * un anneau s'il y a un examen ; vacances et jours fériés ajoutent un fond teinté et une icône. Toucher un jour
  * l'ouvre dessous. Choisir un jour est un geste répété : aucun mouvement.
  */
@@ -39,7 +40,7 @@ export default function VueMois({ mois, chargement = false, seances, evenements 
   }
   const bilan = bilanMois({ mois, seances, examens, evenements });
   const nomsJours = jours.slice(0, 7).map((j) => j.toLocaleDateString(langue, { weekday: 'narrow' }));
-  const couleurSeance = (s) => (estChangee(s.status) ? couleurStatut(theme, s.status) : lineColor(s.courseCode));
+  const couleurSeance = (s) => (nAPasLieu(s) ? theme.couleurs.lettreAttenuee : estChangee(s.status) ? couleurStatut(theme, s.status) : lineColor(s.courseCode));
 
   return (
     <View>

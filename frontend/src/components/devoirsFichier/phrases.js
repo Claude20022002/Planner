@@ -19,8 +19,9 @@ const PAR_STATUT = {
 /** Clé de traduction d'une erreur. Jamais un code HTTP. */
 export const cleErreur = (status) => PAR_STATUT[status] || 'echecEnvoi';
 
-/** Les refus d'un fichier gardent le même message depuis le nouveau contrôle serveur. */
-export const cleErreurDepot = (statut) => {
+/** Les refus d'un fichier gardent le même message depuis le nouveau contrôle serveur ; `code` nomme un dépôt fermé. */
+export const cleErreurDepot = (statut, code) => {
+  if (code === 'DEPOT_FERME') return 'depotFerme';
   if (statut === 400 || statut === 415) return 'refuse';
   return statut === 409 || statut === 413 ? cleErreur(statut) : 'echecEnvoi';
 };
@@ -35,6 +36,34 @@ export const avisFichier = (fichier) => {
   const extension = String(fichier.name ?? '').split('.').pop().toLowerCase();
   if (!EXTENSIONS.has(extension)) return 'refuse';
   return null;
+};
+
+export const REGLES_RETARD = ['accepter', 'delai', 'fermer'];
+const DUREE_MAX_MS = 366 * 24 * 3600 * 1000;
+
+/**
+ * Lit la date limite, la règle de retard et la fin des dépôts d'une saisie (COU-02, lot 2) : `{ erreurs, donnees }`.
+ * `erreurs` : clé de texte par champ ; `donnees` : ce que le serveur attend.
+ */
+export const lireEcheance = ({ date, regle, fermeture }, maintenant = new Date()) => {
+  const erreurs = {};
+  const valable = (d) => !Number.isNaN(d.getTime()) && d > maintenant && d - maintenant <= DUREE_MAX_MS;
+  const limite = new Date(date);
+  if (!valable(limite)) erreurs.date = 'devoirsFichier.dateManquante';
+  const donnees = { date_limite: valable(limite) ? limite.toISOString() : null, regle_retard: regle };
+  if (regle === 'delai') {
+    const fin = new Date(fermeture);
+    if (!valable(fin)) erreurs.fermeture = 'devoirsFichier.dateManquante';
+    else if (fin <= limite) erreurs.fermeture = 'devoirsFichier.fermetureAvant';
+    else donnees.date_fermeture = fin.toISOString();
+  }
+  return { erreurs, donnees };
+};
+
+/** Clé de la règle à écrire sous la date limite, vide si le serveur ne la connaît pas encore. */
+export const cleRegle = ({ regle_retard: regle, depot_ouvert: ouvert }) => {
+  if (ouvert === false) return 'depotFermeDepuis';
+  return REGLES_RETARD.includes(regle) ? `regles.${regle}Dit` : '';
 };
 
 const MIME = {

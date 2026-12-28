@@ -82,6 +82,7 @@ Le titre « Séance reportée » existe déjà : le téléphone le reconnaît (`
 | Liste « Statut » de `SeanceDialog.jsx` | `annule` | Annulé | Reportée, date à venir |
 | même liste | `reporte` | Reporté | Reportée, nouvelle date fixée |
 | Studio (`studioPlanification.*`) | `annule` | Annulée ; Cancelled ; ملغاة | Reportée, date à venir ; Rescheduled, date to come ; مؤجلة، التاريخ لاحقًا |
+| Studio, en anglais seulement (`studioPlanification.en.js`) ; accepté par la coordination le 28 déc. | `reporte` | Postponed | Rescheduled |
 
 **Arabe.** Le site n'a de mot arabe pour une séance que dans le studio, à la ligne ci-dessus. `مؤجلة` y traduit déjà « Reportée ». La formule est à faire relire par une personne qui lit l'arabe.
 

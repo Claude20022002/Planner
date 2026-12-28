@@ -9,6 +9,9 @@ const SectionCours = sequelize.define(
         id_cours: { type: DataTypes.INTEGER, allowNull: false },
         id_groupe: { type: DataTypes.INTEGER, allowNull: false },
         titre: { type: DataTypes.STRING(120), allowNull: false },
+        // CM, TD, TP ou Projet (TYPES_COMPOSANTE), et une phrase d'objectif ; facultatifs (COU-16, MOB-24)
+        nature: { type: DataTypes.STRING(10), allowNull: true },
+        objectif: { type: DataTypes.STRING(300), allowNull: true },
         ordre: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
         visible: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
         // Dates d'ouverture et de fermeture facultatives, incluses (lot EC-1, services/cours/ouverture.js)
