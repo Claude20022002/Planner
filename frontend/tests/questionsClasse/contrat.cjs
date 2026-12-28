@@ -40,6 +40,7 @@ async function ouvrir(page, {
     if (p === '/api/auth/me') return ok(route, { user: { id_user: 11, role, prenom: 'Compte', nom: 'Test' } });
     if (p === '/api/auth/csrf-token') return ok(route, { csrfToken: 'jeton-de-test' });
     if (p === '/api/etudiant/cours') return ok(route, [classeDe(idGroupe)]);
+    if (p === '/api/etudiant/cours/12/enseignants') return ok(route, []);
     if (p === `/api/classes/12/${idGroupe}/supports`) return ok(route, { classe: classeDe(idGroupe), gere: role === 'enseignant', sections: [] });
     if (p === `/api/classes/12/${idGroupe}/sondages`) return ok(route, { actif: false, sondages: [] });
     if (p === `${espace}/${idGroupe}`) return ok(route, { peut_publier: true, peut_repondre: role === 'enseignant' });

@@ -13,7 +13,8 @@ async function completerQuestion(page) {
   await page.getByRole('textbox', { name: 'Titre' }).fill(question.titre);
   await page.getByRole('textbox', { name: 'Question' }).fill(question.texte);
   await bouton(page, 'Relire la question').click();
-  await expect(page.getByText('TD A', { exact: true })).toBeVisible();
+  // Le bandeau du cours nomme aussi le groupe : on lit celui du panneau (COU-16)
+  await expect(page.getByRole('tabpanel').getByText('TD A', { exact: true })).toBeVisible();
 }
 
 for (const recuExiste of [true, false]) {
