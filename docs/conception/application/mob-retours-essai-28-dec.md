@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demandes du chef, 28 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-retours-essai-28-dec`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2). Le § 4.3 bis, ajouté à la demande du chef, est visé le même jour, avec ses quatre conditions. **Le § 4.4 (heure limite) attend le visa de la coordination** ; aucun code avant ce visa et la fusion de #724 |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé : ni test, ni émulateur. Les chemins partent de `mobile/src/`.
 
@@ -72,7 +72,8 @@ Un composant, `formulaire/ListeChoix.jsx`, réunit `ChampListe` et `FeuilleChoix
 | Paraître dans l'annuaire : filière, situation | selon l'école, 4 | liste |
 | Idée de projet : filière | selon l'école | liste |
 | Projet du prof : filière, année, cours | selon l'école | liste |
-| Heure limite d'un devoir ; fin d'un sondage ; nombre de questions | rangée d'heures, 4, 4 | liste |
+| Fin d'un sondage ; nombre de questions | 4, 4 | liste |
+| Heure limite d'un devoir | rangée de 49 heures | heures courantes, puis heure libre (§ 4.4) |
 | Thème d'un devoir | selon le cours | liste, après #724 |
 | Difficulté, source d'un quiz, règle de retard, rattachement d'un projet, type de disponibilité | 2 ou 3 | inchangé |
 
@@ -152,6 +153,43 @@ Demande du chef, 28 déc. : « une animation pour le chargement d'un support té
 - **Lecteur d'écran** : il lit toujours le pourcentage réel, jamais celui du dessin.
 - **Code** : l'écran donne à `ProgressionEnvoi` le pourcentage, puis `recu`, la phrase de réussite, après la réponse. Le composant fait filer la barre et montre `EnvoiReussi`. Le justificatif change d'écran à la réussite : la coche paraît sur l'écran de retour.
 
+### 4.4 Heure limite d'un devoir
+
+Demande du chef, 28 déc. : « il faut un moyen simple et efficace de mettre leurs de dépots ». À la question « quelques heures courantes, puis une heure libre ? », sa réponse du même jour : « oui pour l'heure limite ». Il n'a pas fixé les heures : celles-ci sont une **proposition**.
+
+**Aujourd'hui** : 49 pastilles sur une rangée qui défile, de 23:59 à 07:30. Pour 18 h, il faut faire défiler plus de vingt pastilles ; 14 h 20 est impossible depuis le téléphone.
+
+**Proposé**, dans `enseignant/devoirs/ChoixEcheance.jsx` : cinq pastilles visibles d'un coup, sans défiler.
+
+| Pastille | Pourquoi |
+|---|---|
+| 23 h 59 | déjà l'heure par défaut : jusqu'au bout de la journée. Elle reste cochée d'office |
+| 8 h | avant les cours du matin |
+| 12 h | à la fin de la matinée |
+| 18 h | à la fin de la journée de cours |
+| Autre heure | ouvre un champ sous les pastilles |
+
+**L'heure libre** : un champ « Autre heure », clavier de chiffres, quatre chiffres suffisent ; « 1420 » s'écrit « 14:20 » tout seul. Sans dépendance nouvelle : le sélecteur d'heure du système en demanderait une. Une liste de demi-heures ne serait pas une heure libre.
+
+- Heure impossible (« 25:00 ») ou incomplète : « Écrivez une heure entre 00:00 et 23:59. », sous le champ, et rien ne part. **Aujourd'hui `verifierEcheance` remplace en silence une heure illisible par 23:59** ; avec un champ libre, ce serait une date limite que le prof n'a pas choisie. Elle rendra l'erreur `heureInvalide`.
+- Une heure déjà posée hors des quatre (14:20 depuis le site) ouvre « Autre heure » avec sa valeur.
+- Choisir une pastille referme le champ. Les pastilles sont des boutons radio ; elles passent à la ligne à 320 px et à 200 %.
+
+**Ce qui change à chacun des trois endroits**
+
+| Endroit | Ce que voit le prof | Code |
+|---|---|---|
+| `FormulaireDevoir` : date limite d'un nouveau devoir | les cinq pastilles, 23 h 59 cochée | rien dans le fichier : il affiche déjà toute clé d'erreur |
+| `ChoixRegle` : fin des dépôts en retard, dans le formulaire et dans « Donner plus de temps » | les mêmes, sous « Heure de fin » | rien dans le fichier |
+| `PlusDeTemps` : toute la classe | l'heure actuelle du devoir déjà cochée, ou écrite dans « Autre heure » | rien dans le fichier |
+| `PlusDeTemps` : un étudiant | les cinq pastilles, 23 h 59 cochée | rien dans le fichier |
+
+**Fichiers** : `enseignant/devoirs/ChoixEcheance.jsx` (moins de 80 lignes), `enseignant/choixDate.js` (`HEURES_COURANTES` remplace `HEURES`, `heureInvalide`), `enseignant/devoirs/textes.js` (deux textes, français et anglais). #724 touche `FormulaireDevoir.jsx` et ses textes : **code après sa fusion**.
+
+**Tests** : une pastille règle l'heure en un appui ; « 1420 » part à 14:20, à l'heure de l'école ; « 2500 », « 14 » et un champ vide refusés, sans envoi ; heure du site gardée si rien n'est touché ; « Donner plus de temps » compare toujours la bonne heure ; les règles de date (passée, à plus d'un an) inchangées. À adapter : `devoirs-enseignant.test.js`.
+
+**À revoir par le chef sur son iPhone** : créer un devoir pour 18 h, puis un autre pour 14 h 20.
+
 ## 5. Fichiers créés ou modifiés
 
 | Fichier | Créé / modifié | Rôle | Taille visée |
@@ -219,7 +257,7 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ou à une éc
 2. Retouches simples (§ 4.1) : une PR, branche `fix/mob-retours-essai-28-dec`.
 3. Listes déroulantes et glissement des mois (§ 4.2), sauf le thème d'un devoir : une PR, **codée après l'étape 4**.
 4. Confirmation des envois (§ 4.3) : une PR, branche `feat/mob-confirmation-envois`, à partir de l'étape 2. D'abord la copie d'un devoir et le rendu d'un projet.
-5. Après #724 et #714 : le devoir du prof et les stages encadrés.
+5. Après #724 : l'heure limite d'un devoir (§ 4.4), branche `feat/mob-heure-limite`. Après #724 et #714 : la confirmation d'envoi du devoir du prof et les stages encadrés.
 
 ## 10. Risques et retour arrière
 
