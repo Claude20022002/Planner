@@ -106,7 +106,7 @@ Trois ouvertures, chacune écrite à part, et l'une n'entraîne pas l'autre :
 
 - `.facultatif()` : le champ peut manquer ;
 - `.ouNul()` : `null` est admis ;
-- `.ouVide()` : `""` est admis, pour un **texte seulement**, là où le vide veut dire « effacer ». Le service en fait un `null`, comme aujourd'hui. Un nombre, une date ou un choix n'ont pas cette ouverture : un vide ne vaut jamais 0.
+- `.ouVide()` : `""` est admis, pour un **texte ou un choix**, là où le vide veut dire « effacer ». Le service en fait un `null`, comme aujourd'hui. Un nombre, un identifiant, une date ou un booléen n'ont pas cette ouverture : un vide ne vaut jamais 0. Si un client installé en envoie un, la PR le dit et le cas revient à la relecture.
 
 Un texte fait seulement d'espaces compte comme vide. La longueur se compte en caractères, sans les espaces du début et de la fin, comme le font déjà les services. Le texte transmis, lui, n'est pas changé.
 
@@ -156,7 +156,7 @@ Une route **neuve** est toujours en `refuser`. Une route **ancienne** passe d'ab
 
 Un écart attendu s'écrit dans la déclaration (`.ouVide()`, `.ouNul()`), il ne se découvre pas en production. Les tests d'intégration de la route passent avant et après.
 
-**Le cas qui sert de modèle : la fiche de l'enseignant.** Le site et le téléphone envoient tous les champs à chaque fois, avec `""` pour ceux qui sont vidés. Chaque texte y est donc `.facultatif().ouNul().ouVide()`.
+**Le cas qui sert de modèle : la fiche de l'enseignant.** Le site et le téléphone envoient tous les champs à chaque fois, avec `""` pour ceux qui sont vidés. Chaque texte y est donc `.facultatif().ouNul().ouVide()`, et le titre, qui se choisit dans une liste, aussi.
 
 ### 4.6 Le test de toutes les routes
 
