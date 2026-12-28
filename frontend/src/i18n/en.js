@@ -393,6 +393,7 @@ const en = {
       groupsOk_other: '{{count}} cohorts in place',
       services: 'Units with an accepted lead: {{assigned}} of {{total}} · to accept: {{pending}}',
       availabilityMissing: 'No availability: {{names}}',
+      availabilityShort: 'Not enough dates to teach all the hours: {{names}}',
       availabilityOk_one: '{{count}} visiting teacher, who has declared their availability',
       availabilityOk_other: '{{count}} visiting teachers, all have declared their availability',
       generation: 'Units scheduled: {{planned}} · sessions: {{sessions}}',

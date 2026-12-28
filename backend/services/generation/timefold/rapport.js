@@ -143,6 +143,8 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
     for (const a of avertissements) {
         if (a.type === "plafond_hebdomadaire") {
             points.push({ type: a.type, texte: `${a.enseignant} : ${a.heures_semaine} h par semaine pour un plafond de ${a.plafond_heures} h. Augmentez le plafond ou confiez une partie des cours.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
+        } else if (a.type === "disponibilites_insuffisantes" && a.partielles) {
+            points.push({ type: a.type, texte: `${a.enseignant} : disponible une partie de la période seulement, des heures risquent de manquer (${pluriel(a.seances, "séance")} par semaine, dont ${a.creneaux_libres} avec assez de dates). Demandez-lui de prolonger ses créneaux.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
         } else if (a.type === "disponibilites_insuffisantes") {
             points.push({ type: a.type, texte: `${a.enseignant} : ${pluriel(a.seances, "séance")} par semaine pour ${pluriel(a.creneaux_libres, "créneau libre")}. Demandez-lui d'ouvrir des créneaux.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
         } else if (COMPTAGES[a.type]) {

@@ -11,6 +11,7 @@ import {
     Cours,
     CoursComposante,
     Creneau,
+    Disponibilite,
     Enseignant,
     Enseignement,
     EnseignementEnseignant,
@@ -23,6 +24,7 @@ import {
     Salle,
 } from "../../models/index.js";
 import { oublierIdentite } from "../../services/etablissement/identite.js";
+import { construireProbleme } from "../../services/generation/timefold/probleme.js";
 
 /**
  * Phase P4 — emploi du temps mensuel au format HESTIM, et assistant « Préparer le semestre ».
@@ -139,6 +141,42 @@ describe("Préparer le semestre", () => {
         expect(etape("disponibilites").detail.sans_disponibilite.map((v) => v.id_user)).toEqual([vacataire.id_user]);
         expect(etape("generation")).toMatchObject({ avancement: 100 });
         expect(etape("revue")).toMatchObject({ etat: "fait", detail: { conflits: 0 } });
+    });
+
+    test("vacataire libre sur une partie de la période : annoncé avant de générer, créneau court fermé si un autre suffit", async () => {
+        // Une période lointaine : le résultat ne dépend pas de la date du jour. Lundi 6 octobre 2098, 12 semaines
+        const annee = await AnneeUniversitaire.create({ libelle: "2098-2099", date_debut: "2098-09-01", date_fin: "2099-07-31", active: false });
+        const periode = await Periode.create({ id_annee: annee.id_annee, code: "S1", date_debut: "2098-10-06", date_fin: "2098-12-27", nb_semaines: 12 });
+        const composante = await CoursComposante.findOne({ where: { mention: "Blended Coursera" } });
+        // Un créneau par séance, 1 h 45 : 14 h demandent 8 dates
+        await composante.update({ creneaux_par_seance: 1 });
+        const enseignement = await Enseignement.create({ id_composante: composante.id_composante, id_periode: periode.id_periode, heures_prevues: 14 });
+        await enseignement.setGroupes([ref.promo.id_groupe]);
+        await EnseignementEnseignant.create({ id_enseignement: enseignement.id_enseignement, id_user: vacataire.id_user, role: "principal", statut_service: "accepte" });
+        const creneau = (jour_semaine) => Creneau.findOne({ where: { jour_semaine, heure_debut: "09:00", heure_fin: "10:45" } });
+        const [lundi, vendredi] = [await creneau("lundi"), await creneau("vendredi")];
+        const declarer = (c, date_fin) => Disponibilite.create({ id_user_enseignant: vacataire.id_user, id_creneau: c.id_creneau, date_debut: periode.date_debut, date_fin, disponible: true });
+        const etapeDispo = async () => {
+            const { body } = await clients.admin.get(`/api/preparation?id_periode=${periode.id_periode}`);
+            return body.filieres.find((f) => f.filiere.code_filiere === "PRP").etapes.find((e) => e.cle === "disponibilites");
+        };
+
+        // Le lundi en octobre seulement : 4 dates
+        await declarer(lundi, "2098-10-31");
+        const courte = await etapeDispo();
+        expect(courte).toMatchObject({ etat: "en_cours", detail: { sans_disponibilite: [] } });
+        expect(courte.detail.disponibilite_courte.map((v) => v.id_user)).toEqual([vacataire.id_user]);
+        const avant = await construireProbleme({ id_periode: periode.id_periode });
+        expect(avant.avertissements).toContainEqual(expect.objectContaining({ type: "disponibilites_insuffisantes", id_user: vacataire.id_user, partielles: true, seances: 1, creneaux_libres: 0 }));
+        const ferme = ({ probleme }, c) => probleme.voeux.some((v) => v.enseignantId === vacataire.id_user && v.creneauId === c.id_creneau && v.type === "INDISPONIBLE");
+        expect(ferme(avant, lundi)).toBe(false);
+
+        // Le vendredi sur toute la période s'y ajoute : il suffit, le lundi se ferme
+        await declarer(vendredi, periode.date_fin);
+        expect(await etapeDispo()).toMatchObject({ etat: "fait", detail: { disponibilite_courte: [] } });
+        const apres = await construireProbleme({ id_periode: periode.id_periode });
+        expect(apres.avertissements.filter((a) => a.partielles)).toEqual([]);
+        expect([ferme(apres, lundi), ferme(apres, vendredi)]).toEqual([true, false]);
     });
 
     test("relance des vacataires sans disponibilité", async () => {

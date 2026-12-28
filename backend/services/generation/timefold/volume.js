@@ -1,3 +1,4 @@
+import { FUSEAU_ECOLE } from "../../../config/fuseau.js";
 import { minutes } from "../../planning/affectationRules.js";
 
 /**
@@ -17,6 +18,10 @@ export const ajouterJours = (iso, n) => {
  */
 export const debutDeploiement = (dateDebutPeriode, aujourdhui) =>
     dateDebutPeriode > aujourdhui ? dateDebutPeriode : ajouterJours(aujourdhui, 1);
+
+/** La même, à la date du jour de l'école. */
+export const premiereDatePossible = (periode) =>
+    debutDeploiement(periode.date_debut, new Date().toLocaleDateString("en-CA", { timeZone: FUSEAU_ECOLE }));
 
 const dureeHeures = (creneau) => (minutes(creneau.heure_fin) - minutes(creneau.heure_debut)) / 60;
 
