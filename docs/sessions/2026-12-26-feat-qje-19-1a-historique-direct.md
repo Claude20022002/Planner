@@ -65,7 +65,7 @@ Mis à jour le 28 décembre. La PR #710 est en brouillon ; la CI est entièremen
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé et relu, main fusionnée, CI relancée à `9d353dcd4` (#710, brouillon), vue à l'écran faite avec une API simulée ; relecture de l'arabe attendue du chef
-- Vu en arabe, sans gravité tant que cette langue n'est pas proposée au choix : icônes et étiquettes collées au texte (marges non inversées, sur tout le site) ; dans la liste, la date en français mêle l'ordre des nombres (« 22 déc. », « 24 participants »). À traiter avec la mise en page de droite à gauche du site.
+- Vu en arabe, sans gravité tant que cette langue n'est pas proposée au choix : icônes et étiquettes collées au texte (marges non inversées, sur tout le site) ; dans la liste, la date en français mêle l'ordre des nombres (« 22 déc. », « 24 participants »). À traiter avec la mise en page de droite à gauche du site, hors de #710 (accord de la coordination). Écrans touchés : liste des diffusions (`OngletsQuiz.jsx` : date et nombres, icônes des boutons), résultats d'un direct (`Resultats.jsx` : étiquette « En direct » collée au code, icônes des boutons ; `ResultatsDirect.jsx` : numéro collé à l'icône du type), et l'éditeur et le menu autour.
 - Signalé, hors du lot : `desactivation/regles.js` ne compte pas les réponses en direct ; `modifierSession` accepte de rouvrir un direct terminé ; ces deux écrans du site n'ont pas d'arabe hors du bloc `studio.direct`.
 - Jonctions à enlever avant `git worktree remove` : `backend\node_modules` et `frontend\node_modules`, vers `adm-01d-navigation`.
 
