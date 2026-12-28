@@ -5,7 +5,7 @@
 | Module | [EDT](../../plan/modules/EDT-emploi-du-temps.md), avec le moteur [MOT](../../plan/modules/MOT-moteur.md) · identifiant **à attribuer** par le coordinateur |
 | Branche | `etude/edt-voeux-enseignants`, depuis `origin/main` (`c003fa528`) : ce document seul |
 | Rédigé par | Claude Opus 5.6, session « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide l'étude et le plan ». V1 d'abord ; V2 à V4 après l'application mobile et la fusion du réajustement. **Question 6 ajoutée ensuite, en attente du chef** : V1 bis ne se code pas avant sa réponse |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide l'étude et le plan ». V1 d'abord ; V2 à V4 après l'application mobile et la fusion du réajustement. Question 6 ajoutée ensuite et acceptée le même jour : « Oui, code la règle des vacataires » |
 
 **Mots du chef**, 28 déc. 2026 : « Il faut que les disponibilités de l'enseignant permet ensuite au solver l'organisation ou réorganisation (réajusté) les emploi du temps en sachant les jours à éviter et ceux préféré ».
 
@@ -63,7 +63,7 @@ Relevé par la coordination le 28 déc., vérifié dans le code. `probleme.js:23
 | 3 | Comment montrer une séance sur un créneau « à éviter » ? | une ligne « À savoir », en bas de la liste, jamais comme une erreur | **oui** | V3 |
 | 4 | Qui prévenir quand un enseignant change ses disponibilités, et comment ? | les personnes qui gèrent le planning ; un seul message par envoi, seulement si des séances à venir sont touchées, avec leur nombre | **oui** | V4 |
 | 5 | Quand le faire ? | V1 seul, dès qu'une session est libre : c'est un défaut et il ne dépend de rien. Le reste après l'application mobile et la fusion du réajustement | **oui** | tout |
-| 6 | Un vacataire n'est disponible qu'une partie de la période : que fait la génération ? | elle prend d'abord ses créneaux dont les dates suffisent à donner toutes les heures. S'il n'en a pas assez, elle place les séances possibles et annonce, **avant le calcul**, qu'il manquera des heures | | V1 |
+| 6 | Un vacataire n'est disponible qu'une partie de la période : que fait la génération ? | elle prend d'abord ses créneaux dont les dates suffisent à donner toutes les heures. S'il n'en a pas assez, elle place les séances possibles et annonce, **avant le calcul**, que des heures risquent de manquer | **oui** | V1 bis |
 
 ## 4. Solution
 
@@ -91,6 +91,8 @@ sequenceDiagram
 **V1 · Vœu daté (génération).** Une fonction pure rend le vœu d'un créneau : la part de la période couverte par « à éviter », celle par « préféré ». Moins de la moitié : pas de vœu. Les deux à égalité : « à éviter » l'emporte, car il pèse déjà plus. Des déclarations qui se suivent s'additionnent, sans compter deux fois un jour. Le contrat du moteur et ses poids ne changent pas. Les vœux trop courts sont comptés dans le rapport : « 2 vœux de courte durée non pris en compte ».
 
 **V1 bis · Vacataire (question 6).** Pour chaque créneau déclaré en partie, une fonction pure compte les dates où il est libre et les compare aux séances que demande son enseignement le plus long. Assez : créneau ouvert. Trop peu : créneau **fermé** si les autres suffisent à ses séances de la semaine ; sinon il reste ouvert, avec un avertissement avant le calcul. Le contrat du moteur ne change pas : il reçoit une indisponibilité par enseignant et par créneau, pas par enseignement.
+
+L'avertissement se lit à deux endroits : dans « Préparer le semestre », à l'étape des disponibilités, donc avant de lancer la génération ; puis dans « À corriger » du rapport. Les dates où l'enseignant s'est dit indisponible sont retirées du compte ; les jours fériés ne le sont pas. Un créneau où une séance est déjà en place ne se ferme jamais.
 
 *Ce que cette règle simple perd* : un créneau trop court pour le module le plus long se ferme aussi pour un module court du même vacataire ; et un créneau fermé peut manquer si les autres sont pris par un groupe ou une salle. Ces deux cas se lisent dans le rapport. Une règle exacte, enseignement par enseignement, demanderait de changer le contrat du moteur : hors d'un lot S.
 
