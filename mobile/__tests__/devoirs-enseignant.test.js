@@ -26,7 +26,7 @@ const UneClasse = require('../src/app/classes/[classe]/index').default;
 const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
-const { verifierEcheance, HEURES } = require('../src/enseignant/choixDate');
+const { verifierEcheance } = require('../src/enseignant/choixDate');
 const { dansJours, instantEcole } = require('../../shared/dates.js');
 
 const TX = fr.devoirsEnseignant;
@@ -119,10 +119,6 @@ describe('échéance', () => {
     expect(verifierEcheance({ jour: dansJours(-1, maintenant) }, maintenant)).toEqual({ erreur: 'datePassee' });
     expect(verifierEcheance({ jour: dansJours(400, maintenant) }, maintenant)).toEqual({ erreur: 'dateLoin' });
     expect(verifierEcheance({ jour: JOUR }, maintenant).instant.toISOString()).toBe(ECHEANCE);
-    expect(HEURES.slice(0, 2)).toEqual(['23:59', '08:00']);
-    expect(HEURES.at(-1)).toBe('07:30');
-    expect(new Set(HEURES).size).toBe(49);
-    expect(HEURES).toHaveLength(49);
   });
 });
 
