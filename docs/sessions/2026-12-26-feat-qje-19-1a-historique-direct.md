@@ -38,13 +38,14 @@ Mis à jour le 28 décembre. La PR #710 est en brouillon ; la CI est entièremen
 | Après la fusion de `main`, sur le poste | `participationsQuiz` et `resultatsDirect` 17 sur 17 ; `passationDirect.test.js` 7 sur 7 et cinq fichiers de tests des textes 12 sur 12 ; ESLint sans erreur (`backend` entier, `frontend/src`) ; neutralité verte |
 | Textes sortis (`2c116a11c`), sur le poste | mêmes clés et mêmes textes qu'avant, comparés dans les trois langues ; 19 tests sur 19 ; ESLint 0 erreur sur `frontend/src` |
 | Poids pour 20 questions | réponse des résultats : 15,8 ko (énoncés de 90 signes), 24 ko (énoncés de 240 signes), presque la même à 30 et à 200 étudiants ; vrais services, données fictives, sans base |
+| Vue à l'écran (28 déc.), **API simulée** | site servi en local, réponses tirées des vrais services avec des données fictives, sans serveur ni base ; français et arabe, à 320 et 1440 px : liste des diffusions, résultats (repliés, puis trois questions ouvertes), direct en cours. Aucun débordement de page ; aucune réponse visible pendant la partie |
 | Relecture par la coordination | aucun défaut bloquant ; `passationDirect.test.js` 7 sur 7 |
 
 ### Non vérifié
 
 - Les tests MySQL n'ont pas été vus en échec sans le correctif.
 - Les 13 échecs n'ont pas été détaillés test par test, faute de mémoire.
-- Aucune vue à l'écran en français ni en arabe ; poids de la page elle-même non mesuré.
+- À l'écran : anglais, thème sombre, texte à 200 %, fenêtre « Fermer », clics suivis d'un appel au serveur ; poids de la page elle-même non mesuré.
 - Les textes arabes du bloc `studio.direct` ne sont pas relus. La coordination l'a demandé au chef.
 - Après la fusion de `main` : ni la CI, ni les tests MySQL, ni les parcours n'ont encore tourné.
 
@@ -63,14 +64,15 @@ Mis à jour le 28 décembre. La PR #710 est en brouillon ; la CI est entièremen
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé et relu, CI verte (#710, brouillon) ; vue à l'écran et relecture de l'arabe attendues
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-19 lot 1a → codé et relu, main fusionnée, CI relancée à `9d353dcd4` (#710, brouillon), vue à l'écran faite avec une API simulée ; relecture de l'arabe attendue du chef
+- Vu en arabe, sans gravité tant que cette langue n'est pas proposée au choix : icônes et étiquettes collées au texte (marges non inversées, sur tout le site) ; dans la liste, la date en français mêle l'ordre des nombres (« 22 déc. », « 24 participants »). À traiter avec la mise en page de droite à gauche du site.
 - Signalé, hors du lot : `desactivation/regles.js` ne compte pas les réponses en direct ; `modifierSession` accepte de rouvrir un direct terminé ; ces deux écrans du site n'ont pas d'arabe hors du bloc `studio.direct`.
 - Jonctions à enlever avant `git worktree remove` : `backend\node_modules` et `frontend\node_modules`, vers `adm-01d-navigation`.
 
 ## Reste à faire, dans l'ordre
 
-1. Pousser la fusion de `main` (coordination) et lire la CI. #710 fusionne avant #709 (QJE-14c), qui reprend `participations.js`.
-2. Au signal, vue à l'écran en français et en arabe, à écrire dans la PR avec le poids mesuré.
+1. Lire la CI de `9d353dcd4`, poussée le 28 décembre. #710 fusionne avant #709 (QJE-14c), qui reprend `participations.js`.
+2. Écrire dans la PR la vue à l'écran et le poids mesuré.
 3. Corriger les textes arabes d'après la relecture du chef.
 4. Le téléphone, après la fusion de MOB-25 lot A : un plan court d'abord.
 
@@ -92,7 +94,7 @@ la conception docs/conception/jeux/qje-19-1a-historique-direct.md et cette fiche
 (docs/sessions/2026-12-26-feat-qje-19-1a-historique-direct.md).
 Fait : garde de suppression (7ba75b36e), historique et résultats (5b458ed54). PR #710 en brouillon, CI verte à c7efc1960.
 main fusionnée en local le 28 déc. (cf049b942), tests ciblés verts.
-Reste : CI après la fusion, vue à l'écran en français et en arabe, relecture de l'arabe.
+Vue à l'écran faite le 28 déc., API simulée. Reste : CI de 9d353dcd4, relecture de l'arabe.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
