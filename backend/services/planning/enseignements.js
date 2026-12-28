@@ -22,12 +22,10 @@ const cleCouverture = (enseignement, groupe) => `${origineDuGroupe(groupe) ?? en
 
 /** Erreur métier : message affichable, statut HTTP et code facultatif (format commun, utils/erreurs.js). */
 export class ErreurMetier extends Error {
-    /** `donnees` : champs en plus dans la réponse, à lire par l'écran (COU-17). */
-    constructor(message, status = 400, code = undefined, donnees = undefined) {
+    constructor(message, status = 400, code = undefined) {
         super(message);
         this.status = status;
         this.code = code;
-        this.donnees = donnees;
     }
 }
 

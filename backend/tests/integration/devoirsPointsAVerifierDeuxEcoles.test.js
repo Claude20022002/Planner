@@ -1,4 +1,4 @@
-// COU-17 : même identifiant de devoir dans deux écoles ; les règles de dépôt de l'une ne se lisent ni ne se changent depuis l'autre.
+// COU-17 : même identifiant de devoir dans deux écoles ; les points à vérifier de l'une ne se lisent ni ne se changent depuis l'autre.
 import { jest } from "@jest/globals";
 import { Sequelize } from "sequelize";
 import request from "supertest";
@@ -12,10 +12,10 @@ import { creerEtablissement } from "./helpers/fabriqueEtablissement.js";
 import { closeDatabase, createPlanningFixture, createUser, PASSWORD, resetDatabase } from "./helpers/testApp.js";
 
 jest.setTimeout(240000);
-const BASE_B = "planner_regles_depot_b_test";
-const HOTE_A = "depot-a.planner.test";
-const HOTE_B = "depot-b.planner.test";
-const DRAPEAUX = ["DEVOIRS_FICHIER_ACTIFS", "REGLES_DEPOT_ACTIVES"];
+const BASE_B = "planner_points_devoir_b_test";
+const HOTE_A = "points-a.planner.test";
+const HOTE_B = "points-b.planner.test";
+const DRAPEAUX = ["DEVOIRS_FICHIER_ACTIFS", "POINTS_A_VERIFIER_ACTIFS"];
 const ANCIENS = DRAPEAUX.map((nom) => process.env[nom]);
 let connexionB, serveur, alpha, beta;
 
@@ -40,10 +40,10 @@ const ouvrir = async (ecole, hote) => {
     const appeler = (methode, url, origine = hote) => request(serveur)[methode](url).set("Host", origine).set("Authorization", `Bearer ${login.body.access_token}`);
     return {
         appeler,
-        creer: async (regles) => (await appeler("post", "/api/devoirs")
-            .send({ type: "fichier", titre: "Dossier 2099", ...classe, date_limite: new Date(Date.now() + 864e5).toISOString(), ...regles }).expect(201)).body.devoir.id,
-        regles: async (id) => (await appeler("get", `/api/devoirs/${id}/fichier`).expect(200)).body.devoir,
-        dernieres: async () => (await appeler("get", `/api/devoirs/regles-depot?id_cours=${classe.id_cours}&id_groupe=${classe.id_groupe}`).expect(200)).body.regles,
+        creer: async (points) => (await appeler("post", "/api/devoirs")
+            .send({ type: "fichier", titre: "Dossier 2099", ...classe, date_limite: new Date(Date.now() + 864e5).toISOString(), points_a_verifier: points }).expect(201)).body.devoir.id,
+        points: async (id) => (await appeler("get", `/api/devoirs/${id}/fichier`).expect(200)).body.devoir.points_a_verifier,
+        derniers: async () => (await appeler("get", `/api/devoirs/points-a-verifier?id_cours=${classe.id_cours}&id_groupe=${classe.id_groupe}`).expect(200)).body.points_a_verifier,
     };
 };
 
@@ -54,7 +54,7 @@ beforeAll(async () => {
     const { username, password } = connexion.config;
     connexionB = new Sequelize(BASE_B, username, password, { ...connexion.options, logging: false });
     await migrateurPour(connexionB).up();
-    const ecoleB = creerEtablissement("depot-b", connexionB);
+    const ecoleB = creerEtablissement("points-b", connexionB);
     enregistrerEtablissement(HOTE_A, etablissementParDefaut());
     enregistrerEtablissement(HOTE_B, ecoleB);
     serveur = app.listen(0);
@@ -76,17 +76,17 @@ afterAll(async () => {
     await closeDatabase();
 });
 
-test("création, préremplissage et assouplissement restent dans leur école", async () => {
-    const idA = await alpha.creer({ types_acceptes: ["pdf"] });
+test("création, préremplissage et correction restent dans leur école", async () => {
+    const idA = await alpha.creer(["Point de l'école A", "Pages numérotées"]);
     // Avant tout devoir de l'école B, le préremplissage n'y propose rien de l'école A
-    expect((await beta.dernieres()).types_acceptes).toBeNull();
-    const idB = await beta.creer({ types_acceptes: ["word"], poids_max_mo: 5 });
+    expect(await beta.derniers()).toBeNull();
+    const idB = await beta.creer(["Point de l'école B"]);
     expect(idA).toBe(idB);
-    await alpha.appeler("put", `/api/devoirs/${idA}/regles-depot`).send({ types_acceptes: null }).expect(200);
-    expect(await alpha.regles(idA)).toMatchObject({ types_acceptes: null, poids_max_mo: null });
-    expect(await beta.regles(idB)).toMatchObject({ types_acceptes: ["word"], poids_max_mo: 5 });
-    expect((await beta.dernieres()).types_acceptes).toEqual(["word"]);
+    await alpha.appeler("put", `/api/devoirs/${idA}/points-a-verifier`).send({ points_a_verifier: null }).expect(200);
+    expect(await alpha.points(idA)).toBeNull();
+    expect(await beta.points(idB)).toEqual(["Point de l'école B"]);
+    expect(await beta.derniers()).toEqual(["Point de l'école B"]);
     // La session de l'école A ne vaut rien dans l'école B
-    await alpha.appeler("put", `/api/devoirs/${idB}/regles-depot`, HOTE_B).send({ types_acceptes: null }).expect(401);
-    expect(await beta.regles(idB)).toMatchObject({ types_acceptes: ["word"] });
+    await alpha.appeler("put", `/api/devoirs/${idB}/points-a-verifier`, HOTE_B).send({ points_a_verifier: null }).expect(401);
+    expect(await beta.points(idB)).toEqual(["Point de l'école B"]);
 });

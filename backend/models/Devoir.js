@@ -23,9 +23,7 @@ const Devoir = sequelize.define(
         // Devoir fichier, après la date limite (COU-02, lot 2) : accepter en retard, accepter jusqu'à la fermeture, ou fermer
         regle_retard: { type: DataTypes.ENUM("accepter", "delai", "fermer"), allowNull: false, defaultValue: "accepter" },
         date_fermeture: { type: DataTypes.DATE, allowNull: true },
-        // Devoir fichier, règles de la copie (COU-17) : vide veut dire « ce que Planner accepte »
-        types_acceptes: { type: DataTypes.JSON, allowNull: true },
-        poids_max_mo: { type: DataTypes.INTEGER, allowNull: true },
+        // Devoir fichier : points que l'étudiant vérifie avant de rendre sa copie, facultatifs (COU-17)
         points_a_verifier: { type: DataTypes.JSON, allowNull: true },
         // Activités : but (vérifier la compréhension ou s'entraîner) et notion visée, facultative
         but: { type: DataTypes.ENUM("verifier", "entrainer"), allowNull: false, defaultValue: "verifier" },

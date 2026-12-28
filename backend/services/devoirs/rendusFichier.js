@@ -11,8 +11,7 @@ import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVi
 import { themeDuDevoir, vueTheme } from "./themes.js";
 import { verifierFichierDevoir } from "./fichiers.js";
 import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
-import { limitesDe, refusDeCopie } from "./reglesDepot.js";
-import { reglesALaCreation } from "./reglesDepotDevoir.js";
+import { pointsALaCreation } from "./pointsAVerifierDevoir.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
 
 /**
@@ -50,10 +49,11 @@ const lienDe = async (fichier) => {
 };
 
 /**
- * Range un fichier déjà vérifié (énoncé : idUser nul) et remplace l'objet précédent.
+ * Range un fichier vérifié (énoncé : idUser nul) et remplace l'objet précédent.
  * @param {number|null} idUser
  */
-const ranger = async (devoir, idUser, verifie) => {
+const ranger = async (devoir, idUser, fichier) => {
+    const verifie = verifierFichierDevoir(fichier);
     const uid = crypto.randomUUID();
     const cle = await deposerObjet("devoirs", uid, verifie);
     try {
@@ -85,7 +85,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
     }
     const limite = dateAVenir(dateLimite, "date_limite doit être une date à venir (un an au plus)");
     const regle = lireRegle(donnees, limite);
-    const reglesDepot = reglesALaCreation(donnees);
+    const points = pointsALaCreation(donnees);
     if (typeof titre !== "string" || !titre.trim()) throw new ErreurMetier("Le titre est obligatoire", 400);
     const texteConsignes = typeof consignes === "string" ? consignes.trim() : "";
     if (texteConsignes.length > 5000) throw new ErreurMetier("Les consignes tiennent en 5 000 caractères au plus", 400);
@@ -115,7 +115,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         id_user_enseignant: user.id_user,
         date_limite: limite,
         ...regle,
-        ...reglesDepot,
+        points_a_verifier: points,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
     return { devoir: { ...enTeteDevoir(devoir), theme: vueTheme(theme) }, notifies };
@@ -158,7 +158,7 @@ export const detailDevoirFichier = async (user, id) => {
 /** Déposer ou remplacer l'énoncé (enseignant de la classe). */
 export const deposerEnonce = async (user, id, fichier) => {
     const devoir = await exigerGestion(user, id);
-    const { ligne, remplace } = await ranger(devoir, null, verifierFichierDevoir(fichier));
+    const { ligne, remplace } = await ranger(devoir, null, fichier);
     return { ...metaFichier(ligne), remplace };
 };
 
@@ -171,10 +171,7 @@ export const lireEnonce = async (user, id) => {
     return lienDe(enonce);
 };
 
-/**
- * Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME.
- * Une fois noté : 409. Type ou poids hors des règles de dépôt (COU-17) : refus avec les dates de cet étudiant, rien n'est rangé.
- */
+/** Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME. Une fois noté : 409. */
 export const deposerCopie = async (user, id, fichier) => {
     const devoir = await devoirFichierOuErreur(id);
     if (!(await estVise(devoir, user))) throw new ErreurMetier("Devoir introuvable", 404);
@@ -184,11 +181,7 @@ export const deposerCopie = async (user, id, fichier) => {
     const arrivee = new Date();
     const dates = echeancesDe(devoir, await delaiDe(devoir, user.id_user));
     if (depotRefuse(dates, arrivee)) throw new ErreurMetier("Le dépôt est fermé pour ce devoir", 409, "DEPOT_FERME");
-    const verifie = verifierFichierDevoir(fichier);
-    // Avant de ranger : un remplacement refusé garde la copie précédente
-    const refus = refusDeCopie(verifie, limitesDe(devoir));
-    if (refus) throw new ErreurMetier(refus.message, refus.status, refus.code, { date_limite: dates.limite, date_fermeture: dates.fermeture, heure_serveur: new Date() });
-    const { ligne, remplace } = await ranger(devoir, user.id_user, verifie);
+    const { ligne, remplace } = await ranger(devoir, user.id_user, fichier);
     const enRetard = estEnRetard(dates, arrivee);
     if (rendu) await rendu.update({ en_retard: enRetard, rendu_le: arrivee, mode_rendu: "fichier" });
     else {

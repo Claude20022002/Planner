@@ -12,7 +12,7 @@ export const repondreErreurPlanning = (res, error) => {
         const premiere = error.violations.find((v) => v.bloquant)?.message;
         return repondreErreur(res, 409, premiere ?? error.message, { code: "REGLES_ENFREINTES", violations: error.violations });
     }
-    if (error instanceof ErreurMetier) return repondreErreur(res, error.status, error.message, { code: error.code, donnees: error.donnees });
+    if (error instanceof ErreurMetier) return repondreErreur(res, error.status, error.message, { code: error.code });
     throw error;
 };
 
