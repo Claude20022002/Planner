@@ -105,6 +105,15 @@ describe("devoir fichier", () => {
         expect(notifs.map((n) => n.id_user)).not.toContain(etranger.id_user);
     });
 
+    test("le devoir met son cours dans « Mes cours » de la classe, pas ailleurs (MOB-24, lot D1)", async () => {
+        const liste = async (compte) => (await (await loginAs(compte)).get("/api/etudiant/cours")).body;
+        const siens = (await liste(etudiant)).filter((c) => c.id_cours === fixture.cours.id_cours);
+        expect(siens).toHaveLength(1);
+        expect(siens[0]).toMatchObject({ id_groupe: fixture.groupe.id_groupe });
+        expect(siens[0].enseignants.map((e) => e.id_user)).toContain(enseignant.id_user);
+        expect((await liste(etranger)).map((c) => c.id_cours)).not.toContain(fixture.cours.id_cours);
+    });
+
     test("un exécutable renommé et un fichier trop gros sont refusés", async () => {
         const prof = await loginAs(enseignant);
         const eleve = await loginAs(etudiant);
@@ -167,6 +176,8 @@ describe("devoir fichier", () => {
         expect(depot.body.en_retard).toBe(true);
         const rendu = await DevoirRendu.findOne({ where: { id_devoir: idDevoir, id_user: camarade.id_user } });
         expect(rendu.en_retard).toBe(true);
+        const donnes = await (await loginAs(enseignant)).get("/api/devoirs/fichiers");
+        expect(donnes.body.data.find((d) => d.id === idDevoir)).toMatchObject({ retards: 1 });
         expect(rendu.mode_rendu).toBe("fichier");
     });
 
@@ -245,6 +256,10 @@ describe("devoir fichier", () => {
         expect(eleve.status).toBe(200);
         const sien = eleve.body.data.find((d) => d.id === idGroupe);
         expect(sien).toMatchObject({ titre: "Dossier du groupe", id_groupe: fixture.groupe.id_groupe, rendu: false, en_retard: false, note: null });
+        expect(sien.rendu_le).toBeNull();
+        const rendu = (await (await loginAs(camarade)).get("/api/devoirs/fichiers")).body.data.find((d) => d.id === idGroupe);
+        expect(rendu).toMatchObject({ rendu: true, en_retard: false, note: 7 });
+        expect(Math.abs(new Date(rendu.rendu_le) - Date.now())).toBeLessThan(60000);
         expect(sien).not.toHaveProperty("copies");
         expect(sien).not.toHaveProperty("rendus");
         const texte = JSON.stringify(eleve.body);
@@ -257,7 +272,7 @@ describe("devoir fichier", () => {
         expect(hors.status).toBe(200);
         expect(hors.body.data.map((d) => d.id)).not.toContain(idGroupe);
         const pourLeProf = await prof.get("/api/devoirs/fichiers");
-        expect(pourLeProf.body.data.find((d) => d.id === idGroupe)).toMatchObject({ rendus: 1, moyenne: 7 });
+        expect(pourLeProf.body.data.find((d) => d.id === idGroupe)).toMatchObject({ rendus: 1, retards: 0, moyenne: 7 });
         expect((await (await loginAs(autreEnseignant)).get("/api/devoirs/fichiers")).body.data.map((d) => d.id)).not.toContain(idGroupe);
     });
 });

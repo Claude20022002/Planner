@@ -1,6 +1,6 @@
-// Rôle : nouvelle déclaration de disponibilité (MOB-23, lot 2), le formulaire du site en plein écran : créneau par jour, du et au (période en cours proposée), disponible ou indisponible, vœu ou raison ; contrôles du site seulement, saisie gardée si l'envoi échoue.
+// Rôle : nouvelle déclaration de disponibilité (MOB-23, lot 2), le formulaire du site en plein écran : le jour, puis l'heure (chef, 27 déc.), du et au (période en cours proposée), disponible ou indisponible, vœu ou raison ; contrôles du site seulement, saisie gardée si l'envoi échoue.
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useNetworkState } from 'expo-network';
@@ -18,7 +18,9 @@ import {
 } from '../../enseignant/service/regles';
 import { textesService } from '../../enseignant/service/textes';
 import { deA } from '../../quand';
+import FeuilleChoix from '../../etudes/FeuilleChoix';
 import BoutonEntete from '../../ui/BoutonEntete';
+import ChampListe from '../../ui/ChampListe';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture from '../../ui/EtatLecture';
 import { annoncer } from '../../ui/annoncer';
@@ -35,6 +37,7 @@ export default function NouvelleDeclaration() {
   const [erreurs, setErreurs] = useState({});
   const [echec, setEchec] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [feuille, setFeuille] = useState(null);
   const enCours = useRef(false);
 
   // La lecture pose l'état à sa réponse seulement ; « Réessayer » repasse d'abord en chargement
@@ -90,6 +93,20 @@ export default function NouvelleDeclaration() {
     }
   };
 
+  const heures = (jours ?? []).find((j) => j.jour === form.jour)?.liste ?? [];
+  const nomHeure = (c) => deA(c.heure_debut, c.heure_fin, i18n.language, { majuscule: true });
+  const heureChoisie = heures.find((c) => c.id_creneau === form.id_creneau);
+  // Un autre jour a d'autres heures : l'heure choisie est à reprendre
+  const choisirJour = (jour) => {
+    setForm((f) => (f.jour === jour ? f : { ...f, jour, id_creneau: null }));
+    setErreurs((e) => ({ ...e, creneau: undefined }));
+  };
+  const FEUILLES = {
+    jour: { titre: tx.jour, options: (jours ?? []).map(({ jour }) => ({ cle: jour, libelle: tx.jours[jour] ?? jour, choisi: jour === form.jour, onPress: () => choisirJour(jour) })) },
+    heure: { titre: tx.heure, options: heures.map((c) => ({ cle: c.id_creneau, libelle: nomHeure(c), choisi: c.id_creneau === form.id_creneau, onPress: () => changer('id_creneau')(c.id_creneau) })) },
+    voeu: { titre: tx.voeu, options: VOEUX.map((v) => ({ cle: v, libelle: tx.voeux[v], choisi: v === form.preference, onPress: () => changer('preference')(v) })) },
+  };
+
   const retour = <BoutonEntete icone={ArrowLeft} libelle={tx.retour} onPress={() => router.back()} />;
   const libelleErreur = (cle) => (cle ? tx[cle] : '');
 
@@ -101,19 +118,22 @@ export default function NouvelleDeclaration() {
       ) : null}
       {lecture === null ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingHorizontal: 16, paddingBottom: 24 }}>
-          <View className="gap-3" accessibilityLabel={tx.creneau}>
-            <Text className="font-demi text-base text-lettre">{tx.creneau}</Text>
-            {jours.map(({ jour, liste }) => (
-              <Choix
-                key={jour}
-                libelle={tx.jours[jour] ?? jour}
-                options={liste.map((c) => ({ id: c.id_creneau, nom: deA(c.heure_debut, c.heure_fin, i18n.language, { majuscule: true }) }))}
-                valeur={form.id_creneau}
-                onChoisir={changer('id_creneau')}
-              />
-            ))}
-            {erreurs.creneau ? <ErreurAction compact>{libelleErreur(erreurs.creneau)}</ErreurAction> : null}
-          </View>
+          <ChampListe
+            libelle={tx.jour}
+            valeur={form.jour ? tx.jours[form.jour] ?? form.jour : ''}
+            placeholder={tx.choisirJour}
+            onPress={() => setFeuille('jour')}
+            erreur={form.jour ? '' : libelleErreur(erreurs.creneau)}
+          />
+          <ChampListe
+            libelle={tx.heure}
+            valeur={heureChoisie ? nomHeure(heureChoisie) : ''}
+            placeholder={tx.choisirHeure}
+            onPress={() => setFeuille('heure')}
+            desactive={!form.jour}
+            aide={form.jour ? '' : tx.jourAvant}
+            erreur={form.jour ? libelleErreur(erreurs.creneau) : ''}
+          />
           <ChampDate libelle={tx.depuis} valeur={form.date_debut} onChoisir={changer('date_debut')} erreur={libelleErreur(erreurs.debut)} />
           <ChampDate libelle={tx.jusqua} valeur={form.date_fin} min={form.date_debut || undefined} onChoisir={changer('date_fin')} erreur={libelleErreur(erreurs.fin)} />
           <Choix
@@ -123,7 +143,7 @@ export default function NouvelleDeclaration() {
             onChoisir={(v) => setForm((f) => ({ ...f, disponible: v === 'oui' }))}
           />
           {form.disponible ? (
-            <Choix libelle={tx.voeu} options={VOEUX.map((v) => ({ id: v, nom: tx.voeux[v] }))} valeur={form.preference} onChoisir={changer('preference')} />
+            <ChampListe libelle={tx.voeu} valeur={tx.voeux[form.preference]} onPress={() => setFeuille('voeu')} />
           ) : (
             <ChampTexte
               libelle={tx.raison}
@@ -137,6 +157,7 @@ export default function NouvelleDeclaration() {
           <BoutonEnvoi titre={tx.enregistrer} onPress={enregistrer} envoi={envoi} raison={coupe ? tx.horsLigne : ''} />
         </ScrollView>
       ) : null}
+      {feuille ? <FeuilleChoix visible fermer={() => setFeuille(null)} {...FEUILLES[feuille]} /> : null}
     </Ecran>
   );
 }

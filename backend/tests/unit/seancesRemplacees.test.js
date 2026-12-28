@@ -133,6 +133,15 @@ describe("les lectures", () => {
         expect(HistoriqueAffectation.findAll).not.toHaveBeenCalled();
     });
 
+    // Sans eux, l'application ne retrouvait pas la classe : ni devoirs, ni supports, ni avis de retard (essai du 27 déc.)
+    test("étudiant et enseignant : chaque séance donne l'identifiant de son cours et de son groupe", async () => {
+        const periode = { du: "2027-03-08", au: "2027-03-14", aujourdhui: jour };
+        for (const { seances } of [await seancesDeLEtudiant(etudiant.id_user, periode), await edtEnseignantMobile(prof, periode)]) {
+            expect(seances.length).toBeGreaterThan(0);
+            for (const s of seances) expect([s.cours.id_cours, s.groupe.id_groupe]).toEqual([cours.id_cours, groupe.id_groupe]);
+        }
+    });
+
     test("enseignant : même règle, sans option", async () => {
         const { seances } = await edtEnseignantMobile(prof, { du: "2027-03-08", au: "2027-03-14", aujourdhui: jour });
         expect(ids(seances)).toEqual([2, 3]);

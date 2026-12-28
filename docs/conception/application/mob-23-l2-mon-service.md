@@ -73,6 +73,7 @@ Le **vœu** n'est pas une donnée à part : c'est le champ `preference` (`neutre
 - Liste triée comme le site (jour, heure, début) : « Lundi 08:00–10:00 », la période (une date, ou du … au …), « Disponible » ou la pastille « Indisponible » et sa raison, la pastille du vœu ; une corbeille nommée « Supprimer la déclaration du lundi 08:00–10:00 », avec confirmation.
 - Vide : le texte du site selon le statut (vacataire : « Sans déclaration, vous ne pouvez être placé sur aucun créneau »).
 - Formulaire : créneau par jour, du et au préremplis par la période en cours, Disponible / Indisponible (par défaut : disponible pour un vacataire, indisponible pour un permanent, comme le site), puis vœu ou raison facultative. Les saisies restent si l'envoi échoue.
+- **Depuis le 27 déc.** (chef, essai iPhone) : le formulaire demande le jour, puis l'heure ; « Déclarer une absence » est dans Reports.
 
 ### 4.4 Reports (Q1)
 

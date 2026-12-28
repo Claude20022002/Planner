@@ -1,4 +1,4 @@
-// Rôle : onglet Disponibilités de Mon service (MOB-23, lot 2) : texte selon le statut, « Déclarer » et « Déclarer une absence », déclarations triées comme le site avec raison et vœu, suppression confirmée ; hors ligne, rien ne part.
+// Rôle : onglet Disponibilités de Mon service (MOB-23, lot 2) : texte selon le statut, « Déclarer », déclarations triées comme le site avec raison et vœu, suppression confirmée ; hors ligne, rien ne part.
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Trash2 from 'lucide-react-native/icons/trash-2';
@@ -44,7 +44,7 @@ function Ligne({ declaration, tx, langue, onSupprimer }) {
   );
 }
 
-export default function PartieDisponibilites({ declarations, statut, tx, langue, coupe, onAjouter, onAbsence, onRecharger }) {
+export default function PartieDisponibilites({ declarations, statut, tx, langue, coupe, onAjouter, onRecharger }) {
   const [aSupprimer, setASupprimer] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   const [echec, setEchec] = useState('');
@@ -84,9 +84,6 @@ export default function PartieDisponibilites({ declarations, statut, tx, langue,
       <Text className="px-4 font-texte text-sm leading-5 text-lettre-attenuee">{introDe(statut, tx)}</Text>
       <View className="gap-2 px-4">
         <BoutonEnvoi titre={tx.ajouter} onPress={onAjouter} raison={coupe ? tx.horsLigne : ''} />
-        <Appui onPress={onAbsence} accessibilityRole="button" accessibilityLabel={tx.declarerAbsence} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-          <Text className="font-demi text-base text-lettre">{tx.declarerAbsence}</Text>
-        </Appui>
       </View>
       {recu ? <Text className="px-4 font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
       {triees.length === 0 ? <EtatLecture etat="vide" phrase={statut === 'vacataire' ? tx.videVacataire : tx.videPermanent} /> : null}

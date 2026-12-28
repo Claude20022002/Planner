@@ -152,7 +152,8 @@ export const seancesDeLEtudiant = async (idUser, { du, au, aujourdhui, sansRempl
  * Une séance telle que le web et l'application la lisent (`shared/session.js`) : ni commentaire
  * interne, ni identifiants de génération, ni dates techniques (≈ 3 fois moins lourd). La même
  * fonction sert à l'étudiant et à l'enseignant, pour que les deux emplois du temps se lisent avec
- * les mêmes composants.
+ * les mêmes composants. Le cours et le groupe gardent leur identifiant : l'application en tire la
+ * classe de la séance (devoirs, supports, questions, avis de retard au groupe).
  */
 export const seanceApi = (s) => {
     const json = s.toJSON ? s.toJSON() : s;
@@ -164,8 +165,8 @@ export const seanceApi = (s) => {
         date_seance_initiale: json.date_seance_initiale ?? null,
         statut: json.statut,
         id_user_enseignant: json.id_user_enseignant,
-        cours: cours ? { code_cours: cours.code_cours, nom_cours: cours.nom_cours, type_cours: cours.type_cours, id_filiere: cours.id_filiere } : null,
-        groupe: groupe ? { nom_groupe: groupe.nom_groupe, id_filiere: groupe.id_filiere } : null,
+        cours: cours ? { id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours, type_cours: cours.type_cours, id_filiere: cours.id_filiere } : null,
+        groupe: groupe ? { id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe, id_filiere: groupe.id_filiere } : null,
         enseignant: enseignant ? { id_user: enseignant.id_user, nom: enseignant.nom, prenom: enseignant.prenom } : null,
         salle: salle ? { id_salle: salle.id_salle, nom_salle: salle.nom_salle, etage: salle.etage ?? null, type_salle: salle.type_salle, batiment: salle.batiment ?? null, campus: salle.campus ? { code: salle.campus.code, nom: salle.campus.nom } : null } : null,
         creneau: creneau ? { heure_debut: creneau.heure_debut, heure_fin: creneau.heure_fin } : null,

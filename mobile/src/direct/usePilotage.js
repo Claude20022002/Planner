@@ -21,6 +21,8 @@ export const confirmerTerminer = (t, surTerminer) => {
 
 export default function usePilotage({ id, lire, intervalle }) {
   const [vue, setVue] = useState(null);
+  // Heure du téléphone à l'arrivée de la vue : avec celle du serveur, elle donne le temps qui reste
+  const [recu, setRecu] = useState(0);
   const [lecture, setLecture] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreurAction, setErreurAction] = useState(null);
@@ -29,6 +31,7 @@ export default function usePilotage({ id, lire, intervalle }) {
   const charger = useCallback(() => {
     lire(id).then((v) => {
       if (envoiRef.current) return;
+      setRecu(Date.now());
       setVue(v);
       setLecture(null);
     }).catch((e) => {
@@ -49,7 +52,9 @@ export default function usePilotage({ id, lire, intervalle }) {
     setEnvoi(true);
     setErreurAction(null);
     try {
-      setVue(await appel());
+      const v = await appel();
+      setRecu(Date.now());
+      setVue(v);
     } catch (e) {
       setErreurAction(classerLecture(e));
     } finally {
@@ -58,5 +63,5 @@ export default function usePilotage({ id, lire, intervalle }) {
     }
   };
 
-  return { vue, lecture, envoi, erreurAction, charger, envoyer };
+  return { vue, recu, lecture, envoi, erreurAction, charger, envoyer };
 }

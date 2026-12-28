@@ -1,5 +1,6 @@
 /** Sections de cours et composition de la vue de classe. */
 import { Op } from "sequelize";
+import { TYPES_COMPOSANTE } from "../../config/referentiel.js";
 import { SectionCours, SupportCours, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { classeAutorisee, modereClasse } from "./droits.js";
@@ -13,11 +14,31 @@ import { changementsOuverture, conditionOuverte } from "./ouverture.js";
 
 export const TITRE_GENERAL = "Général";
 const TITRE_MAX = 120;
+const OBJECTIF_MAX = 300;
 
 const titreValide = (titre) => {
     const propre = String(titre ?? "").trim().slice(0, TITRE_MAX);
     if (!propre) throw new ErreurMetier("Donnez un titre à la section", 400);
     return propre;
+};
+
+const vide = (valeur) => valeur === null || valeur === "";
+
+/** Nature (CM, TD, TP, Projet) et objectif reçus ; `null` ou vide retire la valeur. Rend les seuls champs à écrire. */
+const descriptionSection = ({ nature, objectif } = {}) => {
+    const champs = {};
+    if (nature !== undefined) {
+        if (!vide(nature) && !TYPES_COMPOSANTE.includes(nature)) throw new ErreurMetier("Choisissez CM, TD, TP ou Projet, ou laissez la nature vide", 400);
+        champs.nature = vide(nature) ? null : nature;
+    }
+    if (objectif !== undefined) {
+        if (!vide(objectif) && typeof objectif !== "string") throw new ErreurMetier("L'objectif doit être du texte", 400);
+        const texte = (objectif ?? "").trim();
+        if (Array.from(texte).length > OBJECTIF_MAX) throw new ErreurMetier(`L'objectif tient en ${OBJECTIF_MAX} caractères au plus`, 400);
+        if (/<(?:\/?[a-z]|[!?])/iu.test(texte) || texte.includes("\0")) throw new ErreurMetier("L'objectif accepte uniquement du texte brut", 400);
+        champs.objectif = texte || null;
+    }
+    return champs;
 };
 
 const ordreSuivant = async (Modele, where) => ((await Modele.max("ordre", { where })) ?? -1) + 1;
@@ -55,16 +76,16 @@ export const lireEspace = async (user, idCours, idGroupe) => {
         gere,
         ...(await permissionsLectures(user, cours.id_cours, groupe.id_groupe)),
         sections: sections
-            // L'étudiant ne voit pas une section vide
-            .filter((s) => gere || s.supports.length > 0)
-            .map((s) => ({ id_section: s.id_section, titre: s.titre, ordre: s.ordre, visible: s.visible, visible_du: s.visible_du, visible_jusqu_au: s.visible_jusqu_au, supports: s.supports.map((x) => versSupport(x, user, { moderateur })) })),
+            // L'étudiant ne voit pas une section vide, sauf si l'enseignant en a écrit l'objectif (MOB-24)
+            .filter((s) => gere || s.supports.length > 0 || s.objectif)
+            .map((s) => ({ id_section: s.id_section, titre: s.titre, nature: s.nature ?? null, objectif: s.objectif ?? null, ordre: s.ordre, visible: s.visible, visible_du: s.visible_du, visible_jusqu_au: s.visible_jusqu_au, supports: s.supports.map((x) => versSupport(x, user, { moderateur })) })),
     };
 };
 
-export const creerSection = async (user, idCours, idGroupe, { titre } = {}) => {
+export const creerSection = async (user, idCours, idGroupe, { titre, nature, objectif } = {}) => {
     const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe, { gerer: true });
     const where = { id_cours: cours.id_cours, id_groupe: groupe.id_groupe };
-    return SectionCours.create({ ...where, titre: titreValide(titre), ordre: await ordreSuivant(SectionCours, where), id_user_auteur: user.id_user });
+    return SectionCours.create({ ...where, titre: titreValide(titre), ...descriptionSection({ nature, objectif }), ordre: await ordreSuivant(SectionCours, where), id_user_auteur: user.id_user });
 };
 
 /** Section que l'utilisateur gère (404 sinon), avec sa classe. */
@@ -75,9 +96,9 @@ export const sectionGeree = async (user, idSection) => {
     return { section, ...classe };
 };
 
-export const modifierSection = async (user, idSection, { titre, visible, visible_du, visible_jusqu_au } = {}) => {
+export const modifierSection = async (user, idSection, { titre, nature, objectif, visible, visible_du, visible_jusqu_au } = {}) => {
     const { section } = await sectionGeree(user, idSection);
-    const changements = changementsOuverture({ visible_du, visible_jusqu_au }, section);
+    const changements = { ...changementsOuverture({ visible_du, visible_jusqu_au }, section), ...descriptionSection({ nature, objectif }) };
     if (titre !== undefined) changements.titre = titreValide(titre);
     if (visible !== undefined) changements.visible = Boolean(visible);
     return section.update(changements);

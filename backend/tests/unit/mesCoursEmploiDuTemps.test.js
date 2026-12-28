@@ -5,7 +5,7 @@ import { etablissementParDefaut } from "../../contexte/etablissement.js";
 import { mesCours } from "../../services/cours/supports.js";
 
 const modeles = etablissementParDefaut().modeles;
-const etudiant = { id_user: 41, role: "etudiant" };
+const etudiant = { id_user: 41, role: "etudiant", rolesComptes: [{ role: "etudiant" }], porteesRoles: [] };
 const groupe = { id_groupe: 3, id_filiere: 2, id_annee: 1, nom_groupe: "Groupe A" };
 const cours = { id_cours: 10, code_cours: "ALG", nom_cours: "Algorithmique" };
 const prof = { id_user: 7, nom: "Exemple", prenom: "Camille" };
@@ -69,4 +69,40 @@ test("un espace de cours sans séance publiée rend aussi le nom de l'enseignant
     jest.spyOn(modeles.Enseignement, "findAll").mockResolvedValue([{ id_composante: 25, groupes: [groupe], services: [{ id_user: 7 }] }]);
     jest.spyOn(modeles.CoursComposante, "findAll").mockResolvedValue([{ id_composante: 25, id_cours: 10 }]);
     expect(await mesCours(etudiant, maintenant)).toEqual([expect.objectContaining({ enseignants: [prof], prochaine_seance: null })]);
+});
+
+describe("un devoir avec fichier (MOB-24, lot D1)", () => {
+    const avant = process.env.DEVOIRS_FICHIER_ACTIFS;
+    afterEach(() => {
+        if (avant === undefined) delete process.env.DEVOIRS_FICHIER_ACTIFS;
+        else process.env.DEVOIRS_FICHIER_ACTIFS = avant;
+    });
+    const poser = (devoirs) => {
+        process.env.DEVOIRS_FICHIER_ACTIFS = "true";
+        jest.spyOn(modeles.EnseignementGroupe, "findAll").mockResolvedValue([{ id_enseignement: 5 }]);
+        jest.spyOn(modeles.Enseignement, "findAll").mockResolvedValue([{ composante: { id_cours: 10 }, groupes: [groupe] }]);
+        jest.spyOn(modeles.Devoir, "findAll").mockResolvedValue(devoirs.map((d) => ({ id_cours: 10, id_user_enseignant: prof.id_user, ...d })));
+    };
+
+    test.each([["donné au groupe", 3], ["donné à tout le module", null]])("%s : le cours entre dans la liste sans séance ni support", async (_, id_groupe) => {
+        poser([{ id_groupe }]);
+        modeles.EnvoiEdt.findAll.mockResolvedValue([]);
+        expect(await mesCours(etudiant, maintenant)).toEqual([{ ...cours, id_groupe: 3, nom_groupe: "Groupe A", enseignants: [prof], prochaine_seance: null }]);
+    });
+
+    test("avec une séance publiée du même cours : une seule carte", async () => {
+        poser([{ id_groupe: 3 }, { id_groupe: 3 }]);
+        expect(await mesCours(etudiant, maintenant)).toHaveLength(1);
+    });
+
+    test("le devoir d'un autre groupe n'ajoute rien ; interrupteur éteint : aucune lecture", async () => {
+        poser([{ id_groupe: 99 }]);
+        modeles.EnvoiEdt.findAll.mockResolvedValue([]);
+        expect(await mesCours(etudiant, maintenant)).toEqual([]);
+        poser([{ id_groupe: 3 }]);
+        modeles.Devoir.findAll.mockClear();
+        process.env.DEVOIRS_FICHIER_ACTIFS = "false";
+        expect(await mesCours(etudiant, maintenant)).toEqual([]);
+        expect(modeles.Devoir.findAll).not.toHaveBeenCalled();
+    });
 });

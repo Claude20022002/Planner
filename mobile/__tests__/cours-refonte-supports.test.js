@@ -1,44 +1,61 @@
-// Rôle : classement des supports par type et résumé des supports visibles d’un cours.
-import { rangerSupports, resumerSupports } from '../src/cours/donneesCours';
-import { textesCours } from '../src/cours/textes';
+// Rôle : règles pures de MOB-24, lot A : tri des cours par prochaine séance, sections et nouveaux supports, phrases de comptage, partie visée par les anciens liens.
+import { classerParSeance, compterNouveaux, listerSections, typeSupport } from '../src/cours/donneesCours';
+import { direNouveaux, direSupports, textesCours } from '../src/cours/textes';
+import { partieVisee } from '../src/cours/useHauteur';
 
-const auteur = { nom: 'Rami', prenom: 'Samir' };
-const supports = [
-  { id_support: 1, type: 'document', titre: 'Notes fictives', type_mime: 'application/pdf', auteur },
-  { id_support: 2, type: 'lien', titre: 'Exercices fictifs', url: 'https://exemple.test/', auteur },
-  { id_support: 3, type: 'lien', titre: 'Tutoriel fictif', url: 'https://youtu.be/fictif' },
-  { id_support: 4, type: 'document', titre: 'Démonstration fictive', type_mime: 'video/mp4' },
-];
+const VU = '2026-12-20T10:00:00Z';
+const support = (id, jour) => ({ id_support: id, type: 'document', titre: `Support ${id}`, createdAt: `2026-12-${jour}T10:00:00Z` });
 const espaces = [
-  { classe: { id_groupe: 1 }, sections: [{ id_section: 2, supports: [] }] },
-  { classe: { id_groupe: 3 }, sections: [{ id_section: 4, supports }] },
+  { classe: { id_groupe: 1, nom_groupe: 'Promotion' }, sections: [{ id_section: 2, titre: 'Vide', supports: [] }, { id_section: 3, titre: 'Chapitre 1', supports: [support(1, 10), support(2, 22)] }] },
+  { classe: { id_groupe: 4, nom_groupe: 'TD 1' }, sections: [{ id_section: 5, titre: 'Série 1', supports: [support(3, 23)] }] },
 ];
 
-test('les documents, liens et vidéos gardent leur classe, sans groupe ni section vide', () => {
-  const groupes = rangerSupports(espaces);
-  expect(groupes.map((g) => g.type)).toEqual(['documents', 'liens', 'videos']);
-  for (const groupe of groupes) {
-    expect(groupe.espaces.map((e) => e.classe.id_groupe)).toEqual([3]);
-    expect(groupe.espaces[0].sections.map((s) => s.id_section)).toEqual([4]);
-  }
-  expect(groupes.map((g) => g.espaces[0].sections[0].supports.map((s) => s.id_support))).toEqual([[1], [2], [3, 4]]);
-  expect(rangerSupports(espaces.slice(0, 1))).toEqual([]);
+test('les cours vont par prochaine séance ; sans séance, ou avec une date passée, à part et dans l\'ordre reçu', () => {
+  const cours = (id, date, heure_debut) => ({ id_cours: id, prochaine_seance: date ? { date, heure_debut } : null });
+  const { avec, sans } = classerParSeance([cours(1), cours(2, '2026-12-29', '08:30'), cours(3, '2026-12-28', '14:00'), cours(4, '2026-12-28', '08:30'), cours(5, '2026-12-25', '08:30')], '2026-12-26');
+  expect(avec.map((c) => c.id_cours)).toEqual([4, 3, 2]);
+  expect(sans.map((c) => c.id_cours)).toEqual([1, 5]);
+  expect(classerParSeance(undefined, '2026-12-26')).toEqual({ avec: [], sans: [] });
 });
 
-test('le résumé compte les supports et donne une seule fois chaque auteur connu', () => {
-  const resume = resumerSupports({ espaces });
-  expect(resume).toEqual({ nombre: 4, auteurs: ['Samir Rami'] });
-  expect(textesCours('fr').resume(resume)).toBe('4 supports · Samir Rami');
-  expect(textesCours('en').resume(resume)).toBe('4 materials · Samir Rami');
-  expect(resumerSupports({})).toEqual({ nombre: 0, auteurs: [] });
+test('les sections gardent leur ordre, sans section vide ; le groupe seulement si le cours réunit deux classes', () => {
+  expect(listerSections(espaces, VU).map((s) => [s.id, s.titre, s.groupe, s.supports.length, s.nouveaux])).toEqual([[3, 'Chapitre 1', 'Promotion', 2, 1], [5, 'Série 1', 'TD 1', 1, 1]]);
+  expect(listerSections(espaces.slice(0, 1), VU)[0].groupe).toBeNull();
+  expect(listerSections(espaces, VU)[0].supports.map((s) => s.nouveau)).toEqual([false, true]);
+  expect(listerSections(undefined, VU)).toEqual([]);
+});
+
+test('jamais venu : rien n\'est nouveau', () => {
+  expect(compterNouveaux(espaces, VU)).toBe(2);
+  expect(compterNouveaux(espaces, undefined)).toBe(0);
+  expect(compterNouveaux([], VU)).toBe(0);
+});
+
+test('documents, liens et vidéos gardent leur icône', () => {
+  expect([
+    { type: 'document', type_mime: 'application/pdf' }, { type: 'lien', url: 'https://exemple.test/' },
+    { type: 'lien', url: 'https://youtu.be/fictif' }, { type: 'document', type_mime: 'video/mp4' },
+  ].map(typeSupport)).toEqual(['documents', 'liens', 'videos', 'videos']);
+});
+
+test('les nombres s\'écrivent au singulier et au pluriel ; zéro ne s\'écrit pas', () => {
+  const [fr, en] = [textesCours('fr'), textesCours('en')];
+  expect([0, 1, 3].map((n) => direNouveaux(fr, n))).toEqual(['', '1 nouveau support', '3 nouveaux supports']);
+  expect([0, 1, 3].map((n) => direNouveaux(en, n))).toEqual(['', '1 new material', '3 new materials']);
+  expect([direSupports(fr, 1), direSupports(fr, 4, 1), direSupports(fr, 4, 2)]).toEqual(['1 support', '4 supports, dont 1 nouveau', '4 supports, dont 2 nouveaux']);
+  expect([direSupports(en, 1), direSupports(en, 4, 1), direSupports(en, 4, 2)]).toEqual(['1 material', '4 materials, 1 new', '4 materials, 2 new']);
 });
 
 test.each([
-  [0, [], '0 support', '0 materials'],
-  [1, ['Samir Rami'], '1 support · Samir Rami', '1 material · Samir Rami'],
-  [3, ['Samir Rami', 'Nora Salem'], '3 supports · Samir Rami et Nora Salem', '3 materials · Samir Rami and Nora Salem'],
-  [3, ['Samir Rami', 'Nora Salem', 'Lina Karim'], '3 supports · Samir Rami et 2 autres', '3 materials · Samir Rami and 2 others'],
-])('le résumé de %i support(s) avec les auteurs %j en français et en anglais', (nombre, auteurs, fr, en) => {
-  expect(textesCours('fr').resume({ nombre, auteurs })).toBe(fr);
-  expect(textesCours('en').resume({ nombre, auteurs })).toBe(en);
+  ['flux', ['supports', 'annonces'], 'supports'],
+  ['flux', ['enseignant', 'annonces'], 'annonces'],
+  ['supports', ['enseignant', 'supports'], 'supports'],
+  ['questions', ['questions', 'supports'], 'questions'],
+  ['questions', ['supports'], undefined],
+  ['aPropos', ['enseignant'], 'enseignant'],
+  ['inconnue', ['supports'], undefined],
+  ['constructor', ['supports'], undefined],
+  [undefined, ['supports'], undefined],
+])('partie=%s, avec %j à l\'écran, vise %s', (demandee, affichees, attendue) => {
+  expect(partieVisee(demandee, affichees)).toBe(attendue);
 });

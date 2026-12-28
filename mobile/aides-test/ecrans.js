@@ -24,8 +24,10 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
   jest.setTimeout(30000);
   Object.assign(routeur, { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true, ...routeur });
   jest.doMock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+  const navigation = { setOptions: jest.fn() };
   jest.doMock('expo-router', () => ({
     useRouter: () => routeur,
+    useNavigation: () => navigation,
     useLocalSearchParams: () => parametres,
     useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]),
     Redirect: () => null,
@@ -38,7 +40,7 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
   jest.doMock('react-native-reanimated', () => {
     const { View } = jest.requireActual('react-native');
     const valeur = (v) => ({ value: v, get: () => v, set: () => {} });
-    const { useState } = jest.requireActual('react');
+    const { useRef, useState } = jest.requireActual('react');
     const rendre = (v) => v;
     return {
       __esModule: true,
@@ -47,9 +49,18 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
       // Le même objet d'un rendu à l'autre, comme la vraie
       useSharedValue: (v) => useState(() => valeur(v))[0],
       useAnimatedStyle: (f) => f(),
-      withSpring: rendre, withTiming: rendre, withSequence: rendre, withDelay: rendre,
+      useAnimatedRef: () => useRef(null),
+      useAnimatedScrollHandler: (h) => (e) => h.onScroll?.(e.nativeEvent),
+      scrollTo: jest.fn(),
+      withSpring: rendre, withTiming: jest.fn(rendre), withSequence: rendre, withDelay: rendre,
       Easing: { bezier: () => 0, out: () => 0, cubic: 0 },
     };
+  });
+  jest.doMock('react-native-worklets', () => ({ scheduleOnRN: (f, ...args) => f(...args) }));
+  // Un geste est sa configuration : un test appelle ses étapes (onUpdate, onDeactivate) à la main
+  jest.doMock('react-native-gesture-handler', () => {
+    const { View } = jest.requireActual('react-native');
+    return { GestureHandlerRootView: View, GestureDetector: ({ children }) => children, usePanGesture: jest.fn((g) => g), useNativeGesture: jest.fn((g) => g) };
   });
   for (const icone of iconesUtilisees()) {
     const nom = `icone-${icone.split('/').pop()}`;

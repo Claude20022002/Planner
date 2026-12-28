@@ -25,7 +25,10 @@ export const lireDevoir = (d) => {
     id_groupe: identifiant(d.id_groupe),
     ouvert: d.ouvert === true,
     rendus: Number.isInteger(d.rendus) && d.rendus >= 0 ? d.rendus : 0,
+    retards: Number.isInteger(d.retards) && d.retards >= 0 ? d.retards : 0,
     moyenne: nombre(d.moyenne),
+    regle_retard: ['delai', 'fermer'].includes(d.regle_retard) ? d.regle_retard : 'accepter',
+    date_fermeture: typeof d.date_fermeture === 'string' ? d.date_fermeture : null,
   };
 };
 
@@ -39,8 +42,8 @@ export const chargerDevoirsClasse = async (idCours, idGroupe) => {
     .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
 };
 
-/** Crée le devoir fichier pour ce groupe ; `dateLimite` : Date réelle. Rend le devoir lu. */
-export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite }) => {
+/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles. Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null }) => {
   const cree = await planner('/devoirs', {
     method: 'POST',
     body: {
@@ -50,6 +53,8 @@ export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLim
       id_cours: Number(idCours),
       id_groupe: Number(idGroupe),
       date_limite: dateLimite.toISOString(),
+      regle_retard: regle,
+      ...(fermeture ? { date_fermeture: fermeture.toISOString() } : {}),
     },
   });
   return lireDevoir(cree?.devoir ?? cree) ?? { id: identifiant(cree?.id) };
@@ -121,6 +126,12 @@ export const lienCopie = (id, idUser) => planner(`/devoirs/${id}/copies/${idUser
 export const noterCopie = (id, idUser, { note, commentaire }) =>
   planner(`/devoirs/${id}/copies/${idUser}/note`, { method: 'PUT', body: { note, commentaire: commentaire || null } });
 
+/** Plus de temps pour toute la classe : `{ date_limite?, regle_retard?, date_fermeture? }`. Le serveur refuse d'en retirer. */
+export const changerEcheance = (id, change) => planner(`/devoirs/${id}/echeance`, { method: 'PUT', body: change });
+
+/** Sa propre date limite pour un étudiant. */
+export const accorderDelai = (id, idUser, instant) => planner(`/devoirs/${id}/delais/${idUser}`, { method: 'PUT', body: { jusqu_au: instant.toISOString() } });
+
 /** Détail du devoir pour l'enseignant : en-tête, énoncé, une ligne par étudiant visé. */
 export const chargerDevoir = async (id) => {
   const r = await planner(`/devoirs/${id}/fichier`);
@@ -129,6 +140,6 @@ export const chargerDevoir = async (id) => {
     enonce: lireFichier(r?.enonce),
     copies: (Array.isArray(r?.copies) ? r.copies : [])
       .filter((c) => identifiant(c?.id_user))
-      .map((c) => ({ id_user: identifiant(c.id_user), nom: texte(c.nom), prenom: texte(c.prenom), fichier: lireFichier(c.fichier), rendu: lireRendu(c.rendu) })),
+      .map((c) => ({ id_user: identifiant(c.id_user), nom: texte(c.nom), prenom: texte(c.prenom), fichier: lireFichier(c.fichier), rendu: lireRendu(c.rendu), delai: typeof c.delai === 'string' ? c.delai : null })),
   };
 };

@@ -58,7 +58,7 @@ export default function Onglets() {
 
   return (
     <>
-      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire) }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
+      <Tabs screenOptions={{ headerShown: false, animation: animationOnglets(reduire), sceneStyle: { backgroundColor: couleurs.fond } }} tabBar={(props) => <BarreOnglets {...props} role={role} />}>
         <Tabs.Screen name="index" options={{ title: t('app.onglets.aujourdhui') }} />
         <Tabs.Screen name="semaine" options={{ title: t('app.onglets.planning') }} />
         {/* L'onglet n'affiche pas d'écran à lui : le toucher pose le scanner par-dessus les onglets, sans
