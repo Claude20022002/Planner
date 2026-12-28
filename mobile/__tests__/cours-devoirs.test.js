@@ -21,7 +21,7 @@ jest.mock('../src/api/donnees', () => ({
   chargerDevoirsFichier: jest.fn(),
 }));
 jest.mock('../src/api/ficheCours', () => ({ chargerEnseignantsCours: jest.fn(async () => []), chargerAnnoncesCours: jest.fn(async () => ({ annonces: [] })) }));
-jest.mock('../src/projets/api', () => ({ chargerProjets: jest.fn(async () => ({ projets: [] })) }));
+jest.mock('../src/projets/api', () => ({ chargerProjetsDuCours: jest.fn(async () => []) }));
 
 const { chargerDevoirsFichier } = require('../src/api/donnees');
 const { chargerAnnoncesCours } = require('../src/api/ficheCours');

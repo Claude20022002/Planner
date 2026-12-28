@@ -204,7 +204,7 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 | Taille | B : S ; C : M |
 | Migration | aucune |
 | **Visa du lot B** | titre et filtre `cours` : visés par la coordination de Cursor le 28 déc. 2026, code à son signal. Copie : route acceptée dans ce lot, dans un commit à part, pas avant les réponses du chef aux questions 8 et 9 |
-| **Visa du lot C** | pas encore : après les réponses aux questions 8 à 10 et la fusion du lot 3 de COU-16 |
+| **Visa du lot C** | saisie du titre, de la nature et de l'objectif : autorisée par la coordination de Cursor le 28 déc. 2026, après la fusion du lot 3 de COU-16 (#725), avec les mots actuels de chaque écran. Copie : pas avant les réponses du chef aux questions 8 et 9 |
 
 ### Ce qui existe
 
@@ -269,12 +269,12 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 
 ### Lot C, saisie par le prof
 
-Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers ci-dessous sera refaite à ce moment-là : le lot 3 de COU-16 sort déjà l'ouverture d'un support de `useEspaceCours.js`, dans `useOuvrirSupport.js`.
+Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers ci-dessous a été refaite sur le code du 28 décembre, après #725. **La copie vers les autres groupes n'est pas codée** : ses lignes sont marquées « attend ».
 
 | Action | Site | Téléphone |
 |---|---|---|
 | Choisir son titre | Paramètres, carte de la fiche, premier champ ; l'aperçu montre « Dr » devant le nom | Compte, fiche, premier champ |
-| Écrire titre, nature et objectif | menu de la section : « Modifier » **remplace** « Renommer » ; mêmes champs dans « Nouvelle section » | toucher l'en-tête d'une section ouvre une feuille |
+| Écrire titre, nature et objectif | menu de la section : « Modifier » **remplace** « Renommer » ; mêmes champs dans « Nouvelle section » | le crayon « Modifier la section », dans l'en-tête, ouvre une feuille |
 | Créer une section | bouton actuel, inchangé | « Section » dans le menu du bouton « Ajouter », à côté de « Fichier » et « Lien » |
 | Copier vers ses autres groupes | sous la dernière section, à côté de « Nouvelle section » ; caché si le prof n'a pas d'autre groupe dans ce module | sous la liste des sections, même règle |
 
@@ -282,17 +282,18 @@ Les groupes proposés viennent de `GET /enseignants/mes-classes`, filtrés sur l
 
 | Fichier | Rôle |
 |---|---|
+| `shared/cours/section.js` (créé) | natures, longueurs et corps envoyé, communs au site et au téléphone |
 | `frontend/src/components/parametres/ficheEnseignant.js`, `FicheEnseignant.jsx`, `ApercuFiche.jsx` | titre |
+| `frontend/src/components/espaceCours/champsSection.js` (créé) | les trois champs d'une section |
 | `frontend/src/components/espaceCours/SaisieDialog.jsx` | champ à choix, champ sur plusieurs lignes, compteur |
 | `frontend/src/components/espaceCours/SectionCours.jsx` | nature et objectif affichés, « Modifier » |
-| `frontend/src/components/espaceCours/CopieSectionsDialog.jsx` (créé) | choix des groupes |
-| `frontend/src/hooks/useEspaceCours.js` (204 l.), `frontend/src/services/espaceCours.js` | actions ; le hook ne dépasse pas 230 l. |
-| `frontend/src/pages/EspaceClasse.jsx` | un bouton ; #709 modifie aussi ce fichier |
-| `frontend/src/i18n/` : `fr.js`, `en.js`, `annuaire.*.js`, `ficheEnseignant.*.js` | textes, là où sont déjà ceux de ces écrans |
+| `frontend/src/hooks/useEspaceCours.js` (168 l.), `frontend/src/services/espaceCours.js` | actions |
+| `frontend/src/i18n/` : `fr.js`, `en.js`, `ficheEnseignant.*.js` | textes, là où sont déjà ceux de ces écrans |
 | `mobile/src/compte/ficheEnseignant.js`, `ficheTextes.js`, `mobile/src/app/compte/fiche-enseignant.jsx` | titre, avec `formulaire/Choix.jsx` |
-| `mobile/src/enseignant/supports/FeuilleSection.jsx`, `CopieSections.jsx` (créés) | saisie d'une section ; choix des groupes |
-| `mobile/src/enseignant/supports/ListeSupports.jsx`, `mobile/src/classes/PartieSupportsEnseignant.jsx` (190 l.), `api.js`, `textes.js` | ouverture des feuilles, appels, textes |
-| `mobile/src/cours/chargerCours.js` | lit les projets avec le filtre `cours` |
+| `mobile/src/enseignant/supports/FeuilleSection.jsx` (créé) | saisie d'une section |
+| `mobile/src/enseignant/supports/ListeSupports.jsx`, `mobile/src/classes/PartieSupportsEnseignant.jsx` (198 l.), `api.js`, `textes.js` | ouverture de la feuille, appels, textes ; le bouton « Ajouter un support » devient « Ajouter » |
+| `mobile/src/cours/chargerCours.js`, `mobile/src/projets/api.js` | projets lus avec le filtre `cours` |
+| attend : `CopieSectionsDialog.jsx`, `EspaceClasse.jsx`, `CopieSections.jsx` (téléphone) | copie, choix des groupes |
 
 **Tests.** Site : fiche avec et sans titre, section modifiée puis relue, copie, clavier, axe-core, 320 px, texte à 200 % ; parcours `espaceCours`. Téléphone : fiche, feuille d'une section, « Ajouter » reste le seul bouton d'ajout, copie, hors ligne. Partout : français, anglais, arabe de droite à gauche, clair et sombre.
 

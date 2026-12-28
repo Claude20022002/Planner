@@ -50,6 +50,9 @@ jest.mock('../src/formulaire/BoutonEnvoi', () => {
     </View>
   );
 });
+jest.mock('../src/ui/BoutonEntete', () => () => null);
+jest.mock('../src/enseignant/supports/FeuilleSection', () => () => null);
+jest.mock('lucide-react-native/icons/pencil', () => () => null);
 jest.mock('../src/ui/EtatLecture', () => {
   const { Text } = require('react-native');
   return ({ phrase }) => (phrase ? <Text>{phrase}</Text> : null);
@@ -106,7 +109,7 @@ const ecrire = async (rendu, libelle, valeur) => {
 };
 
 const preparerLien = async (rendu) => {
-  await toucher(rendu, 'Ajouter un support');
+  await toucher(rendu, 'Ajouter');
   await toucher(rendu, 'Lien');
   await ecrire(rendu, 'Titre du lien', 'Plan du TP');
   await ecrire(rendu, 'Adresse https', 'https://exemple.test/plan');
@@ -167,7 +170,7 @@ describe('écran Supports', () => {
   test('un fichier gardé en brouillon a son propre reçu', async () => {
     deposerFichier.mockResolvedValueOnce({ id_support: 9, visible: false });
     const rendu = await monter();
-    await toucher(rendu, 'Ajouter un support');
+    await toucher(rendu, 'Ajouter');
     await toucher(rendu, 'Fichier');
     await toucher(rendu, 'Cours');
     await toucher(rendu, 'Garder en brouillon');
@@ -182,7 +185,7 @@ describe('écran Supports', () => {
     for (const erreur of [Object.assign(new Error('refus'), { statut: 413 }), Object.assign(new Error('arrêt'), { name: 'AbortError' })]) {
       deposerFichier.mockRejectedValueOnce(erreur);
       const rendu = await monter();
-      await toucher(rendu, 'Ajouter un support');
+      await toucher(rendu, 'Ajouter');
       await toucher(rendu, 'Fichier');
       await toucher(rendu, 'Cours');
       await toucher(rendu, 'Publier le support');

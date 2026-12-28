@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { photoAffichable } from '../../utils/reduirePhoto';
 import { champsApercu } from './ficheEnseignant.js';
 
-const nomComplet = (prenom, nom) => [prenom, nom].filter(Boolean).join(' ');
+const nomComplet = (titre, prenom, nom) => [titre, prenom, nom].filter(Boolean).join(' ');
 
 export default function ApercuFiche({ valeurs, prenom, nom, avatar }) {
   const { t } = useTranslation();
@@ -26,7 +26,7 @@ export default function ApercuFiche({ valeurs, prenom, nom, avatar }) {
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         <Avatar src={montrerPhoto ? avatar : undefined} alt="">{initiales}</Avatar>
         <Box sx={{ minWidth: 0 }}>
-          <Typography fontWeight="bold">{nomComplet(prenom, nom)}</Typography>
+          <Typography fontWeight="bold">{nomComplet(valeurs?.titre, prenom, nom)}</Typography>
           {lignes.length === 0 ? (
             <Typography variant="body2" color="text.secondary">{t('ficheEnseignant.apercuVide')}</Typography>
           ) : lignes.map(([cle, valeur]) => (

@@ -26,6 +26,14 @@ test('le corps d\'envoi envoie tous les champs, une chaîne vide pour effacer', 
   assert.equal(corps.photo_visible, true);
 });
 
+test('le titre se lit, part tel quel, et vide quand il est retiré', () => {
+  assert.equal(depuisServeur({ titre: 'Dr' }).titre, 'Dr');
+  assert.equal(depuisServeur({ titre: null }).titre, '');
+  assert.equal(corpsEnvoi({ ...ficheVide(), titre: 'Dr' }).titre, 'Dr');
+  assert.equal(corpsEnvoi(ficheVide()).titre, '');
+  assert.equal(cleErreurFiche({ status: 400, message: 'Choisissez un titre parmi M., Mme, Dr, Pr, PhD, ou aucun.' }), 'titre');
+});
+
 test('un refus FICHE_ENSEIGNANT_INVALIDE choisit le message du champ', () => {
   const refus = (message) => ({ status: 400, response: { data: { code: 'FICHE_ENSEIGNANT_INVALIDE', message } } });
   assert.equal(cleErreurFiche(refus('Saisissez une adresse e-mail valide.')), 'email');

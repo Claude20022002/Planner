@@ -2,9 +2,11 @@
 import { planner } from '../api/client';
 import { ecrireCache, lireCache, oublierCache } from '../cache';
 import { fonctionFermee } from '../justificatifs/regles';
-import { lireListe, lireProjet } from './lire';
+import { lireListe, lireProjet, projetsDuCours } from './lire';
 
 export const LIMITE_PROJETS = 20;
+// Le plus que le serveur accepte en une page
+const LIMITE_COURS = 100;
 const CLE_LISTE = 'projets';
 const cleProjet = (id) => `projet-${id}`;
 
@@ -13,11 +15,11 @@ const absent = (erreur) => Number(erreur?.statut) === 404;
 
 /**
  * Une page de la liste : `{ projets, page, suite, garde }`. `garde` est la date ISO de la copie montrée hors
- * réseau, sinon null. Seule la page 1 est gardée. `limite` : 100 au plus (page d'un cours, MOB-24). Un 404 donne la liste vide ; les autres erreurs remontent.
+ * réseau, sinon null. Seule la page 1 est gardée. Un 404 donne la liste vide ; les autres erreurs remontent.
  */
-export const chargerProjets = async (page = 1, limite = LIMITE_PROJETS) => {
+export const chargerProjets = async (page = 1) => {
   try {
-    const liste = lireListe(await planner(`/projets-filiere?page=${page}&limite=${limite}`), page);
+    const liste = lireListe(await planner(`/projets-filiere?page=${page}&limite=${LIMITE_PROJETS}`), page);
     if (page === 1) await ecrireCache(CLE_LISTE, liste);
     return { ...liste, garde: null };
   } catch (erreur) {
@@ -26,6 +28,22 @@ export const chargerProjets = async (page = 1, limite = LIMITE_PROJETS) => {
       const cache = await lireCache(CLE_LISTE);
       if (cache?.donnees) return { ...cache.donnees, suite: false, garde: cache.le };
     }
+    throw erreur;
+  }
+};
+
+/**
+ * Projets d'un seul cours (MOB-24) : le serveur filtre, et un serveur plus ancien, qui rend tout, est filtré ici.
+ * La copie de la liste entière sert hors réseau et n'est jamais remplacée par cette liste partielle.
+ */
+export const chargerProjetsDuCours = async (idCours) => {
+  try {
+    const liste = lireListe(await planner(`/projets-filiere?page=1&limite=${LIMITE_COURS}&cours=${encodeURIComponent(idCours)}`), 1);
+    return projetsDuCours(liste.projets, idCours);
+  } catch (erreur) {
+    if (absent(erreur)) return [];
+    const cache = horsLigne(erreur) ? await lireCache(CLE_LISTE) : null;
+    if (cache?.donnees) return projetsDuCours(cache.donnees.projets, idCours);
     throw erreur;
   }
 };

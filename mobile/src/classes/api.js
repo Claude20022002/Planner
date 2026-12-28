@@ -8,8 +8,11 @@ export const chargerEspace = (idCours, idGroupe) => planner(`/classes/${idCours}
 
 export const chargerEleves = (idCours, idGroupe) => planner(`/classes/${idCours}/${idGroupe}/eleves`);
 
-export const creerSection = (idCours, idGroupe, titre) =>
-  planner(`/classes/${idCours}/${idGroupe}/sections`, { method: 'POST', body: { titre } });
+/** `precisions` : { nature, objectif }, facultatives */
+export const creerSection = (idCours, idGroupe, titre, precisions = {}) =>
+  planner(`/classes/${idCours}/${idGroupe}/sections`, { method: 'POST', body: { titre, ...precisions } });
+
+export const modifierSection = (idSection, champs) => planner(`/sections-cours/${idSection}`, { method: 'PUT', body: champs });
 
 export const lecteursDuSupport = (idSupport) => planner(`/supports-cours/${idSupport}/lecteurs`);
 

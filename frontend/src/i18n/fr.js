@@ -604,7 +604,12 @@ const fr = {
     epingler: 'Ajouter',
     epinglerDocument: 'Ajouter {{titre}} à la section',
     renommer: 'Renommer',
-    renommerSection: 'Renommer la section',
+    modifier: 'Modifier',
+    modifierSection: 'Modifier la section',
+    nature: 'Nature (facultative)',
+    natureAucune: 'Aucune',
+    objectif: 'Objectif (facultatif)',
+    objectifAide: 'Une phrase, que vos étudiants lisent même si la section n’a pas encore de support.',
     masquer: 'Masquer aux étudiants',
     afficher: 'Montrer aux étudiants',
     masquerSection: 'Masquer la section',
@@ -1038,7 +1043,7 @@ const fr = {
         "etapes": [
           "Dans « Mes classes », ouvrez la carte de la classe : l’onglet « Supports » s’affiche.",
           "Glissez vos fichiers dans la zone de dépôt, ou cliquez sur « Ajouter un lien ». Un document déjà dans la Bibliothèque : « Depuis la Bibliothèque », sans le copier.",
-          "Rangez-les en sections. Le menu d’un support permet de le masquer aux étudiants, de choisir ses dates d’ouverture et de fermeture (il n’apparaît chez eux qu’entre ces deux jours), ou de le publier dans la Bibliothèque pour toute l’école."
+          "Rangez-les en sections. Le menu d’une section permet d’écrire sa nature (CM, TD, TP ou projet) et son objectif, que vos étudiants lisent. Le menu d’un support permet de le masquer aux étudiants, de choisir ses dates d’ouverture et de fermeture (il n’apparaît chez eux qu’entre ces deux jours), ou de le publier dans la Bibliothèque pour toute l’école."
         ],
         "note": "Seuls les étudiants de cette classe voient ses supports. Un fichier fait 20 Mo au plus."
       },
