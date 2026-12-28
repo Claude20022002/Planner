@@ -1,5 +1,7 @@
 /* eslint-disable max-lines -- fichier de traductions, long par nature */
 /** Quiz Studio texts (English), merged under the "studio" key by i18n/index.js. */
+import textesDirect from './studio.direct.js';
+
 const studio = {
   types: {
     choix_unique: { nom: 'Single choice', aide: 'One correct answer among several options.' },
@@ -391,28 +393,7 @@ const studio = {
     aucunEleveSaisie: 'Every student in the class already has an attempt, or none are enrolled.',
     saisieEnseignant: 'Entered by teacher',
   },
-  // Live session, afterwards: history and results (QJE-19, lot 1a)
-  direct: {
-    etiquette: 'Live',
-    participants_one: '{{count}} participant',
-    participants_other: '{{count}} participants',
-    reussite: 'Success {{valeur}}',
-    reprendre: 'Resume',
-    classement: 'View leaderboard',
-    fermerTexte: 'Results will be based on the questions already asked.',
-    enCours: 'The game is in progress: results appear at the end.',
-    personne: 'Nobody joined this quiz.',
-    participantsTitre: 'Participants',
-    reussiteTitre: 'Class success',
-    mediane: 'Median',
-    auSeuil: 'Students at {{seuil}} or more',
-    regle: 'Everyone who joined counts, even if they arrived mid-game: an unanswered question scores zero. Speed does not count here.',
-    questions: 'Questions',
-    posees: 'Questions asked: {{posees}} of {{total}}',
-    sansReponse_one: '{{count}} unanswered',
-    sansReponse_other: '{{count}} unanswered',
-    bonneReponse: 'Correct answer',
-  },
+  direct: textesDirect.en,
   joueur: {
     rejoindreTitre: 'Join a quiz or a game',
     rejoindreAide: 'Enter the code your teacher shows on the board, or scan its QR code.',
