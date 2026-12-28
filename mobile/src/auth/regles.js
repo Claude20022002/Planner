@@ -1,6 +1,6 @@
 /**
  * Règles de l'accès à l'application (MOB-11, MOB-02), sans React pour être testées seules :
- * où va un compte après la connexion, et lecture du lien de réinitialisation collé.
+ * l'identifiant saisi, où va un compte après la connexion, et lecture du lien de réinitialisation collé.
  */
 
 /** Les rôles qui entrent dans l'application : l'étudiant, et l'enseignant depuis MOB-02. */
@@ -25,6 +25,15 @@ export const etatApresConnexion = (user) => {
   if (!roleDe(user)) return 'role';
   return user.must_change_password ? 'motDePasseAChanger' : 'connecte';
 };
+
+// Objet collé (U+FFFC), marque d'ordre, espaces sans largeur, marques de sens de lecture : un copier-coller en ajoute, l'écran ne les montre pas.
+const INVISIBLES = /[\uFFFC\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g;
+
+/**
+ * L'identifiant tel que le serveur l'attend : sans caractère invisible, ni espace au début ou à la fin. Les
+ * lettres, accentuées ou arabes, restent. Jamais appliqué au mot de passe, dont chaque caractère compte.
+ */
+export const identifiantPropre = (texte) => String(texte ?? '').replace(INVISIBLES, '').trim();
 
 // Le serveur crée un jeton de 32 octets en hexadécimal et l'identifiant numérique du compte
 const JETON = /[?&](?:amp;)?token=([a-f0-9]{64})(?![a-f0-9])/i;
