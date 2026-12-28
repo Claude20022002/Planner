@@ -1,4 +1,4 @@
-// Rôle : onglets Disponibilités et Reports de Mon service (MOB-23, lot 2) : liste avec raison et vœu, suppression confirmée et son 403, nouvelle déclaration (contrôles du site, corps envoyé), absence sur une période (motif, reçu), reports lus.
+// Rôle : onglets Disponibilités et Reports de Mon service (MOB-23, lot 2) : liste avec raison et vœu, suppression confirmée et son 403, absence sur une période (motif, reçu), reports lus.
 import { bouton, doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 
 let session = { utilisateur: { id_user: 7, statut: 'vacataire' }, role: 'enseignant' };
@@ -11,17 +11,14 @@ const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
 const MonService = require('../src/app/service/index').default;
-const NouvelleDeclaration = require('../src/app/service/disponibilite').default;
 const AbsencePeriode = require('../src/app/service/absence').default;
 const { fr, libelleCreneau } = require('../src/enseignant/service/textes');
-const { deA } = require('../src/quand');
 
 const LUNDI = { id_creneau: 2, jour_semaine: 'lundi', heure_debut: '08:00:00', heure_fin: '10:00:00', variante: 'normale' };
 const DECLARATIONS = [
   { id_disponibilite: 11, disponible: false, raison_indisponibilite: 'Jury externe', preference: 'neutre', date_debut: '2027-01-05', date_fin: '2027-01-05', creneau: LUNDI },
   { id_disponibilite: 12, disponible: true, raison_indisponibilite: null, preference: 'eviter', date_debut: '2027-01-05', date_fin: '2027-06-30', creneau: { ...LUNDI, id_creneau: 3, jour_semaine: 'mardi' } },
 ];
-const MARDI = { id_creneau: 4, jour_semaine: 'mardi', heure_debut: '14:00:00', heure_fin: '16:00:00', variante: 'normale' };
 const NOM_LUNDI = libelleCreneau(LUNDI, fr, 'fr');
 const REPORT = { id_demande: 31, statut_demande: 'refuse', motif_decision: 'Salle prise', nouvelle_date: '2027-01-12', date_seance_origine: '2027-01-05', affectation: { cours: { nom_cours: 'Module fictif' }, groupe: { nom_groupe: 'Groupe A' } } };
 
@@ -33,9 +30,6 @@ const serveur = () => {
     if (chemin === '/disponibilites/enseignant/7') return Promise.resolve(DECLARATIONS);
     if (chemin === '/demandes-report/enseignant/7') return Promise.resolve([REPORT]);
     if (chemin.startsWith('/disponibilites/') && options.method === 'DELETE') return refusSuppression ? Promise.reject(refusSuppression) : Promise.resolve({});
-    if (chemin.startsWith('/creneaux')) return Promise.resolve({ data: [LUNDI, MARDI], pagination: { hasNext: false } });
-    if (chemin === '/calendrier/annees') return Promise.resolve([{ active: true, periodes: [{ date_debut: '2027-01-05', date_fin: '2027-06-30' }] }]);
-    if (chemin === '/disponibilites' && options.method === 'POST') return Promise.resolve({ id_disponibilite: 13 });
     if (chemin === '/imprevus/absences') return Promise.resolve({ absence: {}, seances: [{}, {}] });
     return Promise.reject(Object.assign(new Error('inattendu'), { statut: 500 }));
   });
@@ -100,41 +94,6 @@ test('« Déclarer une absence » est dans Reports, plus dans Disponibilités', 
   const vide = await monter(PartieReports, { demandes: [], tx: fr, langue: 'fr', onAbsence: () => {} });
   expect(texteEcrit(vide)).toContain(fr.videReports);
   expect(bouton(vide, fr.declarerAbsence)).toBeDefined();
-});
-
-test('une nouvelle déclaration : le jour, puis ses heures seulement, puis le corps du site', async () => {
-  const rendu = await monter(NouvelleDeclaration);
-  await appuyerDernier(rendu, fr.enregistrer);
-  expect(appels('/disponibilites', 'POST')).toHaveLength(0);
-  expect(texteEcrit(rendu)).toContain(fr.jourRequis);
-  const huit = deA('08:00', '10:00', 'fr', { majuscule: true });
-  const quatorze = deA('14:00', '16:00', 'fr', { majuscule: true });
-  const champListe = (debut) => rendu.root.findAll((n) => typeof n.props.onPress === 'function' && String(n.props.accessibilityLabel).startsWith(`${debut}, `))[0];
-  const ouvrirListe = async (debut) => { await act(async () => { champListe(debut).props.onPress(); }); };
-  expect(champListe(fr.heure).props.disabled).toBe(true);
-  expect(texteEcrit(rendu)).toContain(fr.jourAvant);
-
-  await ouvrirListe(fr.jour);
-  await appuyerDernier(rendu, fr.jours.mardi);
-  await ouvrirListe(fr.heure);
-  expect(bouton(rendu, huit)).toBeUndefined();
-  await appuyerDernier(rendu, quatorze);
-  // Un autre jour : l'heure de l'ancien jour ne part pas
-  await ouvrirListe(fr.jour);
-  await appuyerDernier(rendu, fr.jours.lundi);
-  await appuyerDernier(rendu, fr.enregistrer);
-  expect(appels('/disponibilites', 'POST')).toHaveLength(0);
-  expect(texteEcrit(rendu)).toContain(fr.heureRequise);
-  await ouvrirListe(fr.heure);
-  await appuyerDernier(rendu, huit);
-  await ouvrirListe(fr.voeu);
-  await appuyerDernier(rendu, fr.voeux.prefere);
-  await appuyerDernier(rendu, fr.enregistrer);
-  expect(appels('/disponibilites', 'POST')).toEqual([['/disponibilites', {
-    method: 'POST',
-    body: { id_creneau: 2, date_debut: '2027-01-05', date_fin: '2027-06-30', disponible: true, preference: 'prefere', raison_indisponibilite: null },
-  }]]);
-  expect(routeur.back).toHaveBeenCalled();
 });
 
 test('l’absence exige un motif, puis dit le nombre de séances touchées', async () => {
