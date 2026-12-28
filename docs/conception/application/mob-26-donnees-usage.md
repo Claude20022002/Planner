@@ -157,6 +157,24 @@ Une première table, `MesuresMobile` : jour, rôle, version, système, mesure, n
 
 Exigences : EP-13 (envois publics), EP-15 (chaque route testée), EP-18, EP-19 (poids mesuré).
 
+### Entrées : contrôle strict
+
+Règle du chef du 28 déc. : « Il faut des contrôle toute les entrer utilisateurs de façon stricte (zero trust) ». Ajout à faire viser par la coordination avant le code. La route d'envoi est neuve : tout écart refuse l'envoi **entier** (400), et rien ne s'écrit.
+
+| Entrée | Contrôle du serveur |
+|---|---|
+| Corps | 16 Ko au plus ; les seuls champs `jour`, `jeton`, `version`, `systeme`, `mesures` ; un champ en trop est refusé |
+| `jour` | une date qui existe, déjà finie dans le fuseau de l'école, et de moins de 8 jours |
+| `jeton` | 32 caractères hexadécimaux |
+| `version`, `systeme` | formes strictes : trois nombres pour l'une, « iPhone » ou « Android » et un nombre pour l'autre |
+| `mesures` | 200 au plus, sans doublon ; mesure, nom et résultat pris dans `shared/mesureMobile.js` ; total entier de 1 à 10 000 |
+| Rôle, compte, école | lus dans la session. S'ils sont dans le corps, l'envoi est refusé |
+| Lecture et export | période, découpage et format pris dans une liste ; 90 jours au plus |
+
+Un téléphone peut mentir sur ses propres totaux : on ne peut pas l'empêcher. Les bornes, un seul envoi par jour et la limite par compte réduisent ce qu'il peut fausser.
+
+Tests en plus : pour chaque ligne, un champ en trop, un mauvais type, une valeur trop longue ou hors bornes ; après chaque refus, les tables n'ont pas changé.
+
 ## 7 bis. Ce que disent les études
 
 Public servi d'abord : le supérieur.
