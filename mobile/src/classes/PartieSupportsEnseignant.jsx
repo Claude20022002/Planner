@@ -7,6 +7,7 @@ import { chargerEspace, creerSection, publierSupport, TITRES_SECTIONS } from './
 import { choisirFichierSupport } from './choix';
 import { cleRefusDepot, deposerFichier, deposerLien, reponsePerdue } from './depot';
 import { cleRecu, idsSupports, supportArrive, titreAttendu, titreSection } from '../enseignant/supports/recu';
+import CopieSections from '../enseignant/supports/CopieSections';
 import FeuilleSection from '../enseignant/supports/FeuilleSection';
 import FormulaireSupport from '../enseignant/supports/FormulaireSupport';
 import ListeSupports from '../enseignant/supports/ListeSupports';
@@ -192,6 +193,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
         </Appui>
       ) : null}
       <ListeSupports espace={espace} onModifierSection={(s) => setEdition({ section: s })} />
+      {sections.length ? <CopieSections idCours={idCours} idGroupe={idGroupe} /> : null}
       {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} relire={onReessayer} fermer={() => setEdition(null)} /> : null}
     </View>
   );

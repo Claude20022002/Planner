@@ -12,6 +12,8 @@ export const espaceCoursAPI = {
   // `precisions` : { nature, objectif }, facultatives
   creerSection: (idCours, idGroupe, titre, precisions = {}) => request(`${classe(idCours, idGroupe)}/sections`, { method: 'POST', body: { titre, ...precisions } }),
   ordonnerSections: (idCours, idGroupe, ids) => request(`${classe(idCours, idGroupe)}/sections/ordre`, { method: 'PUT', body: { ids } }),
+  // Vers d'autres groupes du même module : rend { creees, completees, groupes }
+  copierSections: (idCours, idGroupe, groupes) => request(`${classe(idCours, idGroupe)}/sections/copie`, { method: 'POST', body: { groupes } }),
   modifierSection: (id, champs) => request(`/sections-cours/${id}`, { method: 'PUT', body: champs }),
   supprimerSection: (id) => request(`/sections-cours/${id}`, { method: 'DELETE' }),
   ajouterLien: (idSection, lien) => request(`/sections-cours/${idSection}/liens`, { method: 'POST', body: lien }),

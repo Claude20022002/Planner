@@ -586,6 +586,15 @@ const fr = {
     videEtudiant: 'Votre enseignant n’a encore rien partagé ici.',
     commencer: 'Ajouter des supports',
     nouvelleSection: 'Nouvelle section',
+    copie: {
+      titre: 'Copier vers d’autres groupes',
+      aide: 'Le titre, la nature, l’objectif, les dates et l’état masqué de toutes vos sections. Ni les supports ni les devoirs. Dans une section du même titre, seul ce qui est vide se remplit.',
+      groupes: 'Groupes de ce module',
+      copier: 'Copier les sections',
+      faite: 'Copie terminée. Sections créées : {{creees}}. Sections complétées : {{completees}}.',
+      rien: 'Rien à copier : ces groupes ont déjà toutes vos sections.',
+      nonConfirmee: 'La copie n’a pas été confirmée. Réessayez : aucune section ne sera en double.',
+    },
     creer: 'Créer',
     ajouter: 'Ajouter',
     titre: 'Titre',
@@ -1136,7 +1145,7 @@ const fr = {
         "titre": "Retrouver les supports de mes cours",
         "etapes": [
           "Ouvrez « Mes cours » : une ligne par cours que vous suivez.",
-          "Ouvrez un cours : « Flux » montre les dernières publications, « Travaux et devoirs » range les supports et les devoirs par thème.",
+          "Ouvrez un cours : « Flux » montre les dernières publications, « Travaux et devoirs » range les supports et les devoirs par section.",
           "Touchez un document pour le télécharger ; un lien s’ouvre dans un nouvel onglet."
         ],
         "note": "Vous ne voyez que ce que vos enseignants ont partagé avec vos classes. Les documents de toute l’école sont dans la Bibliothèque."

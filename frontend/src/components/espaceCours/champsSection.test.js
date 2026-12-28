@@ -1,7 +1,7 @@
 /** Champs et envoi d'une section de cours (MOB-24, lot C), communs au site et au téléphone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { corpsSection, NATURES_SECTION } from '../../../../shared/cours/section.js';
+import { autresGroupes, corpsSection, NATURES_SECTION } from '../../../../shared/cours/section.js';
 import coursAr from '../../i18n/coursEtudiant.ar.js';
 import coursEn from '../../i18n/coursEtudiant.en.js';
 import coursFr from '../../i18n/coursEtudiant.fr.js';
@@ -30,4 +30,12 @@ test('chaque nature a son nom dans les trois langues', () => {
   for (const langue of [coursFr, coursEn, coursAr]) {
     for (const nature of NATURES_SECTION) assert.ok(langue.natures[nature], nature);
   }
+});
+
+test('copie : les autres groupes du même module seulement, par nom ; une réponse illisible ne propose rien', () => {
+  const classe = (id_cours, id_groupe, nom_groupe) => ({ id_cours, id_groupe, nom_groupe });
+  const classes = [classe(2, 12, 'TD 10'), classe(2, 10, 'TD 1'), classe(3, 13, 'TD 1'), classe(2, 11, 'TD 2')];
+  assert.deepEqual(autresGroupes(classes, '2', '10'), [{ id: 11, nom: 'TD 2' }, { id: 12, nom: 'TD 10' }]);
+  assert.deepEqual(autresGroupes([classe(2, 10, 'TD 1')], 2, 10), []);
+  assert.deepEqual(autresGroupes(null, 2, 10), []);
 });

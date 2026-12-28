@@ -12,3 +12,13 @@ export const corpsSection = ({ titre, nature, objectif } = {}) => ({
   nature: nature || null,
   objectif: String(objectif ?? "").trim() || null,
 });
+
+/** Copie des sections : dix groupes au plus à la fois. */
+export const GROUPES_COPIE_MAX = 10;
+
+/** Les autres groupes du prof dans le même module, d'après « Mes classes », par nom : [{ id, nom }]. */
+export const autresGroupes = (classes, idCours, idGroupe) =>
+  (Array.isArray(classes) ? classes : [])
+    .filter((c) => c.id_cours === Number(idCours) && c.id_groupe !== Number(idGroupe))
+    .map((c) => ({ id: c.id_groupe, nom: c.nom_groupe }))
+    .sort((a, b) => String(a.nom).localeCompare(String(b.nom), "fr", { numeric: true }));

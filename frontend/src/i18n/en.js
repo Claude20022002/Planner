@@ -586,6 +586,15 @@ const en = {
     videEtudiant: 'Your teacher has not shared anything here yet.',
     commencer: 'Add materials',
     nouvelleSection: 'New section',
+    copie: {
+      titre: 'Copy to other groups',
+      aide: 'The title, type, goal, dates and hidden state of all your sections. Not the materials or the assignments. In a section with the same title, only empty fields are filled.',
+      groupes: 'Groups in this course',
+      copier: 'Copy the sections',
+      faite: 'Copy finished. Sections created: {{creees}}. Sections completed: {{completees}}.',
+      rien: 'Nothing to copy: these groups already have all your sections.',
+      nonConfirmee: 'The copy was not confirmed. Try again: no section will be duplicated.',
+    },
     creer: 'Create',
     ajouter: 'Add',
     titre: 'Title',
@@ -1136,7 +1145,7 @@ const en = {
         "titre": "Find the materials of my courses",
         "etapes": [
           "Open “My courses”: one line per course you follow.",
-          "Open a course: “Stream” shows the latest posts, “Classwork” groups materials and assignments by topic.",
+          "Open a course: “Stream” shows the latest posts, “Classwork” groups materials and assignments by section.",
           "Select a document to download it; a link opens in a new tab."
         ],
         "note": "You only see what your teachers shared with your classes. Documents for the whole school are in the Library."

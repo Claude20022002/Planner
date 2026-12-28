@@ -193,7 +193,7 @@ describe('donner un devoir', () => {
     expect(envois).toHaveLength(0);
   });
 
-  test('le thème est facultatif : proposé avec les sections de la classe, « Sans thème » au départ, envoyé une fois choisi', async () => {
+  test('la section est facultative : proposée avec celles de la classe, « Sans section » au départ, envoyé une fois choisi', async () => {
     sections = [{ id_section: 5, titre: 'Requêtes', supports: [] }, { id_section: 6, titre: 'Jointures', supports: [] }];
     const rendu = await ouvrirDevoirs();
     await remplir(rendu);

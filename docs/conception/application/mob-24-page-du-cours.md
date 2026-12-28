@@ -200,11 +200,12 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 
 | | |
 |---|---|
-| Branches | `feat/mob-24-b-titre`, puis `feat/mob-24-c-saisie` |
+| Branches | `feat/mob-24-b-titre`, `feat/mob-24-c-saisie`, puis `feat/mob-24-d-copie-sections` (copie et mot « Section ») |
 | Taille | B : S ; C : M |
 | Migration | aucune |
-| **Visa du lot B** | titre et filtre `cours` : visés par la coordination de Cursor le 28 déc. 2026, code à son signal. Copie : route acceptée dans ce lot, dans un commit à part, pas avant les réponses du chef aux questions 8 et 9 |
-| **Visa du lot C** | saisie du titre, de la nature et de l'objectif : autorisée par la coordination de Cursor le 28 déc. 2026, après la fusion du lot 3 de COU-16 (#725), avec les mots actuels de chaque écran. Copie : pas avant les réponses du chef aux questions 8 et 9 |
+| **Visa du lot B** | titre et filtre `cours` : visés par la coordination de Cursor le 28 déc. 2026, code à son signal. Copie : route acceptée, sortie de ce lot sur sa propre branche |
+| **Visa du lot C** | saisie du titre, de la nature et de l'objectif : autorisée par la coordination de Cursor le 28 déc. 2026, après la fusion du lot 3 de COU-16 (#725), avec les mots actuels de chaque écran |
+| **Visa de la copie** | demandée par la coordination le 28 déc. 2026, après les réponses aux questions 8 à 10. Pas de PR avant la réponse à la question 11 |
 
 ### Ce qui existe
 
@@ -232,9 +233,10 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 8 | Un autre groupe a déjà une section du même titre. Que fait la copie ? | Elle remplit sa nature et son objectif s'ils sont vides, et ne remplace jamais un texte déjà écrit. Une section absente est créée à la fin. | | B (copie), C |
-| 9 | Que copie-t-on ? | Toutes les sections de la classe en une fois : titre, nature, objectif, état masqué et dates d'ouverture. Ni support ni devoir. Sans l'état et les dates, une section cachée ici s'ouvrirait ailleurs. | | B (copie), C |
-| 10 | Quel mot lit le prof ? | « Section », partout, y compris dans le formulaire du devoir. « Séance » reste le mot de l'emploi du temps. | | C |
+| 8 | Un autre groupe a déjà une section du même titre. Que fait la copie ? | Elle remplit sa nature et son objectif s'ils sont vides, et ne remplace jamais un texte déjà écrit. Une section absente est créée à la fin. | oui, comme proposé (« Je valide tes propositions », 28 déc., transmis par la coordination) | copie |
+| 9 | Que copie-t-on ? | Toutes les sections de la classe en une fois : titre, nature, objectif, état masqué et dates d'ouverture. Ni support ni devoir. Sans l'état et les dates, une section cachée ici s'ouvrirait ailleurs. | oui, comme proposé (« Je valide tes propositions », 28 déc., transmis par la coordination) | copie |
+| 10 | Quel mot lit le prof ? | « Section », partout, y compris dans le formulaire du devoir. « Séance » reste le mot de l'emploi du temps. | oui, comme proposé (« Je valide tes propositions », 28 déc., transmis par la coordination) | copie |
+| 11 | Une section masquée ou pas encore ouverte ici a le même titre qu'une section que les étudiants de l'autre groupe voient déjà. La copie remplit-elle son objectif ? | Non : elle la laisse telle quelle, et la phrase de fin le dit. En attendant, la règle 8 s'applique sans exception, dans une seule fonction (`champsACompleter`). | en attente du chef | PR de la copie |
 
 ### Lot B, serveur
 
@@ -269,7 +271,7 @@ Demande du chef (27 déc.) : dans « Mes cours », l'étudiant accède aux suppo
 
 ### Lot C, saisie par le prof
 
-Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers ci-dessous a été refaite sur le code du 28 décembre, après #725. **La copie vers les autres groupes n'est pas codée** : ses lignes sont marquées « attend ».
+Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. La liste des fichiers ci-dessous a été refaite sur le code du 28 décembre, après #725. La copie vers les autres groupes a sa propre branche, posée sur ce lot.
 
 | Action | Site | Téléphone |
 |---|---|---|
@@ -278,7 +280,7 @@ Commence après la fusion du lot 3 de COU-16, jamais en même temps que COU-15. 
 | Créer une section | bouton actuel, inchangé | « Section » dans le menu du bouton « Ajouter », à côté de « Fichier » et « Lien » |
 | Copier vers ses autres groupes | sous la dernière section, à côté de « Nouvelle section » ; caché si le prof n'a pas d'autre groupe dans ce module | sous la liste des sections, même règle |
 
-Les groupes proposés viennent de `GET /enseignants/mes-classes`, filtrés sur le module. Après la copie, une phrase dit combien de sections ont été créées et complétées. Un refus garde la saisie. Les titres (« Dr », « Mme ») s'écrivent de la même façon dans les trois langues.
+Les groupes proposés viennent de `GET /enseignants/mes-classes`, filtrés sur le module. Le prof en coche dix au plus. Après la copie, une phrase dit combien de sections ont été créées et complétées. Un refus garde la saisie. Les titres (« Dr », « Mme ») s'écrivent de la même façon dans les trois langues.
 
 | Fichier | Rôle |
 |---|---|
@@ -293,7 +295,10 @@ Les groupes proposés viennent de `GET /enseignants/mes-classes`, filtrés sur l
 | `mobile/src/enseignant/supports/FeuilleSection.jsx` (créé) | saisie d'une section |
 | `mobile/src/enseignant/supports/ListeSupports.jsx`, `mobile/src/classes/PartieSupportsEnseignant.jsx` (198 l.), `api.js`, `textes.js` | ouverture de la feuille, appels, textes ; le bouton « Ajouter un support » devient « Ajouter » |
 | `mobile/src/cours/chargerCours.js`, `mobile/src/projets/api.js` | projets lus avec le filtre `cours` |
-| attend : `CopieSectionsDialog.jsx`, `EspaceClasse.jsx`, `CopieSections.jsx` (téléphone) | copie, choix des groupes |
+| copie, serveur : `backend/services/cours/copieSections.js` (créé), `backend/routes/espaceCoursRoutes.js` | règles et route |
+| copie, site : `frontend/src/components/espaceCours/CopieSections.jsx` (créé), `frontend/src/pages/EspaceClasse.jsx`, `frontend/src/services/espaceCours.js` | bouton et choix des groupes |
+| copie, téléphone : `mobile/src/enseignant/supports/CopieSections.jsx` (créé), `PartieSupportsEnseignant.jsx`, `api.js`, `textes.js` | bouton et feuille |
+| mot « Section » : `frontend/src/i18n/devoirsFichier.*.js`, aide de `fr.js` et `en.js`, `mobile/src/enseignant/devoirs/textes.js`, `backend/services/devoirs/themes.js` | « Thème » devient « Section » pour le prof et l'étudiant |
 
 **Tests.** Site : fiche avec et sans titre, section modifiée puis relue, copie, clavier, axe-core, 320 px, texte à 200 % ; parcours `espaceCours`. Téléphone : fiche, feuille d'une section, « Ajouter » reste le seul bouton d'ajout, copie, hors ligne. Partout : français, anglais, arabe de droite à gauche, clair et sombre.
 
