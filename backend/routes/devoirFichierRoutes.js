@@ -7,13 +7,14 @@ import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js"
 import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { accorderDelai, modifierEcheance } from "../services/devoirs/echeances.js";
+import { assouplirReglesDepot, dernieresReglesDepot } from "../services/devoirs/reglesDepotDevoir.js";
 import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce, noterCopie } from "../services/devoirs/rendusFichier.js";
 
 /**
  * Routes des devoirs fichier (COU-02, lot a), montées avant la garde des quiz.
  * Tout est derrière DEVOIRS_FICHIER_ACTIFS, éteint par défaut. Le POST sans type « fichier »
  * laisse passer la route quiz.
- *  - POST /                     { type:"fichier", titre, consignes?, id_cours, id_groupe?, date_limite, regle_retard?, date_fermeture? }
+ *  - POST /                     { type:"fichier", titre, consignes?, id_cours, id_groupe?, date_limite, regle_retard?, date_fermeture?, types_acceptes?, poids_max_mo?, points_a_verifier? }
  *  - GET  /fichiers             liste (enseignant : les siens ; étudiant : sa classe, son rendu)
  *  - GET  /:id/fichier          détail
  *  - PUT  /:id/enonce           corps brut, ?nom=
@@ -24,6 +25,8 @@ import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, l
  *  - PUT  /:id/copies/:idUser/note   { note, commentaire? }, fichier facultatif
  *  - PUT  /:id/echeance         { date_limite?, regle_retard?, date_fermeture? } : plus de temps pour la classe
  *  - PUT  /:id/delais/:idUser   { jusqu_au } : plus de temps pour un étudiant
+ *  - GET  /regles-depot         ?id_cours=&id_groupe= : règles de son dernier devoir dans cette classe, pour préremplir (COU-17)
+ *  - PUT  /:id/regles-depot     { types_acceptes?, poids_max_mo?, points_a_verifier? } : assouplir seulement (COU-17)
  */
 
 const router = express.Router();
@@ -83,6 +86,14 @@ router.put("/:id/echeance", exigerDroit("devoirs.ecrire"), garde, planification(
 
 router.put("/:id/delais/:idUser", exigerDroit("devoirs.ecrire"), garde, planification(async (req, res) => {
     res.json(await accorderDelai(req.user, idDe(req), req.params.idUser, req.body ?? {}));
+}));
+
+router.get("/regles-depot", exigerDroit("devoirs.ecrire"), garde, planification(async (req, res) => {
+    res.json(await dernieresReglesDepot(req.user, req.query));
+}));
+
+router.put("/:id/regles-depot", exigerDroit("devoirs.ecrire"), garde, planification(async (req, res) => {
+    res.json(await assouplirReglesDepot(req.user, idDe(req), req.body ?? {}));
 }));
 
 export default router;

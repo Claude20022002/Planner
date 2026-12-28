@@ -42,6 +42,16 @@ export const lireReglesDepot = ({ types_acceptes, poids_max_mo, points_a_verifie
     points_a_verifier: lirePoints(points_a_verifier),
 });
 
+/** Règles d'un devoir, telles que les écrans les lisent. */
+export const vueReglesDepot = (devoir) => ({
+    types_acceptes: devoir.types_acceptes ?? null,
+    poids_max_mo: devoir.poids_max_mo ?? null,
+    points_a_verifier: devoir.points_a_verifier ?? null,
+});
+
+/** Vrai si au moins une règle est posée. */
+export const aUneRegle = (regles) => Object.values(vueReglesDepot(regles)).some((valeur) => valeur !== null);
+
 /** Ce qui vaut vraiment pour une copie : la règle du devoir, croisée avec les limites de Planner. */
 export const limitesDe = (devoir, { types = TYPES_FICHIER_DEVOIR, tailleMax = TAILLE_MAX_DEVOIR } = {}) => {
     const permises = FAMILLES.filter((f) => FAMILLES_DEPOT[f].some((t) => types.includes(t)));
