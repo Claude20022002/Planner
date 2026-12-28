@@ -6,7 +6,7 @@
 | Branche | `feat/qje-19-1b-avis-en-direct`, à créer après la fusion de #709 (tables sans nom) et de #710 (historique du direct) |
 | Rédigé par | coordination de Cursor (session Claude), le 2026-12-27 |
 | Taille, migration | L ; **aucune migration** (§ 4.2) |
-| **Validé** | oui, par le chef, le 27 décembre (réponses 1 à 5 du § 3) ; **questions 6 et 7 ajoutées le 28 décembre, en attente du chef** |
+| **Validé** | oui, par le chef, le 27 décembre (réponses 1 à 5 du § 3) et le 28 décembre (réponses 6 et 7 : « Oui je suis d'accord », transmis par la coordination) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -30,8 +30,8 @@ C'est terminé quand un prof, depuis son téléphone, lance une question rapide,
 | 3 | Un mot déplacé dans un nuage ou une réponse ouverte peut-il arriver au tableau ? | Non. Pour ces deux activités, la fin du vote n'affiche rien au tableau : le prof relit sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe ». Sondage et échelle s'affichent dès la fin. | **oui, comme proposé (27 déc.)** |
 | 4 | Combien de temps garder les avis ? | 12 mois après la partie, comme les questionnaires de #709. Le quiz et ses questions restent. | **oui, comme proposé (27 déc.)** |
 | 5 | La question rapide a-t-elle un chrono ? | Non : elle reste ouverte jusqu'à ce que le prof la ferme, ou que tous aient répondu. | **oui, comme proposé (27 déc.)** |
-| 6 | La base note l'heure de chaque vote à côté du nom de l'étudiant. Faut-il l'éviter ? | Oui. Écrire à la place l'heure d'ouverture de la question, la même pour tous : on sait qui a voté, jamais quand. | en attente |
-| 7 | Une partie en direct n'a pas de date de fin enregistrée, et l'effacement de #709 ne vise que les questionnaires. D'où compter les 12 mois de la réponse 4 ? | De la fin de la partie, enregistrée quand le prof la termine. Partie jamais terminée : de l'ouverture de sa dernière question. Seuls les avis s'effacent ; le quiz, les questions notées et leurs résultats restent. | en attente |
+| 6 | La base note l'heure de chaque vote à côté du nom de l'étudiant. Faut-il l'éviter ? | Oui. Écrire à la place l'heure d'ouverture de la question, la même pour tous : on sait qui a voté, jamais quand. | **oui, comme proposé (28 déc.)** |
+| 7 | Une partie en direct n'a pas de date de fin enregistrée, et l'effacement de #709 ne vise que les questionnaires. D'où compter les 12 mois de la réponse 4 ? | De la fin de la partie, enregistrée quand le prof la termine. Partie jamais terminée : de l'ouverture de sa dernière question. Seuls les avis s'effacent ; le quiz, les questions notées et leurs résultats restent. | **oui, comme proposé (28 déc.)** |
 
 ## 4. Solution
 
@@ -60,10 +60,11 @@ sequenceDiagram
 ```
 
 - Les deux écritures sont dans la même transaction. La clé de `ReponsesDirect` refuse un second vote ; alors rien n'est écrit.
-- Le délai de réponse est enregistré à 0 pour un avis. L'heure de création de la ligne : question 6.
+- Le délai de réponse est enregistré à 0 pour un avis. Dans `ReponsesDirect`, `createdAt` **et** `updatedAt` portent l'heure d'ouverture de la question, la même pour tous (réponse 6). La ligne ne se modifie plus ensuite.
+- La liste des réponses montrées s'écrit sans changer le `updatedAt` de la partie, qui donnerait l'heure d'un vote.
 - **Mise à jour tous les 3 votes** (précision du 28 déc., accord de la coordination). `ReponsesAnonymes` n'a pas d'ordre : au quatrième vote, rien ne dit plus quels étaient les trois premiers. À chaque multiple de 3, le serveur garde donc, dans les réglages de la partie, la liste des réponses déjà montrées : leurs numéros tirés au hasard, triés, sans heure ni étudiant. Entre deux mises à jour, le prof ne voit que celles-là. La liste s'écrit dans la transaction du vote, la partie étant verrouillée.
 - L'étudiant ne peut pas relire son avis depuis le serveur. Son téléphone le garde à l'écran jusqu'à la question suivante.
-- Même limite que #709 : l'exploitant du serveur, avec ses droits d'administration, pourrait rapprocher les deux lignes. L'école et le prof ne le peuvent pas. L'éditeur le dit.
+- Même limite que #709 : l'exploitant du serveur, avec ses droits d'administration, pourrait rapprocher les deux lignes. Le numéro de la ligne, qui croît, lui dirait aussi dans quel ordre les étudiants ont voté, pas ce qu'ils ont répondu. L'école et le prof ne le peuvent pas. L'éditeur le dit.
 
 ### 4.3 Ce que voit chacun
 
@@ -110,6 +111,8 @@ Un fichier reste sous 300 lignes : `direct.js` est déjà long, donc les avis vo
 - Un quiz fait seul qui contient un avis ne s'ouvre pas.
 - Un refus par cas d'entrée : champ en trop, mauvais type, trop long, trop de mots ou de choix, hors bornes, partie d'un autre prof ou d'une autre classe. Rien n'est écrit.
 - La liste des réponses montrées ne contient ni étudiant ni heure.
+- Lecture de la ligne en base après deux votes à des moments différents : `createdAt` et `updatedAt` valent l'heure d'ouverture de la question, `delai_ms` vaut 0, `reponse` est vide. Le `updatedAt` de la partie n'a pas bougé.
+- Effacement : gardé la veille des 12 mois, effacé le lendemain ; partie jamais terminée, compté de l'ouverture de sa dernière question ; les questions notées et leurs résultats restent.
 
 ## 8. Étapes
 
