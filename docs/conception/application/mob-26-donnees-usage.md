@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demande du chef, 28 déc. 2026. **Identifiant MOB-26 à confirmer par la coordination de VS Code** |
 | Branche | `etude/mob-26-donnees-usage`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | **en attente, par le chef seul** ; aucun code avant |
+| **Validé** | par le chef le 28 déc. 2026 : « Oui à tout, je valide COU-17 et MOB-26 ». Les six propositions sont acceptées. L'avis du juriste reste dû avant toute donnée réelle |
 
 Ce document n'est pas un avis juridique. Les points de droit sont des questions pour le juriste (§ 7).
 
@@ -13,12 +13,12 @@ Ce document n'est pas un avis juridique. Les points de droit sont des questions 
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Comment les totaux arrivent-ils jusqu'à vous ? | l'administration de l'école les lit dans Suivi et les exporte ; l'école vous remet le fichier. **Aucun envoi automatique vers vous** : la promesse publique reste vraie | | tout |
-| 2 | L'école a-t-elle aussi son interrupteur ? | oui, éteint au départ, comme pour COU-05 : elle est responsable des données de ses étudiants | | étape 2 |
-| 3 | Les mineurs ? | ouvert au supérieur seulement. Fermé pour le primaire, le collège et le lycée. Pour un étudiant de 17 ans : réponse du juriste avant toute donnée réelle | | mise en service |
-| 4 | Le type de téléphone, jusqu'où ? | « iPhone » ou « Android » et la version du système, sans le modèle : dans une petite école, un modèle rare désigne quelqu'un | | étape 2 |
-| 5 | Après 90 jours, garde-t-on quelque chose ? | non : tout s'efface. Un total à garder s'exporte avant | | étape 2 |
-| 6 | Propose-t-on la mesure à l'ouverture de l'application ? | non : une ligne dans Compte, sans fenêtre. Moins de gens diront oui, et les chiffres montreront une tendance, pas toute l'école | | étape 3 |
+| 1 | Comment les totaux arrivent-ils jusqu'à vous ? | l'administration de l'école les lit dans Suivi et les exporte ; l'école vous remet le fichier. **Aucun envoi automatique vers vous** : la promesse publique reste vraie | **oui** | tout |
+| 2 | L'école a-t-elle aussi son interrupteur ? | oui, éteint au départ, comme pour COU-05 : elle est responsable des données de ses étudiants | **oui** | étape 2 |
+| 3 | Les mineurs ? | ouvert au supérieur seulement. Fermé pour le primaire, le collège et le lycée. Pour un étudiant de 17 ans : réponse du juriste avant toute donnée réelle | **oui** | mise en service |
+| 4 | Le type de téléphone, jusqu'où ? | « iPhone » ou « Android » et la version du système, sans le modèle : dans une petite école, un modèle rare désigne quelqu'un | **oui** | étape 2 |
+| 5 | Après 90 jours, garde-t-on quelque chose ? | non : tout s'efface. Un total à garder s'exporte avant | **oui** | étape 2 |
+| 6 | Propose-t-on la mesure à l'ouverture de l'application ? | non : une ligne dans Compte, sans fenêtre. Moins de gens diront oui, et les chiffres montreront une tendance, pas toute l'école | **oui** | étape 3 |
 
 ## 1. Objet et critère de « terminé »
 
