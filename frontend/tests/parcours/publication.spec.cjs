@@ -44,8 +44,8 @@ const seanceFixeDe = async (page, seanceFixe) => {
 };
 
 test("un changement en masse attend « Publier les changements »", async ({ browser }) => {
-  const { admin, etudiants, motDePasse, seanceFixe, seanceNonPubliee, jourPublication } = lireDonnees();
-  const mois = jourPublication.slice(0, 7);
+  const { admin, etudiants, motDePasse, seanceFixe, seanceNonPubliee, jours } = lireDonnees();
+  const mois = jours.publication.slice(0, 7);
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
   const etu = await (await browser.newContext()).newPage();
@@ -68,8 +68,8 @@ test("un changement en masse attend « Publier les changements »", async ({ bro
 });
 
 test("une création et une suppression ponctuelles se voient aussitôt", async ({ browser }) => {
-  const { admin, etudiants, motDePasse, seanceFixe, jourPublication } = lireDonnees();
-  const mois = jourPublication.slice(0, 7);
+  const { admin, etudiants, motDePasse, seanceFixe, jours } = lireDonnees();
+  const mois = jours.publication.slice(0, 7);
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
   const etu = await (await browser.newContext()).newPage();
@@ -79,7 +79,7 @@ test("une création et une suppression ponctuelles se voient aussitôt", async (
 
   try {
     ({ affectation: ajoutee } = await envoyer(adm, "POST", "/api/affectations", {
-      date_seance: jourPublication,
+      date_seance: jours.publication,
       id_cours: fixe.id_cours,
       id_groupe: fixe.id_groupe,
       id_user_enseignant: fixe.id_user_enseignant,
