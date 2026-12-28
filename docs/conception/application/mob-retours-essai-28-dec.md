@@ -88,6 +88,7 @@ Un composant, `formulaire/ListeChoix.jsx`, réunit `ChampListe` et `FeuilleChoix
 - le geste ne part que sur un mouvement franchement horizontal : ni la fermeture de la feuille vers le bas, ni le défilement ne sont gênés ;
 - on ne glisse pas au-delà du mois minimum ou maximum, quand le champ en a un ;
 - les flèches restent, et le lecteur d'écran passe par elles ;
+- la flèche s'éteint au premier et au dernier mois permis, là où le doigt s'arrête, et le lecteur d'écran le dit (ajout visé par la coordination le 28 déc.) ; sans borne, rien ne change ; ouvert hors des bornes, le calendrier laisse revenir vers elles ;
 - mouvement réduit : le mois change sans glissement animé.
 
 Deux règles d'écriture : la liste est toujours **enfant** du panneau, jamais sa voisine ; et on ne ferme jamais les deux d'un même geste.
