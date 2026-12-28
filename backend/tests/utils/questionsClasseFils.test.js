@@ -100,6 +100,13 @@ test("détail pseudonyme pour le pair, signal ciblé pour le seul auteur", async
     expect(prof.reponse).not.toHaveProperty("id_user_auteur");
 });
 
+test("la réponse porte le titre choisi par l'enseignant, le pair reste pseudonyme", async () => {
+    banc.modeles.Users.findAll.mockImplementation(({ where }) => where.id_user.map((id) => (
+        { id_user: id, nom: "Nom", prenom: "Camille", actif: true, ficheEnseignant: { titre: "Dr" } })));
+    expect(await lire()).toMatchObject({ auteur: { nom: null }, reponse: { auteur: { nom: "Dr Camille Nom" } } });
+    expect(banc.modeles.Users.findAll).toHaveBeenCalledTimes(1);
+});
+
 test("une réponse masquée ne compte plus et ne peut être ciblée en écriture", async () => {
     banc.reponse.visible = false;
     await expect(lire()).resolves.toMatchObject({ reponse: null, etat: "sans_reponse" });

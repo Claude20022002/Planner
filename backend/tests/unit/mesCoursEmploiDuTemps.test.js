@@ -106,3 +106,12 @@ describe("un devoir avec fichier (MOB-24, lot D1)", () => {
         expect(modeles.Devoir.findAll).not.toHaveBeenCalled();
     });
 });
+
+test("le titre choisi accompagne le nom, lu dans la même requête ; le grade n'est jamais montré", async () => {
+    const compte = { ...prof, actif: true, grade: "Professeur" };
+    modeles.Users.findAll.mockResolvedValue([{ ...compte, ficheEnseignant: { titre: "Dr" } }]);
+    expect((await mesCours(etudiant, maintenant))[0].enseignants).toEqual([{ ...prof, titre: "Dr" }]);
+    expect(modeles.Users.findAll).toHaveBeenCalledTimes(1);
+    modeles.Users.findAll.mockResolvedValue([{ ...compte, ficheEnseignant: null }]);
+    expect((await mesCours(etudiant, maintenant))[0].enseignants).toEqual([prof]);
+});

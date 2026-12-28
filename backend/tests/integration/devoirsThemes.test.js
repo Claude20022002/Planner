@@ -85,6 +85,21 @@ describe("thème d'un devoir", () => {
         expect((await devoirVuPar(enseignant, cree.body.devoir.id)).theme).toEqual(theme);
     });
 
+    test("l'auteur d'un devoir et celui d'un support portent le titre choisi", async () => {
+        const { id } = (await creer({ id_section: section.id_section })).body.devoir;
+        const lien = await appel(enseignant, "post", `/api/sections-cours/${section.id_section}/liens`, { titre: "Cours en ligne", url: "https://exemple.org/cours" });
+        expect(lien.status).toBe(201);
+        const auteur = { id_user: enseignant.id_user, nom: "Idrissi", prenom: "Salma" };
+        const auteurs = async () => [(await devoirVuPar(amina, id)).auteur, (await lire(amina, `${classe()}/supports`)).sections[0].supports[0].auteur];
+        try {
+            expect((await appel(enseignant, "put", "/api/moi/fiche-enseignant", { titre: "Dr" })).status).toBe(200);
+            expect(await auteurs()).toEqual([{ ...auteur, titre: "Dr" }, { ...auteur, titre: "Dr" }]);
+        } finally {
+            await FicheEnseignant.destroy({ where: { id_user: enseignant.id_user } });
+        }
+        expect(await auteurs()).toEqual([auteur, auteur]);
+    });
+
     test("facultatif : sans thème, le devoir est créé et rendu avec un thème nul", async () => {
         for (const id_section of [undefined, null, ""]) {
             const cree = await creer({ id_section });

@@ -1,6 +1,7 @@
 // Rôle : lire les annonces visibles, leurs pièces et leurs accusés de lecture.
 import { fn, col, literal } from "sequelize";
 import { Annonce, AnnonceDestinataire, AnnoncePieceJointe, Campus, Filiere, Groupe, Notification, Users } from "../../models/index.js";
+import { COMPTE_AVEC_TITRE, titreDe } from "../enseignants/titres.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { droitsDe } from "./droits.js";
 
@@ -30,6 +31,13 @@ const libellesCibles = async (annonces) => {
 };
 
 const ATTRIBUTS_AUTEUR = ["id_user", "prenom", "nom", "role"];
+/** Auteur lu par un destinataire : avec son titre, s'il en a choisi un. */
+const AUTEUR = { model: Users, as: "auteur", ...COMPTE_AVEC_TITRE, attributes: [...COMPTE_AVEC_TITRE.attributes, "role"] };
+const vueAuteur = (auteur) => {
+    if (!auteur) return null;
+    const titre = titreDe(auteur);
+    return { prenom: auteur.prenom, nom: auteur.nom, role: auteur.role, ...(titre && { titre }) };
+};
 const ATTRIBUTS_PIECE = ["nom", "type_mime", "taille"];
 /** Métadonnées de la pièce jointe pour l’API. */
 export const pieceVue = (p) => (p ? { nom: p.nom, type: p.type_mime, taille: p.taille } : null);
@@ -41,7 +49,7 @@ const chargerAnnoncesRecues = async (idUser, { limite = 50, filtreAnnonce } = {}
         include: [{
             ...annonceIncluse,
             include: [
-                { model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR },
+                AUTEUR,
                 { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE },
             ],
         }],
@@ -67,7 +75,7 @@ export const annoncesRecues = async (user, options = {}) => {
             corps: a.corps,
             signature: a.signature,
             cible: libelle(a),
-            auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
+            auteur: vueAuteur(a.auteur),
             date: a.createdAt,
             lu_le,
             piece_jointe: pieceVue(a.pieceJointe),
@@ -77,7 +85,7 @@ export const annoncesRecues = async (user, options = {}) => {
 
 /** Résout une annonce dans la base courante et vérifie son droit de lecture. */
 export const annonceVisible = async (user, id) => {
-    const annonce = await Annonce.findByPk(id, { include: [{ model: Users, as: "auteur", attributes: ATTRIBUTS_AUTEUR }, { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE }] });
+    const annonce = await Annonce.findByPk(id, { include: [AUTEUR, { model: AnnoncePieceJointe, as: "pieceJointe", attributes: ATTRIBUTS_PIECE }] });
     if (!annonce) throw new ErreurMetier("Annonce introuvable", 404);
     const auteur = user.role === "admin" || annonce.id_user_auteur === user.id_user;
     const lien = auteur ? null : await AnnonceDestinataire.findOne({ where: { id_annonce: annonce.id_annonce, id_user: user.id_user } });
@@ -95,7 +103,7 @@ export const detailAnnonce = async (user, id) => {
         signature: a.signature,
         cible: libelle(a),
         public: a.public,
-        auteur: a.auteur ? { prenom: a.auteur.prenom, nom: a.auteur.nom, role: a.auteur.role } : null,
+        auteur: vueAuteur(a.auteur),
         date: a.createdAt,
         lu_le: lien?.lu_le ?? null,
         piece_jointe: pieceVue(a.pieceJointe),
