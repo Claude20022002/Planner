@@ -129,8 +129,8 @@ test('fiche d’ancien : filière et situation sont des choix uniques (G9-22)', 
 
 test('chaque groupe du Compte a son titre, lu comme un titre (G10-7)', () => {
   const compte = lire('app', '(onglets)', 'compte.jsx') + lire('compte', 'GroupeAlertes.jsx');
-  for (const cle of ['app.tableau.alertes', 'app.compte.langue', 'app.compte.theme']) {
-    expect(compte).toMatch(new RegExp(`accessibilityRole="header">\\{t\\('${cle.replace(/\./g, '\\.')}'\\)\\}`));
-  }
+  expect(compte).toMatch(/accessibilityRole="header">\{t\('app\.tableau\.alertes'\)\}/);
+  // Langue et apparence tiennent en une ligne chacune depuis le 28 déc., sous un seul titre
+  expect(lire('compte', 'GroupeReglages.jsx')).toMatch(/accessibilityRole="header">\{textes\.reglages\}/);
   for (const [dossier, f] of [['compte', 'GroupeCarriere.jsx'], ['compte', 'GroupeSurLeWeb.jsx']]) expect(lire(dossier, f)).toMatch(/accessibilityRole="header"/);
 });

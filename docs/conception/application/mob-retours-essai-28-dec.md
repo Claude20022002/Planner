@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) · demandes du chef, 28 déc. 2026, essai sur iPhone |
 | Branche | `fix/mob-retours-essai-28-dec`, depuis `origin/main` `c003fa528` |
 | Rédigé par | session Claude « Recettes du téléphone », le 2026-12-28 |
-| **Validé** | en attente du visa de la coordination ; aucun code avant |
+| **Validé** | visé par la coordination de Cursor le 28 déc. 2026 (`390dad1c3`) pour les étapes 2 et 4. L'étape 3 attendait l'essai du chef : fait le 28 déc., réussi (§ 4.2) |
 
 Tout ce qui suit est lu dans le code. Rien n'a été lancé : ni test, ni émulateur. Les chemins partent de `mobile/src/`.
 
@@ -46,16 +46,16 @@ La vibration de réussite, `reussir()` dans `ui/haptique.js`, a été écrite po
 
 | N° | Question | Proposition | Réponse | Bloque |
 |---|---|---|---|---|
-| 1 | Quels choix deviennent une liste ? | **Filtres** : toujours une liste, comme demandé. **Formulaires** : une liste dès quatre choix, ou quand les choix viennent de l'école (filière, année, cours). Deux ou trois choix fixes restent visibles : une liste y ajouterait deux appuis | à viser par la coordination, à montrer au chef | étape 3 |
-| 2 | Une feuille peut-elle en ouvrir une autre sur iPhone ? | oui d'après le code, à prouver sur l'appareil avant l'étape 3 (§ 4.2) | essai du chef | étape 3 |
-| 3 | Que devient le CV qu'un prof aurait gardé dans Carrière ? | on n'y touche pas : il reste sur son téléphone, invisible, et la déconnexion l'efface. Il n'est **jamais** versé dans la fiche, que les étudiants lisent | à viser par la coordination | étape 2 |
+| 1 | Quels choix deviennent une liste ? | **Filtres** : toujours une liste, comme demandé. **Formulaires** : une liste dès quatre choix, ou quand les choix viennent de l'école (filière, année, cours). Deux ou trois choix fixes restent visibles : une liste y ajouterait deux appuis | visé par la coordination le 28 déc., comme proposé | étape 3 |
+| 2 | Une feuille peut-elle en ouvrir une autre sur iPhone ? | oui d'après le code, à prouver sur l'appareil avant l'étape 3 (§ 4.2) | **oui**, essai du chef le 28 déc. : « le calendrier s'ouvre et se ferme bien » | levé |
+| 3 | Que devient le CV qu'un prof aurait gardé dans Carrière ? | on n'y touche pas : il reste sur son téléphone, invisible, et la déconnexion l'efface. Il n'est **jamais** versé dans la fiche, que les étudiants lisent | visé par la coordination le 28 déc., comme proposé. Vérifié : le prof change son adresse LinkedIn et son CV depuis Compte, dans sa fiche (`app/compte/fiche-enseignant.jsx`, `compte/CvCompte.jsx`) | étape 2 |
 
 ## 4. Solution
 
 ### 4.1 Retouches simples
 
 - **Stage** : `mb-4` sur le bouton.
-- **Interrupteurs** : un composant partagé, `ui/Bascule.jsx`. Il enveloppe le `Switch` avec `alignSelf: 'center'`, les couleurs du thème, le nom lu, l'aide lue et l'état désactivé. Les six endroits l'utilisent ; un test interdit le `Switch` de React Native ailleurs.
+- **Interrupteurs** : un composant partagé, `ui/Bascule.jsx`. Il pose le `Switch` avec `alignSelf: 'center'`, les couleurs du thème, le nom lu, l'aide lue et l'état désactivé. Les six endroits l'utilisent ; un test interdit le `Switch` de React Native ailleurs.
 - **Carrière** : `GroupeCarriere` n'est monté que pour le rôle étudiant.
 - **Langue et apparence** : deux lignes « Langue · Français » et « Apparence · Automatique », qui ouvrent `FeuilleChoix`. Les vibrations et les pièces jointes ne bougent pas. `compte.jsx` (206 lignes) maigrit : ce groupe sort dans `compte/GroupeReglages.jsx`.
 
@@ -79,9 +79,16 @@ Un composant, `formulaire/ListeChoix.jsx`, réunit `ChampListe` et `FeuilleChoix
 **Une feuille dans une feuille.** Les filtres sont déjà dans une feuille, et la liste en ouvre une seconde.
 
 - *Pour* : React Native présente une fenêtre depuis la vue qui la contient. Placée **dans le contenu** du panneau, la liste part donc du panneau, et non de l'écran. L'application le fait déjà : « Demander un report » ouvre un calendrier depuis la feuille de la séance (`enseignant/seance/ActionsSeance.jsx`, puis `DemanderReport.jsx`).
-- *Pas prouvé* : aucun document ne dit que ce calendrier a été ouvert sur un iPhone.
-- *Preuve à faire, sans code* : compte prof, une séance à venir, « Demander un report », toucher la date. Le calendrier doit s'ouvrir, se fermer, et rendre une feuille qui répond encore.
-- *Si l'essai échoue* : dans un panneau, la liste prend la place du contenu de la même feuille, avec un retour. Les formulaires, qui sont des écrans, gardent la feuille simple. Le calendrier du report devient alors un défaut à corriger à part.
+- *Prouvé* par le chef sur son iPhone, le 28 déc. : compte prof, « Demander un report », la date. Le calendrier s'ouvre et se ferme bien.
+- *Repli, non retenu* : la liste prend la place du contenu de la même feuille.
+
+**Glisser pour changer de mois**, visé par la coordination le 28 déc., à coder à l'étape 3. Mots du chef : « on n'arrive pas à changer de mois en glissant d'un côté puis d'un autre ». Dans `formulaire/ChampDate.jsx` :
+
+- glisser vers la gauche montre le mois suivant, vers la droite le précédent ; l'inverse quand l'écran se lit de droite à gauche ;
+- le geste ne part que sur un mouvement franchement horizontal : ni la fermeture de la feuille vers le bas, ni le défilement ne sont gênés ;
+- on ne glisse pas au-delà du mois minimum ou maximum, quand le champ en a un ;
+- les flèches restent, et le lecteur d'écran passe par elles ;
+- mouvement réduit : le mois change sans glissement animé.
 
 Deux règles d'écriture : la liste est toujours **enfant** du panneau, jamais sa voisine ; et on ne ferme jamais les deux d'un même geste.
 
@@ -133,7 +140,7 @@ Trois phrases manquent, en français et en anglais : rendu de projet arrivé, fi
 | `ui/Bascule.jsx` | créé | l'interrupteur partagé | 30 |
 | `formulaire/ListeChoix.jsx` | créé | champ et liste réunis | 50 |
 | `ui/EnvoiReussi.jsx` | créé | la coche et sa phrase | 70 |
-| `compte/GroupeReglages.jsx` | créé | langue, apparence, vibrations, pièces | 110 |
+| `compte/GroupeReglages.jsx`, `compte/LigneBascule.jsx` | créés | langue, apparence, vibrations, pièces ; la ligne d'un réglage | 70 et 20 |
 | `app/(onglets)/compte.jsx`, `app/stage/moi/index.jsx` | modifiés | § 4.1 | moins de 206 |
 | `ui/ChampListe.jsx`, `etudes/FeuilleChoix.jsx`, `ui/messageLaisse.js` | modifiés | `surPlace`, défilement, annonce unique | — |
 | les écrans des tableaux des § 2 et § 4 | modifiés | remplacement d'un composant | — |
@@ -181,25 +188,24 @@ Public servi d'abord : le supérieur. Rien n'est propre à un pays ou à une éc
 - `EnvoiReussi` : une vibration, une annonce, état final sous mouvement réduit.
 - Pour la copie, le rendu et le support : coche après la réponse ; aucune après un refus, un arrêt ou une réponse perdue.
 - Stage : la marge du bouton.
+- Calendrier : glisser change de mois ; un petit mouvement ou un mouvement vertical ne change rien ; arrêt au mois minimum et maximum ; sens inversé de droite à gauche.
 - À adapter : `cibles-roles`, `carriere`, `ancien`, `convention`, `bibliotheque-liste`, `bibliotheque-liens`, `offres-postuler-ecrans`, `formulaires-enseignant`, `quiz-enseignant-ecrans`, `projets-depot`, `justificatifsDeposerEcran`, `classe-enseignant-actions`, `mise-en-page`, `reprise-visuelle`, `textes-ecrans`.
 
 **À revoir par le chef sur son iPhone** : la marge du stage ; les filtres des offres et de la bibliothèque ; « Paraître dans l'annuaire » ; l'interrupteur « Afficher mon nom complet » ; Compte en prof et en étudiant ; le dépôt d'une copie, d'un rendu et d'un support.
 
 ## 9. Étapes de livraison
 
-1. Ce plan, visé. L'essai du calendrier sur iPhone (§ 4.2).
-2. Retouches simples (§ 4.1) : une PR, sans attendre rien d'autre.
-3. Listes déroulantes (§ 4.2), sauf le thème d'un devoir : une PR.
-4. Confirmation des envois (§ 4.3), d'abord l'étudiant, puis le prof : une PR.
+1. Ce plan, visé. L'essai du calendrier sur iPhone (§ 4.2) : fait.
+2. Retouches simples (§ 4.1) : une PR, branche `fix/mob-retours-essai-28-dec`.
+3. Listes déroulantes et glissement des mois (§ 4.2), sauf le thème d'un devoir : une PR, **codée après l'étape 4**.
+4. Confirmation des envois (§ 4.3) : une PR, branche `feat/mob-confirmation-envois`, à partir de l'étape 2. D'abord la copie d'un devoir et le rendu d'un projet.
 5. Après #724 et #714 : le devoir du prof et les stages encadrés.
-
-Les étapes 2 et 4 peuvent avancer sans la réponse de la question 2.
 
 ## 10. Risques et retour arrière
 
 | Risque | Parade |
 |---|---|
-| la seconde feuille ne s'ouvre pas, ou bloque l'écran | essai avant de coder ; repli dans la même feuille |
+| la seconde feuille ne s'ouvre pas, ou bloque l'écran | essai réussi sur iPhone le 28 déc. ; repli écrit au § 4.2 |
 | phrase lue deux fois | une seule annonce, dans le composant ; test |
 | un choix devient moins visible dans une liste | la valeur choisie reste écrite dans le champ |
 | conflits avec les PR ouvertes | étape 5 à part |

@@ -445,7 +445,6 @@ const fr = {
       groupe: 'Groupe',
       version: 'Version {{version}}',
       theme: 'Apparence',
-      mode: 'Mode d’affichage',
       modes: { automatique: 'Auto', clair: 'Clair', sombre: 'Sombre' },
     },
     espaces: {
@@ -1206,7 +1205,6 @@ const en = {
       groupe: 'Group',
       version: 'Version {{version}}',
       theme: 'Appearance',
-      mode: 'Display mode',
       modes: { automatique: 'Auto', clair: 'Light', sombre: 'Dark' },
     },
     espaces: {

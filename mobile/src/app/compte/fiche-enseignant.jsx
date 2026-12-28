@@ -1,6 +1,6 @@
 // Rôle : l'enseignant remplit sur le téléphone la fiche que ses étudiants lisent (MOB-22).
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,14 +12,13 @@ import CvCompte from '../../compte/CvCompte';
 import { cvDepuisServeur } from '../../compte/cvFiche';
 import { cleErreurFiche, corpsEnvoi, depuisServeur, ficheVide } from '../../compte/ficheEnseignant';
 import { textesFiche } from '../../compte/ficheTextes';
-import { useTheme } from '../../theme';
+import Interrupteur from '../../formulaire/Interrupteur';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 
 export default function FicheEnseignantCompte() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
-  const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
   const tx = textesFiche(i18n.language);
   const [valeurs, setValeurs] = useState(ficheVide);
@@ -83,9 +82,8 @@ export default function FicheEnseignantCompte() {
             <Champ libelle={tx.presentation} aide={tx.presentationAide} value={valeurs.presentation} onChangeText={changer('presentation')} multiline />
             <Champ libelle={tx.bureau} value={valeurs.bureau} onChangeText={changer('bureau')} />
             <Champ libelle={tx.horaires} value={valeurs.horaires_reception} onChangeText={changer('horaires_reception')} />
-            <View className="mt-4 min-h-12 flex-row items-center gap-3">
-              <Text className="flex-1 font-texte text-base text-lettre">{tx.photo}</Text>
-              <Switch value={valeurs.photo_visible} onValueChange={changer('photo_visible')} trackColor={{ true: couleurs.accent, false: couleurs.filet }} accessibilityLabel={tx.photo} />
+            <View className="mt-4">
+              <Interrupteur libelle={tx.photo} valeur={valeurs.photo_visible} onChanger={changer('photo_visible')} />
             </View>
             <CvCompte cv={cv} langue={i18n.language} tx={tx} onCv={setCv} />
             {erreur ? <ErreurAnnoncee classe="mt-2">{erreur}</ErreurAnnoncee> : null}
