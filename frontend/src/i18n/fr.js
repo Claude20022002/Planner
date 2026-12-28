@@ -557,8 +557,8 @@ const fr = {
       ouvrir: 'Ouvrir {{classe}}',
       appelOuvertCarte: 'Appel du jour encore ouvert',
       appelLeJour: 'Appel le jour de la séance',
-      rappelFaire: '{{classe}} se termine à {{fin}} et l’appel n’a pas été fait.',
-      rappelTerminer: '{{classe}} se termine à {{fin}} : l’appel est encore ouvert. Terminez-le pour enregistrer les présences.',
+      rappelFaire: '{{classe}} se termine à {{fin}}. Vous pouvez encore faire l’appel.',
+      rappelTerminer: '{{classe}} se termine à {{fin}}. Vous pouvez encore terminer l’appel pour enregistrer les présences.',
     },
   },
   // « Mon service » de l'enseignant : trois onglets (lot E-8)

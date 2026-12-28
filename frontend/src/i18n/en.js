@@ -557,8 +557,8 @@ const en = {
       ouvrir: 'Open {{classe}}',
       appelOuvertCarte: 'Today’s attendance is still open',
       appelLeJour: 'Attendance on the day of the session',
-      rappelFaire: '{{classe}} ends at {{fin}} and attendance has not been taken.',
-      rappelTerminer: '{{classe}} ends at {{fin}}: attendance is still open. Close it to record who was present.',
+      rappelFaire: '{{classe}} ends at {{fin}}. You can still take attendance.',
+      rappelTerminer: '{{classe}} ends at {{fin}}. You can still close attendance to record who was present.',
     },
   },
   // Teacher's "My teaching": three tabs (lot E-8)
