@@ -9,9 +9,9 @@ import Ecran from '../../../board/Ecran';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../../ui/EtatLecture';
 import ErreurAction from '../../../ui/ErreurAction';
+import EnvoiReussi from '../../../ui/EnvoiReussi';
 import ProgressionEnvoi from '../../../ui/ProgressionEnvoi';
 import Appui from '../../../ui/Appui';
-import { annoncer } from '../../../ui/annoncer';
 import { formaterPoids } from '../../../apercu/signatures';
 import { chargerDevoir, devoirsFermes } from '../../../enseignant/devoirs/api';
 import Copies from '../../../enseignant/devoirs/Copies';
@@ -28,6 +28,7 @@ function FicheDevoir() {
   const [lecture, setLecture] = useState('chargement');
   const [message, setMessage] = useState('');
   const [refus, setRefus] = useState('');
+  const [joint, setJoint] = useState(''); // énoncé arrivé ; `message` : temps en plus donné
   const [temps, setTemps] = useState(false);
   const { envoyer, pourcent, arreter } = useEnvoiEnonce();
   const numero = useRef(0);
@@ -40,7 +41,11 @@ function FicheDevoir() {
       setFiche(lue);
       setLecture(lue.devoir ? null : 'introuvable');
     } catch (erreur) {
-      if (ici === numero.current) setLecture(devoirsFermes(erreur) ? 'ferme' : classerLecture(erreur));
+      if (ici !== numero.current) return;
+      setLecture(devoirsFermes(erreur) ? 'ferme' : classerLecture(erreur));
+      // Sinon la coche reviendrait, annoncée une seconde fois, à la relecture
+      setMessage('');
+      setJoint('');
     }
   }, [id]);
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
@@ -48,13 +53,12 @@ function FicheDevoir() {
   const joindre = async () => {
     setRefus('');
     setMessage('');
+    setJoint('');
     const fichier = await choisirEnonce();
     if (!fichier) return;
     try {
       await envoyer(id, fichier);
-      const phrase = t('app.devoirsEnseignant.enonceJoint');
-      setMessage(phrase);
-      annoncer(phrase);
+      setJoint(t('app.devoirsEnseignant.enonceJoint'));
       charger();
     } catch (erreur) {
       if (erreur?.name !== 'AbortError') setRefus(t('app.devoirsEnseignant.enonceEchec'));
@@ -62,10 +66,9 @@ function FicheDevoir() {
   };
 
   const tempsDonne = () => {
-    const phrase = t('app.devoirsEnseignant.tempsDonne');
     setTemps(false);
-    setMessage(phrase);
-    annoncer(phrase);
+    setJoint('');
+    setMessage(t('app.devoirsEnseignant.tempsDonne'));
     charger();
   };
 
@@ -100,9 +103,9 @@ function FicheDevoir() {
               {fiche.enonce ? `${fiche.enonce.nom}${poids ? ` (${poids})` : ''}` : t('app.devoirsEnseignant.sansEnonce')}
             </Text>
           </View>
-          {message ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{message}</Text> : null}
+          <EnvoiReussi>{message}</EnvoiReussi>
           {refus ? <ErreurAction>{refus}</ErreurAction> : null}
-          <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
+          <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} recu={joint} />
           {fiche.enonce && pourcent === null ? (
             <Appui onPress={ouvrirEnonce} accessibilityRole="button" accessibilityLabel={t('app.devoirsEnseignant.ouvrirEnonce')} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
               <Text className="font-demi text-base text-lettre">{t('app.devoirsEnseignant.ouvrirEnonce')}</Text>

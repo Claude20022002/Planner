@@ -7,6 +7,9 @@ import { deposer, mesAbsences } from '../src/justificatifs/api';
 import { choisirPdf, choisirPhoto, effacerCopie } from '../src/justificatifs/depot';
 
 const mockReplace = jest.fn();
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => () => null);
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace }),
   useLocalSearchParams: () => ({ seances: '12,13' }),
@@ -106,7 +109,7 @@ test('les phases de préparation et d’envoi sont annoncées dans le bouton', a
   expect(deposer).toHaveBeenCalledWith([12, 13], { uri: PDF.uri, type: 'image/jpeg', octets: PDF.octets }, {
     signal: expect.any(AbortSignal), surProgression: expect.any(Function),
   });
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/etudes/absences', params: { envoye: '1' } });
+  expect(mockReplace).toHaveBeenCalledWith('/etudes/absences');
 });
 
 test('quitter pendant un envoi efface la copie et le retour tardif ne rouvre pas l’écran', async () => {

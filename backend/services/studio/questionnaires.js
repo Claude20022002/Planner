@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
 import sequelize from "../../config/db.js";
-import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz } from "../../models/index.js";
+import { MediaQuiz, Questionnaire, QuestionQuiz, SectionQuestionnaire, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { lireDescription, lireEtiquettes, lireReglages, lireTitre } from "./reglages.js";
+import { refuserSiParticipations } from "./participations.js";
 import {
     RAPPEL_SUJETS_INTERDITS,
     corpsExport,
@@ -188,12 +189,11 @@ export const modifierQuestionnaire = async (user, id, champs = {}) => {
     return detailQuestionnaire(user, id);
 };
 
-/** Supprime un quiz ; refusé s'il a déjà des copies d'étudiants (l'archiver garde leurs résultats). */
+/** Supprime un quiz ; refusé si des étudiants y ont répondu, seuls ou en direct (l'archiver garde leurs résultats). */
 export const supprimerQuestionnaire = async (user, id) => {
     const quiz = await questionnaireDe(user, id);
     await exigerOuvertSiQuestionnaire(quiz);
-    const copies = await TentativeQuiz.count({ include: [{ model: SessionQuiz, as: "session", where: { id_questionnaire: quiz.id_questionnaire, essai: false }, required: true }] });
-    if (copies) throw new ErreurMetier("Des étudiants ont déjà passé ce quiz : archivez-le plutôt, pour garder leurs résultats", 409, "QUIZ_DEJA_PASSE");
+    await refuserSiParticipations({ id_questionnaire: quiz.id_questionnaire });
     await quiz.destroy();
 };
 

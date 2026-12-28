@@ -151,7 +151,12 @@ describe('créer un projet', () => {
 
   test('seule la filière gérée est proposée ; le brouillon part, puis la fiche s’ouvre', async () => {
     const rendu = await ouvrir(Nouveau);
+    // Les filières sont dans une liste : elle s'ouvre pour être lue
+    await appuyer(rendu, `${TX.filiere}, liste de choix, Réseaux`);
+    const filieres = rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radiogroup' && n.props.accessibilityLabel === TX.filiere)[0];
+    expect(filieres.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'radio').map((n) => n.props.accessibilityLabel)).toEqual(['Réseaux']);
     expect(texteEcrit(rendu)).not.toContain('Génie informatique');
+    await appuyer(rendu, 'Fermer');
     await remplir(rendu);
     await appuyer(rendu, TX.enregistrer);
     expect(appels('POST', /^\/projets-filiere$/)[0][1].body).toEqual({ id_filiere: 2, id_annee: 7, titre: 'Capteur fictif', id_cours: 4, etat: 'brouillon', groupes: [42], jalons: [] });
@@ -181,6 +186,22 @@ describe('fiche du projet', () => {
     await appuyer(rendu, TX.publier);
     expect(appels('PATCH', /^\/projets-filiere\/9$/)[0][1].body).toEqual({ etat: 'publie' });
     expect(texteEcrit(rendu)).toContain(TX.projetPublie);
+  });
+
+  test('publié, puis une relecture ratée et reprise : la réussite n’est annoncée qu’une fois', async () => {
+    let panne = false;
+    reponses.unshift(
+      [/^PATCH \/projets-filiere\/9$/, () => { panne = true; return Promise.resolve({ ...DETAIL, etat: 'publie' }); }],
+      [/^GET \/projets-filiere\/9$/, () => (panne ? Promise.reject(new Error('coupé')) : Promise.resolve(DETAIL))],
+    );
+    const rendu = await ouvrir(Fiche, { id: '9' });
+    AccessibilityInfo.announceForAccessibility.mockClear(); // le test d'avant publie aussi
+    await appuyer(rendu, TX.publier);
+    panne = false;
+    await appuyer(rendu, 'Réessayer');
+    expect(texteEcrit(rendu)).toContain('Capteur fictif');
+    expect(texteEcrit(rendu)).not.toContain(TX.projetPublie);
+    expect(AccessibilityInfo.announceForAccessibility.mock.calls.filter(([dit]) => dit === TX.projetPublie).length).toBeLessThanOrEqual(1);
   });
 
   test('sans groupe, la publication n’est pas proposée et dit pourquoi', async () => {

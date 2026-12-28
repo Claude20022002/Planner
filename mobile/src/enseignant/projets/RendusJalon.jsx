@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
 import Appui from '../../ui/Appui';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import { formaterPoids } from '../../apercu/signatures';
@@ -51,7 +51,7 @@ export default function RendusJalon({ idProjet, jalon }) {
   const vide = !liste.rendus.length && !liste.attendus.length;
   return (
     <View className="gap-3">
-      <Choix libelle={jalon.titre} options={options} valeur={etat} onChoisir={choisirEtat} defilant />
+      <ListeChoix libelle={jalon.titre} options={options} valeur={etat} onChoisir={choisirEtat} />
       {lecture === 'chargement' ? <EtatLecture etat="chargement" /> : null}
       {lecture === 'interdit' ? <EtatLecture etat="vide" phrase={tx('rendusInterdits')} /> : null}
       {lecture && lecture !== 'chargement' && lecture !== 'interdit' ? (

@@ -6,7 +6,7 @@ import FormulaireAnnonce from './FormulaireAnnonce';
 import EtatLecture from '../ui/EtatLecture';
 import Groupe from '../ui/Groupe';
 import Appui from '../ui/Appui';
-import { annoncer } from '../ui/annoncer';
+import EnvoiReussi from '../ui/EnvoiReussi';
 
 /**
  * `groupe` : `{ nom }` si le serveur propose ce groupe, `null` s'il ne le propose pas, `undefined` si les
@@ -24,7 +24,6 @@ export default function PartieAnnoncesClasse({ idGroupe, groupe, nomGroupe, ouve
     const phrase = t('app.classes.annoncePubliee', { groupe: nom });
     setOuvert(false);
     setRecu(phrase);
-    annoncer(phrase);
     onEnvoyee?.();
   };
 
@@ -35,7 +34,7 @@ export default function PartieAnnoncesClasse({ idGroupe, groupe, nomGroupe, ouve
       {resteCourriels != null && resteCourriels < 5 && !refuse ? (
         <Text className="px-4 font-texte text-sm text-lettre">{t('app.classes.resteCourriels', { count: resteCourriels })}</Text>
       ) : null}
-      {recu ? <Text className="px-4 font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
+      <EnvoiReussi classe="px-4">{recu}</EnvoiReussi>
       {refuse ? <Text className="px-4 font-texte text-base text-lettre">{t('app.classes.refusGroupe')}</Text> : null}
       {!refuse && !ouvert ? (
         <Appui

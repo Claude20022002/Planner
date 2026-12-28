@@ -1,5 +1,7 @@
 /* eslint-disable max-lines -- fichier de traductions, long par nature */
 /** Quiz Studio texts (English), merged under the "studio" key by i18n/index.js. */
+import textesDirect from './studio.direct.js';
+
 const studio = {
   types: {
     choix_unique: { nom: 'Single choice', aide: 'One correct answer among several options.' },
@@ -391,6 +393,7 @@ const studio = {
     aucunEleveSaisie: 'Every student in the class already has an attempt, or none are enrolled.',
     saisieEnseignant: 'Entered by teacher',
   },
+  direct: textesDirect.en,
   joueur: {
     rejoindreTitre: 'Join a quiz or a game',
     rejoindreAide: 'Enter the code your teacher shows on the board, or scan its QR code.',

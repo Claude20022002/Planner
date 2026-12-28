@@ -12,7 +12,9 @@ import { cleEchecConvention, textePeriode } from '../../../stage/convention';
 import { useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EnvoiReussi from '../../../ui/EnvoiReussi';
 import Icone from '../../../ui/Icone';
+import { useMessageLaisse } from '../../../ui/messageLaisse';
 import { SqueletteListe } from '../../../ui/Squelette';
 
 export default function MesConventions() {
@@ -20,6 +22,7 @@ export default function MesConventions() {
   const router = useRouter();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
+  const message = useMessageLaisse('monStage');
   const [liste, setListe] = useState(undefined);
   const [cle, setCle] = useState(null);
 
@@ -43,7 +46,8 @@ export default function MesConventions() {
   return (
     <Ecran titre={t('app.convention.titre')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas + 24 }}>
-        <Appui onPress={() => router.push('/stage/moi/saisie')} accessibilityRole="button" className="mx-4 mt-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+        <EnvoiReussi classe="px-4 pt-4">{message}</EnvoiReussi>
+        <Appui onPress={() => router.push('/stage/moi/saisie')} accessibilityRole="button" className="mx-4 my-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
           <Text className="font-demi text-base text-sur-accent">{t('app.convention.declarer')}</Text>
         </Appui>
         {liste === undefined ? <View className="px-4 pt-4"><SqueletteListe nombre={3} libelle={t('app.commun.chargement')} /></View> : null}

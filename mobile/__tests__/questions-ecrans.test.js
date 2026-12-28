@@ -20,7 +20,10 @@ test('la liste importe chargerFilsQuestions et ne la réécrit pas', () => {
 
 test('poser : même référence, indicateur dans le bouton, refus hors ligne, moment rare', () => {
   expect(poser).toMatch(/reference_demande: reference\.current\.valeur/);
-  expect(poser).toMatch(/reussir\(\)/);
+  // Le moment rare se joue sur la liste où l'on revient : la coche y vibre et s'annonce une fois (EnvoiReussi)
+  expect(poser).toMatch(/await poserQuestion\([\s\S]*laisserMessage\('questions', tx\.poser\.envoyee\);\s*router\.back\(\)/);
+  expect(index).toMatch(/useMessageLaisse\('questions'\)/);
+  expect(index).toMatch(/<EnvoiReussi>\{message\}<\/EnvoiReussi>/);
   expect(poser).toMatch(/getNetworkStateAsync/);
   expect(poser).toMatch(/ActivityIndicator/);
   expect(poser).toMatch(/w-full/);
