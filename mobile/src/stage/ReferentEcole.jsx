@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import Appui from '../ui/Appui';
 import { adresseEcrireReferent, referentDe } from './convention';
 
-/** Un référent sans adresse sûre garde son nom, sans bouton. */
-export default function ReferentEcole({ convention }) {
+/** Un référent sans adresse sûre garde son nom, sans bouton. `ecrire` faux : l'étudiant lui écrit dans Échanges, l'adresse reste lisible (décision du chef, 28 déc.). */
+export default function ReferentEcole({ convention, ecrire: parCourriel = true }) {
   const { t } = useTranslation();
   const [sansMessagerie, setSansMessagerie] = useState(false);
   const referent = referentDe(convention);
@@ -25,7 +25,7 @@ export default function ReferentEcole({ convention }) {
         <Text className="font-texte text-base leading-6 text-lettre" selectable>{referent.nom}</Text>
         {referent.email ? <Text className="font-texte text-sm text-lettre-attenuee" selectable>{referent.email}</Text> : null}
       </View>
-      {adresse ? (
+      {adresse && parCourriel ? (
         <Appui
           onPress={ecrire}
           accessibilityRole="button"

@@ -20,6 +20,7 @@ import { ErreurMetier } from "./enseignements.js";
 import { STATUTS_ACTIFS } from "./affectationRules.js";
 import { anneeDepuisNiveau, normaliserAnnee, periodeDuSemestre } from "../../config/referentiel.js";
 import { filieresDuResponsable } from "./droits.js";
+import { vacatairesTropCourts } from "./preparationVacataires.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 
 /**
@@ -72,12 +73,12 @@ const chargerDonnees = async ({ filieres, periode }) => {
     const vacataires = idsEngages.length ? await Enseignant.findAll({ where: { id_user: idsEngages, statut: "vacataire" }, include: [{ model: Users, as: "user", attributes: ["id_user", "nom", "prenom"] }] }) : [];
     const [disponibilites, seances, conflits] = await Promise.all([
         vacataires.length
-            ? Disponibilite.findAll({ where: { id_user_enseignant: vacataires.map((v) => v.id_user), disponible: true, date_debut: { [Op.lte]: periode.date_fin }, date_fin: { [Op.gte]: periode.date_debut } }, attributes: ["id_user_enseignant"] })
+            ? Disponibilite.findAll({ where: { id_user_enseignant: vacataires.map((v) => v.id_user), date_debut: { [Op.lte]: periode.date_fin }, date_fin: { [Op.gte]: periode.date_debut } }, attributes: ["id_user_enseignant", "id_creneau", "disponible", "date_debut", "date_fin"] })
             : [],
         enseignements.length
             ? Affectation.findAll({
                   where: { id_enseignement: [...filiereDe.keys()], statut: STATUTS_ACTIFS, date_seance: { [Op.between]: [periode.date_debut, periode.date_fin] } },
-                  attributes: ["id_affectation", "id_enseignement", "statut", "date_seance"],
+                  attributes: ["id_affectation", "id_enseignement", "statut", "date_seance", "is_generated"],
               })
             : [],
         // Conflits non résolus touchant une séance de la période : filtrés par jointure (pas de longue liste d'identifiants)
@@ -97,7 +98,12 @@ const chargerDonnees = async ({ filieres, periode }) => {
               })
             : [],
     ]);
-    const declarants = new Set(disponibilites.map((d) => d.id_user_enseignant));
+    const declarants = new Set(disponibilites.filter((d) => d.disponible).map((d) => d.id_user_enseignant));
+    const tropCourts = await vacatairesTropCourts({
+        vacataires: [...declarants], enseignements, declarations: disponibilites, periode,
+        regimes: new Map(filieres.map((f) => [f.id_filiere, f.regime ?? "initiale"])),
+        poses: new Set(seances.filter((s) => !s.is_generated).map((s) => s.id_enseignement)),
+    });
 
     // Mois publiés (« Publier et envoyer » de l'EDT du mois) par filière : un EnvoiEdt par classe et par mois
     const filiereDuGroupe = new Map(groupes.map((g) => [g.id_groupe, g.id_filiere]));
@@ -115,8 +121,11 @@ const chargerDonnees = async ({ filieres, periode }) => {
         conflits: new Map(idsFilieres.map((id) => [id, conflits.filter((c) => c.affectations.some((a) => filiereDe.get(a.id_enseignement) === id)).length])),
         vacataires: new Map(vacataires.map((v) => [v.id_user, v])),
         declarants,
+        tropCourts,
     };
 };
+
+const nommer = (v) => ({ id_user: v.id_user, nom: v.user.nom, prenom: v.user.prenom });
 
 const etapesFiliere = ({ filiere, periode, anneeScolaire, donnees }) => {
     const modules = donnees.cours.get(filiere.id_filiere).filter((c) => periodeDuSemestre(c.semestre) === periode.code);
@@ -137,6 +146,7 @@ const etapesFiliere = ({ filiere, periode, anneeScolaire, donnees }) => {
     const idsEngages = [...new Set(enseignements.flatMap((e) => e.services.filter((s) => s.statut_service !== "refuse").map((s) => s.id_user)))];
     const vacataires = idsEngages.map((id) => donnees.vacataires.get(id)).filter(Boolean);
     const sansDispo = vacataires.filter((v) => !donnees.declarants.has(v.id_user));
+    const tropCourts = vacataires.filter((v) => donnees.tropCourts.has(v.id_user));
     const disponibilites = vacataires.length ? pourcent(vacataires.length - sansDispo.length, vacataires.length) : enseignements.length ? 100 : 0;
 
     const seances = donnees.seances.get(filiere.id_filiere);
@@ -157,8 +167,9 @@ const etapesFiliere = ({ filiere, periode, anneeScolaire, donnees }) => {
         {
             cle: "disponibilites",
             avancement: disponibilites,
-            etat: etat(disponibilites, vacataires.length || enseignements.length),
-            detail: { vacataires: vacataires.length, sans_disponibilite: sansDispo.map((v) => ({ id_user: v.id_user, nom: v.user.nom, prenom: v.user.prenom })) },
+            // Des dates manquent : l'étape reste ouverte, sans baisser son pourcentage (l'enseignant ne peut pas toujours faire plus)
+            etat: tropCourts.length ? "en_cours" : etat(disponibilites, vacataires.length || enseignements.length),
+            detail: { vacataires: vacataires.length, sans_disponibilite: sansDispo.map(nommer), disponibilite_courte: tropCourts.map(nommer) },
             lien: "/gestion/enseignants",
         },
         { cle: "generation", avancement: generation, etat: etat(generation, enseignements.length), detail: { planifies, seances: seances.length }, lien: "/gestion/generation-automatique" },

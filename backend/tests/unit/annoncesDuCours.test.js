@@ -44,3 +44,13 @@ test("le Flux sélectionne les annonces reçues de l'enseignant du cours, pour l
 test("un groupe hors des inscriptions de l'étudiant reçoit un refus", async () => {
     await expect(annoncesDuCours(etudiant, "18", { groupe: "4" })).rejects.toMatchObject({ status: 403 });
 });
+
+test("l'auteur d'une annonce garde son titre, sauf si son compte est désactivé", async () => {
+    const lire = async (auteur) => {
+        jest.spyOn(modele.AnnonceDestinataire, "findAll").mockResolvedValue([{ annonce: { ...annoncer(1, 2, 11), auteur }, lu_le: null }]);
+        return (await annoncesDuCours(etudiant, "18")).annonces[0].auteur;
+    };
+    const nom = { prenom: "Camille", nom: "Exemple", role: "enseignant" };
+    expect(await lire({ ...prof, actif: true, ficheEnseignant: { titre: "Pr" } })).toEqual({ ...nom, titre: "Pr" });
+    expect(await lire({ ...prof, actif: false, ficheEnseignant: { titre: "Pr" } })).toEqual(nom);
+});

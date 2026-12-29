@@ -144,6 +144,28 @@ test("liste paginée après filtrage et accès retiré après changement de coho
     }
 });
 
+test("le filtre par cours restreint la liste sans rien montrer de plus", async () => {
+    const duCours = await creer();
+    const autreCours = await creer({ id_cours: coursBis.id_cours });
+    const brouillon = await creer();
+    const idCours = classe.fixture.cours.id_cours;
+    const lire = async (session, cours) => (await session.get(`${BASE}?cours=${cours}`).expect(200)).body;
+    try {
+        for (const p of [duCours, autreCours]) await publier(p);
+        const vue = await lire(sessions.tp, idCours);
+        expect(vue.total).toBe(1);
+        expect(vue.projets.map((p) => p.id_projet)).toEqual([duCours.id_projet]);
+        expect((await lire(sessions.tp, coursBis.id_cours)).projets.map((p) => p.id_projet)).toEqual([autreCours.id_projet]);
+        expect((await lire(sessions.resp, idCours)).projets.map((p) => p.id_projet)).toEqual([brouillon.id_projet, duCours.id_projet]);
+        expect(await lire(sessions.tp, 2147483647)).toMatchObject({ total: 0, projets: [] });
+        for (const refuse of ["cours=", "cours=0", "cours=-1", "cours=1.5", "cours=abc", "cours=2147483648", "cours=1&cours=2", "cours[]=1", "cours[ne]=1"]) {
+            await sessions.tp.get(`${BASE}?${refuse}`).expect(400);
+        }
+    } finally {
+        for (const p of [duCours, autreCours, brouillon]) await sessions.resp.send("delete", chemin(p)).expect(204);
+    }
+});
+
 test("sources enseignantes distinctes, refus du cours voisin et continuité lors du changement de responsable", async () => {
     const p = await creer({ groupes: [classe.tp1.id_groupe] });
     const autreCours = await creer({ id_cours: coursBis.id_cours });

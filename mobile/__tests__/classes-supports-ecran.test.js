@@ -28,6 +28,9 @@ jest.mock('../src/formulaire/BoutonEnvoi', () => {
   const { Text, View } = require('react-native');
   return ({ titre, onPress }) => <View accessibilityRole="button" accessibilityLabel={titre} onPress={onPress}><Text>{titre}</Text></View>;
 });
+jest.mock('../src/ui/BoutonEntete', () => () => null);
+jest.mock('../src/enseignant/supports/FeuilleSection', () => () => null);
+jest.mock('lucide-react-native/icons/pencil', () => () => null);
 jest.mock('../src/ui/EtatLecture', () => {
   const { Text } = require('react-native');
   return ({ phrase }) => (phrase ? <Text>{phrase}</Text> : null);
@@ -84,11 +87,11 @@ beforeEach(() => {
   publierSupport.mockResolvedValue({ id_support: 12, visible: false });
 });
 
-test('Ajouter un support propose Fichier et Lien, sans Photo', async () => {
+test('Ajouter propose Fichier, Lien et Section, sans Photo', async () => {
   const rendu = await monter();
-  await toucher(rendu, 'Ajouter un support');
+  await toucher(rendu, 'Ajouter');
   const vus = textes(rendu);
-  expect(vus).toEqual(expect.arrayContaining(['Fichier', 'Lien']));
+  expect(vus).toEqual(expect.arrayContaining(['Fichier', 'Lien', 'Section']));
   expect(vus).not.toContain('Photo');
 });
 
@@ -96,7 +99,7 @@ test('un brouillon dont le masquage échoue se dit, et Réessayer rejoue le PUT'
   const echec = Object.assign(new Error('brouillon'), { name: 'BrouillonNonMasque', id_support: 12 });
   deposerFichier.mockRejectedValueOnce(echec);
   const rendu = await monter();
-  await toucher(rendu, 'Ajouter un support');
+  await toucher(rendu, 'Ajouter');
   await toucher(rendu, 'Fichier');
   await toucher(rendu, 'Cours');
   await toucher(rendu, 'Garder en brouillon');

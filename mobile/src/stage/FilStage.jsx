@@ -1,17 +1,16 @@
-// Rôle : la conversation entre le référent et l'étudiant d'un stage (MOB-23, lot 3, avenant du 28 déc.) : bulles par auteur, derniers messages en bas et visibles, précédents à la demande, champ en bas tant que le serveur laisse écrire.
+// Rôle : la conversation entre le référent et l'étudiant d'un stage (MOB-23, lot 3, avenant du 28 déc.) : mes messages d'un côté, ceux de l'autre en face, la même pour les deux comptes (STA-05, lot D1), derniers messages en bas et visibles, précédents à la demande, champ en bas tant que le serveur laisse écrire.
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import useClavier from '../../formulaire/useClavier';
-import Appui from '../../ui/Appui';
-import { annoncer } from '../../ui/annoncer';
-import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
-import { chargerFinDuFil, chargerPageFil, fusionnerMessages } from './api';
+import useClavier from '../formulaire/useClavier';
+import Appui from '../ui/Appui';
+import EtatLecture, { classerLecture } from '../ui/EtatLecture';
+import { chargerFinDuFil, chargerPageFil, fusionnerMessages } from './monStage';
 import BulleMessage from './BulleMessage';
 import EcrireMessage from './EcrireMessage';
-import { rangerFil } from './fil';
+import { espaceDuFil, rangerFil } from './fil';
 
 // Peu de messages : ils se posent en bas, près du champ
 const CONTENU = { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingBottom: 12 };
@@ -20,9 +19,10 @@ const GARDER_PLACE = { minIndexForVisible: 1 };
 /** À moins de cette distance du bas, on est « en bas » : la conversation suit le clavier et le dernier message. */
 const PRES_DU_BAS = 48;
 
-export default function FilStage({ id, sujet }) {
+/** `lecteur` : `referent` ou `etudiant`. `sujet` : la remise d'où vient « Commenter ». `visible` faux : la partie est derrière une autre ; elle garde la saisie et se relit quand elle revient. */
+export default function FilStage({ id, lecteur, sujet, visible = true }) {
   const { t, i18n } = useTranslation();
-  const tx = (cle, options) => t(`app.stagesEncadres.${cle}`, options);
+  const tx = (cle, options) => t(`${espaceDuFil(lecteur)}.${cle}`, options);
   const [fil, setFil] = useState(null);
   const [lecture, setLecture] = useState('chargement');
   const [recu, setRecu] = useState('');
@@ -49,7 +49,7 @@ export default function FilStage({ id, sujet }) {
       setLecture(etat);
     }
   }, [id]);
-  useFocusEffect(useCallback(() => { charger(); }, [charger]));
+  useFocusEffect(useCallback(() => { if (visible) charger(); }, [charger, visible]));
 
   const precedents = async () => {
     enBas.current = false;
@@ -66,7 +66,6 @@ export default function FilStage({ id, sujet }) {
     enBas.current = true;
     setFil((f) => ({ ...f, messages: fusionnerMessages(f.messages, [message]) }));
     setRecu(tx('envoye'));
-    annoncer(tx('envoye'));
   };
   const refuse = (cle) => {
     setRecu('');
@@ -110,14 +109,14 @@ export default function FilStage({ id, sujet }) {
           {!lignes.length ? <Text className="py-4 text-center font-texte text-base text-lettre-attenuee">{tx('filVide')}</Text> : null}
         </View>
         {lignes.map((l) => (l.message
-          ? <BulleMessage key={l.cle} message={l.message} debut={l.debut} fin={l.fin} />
+          ? <BulleMessage key={l.cle} message={l.message} lecteur={lecteur} debut={l.debut} fin={l.fin} />
           : <Text key={l.cle} className="mt-4 self-center font-moyen text-xs text-lettre-attenuee">{l.jour}</Text>))}
       </ScrollView>
       <View className="border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: clavier ? 8 : margeBas + 12 }}>
         {fil.lectureSeule ? (
           <Text className="font-texte text-base text-lettre">{tx('filClos')}</Text>
         ) : (
-          <EcrireMessage id={id} amorce={sujet ? tx(`sujets.${sujet}`) : ''} recu={recu} onEnvoye={envoye} onRefus={refuse} />
+          <EcrireMessage id={id} lecteur={lecteur} amorce={sujet ? tx(`sujets.${sujet}`) : ''} recu={recu} onSaisie={() => setRecu('')} onEnvoye={envoye} onRefus={refuse} />
         )}
       </View>
     </View>

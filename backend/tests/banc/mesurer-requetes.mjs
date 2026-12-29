@@ -87,7 +87,8 @@ const ROUTES = [
     ["admin", `/api/suivi/modules?id_periode=${periode.id_periode}`, 7],
     ["admin", `/api/suivi/enseignants?mois=${mois}`, 4],
     // 12 depuis M-4 (PR #71) : une lecture des mois publiés (EnvoisEdt), une seule quel que soit le nombre de filières
-    ["admin", `/api/preparation?id_periode=${periode.id_periode}`, 12],
+    // 13 depuis la règle des vacataires (28 déc.) : une lecture de la grille horaire, une seule quel que soit le nombre de filières
+    ["admin", `/api/preparation?id_periode=${periode.id_periode}`, 13],
     ["admin", `/api/enseignements?id_periode=${periode.id_periode}`, 3],
     ["planificateur", `/api/studio-planification/indicateurs?debut=${debut}&fin=${finMois}&portee=groupe:${groupe.id_groupe}`, 5],
     ["admin", "/api/annonces/envoyees", 2],

@@ -97,6 +97,9 @@ test.each([
     { presentation: "<strong>Bonjour</strong>" },
     { email_contact: "invalide" },
     { horaires_reception: "a".repeat(201) },
+    { titre: "Docteur" },
+    { titre: ["Dr"] },
+    { titre: 1 },
 ])("un champ invalide reçoit un 400 sans modifier la fiche (%j)", async (champs) => {
     const client = await connecter(hoteA, a.prof);
     const avant = (await client.get(maFiche)).body;
@@ -121,6 +124,27 @@ test("deux écoles avec les mêmes identifiants voient seulement leur fiche, et 
     expect(luA.body).toEqual([{ id_user: a.prof.id_user, nom: "Alpha", prenom: a.prof.prenom, presentation: "Fiche Alpha", email_contact: "alpha@exemple.org" }]);
     expect(luB.body).toEqual([{ id_user: b.prof.id_user, nom: "Bêta", prenom: b.prof.prenom, presentation: "Fiche Bêta", email_contact: "beta@exemple.org" }]);
     expect(refus.status).toBe(403);
+});
+
+test("le titre choisi se lit devant le nom ; un champ absent le garde, une valeur vide le retire", async () => {
+    const [profA, eleveA, eleveB] = await Promise.all([connecter(hoteA, a.prof), connecter(hoteA, a.eleve), connecter(hoteB, b.eleve)]);
+    const lu = async (client, url) => (await client.get(url)).body[0];
+    await dansEtablissement(etablissementParDefaut(), () => Enseignant.update({ grade: "Professeur" }, { where: { id_user: a.prof.id_user } }));
+    expect(await lu(eleveA, a.url)).not.toHaveProperty("titre");
+    for (const titre of ["M.", "Mme", "Dr", "Pr", "PhD"]) {
+        const reponse = await profA.put({ titre });
+        expect(reponse.status).toBe(200);
+        expect(reponse.body.titre).toBe(titre);
+    }
+    expect((await profA.put({ bureau: "B12" })).body.titre).toBe("PhD");
+    expect(await lu(eleveA, a.url)).toMatchObject({ nom: "Alpha", titre: "PhD" });
+    expect((await eleveA.get("/api/etudiant/cours")).body[0].enseignants).toEqual([{ id_user: a.prof.id_user, nom: "Alpha", prenom: a.prof.prenom, titre: "PhD" }]);
+    expect(await lu(eleveB, b.url)).not.toHaveProperty("titre");
+    expect((await profA.put({ titre: "Professeur" })).status).toBe(400);
+    expect((await profA.get(maFiche)).body.titre).toBe("PhD");
+    expect((await eleveA.put({ titre: "Dr" })).status).toBe(403);
+    expect((await profA.put({ titre: "" })).body.titre).toBeNull();
+    expect(await lu(eleveA, a.url)).not.toHaveProperty("titre");
 });
 
 const parserPdf = (res, fin) => {

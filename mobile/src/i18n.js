@@ -19,6 +19,7 @@ import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js'
 import { fr as formulairesProfFr, en as formulairesProfEn } from './enseignant/formulaires/textes.js';
 import { fr as projetsEnseignantFr, en as projetsEnseignantEn } from './enseignant/projets/textes.js';
 import { fr as stagesEncadresFr, en as stagesEncadresEn } from './enseignant/stages/textes.js';
+import { fr as monStageFr, en as monStageEn } from './stage/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -1569,7 +1570,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...remiseFr, ...projetsEnseignantFr, ...stagesEncadresFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...remiseFr, ...projetsEnseignantFr, ...stagesEncadresFr, ...monStageFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1585,7 +1586,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...remiseEn, ...projetsEnseignantEn, ...stagesEncadresEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...remiseEn, ...projetsEnseignantEn, ...stagesEncadresEn, ...monStageEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

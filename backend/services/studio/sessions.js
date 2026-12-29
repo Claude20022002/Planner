@@ -110,6 +110,7 @@ export const vueSession = (s, compteurs = null) => ({
  * l'aperçu de l'enseignant) : un quiz généré n'atteint jamais un étudiant sans relecture.
  */
 export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ouverture, fermeture, id_groupe, id_affectation, essai = false, close_le } = {}) => {
+    if (typeof essai !== "boolean") throw new ErreurMetier("Essai : vrai ou faux", 400);
     const quiz = await questionnaireDe(user, idQuestionnaire);
     await exigerOuvertSiQuestionnaire(quiz);
     refuserSessionReelle(quiz, essai);

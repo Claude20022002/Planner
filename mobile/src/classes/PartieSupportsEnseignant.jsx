@@ -7,6 +7,7 @@ import { chargerEspace, creerSection, publierSupport, TITRES_SECTIONS } from './
 import { choisirFichierSupport } from './choix';
 import { cleRefusDepot, deposerFichier, deposerLien, reponsePerdue } from './depot';
 import { cleRecu, idsSupports, supportArrive, titreAttendu, titreSection } from '../enseignant/supports/recu';
+import FeuilleSection from '../enseignant/supports/FeuilleSection';
 import FormulaireSupport from '../enseignant/supports/FormulaireSupport';
 import ListeSupports from '../enseignant/supports/ListeSupports';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
@@ -33,6 +34,8 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   const [refus, setRefus] = useState('');
   const [idBrouillon, setIdBrouillon] = useState(null);
   const [recu, setRecu] = useState(SANS_RECU);
+  // La section ouverte dans sa feuille : { section }, ou { section: null } pour une nouvelle ; null : feuille fermée
+  const [edition, setEdition] = useState(null);
   const controle = useRef(null);
 
   const sections = espace?.sections ?? [];
@@ -146,6 +149,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           {[
             ['fichier', t('app.classes.fichier'), async () => { const choisi = await choisirFichierSupport(); if (choisi) { setFichier(choisi); setChoix('fichier'); } }],
             ['lien', t('app.classes.lien'), () => setChoix('lien')],
+            ['section', t('app.classes.section'), () => { setChoix(null); setEdition({ section: null }); }],
           ].map(([cle, libelle, action]) => (
             <Appui key={cle} onPress={action} accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
               <Text className="font-demi text-base text-lettre">{libelle}</Text>
@@ -187,7 +191,8 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           <Text className="font-demi text-sm text-lettre-attenuee">{t('app.commun.annuler')}</Text>
         </Appui>
       ) : null}
-      <ListeSupports espace={espace} />
+      <ListeSupports espace={espace} onModifierSection={(s) => setEdition({ section: s })} />
+      {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} relire={onReessayer} fermer={() => setEdition(null)} /> : null}
     </View>
   );
 }

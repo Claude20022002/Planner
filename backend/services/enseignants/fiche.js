@@ -1,4 +1,5 @@
 // Rôle : écrire sa propre fiche et rendre les coordonnées aux étudiants du cours.
+import { TITRES_ENSEIGNANT } from "../../../shared/titresEnseignant.js";
 import { FicheEnseignant, Users } from "../../models/index.js";
 import { enTransaction } from "../../models/acces.js";
 import { detecterType } from "../../utils/fichiers.js";
@@ -55,10 +56,18 @@ const texteValide = (valeur, champ, max) => {
     return champ.startsWith("lien_") ? lireLien(texte, champ, max) : texte;
 };
 
+/** Un titre de la liste, ou rien ; toute autre valeur est refusée, sans conversion. */
+const titreValide = (valeur) => {
+    if (valeur === null || valeur === "") return null;
+    if (!TITRES_ENSEIGNANT.includes(valeur)) throw ficheInvalide(`Choisissez un titre parmi ${TITRES_ENSEIGNANT.join(", ")}, ou aucun.`);
+    return valeur;
+};
+
 /** Métadonnée du CV destinée au compte enseignant. */
 export const etatCv = (fiche) => fiche?.cv_cle ? { depose_le: fiche.cv_depose_le } : null;
 
 const vuePrivee = (fiche) => ({
+    titre: fiche?.titre ?? null,
     ...Object.fromEntries(Object.keys(champsTexte).map((champ) => [champ, fiche?.[champ] ?? null])),
     photo_visible: Boolean(fiche?.photo_visible),
     cv: etatCv(fiche),
@@ -74,6 +83,7 @@ export const ecrireMaFiche = async (user, corps) => {
     if (!corps || typeof corps !== "object" || Array.isArray(corps)) throw ficheInvalide("Envoyez les champs de la fiche.");
     const champs = Object.fromEntries(Object.entries(champsTexte).filter(([champ]) => Object.hasOwn(corps, champ))
         .map(([champ, max]) => [champ, texteValide(corps[champ], champ, max)]));
+    if (Object.hasOwn(corps, "titre")) champs.titre = titreValide(corps.titre);
     if (Object.hasOwn(corps, "photo_visible")) {
         if (typeof corps.photo_visible !== "boolean") throw ficheInvalide("Le choix d'afficher la photo doit être vrai ou faux.");
         champs.photo_visible = corps.photo_visible;
@@ -123,11 +133,12 @@ const photoPublique = (avatar, visible) => {
 /** Renvoie les champs partagés des enseignants du cours, avec la photo autorisée et la présence d'un CV. */
 export const lireEnseignantsDuCours = async (user, valeur) => {
     const enseignants = await enseignantsAccessibles(user, valeur,
-        [...Object.keys(champsTexte), "photo_visible", "cv_cle"], ["id_user", "nom", "prenom", "avatar_url"]);
+        ["titre", ...Object.keys(champsTexte), "photo_visible", "cv_cle"], ["id_user", "nom", "prenom", "avatar_url"]);
     return enseignants.map(({ id_user, nom, prenom, avatar_url: avatar, ficheEnseignant: fiche }) => {
         const photo = photoPublique(avatar, fiche?.photo_visible);
         return {
             id_user, nom, prenom,
+            ...(fiche?.titre && { titre: fiche.titre }),
             ...Object.fromEntries(Object.keys(champsTexte).filter((champ) => fiche?.[champ]).map((champ) => [champ, fiche[champ]])),
             ...(photo && { avatar_url: photo }),
             ...(fiche?.cv_cle && { cv: true }),
