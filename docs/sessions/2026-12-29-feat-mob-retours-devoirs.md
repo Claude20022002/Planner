@@ -27,6 +27,7 @@ Coder les retours du chef après son essai des devoirs sur iPhone.
 - `conception-mobile` : durée et courbe de la charte, position et opacité seulement, aucun mouvement en mouvement réduit ; un signe et un mot avec chaque couleur.
 - `react-native-best-practices` : l'entrée est jouée par Reanimated, hors du fil JavaScript.
 - `unslop` : « Aucun fichier » retiré de la liste, « Non rendu » le dit déjà ; code du thème retiré, pas caché.
+- `impeccable` : pas lancé, son détecteur ne marche pas sur ce poste. Contraste et mouvement réduit sont contrôlés par des tests.
 
 ## Vérifié
 
