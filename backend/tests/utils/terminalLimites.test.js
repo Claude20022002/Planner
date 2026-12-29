@@ -44,15 +44,18 @@ describe("Recherche à coût borné", () => {
             "\\.txt$", "\\|", "\\x41", "\\u0041", "(^a|b$)", "a.*b.*c",
         ];
         const textes = ["", "a", "abc", "aabbcc", "INFO ready", "ERROR in x", "abcde", "a{,2}", "a{", "x]}", "12.5-7", "ana@ecole", "Ab", "notes.txt", "a|b", "aaaa", "xy", "ABC", "[]"];
-        // Répétitions imbriquées : comparées à une écriture équivalente, que JavaScript lit en temps court
-        const imbriques = [["(a*)*b", "a*b"], ["((a+)+)+$", "a+$"]];
         const ecarts = [];
-        for (const [motif, equivalent] of [...motifs.map((m) => [m, m]), ...imbriques]) {
-            for (const insensible of [false, true]) {
-                const reference = new RegExp(equivalent, insensible ? "i" : "");
-                for (const texte of textes) if (trouve(motif, texte, insensible) !== reference.test(texte)) ecarts.push([motif, insensible, texte]);
-            }
+        const comparer = (motif, insensible, reference) => {
+            for (const texte of textes) if (trouve(motif, texte, insensible) !== reference.test(texte)) ecarts.push([motif, insensible, texte]);
+        };
+        for (const motif of motifs) {
+            for (const insensible of [false, true]) comparer(motif, insensible, new RegExp(motif, insensible ? "i" : ""));
         }
+        // Répétitions imbriquées : comparées à une écriture équivalente, que JavaScript lit en temps court
+        comparer("(a*)*b", false, /a*b/);
+        comparer("(a*)*b", true, /a*b/i);
+        comparer("((a+)+)+$", false, /a+$/);
+        comparer("((a+)+)+$", true, /a+$/i);
         expect(ecarts).toEqual([]);
     });
 

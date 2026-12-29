@@ -349,7 +349,8 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             }));
         } catch (error) {
             if (error.message !== "Enseignant déjà existant") {
-                console.error("Erreur lors de la création d'un enseignant importé :", error);
+                // Sans retour à la ligne : une valeur importée ne peut pas écrire une fausse ligne de journal
+                console.error("Erreur lors de la création d'un enseignant importé :", String(error.stack).replace(/\n|\r/g, ""));
             }
             results.errors.push({
                 email: email || "N/A",
