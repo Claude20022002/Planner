@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 export const DEPUIS = '2026-12-30';
 const SECTION = '## Skills appliqués';
-const TEST = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[cm]?jsx?$/;
+const DOSSIERS_DE_TESTS = new Set(['test', 'tests', '__tests__']);
+const estTest = (f) => f.split('/').some((d) => DOSSIERS_DE_TESTS.has(d)) || /\.(test|spec)\.[cm]?jsx?$/.test(f);
 
 /** Travail reconnu au chemin du fichier, et skills attendus. */
 const REGLES = [
@@ -31,14 +32,17 @@ const REGLES = [
 /** Skills attendus pour ces fichiers ; unslop vaut pour tout ce qu'on écrit, code compris. */
 export const skillsAttendus = (fichiers) => {
     if (!fichiers.length) return [];
-    const utiles = fichiers.filter((f) => !TEST.test(f));
+    const utiles = fichiers.filter((f) => !estTest(f));
     const trouves = REGLES.filter(({ motif }) => utiles.some((f) => motif.test(f))).flatMap(({ skills }) => skills);
     return [...new Set(['unslop', ...trouves])];
 };
 
+/** Retire les commentaires HTML ; un commentaire jamais refermé cache toute la suite. */
+const sansCommentaires = (texte) => texte.split('<!--').map((bout, i) => (i ? bout.split('-->').slice(1).join('-->') : bout)).join('');
+
 /** Texte de la section « Skills appliqués », commentaires retirés ; null si elle manque. */
 export const lireSection = (fiche) => {
-    const lignes = fiche.replaceAll('\r\n', '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    const lignes = sansCommentaires(fiche.replaceAll('\r\n', '\n')).split('\n');
     const debut = lignes.findIndex((l) => l.trim() === SECTION);
     if (debut < 0) return null;
     const suite = lignes.slice(debut + 1);

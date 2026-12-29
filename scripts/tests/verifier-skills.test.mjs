@@ -17,6 +17,8 @@ for (const [fichier, attendus] of [
     ['shared/accords.js', ['unslop']],
     ['frontend/src/pages/Cours.test.jsx', ['unslop']],
     ['mobile/__tests__/semaine.test.js', ['unslop']],
+    ['backend/routes/tests/aide.js', ['unslop']],
+    ['backend/routes/contestsRoutes.js', ['unslop', 'securite-droits']],
 ]) test(`${fichier} : ${attendus.join(', ')}`, () => assert.deepEqual(skillsAttendus([fichier]), attendus));
 
 test('rien de touché : rien d’attendu', () => assert.deepEqual(skillsAttendus([]), []));
@@ -24,6 +26,7 @@ test('rien de touché : rien d’attendu', () => assert.deepEqual(skillsAttendus
 test('la section est lue seule, sans le commentaire du modèle', () => {
     assert.equal(lireSection(fiche('## Skills appliqués\n\n<!-- `unslop` -->\n')), '');
     assert.equal(lireSection(fiche('## Skills appliqués\r\n\r\n- `unslop` : noms\r\n')), '- `unslop` : noms');
+    assert.equal(lireSection(fiche('## Skills appliqués\n\n- `unslop`\n<!-- jamais refermé\n')), '- `unslop`');
     assert.equal(lireSection(fiche('')), null);
 });
 

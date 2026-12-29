@@ -31,7 +31,7 @@ Plan court. Constat : sur 7 jours, 7 sessions de code sur 15 ont lancé un skill
 
 ## Vérifié
 
-- Tests du script : 14 sur 14. `verifier-neutre` et `verifier-sensible` : verts.
+- Tests du script : 16 sur 16. `verifier-neutre` et `verifier-sensible` : verts.
 - Essai sur des branches ouvertes : skills attendus justes, fiches anciennes laissées de côté.
 
 ## Questions
