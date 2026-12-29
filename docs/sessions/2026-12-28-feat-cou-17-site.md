@@ -1,11 +1,11 @@
-# Session du 2026-12-28 · COU-17 · `feat/cou-17-site`
+# Session du 2026-12-28, finie le 29 · COU-17 · `feat/cou-17-site`
 
 | | |
 |---|---|
 | Fait par | Claude (Opus 5.6), session « COU-17 serveur » |
 | Chantier | COU |
 | Dossier de travail | `..\travaux-planner\cou-17-site` |
-| Point de départ | `feat/cou-17-telephone` à `f153450ee` : à fusionner après elle |
+| Point de départ | `feat/cou-17-telephone` à `f153450ee`, fusionnée depuis (#741) ; `main` (7d37e6733, #746 comprise) réunie le 29 déc. en `4c6c279f8`, dont le message cite par erreur 0d08a6eb9 |
 | Dernier commit | celui qui ajoute cette fiche |
 
 ## Objectif de la session
@@ -30,6 +30,7 @@ Aucune migration, aucune dépendance, aucun changement du serveur.
 ## Vérifié
 
 - 29 déc., avant de réunir `main` : tests du site sans navigateur, 640 sur 640, dont `points.test.js` (reprise du dernier devoir, saisie gardée, refus, textes des trois langues).
+- `main` réunie, sans conflit : l'écart avec elle se limite aux fichiers de cette étape. Tests du site, 647 sur 647 ; ESLint et `verifier-neutre` relancés, même résultat.
 - ESLint sur `frontend/src` entier et sur le parcours : 0 erreur, 16 avertissements de longueur, dans des fichiers que cette branche ne crée pas.
 - `verifier-neutre` : vert.
 - Relu contre le plan (§ 3, § 6, § 6 bis) : cinq points de 120 caractères au plus, aucun ajout après la publication, cases non enregistrées, texte affiché tel quel, rien ne part interrupteur éteint.
@@ -53,10 +54,9 @@ Aucune.
 
 ## Reste à faire, dans l'ordre
 
-1. Fusion de `feat/cou-17-telephone`, puis réunir `main` dans cette branche.
-2. Relecture, envoi par la coordination, CI.
-3. Recette de l'enseignant, interrupteurs allumés des deux côtés : reprise du dernier devoir, clavier, 320 px, texte à 200 %, clair et sombre. Aucun parcours ne la joue tant que l'interrupteur est éteint.
-4. À l'allumage : `points.test.js` et le troisième cas de `points-a-verifier.spec.cjs` vérifient l'interrupteur éteint et changent avec lui.
+1. Relecture, envoi par la coordination, CI.
+2. Recette de l'enseignant, interrupteurs allumés des deux côtés : reprise du dernier devoir, clavier, 320 px, texte à 200 %, clair et sombre. Aucun parcours ne la joue tant que l'interrupteur est éteint.
+3. À l'allumage : `points.test.js` et le troisième cas de `points-a-verifier.spec.cjs` vérifient l'interrupteur éteint et changent avec lui.
 
 ## Commandes pour le chef de projet
 
@@ -66,7 +66,7 @@ Rien à lancer maintenant : la coordination relit et pousse.
 
 ```text
 Tu reprends COU-17 (points à vérifier avant de rendre une copie), étape 4 : le site, chantier COU,
-sur la branche feat/cou-17-site, posée sur feat/cou-17-telephone, dans le dossier ..\travaux-planner\cou-17-site.
+sur la branche feat/cou-17-site, dans le dossier ..\travaux-planner\cou-17-site.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md,
 la conception docs/conception/espace-de-cours/cou-17-regles-depot.md
