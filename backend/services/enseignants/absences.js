@@ -38,12 +38,15 @@ export const lireAbsence = (user, corps, jour = aujourdhui()) => {
     return { id_user: idUser, date_debut, date_fin, motif: motif.trim() };
 };
 
-/** Bloque tous les créneaux de la période. Deux absences d'une même personne ne se recouvrent pas. */
-export const ecrireAbsence = ({ id_user, date_debut, date_fin, motif }) =>
+/**
+ * Bloque tous les créneaux de la période. Deux absences d'une même personne ne se recouvrent pas.
+ * Qui traite l'absence d'un enseignant peut redonner une période déjà déclarée, pour en retrouver les séances : rien ne s'écrit.
+ */
+export const ecrireAbsence = ({ id_user, date_debut, date_fin, motif }, { pourSoi }) =>
     enTransaction(async (transaction) => {
         // Le verrou sur le compte met en file deux envois simultanés.
         await Users.findByPk(id_user, { attributes: ["id_user"], transaction, lock: transaction.LOCK.UPDATE });
-        const existante = await Disponibilite.findOne({
+        const existantes = await Disponibilite.findAll({
             where: {
                 id_user_enseignant: id_user,
                 disponible: false,
@@ -53,6 +56,8 @@ export const ecrireAbsence = ({ id_user, date_debut, date_fin, motif }) =>
             },
             transaction,
         });
+        if (!pourSoi && existantes.some((e) => e.date_debut <= date_debut && e.date_fin >= date_fin)) return;
+        const [existante] = existantes;
         // 400 et non 409 : les téléphones déjà installés disent alors de vérifier les champs, et non de réessayer.
         if (existante) refuser(`Une absence est déjà déclarée du ${existante.date_debut} au ${existante.date_fin}. Choisissez d'autres dates.`, "ABSENCE_DEJA_DECLAREE");
         const creneaux = await Creneau.findAll({ attributes: ["id_creneau"], transaction });

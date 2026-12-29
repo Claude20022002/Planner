@@ -1,7 +1,7 @@
 // Rôle : vérifier sans base les règles d'une absence d'enseignant : saisie refusée, lecteurs de la raison, date d'effacement.
 import { jest } from "@jest/globals";
 
-const Disponibilite = { findOne: jest.fn(), bulkCreate: jest.fn(), update: jest.fn() };
+const Disponibilite = { findAll: jest.fn(), bulkCreate: jest.fn(), update: jest.fn() };
 const Users = { findByPk: jest.fn() };
 const Creneau = { findAll: jest.fn() };
 const journaliser = jest.fn();
@@ -72,8 +72,15 @@ test("qui traite les changements nomme l'enseignant : 366 jours au plus, sans li
 });
 
 test("une période déjà couverte est refusée sans aucune ligne écrite", async () => {
-    Disponibilite.findOne.mockResolvedValue({ date_debut: "2027-04-01", date_fin: "2027-04-02" });
-    await expect(ecrireAbsence({ ...absence(), id_user: 12 })).rejects.toMatchObject({ status: 400, code: "ABSENCE_DEJA_DECLAREE" });
+    Disponibilite.findAll.mockResolvedValue([{ date_debut: "2027-04-01", date_fin: "2027-04-02" }]);
+    await expect(ecrireAbsence({ ...absence(), id_user: 12 }, { pourSoi: true })).rejects.toMatchObject({ status: 400, code: "ABSENCE_DEJA_DECLAREE" });
+    expect(Disponibilite.bulkCreate).not.toHaveBeenCalled();
+});
+
+test("qui traite l'absence d'un enseignant redonne la période déclarée sans rien écrire ; une période plus large est refusée", async () => {
+    Disponibilite.findAll.mockResolvedValue([{ date_debut: "2027-04-01", date_fin: "2027-04-02" }]);
+    await ecrireAbsence({ ...absence(), id_user: 12 }, { pourSoi: false });
+    await expect(ecrireAbsence({ ...absence({ date_fin: "2027-04-03" }), id_user: 12 }, { pourSoi: false })).rejects.toMatchObject({ code: "ABSENCE_DEJA_DECLAREE" });
     expect(Disponibilite.bulkCreate).not.toHaveBeenCalled();
 });
 

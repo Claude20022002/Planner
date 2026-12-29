@@ -72,7 +72,7 @@ export const declarerAbsence = async ({ id_user, date_debut, date_fin, motif, us
     const enseignant = await Enseignant.findByPk(id_user, { include: [{ model: Users, as: "user" }] });
     if (!enseignant) throw new ErreurMetier("Enseignant introuvable", 404);
 
-    await ecrireAbsence({ id_user, date_debut, date_fin, motif });
+    await ecrireAbsence({ id_user, date_debut, date_fin, motif }, { pourSoi: user.id_user === id_user });
 
     const seances = await Affectation.findAll({
         where: { id_user_enseignant: id_user, statut: STATUTS_ACTIFS, date_seance: { [Op.between]: [date_debut, date_fin] } },

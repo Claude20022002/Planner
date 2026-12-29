@@ -17,7 +17,7 @@ Plan court, d'après les décisions du chef du 28 décembre.
 
 1. Absence déclarée pour soi : 60 jours au plus, et au plus tard 30 jours après son début.
 2. Absence déclarée pour un enseignant par qui traite les changements : 366 jours au plus.
-3. Motif : un texte de 500 caractères au plus. Deux absences d'une même personne ne se recouvrent pas.
+3. Motif : un texte de 500 caractères au plus. Deux absences d'une même personne ne se recouvrent pas. Qui traite l'absence d'un enseignant peut redonner la même période pour en retrouver les séances : rien ne s'écrit.
 4. La raison d'une indisponibilité est lue par l'enseignant et par qui a le droit `changements.traiter`. La planification, les réservations et les examens lisent « absence déclarée » ou « indisponibilité déclarée ». La notification annonce l'absence sans son motif.
 5. La raison s'efface 12 mois après la fin de la période, et à l'anonymisation. La ligne reste.
 
@@ -47,6 +47,7 @@ Aucune migration. Un téléphone déjà installé garde le même envoi (`date_de
 - Serveur, avec une base MySQL jetable : 302 tests sur 302, dans les treize fichiers touchés ou voisins. `desactivation.test.js` rejoué après son dernier changement : 15 sur 15.
 - Téléphone, suite entière : 2 002 tests sur 2 002 (238 fichiers).
 - Site, tests unitaires : 640 sur 640. Un premier passage donnait 28 échecs, dus à une jonction `node_modules` créée avec « c: » au lieu de « C: » : React était chargé deux fois. Jonction refaite, suite rejouée en entier.
+- Après l'ajout du 29 décembre (qui traite l'absence redonne la période sans rien écrire) : 19 tests sur 19 dans `tests/unit/absences.test.js`, et 47 sur 47 avec une base MySQL jetable, dans cinq fichiers (`imprevus`, `desactivation`, `margeCapacite`, `seancesRemplacees`, `push`). Les suites entières ci-dessus datent d'avant cet ajout.
 - ESLint : 0 erreur sur le serveur, `src` du site et `src` du téléphone. `verifier-neutre` et `verifier-sensible` passent.
 - Pas lancés : les autres tests avec base, les parcours du site. Ils restent à la CI.
 - Pas vus : l'écran du téléphone et les deux formulaires du site.
@@ -55,16 +56,17 @@ Aucune migration. Un téléphone déjà installé garde le même envoi (`date_de
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Où la personne qui réorganise les cours lit-elle le motif ? Le serveur le lui donne, mais aucun écran du site ne l'affiche. Proposition : l'ajouter à la page Imprévus, dans une tâche à part. | | attend le chef |
+| 1 | Où la personne qui réorganise les cours lit-elle le motif ? Le serveur le lui donne, mais aucun écran du site ne l'affiche. Proposition : l'ajouter à la page Imprévus, dans une tâche à part. | Oui (chef, 29 déc.) | plan à valider, tâche à part |
 
 ## État laissé
 
-- Règles des absences : codées, à relire. Rien n'est poussé.
+- Règles des absences : codées. L'ajout du 29 décembre vient après la première relecture : il reste à relire. Rien n'est poussé.
+- Plan de l'écran du motif : branche `etude/edt-absences-declarees`, en attente du « validé » du chef.
 - Conflit avec #709 sur deux imports, dans `backend/server.js` et `backend/services/desactivation/anonymisation.js`. Garder les deux versions.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination, puis relecture de sécurité.
+1. Relecture de l'ajout du 29 décembre par la coordination, puis relecture de sécurité.
 2. Envoi et fusion dans la fenêtre que le chef fixe.
 3. Voir l'écran « Déclarer une absence » sur un vrai téléphone, et les deux formulaires du site.
 
@@ -86,7 +88,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md
 et cette fiche (docs/sessions/2026-12-29-fix-absences-enseignants.md).
 Fait : serveur, site, téléphone, tests, registre.
 Reste : retours de relecture, puis envoi dans la fenêtre du chef.
-Question en attente : la question 1 de la fiche.
+Question en attente : aucune. L'écran du motif est une tâche à part, avec son plan.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```

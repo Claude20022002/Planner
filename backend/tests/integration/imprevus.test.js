@@ -151,6 +151,9 @@ describe("Imprévus (P6)", () => {
             const reponse = await envoyer(champs);
             expect([reponse.status, reponse.body.code]).toEqual([400, code]);
         }
+        // Qui traite l'absence retrouve les séances de la période déclarée, sans ligne nouvelle
+        const traitee = await clients.admin.send("post", "/api/imprevus/absences", { id_user: profA.id_user, date_debut: LUNDI, date_fin: LUNDI, motif: "À traiter" });
+        expect([traitee.status, traitee.body.seances?.length]).toEqual([201, 1]);
         expect(await lignes()).toBe(avant);
         // Le lendemain n'est pas couvert ; deux envois simultanés n'en laissent passer qu'un
         const statuts = (await Promise.all([1, 2].map(() => envoyer({ date_debut: "2027-06-01", date_fin: "2027-06-01" })))).map((r) => r.status);
