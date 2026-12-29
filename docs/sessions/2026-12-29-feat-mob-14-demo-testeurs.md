@@ -34,7 +34,7 @@
 - `mysqld --disable-log-bin` : journal binaire coupé. Quota de 5 Go lu sur le seau.
 - Base : aucun rôle ajouté aux deux comptes, 760 autres comptes fermés, aucun administrateur actif.
 - Sur le serveur, sans adresse publique (12 h 19 à 12 h 35) : installation, remise à zéro, connexion, renouvellement et déconnexion des deux comptes, lectures, refus, journal binaire coupé. Expo : manifeste à l'adresse publique, code assemblé en 107 s la première fois, 2 s ensuite, sans jeton dedans.
-- Garde sous minuterie systemd, seuil relevé pour l'essai : l'entrée fermée à la minute, les autres conteneurs en marche. cron n'est pas installé sur ce serveur : `minuteries.sh` le remplace.
+- Garde sous minuterie systemd, seuil relevé pour l'essai : l'entrée fermée à la minute, les autres conteneurs en marche.
 - Emploi du temps fictif publié pour toutes les classes : l'étudiant ne voit que les mois publiés.
 - Non essayé : Expo Go sur un vrai iPhone par l'adresse HTTPS.
 

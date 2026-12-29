@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rôle : lancer la garde du disque chaque minute et la remise à zéro chaque nuit à 4 h (MOB-14).
-# Par systemd : cron n'est pas installé sur le serveur (constaté le 29 décembre).
+# Par systemd.
 # Usage, en root : bash minuteries.sh installer [seuil de la garde en Go] | retirer
 set -euo pipefail
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -14,7 +14,7 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
    node ../deploy/demo-mobile/fermer-comptes.mjs <adresse étudiant> <adresse enseignant>
    ```
 
-   Les deux mots de passe s'affichent une fois. `MDP_ETUDIANT` et `MDP_ENSEIGNANT` permettent d'en choisir de simples : deux mots, sans nom d'école, sans rôle et sans année, jamais utilisés ailleurs. Les garder hors du dépôt.
+   Les deux mots de passe s'affichent une fois. `MDP_ETUDIANT` et `MDP_ENSEIGNANT` permettent de les choisir : sans nom d'école, sans rôle et sans année, jamais utilisés ailleurs. Les garder hors du dépôt.
 2. Exporter la base dans `reference/base.sql.gz` et le dossier du seau dans `reference/fichiers.tar.gz`.
 
 ## 2. Installer sur le serveur
@@ -26,7 +26,7 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
    docker ps --format '{{.Names}} {{.Status}}' | sort > /root/avant-demo.txt
    ```
 
-3. Poser le code du commit choisi dans `/opt/planner-demo`, puis copier `reference/` dans `deploy/demo-mobile/`.
+3. Poser le code du commit choisi dans `/opt/planner-demo`, puis copier `reference/` dans `deploy/demo-mobile/`. Tout le dossier appartient à root, et lui seul y écrit : `chmod -R go-w /opt/planner-demo`.
 4. Créer les secrets, depuis `/opt/planner-demo/deploy/demo-mobile` :
 
    ```bash
