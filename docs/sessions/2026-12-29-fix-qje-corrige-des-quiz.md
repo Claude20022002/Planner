@@ -5,39 +5,65 @@
 | Fait par | Claude (Opus 5.6) |
 | Chantier | QUI, et JEU pour le suivi des jeux |
 | Dossier de travail | `..\travaux-planner\qje-corrige-des-quiz` |
-| Dernier commit | celui de cette fiche |
+| Dernier commit | celui de cette fiche ; dernier commit de code : `f276b5942` |
 
 ## Objectif de la session
 
-Écrire le plan des règles d'un quiz fait seul : corrigé, fermeture, accès, copies. Aucun code.
+Écrire le plan des règles d'un quiz fait seul (corrigé, fermeture, accès, copies), puis coder ses étapes 1 à 4.
 
 ## Plan
 
-[qje-corrige-des-quiz.md](../conception/jeux/qje-corrige-des-quiz.md), validé par le chef le 29 décembre 2026. Sa réponse a été transmise par la coordination.
+[qje-corrige-des-quiz.md](../conception/jeux/qje-corrige-des-quiz.md), validé par le chef le 29 décembre 2026. Sa réponse et le feu vert du code ont été transmis par la coordination.
 
 ## Fait
 
-- `11d097aa1` : le plan seul ; une précision au § 5 dans le dernier commit.
-- `9348f11e2` : le « validé » et les quatre réponses, inscrits dans le plan.
-- La fiche, dans ses propres commits.
+| Étape du § 10 | Commit | Contenu |
+|---|---|---|
+| 1 | `744cea97c` | corrigé à la fermeture, date valable pour toutes les copies, début par le code |
+| 2 | `f276b5942` | repères propres à la copie, contrôle de forme des réponses |
+| 3 | `356daa3fc` | site : date du corrigé, « Corrigé ouvert », fenêtre « Rouvrir le quiz » |
+| 4 | `d2e63cf91` | suivi d'un jeu : à chaque prof les étudiants de ses classes |
+
+Réunis dans la branche : `main` à `c29a33e22`, puis QJE-19 lot 2, étape 1 à `9139eeed4`. Aucun conflit, aucune migration.
+
+## Écarts au plan, à relire
+
+1. `rateLimiterMiddleware.js` n'était pas au § 6 : `skipSuccessfulRequests` et `skipFailedRequests` acceptent une fonction.
+2. Quatre fichiers de service créés pour rester sous 300 lignes : `corrige.js`, `fermeture.js`, `reperes.js` (studio) et `suivi.js` (jeux).
+3. Bouton « Garder cet ordre » sous une remise en ordre sans réponse. L'ordre affiché peut maintenant être le bon à deux éléments ; sans le bouton, il faudrait déplacer un élément puis le remettre. Il apparaît aussi dans le quiz en direct et dans la saisie d'une copie papier, qui utilisent le même composant.
+4. `useEpreuve.js` : une réponse refusée par le serveur ne bloque plus l'envoi des suivantes.
+5. Le contrôle de la réponse rédigée est dans une fonction à part, `formeValideSeul` : `formeValide` reste la règle du direct, qui n'accepte pas ce type.
 
 ## Vérifié
 
-- Plan écrit d'après le code de `feat/qje-14c-reponses` (`e8b777aa1`) et de `feat/qje-19-2-types-en-direct` (`9139eeed4`), lus sans les lancer.
+- Serveur, tests sans base (`tests/unit`, `tests/utils`) : 2 228 réussis, après l'étape 2.
+- Architecture et habilitations : 99 réussis, relancés après l'étape 2.
+- Site, tests ciblés : 43 réussis après l'étape 2.
+- ESLint : 0 erreur des deux côtés. Un avertissement de plus sur le site : `studio.ar.js` dépasse 300 lignes (dictionnaire).
 - `verifier-neutre` et `verifier-sensible` : verts.
-- Aucun test lancé : aucun code écrit.
-- Le lien du plan vers `qje-19-2-types-en-direct.md` ne s'ouvre pas sur cette branche. Le fichier est dans `main` (#748) et arrivera avec lui.
+
+**Non lancés**, faute de mémoire libre sur le poste (1,37 Go pour 1,5 Go demandés) :
+
+- tous les tests MySQL, dont `quizCorrige`, `quizAcces`, `quizReperes` et `jeuxSuiviPortee`, écrits ici, et `studioQuiz`, `routes.passation`, adaptés ;
+- le parcours `studioQuiz.spec.cjs`, axe-core compris.
+
+La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'envoi après un refus n'ont pas de test et n'ont pas été vus à l'écran.
+
+## Vu, non corrigé
+
+- Au temps zéro, le site relit la copie après 1,5 s ; le serveur ne la rend qu'après sa marge de 30 s. L'écran peut rester à 0 pendant ce temps. Existait avant.
+- Fermer un quiz à la main rend aussi une copie papier que le prof n'a pas fini de saisir. Existait avant.
 
 ## Skills appliqués
 
 | Skill | Ce qu'il a changé |
 |---|---|
-| `securite-droits` | même réponse 404 dans quatre cas ; portée lue dans la session ; un test par refus |
+| `securite-droits` | même réponse 404 dans quatre cas ; portée lue dans la session ; listes fermées de champs ; un test par refus |
 | `protection-donnees` | aucune donnée nouvelle, T-11 inchangé ; la réponse du serveur se limite à la note avant l'ouverture du corrigé |
-| `unslop` | phrases courtes, mots simples, textes d'écran compris |
+| `unslop` | phrases courtes, mots simples, textes d'écran et commentaires compris |
 | `impeccable` et grille du § 9 de `regles-interface.md` | « Rouvrir » garde un seul bouton ; sa fenêtre sert à choisir la date et porte l'avertissement |
-| `modern-web-guidance` | recherche faite (fenêtre, champ de date) ; les guides `dialog` et `forms` sont à lire avant de coder l'étape 3 |
-| `conception-mobile` | seuls des textes du prof changent sur le téléphone ; aucun écran nouveau |
+| `modern-web-guidance` | guides `dialog` et `forms` cherchés, titres lus : la fenêtre reprend celle de MUI et un champ avec libellé visible |
+| `conception-mobile` | seuls des textes du prof changeront sur le téléphone ; aucun écran nouveau |
 | `fin-de-session` | cette fiche |
 
 ## Questions
@@ -45,16 +71,18 @@
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 4 | § 3 du plan : rouvrir après la date, écran pour changer la date, quiz déjà ouverts, « Corrigé ouvert » | oui, comme proposé | répondu le 29 déc. |
+| 5 | Garder le bouton « Garder cet ordre » (écart 3) ? Proposition : oui | | à répondre |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : plan validé ; code en attente des fusions du point 1 ci-dessous.
-- `node_modules` n'est pas installé dans ce dossier.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : étapes 1 à 4 codées, à relire ; étape 5 en attente de #752.
+- `backend\node_modules` et `frontend\node_modules` sont des jonctions vers `uix-03-vague-2` : les enlever seules, en premier, avant de retirer le dossier.
 
 ## Reste à faire, dans l'ordre
 
-1. Attendre dans `main` : #709, l'étape 1 de QJE-19 lot 2, `fix/lecture-des-notes` (`copies.js`), `fix/mob-audit-direct` et les autres branches mobiles de `enseignant/quiz`. La coordination prévient. Reprendre `main`.
-2. Coder les étapes 1 à 5 du § 10.
+1. Relecture par la coordination, puis corrections.
+2. Tests MySQL et parcours dans la CI. Les étapes 1 à 4 se mettent en ligne ensemble, après #709 et l'étape 1 de QJE-19 lot 2.
+3. Étape 5 (textes du téléphone), dans un commit à part, quand la coordination annonce la fusion de #752.
 
 ## Commandes pour le chef de projet
 
@@ -69,10 +97,11 @@ Présente-toi à « Coordination Cursor pour Planner ».
 Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md, AGENTS.md,
 docs/plan/README.md, docs/plan/suivi.md, le plan docs/conception/jeux/qje-corrige-des-quiz.md
 et cette fiche (docs/sessions/2026-12-29-fix-qje-corrige-des-quiz.md).
-Fait : le plan, validé par le chef le 29 déc. avec ses quatre propositions (9348f11e2). Aucun code.
-Reste : attendre le signal de la coordination (branches du point 1 de « Reste à faire » dans main), reprendre main,
-puis coder les étapes 1 à 5 du § 10.
-Questions en attente : aucune.
-Règles : pas de code hors du plan validé, ni avant ce signal ; textes neutres ; un test par refus et un test de régression par
+Fait : étapes 1 à 4 du § 10 (744cea97c, f276b5942, 356daa3fc, d2e63cf91), tests sans base réussis.
+Non lancés : tests MySQL et parcours du site, à lire dans la CI.
+Reste : corrections de la relecture ; puis l'étape 5 (textes du téléphone), commit à part,
+seulement quand la coordination annonce la fusion de #752.
+Question en attente : n° 5 de la fiche (bouton « Garder cet ordre »).
+Règles : pas de code hors du plan validé ; textes neutres ; un test par refus et un test de régression par
 correction ; commits en local, sans co-auteur ; suivi.md et decisions.md non modifiés ; jamais de git push.
 ```
