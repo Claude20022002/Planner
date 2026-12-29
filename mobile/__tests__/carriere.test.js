@@ -36,10 +36,9 @@ jest.mock('expo-file-system', () => {
     get exists() { return fichiers.has(this.uri); }
     get size() { return fichiers.get(this.uri)?.size ?? 0; }
     delete() { fichiers.delete(this.uri); }
-    slice(debut, fin) {
+    open() {
       const octets = fichiers.get(this.uri)?.octets ?? new Uint8Array();
-      const vue = octets.slice(debut ?? 0, fin ?? octets.length);
-      return { arrayBuffer: async () => vue.buffer };
+      return { readBytesSync: (n) => octets.slice(0, n), close() {} };
     }
     async copy(dest) {
       const source = fichiers.get(this.uri);
@@ -52,6 +51,7 @@ jest.mock('expo-file-system', () => {
     Paths: { document: { uri: 'file:///documents' } },
     __fichiers: fichiers,
     __dossiers: dossiers,
+    FileMode: { ReadOnly: 'r' },
     __poser: (uri, size, octets) => fichiers.set(uri, { size, octets: octets ?? new Uint8Array() }),
   };
 });

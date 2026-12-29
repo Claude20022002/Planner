@@ -8,6 +8,7 @@ jest.mock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../sha
 
 const mockDisque = new Map(); // adresse → { octets, taille }
 jest.mock('expo-file-system', () => ({
+  FileMode: { ReadOnly: 'r' },
   Paths: { cache: { uri: 'file:///cache' } },
   Directory: class {},
   File: class {
@@ -15,7 +16,7 @@ jest.mock('expo-file-system', () => ({
     get exists() { return mockDisque.has(this.uri); }
     get size() { return mockDisque.get(this.uri)?.taille ?? 0; }
     delete() { mockDisque.delete(this.uri); }
-    slice() { return { arrayBuffer: async () => mockDisque.get(this.uri).octets.slice(0, 16).buffer }; }
+    open() { return { readBytesSync: () => mockDisque.get(this.uri).octets.slice(0, 16), close() {} }; }
     async bytes() { return mockDisque.get(this.uri).octets; }
   },
 }));
