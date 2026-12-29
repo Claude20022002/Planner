@@ -93,9 +93,10 @@ describe('fiche du devoir : copies', () => {
   test('combien ont rendu, sur combien, et combien en retard ; chaque étudiant avec le moment de sa remise et sa note', async () => {
     const texte = texteEcrit(await ouvrir());
     expect(texte).toContain('2 copies rendues sur 3, dont 1 en retard');
-    expect(texte).toMatch(/Rendu le 10 janv\., [^,]+, à temps/);
-    expect(texte).toMatch(/Rendu le 16 janv\., [^,]+, en retard de 12 heures, 15,5 \/ 20/);
-    expect(texte).toContain(`${TX.etats.nonRendu}, ${TX.sansFichier}`);
+    expect(texte).toMatch(/Alice Martin Rendu 10 janv\., [^,]+ /);
+    expect(texte).toMatch(/Chloé Petit En retard 16 janv\., [^,]+, 12 heures de retard, 15,5 \/ 20/);
+    expect(texte).toMatch(/Bruno Durand Non rendu/);
+    expect(texte).not.toContain(TX.sansFichier); // la pastille le dit déjà
     expect(texte.indexOf('Alice Martin')).toBeLessThan(texte.indexOf('Bruno Durand'));
   });
 
@@ -110,9 +111,25 @@ describe('fiche du devoir : copies', () => {
     const rendu = await ouvrir();
     const lignes = parEtiquette(rendu, /Alice Martin|Bruno Durand|Chloé Petit/);
     expect(lignes.length).toBe(3);
-    expect(lignes[2].props.accessibilityLabel).toMatch(/^Chloé Petit, Rendu le .+, 15,5 \/ 20$/);
+    expect(lignes[2].props.accessibilityLabel).toMatch(/^Chloé Petit, En retard, 16 janv\., .+, 15,5 \/ 20$/);
     await appuyer(rendu, lignes[0].props.accessibilityLabel);
     expect(routeur.push).toHaveBeenLastCalledWith({ pathname: '/classe-enseignant/devoir/copie/[etudiant]', params: { etudiant: '11', devoir: '77' } });
+  });
+});
+
+describe('pastille d’une copie', () => {
+  const { THEMES } = require('../src/theme');
+  const { contraste } = require('../../shared/couleurs.js');
+  const { couleursCopie, SIGNES } = require('../src/enseignant/devoirs/PastilleCopie');
+
+  test('un signe et un mot par état, lisibles en clair et en sombre', () => {
+    expect(Object.keys(SIGNES).sort()).toEqual(Object.keys(TX.etats).sort());
+    expect(new Set(['rendu', 'retard', 'nonRendu'].map((e) => SIGNES[e].icone)).size).toBe(3);
+    for (const theme of Object.values(THEMES)) {
+      const vus = ['rendu', 'retard', 'nonRendu'].map((etat) => couleursCopie(theme, etat));
+      expect(new Set(vus.map((c) => c.texte)).size).toBe(3);
+      for (const { texte, fond } of vus) expect(contraste(texte, fond)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

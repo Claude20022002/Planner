@@ -153,6 +153,6 @@ describe('fiche du devoir', () => {
     detail = { ...detail, devoir, copies: [{ ...ALICE, delai: a(-3), rendu: remis({ en_retard: true, rendu_le: a(-1) }) }] };
     const texte = texteEcrit(await ouvrirFiche());
     expect(texte).toContain('Délai accordé jusqu’au');
-    expect(texte).toContain('en retard de 2 jours');
+    expect(texte).toContain('2 jours de retard');
   });
 });

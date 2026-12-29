@@ -30,8 +30,8 @@ const retrouver = async ({ idCours, idGroupe, titre, instant }) => {
   return liste.find((d) => d.titre === titre && Date.parse(d.date_limite) === instant.getTime()) ?? null;
 };
 
-/** `themes` : les sections de la classe, [{ id_section, titre }]. `onPublie({ devoir, sansEnonce, affiche })` : le devoir existe ; `sansEnonce` si l'énoncé n'a pas suivi ; `affiche` : ce formulaire est encore à l'écran. */
-export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes = [], onPublie }) {
+/** `onPublie({ devoir, sansEnonce, affiche })` : le devoir existe ; `sansEnonce` si l'énoncé n'a pas suivi ; `affiche` : ce formulaire est encore à l'écran. */
+export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPublie }) {
   const { t } = useTranslation();
   const [titre, setTitre] = useState('');
   const [consignes, setConsignes] = useState('');
@@ -89,7 +89,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
     setEnvoi(true);
     let devoir;
     try {
-      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, idSection: options.theme, dateLimite: instant, regle, fermeture, points: avecPoints ? pointsSaisis(options.points) : [] });
+      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant, regle, fermeture, points: avecPoints ? pointsSaisis(options.points) : [] });
     } catch (erreur) {
       if (reponsePerdue(erreur)) devoir = await retrouver({ idCours, idGroupe, titre: propre, instant });
       if (!devoir) {
@@ -140,7 +140,6 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
       <OptionsDevoir
         ouvertes={ouvertes}
         onBasculer={() => setOuvertes((o) => !o)}
-        themes={themes}
         avecPoints={avecPoints}
         valeur={options}
         erreur={erreurs.fermeture}

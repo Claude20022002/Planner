@@ -28,7 +28,7 @@ function EcranDonner() {
   return (
     <EcranClasse titre={t('app.devoirsEnseignant.donner')} sousTitre={nomClasse(classe.espace)} classe={classe} retour={liste}>
       <View className="px-4 pb-10">
-        <FormulaireDevoir idCours={classe.idCours} idGroupe={classe.idGroupe} nomGroupe={groupe} themes={classe.espace?.sections} onPublie={publie} />
+        <FormulaireDevoir idCours={classe.idCours} idGroupe={classe.idGroupe} nomGroupe={groupe} onPublie={publie} />
       </View>
     </EcranClasse>
   );

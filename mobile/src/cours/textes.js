@@ -69,6 +69,7 @@ export const fr = {
     },
     aPropos: {
       titre: 'Votre prof',
+      role: 'Enseignant',
       voirFiche: 'Voir sa fiche',
       biographie: 'Biographie',
       bureauReception: 'Bureau et réception',
@@ -168,6 +169,7 @@ export const en = {
     },
     aPropos: {
       titre: 'Your teacher',
+      role: 'Teacher',
       voirFiche: 'See their page',
       biographie: 'Biography',
       bureauReception: 'Office and office hours',

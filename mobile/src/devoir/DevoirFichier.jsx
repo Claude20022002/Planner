@@ -12,6 +12,7 @@ import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import EtatLecture, { classerLecture } from '../ui/EtatLecture';
+import Passage from '../ui/Passage';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
 import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
@@ -41,6 +42,7 @@ export default function DevoirFichier() {
   const [coches, setCoches] = useState([]); // points cochés, jamais enregistrés
   const [ouvert, setOuvert] = useState(false); // les trois façons de rendre sa copie
   const [photo, setPhoto] = useState(null); // photo à relire avant l'envoi
+  const [sens, setSens] = useState(null); // d'une étape à l'autre : 'avant' ou 'retour' ; rien à l'ouverture
   const copie = useEnvoiCopie();
   const choix = useChoixCopie();
 
@@ -65,6 +67,7 @@ export default function DevoirFichier() {
   const partir = async (choisi) => {
     setErreur('');
     setRecu('');
+    setSens('retour');
     setPhoto(null);
     setAttente(choisi);
     const fait = await copie.envoyer(id, choisi);
@@ -87,6 +90,7 @@ export default function DevoirFichier() {
     setErreur('');
     setRecu(''); // jamais la coche d'avant à côté d'une erreur
     choix.oublierRefus();
+    setSens('avant');
     setOuvert(true);
   };
 
@@ -106,6 +110,7 @@ export default function DevoirFichier() {
 
   const renoncer = () => {
     choix.oublierRefus();
+    setSens('retour');
     setOuvert(false);
     if (!photo) return;
     copie.garder(null);
@@ -165,15 +170,15 @@ export default function DevoirFichier() {
                     <Text className="font-demi text-base text-lettre">{t('app.appel.reglages')}</Text>
                   </Appui>
                 ) : null}
-                {depot && ouvert ? <ChoisirCopie occupe={choix.occupe} onChoisir={choisir} onAnnuler={renoncer} /> : null}
-                {depot && photo && !ouvert ? <RelirePhoto photo={photo} occupe={choix.occupe} raison={raison} onEnvoyer={() => partir(photo)} onReprendre={() => choisir(photo.source)} onAnnuler={renoncer} /> : null}
+                {depot && ouvert ? <Passage key="choix" sens={sens}><ChoisirCopie occupe={choix.occupe} onChoisir={choisir} onAnnuler={renoncer} /></Passage> : null}
+                {depot && photo && !ouvert ? <Passage key="photo" sens={sens}><RelirePhoto photo={photo} occupe={choix.occupe} raison={raison} onEnvoyer={() => partir(photo)} onReprendre={() => choisir(photo.source)} onAnnuler={renoncer} /></Passage> : null}
                 {boutons && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} raison={raison} /> : null}
                 {boutons && attente && !copie.envoi && !raison ? (
                   <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
                 ) : null}
-                {boutons && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /> : null}
+                {boutons && (!attente || copie.envoi) ? <Passage key="rendre" sens={sens}><BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /></Passage> : null}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} recu={recu} />
               </View>
             ) : null}

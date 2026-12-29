@@ -1,5 +1,6 @@
 // Rôle : règles des copies d'un devoir (MOB-16, lot 5b) : état d'une copie (rendu, en retard, rendu papier, non rendu), saisie de la note sur 20 (virgule ou point, deux décimales), commentaire de 2 000 caractères ; une copie en une phrase.
-import { direRendu } from '../../devoir/remise';
+import { direRendu, ecartRetard } from '../../devoir/remise';
+import { jourEtHeure } from '../../quand';
 
 export const COMMENTAIRE_MAX = 2000;
 
@@ -56,13 +57,27 @@ export const lireNote = (saisie) => {
 /** Note écrite à la française pour la saisie et la liste : 12,5. */
 export const noteEcrite = (note, langue = 'fr') => (note == null ? '' : String(note).replace('.', String(langue).startsWith('en') ? '.' : ','));
 
+const direNote = (note, t, langue) => (note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, langue) }) : null);
+
+/** À côté de la pastille, qui dit déjà l'état : « 16 janv., 11 h, 12 heures de retard, 15,5 / 20 » ; vide pour « Non rendu ». */
+export const detailCopie = (copie, limite, t, langue) => {
+  const { rendu } = copie;
+  const etat = etatCopie(copie);
+  const fichier = etat === 'rendu' || etat === 'retard';
+  const ecart = etat === 'retard' ? ecartRetard(limite, rendu.rendu_le) : null;
+  return [
+    fichier && rendu?.rendu_le ? jourEtHeure(rendu.rendu_le, langue) : null,
+    ecart ? t('app.devoirsEnseignant.deRetard', { duree: t(`app.remise.${ecart.cle}`, { count: ecart.count }) }) : null,
+    direNote(rendu?.note, t, langue),
+  ].filter(Boolean).join(', ');
+};
+
 /** « Rendu le 10 janv., 9 h, à temps, 15,5 / 20 » ; « Non rendu, Aucun fichier ». `limite` : celle de cet étudiant. */
 export const direCopie = (copie, limite, t, langue) => {
   const etat = etatCopie(copie);
-  const note = copie.rendu?.note;
   return [
     copie.rendu?.rendu_le && etat !== 'nonRendu' ? direRendu(copie.rendu, limite, t, langue) : t(`app.devoirsEnseignant.etats.${etat}`),
     copie.fichier ? null : t('app.devoirsEnseignant.sansFichier'),
-    note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, langue) }) : null,
+    direNote(copie.rendu?.note, t, langue),
   ].filter(Boolean).join(', ');
 };
