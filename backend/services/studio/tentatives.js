@@ -1,11 +1,13 @@
-import sequelize from "../../config/db.js";
+import { enTransaction } from "../../models/acces.js";
 import { MediaQuiz, SessionQuiz, TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aRole } from "../habilitations/roles.js";
 import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
-import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
+import { corriger } from "../../../shared/quiz/studio/correction.js";
 import { estExpiree, questionsDeLaSession, rendreCopie } from "./copies.js";
+import { lectureDeLaCopie, ligneDHistorique, passationFinie, quizFerme, resultatDeLaCopie, retourQuestion } from "./corrige.js";
+import { avecCopieVerrouillee, echeanceDe, exigerOuvert } from "./fermeture.js";
 import { estQuestionnaire, exigerQuestionnairesOuverts, refuserCopieNotee } from "./natureQuestionnaire.js";
 
 /**
@@ -13,6 +15,7 @@ import { estQuestionnaire, exigerQuestionnairesOuverts, refuserCopieNotee } from
  * navigation libre avec marques « à revoir », temps total, vue d'ensemble avant de rendre.
  * Chaque réponse est enregistrée aussitôt (une coupure ne perd rien) ; le temps est tenu par le
  * serveur, jamais par le navigateur. L'enseignant passe son propre quiz en aperçu (session d'essai).
+ * Ce que l'étudiant lit de sa copie rendue se décide dans corrige.js, la fin du quiz dans fermeture.js.
  */
 
 const REPONSE_MAX_OCTETS = 12000;
@@ -27,22 +30,26 @@ const sessionParCode = async (code) => {
     return session;
 };
 
-/** L'utilisateur peut-il passer cette session ? Lève une erreur explicite sinon. */
-const verifierAcces = async (user, session, { pourCommencer = false } = {}) => {
+const estDeSaClasse = async (user, session) => (await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe);
+
+/** L'utilisateur peut-il lire l'accueil de ce quiz ? Lève une erreur explicite sinon. */
+const verifierAcces = async (user, session) => {
     if (session.essai) {
         if (session.id_user !== user?.id_user) throw new ErreurMetier("Aucun quiz ne porte ce code", 404);
         return;
     }
     if (!aRole(user, "etudiant")) throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
-    if (session.id_groupe && !(await groupesDeLEtudiant(user.id_user)).includes(session.id_groupe)) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
-    if (!pourCommencer) return;
-    const t = maintenant();
-    if (session.statut !== "ouverte") throw new ErreurMetier("Ce quiz est fermé", 409, "QUIZ_FERME");
-    if (session.ouverture && new Date(session.ouverture) > t) throw new ErreurMetier("Ce quiz n'est pas encore ouvert", 409, "QUIZ_PAS_OUVERT");
-    if (session.fermeture && new Date(session.fermeture) <= t) throw new ErreurMetier("Ce quiz est fermé", 409, "QUIZ_FERME");
+    if (session.id_groupe && !(await estDeSaClasse(user, session))) throw new ErreurMetier("Ce quiz est réservé à une autre classe", 403, "QUIZ_AUTRE_CLASSE");
 };
 
 const mesCopies = (user, session, transaction) => TentativeQuiz.findAll({ where: { id_session: session.id_session, id_user: user.id_user }, order: [["numero", "ASC"]], transaction });
+
+/** Tant que le prof n'a pas fini de la saisir, la copie d'un élève sans appareil reste au prof (EP-18). */
+const saisieParLeProf = (copie) => copie.origine === "enseignant" && copie.statut === "en_cours";
+
+const refuserCopieDuProf = (copie) => {
+    if (copie && saisieParLeProf(copie)) throw new ErreurMetier("Votre enseignant saisit votre copie. Vous n'avez rien à envoyer.", 409, "COPIE_SAISIE");
+};
 
 const restantes = (session, copies) => (session.reglages.tentatives_max ? Math.max(0, session.reglages.tentatives_max - copies.length) : null);
 
@@ -62,8 +69,8 @@ const resumeSession = (session, copies) => ({
     tentatives_restantes: restantes(session, copies),
     ouverture: session.ouverture,
     fermeture: session.fermeture,
-    ouverte: session.statut === "ouverte" && (!session.ouverture || new Date(session.ouverture) <= maintenant()) && (!session.fermeture || new Date(session.fermeture) > maintenant()),
-    en_cours: copies.find((c) => c.statut === "en_cours")?.id_tentative ?? null,
+    ouverte: !quizFerme(session, maintenant()) && (!session.ouverture || new Date(session.ouverture) <= maintenant()),
+    en_cours: copies.find((c) => c.statut === "en_cours" && !saisieParLeProf(c))?.id_tentative ?? null,
 });
 
 /** Écran d'accueil d'un quiz rejoint par son code : consignes, temps, tentatives restantes. */
@@ -80,73 +87,79 @@ export const rejoindre = async (user, code) => {
     return resumeSession(session, await mesCopies(user, session));
 };
 
+/** Demande de l'étudiant qui commence : le code du quiz, ou rien. */
+const lireCode = (brut) => {
+    const corps = brut ?? {};
+    if (typeof corps !== "object" || Array.isArray(corps)) throw new ErreurMetier("Demande illisible", 400);
+    if (Object.keys(corps).some((cle) => cle !== "code")) throw new ErreurMetier("La demande contient un champ inconnu", 400);
+    if (corps.code === undefined) return null;
+    if (typeof corps.code !== "string" || !/^[A-Za-z0-9]{4,8}$/.test(corps.code)) throw new ErreurMetier("Code invalide", 400, "CODE_INVALIDE");
+    return corps.code.toUpperCase();
+};
+
+/**
+ * Le quiz que cette personne peut commencer : l'aperçu de son propre quiz, un quiz de sa classe, ou un
+ * quiz sans classe avec son code (inutile si elle y a déjà une copie). Tout autre cas, quiz absent
+ * compris, reçoit le même refus.
+ */
+const sessionACommencer = async (user, idSession, code) => {
+    const session = await SessionQuiz.findByPk(Number(idSession) || 0);
+    if (session?.essai && session.id_user === user?.id_user) return session;
+    if (!aRole(user, "etudiant")) throw new ErreurMetier("Ce quiz est réservé aux étudiants", 403);
+    const introuvable = () => new ErreurMetier("Quiz introuvable. Entrez son code pour le rejoindre.", 404);
+    if (!session || session.essai || (code !== null && code !== session.code)) throw introuvable();
+    if (session.id_groupe ? await estDeSaClasse(user, session) : code !== null || (await mesCopies(user, session)).length > 0) return session;
+    throw introuvable();
+};
+
 /**
  * Commence une tentative, ou reprend celle qui est en cours (même ordre, mêmes réponses). Les débuts
  * d'une même session passent l'un après l'autre (verrou sur sa ligne) : des requêtes simultanées ne
- * créent ni deux copies en cours ni plus de tentatives que tentatives_max.
+ * créent ni deux copies en cours ni plus de tentatives que tentatives_max, ni une copie sur un quiz
+ * que le prof vient de fermer.
  */
-export const commencer = async (user, idSession) => {
-    const trouvee = await SessionQuiz.findByPk(Number(idSession) || 0);
-    if (!trouvee) throw new ErreurMetier("Quiz introuvable", 404);
+export const commencer = async (user, idSession, corps) => {
+    const trouvee = await sessionACommencer(user, idSession, lireCode(corps));
     refuserCopieNotee(trouvee);
     if (trouvee.mode === "direct") throw new ErreurMetier("Ce quiz se joue en direct : rejoignez-le avec son code", 409, "QUIZ_EN_DIRECT");
-    await verifierAcces(user, trouvee, { pourCommencer: true });
-    return sequelize.transaction(async (transaction) => {
+    return enTransaction(async (transaction) => {
         const session = await SessionQuiz.findByPk(trouvee.id_session, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!session) throw new ErreurMetier("Quiz introuvable", 404);
         let copies = await mesCopies(user, session, transaction);
         const enCours = copies.find((c) => c.statut === "en_cours");
-        if (enCours && !estExpiree(enCours)) return { id_tentative: enCours.id_tentative, reprise: true };
+        refuserCopieDuProf(enCours);
+        const debut = maintenant();
+        if (!session.essai) exigerOuvert(session, debut);
+        if (enCours && !estExpiree(enCours, debut)) return { id_tentative: enCours.id_tentative, reprise: true };
         if (enCours) {
-            await rendreCopie(session, enCours, maintenant(), { transaction });
+            await rendreCopie(session, enCours, debut, { transaction });
             copies = await mesCopies(user, session, transaction);
         }
         if (restantes(session, copies) === 0) throw new ErreurMetier("Vous avez utilisé toutes vos tentatives", 409, "TENTATIVES_EPUISEES");
-        const debut = maintenant();
-        const finDuTemps = session.reglages.duree_min ? new Date(debut.getTime() + session.reglages.duree_min * 60000) : null;
-        const fermeture = session.fermeture ? new Date(session.fermeture) : null;
-        const echeance = finDuTemps && fermeture ? new Date(Math.min(finDuTemps, fermeture)) : finDuTemps ?? fermeture;
         const ids = session.questions.map((q) => q.id_question);
         const ordre = {
             questions: session.reglages.melanger_questions ? melanger(ids) : ids,
             options: Object.fromEntries(session.questions.map((q) => [q.id_question, tirerOrdre(q, { melangerOptions: session.reglages.melanger_options })])),
         };
         const tentative = await TentativeQuiz.create(
-            { id_session: session.id_session, id_user: user.id_user, numero: copies.length + 1, debut, echeance, ordre, reponses: {}, marquees: [], verrouillees: [] },
+            { id_session: session.id_session, id_user: user.id_user, numero: copies.length + 1, debut, echeance: echeanceDe(session, debut), ordre, reponses: {}, marquees: [], verrouillees: [] },
             { transaction }
         );
         return { id_tentative: tentative.id_tentative, reprise: false };
     });
 };
 
-const tentativeDe = async (user, id, options = {}) => {
-    const tentative = await TentativeQuiz.findOne({ where: { id_tentative: Number(id) || 0, id_user: user?.id_user ?? 0 }, include: [{ model: SessionQuiz, as: "session" }], ...options });
+/** La copie de cette personne, avec son quiz. Celle que le prof est en train de saisir lui est refusée. */
+const tentativeDe = async (user, id) => {
+    const tentative = await TentativeQuiz.findOne({ where: { id_tentative: Number(id) || 0, id_user: user?.id_user ?? 0 }, include: [{ model: SessionQuiz, as: "session" }] });
     if (!tentative) throw new ErreurMetier("Tentative introuvable", 404);
     refuserCopieNotee(tentative.session);
+    refuserCopieDuProf(tentative);
     return tentative;
 };
 
-/** Correction d'une question à montrer : points, statut, bonne réponse, explication. */
-const retour = (question, correction) => ({ ...correction, bonne_reponse: bonneReponse(question), explication: question.explication ?? null });
-
-const resultat = (session, tentative, copies) => {
-    const mode = session.reglages.correction;
-    if (mode === "jamais") return { mode };
-    const score = { mode, points: tentative.points, max: tentative.max, pourcentage: tentative.pourcentage, complet: tentative.complet, reussi: tentative.complet ? tentative.pourcentage >= session.reglages.seuil_reussite : null };
-    if (mode === "score") return score;
-    // Corrigé détaillé ; les bonnes réponses attendent la dernière tentative (ou la fermeture),
-    // pour qu'une nouvelle tentative ne soit pas un simple recopiage
-    const reponsesVisibles = mode === "immediate" || session.statut === "fermee" || restantes(session, copies) === 0;
-    const questions = questionsDeLaSession(session);
-    return {
-        ...score,
-        reponses_visibles: reponsesVisibles,
-        detail: tentative.ordre.questions.map((id) => {
-            const q = questions.get(id);
-            const c = tentative.corrections?.[id] ?? null;
-            return q ? { id_question: id, ...(reponsesVisibles ? retour(q, c) : c), commentaire: c?.commentaire ?? null } : null;
-        }).filter(Boolean),
-    };
-};
+/** Rend la copie sous les verrous du quiz et de la copie : une réponse en cours d'enregistrement compte. */
+const rendreMaintenant = (tentative) => avecCopieVerrouillee(tentative.id_session, tentative.id_tentative, (session, copie, transaction) => rendreCopie(session, copie, maintenant(), { transaction }));
 
 /** Métadonnées des médias de la copie (texte de remplacement, durée), sans leur contenu. */
 const mediasDe = async (session, { avecTranscription = false } = {}) => {
@@ -156,32 +169,41 @@ const mediasDe = async (session, { avecTranscription = false } = {}) => {
     return Object.fromEntries(medias.map((m) => [m.id_media, { type: m.type, type_mime: m.type_mime, description: m.description, duree: m.duree, ...(avecTranscription && m.transcription?.texte ? { transcription: m.transcription.texte } : {}) }]));
 };
 
-/** La copie telle que le joueur l'affiche ; une copie dont le temps est écoulé est rendue d'office. */
+/**
+ * La copie telle que le joueur l'affiche ; une copie dont le temps est écoulé est rendue d'office.
+ * Une copie rendue ne redonne ses questions, réponses et médias que si son corrigé est ouvert.
+ */
 export const vueTentative = async (user, id) => {
     let tentative = await tentativeDe(user, id);
+    if (tentative.statut === "en_cours" && (estExpiree(tentative) || passationFinie(tentative.session))) {
+        await rendreMaintenant(tentative);
+        tentative = await tentativeDe(user, id);
+    }
     const session = tentative.session;
-    if (tentative.statut === "en_cours" && (estExpiree(tentative) || (session.statut === "fermee" && !session.essai))) tentative = await rendreCopie(session, tentative);
-    const questions = questionsDeLaSession(session);
     const rendue = tentative.statut === "rendue";
-    const immediate = session.reglages.correction === "immediate";
-    const copies = await mesCopies(user, session);
-    return {
+    const vue = {
         id_tentative: tentative.id_tentative,
         numero: tentative.numero,
         statut: tentative.statut,
-        session: resumeSession(session, copies),
+        session: resumeSession(session, await mesCopies(user, session)),
         debut: tentative.debut,
         echeance: tentative.echeance,
         maintenant: maintenant(),
         position: tentative.position,
+        resultat: rendue ? resultatDeLaCopie(session, tentative, maintenant()) : null,
+    };
+    if (rendue && !vue.resultat.corrige_ouvert) return { ...vue, questions: [], medias: {}, reponses: {}, marquees: [], verrouillees: [], retours: {} };
+    const questions = questionsDeLaSession(session);
+    const immediate = session.reglages.correction === "immediate";
+    return {
+        ...vue,
         questions: tentative.ordre.questions.map((idq) => (questions.get(idq) ? vueEtudiant(questions.get(idq), tentative.ordre.options[idq]) : null)).filter(Boolean),
         medias: await mediasDe(session, { avecTranscription: rendue }),
         reponses: tentative.reponses,
         marquees: tentative.marquees,
         verrouillees: tentative.verrouillees,
         // Entraînement : la correction de chaque question validée reste visible
-        retours: immediate && !rendue ? Object.fromEntries(tentative.verrouillees.map((idq) => [idq, retour(questions.get(idq), corriger(questions.get(idq), tentative.reponses[idq], { partiel: session.reglages.notation_partielle }))])) : {},
-        resultat: rendue ? resultat(session, tentative, copies) : null,
+        retours: immediate && !rendue ? Object.fromEntries(tentative.verrouillees.map((idq) => [idq, retourQuestion(questions.get(idq), corriger(questions.get(idq), tentative.reponses[idq], { partiel: session.reglages.notation_partielle }))])) : {},
     };
 };
 
@@ -211,11 +233,10 @@ const verifierForme = (question, reponse) => {
  */
 export const enregistrerReponse = async (user, id, idQuestion, { reponse, marquee, valider = false } = {}) => {
     const idq = Number(idQuestion);
-    const sortie = await sequelize.transaction(async (transaction) => {
-        const tentative = await tentativeDe(user, id, { transaction, lock: transaction.LOCK.UPDATE });
-        const session = tentative.session;
+    const { id_session, id_tentative } = await tentativeDe(user, id);
+    const sortie = await avecCopieVerrouillee(id_session, id_tentative, async (session, tentative, transaction) => {
         if (tentative.statut !== "en_cours") throw new ErreurMetier("Cette copie est déjà rendue", 409, "COPIE_RENDUE");
-        if (estExpiree(tentative)) return { expiree: true };
+        if (estExpiree(tentative) || passationFinie(session)) return { expiree: true };
         const index = tentative.ordre.questions.indexOf(idq);
         const question = questionsDeLaSession(session).get(idq);
         if (index < 0 || !question) throw new ErreurMetier("Question introuvable dans cette copie", 404);
@@ -236,10 +257,11 @@ export const enregistrerReponse = async (user, id, idQuestion, { reponse, marque
         if (verrouiller) maj.verrouillees = [...tentative.verrouillees, idq];
         if (lineaire) maj.position = Math.max(tentative.position, index + (verrouiller ? 1 : 0));
         await tentative.update(maj, { transaction });
-        const retourQuestion = verrouiller && session.reglages.correction === "immediate" ? retour(question, corriger(question, tentative.reponses[idq], { partiel: session.reglages.notation_partielle })) : null;
-        return { enregistre: true, marquees: tentative.marquees, position: tentative.position, retour: retourQuestion };
+        const correction = verrouiller && session.reglages.correction === "immediate" ? retourQuestion(question, corriger(question, tentative.reponses[idq], { partiel: session.reglages.notation_partielle })) : null;
+        // `echeance` : le prof a pu changer la date de fermeture depuis le début de la copie
+        return { enregistre: true, marquees: tentative.marquees, position: tentative.position, echeance: tentative.echeance, retour: correction };
     });
-    // Temps écoulé : la copie est rendue avec ce qui était déjà enregistré
+    // Temps écoulé ou quiz fermé : la copie est rendue avec ce qui était déjà enregistré
     if (sortie.expiree) {
         await vueTentative(user, id);
         throw new ErreurMetier("Le temps est écoulé : votre copie a été rendue", 409, "TEMPS_ECOULE");
@@ -249,15 +271,15 @@ export const enregistrerReponse = async (user, id, idQuestion, { reponse, marque
 
 export const rendre = async (user, id) => {
     const tentative = await tentativeDe(user, id);
-    if (tentative.statut === "en_cours") await rendreCopie(tentative.session, tentative);
+    if (tentative.statut === "en_cours") await rendreMaintenant(tentative);
     return vueTentative(user, id);
 };
 
 /** Historique de l'étudiant : ses copies, avec le score quand le mode de correction le permet. */
 export const mesTentatives = async (user) => {
-    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code", "nature"], where: { nature: "quiz" }, required: true }], order: [["createdAt", "DESC"]], limit: 100 });
+    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code", "nature", "statut", "fermeture"], where: { nature: "quiz" }, required: true }], order: [["createdAt", "DESC"]], limit: 100 });
     return copies
-        .filter((c) => !c.session.essai)
+        .filter((c) => !c.session.essai && !saisieParLeProf(c))
         .map((c) => ({
             id_tentative: c.id_tentative,
             id_session: c.id_session,
@@ -267,14 +289,15 @@ export const mesTentatives = async (user) => {
             statut: c.statut,
             debut: c.debut,
             rendue_le: c.rendue_le,
-            ...(c.statut === "rendue" && c.session.reglages.correction !== "jamais" ? { pourcentage: c.pourcentage, complet: c.complet, reussi: c.complet ? c.pourcentage >= c.session.reglages.seuil_reussite : null } : {}),
+            ...ligneDHistorique(c.session, c),
         }));
 };
 
-/** Contenu d'un média, pour l'auteur d'une copie dont une question l'utilise. */
+/** Contenu d'un média, pour l'auteur d'une copie dont une question l'utilise et se lit encore. */
 export const mediaDeTentative = async (user, idTentative, idMedia) => {
     const tentative = await tentativeDe(user, idTentative);
     const id = Number(idMedia);
+    if (tentative.statut === "rendue" && lectureDeLaCopie(tentative.session) !== "corrige") throw new ErreurMetier("Média introuvable", 404);
     if (!tentative.session.questions.some((q) => q.id_media === id)) throw new ErreurMetier("Média introuvable", 404);
     const media = await MediaQuiz.findByPk(id);
     if (!media) throw new ErreurMetier("Média introuvable", 404);

@@ -12,11 +12,12 @@ import { ErreurMetier } from "../planning/enseignements.js";
 import { mesClasses } from "../planning/mesClasses.js";
 import { jourEcole } from "../stages/conservation.js";
 import { lireChangement, lireFiltre, lireOuverture } from "./entreesQuestionnaire.js";
+import { modifierSession } from "./fermeture.js";
 import { estQuestionnaire, exigerQuestionnairesOuverts, questionnairesActifs, refuserPassageAnonyme, rejouerSautsEtSuites } from "./natureQuestionnaire.js";
 import { prevenirLaClasse } from "./notificationsQuestionnaire.js";
 import { questionnaireDe } from "./questionnaires.js";
 import { lireReglages, lireTitre } from "./reglages.js";
-import { creerAvecCode, copieQuestion, copieSection, listerSessions, modifierSession, ouvrirSession, sessionDe, vueSession } from "./sessions.js";
+import { creerAvecCode, copieQuestion, copieSection, listerSessions, ouvrirSession, sessionDe, vueSession } from "./sessions.js";
 
 /** Un questionnaire reçoit-il encore des réponses ? */
 export const estOuvert = (session, maintenant = new Date()) => session.statut === "ouverte" && Boolean(session.fermeture) && new Date(session.fermeture) > maintenant;

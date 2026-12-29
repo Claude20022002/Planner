@@ -8,7 +8,7 @@ import { mesClasses } from "../planning/mesClasses.js";
 import { champCsv } from "../planning/suivi.js";
 import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
 import { lireReglages, lireTitre } from "./reglages.js";
-import { noterQuestionAMain, rendreCopiesExpirees, rendreToutesLesCopies } from "./copies.js";
+import { noterQuestionAMain, rendreCopiesExpirees } from "./copies.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
 import { refuserSiParticipations } from "./participations.js";
 import { compteursDirects, estDirect, resultatsDirect } from "./resultatsDirect.js";
@@ -178,23 +178,6 @@ export const listerSessions = async (user, { id_questionnaire } = {}) => {
         compteursDirects(sessions.filter(estDirect)),
     ]);
     return sessions.map((s) => vueSession(s, directs.get(s.id_session) ?? compteursDe(copies.filter((c) => c.id_session === s.id_session))));
-};
-
-/** Fermer rend d'office les copies en cours ; rouvrir est possible tant que la date le permet. */
-export const modifierSession = async (user, id, { statut, fermeture } = {}) => {
-    const session = await sessionDe(user, id);
-    const maj = {};
-    if (fermeture !== undefined) {
-        maj.fermeture = lireDate(fermeture, "Fermeture");
-        if (maj.fermeture && maj.fermeture <= new Date()) throw new ErreurMetier("La fermeture doit être dans le futur", 400);
-    }
-    if (statut !== undefined) {
-        if (!["ouverte", "fermee"].includes(statut)) throw new ErreurMetier("Statut : ouverte ou fermee", 400);
-        maj.statut = statut;
-    }
-    await session.update(maj);
-    if (session.statut === "fermee") await rendreToutesLesCopies(session);
-    return vueSession(session);
 };
 
 export const supprimerSession = async (user, id) => {

@@ -83,7 +83,8 @@ export const studioAPI = {
 export const passationAPI = {
   rejoindre: (code) => request('/passations/rejoindre', { method: 'POST', body: { code } }),
   mesTentatives: () => request('/passations/mes-tentatives'),
-  commencer: (idSession) => request(`/passations/sessions/${idSession}/tentatives`, { method: 'POST' }),
+  // `code` : exigé pour commencer un quiz sans classe, inutile pour y revenir
+  commencer: (idSession, code) => request(`/passations/sessions/${idSession}/tentatives`, { method: 'POST', body: code ? { code } : {} }),
   tentative: (id) => request(`/passations/tentatives/${id}`),
   repondre: (id, idQuestion, data) => request(`/passations/tentatives/${id}/reponses/${idQuestion}`, { method: 'PUT', body: data }),
   rendre: (id) => request(`/passations/tentatives/${id}/rendre`, { method: 'POST' }),

@@ -52,7 +52,7 @@ const ouvrir = async (idQuiz, corps = {}) => {
 
 const commencer = async (client, session) => {
     expect((await client.send("post", "/api/passations/rejoindre", { code: session.code })).status).toBe(200);
-    const res = await client.send("post", `/api/passations/sessions/${session.id_session}/tentatives`);
+    const res = await client.send("post", `/api/passations/sessions/${session.id_session}/tentatives`, { code: session.code });
     expect(res.status).toBe(201);
     return (await client.get(`/api/passations/tentatives/${res.body.id_tentative}`)).body;
 };
@@ -158,7 +158,7 @@ describe("Passation", () => {
 
         const rendue = (await e.send("post", `/api/passations/tentatives/${copie.id_tentative}/rendre`)).body;
         // 1 + 1 (moitié du choix multiple, notation partielle) + 1 + 1, la réponse rédigée attend l'enseignant
-        expect(rendue.resultat).toMatchObject({ mode: "fin", points: 4, max: 7, complet: false, reussi: null, reponses_visibles: true });
+        expect(rendue.resultat).toMatchObject({ mode: "fin", points: 4, max: 7, complet: false, reussi: null, corrige_ouvert: false });
         expect((await repondre(e, copie, "Port de SSH ?", "o1")).status).toBe(409);
         expect((await e.send("post", `/api/passations/sessions/${session.id_session}/tentatives`)).body.code).toBe("TENTATIVES_EPUISEES");
 
@@ -185,7 +185,7 @@ describe("Passation", () => {
         const quiz = await creerQuiz({ tentatives_max: 1 });
         const session = await ouvrir(quiz.id_questionnaire);
         expect((await e2.send("post", "/api/passations/rejoindre", { code: session.code })).status).toBe(200);
-        const reponses = await Promise.all(Array.from({ length: 5 }, () => e2.send("post", `/api/passations/sessions/${session.id_session}/tentatives`)));
+        const reponses = await Promise.all(Array.from({ length: 5 }, () => e2.send("post", `/api/passations/sessions/${session.id_session}/tentatives`, { code: session.code })));
         expect(reponses.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
         expect(reponses.filter((r) => !r.body.reprise)).toHaveLength(1);
         expect(new Set(reponses.map((r) => r.body.id_tentative)).size).toBe(1);

@@ -84,7 +84,8 @@ export default function Quiz() {
         navigate(`/quiz/direct/${s.id_session}`, { replace: Boolean(codeLien) });
         return;
       }
-      setSession(s);
+      // Le code qui a trouvé ce quiz : le champ peut changer avant « Commencer »
+      setSession({ ...s, code: String(valeur).toUpperCase().replace(/[^A-Z0-9]/g, '') });
     } catch (err) {
       setSession(null);
       if (err.status !== 404) {
@@ -111,7 +112,7 @@ export default function Quiz() {
   const commencer = async () => {
     setEnvoi(true);
     try {
-      const r = await passationAPI.commencer(session.id_session);
+      const r = await passationAPI.commencer(session.id_session, session.code);
       navigate(`/quiz/tentative/${r.id_tentative}`);
     } catch (err) {
       setErreur(err.message);
