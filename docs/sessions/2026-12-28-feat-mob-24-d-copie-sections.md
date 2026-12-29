@@ -32,11 +32,12 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 
 **29 déc., avec la réponse 11**, avant de réunir `main` : 56 tests du serveur sur 56 (copie, architecture, routes déclarées), dont un par cas de la question 11 ; tout le site sans navigateur, 642 sur 642 ; 61 du téléphone sur 61 (copie, sections, supports, textes). ESLint : 0 erreur sur `backend` et `frontend/src`. `verifier-neutre` : vert.
 
+**29 déc., `main` (7d37e6733, #744 comprise) réunie**, sans conflit : les mêmes 56 tests du serveur ; tout le site sans navigateur, 642 sur 642 ; tout le téléphone, 2008 sur 2008 ; ESLint, 0 erreur sur `backend`, `frontend/src` et `mobile/src` ; `verifier-neutre` vert.
+
 ## Non vérifié
 
 - `backend/tests/integration/copieSections.test.js` (7 tests sur la base, dont celui de la question 11) : écrits, jamais joués. Aucune base ouverte ici ; la CI les joue.
 - Parcours `espaceCours` : étape de la copie écrite, jamais jouée. La CI la joue.
-- Suites entières du site et du téléphone : la CI.
 - Écran réel : 320 px, texte à 200 %, sombre, VoiceOver, TalkBack.
 - Arabe : l'espace d'une classe n'existe qu'en français et en anglais, comme avant.
 
@@ -49,19 +50,19 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lot B → #740, fusionnée ; lot C → #744 ; copie → codée, réponse 11 comprise, à relire ; PR après #744 (lot C).
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lot B → #740, fusionnée ; lot C → #744, fusionnée ; copie → codée, réponse 11 comprise, à relire.
 - Trois jonctions `node_modules` dans le dossier de travail : backend et frontend vers `uix-03-vague-2`, mobile vers `mob-03-image-lancement-court`. Les enlever seules, en premier. Ne rien installer au travers.
 - `mobile/src/enseignant/devoirs/textes.js` est aussi modifié par COU-17 : le second des deux à partir réunit `main`.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture, puis réunion de `main` et PR, après la fusion du lot C (#744).
+1. Relecture, puis envoi et PR par la coordination.
 2. Corriger ce que la CI refuserait.
 3. Recette sur le site et sur un appareil.
 
 ## Commandes pour le chef de projet
 
-Rien à lancer maintenant : la coordination relit, puis pousse après la fusion de #744.
+Rien à lancer maintenant : la coordination relit, puis pousse.
 
 ```powershell
 git -C "..\travaux-planner\mob-24-b-titre" push -u origin feat/mob-24-d-copie-sections
@@ -76,7 +77,8 @@ Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md
 l'avenant du 28 déc. de docs/conception/application/mob-24-page-du-cours.md et cette fiche
 (docs/sessions/2026-12-28-feat-mob-24-d-copie-sections.md).
 Fait : copie des sections (serveur, site, téléphone), réponse 11 comprise, et mot « Section », testés sans base.
-Reste : réunir main après la fusion de #744 ; les corrections de relecture et de CI ; la recette.
+main (7d37e6733) réunie le 29 déc.
+Reste : les corrections de relecture et de CI ; la recette.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; tests un processus à la fois, avec le verrou ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
