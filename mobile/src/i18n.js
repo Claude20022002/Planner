@@ -695,6 +695,7 @@ const fr = {
       restant_other: 'Temps restant : {{count}} secondes',
       valider: 'Valider',
       envoyee: 'Réponse envoyée. Regardez l’écran de la classe.',
+      tempsEcoule: 'Temps écoulé. La correction arrive.',
       resultat: {
         juste: 'Bonne réponse',
         partiel: 'En partie juste',
@@ -1466,6 +1467,7 @@ const en = {
       restant_other: 'Time left: {{count}} seconds',
       valider: 'Submit',
       envoyee: 'Answer sent. Look at the class screen.',
+      tempsEcoule: 'Time’s up. The answer is coming.',
       resultat: {
         juste: 'Correct',
         partiel: 'Partly correct',

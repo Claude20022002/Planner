@@ -11,7 +11,7 @@ const Chiffre = ({ libelle, valeur }) => (
   </View>
 );
 
-/** `synthese` : la vue de syntheseDe (passation.js). */
+/** `synthese` : la vue de syntheseDe (passation.js). Un direct a des participants, pas de copies. */
 export default function Synthese({ synthese }) {
   const { t, i18n } = useTranslation();
   const langue = i18n.language ?? 'fr';
@@ -19,8 +19,8 @@ export default function Synthese({ synthese }) {
   return (
     <View className="gap-3">
       <View className="mx-4 flex-row flex-wrap gap-2">
-        <Chiffre libelle={t('app.quizProf.rendues')} valeur={String(session.rendues)} />
-        <Chiffre libelle={t('app.quizProf.enCoursCopies')} valeur={String(session.enCours)} />
+        <Chiffre libelle={t(session.direct ? 'app.quizProf.participants' : 'app.quizProf.rendues')} valeur={String(session.rendues)} />
+        {session.direct ? null : <Chiffre libelle={t('app.quizProf.enCoursCopies')} valeur={String(session.enCours)} />}
         <Chiffre libelle={t('app.quizProf.moyenne')} valeur={pourcent(st.moyenne, langue)} />
         <Chiffre libelle={t('app.quizProf.reussite')} valeur={pourcent(st.reussite, langue)} />
       </View>
@@ -29,7 +29,7 @@ export default function Synthese({ synthese }) {
           {t('app.quizProf.mediane')} : {pourcent(st.mediane, langue)} · {t('app.quizProf.ecart', { min: pourcent(st.min, langue), max: pourcent(st.max, langue) })}
         </Text>
       ) : (
-        <Text className="mx-4 font-texte text-sm text-lettre">{t('app.quizProf.aucuneCopie')}</Text>
+        <Text className="mx-4 font-texte text-sm text-lettre">{t(session.direct ? 'app.quizProf.aucunParticipant' : 'app.quizProf.aucuneCopie')}</Text>
       )}
       <Text className="mx-4 pt-2 font-demi text-sm text-lettre-attenuee" accessibilityRole="header">{t('app.quizProf.parQuestion')}</Text>
       {questions.map((q) => (
@@ -44,7 +44,7 @@ export default function Synthese({ synthese }) {
           {q.aCorriger ? <Text className="font-texte text-sm text-lettre-attenuee">{t('app.quizProf.aCorriger', { n: q.aCorriger })}</Text> : null}
         </View>
       ))}
-      <Text className="mx-4 pb-4 font-texte text-sm text-lettre-attenuee">{t('app.quizProf.surSite')}</Text>
+      {session.direct ? <View className="h-4" /> : <Text className="mx-4 pb-4 font-texte text-sm text-lettre-attenuee">{t('app.quizProf.surSite')}</Text>}
     </View>
   );
 }
