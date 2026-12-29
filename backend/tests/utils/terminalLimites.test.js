@@ -41,16 +41,21 @@ describe("Recherche à coût borné", () => {
         const motifs = [
             "ERROR", "^INFO", "ready$", "^$", "a.c", "a*b", "ab+c?", "(ab|cd)+e", "a|", "[a-c]+[^x]", "[]a]", "[^]", "[-a]", "[\\d.-]+",
             "\\d{2,3}", "a{2}", "a{2,}", "a{,2}", "a{", "}", "]", "\\bin\\b", "\\Bx", "\\w+@\\w+", "\\s", "(?:a|b){3}", "(?<n>a)b", "x*?y",
-            "\\.txt$", "\\|", "\\x41", "\\u0041", "(a*)*b", "(^a|b$)", "((a+)+)+$", "a.*b.*c",
+            "\\.txt$", "\\|", "\\x41", "\\u0041", "(^a|b$)", "a.*b.*c",
         ];
         const textes = ["", "a", "abc", "aabbcc", "INFO ready", "ERROR in x", "abcde", "a{,2}", "a{", "x]}", "12.5-7", "ana@ecole", "Ab", "notes.txt", "a|b", "aaaa", "xy", "ABC", "[]"];
         const ecarts = [];
+        const comparer = (motif, insensible, reference) => {
+            for (const texte of textes) if (trouve(motif, texte, insensible) !== reference.test(texte)) ecarts.push([motif, insensible, texte]);
+        };
         for (const motif of motifs) {
-            for (const insensible of [false, true]) {
-                const reference = new RegExp(motif, insensible ? "i" : "");
-                for (const texte of textes) if (trouve(motif, texte, insensible) !== reference.test(texte)) ecarts.push([motif, insensible, texte]);
-            }
+            for (const insensible of [false, true]) comparer(motif, insensible, new RegExp(motif, insensible ? "i" : ""));
         }
+        // Répétitions imbriquées : comparées à une écriture équivalente, que JavaScript lit en temps court
+        comparer("(a*)*b", false, /a*b/);
+        comparer("(a*)*b", true, /a*b/i);
+        comparer("((a+)+)+$", false, /a+$/);
+        comparer("((a+)+)+$", true, /a+$/i);
         expect(ecarts).toEqual([]);
     });
 
