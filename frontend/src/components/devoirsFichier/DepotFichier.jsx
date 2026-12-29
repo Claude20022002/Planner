@@ -1,6 +1,6 @@
 /**
  * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
- * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
+ * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `bloque` : clé du texte qui dit pourquoi la copie ne se remplace plus. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,8 +40,8 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
       onFini?.();
     } catch (e) {
       if (!e?.arrete) setErreur(cleErreurDepot(e?.status, e?.code));
-      // Fermé pendant l'envoi : la page relue montre pourquoi
-      if (e?.code === 'DEPOT_FERME') onFini?.();
+      // Fermé, ou copie traitée pendant l'envoi : la page relue montre pourquoi
+      if (e?.status === 409) onFini?.();
     } finally {
       setProgres(null);
       setCoupe(null);
@@ -61,7 +61,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
         </Typography>
       )}
       {bloque ? (
-        <Typography role="status">{t('devoirsFichier.dejaNotee')}</Typography>
+        <Typography role="status">{t(`devoirsFichier.${bloque}`)}</Typography>
       ) : ferme ? null : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button component="label" variant={fichier ? 'outlined' : 'contained'} sx={cible}>

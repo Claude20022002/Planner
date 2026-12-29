@@ -39,6 +39,7 @@ export default {
     renduEnRetard: 'Handed in late',
     renduEnRetardLe: 'Handed in late on {{date}}',
     note: 'Handed in, grade: {{note}}/20',
+    valideSansNote: 'Handed in, approved without a grade',
   },
   cours: {
     chargement: 'Opening the course…',

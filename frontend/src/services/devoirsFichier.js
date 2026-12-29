@@ -15,6 +15,7 @@ export const devoirsFichierAPI = {
   lienCopie: (id, idUser) => request(`/devoirs/${encodeURIComponent(id)}/copies/${encodeURIComponent(idUser)}`),
   maCopie: (id) => request(`/devoirs/${encodeURIComponent(id)}/copie`),
   noter: (id, idUser, donnees) => request(`/devoirs/${encodeURIComponent(id)}/copies/${encodeURIComponent(idUser)}/note`, { method: 'PUT', body: donnees }),
+  validerCopies: (id, etudiants) => request(`/devoirs/${encodeURIComponent(id)}/copies/valider`, { method: 'POST', body: { etudiants } }),
 };
 
 const echecDe = (xhr) => {

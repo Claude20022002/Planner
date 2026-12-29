@@ -13,7 +13,7 @@ import { localeEcran } from '../../utils/dates';
 import { devoirsFichierAPI, ouvrirLien, preparerEnvoi } from '../../services/devoirsFichier';
 import { useToast } from '../../contexts/ToastContext';
 import { EtatsDevoir } from '../../components/devoirsFichier/etats';
-import { cleRegle, poidsLisible } from '../../components/devoirsFichier/phrases';
+import { cleRegle, estTraite, poidsLisible } from '../../components/devoirsFichier/phrases';
 import { useDetailDevoir } from '../../components/devoirsFichier/charger';
 import DepotFichier from '../../components/devoirsFichier/DepotFichier';
 import Copies from '../../components/devoirsFichier/Copies';
@@ -104,7 +104,8 @@ function Etudiant({ id }) {
   }
   const { devoir, enonce, copie, rendu } = donnees;
   const date = dateEcrite(devoir.date_limite, i18n.language);
-  const note = rendu?.note !== null && rendu?.note !== undefined;
+  const note = (rendu?.note ?? null) !== null;
+  const traite = estTraite(rendu);
   return (
     <Coquille retour={A_FAIRE}>
       <Typography variant="h5" component="h1">{devoir.titre}</Typography>
@@ -121,16 +122,16 @@ function Etudiant({ id }) {
       ) : (
         <Typography variant="body2">{t('devoirsFichier.aucunFichier')}</Typography>
       )}
-      {note && (
+      {traite && (
         <Box>
-          <Typography>{t('devoirsFichier.note', { note: rendu.note })}</Typography>
+          <Typography>{note ? t('devoirsFichier.note', { note: rendu.note }) : t('devoirsFichier.valideSansNote')}</Typography>
           {rendu.commentaire && <Typography sx={{ whiteSpace: 'pre-wrap' }}>{rendu.commentaire}</Typography>}
         </Box>
       )}
       <Typography variant="h6" component="h2">{t('devoirsFichier.maCopie')}</Typography>
       <DepotFichier
         existant={copie}
-        bloque={note}
+        bloque={traite && (note ? 'dejaNotee' : 'dejaValidee')}
         ferme={devoir.depot_ouvert === false}
         envoyer={(fichier, progres) => preparerEnvoi(`/devoirs/${id}/copie`, fichier, progres)}
         onFini={charger}
