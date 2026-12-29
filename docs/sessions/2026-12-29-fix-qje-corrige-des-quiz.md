@@ -13,12 +13,13 @@
 
 ## Plan
 
-[qje-corrige-des-quiz.md](../conception/jeux/qje-corrige-des-quiz.md), **pas encore validé**.
+[qje-corrige-des-quiz.md](../conception/jeux/qje-corrige-des-quiz.md), validé par le chef le 29 décembre 2026. Sa réponse a été transmise par la coordination.
 
 ## Fait
 
 - `11d097aa1` : le plan seul ; une précision au § 5 dans le dernier commit.
-- La fiche, dans son propre commit.
+- `9348f11e2` : le « validé » et les quatre réponses, inscrits dans le plan.
+- La fiche, dans ses propres commits.
 
 ## Vérifié
 
@@ -43,19 +44,17 @@
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 4 | § 3 du plan : rouvrir après la date, écran pour changer la date, quiz déjà ouverts, « Corrigé ouvert » | | au chef, par la coordination |
+| 1 à 4 | § 3 du plan : rouvrir après la date, écran pour changer la date, quiz déjà ouverts, « Corrigé ouvert » | oui, comme proposé | répondu le 29 déc. |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : plan écrit, au visa du chef.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : plan validé ; code en attente des fusions du point 1 ci-dessous.
 - `node_modules` n'est pas installé dans ce dossier.
 
 ## Reste à faire, dans l'ordre
 
-1. Plan relu par la coordination le 29 déc. : bon à présenter. Attendre la réponse du chef aux questions 1 à 4 et son « validé ».
-2. Inscrire les réponses et le « validé » dans le plan.
-3. Attendre dans `main` : #709, l'étape 1 de QJE-19 lot 2, `fix/lecture-des-notes` (`copies.js`), `fix/mob-audit-direct` et les autres branches mobiles de `enseignant/quiz`. Reprendre `main`.
-4. Coder les étapes 1 à 5 du § 10.
+1. Attendre dans `main` : #709, l'étape 1 de QJE-19 lot 2, `fix/lecture-des-notes` (`copies.js`), `fix/mob-audit-direct` et les autres branches mobiles de `enseignant/quiz`. La coordination prévient. Reprendre `main`.
+2. Coder les étapes 1 à 5 du § 10.
 
 ## Commandes pour le chef de projet
 
@@ -70,9 +69,10 @@ Présente-toi à « Coordination Cursor pour Planner ».
 Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md, AGENTS.md,
 docs/plan/README.md, docs/plan/suivi.md, le plan docs/conception/jeux/qje-corrige-des-quiz.md
 et cette fiche (docs/sessions/2026-12-29-fix-qje-corrige-des-quiz.md).
-Fait : le plan (11d097aa1). Aucun code.
-Reste : le « validé » du chef et ses réponses aux questions 1 à 4, à inscrire dans le plan ; puis reprendre main
-(avec toutes les branches du point 3 de « Reste à faire ») et coder les étapes 1 à 5 du § 10.
-Règles : pas de code avant le « validé » ; textes neutres ; un test par refus et un test de régression par
+Fait : le plan, validé par le chef le 29 déc. avec ses quatre propositions (9348f11e2). Aucun code.
+Reste : attendre le signal de la coordination (branches du point 1 de « Reste à faire » dans main), reprendre main,
+puis coder les étapes 1 à 5 du § 10.
+Questions en attente : aucune.
+Règles : pas de code hors du plan validé, ni avant ce signal ; textes neutres ; un test par refus et un test de régression par
 correction ; commits en local, sans co-auteur ; suivi.md et decisions.md non modifiés ; jamais de git push.
 ```
