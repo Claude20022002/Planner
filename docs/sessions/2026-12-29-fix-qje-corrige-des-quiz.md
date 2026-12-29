@@ -24,7 +24,7 @@
 | 3 | `356daa3fc` | site : date du corrigé, « Corrigé ouvert », fenêtre « Rouvrir le quiz » |
 | 4 | `d2e63cf91` | suivi d'un jeu : à chaque prof les étudiants de ses classes |
 
-Réunis dans la branche : `main` à `c29a33e22`, puis QJE-19 lot 2, étape 1 à `9139eeed4`. Aucun conflit, aucune migration.
+Réunis dans la branche : `main` à `c29a33e22`, puis QJE-19 lot 2, étape 1 à `9139eeed4`. Aucun conflit. Ce lot n'écrit aucune migration ; la branche porte celle de #709.
 
 ## Écarts au plan, à relire
 
@@ -38,16 +38,17 @@ Réunis dans la branche : `main` à `c29a33e22`, puis QJE-19 lot 2, étape 1 à 
 
 - Serveur, tests sans base (`tests/unit`, `tests/utils`) : 2 228 réussis, après l'étape 2.
 - Architecture et habilitations : 99 réussis, relancés après l'étape 2.
-- Site, tests ciblés : 43 réussis après l'étape 2.
+- Site, tests ciblés : 43 réussis après l'étape 2, puis 5 nouveaux demandés par la relecture (`useEpreuve.test.js`, `reponseOrdre.test.js`). Trois de ces cinq échouent avec le code d'avant, comme attendu.
+- `reponseOrdre.test.js` prend environ une minute sur ce poste quand la mémoire manque : il charge toutes les icônes de MUI, comme d'autres tests du site.
 - ESLint : 0 erreur des deux côtés. Un avertissement de plus sur le site : `studio.ar.js` dépasse 300 lignes (dictionnaire).
 - `verifier-neutre` et `verifier-sensible` : verts.
 
-**Non lancés**, faute de mémoire libre sur le poste (1,37 Go pour 1,5 Go demandés) :
+**Non lancés**, faute de mémoire libre sur le poste (0,4 à 1,4 Go pour 1,5 Go demandés) :
 
 - tous les tests MySQL, dont `quizCorrige`, `quizAcces`, `quizReperes` et `jeuxSuiviPortee`, écrits ici, et `studioQuiz`, `routes.passation`, adaptés ;
 - le parcours `studioQuiz.spec.cjs`, axe-core compris.
 
-La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'envoi après un refus n'ont pas de test et n'ont pas été vus à l'écran.
+La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'envoi après un refus sont testés, mais n'ont pas été vus à l'écran.
 
 ## Vu, non corrigé
 
@@ -71,17 +72,17 @@ La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'e
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 à 4 | § 3 du plan : rouvrir après la date, écran pour changer la date, quiz déjà ouverts, « Corrigé ouvert » | oui, comme proposé | répondu le 29 déc. |
-| 5 | Garder le bouton « Garder cet ordre » (écart 3) ? Proposition : oui | | à répondre |
+| 5 | Garder le bouton « Garder cet ordre » (écart 3) ? Proposition : oui | | posée au chef le 29 déc. ; le bouton reste en attendant |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : étapes 1 à 4 codées, à relire ; étape 5 en attente de #752.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : étapes 1 à 4 codées, relues bonnes par la coordination à `2eeb68683` ; étape 5 en attente de #752.
 - `backend\node_modules` et `frontend\node_modules` sont des jonctions vers `uix-03-vague-2` : les enlever seules, en premier, avant de retirer le dossier.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination, puis corrections.
-2. Tests MySQL et parcours dans la CI. Les étapes 1 à 4 se mettent en ligne ensemble, après #709 et l'étape 1 de QJE-19 lot 2.
+1. Réponse du chef à la question 5.
+2. Tests MySQL et parcours dans la CI. La branche porte la migration de #709 : elle part avec la mise en production de #709, pas avant. Si 1,5 Go se libère, lancer d'abord `quizCorrige`, `quizAcces` et `quizReperes`.
 3. Étape 5 (textes du téléphone), dans un commit à part, quand la coordination annonce la fusion de #752.
 
 ## Commandes pour le chef de projet
@@ -99,7 +100,8 @@ docs/plan/README.md, docs/plan/suivi.md, le plan docs/conception/jeux/qje-corrig
 et cette fiche (docs/sessions/2026-12-29-fix-qje-corrige-des-quiz.md).
 Fait : étapes 1 à 4 du § 10 (744cea97c, f276b5942, 356daa3fc, d2e63cf91), tests sans base réussis.
 Non lancés : tests MySQL et parcours du site, à lire dans la CI.
-Reste : corrections de la relecture ; puis l'étape 5 (textes du téléphone), commit à part,
+Relu bon par la coordination à 2eeb68683 ; les deux tests qu'elle a demandés sont ajoutés.
+Reste : l'étape 5 (textes du téléphone), commit à part,
 seulement quand la coordination annonce la fusion de #752.
 Question en attente : n° 5 de la fiche (bouton « Garder cet ordre »).
 Règles : pas de code hors du plan validé ; textes neutres ; un test par refus et un test de régression par
