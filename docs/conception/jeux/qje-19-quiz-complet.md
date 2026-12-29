@@ -126,7 +126,7 @@ Le prof ne choisit pas entre « quiz » et « sondage » avant de commencer. Il 
 | Lot | Contenu | Migration |
 |---|---|---|
 | **1** | Sondage, nuage de mots, échelle et question ouverte, en direct et seul ; question rapide ; historique et résultats du direct ; garde de suppression | selon la réponse 2 : les tables sans nom de la 0085 (QJE-14c) si elles conviennent, sinon une nouvelle |
-| **2** | Association, texte à trous et image en direct | aucune |
+| **2** | Association, texte à trous et image en direct ([plan court](qje-19-2-types-en-direct.md)) | aucune |
 | **3** | Mur de questions, « Je n'ai pas compris », réactions | oui |
 | **4** | Points à répartir, remue-méninges, cadre à remplir, image à légender, glisser-déposer, réponse à plusieurs | à dire au plan court |
 | **5** | Diapositives, import PDF et PowerPoint, minuteur, tirage au sort, vidéo seule, formules | à dire au plan court |
