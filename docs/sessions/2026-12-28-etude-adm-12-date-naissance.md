@@ -16,16 +16,16 @@
 
 ## Questions
 
-Les cinq questions du § 3, au chef.
+Aucune : le chef a répondu oui aux cinq questions du § 3, le 29 déc. 2026.
 
 ## État laissé
 
-- Pour `suivi.md` (le coordinateur le reporte) : ADM-12 → plan écrit, en attente de validation. Identifiant et numéro de migration à réserver.
+- Pour `suivi.md` (le coordinateur le reporte) : ADM-12 → plan validé par le chef le 29 déc. 2026. Identifiant et numéro de migration à réserver.
 
 ## Reste à faire, dans l'ordre
 
-1. Réponses et validation du chef.
-2. Lot 1, après la réservation de la migration.
+1. Réservation du numéro de migration.
+2. Lot 1, sur une branche neuve.
 
 ## Prompt de reprise
 
@@ -33,6 +33,6 @@ Les cinq questions du § 3, au chef.
 Tu reprends ADM-12 (date de naissance d'un étudiant), sur etude/adm-12-date-naissance,
 dans ..\travaux-planner\adm-12-date-naissance.
 Lis AGENTS.md, docs/conception/administration/adm-12-date-naissance.md et cette fiche.
-Fait : le plan. Reste : la validation du chef, puis le lot 1 sur une branche neuve.
-Règles : aucun code avant « validé » ; fiche à jour ; suivi.md non modifié ; jamais de git push.
+Fait : le plan, validé par le chef le 29 déc. 2026. Reste : le lot 1 sur une branche neuve, une fois le numéro de migration réservé.
+Règles : une relecture de sécurité par lot ; fiche à jour ; suivi.md non modifié ; jamais de git push.
 ```

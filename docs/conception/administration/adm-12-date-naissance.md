@@ -5,7 +5,7 @@
 | Module | [ADM](../../plan/modules/ADM-administration.md) · identifiant et numéro de migration **à confirmer** par la coordination |
 | Branche | `etude/adm-12-date-naissance`, depuis `origin/main` `911698449` |
 | Rédigé par | session « Coordination Cursor », le 2026-12-28 |
-| **Validé** | en attente. Le chef a autorisé l'écriture de ce plan le 28 déc. 2026, pas le code |
+| **Validé** | par le chef de projet, le 29 déc. 2026, avec les cinq propositions du § 3. Réponse donnée à la coordination de Cursor |
 
 ## 1. Objet et critère de « terminé »
 
@@ -38,11 +38,11 @@ Déjà décidé par le chef le 28 déc. 2026, dans l'autorisation d'écrire ce p
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | À quel âge est-on majeur ? L'âge change selon le pays | un réglage de l'école, de 18 à 21 ans, à 18 ans au départ | | lot 1 |
-| 2 | Des registres portent « 1er janvier » quand le jour exact est inconnu. Que fait-on ? | on accepte la date, mais la personne n'est comptée majeure qu'à la fin de l'année de sa majorité | | lot 1 |
-| 3 | Comment remplir la date des étudiants déjà inscrits ? | un import à part, de deux colonnes : numéro et date. Il remplit les dates vides et ne remplace jamais une date présente ; les écarts sont listés | | lot 3 |
-| 4 | Ajoute-t-on la date sur les attestations et les relevés ? | pas dans cette fonction : un autre but, donc une autre décision | | non |
-| 5 | L'administrateur technique voit-il la date ? | seulement s'il a déjà le droit de modifier les fiches des étudiants | | lot 1 |
+| 1 | À quel âge est-on majeur ? L'âge change selon le pays | un réglage de l'école, de 18 à 21 ans, à 18 ans au départ | oui, 29 déc. 2026 | lot 1 |
+| 2 | Des registres portent « 1er janvier » quand le jour exact est inconnu. Que fait-on ? | on accepte la date, mais la personne n'est comptée majeure qu'à la fin de l'année de sa majorité | oui, 29 déc. 2026 | lot 1 |
+| 3 | Comment remplir la date des étudiants déjà inscrits ? | un import à part, de deux colonnes : numéro et date. Il remplit les dates vides et ne remplace jamais une date présente ; les écarts sont listés | oui, 29 déc. 2026 | lot 3 |
+| 4 | Ajoute-t-on la date sur les attestations et les relevés ? | pas dans cette fonction : un autre but, donc une autre décision | oui, 29 déc. 2026 | non |
+| 5 | L'administrateur technique voit-il la date ? | seulement s'il a déjà le droit de modifier les fiches des étudiants | oui, 29 déc. 2026 | lot 1 |
 
 ## 4. Solution
 
