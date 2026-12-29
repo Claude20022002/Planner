@@ -1,0 +1,79 @@
+# Installation de démonstration de l'application mobile (MOB-14)
+
+Une copie de Planner à part de la production, avec des données fictives, pour des testeurs à distance. Conception : [mob-14-demo-testeurs.md](../../docs/conception/application/mob-14-demo-testeurs.md).
+
+Seul le chef lance les commandes du serveur. Rien ne s'ouvre sans son accord.
+
+## 1. Préparer sur le PC
+
+La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoComplete.js`, `annoncesDemo.js` et `stagesDemo.js`, depuis des fichiers gardés hors du dépôt.
+
+1. Fermer les autres comptes, depuis `backend/`, avec `DB_NAME=planner_mob_demo` :
+
+   ```bash
+   node ../deploy/demo-mobile/fermer-comptes.mjs <adresse étudiant> <adresse enseignant>
+   ```
+
+   Les deux mots de passe s'affichent une fois. Les garder hors du dépôt.
+2. Exporter la base dans `reference/base.sql.gz` et le dossier du seau dans `reference/fichiers.tar.gz`.
+
+## 2. Installer sur le serveur
+
+1. Créer trois sous-domaines vers le serveur : l'application, les fichiers, Expo.
+2. Relever les conteneurs en marche, pour comparer à la fin :
+
+   ```bash
+   docker ps --format '{{.Names}} {{.Status}}' | sort > /root/avant-demo.txt
+   ```
+
+3. Poser le code du commit choisi dans `/opt/planner-demo`, puis copier `reference/` dans `deploy/demo-mobile/`.
+4. Créer les secrets, depuis `/opt/planner-demo/deploy/demo-mobile` :
+
+   ```bash
+   sh generer-env.sh <commit> <adresse appli> <adresse fichiers> <adresse expo> <fuseau>
+   ```
+
+   Ajouter ensuite la ligne `EXPO_TOKEN=…` du compte Expo de test. Ce compte ne sert qu'à ce test.
+5. Démarrer sans ouvrir au public, charger les données, puis ouvrir :
+
+   ```bash
+   docker compose up -d demo-base demo-fichiers demo-serveur demo-fichiers-init
+   bash remise-a-zero.sh
+   docker compose up -d --build demo-expo demo-caddy
+   ```
+
+## 3. Vérifier
+
+| Contrôle | Attendu |
+|---|---|
+| `https://<adresse appli>/api/etablissement` | 200 et le nom de l'école |
+| `https://<adresse appli>/` | « Le site est fermé pendant ce test » |
+| `curl -X POST https://<adresse appli>/api/auth/change-password` | 403 |
+| `curl -X PUT https://<adresse fichiers>/planner/essai` | 405 |
+| connexion d'un autre compte avec le mot de passe public du jeu fictif | refusée |
+| `docker ps`, comparé à `/root/avant-demo.txt` | seuls les conteneurs `demo_` s'ajoutent |
+
+## 4. Remise à zéro chaque nuit
+
+```bash
+echo '0 4 * * * root bash /opt/planner-demo/deploy/demo-mobile/remise-a-zero.sh >> /var/log/planner-demo.log 2>&1' > /etc/cron.d/planner-demo
+```
+
+À la demande : `bash remise-a-zero.sh`. Les testeurs doivent ensuite se reconnecter.
+
+## 5. Fermer et retirer
+
+Fermer tout de suite, sans rien effacer :
+
+```bash
+docker compose stop demo-caddy
+```
+
+Tout retirer, à la date choisie. Les données de la démonstration sont effacées :
+
+```bash
+rm /etc/cron.d/planner-demo
+docker compose down --volumes
+```
+
+`down` ne touche que le projet `planner-demo`. Retirer ensuite les trois sous-domaines, `/opt/planner-demo`, et révoquer le jeton Expo.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rôle : remettre la démonstration dans son état de départ (MOB-14). Chaque nuit à 4 h, et à la demande.
 # Lit reference/base.sql.gz et reference/fichiers.tar.gz, préparés sur le PC.
-# Ne touche qu'aux conteneurs demo_ et à la base planner_demo.
+# Ne touche qu'aux conteneurs demo_ et à la base planner_mob_demo.
 # Usage : bash remise-a-zero.sh
 set -Eeuo pipefail
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,8 +19,8 @@ gunzip -c "$BASE" | tail -n 1 | grep -q "Dump completed" || { echo "$BASE est in
 trap 'echo "Échec : demo_serveur reste arrêté. Corriger, puis relancer ce script." >&2' ERR
 
 docker compose stop demo-serveur
-docker compose exec -T demo-base sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "DROP DATABASE IF EXISTS planner_demo; CREATE DATABASE planner_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"'
-gunzip -c "$BASE" | docker compose exec -T demo-base sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot planner_demo'
+docker compose exec -T demo-base sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "DROP DATABASE IF EXISTS planner_mob_demo; CREATE DATABASE planner_mob_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"'
+gunzip -c "$BASE" | docker compose exec -T demo-base sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot planner_mob_demo'
 
 docker compose stop demo-fichiers
 # L'image du stockage n'a pas tar : celle de Caddy, déjà là, l'a

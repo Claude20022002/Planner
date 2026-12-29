@@ -4,13 +4,14 @@
 // avant l'envoi de la base. Les comptes d'administration sont désactivés. Les autres restent actifs,
 // pour que les listes de classe soient complètes, avec un mot de passe que personne ne connaît.
 //
+// La base porte un nom en planner_mob : c'est le seul que backend/demo/demoComplete.js accepte de remplir.
 // Usage, depuis backend/ : node ../deploy/demo-mobile/fermer-comptes.mjs <adresse étudiant> <adresse enseignant>
 // Les deux mots de passe neufs s'affichent une seule fois.
 import crypto from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const BASE_DEMO = "planner_demo";
+export const BASE_DEMO = "planner_mob_demo";
 
 /** La raison du refus, ou null */
 export const refusDeFermer = (env, adresses) => {
