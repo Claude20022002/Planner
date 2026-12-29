@@ -99,6 +99,12 @@ test("l’enseignante compose puis ouvre à sa classe : date proposée, code et 
 test("chemin complet, à 390 px : oubli signalé, brouillon gardé, coupure à l’envoi", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await enEtudiant(page, 0);
+  // La page du cours, où mène la notification, le propose aussi
+  await page.goto(`/mes-cours/${session.id_cours}/${session.id_groupe}`);
+  const ligne = page.getByRole("region", { name: "À remplir" }).getByRole("link", { name: new RegExp(TITRE) });
+  await expect(ligne).toHaveAttribute("href", `/quiz/questionnaire/${session.id_session}`, { timeout: 20_000 });
+  await axeSansViolation(page, "cours avec un questionnaire à remplir");
+  await sansDebordement(page);
   await page.goto("/quiz");
   await page.getByRole("region", { name: "À remplir" }).getByRole("button", { name: new RegExp(TITRE) }).click();
   await expect(page.getByText(/votre enseignant ne saura pas ce que vous avez répondu/)).toBeVisible();

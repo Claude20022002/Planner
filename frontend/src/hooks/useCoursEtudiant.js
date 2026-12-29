@@ -3,7 +3,7 @@
  * dépassée par une demande plus récente est ignorée. Les calculs et les règles d'échec sont dans lectures.js.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lireCours, lireListe, lireMesDevoirs, lireSondages, parcourirEspaces } from '../components/coursEtudiant/lectures';
+import { lireCours, lireListe, lireMesDevoirs, lireQuestionnaires, lireSondages, parcourirEspaces } from '../components/coursEtudiant/lectures';
 import { compterNouveaux, coursDeLAdresse, regrouperParCours } from '../components/coursEtudiant/donneesCours';
 import { lireVisites, marquerVisite, poserReperes } from '../components/coursEtudiant/visites';
 import { useAuth } from '../contexts/AuthContext';
@@ -60,14 +60,15 @@ export const useListeCours = () => {
 };
 
 /**
- * Un cours : `donnees` = { cours, espaces, enseignants, annonces, projets, devoirs, partiel } ; `sondages` ; `vuLe`, la
- * visite d'avant celle-ci. `introuvable` : l'adresse ne mène à aucun de mes cours.
+ * Un cours : `donnees` = { cours, espaces, enseignants, annonces, projets, devoirs, partiel } ; `sondages` ; `questionnaires`
+ * à remplir ; `vuLe`, la visite d'avant celle-ci. `introuvable` : l'adresse ne mène à aucun de mes cours.
  */
 export const useCours = (idCours, idGroupe) => {
   const { user } = useAuth();
   const idUser = user?.id_user;
   const [vuLe] = useState(() => lireVisites(idUser)[idCours] ?? null);
   const [sondages, setSondages] = useState([]);
+  const [questionnaires, setQuestionnaires] = useState([]);
   const avant = useRef(null);
 
   // Le groupe de l'adresse ne sert que si le cours manque à ma liste : en changer ne relit rien
@@ -87,12 +88,17 @@ export const useCours = (idCours, idGroupe) => {
     if (cours) setSondages(await lireSondages(api, cours));
   }, [cours]);
   useEffect(() => {
-    if (!cours) return;
+    if (!cours) return undefined;
+    let actif = true;
     marquerVisite(idUser, cours.id_cours);
     chargerSondages();
+    lireQuestionnaires(api, cours).then((lus) => actif && setQuestionnaires(lus));
+    return () => {
+      actif = false;
+    };
   }, [cours, idUser, chargerSondages]);
 
-  return { ...lecture, introuvable: [403, 404].includes(lecture.erreur?.status), sondages, chargerSondages, vuLe };
+  return { ...lecture, introuvable: [403, 404].includes(lecture.erreur?.status), sondages, chargerSondages, questionnaires, vuLe };
 };
 
 const lireAFaire = async () => {

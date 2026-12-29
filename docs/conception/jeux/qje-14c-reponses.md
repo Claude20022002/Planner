@@ -18,7 +18,7 @@ Aujourd'hui, un enseignant écrit un questionnaire et personne ne peut y répond
 **Terminé** quand, sur une école dont l'interrupteur est allumé :
 
 - un enseignant ouvre un questionnaire à une de ses classes, avec une date de fin ;
-- l'étudiant le trouve dans « À remplir » (page Quiz et espace de la classe), y répond une fois depuis le site ou depuis le téléphone, et le serveur refait lui-même le chemin des sections et des sauts ;
+- l'étudiant le trouve dans « À remplir » (page Quiz et page du cours), y répond une fois depuis le site ou depuis le téléphone, et le serveur refait lui-même le chemin des sections et des sauts ;
 - en anonyme, aucune table, aucun écran et aucune route de l'école ne relie une réponse à un étudiant ;
 - en nominatif, l'étudiant peut corriger sa réponse tant que c'est ouvert, si l'auteur l'a permis ;
 - l'auteur lit une synthèse par question ; un collègue reçoit 404 ;
@@ -188,12 +188,13 @@ Refus codés (EP-4) : `QUESTIONNAIRES_FERMES`, `QUIZ_AUTRE_CLASSE` (403), `QUEST
 | `backend/services/desactivation/anonymisation.js` | modifié | question 6 | + 5 |
 | `frontend/src/pages/studio/RepondreQuestionnaire.jsx` | créé | une section par page, envoi, confirmation | 220 lignes |
 | `frontend/src/components/studio/reponses/ReponsesQuestionnaire.jsx` | créé | liste, échelle et grille, sorties de l'aperçu, qui les réutilise | 100 lignes |
-| `frontend/src/components/studio/ARemplir.jsx` | créé | page Quiz et espace de la classe | 90 lignes |
+| `frontend/src/components/studio/ARemplir.jsx` | créé | page Quiz | 65 lignes |
+| `frontend/src/components/coursEtudiant/{OngletFlux,lignesTravail}.jsx`, `lectures.js`, `hooks/useCoursEtudiant.js`, `pages/CoursEtudiant.jsx`, `services/coursEtudiant.js` | modifiés | « À remplir » dans le Flux du cours, sous la prochaine séance. Depuis COU-16 (#725), l'étudiant n'ouvre plus l'espace de la classe | ajouts courts |
 | `frontend/src/components/studio/editeur/OuvrirQuestionnaireDialog.jsx`, `resultats/SyntheseQuestionnaire.jsx` | créés | ouvrir ; lire la synthèse en liste | 150 et 140 lignes |
 | `frontend/src/components/studio/editeur/PassationsQuestionnaire.jsx` | créé | onglet « Réponses » de l'auteur : date de fin, fermeture, synthèse (à la place d'un ajout à `OngletsQuiz.jsx`) | 190 lignes |
 | `frontend/src/components/studio/joueur/repondreQuestionnaire.js`, `brouillonQuestionnaire.js` | créés | pages du chemin et contrôles ; brouillon de l'onglet | 60 et 50 lignes |
 | `frontend/src/i18n/questionnaires.{fr,en,ar}.js` | créés | textes de 14c (`studio.fr.js` a déjà 478 lignes) | 90 lignes |
-| `EditeurQuiz.jsx`, `ApercuEditeur.jsx`, `Quiz.jsx`, `EspaceClasse.jsx`, `AuthContext.jsx`, `routes/etudiant.jsx`, `droitsPages.js`, `studioApi.js`, `i18n/index.js`, `i18n/studio.{fr,en,ar}.js` | modifiés | branchements, oubli des brouillons à la déconnexion, phrase d'anonymat | ajouts courts |
+| `EditeurQuiz.jsx`, `ApercuEditeur.jsx`, `Quiz.jsx`, `AuthContext.jsx`, `routes/etudiant.jsx`, `droitsPages.js`, `studioApi.js`, `i18n/index.js`, `i18n/studio.{fr,en,ar}.js` | modifiés | branchements, oubli des brouillons à la déconnexion, phrase d'anonymat | ajouts courts |
 | `mobile/src/cours/QuestionnairesOuverts.jsx`, l'écran du cours, `api/donnees.js`, les textes | créé, modifiés | « À remplir », page du site | 80 lignes |
 
 L'écran du cours passe après MOB-24 lot A (#702 ; ordre fixé par la coordination le 26 déc.). `mobile/src/enseignant/formulaires/**` reste au lot E.
@@ -259,7 +260,7 @@ Public d'abord : le supérieur. Rien ne dépend d'un pays, d'une langue ou d'un 
 | Intégration | `backend/tests/integration/questionnairesAnonymat.test.js` | colonnes exactes des deux tables ; panne entre les deux écritures : aucune ne reste ; `updatedAt` de la passation inchangé ; pas de synthèse avant la fermeture ; pas de réouverture ; E3 ; aucune route ne rend un étudiant |
 | Intégration | `backend/tests/integration/questionnairesConservation.test.js` | gardé la veille, effacé le lendemain des 12 mois ; fermeture anticipée ; deux écoles ; interrupteur éteint ; quiz noté du même âge intact ; compte anonymisé |
 | Intégration | `backend/tests/integration/questionnairesNotifications.test.js` | la classe de l'année seulement ; quatrième du jour non envoyée et annoncée ; case décochée |
-| Migration | même suite que 14a | 0085 descend puis remonte ; 0084 aussi, après 0085 |
+| Migration | même suite que 14a | vide, 0085 descend puis remonte, et 0084 aussi, après elle ; avec une réponse ou une participation, 0085 refuse de descendre et rien ne bouge ; une montée arrêtée au milieu se rejoue |
 | Régression | `questionnairesNature`, `studioQuiz`, `quizDirect`, `sondages`, copie saisie | rien ne change pour un quiz noté ; l'attente de `REPONSE_NON_OUVERTE` est remplacée |
 | Parcours | `frontend/tests/parcours/questionnaire.spec.cjs` | ouvrir, répondre par deux chemins, lire la synthèse ; 390 et 1440 px ; français, anglais, arabe ; clavier et axe-core ; coupure à l'envoi ; poste partagé |
 | Jest | `mobile/__tests__/questionnaires-ouverts.test.js` | « À remplir », ouverture de la page du site, lien de la notification, les sept suites de règles d'interface |
@@ -283,7 +284,7 @@ Chaque test de garde (seuil, chemin, classe, double envoi, purge) est vérifié 
 | Le brouillon est perdu si l'onglet se ferme | accepté : le garder plus longtemps exposerait les réponses sur un poste partagé |
 | Le site et le serveur calculent deux chemins différents | une seule fonction partagée, et la copie figée des deux côtés |
 
-**Retour arrière.** Éteindre `questionnaires_actifs` suffit : les écrans et les envois s'arrêtent, les quiz notés continuent, la purge aussi. Si le code est retiré après de vraies réponses, **garder la tâche de purge et la 0085** : `down` efface les réponses anonymes et ne se lance qu'avant la première.
+**Retour arrière.** Éteindre `questionnaires_actifs` suffit : les écrans et les envois s'arrêtent, les quiz notés continuent, la purge aussi. Si le code est retiré après de vraies réponses, **garder la tâche de purge et la 0085** : `down` refuse dès qu'une réponse ou une participation anonyme existe.
 
 ## 11. Hors périmètre
 

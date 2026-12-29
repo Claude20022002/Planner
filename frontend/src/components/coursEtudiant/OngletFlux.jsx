@@ -1,6 +1,6 @@
 /**
- * Onglet « Flux » d'un cours (COU-16) : prochaine séance, profs, questions et sondages ouverts, devoirs à venir,
- * puis les publications, les plus récentes d'abord. Deux colonnes, une seule sous 700 px. Une partie vide ne s'affiche pas.
+ * Onglet « Flux » d'un cours (COU-16) : prochaine séance, profs, questions, questionnaires et sondages ouverts,
+ * devoirs à venir, puis les publications, les plus récentes d'abord. Deux colonnes, une seule sous 700 px. Une partie vide ne s'affiche pas.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import SondagesOuverts from '../espaceCours/SondagesOuverts';
 import { adresseDevoir, nomDe } from './donneesCours';
 import FicheProf, { PhotoProf } from './FicheProf';
 import LigneCours, { Rond } from './LigneCours';
-import { LigneDevoir } from './lignesTravail';
+import { LigneDevoir, LigneQuestionnaire } from './lignesTravail';
 import Partie, { Groupe } from './Partie';
 import { direJour, direSeance } from './phrases';
 
@@ -52,14 +52,14 @@ function Publications({ publications, onOuvrirSupport }) {
  * `prochaine` : la prochaine séance ou null ; `questions` : les entrées des questions de la classe (COU-04) ;
  * `questionsOuvertes` : leur panneau est ouvert, il prend alors toute la place.
  */
-export default function OngletFlux({ donnees, prochaine, sondages, onRechargerSondages, vuLe, onOuvrirSupport, questions, questionsOuvertes }) {
+export default function OngletFlux({ donnees, prochaine, sondages, onRechargerSondages, questionnaires = [], vuLe, onOuvrirSupport, questions, questionsOuvertes }) {
   const { t, i18n } = useTranslation();
   // La fiche reste écrite pendant que sa fenêtre se ferme
   const [fiche, setFiche] = useState({ prof: null, ouverte: false });
   const { cours, enseignants } = donnees;
   const aVenir = devoirsAVenir(donnees.devoirs);
   const montrer = !questionsOuvertes;
-  const cote = Boolean(prochaine || enseignants.length || questions || sondages.length || aVenir.length);
+  const cote = Boolean(prochaine || enseignants.length || questions || questionnaires.length || sondages.length || aVenir.length);
   return (
     <Box sx={{ ...COLONNE, ...(montrer && cote && { '@media (min-width: 700px)': { gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)' } }) }}>
       {cote && (
@@ -80,6 +80,7 @@ export default function OngletFlux({ donnees, prochaine, sondages, onRechargerSo
             </Groupe>
           )}
           {questions}
+          {montrer && questionnaires.length > 0 && <Partie titre={t('questionnaires.aRemplir')}>{questionnaires.map((q) => <LigneQuestionnaire key={q.id_session} questionnaire={q} />)}</Partie>}
           {/* SondagesOuverts porte déjà sa marge du bas : elle ne s'ajoute pas à l'espace de la colonne */}
           {montrer && sondages.length > 0 && <Box sx={{ marginBlockEnd: -3 }}><SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} /></Box>}
           {montrer && aVenir.length > 0 && <Partie titre={t('coursEtudiant.flux.aVenir')}>{aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} />)}</Partie>}

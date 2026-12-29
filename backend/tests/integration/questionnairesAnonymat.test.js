@@ -134,9 +134,30 @@ test("supprimer une passation ou un questionnaire anonyme déjà rempli est refu
     expect(await ReponseAnonyme.count({ where: { id_session: session.id_session } })).toBe(1);
 });
 
-test("la 0085 descend puis remonte ; la 0084 aussi", async () => {
+const [m84, m85] = ["0084-questionnaires-nature-sections.js", "0085-reponses-questionnaires.js"];
+
+test("la 0085 refuse de descendre dès qu'une réponse ou une participation existe, et rien ne bouge", async () => {
     const { migrator } = await import("../../migrations/migrator.js");
-    const [m84, m85] = ["0084-questionnaires-nature-sections.js", "0085-reponses-questionnaires.js"];
+    const { q, session } = await ouvrirAnonyme();
+    expect((await envoyer(classe.etudiants[0], session, { [q]: "o1" })).status).toBe(201);
+    const where = { id_session: session.id_session };
+    const refuse = async (table) => {
+        await expect(migrator.down({ migrations: [m85] })).rejects.toThrow(`retour arrière refusé, ${table}`);
+        expect(await colonnes("SessionsQuiz")).toContain("id_cours");
+        expect((await migrator.executed()).map(({ name }) => name)).toContain(m85);
+    };
+    await refuse("ParticipationsAnonymes");
+    expect([await ReponseAnonyme.count({ where }), await ParticipationAnonyme.count({ where })]).toEqual([1, 1]);
+    // La réponse seule suffit à refuser
+    await ParticipationAnonyme.destroy({ where: {} });
+    await refuse("ReponsesAnonymes");
+    expect(await ReponseAnonyme.count({ where })).toBe(1);
+});
+
+test("la 0085, vide, descend puis remonte ; la 0084 aussi", async () => {
+    const { migrator } = await import("../../migrations/migrator.js");
+    await ReponseAnonyme.destroy({ where: {} });
+    await ParticipationAnonyme.destroy({ where: {} });
     const interface_ = sequelize.getQueryInterface();
     await migrator.down({ migrations: [m85] });
     expect(await interface_.tableExists("ReponsesAnonymes")).toBe(false);
@@ -147,4 +168,26 @@ test("la 0085 descend puis remonte ; la 0084 aussi", async () => {
     await migrator.up({ migrations: [m85] });
     expect(await colonnes("ReponsesAnonymes")).toEqual(["id_reponse", "id_session", "reponses"]);
     expect(await colonnes("SessionsQuiz")).toContain("id_cours");
+});
+
+test("une montée de la 0085 arrêtée au milieu se rejoue, à chaque étape", async () => {
+    const { up } = await import(`../../migrations/${m85}`);
+    const qi = sequelize.getQueryInterface();
+    const cle = async () => (await qi.getForeignKeyReferencesForTable("SessionsQuiz")).filter(({ columnName }) => columnName === "id_cours").length;
+    const complete = async () => {
+        await up({ queryInterface: qi });
+        expect(await cle()).toBe(1);
+        expect((await qi.showIndex("ReponsesAnonymes")).map(({ name }) => name)).toContain("reponses_anonymes_session");
+        expect(await colonnes("ParticipationsAnonymes")).toEqual(["id_session", "id_user"]);
+    };
+    // Tout est déjà posé, puis il manque la clé, la colonne, une table, et enfin les deux
+    await complete();
+    await qi.removeConstraint("SessionsQuiz", "sessions_quiz_id_cours_fk");
+    await complete();
+    for (const tables of [[], ["ParticipationsAnonymes"], ["ParticipationsAnonymes", "ReponsesAnonymes"]]) {
+        await qi.removeConstraint("SessionsQuiz", "sessions_quiz_id_cours_fk");
+        await qi.removeColumn("SessionsQuiz", "id_cours");
+        for (const table of tables) await qi.dropTable(table);
+        await complete();
+    }
 });
