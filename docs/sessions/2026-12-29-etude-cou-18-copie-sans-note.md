@@ -13,7 +13,7 @@
 
 ## Plan
 
-[COU-18, valider un travail rendu sans mettre de note](../conception/espace-de-cours/cou-18-copie-sans-note.md), en attente du chef. Aucun code.
+[COU-18, valider un travail rendu sans mettre de note](../conception/espace-de-cours/cou-18-copie-sans-note.md), validé par le chef le 29 décembre 2026 avec les cinq propositions. Aucun code.
 
 ## Fait
 
@@ -36,16 +36,16 @@
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 à 5 | celles du § 3 du plan | | attendues du chef |
+| 1 à 5 | celles du § 3 du plan | oui, comme proposé | répondues le 29 décembre |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : COU-18 → plan écrit, au visa du chef
-- La ligne COU-18 du fichier du module s'ajoute après le visa.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : COU-18 → plan validé, code à faire
+- La ligne COU-18 du fichier du module s'ajoute avec l'étape 1.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination, puis visa du chef.
+1. Relecture par la coordination.
 2. Étape 1, serveur ; étape 2, téléphone ; étape 3, site.
 
 ## Commandes pour le chef de projet
@@ -64,8 +64,7 @@ Tu reprends COU-18 (valider un travail rendu sans note) du chantier COU.
 Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md, AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/espace-de-cours/cou-18-copie-sans-note.md (branche etude/cou-18-copie-sans-note)
 et la fiche docs/sessions/2026-12-29-etude-cou-18-copie-sans-note.md.
-Fait : le plan. Reste : étapes 1 (serveur), 2 (téléphone), 3 (site), une PR par étape.
-Ne commence le code que si la ligne « Validé » du plan est remplie par le chef ; sinon, demande-lui ses réponses aux cinq questions.
+Fait : le plan, validé par le chef le 29 décembre 2026 avec ses cinq propositions. Reste : étapes 1 (serveur), 2 (téléphone), 3 (site), une PR par étape.
 Demande à la coordination de quelle branche partir : le code s'appuie sur les écrans de feat/mob-copies-une-a-une.
 Règles : pas de code hors du plan validé ; commits locaux ; suivi.md non modifié ; jamais de git push.
 ```

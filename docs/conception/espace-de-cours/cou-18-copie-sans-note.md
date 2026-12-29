@@ -6,7 +6,7 @@
 | Branches | `etude/cou-18-copie-sans-note` (ce plan) ; `feat/cou-18-serveur`, `feat/cou-18-telephone`, `feat/cou-18-site` ensuite |
 | Rédigé par | coordination de Cursor (Claude), le 29 décembre 2026 |
 | Taille, migration | S ; **aucune migration** |
-| **Validé** | en attente du chef |
+| **Validé** | par Claude20022002, le 29 décembre 2026 : « Oui, je valide le plan COU-18 avec tes propositions » (questions 1 à 5) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -40,11 +40,11 @@ C'est terminé quand :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Le professeur choisit-il « sans note » en donnant le devoir, ou copie par copie ? | **Copie par copie.** Il peut noter certains travaux et pas d'autres, sans réglage à prévoir. Un choix à la création demanderait une migration ; il pourra venir plus tard. | | tout |
-| 2 | Peut-il valider sans note toutes les copies restantes d'un coup ? | **Oui**, par un bouton en bas de la liste, après une confirmation qui dit combien de copies sont visées. Sans lui, une classe de 40 demande 40 validations. | | lot 1 |
-| 3 | Que lit l'étudiant ? | **« Validé, sans note »**. Pas « Lu » ni « Vu » : avec la question 2, le professeur peut valider sans avoir ouvert chaque copie. | | lots 2, 3 |
-| 4 | L'étudiant peut-il encore remplacer sa copie une fois validée ? | **Non**, comme pour une copie notée. | | lot 1 |
-| 5 | Le professeur peut-il retirer une note déjà publiée ? | **Non**, il peut seulement la corriger. L'étudiant l'a déjà reçue, et un champ vidé par erreur l'effacerait. Dans l'autre sens, ajouter une note à une copie validée reste possible. | | lot 1 |
+| 1 | Le professeur choisit-il « sans note » en donnant le devoir, ou copie par copie ? | **Copie par copie.** Il peut noter certains travaux et pas d'autres, sans réglage à prévoir. Un choix à la création demanderait une migration ; il pourra venir plus tard. | oui, comme proposé (29 déc.) | tout |
+| 2 | Peut-il valider sans note toutes les copies restantes d'un coup ? | **Oui**, par un bouton en bas de la liste, après une confirmation qui dit combien de copies sont visées. Sans lui, une classe de 40 demande 40 validations. | oui, comme proposé (29 déc.) | étape 1 |
+| 3 | Que lit l'étudiant ? | **« Validé, sans note »**. Pas « Lu » ni « Vu » : avec la question 2, le professeur peut valider sans avoir ouvert chaque copie. | oui, comme proposé (29 déc.) | étapes 2, 3 |
+| 4 | L'étudiant peut-il encore remplacer sa copie une fois validée ? | **Non**, comme pour une copie notée. | oui, comme proposé (29 déc.) | étape 1 |
+| 5 | Le professeur peut-il retirer une note déjà publiée ? | **Non**, il peut seulement la corriger. L'étudiant l'a déjà reçue, et un champ vidé par erreur l'effacerait. Dans l'autre sens, ajouter une note à une copie validée reste possible. | oui, comme proposé (29 déc.) | étape 1 |
 
 ## 4. Solution
 
