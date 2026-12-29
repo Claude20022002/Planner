@@ -1,6 +1,6 @@
 /**
  * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, thème facultatif (COU-16), titre, consignes, date limite,
- * règle de retard.
+ * règle de retard, points à vérifier facultatifs (COU-17).
  * Les quatre états portent sur la liste des classes. La saisie reste après un refus.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -12,6 +12,9 @@ import { espaceCoursAPI } from '../../services/espaceCours';
 import { useToast } from '../../contexts/ToastContext';
 import { EtatsDevoir } from './etats';
 import { appliquerErreur, etatListe, lireEcheance, REGLES_RETARD } from './phrases';
+import ChampsPoints from './ChampsPoints';
+import { pointsFermes } from './points';
+import { usePointsDevoir } from './usePointsDevoir';
 
 const cible = { minHeight: 44 };
 const cle = (c) => (c ? `${c.id_cours}:${c.id_groupe}` : '');
@@ -36,6 +39,7 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
   const [champs, setChamps] = useState({});
   const [envoi, setEnvoi] = useState(false);
   const [themes, setThemes] = useState({ classe: '', sections: [] });
+  const points = usePointsDevoir({ ouvert, idCours: classe?.id_cours, idGroupe: classe?.id_groupe });
 
   const charger = useCallback(() => {
     setEchec(false);
@@ -96,13 +100,16 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
         id_cours: classe.id_cours,
         id_groupe: classe.id_groupe,
         ...(theme && { id_section: theme.id_section }),
+        ...(points.aEnvoyer.length > 0 && { points_a_verifier: points.aEnvoyer }),
         ...donnees,
       });
       toast.success(t('devoirsFichier.devoirDonne'));
       setSaisie(saisieVide());
+      points.vider();
       cree();
     } catch (e) {
-      setSaisie((s) => appliquerErreur(s, e?.status));
+      if (pointsFermes(e)) points.refuser();
+      else setSaisie((s) => appliquerErreur(s, e?.status));
     } finally {
       setEnvoi(false);
     }
@@ -140,6 +147,15 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
             </TextField>
             {saisie.regle === 'delai' && (
               <TextField type="datetime-local" label={t('devoirsFichier.finDepots')} value={saisie.fermeture} onChange={changer('fermeture')} error={Boolean(champs.fermeture)} helperText={champs.fermeture ? t(champs.fermeture) : undefined} InputLabelProps={{ shrink: true }} />
+            )}
+            {points.visibles && (
+              <ChampsPoints
+                lignes={points.lignes}
+                aide={t(points.repris ? 'pointsAVerifier.repris' : 'pointsAVerifier.aide')}
+                fige={envoi}
+                refus={points.refus ? t('pointsAVerifier.refuses') : ''}
+                changer={points.changer}
+              />
             )}
             {saisie.erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${saisie.erreur}`)}</Typography>}
           </>

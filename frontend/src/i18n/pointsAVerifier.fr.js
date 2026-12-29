@@ -1,0 +1,23 @@
+/** Points à vérifier avant de rendre une copie (COU-17). */
+export default {
+  titre: 'Points à vérifier',
+  aide: 'Facultatif. L’étudiant coche chaque point avant d’envoyer sa copie. Planner ne les vérifie pas. Exemple : « J’ai mis mon nom sur la première page ».',
+  repris: 'Repris de votre dernier devoir pour cette classe : modifiez-les ou retirez-les. L’étudiant coche chaque point avant d’envoyer sa copie. Planner ne les vérifie pas.',
+  apresPublication: 'Le devoir est publié : vous pouvez corriger ou retirer un point, pas en ajouter.',
+  point: 'Point {{numero}}',
+  ajouter: 'Ajouter un point',
+  retirer: 'Retirer le point {{numero}}',
+  modifier: 'Modifier les points',
+  enregistrer: 'Enregistrer les points',
+  enregistrement: 'Enregistrement…',
+  annuler: 'Annuler',
+  enregistres: 'Points enregistrés.',
+  nonConfirmes: 'Les points n’ont pas été enregistrés, ou l’enregistrement n’a pas été confirmé. Réessayez.',
+  changes: 'Un point a été retiré entre-temps. Rechargez la page pour voir les points actuels.',
+  fermes: 'Les points à vérifier ne sont pas disponibles pour le moment.',
+  refuses: 'Les points à vérifier ne sont pas disponibles pour le moment. Retirez-les pour donner le devoir.',
+  avantEnvoi: 'À vérifier avant d’envoyer',
+  avantEnvoiAide: 'Relisez votre copie et cochez chaque point. Planner ne les vérifie pas à votre place.',
+  restants_one: 'Il reste {{count}} point à cocher avant d’envoyer.',
+  restants_other: 'Il reste {{count}} points à cocher avant d’envoyer.',
+};

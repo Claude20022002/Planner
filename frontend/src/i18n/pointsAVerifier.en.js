@@ -1,0 +1,23 @@
+/** Items to check before handing in work (COU-17). */
+export default {
+  titre: 'Items to check',
+  aide: 'Optional. Students tick each item before they send their work. Planner doesn’t check them. Example: “My name is on the first page”.',
+  repris: 'Copied from your last assignment for this class: edit or remove them. Students tick each item before they send their work. Planner doesn’t check them.',
+  apresPublication: 'The assignment is published: you can edit or remove an item, but not add one.',
+  point: 'Item {{numero}}',
+  ajouter: 'Add an item',
+  retirer: 'Remove item {{numero}}',
+  modifier: 'Edit items',
+  enregistrer: 'Save items',
+  enregistrement: 'Saving…',
+  annuler: 'Cancel',
+  enregistres: 'Items saved.',
+  nonConfirmes: 'The items weren’t saved, or saving wasn’t confirmed. Try again.',
+  changes: 'An item was removed in the meantime. Reload the page to see the current items.',
+  fermes: 'Items to check are currently unavailable.',
+  refuses: 'Items to check are currently unavailable. Remove them to give the assignment.',
+  avantEnvoi: 'Check before you send',
+  avantEnvoiAide: 'Go over your work and tick each item. Planner doesn’t check them for you.',
+  restants_one: '{{count}} item left to tick before you send.',
+  restants_other: '{{count}} items left to tick before you send.',
+};
