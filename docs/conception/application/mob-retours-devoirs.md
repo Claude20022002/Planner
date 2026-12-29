@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branche | `feat/mob-retours-devoirs`, à créer sur `fix/mob-lecture-fichiers` |
 | Rédigé par | coordination de Cursor (Claude), le 29 décembre 2026 |
-| **Validé** | pas encore |
+| **Validé** | par Claude20022002 le 29 décembre 2026 (« Oui, je valide ») |
 
 ## 1. Retours du chef
 
@@ -28,8 +28,8 @@
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Que montrer quand le prof n'a pas choisi de titre ? | « Enseignant » sous son nom, sur sa fiche. Le mot ne devine ni « M. », ni « Mme », ni un diplôme. Avec un titre, rien ne change : « Dr » devant le nom, et « Enseignant » dessous. | |
-| 2 | Que faire du thème ? | Le retirer du formulaire, sur le téléphone et sur le site. Le devoir paraît dans la classe. Un devoir déjà rangé sous un thème y reste. | |
+| 1 | Que montrer quand le prof n'a pas choisi de titre ? | « Enseignant » sous son nom, sur sa fiche. Le mot ne devine ni « M. », ni « Mme », ni un diplôme. Avec un titre, rien ne change : « Dr » devant le nom, et « Enseignant » dessous. | accepté |
+| 2 | Que faire du thème ? | Le retirer du formulaire, sur le téléphone et sur le site. Le devoir paraît dans la classe. Un devoir déjà rangé sous un thème y reste. | accepté |
 
 ## 4. Solution
 
