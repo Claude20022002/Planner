@@ -8,7 +8,7 @@ const mockPlanner = jest.fn();
 jest.doMock('../src/api/client', () => ({ planner: (...a) => mockPlanner(...a), ErreurApi: Error, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
 const { act, monter } = doublerEcrans(jest, { parametres });
 
-const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { enSaisie, lireEcheance, lirePlusDeTemps, reglesPossibles } = require('../src/enseignant/devoirs/regle');
@@ -88,8 +88,8 @@ describe('lecture de la saisie', () => {
 
 test('donner un devoir : la règle choisie et son effet, la seconde date demandée puis envoyée', async () => {
   Object.assign(parametres, { classe: '3-10' });
-  const rendu = await monter(DevoirsClasse);
-  await appuyer(rendu, TX.donner);
+  const rendu = await monter(DonnerDevoir);
+  await appuyer(rendu, TX.plusOptions);
   expect(texteEcrit(rendu)).toContain(TX.regles.accepterAide);
   expect(texteEcrit(rendu)).not.toContain(TX.finDepots);
   const titre = rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titre)[0];
@@ -97,6 +97,10 @@ test('donner un devoir : la règle choisie et son effet, la seconde date demand�
   await choisir(rendu, TX.dateLimite, dansJours(3));
   await choisir(rendu, TX.apresLimite, 'delai');
   expect(texteEcrit(rendu)).toContain(TX.regles.delaiAide);
+  // Refermées, les options se rouvrent sur l'erreur
+  await appuyer(rendu, TX.plusOptions);
+  expect(texteEcrit(rendu)).toContain(TX.resume.delai);
+  expect(texteEcrit(rendu)).not.toContain(TX.finDepots);
   await appuyer(rendu, TX.publier);
   expect(envois()).toHaveLength(0);
   expect(texteEcrit(rendu)).toContain(TX.dateRequise);
