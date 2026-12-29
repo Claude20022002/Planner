@@ -24,7 +24,7 @@ Un audit des écrans du téléphone a porté sur trois groupes : les cours de l'
 | 2 | Prof : une ligne par copie, la copie et sa note ensemble, « Copie suivante » | D, plan à part |
 | 6 | Prof : donner un devoir sur son écran, l'essentiel d'abord | E, plan à part |
 
-Les lots C, D et E touchent les écrans des devoirs, modifiés par d'autres branches en cours. Leur plan sera écrit après la fusion de ces branches.
+Les lots C, D et E touchent les écrans des devoirs, modifiés par d'autres branches en cours. Leur plan est [à part](mob-audit-devoirs.md) ; leur code commence après la fusion de ces branches.
 
 ## 2. Lot A, le quiz en direct
 
