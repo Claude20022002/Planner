@@ -19,7 +19,7 @@ import { echeanceEcrite } from '../../../enseignant/devoirs/PartieDevoirs';
 import { PlusDeTempsClasse } from '../../../enseignant/devoirs/PlusDeTemps';
 import PointsPublies from '../../../enseignant/devoirs/PointsPublies';
 import { direRegle } from '../../../enseignant/devoirs/regle';
-import useEnvoiEnonce, { choisirEnonce } from '../../../enseignant/devoirs/useEnvoiEnonce';
+import useEnvoiEnonce from '../../../enseignant/devoirs/useEnvoiEnonce';
 
 function FicheDevoir() {
   const { t, i18n } = useTranslation();
@@ -31,7 +31,7 @@ function FicheDevoir() {
   const [refus, setRefus] = useState('');
   const [joint, setJoint] = useState(''); // énoncé arrivé ; `message` : temps en plus donné
   const [temps, setTemps] = useState(false);
-  const { envoyer, pourcent, arreter } = useEnvoiEnonce();
+  const { choisir, envoyer, pourcent, arreter } = useEnvoiEnonce();
   const numero = useRef(0);
 
   const charger = useCallback(async () => {
@@ -55,7 +55,7 @@ function FicheDevoir() {
     setRefus('');
     setMessage('');
     setJoint('');
-    const fichier = await choisirEnonce();
+    const fichier = await choisir();
     if (!fichier) return;
     try {
       await envoyer(id, fichier);

@@ -6,7 +6,7 @@ import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 
 /**
- * Sans état : PartieSupportsEnseignant garde la saisie, pour qu'elle reste après un refus.
+ * Sans état : PartieSupportsEnseignant garde la saisie et la copie du fichier, pour qu'elles restent après un refus.
  * `mode` : 'lien' ou 'fichier'.
  */
 export default function FormulaireSupport({ mode, fichier, lien, onLien, sections, section, onSection, publier, onPublier, onEnvoyer }) {

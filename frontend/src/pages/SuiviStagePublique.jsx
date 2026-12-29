@@ -8,7 +8,7 @@ import { suiviStageAPI } from '../services/api';
 import { identiteEcole } from '../services/etablissement';
 import { localeEcran } from '../utils/dates';
 
-const COULEUR_STATUT = { present: 'success', absent: 'error', justifie: 'warning' };
+const COULEUR_STATUT = { present: 'success', absent: 'error' };
 
 /**
  * Page du tuteur (STA-02, lot 2) : /suivi-stage/p/<jeton>, sans compte. Le jeton ne vaut que pour
@@ -73,6 +73,8 @@ export default function SuiviStagePublique() {
 
   const convention = donnees?.convention;
   const semaine = donnees?.semaine;
+  // Une demi-journée à venir ne se déclare pas ; le serveur la refuse aussi
+  const dernierJour = semaine && semaine.fin < aujourdhui() ? semaine.fin : aujourdhui();
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 3, md: 6 }, px: 2 }}>
@@ -123,7 +125,7 @@ export default function SuiviStagePublique() {
                     value={declaration.date}
                     onChange={(evenement) => setDeclaration({ ...declaration, date: evenement.target.value })}
                     InputLabelProps={{ shrink: true }}
-                    inputProps={{ min: semaine.debut, max: semaine.fin }}
+                    inputProps={{ min: semaine.debut, max: dernierJour }}
                     required
                     sx={{ minWidth: 170 }}
                   />
@@ -186,7 +188,7 @@ export default function SuiviStagePublique() {
                 ) : (
                   <Stack spacing={1}>
                     {donnees.presences.map((ligne) => (
-                      <Stack key={ligne.id} direction="row" spacing={1.5} alignItems="center" useFlexGap flexWrap="wrap">
+                      <Stack key={`${ligne.date}-${ligne.demi_journee}`} direction="row" spacing={1.5} alignItems="center" useFlexGap flexWrap="wrap">
                         <Typography variant="body2" sx={{ minWidth: 110 }}>
                           {enDate(ligne.date)}
                         </Typography>
@@ -194,11 +196,6 @@ export default function SuiviStagePublique() {
                           {t(`suiviStage.demiJournee.${ligne.demi_journee}`)}
                         </Typography>
                         <Chip size="small" color={COULEUR_STATUT[ligne.statut] ?? 'default'} label={t(`suiviStage.statut.${ligne.statut}`)} />
-                        {ligne.motif && (
-                          <Typography variant="body2" color="text.secondary" dir="auto">
-                            {ligne.motif}
-                          </Typography>
-                        )}
                       </Stack>
                     ))}
                   </Stack>

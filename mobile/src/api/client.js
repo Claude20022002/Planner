@@ -25,6 +25,8 @@ let jetons = null;
 let renouvellementEnCours = null;
 let surSessionPerdue = () => {};
 let installation = null;
+// Avance à chaque fin de session : une réponse demandée avant n'est plus rendue à personne
+let session = 0;
 
 // Lu une fois ; sans trousseau disponible, l'en-tête est simplement absent
 const identifiantInstallation = () => (installation ??= lireIdentifiantInstallation().catch(() => null));
@@ -44,6 +46,7 @@ export const definirSurSessionPerdue = (rappel) => {
 
 export const definirJetons = async (nouveaux) => {
   jetons = nouveaux ? { ...nouveaux, origine: nouveaux.origine ?? origine() } : null;
+  if (!jetons) session += 1;
   if (jetons) await enregistrerJetons(jetons);
   else await effacerJetons();
 };
@@ -101,18 +104,23 @@ const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
   }
 };
 
+const sessionFermee = () => new ErreurApi(0, 'Session fermée', 'SESSION_FERMEE');
+
 const renouveler = () => {
   renouvellementEnCours ??= (async () => {
+    const demandee = session;
     try {
       const surs = jetonsSurs();
       if (!surs?.renouvellement) throw new Error('aucun jeton');
       const { reponse, donnees } = await appeler(`${apiPlanner()}/auth/refresh`, { method: 'POST', body: { refresh_token: surs.renouvellement }, auth: false });
+      // Déconnexion entre-temps : ni ces jetons ni ce refus ne concernent la session suivante
+      if (demandee !== session) throw sessionFermee();
       if (!reponse.ok || !donnees?.access_token) throw new Error('refus');
       await definirJetons({ acces: donnees.access_token, renouvellement: donnees.refresh_token });
       return true;
     } catch (erreur) {
       // Réseau coupé : on garde la session (le cache s'affiche) ; refus du serveur : session perdue
-      if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') throw erreur;
+      if (erreur instanceof ErreurApi && ['RESEAU', 'SESSION_FERMEE'].includes(erreur.code)) throw erreur;
       await definirJetons(null);
       surSessionPerdue();
       return false;
@@ -130,12 +138,15 @@ const renouveler = () => {
 export const renouvelerJetons = () => renouveler().catch(() => false);
 
 export const requete = async (base, chemin, options = {}) => {
+  const demandee = session;
   let { reponse, donnees } = await appeler(`${base}${chemin}`, options);
   const aRenouveler = reponse.status === 401 && options.auth !== false && CODES_RENOUVELLEMENT.has(donnees?.code);
   if (aRenouveler && (await renouveler())) {
+    if (demandee !== session) throw sessionFermee(); // jamais rejouée avec les jetons d'un autre compte
     ({ reponse, donnees } = await appeler(`${base}${chemin}`, options));
   }
   if (!reponse.ok) throw new ErreurApi(reponse.status, donnees?.message || donnees?.error, donnees?.code);
+  if (options.auth !== false && demandee !== session) throw sessionFermee();
   return donnees;
 };
 

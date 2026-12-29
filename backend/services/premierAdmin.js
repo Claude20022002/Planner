@@ -3,8 +3,9 @@ import { contexteCourant } from "../contexte/etablissement.js";
 import { AuthSession, JournalSecurite, MfaCodeSecours, MfaDefi, PasswordResetToken, Users } from "../models/index.js";
 import { enTransaction, requete } from "../models/acces.js";
 import { configurationCourriel } from "../utils/configurationCourriel.js";
-import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "./comptes.js";
+import { collisionCleConnexion, compteParCle, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "./comptes.js";
 import { journaliser } from "./journalSecurite.js";
+import { cleAEnregistrer } from "../utils/cleConnexion.js";
 
 /**
  * Premier administrateur d'une base neuve (EXP-06 ; plan docs/conception/plateforme/pla-premier-admin.md).
@@ -73,9 +74,8 @@ const schemaPresent = async () => {
 };
 
 const trouverCompte = async (cle) => {
-    const valeur = String(cle ?? "").trim();
-    if (!valeur) throw new RefusPremierAdmin("Identifiant ou adresse du compte requis");
-    return (await Users.findOne({ where: { identifiant: valeur } })) ?? (await Users.findOne({ where: { email: valeur } }));
+    if (!cleAEnregistrer(cle)) throw new RefusPremierAdmin("Identifiant ou adresse du compte requis");
+    return compteParCle(String(cle));
 };
 
 // Lien, échéance (lue sur le jeton), et envoi par courriel seulement si le SMTP est prêt : sans lui,
@@ -93,10 +93,12 @@ const conclure = async (user, lien, { envoyer, env }) => {
  */
 export const creerPremierAdmin = async (donnees = {}, { envoyer = false, env = process.env } = {}) => {
     verifierInstallation(env);
-    const email = String(donnees.email ?? "").trim();
+    const email = cleAEnregistrer(donnees.email) ?? "";
     const prenom = String(donnees.prenom ?? "").trim();
     const nom = String(donnees.nom ?? "").trim();
-    const identifiant = String(donnees.identifiant ?? "").trim() || email;
+    const saisi = cleAEnregistrer(donnees.identifiant);
+    if (saisi === null) throw new RefusPremierAdmin("Identifiant invalide (--identifiant)");
+    const identifiant = saisi || email;
     const telephone = String(donnees.telephone ?? "").trim() || null;
     if (!ADRESSE.test(email)) throw new RefusPremierAdmin("Adresse électronique absente ou mal formée (--email) : elle sert à récupérer le compte");
     if (!prenom || !nom) throw new RefusPremierAdmin("Prénom et nom requis (--prenom, --nom)");

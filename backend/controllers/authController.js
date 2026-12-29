@@ -9,6 +9,8 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { creerDefi, mfaAConfigurer, resoudreDefi } from "../services/mfa.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
+import { compteParCle } from "../services/comptes.js";
+import { cleBornee, saisieDe } from "../utils/cleConnexion.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { filtrerParAnnee } from "../services/annees/annees.js";
 import { avecRoles, codesRoles, inclureHabilitations, porteesToutes } from "../services/habilitations/roles.js";
@@ -184,25 +186,20 @@ const INVALID_CREDENTIALS = {
  */
 export const login = asyncHandler(async (req, res) => {
     if (refuserMobileDepuisNavigateur(req, res)) return;
-    // Le champ vient de l'écran : « identifiant » pour les nouveaux clients, « email » pour les
-    // applications déjà installées (contrat conservé).
-    const saisie = req.body.identifiant ?? req.body.email;
+    const saisie = saisieDe(req);
     const { password } = req.body;
 
     // Validation des champs (types stricts : un tableau deviendrait une clause IN)
-    if (typeof saisie !== "string" || typeof password !== "string" || !saisie.trim() || !password) {
+    const valeur = typeof saisie === "string" ? cleBornee(saisie) : "";
+    if (!valeur || typeof password !== "string" || !password) {
         return res.status(400).json({
             message: "Champs manquants",
             error: "L'identifiant et le mot de passe sont requis",
         });
     }
 
-    // Identifiant d'abord (décision Q-20), adresse ensuite : ceux qui se connectaient par adresse
-    // continuent sans rien changer.
-    const valeur = saisie.trim();
-    const user =
-        (await Users.scope("withPassword").findOne({ where: { identifiant: valeur } })) ??
-        (await Users.scope("withPassword").findOne({ where: { email: valeur } }));
+    // Compte cherché par `chercherCompteDemande`, avant la limite par compte (authRoutes)
+    const user = req.compteDemande;
 
     // Toujours exécuter bcrypt, même si l'utilisateur n'existe pas
     const isPasswordValid = await comparePassword(password, user?.password_hash || (await getDummyHash()));
@@ -382,7 +379,6 @@ export const getMe = asyncHandler(async (req, res) => {
     // Recharger l'utilisateur depuis la base de données pour avoir les données à jour,
     // rôles et portées compris (sinon getAdditionalInfo les relit : deux requêtes de plus)
     const user = await Users.findByPk(req.user.id_user, {
-        attributes: { exclude: ["password_hash"] },
         include: inclureHabilitations(),
     });
 
@@ -619,25 +615,22 @@ export const revokeSession = asyncHandler(async (req, res) => {
  */
 export const forgotPassword = asyncHandler(async (req, res) => {
     // Identifiant ou adresse : même réponse neutre dans les deux cas (Q-5).
-    const saisie = req.body.identifiant ?? req.body.email;
+    const saisie = saisieDe(req);
 
-    if (typeof saisie !== "string" || !saisie.trim()) {
+    if (typeof saisie !== "string" || !cleBornee(saisie)) {
         return res.status(400).json({
             message: "Identifiant requis",
             error: "Veuillez fournir votre identifiant ou votre adresse email",
         });
     }
 
-    const valeur = saisie.trim();
     const genericResponse = {
         message: "Si ce compte existe, un lien de réinitialisation a été envoyé",
     };
 
     // Même réponse pour un compte inconnu, désactivé ou sans adresse : on ne révèle ni l'existence
     // ni le statut d'un compte, et un compte sans adresse ne peut pas recevoir de lien.
-    const user =
-        (await Users.findOne({ where: { identifiant: valeur } })) ??
-        (await Users.findOne({ where: { email: valeur } }));
+    const user = await compteParCle(saisie);
     if (!user || !user.actif || !user.email) {
         return res.json(genericResponse);
     }

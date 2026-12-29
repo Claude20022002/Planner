@@ -18,6 +18,8 @@ const MOTS_PAR_PARTIE = 400;
 // Archives Office : taille décompressée bornée (protection contre les « bombes zip »)
 const DECOMPRESSE_MAX = 200 * 1024 * 1024;
 const DIAPOSITIVES_MAX = 500;
+// Le XML d'une diapositive ou de ses notes : le texte n'en est qu'une petite part, une vraie en est loin
+export const XML_DIAPOSITIVE_MAX = 5 * 1024 * 1024;
 const PAGES_MAX = 1000;
 
 const PDF = "application/pdf";
@@ -26,14 +28,16 @@ const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.prese
 export const TYPES_SUPPORTS = [PDF, DOCX, PPTX];
 
 const compterMots = (texte) => (texte.match(/\S+/g) ?? []).length;
+/** Espaces réduits, lignes vides retirées. Ligne par ligne : le coût suit la taille du texte. */
 const nettoyer = (texte) =>
     String(texte ?? "")
         // eslint-disable-next-line no-control-regex -- les caractères de contrôle sont justement ce qu'on retire
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ")
         .replace(/[ \t\u00a0]+/g, " ")
-        .replace(/\s*\n\s*/g, "\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
+        .split("\n")
+        .map((ligne) => ligne.trim())
+        .filter(Boolean)
+        .join("\n");
 
 // ── PDF (pdfjs-dist, chargé à la demande : lourd, et seulement pour cette fonction) ──
 const lirePdf = async (contenu) => {
@@ -86,6 +90,9 @@ const tailleReelle = (entree, plafond) =>
             .resume();
     });
 
+const tropVolumineux = () => new ErreurMetier("Ce document est trop volumineux une fois décompressé", 413);
+
+/** Ouvre l'archive et mesure chaque entrée : { archive, tailles } (octets décompressés, par chemin). */
 const ouvrirArchive = async (contenu) => {
     let archive;
     try {
@@ -93,41 +100,68 @@ const ouvrirArchive = async (contenu) => {
     } catch {
         throw new ErreurMetier("Ce document est illisible ou endommagé", 422);
     }
-    const trop = () => new ErreurMetier("Ce document est trop volumineux une fois décompressé", 413);
     const declare = Object.values(archive.files).reduce((t, f) => t + (f._data?.uncompressedSize ?? 0), 0);
-    if (declare > DECOMPRESSE_MAX) throw trop();
+    if (declare > DECOMPRESSE_MAX) throw tropVolumineux();
+    const tailles = new Map();
     let total = 0;
     for (const entree of Object.values(archive.files)) {
         if (entree.dir) continue;
         try {
-            total += await tailleReelle(entree, DECOMPRESSE_MAX - total);
+            const taille = await tailleReelle(entree, DECOMPRESSE_MAX - total);
+            tailles.set(entree.name, taille);
+            total += taille;
         } catch {
             // Taille annoncée fausse ou données corrompues : JSZip le signale en fin d'entrée
             throw new ErreurMetier("Ce document est illisible ou endommagé", 422);
         }
-        if (total > DECOMPRESSE_MAX) throw trop();
+        if (total > DECOMPRESSE_MAX) throw tropVolumineux();
     }
-    return archive;
+    return { archive, tailles };
 };
 
 const ENTITES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+/** Le caractère d'un numéro ; U+FFFD si aucun ne lui correspond (au-delà de 10FFFF, ou une demi-paire). */
+const caractere = (numero) => (numero > 0x10ffff || (numero >= 0xd800 && numero <= 0xdfff) ? "\ufffd" : String.fromCodePoint(numero));
 const decoder = (texte) =>
     texte.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e) =>
-        e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITES[e.toLowerCase()]
+        e[0] === "#" ? caractere(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITES[e.toLowerCase()]
     );
+
+/** Contenu des fragments <a:t> d'un paragraphe, en un seul passage : sans fermeture, on s'arrête. */
+const fragments = (paragraphe) => {
+    const lus = [];
+    let debut = paragraphe.indexOf("<a:t");
+    while (debut !== -1) {
+        let suite = debut + 4;
+        // Ni <a:tab> ni <a:tbl> : la balise se ferme aussitôt, ou un espace précède ses attributs
+        if (/^[\s>]/.test(paragraphe.charAt(suite))) {
+            const ouverte = paragraphe.indexOf(">", suite);
+            const fermee = ouverte === -1 ? -1 : paragraphe.indexOf("</a:t>", ouverte + 1);
+            if (fermee === -1) break;
+            lus.push(paragraphe.slice(ouverte + 1, fermee));
+            suite = fermee + 6;
+        }
+        debut = paragraphe.indexOf("<a:t", suite);
+    }
+    return lus;
+};
 
 /** Texte d'une diapositive : un paragraphe (<a:p>) par ligne, les fragments (<a:t>) bout à bout. */
 const texteDrawingML = (xml) =>
     xml
         .split(/<\/a:p>/)
-        .map((p) => [...p.matchAll(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g)].map((m) => decoder(m[1])).join(""))
+        .map((p) => fragments(p).map(decoder).join(""))
         .filter((ligne) => ligne.trim())
         .join("\n");
 
 const numeroDe = (chemin) => Number(/(\d+)\.xml$/.exec(chemin)?.[1] ?? 0);
 
 const lirePptx = async (contenu) => {
-    const archive = await ouvrirArchive(contenu);
+    const { archive, tailles } = await ouvrirArchive(contenu);
+    const lireXml = async (entree) => {
+        if (tailles.get(entree.name) > XML_DIAPOSITIVE_MAX) throw tropVolumineux();
+        return texteDrawingML(await entree.async("string"));
+    };
     const diapositives = Object.keys(archive.files)
         .filter((c) => /^ppt\/slides\/slide\d+\.xml$/.test(c))
         .sort((a, b) => numeroDe(a) - numeroDe(b));
@@ -136,11 +170,11 @@ const lirePptx = async (contenu) => {
     const unites = [];
     for (const chemin of diapositives) {
         const n = numeroDe(chemin);
-        const texte = texteDrawingML(await archive.file(chemin).async("string"));
+        const texte = await lireXml(archive.file(chemin));
         // Notes de l'orateur : souvent l'explication du cours, utile pour les questions
         const notes = archive.file(`ppt/notesSlides/notesSlide${n}.xml`);
         // (sans la ligne du numéro de diapositive que PowerPoint place dans les notes)
-        const texteNotes = notes ? nettoyer(texteDrawingML(await notes.async("string")).replace(/^\d+$/gm, "")) : "";
+        const texteNotes = notes ? nettoyer((await lireXml(notes)).replace(/^\d+$/gm, "")) : "";
         unites.push({ numero: n, repere: `diapositive ${n}`, texte: nettoyer([texte, texteNotes && `Notes : ${texteNotes}`].filter(Boolean).join("\n")) });
     }
     return unites;

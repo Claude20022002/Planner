@@ -4,7 +4,9 @@ import { Appartenir, Enseignant, Etudiant, PasswordResetToken, Users } from "../
 import { enTransaction } from "../models/acces.js";
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import { IDENTIFIANT_MAX, SAISIE_MAX, identifiantPropre } from "../../shared/identifiant.js";
 
 /**
  * Comptes créés par l'administration (phase B) : plus aucun mot de passe par défaut connu.
@@ -22,8 +24,29 @@ export const empreinteInutilisable = () => hashPassword(`${crypto.randomBytes(32
 /** Q-2 : l'identifiant n'a pas d'espace et tient dans la colonne (255). Renvoie null si valide. */
 export const verifierIdentifiant = (identifiant) => {
     if (/\s/.test(identifiant)) return "L'identifiant ne peut pas contenir d'espace";
-    if (identifiant.length > 255) return "L'identifiant dépasse 255 caractères";
+    if (identifiant.length > IDENTIFIANT_MAX) return `L'identifiant dépasse ${IDENTIFIANT_MAX} caractères`;
     return null;
+};
+
+/**
+ * Le compte que désigne une saisie : par identifiant d'abord (Q-20), par adresse ensuite. Le texte
+ * exact passe avant le texte nettoyé : un compte enregistré autrefois avec un caractère invisible
+ * reste ouvert à qui le colle. Les deux clés sont toujours lues, que le compte existe ou non.
+ */
+export const compteParCle = async (saisie, { avecMotDePasse = false } = {}) => {
+    if (typeof saisie !== "string" || saisie.length > SAISIE_MAX) return null;
+    const propre = identifiantPropre(saisie);
+    if (!propre || propre.length > IDENTIFIANT_MAX) return null;
+    const comptes = avecMotDePasse ? Users.scope("withPassword") : Users;
+    const chercher = async (cle) => {
+        const [parIdentifiant, parAdresse] = await Promise.all([
+            comptes.findOne({ where: { identifiant: cle } }),
+            comptes.findOne({ where: { email: cle } }),
+        ]);
+        return parIdentifiant ?? parAdresse;
+    };
+    const exact = saisie.trim();
+    return (await chercher(exact)) ?? (propre === exact ? null : await chercher(propre));
 };
 
 /**
@@ -128,8 +151,14 @@ export const creerProfil = async (user, profil = {}, transaction) => {
  * Renvoie { refus: { statut, corps } } si une règle refuse, sinon { user, lien, envoyee }.
  */
 export const creerCompte = async (donnees = {}) => {
-    const email = String(donnees.email ?? "").trim() || null;
-    const identifiant = String(donnees.identifiant ?? "").trim() || email || "";
+    const adresse = cleAEnregistrer(donnees.email);
+    const saisi = cleAEnregistrer(donnees.identifiant);
+    if (adresse === null || saisi === null) {
+        const message = saisi === null ? "Identifiant invalide" : "L'email doit être valide";
+        return { refus: { statut: 400, corps: { message, error: message } } };
+    }
+    const email = adresse || null;
+    const identifiant = saisi || adresse;
     if (!identifiant) {
         return { refus: { statut: 400, corps: { message: "Identifiant requis", error: "Un identifiant de connexion est requis (il peut reprendre l'adresse)" } } };
     }
@@ -138,7 +167,7 @@ export const creerCompte = async (donnees = {}) => {
     if (!motDePasse && !email) {
         return { refus: { statut: 400, corps: { message: "Mot de passe initial requis", error: "Sans adresse, un mot de passe initial est requis" } } };
     }
-    const format = verifierIdentifiant(identifiant);
+    const format = verifierIdentifiant(identifiant) ?? (email ? verifierAdresse(email) : null);
     if (format) return { refus: { statut: 400, corps: { message: format, error: format } } };
 
     const parIdentifiant = await Users.findOne({ where: { identifiant } });
@@ -182,11 +211,15 @@ export const creerCompte = async (donnees = {}) => {
 export const importerComptes = async (users) => {
     const results = { success: [], errors: [] };
     for (const ligne of users) {
-        const identifiant = String(ligne.identifiant ?? ligne.email ?? "").trim();
+        if (ligne === null || typeof ligne !== "object" || Array.isArray(ligne)) {
+            results.errors.push({ identifiant: "N/A", error: "Ligne d'import invalide" });
+            continue;
+        }
+        const identifiant = cleAEnregistrer(ligne.identifiant ?? ligne.email);
         try {
             const { refus, user } = await creerCompte({
                 ...ligne,
-                identifiant,
+                identifiant: identifiant ?? ligne.identifiant ?? ligne.email,
                 role: ligne.role || "etudiant",
                 actif: ligne.actif !== undefined ? ligne.actif : true,
             });

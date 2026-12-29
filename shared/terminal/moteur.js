@@ -9,6 +9,9 @@
  * Fichier généré puis maintenu à la main : les textes français des défis sont dans defis-fr.js.
  */
 /* eslint-disable */
+import { COUT_ARGUMENT, COUT_COMMANDE, LimiteTerminal, Mesure, TEXTE_MAX, coutTri, texteBorne } from './limites.js';
+import { motifNom, motifTexte } from './motif.js';
+
 const APP_VERSION = "1.0.0";
 const FALLBACK_USER = "etudiant";
 const normalizeUser = (value) => String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
@@ -28,6 +31,7 @@ const result = (stdout = "", stderr = "", extra = {}) => ({ stdout, stderr, code
 
 class VirtualFileSystem {
   constructor(options = {}) {
+    this.mesure = options.mesure || new Mesure();
     this.platform = options.platform || "Linux";
     this.hostname = options.hostname || (this.platform === "Linux" ? "hestim-lab" : "terminal-mac");
     this.user = options.user || PLAYER_USER;
@@ -46,14 +50,27 @@ class VirtualFileSystem {
     this.putDir("/var/log");
   }
 
-  makeDir(name, mode = "755") { return { type: "dir", name, mode, owner: this.user, group: "staff", children: Object.create(null) }; }
-  makeFile(name, content = "", mode = "644", extra = {}) { return { type: "file", name, content: String(content), mode, owner: this.user, group: "staff", ...extra }; }
+  makeDir(name, mode = "755") { this.mesure.ajouter(50 + name.length); return { type: "dir", name, mode, owner: this.user, group: "staff", children: Object.create(null) }; }
+  makeFile(name, content = "", mode = "644", extra = {}) { this.mesure.ajouter(50 + name.length + String(content).length); return { type: "file", name, content: String(content), mode, owner: this.user, group: "staff", ...extra }; }
+  /** Noms contenus dans un dossier. Toute lecture d'un dossier entier passe par ici : elle compte un pas par nom. */
+  nomsDe(node) {
+    const names = Object.keys(node.children);
+    this.mesure.ajouter(names.length);
+    return names;
+  }
+  /** Les mêmes, triés ; le tri est compté avant d'être fait. */
+  nomsTries(node, comparer) {
+    const names = this.nomsDe(node);
+    this.mesure.ajouter(coutTri(names.length, names.reduce((total, name) => total + name.length, 0)));
+    return names.sort(comparer);
+  }
   cloneNode(node) {
     if (!node) return null;
+    this.mesure.ajouter(50 + (node.content?.length ?? 0) + (node.archiveEntries ?? []).reduce((total, entry) => total + 50 + entry.path.length + (entry.content?.length ?? 0), 0));
     const copy = { ...node };
     if (node.type === "dir") {
       copy.children = Object.create(null);
-      Object.keys(node.children).forEach((key) => { copy.children[key] = this.cloneNode(node.children[key]); });
+      this.nomsDe(node).forEach((key) => { copy.children[key] = this.cloneNode(node.children[key]); });
     }
     if (node.archiveEntries) copy.archiveEntries = JSON.parse(JSON.stringify(node.archiveEntries));
     return copy;
@@ -63,6 +80,7 @@ class VirtualFileSystem {
     if (raw === "~") raw = this.home;
     else if (raw.startsWith("~/")) raw = this.home + raw.slice(1);
     else if (!raw.startsWith("/")) raw = `${cwd.replace(/\/$/, "")}/${raw}`;
+    this.mesure.ajouter(raw.length);
     const parts = [];
     raw.split("/").forEach((part) => {
       if (!part || part === ".") return;
@@ -150,6 +168,8 @@ class VirtualFileSystem {
     if (!this.canModifyParent(parent, user)) return { ok: false, error: "Permission denied" };
     if (parent.children[name] && parent.children[name].type === "dir") return { ok: false, error: "Is a directory" };
     if (parent.children[name] && !this.permission(parent.children[name], "write", user)) return { ok: false, error: "Permission denied" };
+    if (content.length + (append ? parent.children[name]?.content.length ?? 0 : 0) > TEXTE_MAX) return { ok: false, error: "File too large" };
+    this.mesure.ajouter(content.length);
     if (!parent.children[name]) parent.children[name] = this.makeFile(name, content);
     else parent.children[name].content = append ? parent.children[name].content + content : content;
     return { ok: true };
@@ -160,7 +180,7 @@ class VirtualFileSystem {
     if (!node) return force ? { ok: true } : { ok: false, error: "No such file or directory" };
     if (record.abs === "/") return { ok: false, error: "Permission denied" };
     if (node.type === "dir" && !recursive) return { ok: false, error: "Is a directory" };
-    if (node.type === "dir" && Object.keys(node.children).length && !recursive) return { ok: false, error: "Directory not empty" };
+    if (node.type === "dir" && !recursive && this.nomsDe(node).length) return { ok: false, error: "Directory not empty" };
     if (!this.canModifyParent(record.parent, user)) return { ok: false, error: "Permission denied" };
     delete record.parent.children[record.name];
     return { ok: true };
@@ -169,7 +189,7 @@ class VirtualFileSystem {
     const node = this.get(path, cwd);
     if (!node) return { ok: false, error: "No such file or directory" };
     if (node.type !== "dir") return { ok: false, error: "Not a directory" };
-    if (Object.keys(node.children).length) return { ok: false, error: "Directory not empty" };
+    if (this.nomsDe(node).length) return { ok: false, error: "Directory not empty" };
     const record = this.parentFor(path, cwd);
     if (!this.canModifyParent(record.parent, user)) return { ok: false, error: "Permission denied" };
     delete record.parent.children[record.name];
@@ -218,7 +238,7 @@ class VirtualFileSystem {
     if (!node) return { ok: false, error: "No such file or directory" };
     if (node.type === "file") return { ok: true, entries: [{ name: basename(abs), node }] };
     if (!this.permission(node, "read", user) || !this.permission(node, "execute", user)) return { ok: false, error: "Permission denied" };
-    let names = Object.keys(node.children).sort((a, b) => a.localeCompare(b));
+    let names = this.nomsTries(node, (a, b) => a.localeCompare(b));
     if (all) names = [".", "..", ...names];
     return { ok: true, entries: names.map((name) => ({ name, node: name === "." ? node : name === ".." ? this._node(dirname(abs)) || this.root : node.children[name] })) };
   }
@@ -227,6 +247,7 @@ class VirtualFileSystem {
     if (!node) return { ok: false, error: "No such file or directory" };
     if (node.type !== "file") return { ok: false, error: "Is a directory" };
     if (!this.permission(node, "read", user)) return { ok: false, error: "Permission denied" };
+    this.mesure.ajouter(node.content.length);
     return { ok: true, content: node.content };
   }
   chmod(path, cwd, mode, user = this.user) {
@@ -241,8 +262,9 @@ class VirtualFileSystem {
   }
   size(node) {
     if (!node) return 0;
+    this.mesure.ajouter(5);
     if (node.type === "file") return node.content.length;
-    return Object.values(node.children).reduce((total, child) => total + this.size(child), 0);
+    return this.nomsDe(node).reduce((total, name) => total + this.size(node.children[name]), 0);
   }
   collectFiles(path, cwd, includeDirectories = false) {
     const abs = this.normalize(path, cwd);
@@ -250,10 +272,11 @@ class VirtualFileSystem {
     const found = [];
     if (!start) return found;
     const visit = (node, nodeAbs) => {
+      this.mesure.ajouter(20 + nodeAbs.length);
       if (node.type === "file") found.push({ abs: nodeAbs, node });
       else {
         if (includeDirectories) found.push({ abs: nodeAbs, node });
-        Object.keys(node.children).sort().forEach((name) => visit(node.children[name], `${nodeAbs === "/" ? "" : nodeAbs}/${name}`));
+        this.nomsTries(node).forEach((name) => visit(node.children[name], `${nodeAbs === "/" ? "" : nodeAbs}/${name}`));
       }
     };
     visit(start, abs);
@@ -266,10 +289,11 @@ class VirtualFileSystem {
     const rootName = basename(abs);
     const entries = [];
     const visit = (current, currentAbs, relative) => {
+      this.mesure.ajouter(50 + currentAbs.length + (current.content?.length ?? 0));
       if (current.type === "file") entries.push({ path: relative, type: "file", content: current.content, mode: current.mode });
       else {
         entries.push({ path: relative, type: "dir", mode: current.mode });
-        Object.keys(current.children).sort().forEach((name) => visit(current.children[name], `${currentAbs === "/" ? "" : currentAbs}/${name}`, `${relative}/${name}`));
+        this.nomsTries(current).forEach((name) => visit(current.children[name], `${currentAbs === "/" ? "" : currentAbs}/${name}`, `${relative}/${name}`));
       }
     };
     visit(node, abs, rootName);
@@ -278,6 +302,7 @@ class VirtualFileSystem {
   restore(entries, destination, cwd) {
     const base = this.normalize(destination || ".", cwd);
     this.putDir(base);
+    this.mesure.ajouter(coutTri(entries.length, 0));
     entries.filter((entry) => entry.type === "dir").sort((a, b) => a.path.length - b.path.length).forEach((entry) => this.putDir(`${base}/${entry.path}`, entry.mode));
     entries.filter((entry) => entry.type === "file").forEach((entry) => this.putFile(`${base}/${entry.path}`, entry.content, entry.mode));
   }
@@ -300,7 +325,7 @@ function makePracticeScenario() {
   return scenario;
 }
 function makeRemoteScenario(host = "raspberrypi", user = "learner", options = {}) {
-  const fs = new VirtualFileSystem({ platform: "Linux", hostname: host, user, home: `/home/${user}` });
+  const fs = new VirtualFileSystem({ platform: "Linux", hostname: host, user, home: `/home/${user}`, mesure: options.mesure });
   fs.putDir(`/home/${user}`);
   fs.putDir("/var/www");
   fs.putFile("/var/www/index.html", "<h1>server</h1>\n");
@@ -382,8 +407,12 @@ function parseShell(line) {
   finish();
   return { commands };
 }
-function expandVariables(value, env) {
-  return String(value).replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (_, brace, plain) => env[brace || plain] ?? "");
+function expandVariables(value, env, mesure) {
+  return String(value).replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (_, brace, plain) => {
+    const replacement = String(env[brace || plain] ?? "");
+    mesure.ajouter(replacement.length);
+    return replacement;
+  });
 }
 function flagSet(args) {
   const flags = new Set();
@@ -396,11 +425,6 @@ function flagSet(args) {
   });
   return { flags, rest };
 }
-function wildcardMatch(pattern, value) {
-  const regex = "^" + String(pattern).replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$";
-  return new RegExp(regex, "i").test(value);
-}
-
 const COMMANDS = Object.create(null);
 const registerCommand = (name, definition) => { COMMANDS[name] = { name, category: "Shell", platforms: ["macOS + Linux"], examples: [], options: [], ...definition }; };
 const commandError = (name, message) => result("", `${name}: ${message}\n`);
@@ -412,18 +436,24 @@ const readSources = (ctx, args, stdin = "") => {
   for (const path of args) {
     const read = readOne(ctx, path);
     if (!read.ok) return { ok: false, error: `${path}: ${read.error}` };
-    content += read.content;
+    content = texteBorne(content + read.content);
     names.push(path);
   }
   return { ok: true, content, names };
 };
 const modeString = (node) => `${node.type === "dir" ? "d" : "-"}${modeNumber(node.mode) & 0o400 ? "r" : "-"}${modeNumber(node.mode) & 0o200 ? "w" : "-"}${modeNumber(node.mode) & 0o100 ? "x" : "-"}${modeNumber(node.mode) & 0o040 ? "r" : "-"}${modeNumber(node.mode) & 0o020 ? "w" : "-"}${modeNumber(node.mode) & 0o010 ? "x" : "-"}${modeNumber(node.mode) & 0o004 ? "r" : "-"}${modeNumber(node.mode) & 0o002 ? "w" : "-"}${modeNumber(node.mode) & 0o001 ? "x" : "-"}`;
+const sortedEnv = (ctx) => {
+  const entries = Object.entries(ctx.env);
+  ctx.fs.mesure.ajouter(coutTri(entries.length, entries.reduce((total, [key, value]) => total + key.length + String(value).length, 0)));
+  return entries.sort();
+};
 const ctxPath = (ctx, path) => ctx.fs.normalize(path, ctx.cwd);
 
 class TerminalEngine {
   constructor(scenario = makeBaseScenario()) {
     this.fs = scenario.fs;
     this.localFs = scenario.fs;
+    this.mesure = scenario.fs.mesure;
     this.cwd = scenario.cwd || this.fs.home;
     this.localCwd = this.cwd;
     this.remoteFactory = scenario.remoteFactory;
@@ -447,7 +477,12 @@ class TerminalEngine {
   }
   makeRemoteSession(host, user) {
     if (!this.remoteSessions[host]) {
-      const scenario = this.remoteFactory ? this.remoteFactory(host, user) : makeRemoteScenario(host, user);
+      const scenario = this.remoteFactory ? this.remoteFactory(host, user) : makeRemoteScenario(host, user, { mesure: this.mesure });
+      // Une seule mesure par partie, machines distantes comprises
+      if (scenario.fs.mesure !== this.mesure) {
+        this.mesure.ajouter(scenario.fs.mesure.total);
+        scenario.fs.mesure = this.mesure;
+      }
       this.remoteSessions[host] = { fs: scenario.fs, cwd: scenario.cwd || scenario.fs.home, processes: scenario.processes || defaultProcesses("server", user), env: scenario.env || {} };
     }
     return this.remoteSessions[host];
@@ -476,7 +511,7 @@ class TerminalEngine {
     this.processes = defaultProcesses(this.fs.platform === "Linux" ? "linux" : "mac", this.fs.user);
     return { ok: true };
   }
-  context(stdin = "") { return { engine: this, fs: this.fs, cwd: this.cwd, stdin, env: this.env, remote: !!this.remoteHost, platform: this.platform }; }
+  context(stdin = "", env = this.env) { return { engine: this, fs: this.fs, cwd: this.cwd, stdin, env, remote: !!this.remoteHost, platform: this.platform }; }
   executeLine(line) {
     const raw = String(line || "").trim();
     if (!raw) return result();
@@ -492,20 +527,35 @@ class TerminalEngine {
       const command = parsed.commands[index];
       const tokens = command.tokens;
       if (!tokens.length) continue;
-      const name = tokens[0].expand ? expandVariables(tokens[0].value, this.env) : tokens[0].value;
-      const args = tokens.slice(1).map((token) => token.expand ? expandVariables(token.value, this.env) : token.value);
-      const entry = COMMANDS[name];
-      let commandResult;
-      if (!entry) commandResult = commandError(name, `command not found: ${name}`);
-      else commandResult = entry.execute(args, this.context(stdin));
-      stdout = commandResult.stdout || "";
-      stderr += commandResult.stderr || "";
-      clear = clear || !!commandResult.clear;
-      if (command.redirect && stdout) {
-        const target = command.redirect.target.expand ? expandVariables(command.redirect.target.value, this.env) : command.redirect.target.value;
-        const written = this.fs.write(target, this.cwd, stdout, command.redirect.append, this.user);
-        if (!written.ok) stderr += `${target}: ${written.error}\n`;
+      let name = tokens[0].value;
+      try {
+        // D'abord le coût fixe : une fois la limite atteinte, plus rien n'est préparé
+        this.mesure.ajouter(COUT_COMMANDE + COUT_ARGUMENT * (tokens.length - 1) + stdin.length);
+        const env = this.env;
+        this.mesure.ajouter(5 * Object.keys(env).length);
+        const expand = (token) => token.expand ? expandVariables(token.value, env, this.mesure) : token.value;
+        name = expand(tokens[0]);
+        const args = tokens.slice(1).map(expand);
+        const entry = COMMANDS[name];
+        let commandResult;
+        if (!entry) commandResult = commandError(name, `command not found: ${name}`);
+        else commandResult = entry.execute(args, this.context(stdin, env));
+        this.mesure.ajouter((commandResult.stdout || "").length + (commandResult.stderr || "").length);
+        stdout = texteBorne(commandResult.stdout || "");
+        stderr += commandResult.stderr || "";
+        clear = clear || !!commandResult.clear;
+        if (command.redirect && stdout) {
+          const target = expand(command.redirect.target);
+          const written = this.fs.write(target, this.cwd, stdout, command.redirect.append, this.user);
+          if (!written.ok) stderr += `${target}: ${written.error}\n`;
+          stdout = "";
+        }
+      } catch (error) {
+        // Limite de la partie atteinte (limites.js), ou dossiers trop imbriqués : la ligne s'arrête là
+        if (!(error instanceof LimiteTerminal) && !(error instanceof RangeError)) throw error;
         stdout = "";
+        stderr += `${name.slice(0, 40)}: ${error instanceof LimiteTerminal ? error.message : "resource limit reached"}\n`;
+        break;
       }
       stdin = stdout;
     }
@@ -537,13 +587,13 @@ class TerminalEngine {
   }
 }
 
-function formatList(entries, longFormat) {
+function formatList(fs, entries, longFormat) {
   if (!longFormat) return entries.map((entry) => entry.name).join("\n") + (entries.length ? "\n" : "");
   const total = entries.reduce((sum, entry) => sum + (entry.node.type === "file" ? entry.node.content.length : 0), 0);
   const lines = [`total ${Math.max(1, Math.ceil(total / 512))}`];
   entries.forEach((entry) => {
     const node = entry.node;
-    const size = node.type === "file" ? node.content.length : Object.keys(node.children).length;
+    const size = node.type === "file" ? node.content.length : fs.nomsDe(node).length;
     lines.push(`${modeString(node)}  ${node.owner}  ${node.group}  ${String(size).padStart(5, " ")}  ${entry.name}`);
   });
   return lines.join("\n") + "\n";
@@ -592,7 +642,7 @@ registerCommand("ls", {
         const listing = ctx.fs.list(target, ctx.cwd, flags.has("a"), ctx.engine.user);
         if (!listing.ok) { stderr += `ls: ${target}: ${listing.error}\n`; return; }
         if (targets.length > 1) output += `${target}:\n`;
-        output += formatList(listing.entries, flags.has("l"));
+        output = texteBorne(output + formatList(ctx.fs, listing.entries, flags.has("l")));
         if (targets.length > 1 && index < targets.length - 1) output += "\n";
       });
       return result(output, stderr);
@@ -711,8 +761,7 @@ registerCommand("grep", {
     const { flags, rest } = flagSet(args);
     if (!rest.length) return commandError("grep", "missing search pattern");
     const pattern = rest.shift();
-    let matcher;
-    try { matcher = new RegExp(pattern, flags.has("i") ? "i" : ""); } catch (_error) { matcher = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags.has("i") ? "i" : ""); }
+    const matches = motifTexte(pattern, { insensible: flags.has("i"), mesure: ctx.fs.mesure });
     const targets = rest.length ? rest : [];
     const records = [];
     if (!targets.length) records.push({ name: "", content: ctx.stdin });
@@ -737,10 +786,10 @@ registerCommand("grep", {
     records.forEach((record) => {
       if (record.error) { errors += `grep: ${record.error}\n`; return; }
       textLines(record.content).forEach((line, lineIndex) => {
-        if (!matcher.test(line)) return;
+        if (!matches(line, ctx.fs.mesure)) return;
         const prefix = multiple && record.name ? `${record.name}:` : "";
         const numbered = flags.has("n") ? `${lineIndex + 1}:` : "";
-        output += `${prefix}${numbered}${line}\n`;
+        output = texteBorne(`${output}${prefix}${numbered}${line}\n`);
       });
     });
     return result(output, errors);
@@ -763,7 +812,9 @@ registerCommand("find", {
     const startNode = ctx.fs.get(startToken, ctx.cwd);
     if (!startNode) return commandError("find", `${startToken}: No such file or directory`);
     const entries = ctx.fs.collectFiles(startToken, ctx.cwd, true);
-    const matches = entries.filter((entry) => (!namePattern || wildcardMatch(namePattern, basename(entry.abs))) && (!type || (type === "f" ? entry.node.type === "file" : entry.node.type === "dir")));
+    const matches = entries.filter((entry) => (!namePattern || motifNom(namePattern, basename(entry.abs), ctx.fs.mesure)) && (!type || (type === "f" ? entry.node.type === "file" : entry.node.type === "dir")));
+    // Le chemin de départ est relu à chaque résultat
+    ctx.fs.mesure.ajouter(matches.length * startToken.length);
     return result(matches.map((entry) => outputPathForFind(entry.abs, startToken, startAbs)).join("\n") + (matches.length ? "\n" : ""));
   }
 });
@@ -783,7 +834,7 @@ registerCommand("wc", {
 });
 registerCommand("sort", {
   category: "Text", description: "Sort lines alphabetically or numerically.", examples: ["sort names.txt", "cat names.txt | sort"], options: ["-r reverse order", "-n numeric order"], help: "sort [-rn] [file]\n\nRead lines and emit them in sorted order.",
-  execute: (args, ctx) => { const { flags, rest } = flagSet(args); const source = readSources(ctx, rest, ctx.stdin); if (!source.ok) return commandError("sort", source.error); const lines = textLines(source.content).filter((line, index, all) => !(index === all.length - 1 && line === "")); lines.sort((a, b) => flags.has("n") ? Number(a) - Number(b) : a.localeCompare(b)); if (flags.has("r")) lines.reverse(); return result(lines.join("\n") + (lines.length ? "\n" : "")); }
+  execute: (args, ctx) => { const { flags, rest } = flagSet(args); const source = readSources(ctx, rest, ctx.stdin); if (!source.ok) return commandError("sort", source.error); const lines = textLines(source.content).filter((line, index, all) => !(index === all.length - 1 && line === "")); ctx.fs.mesure.ajouter(coutTri(lines.length, source.content.length)); lines.sort((a, b) => flags.has("n") ? Number(a) - Number(b) : a.localeCompare(b)); if (flags.has("r")) lines.reverse(); return result(lines.join("\n") + (lines.length ? "\n" : "")); }
 });
 registerCommand("uniq", {
   category: "Text", description: "Collapse adjacent duplicate lines.", examples: ["sort users.txt | uniq"], options: ["-c count duplicates"], help: "uniq [-c]\n\nRemove adjacent duplicate lines. Sort first when you want to deduplicate an entire file.",
@@ -860,7 +911,7 @@ registerCommand("exit", {
   category: "Network", description: "Leave a simulated remote shell.", examples: ["exit"], help: "exit\n\nReturn from a remote session to the local terminal.",
   execute: (_args, ctx) => { const disconnected = ctx.engine.disconnectRemote(); return disconnected.ok ? result("Connection closed.\n") : result("logout\n"); }
 });
-function isRemoteSpec(value) { return /^[^:]+@[^:]+:/.test(value); }
+function isRemoteSpec(value) { const at = value.indexOf("@", 1); return at > 0 && value.indexOf(":") > at + 1; }
 function remoteParts(spec) { const match = String(spec).match(/^([^@]+)@([^:]+):(.*)$/); return match ? { user: match[1], host: match[2], path: match[3] || "." } : null; }
 function transfer(sourceFs, sourcePath, sourceCwd, destinationFs, destinationPath, destinationCwd) {
   const sourceAbs = sourceFs.normalize(sourcePath, sourceCwd);
@@ -940,11 +991,11 @@ registerCommand("which", {
 });
 registerCommand("export", {
   category: "Shell", description: "Set an environment variable for this session.", examples: ["export PROJECT=terminal-quest"], help: "export NAME=value\n\nSet a variable in the simulated shell environment.",
-  execute: (args, ctx) => { if (!args.length) return result(Object.entries(ctx.env).sort().map(([key, value]) => `declare -x ${key}="${value}"`).join("\n") + "\n"); let stderr = ""; args.forEach((assignment) => { const match = assignment.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/); if (!match) stderr += `export: ${assignment}: not a valid identifier\n`; else ctx.engine.baseEnv[match[1]] = match[2]; }); return result("", stderr); }
+  execute: (args, ctx) => { if (!args.length) return result(sortedEnv(ctx).map(([key, value]) => `declare -x ${key}="${value}"`).join("\n") + "\n"); let stderr = ""; args.forEach((assignment) => { const match = assignment.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/); if (!match) stderr += `export: ${assignment}: not a valid identifier\n`; else ctx.engine.baseEnv[match[1]] = texteBorne(match[2]); }); return result("", stderr); }
 });
 registerCommand("env", {
   category: "Shell", description: "Print the current environment.", examples: ["env", "env | grep HOME"], help: "env\n\nList variables visible to the current simulated shell.",
-  execute: (_args, ctx) => result(Object.entries(ctx.env).sort().map(([key, value]) => `${key}=${value}`).join("\n") + "\n")
+  execute: (_args, ctx) => result(sortedEnv(ctx).map(([key, value]) => `${key}=${value}`).join("\n") + "\n")
 });
 registerCommand("open", {
   category: "System", description: "Open a path using the simulated macOS desktop.", examples: ["open ."], platforms: ["macOS"], help: "open path\n\nmacOS helper for opening a file or directory; this version only reports what it would open.",

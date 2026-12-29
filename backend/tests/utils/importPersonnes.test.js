@@ -25,7 +25,7 @@ jest.unstable_mockModule("../../services/comptes.js", () => ({
     verifierIdentifiant: () => null,
 }));
 jest.unstable_mockModule("../../services/habilitations/roles.js", () => ({
-    aRole: () => true, avecRoles: async (compte) => compte, estCompteGere: jest.fn(),
+    aRole: () => true, avecRoles: async (compte) => compte, estCompteGere: jest.fn(), codesRoles: () => [], porteesDe: () => [],
 }));
 jest.unstable_mockModule("../../services/planning/enseignants.js", () => ({ chargesEnseignants: jest.fn(), disponibiliteEnseignant: jest.fn() }));
 jest.unstable_mockModule("../../services/planning/mesClasses.js", () => ({ mesClasses: jest.fn() }));

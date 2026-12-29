@@ -21,6 +21,7 @@ import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
 import Icone from '../../ui/Icone';
 import { laisserMessage } from '../../ui/messageLaisse';
+import { useCopieTemporaire } from '../../fichiers/copies';
 
 export default function PartagerStage() {
   const { couleurs } = useTheme();
@@ -30,6 +31,7 @@ export default function PartagerStage() {
   const [etat, setEtat] = useState({ envoi: false, echec: false });
   const { erreurs, nombre, montrer, corriger, placer, defile } = useErreursChamps();
   const [photo, setPhoto] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(photo?.uri);
   const [photoMessage, setPhotoMessage] = useState('');
   const max = formatTaille(PHOTO_MAX_OCTETS);
 
@@ -121,7 +123,7 @@ export default function PartagerStage() {
             <Interrupteur libelle={t('app.stage.consentement')} valeur={champs.consent} onChanger={maj('consent')} {...suivi('consent')} />
 
             <ErreurAnnoncee>{etat.echec ? t('app.stage.erreur') : ''}</ErreurAnnoncee>
-            <BoutonEnvoi titre={t('app.stage.envoyer')} onPress={envoyer} envoi={etat.envoi} />
+            <BoutonEnvoi titre={t('app.stage.envoyer')} onPress={() => pendantEnvoi(envoyer)} envoi={etat.envoi} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
+import { effacerCopie } from '../fichiers/copies';
 
 /**
  * Photo d'illustration d'un retour de stage, réduite sur le téléphone avant l'envoi : une photo
@@ -31,6 +32,7 @@ export const reduirePhoto = async ({ uri, width }) => {
     const resultat = await image.saveAsync({ compress, format: SaveFormat.JPEG });
     const octets = taille(resultat.uri);
     if (octets && octets <= PHOTO_MAX_OCTETS) return { uri: resultat.uri, largeur: resultat.width, hauteur: resultat.height, octets };
+    effacerCopie(resultat.uri);
   }
   throw new PhotoTropLourde();
 };
@@ -39,7 +41,11 @@ export const reduirePhoto = async ({ uri, width }) => {
 export const choisirPhoto = async () => {
   const choix = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false, quality: 1, exif: false });
   if (choix.canceled || !choix.assets?.length) return null;
-  return reduirePhoto(choix.assets[0]);
+  try {
+    return await reduirePhoto(choix.assets[0]);
+  } finally {
+    effacerCopie(choix.assets[0].uri);
+  }
 };
 
 export const formatTaille = (octets) => (octets >= 1048576 ? `${(octets / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(octets / 1024))} Ko`);
