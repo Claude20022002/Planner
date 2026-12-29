@@ -21,6 +21,11 @@
 
 <!-- Commits, avec leur sha court et une ligne chacun. -->
 
+## Skills appliqués
+
+<!-- Obligatoire (AGENTS.md, « Les skills, à chaque session »). Une ligne par skill attendu : son nom et ce qu'il a changé,
+     ou pourquoi il ne servait pas. `scripts/verifier-skills.mjs` le contrôle dans la CI. -->
+
 ## Vérifié
 
 <!-- Tests lancés et leur résultat (chiffres) ; ce qui reste à la CI. Un échec se dit, avec sa sortie. -->

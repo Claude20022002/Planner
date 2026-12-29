@@ -4,6 +4,7 @@ import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
 import { ecrireCache, lireCache, viderCache } from '../cache';
 import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
 import { viderCopiesDocuments } from '../documents/fichiers';
+import { viderSelecteurs } from '../fichiers/copies';
 import { oublierCarriere } from '../compte/carriere';
 import { oublierPhotos } from '../compte/photo';
 import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
@@ -31,6 +32,7 @@ const purgerTelephone = async () => {
   await etape(() => definirTitulaire(null));
   await etape(() => viderApercu());
   await etape(() => viderCopiesDocuments());
+  await etape(() => viderSelecteurs());
   await etape(() => oublierCarriere());
   await etape(() => oublierPhotos());
   await etape(() => viderCache());

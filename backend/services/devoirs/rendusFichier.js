@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { Op } from "sequelize";
 import { Cours, DelaiDevoir, Devoir, DevoirRendu, FichierDevoir, Groupe, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { lireNotation } from "../../utils/lectureNote.js";
 import { inscritsDuModule, peutProposerDansModule } from "../jeux/jeux.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
 import { butEtNotion } from "../activites/but.js";
@@ -210,7 +211,7 @@ export const lireCopie = async (user, id, idCible) => {
     if (user.role === "etudiant") {
         if (!(await estVise(devoir, user)) || idUser !== user.id_user) throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await peutGerer(user, devoir))) {
-        throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
+        throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await etudiantsVises(devoir)).includes(idUser)) {
         throw new ErreurMetier("Devoir introuvable", 404);
     }
@@ -221,23 +222,21 @@ export const lireCopie = async (user, id, idCible) => {
 };
 
 /** Noter sur 20, avec ou sans fichier déposé (rendu papier, EP-18). Une notification à la première note. */
-export const noterCopie = async (user, id, idUser, donnees = {}) => {
+export const noterCopie = async (user, id, idUser, donnees) => {
     const devoir = await exigerGestion(user, id);
     const idCible = Number(idUser);
     if (!Number.isInteger(idCible) || !(await etudiantsVises(devoir)).includes(idCible)) throw new ErreurMetier("Devoir introuvable", 404);
-    const note = Number(donnees.note);
-    if (!Number.isFinite(note) || note < 0 || note > 20) throw new ErreurMetier("La note est un nombre entre 0 et 20", 400);
-    const noteRonde = Math.round(note * 100) / 100;
-    const commentaire = typeof donnees.commentaire === "string" && donnees.commentaire.trim() ? donnees.commentaire.trim().slice(0, 2000) : null;
+    const { note, commentaire: remarque } = lireNotation(donnees, { champ: "note", max: 20, message: "La note est un nombre entre 0 et 20" });
+    const commentaire = remarque.trim().slice(0, 2000) || null;
     const fichier = await FichierDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idCible } });
     const mode = fichier?.cle_objet ? "fichier" : "papier";
     if (!MODES.includes(mode)) throw new ErreurMetier("Mode de rendu inconnu", 400);
     const [rendu, cree] = await DevoirRendu.findOrCreate({
         where: { id_devoir: devoir.id_devoir, id_user: idCible },
-        defaults: { reponses: null, note: noteRonde, commentaire, note_le: new Date(), en_retard: false, rendu_le: new Date(), mode_rendu: mode },
+        defaults: { reponses: null, note, commentaire, note_le: new Date(), en_retard: false, rendu_le: new Date(), mode_rendu: mode },
     });
     const premiereNote = cree || rendu.note === null;
-    if (!cree) await rendu.update({ note: noteRonde, commentaire, note_le: new Date(), mode_rendu: mode });
-    if (premiereNote) await notifierDevoirCorrige(devoir, idCible, noteRonde);
-    return { id_user: idCible, note: noteRonde, commentaire, mode_rendu: mode, en_retard: Boolean(rendu.en_retard) };
+    if (!cree) await rendu.update({ note, commentaire, note_le: new Date(), mode_rendu: mode });
+    if (premiereNote) await notifierDevoirCorrige(devoir, idCible, note);
+    return { id_user: idCible, note, commentaire, mode_rendu: mode, en_retard: Boolean(rendu.en_retard) };
 };

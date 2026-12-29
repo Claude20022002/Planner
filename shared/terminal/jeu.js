@@ -1,5 +1,6 @@
 import { TerminalEngine, challengeList, checkResult, definirJoueur, normalizeUser } from './moteur.js';
 import { DEFIS_FR, INDICES_PAR_DEFAUT_FR } from './defis-fr.js';
+import { LimiteTerminal } from './limites.js';
 
 /**
  * Partie de terminal, indépendante de l'affichage (web et mobile) : on tape une ligne, le moteur
@@ -76,8 +77,14 @@ export class PartieTerminal {
 
   /** Complétion (Tab) : { valeur, suggestions } */
   completer(ligne) {
-    const r = this.moteur.autocomplete(ligne);
-    return { valeur: r.value, suggestions: r.suggestions };
+    try {
+      const r = this.moteur.autocomplete(ligne);
+      return { valeur: r.value, suggestions: r.suggestions };
+    } catch (erreur) {
+      // Limite de la partie atteinte (limites.js) : rien à proposer
+      if (!(erreur instanceof LimiteTerminal)) throw erreur;
+      return { valeur: ligne, suggestions: [] };
+    }
   }
 
   /** Historique pour les flèches haut / bas */
@@ -110,7 +117,7 @@ export const LONGUEUR_COMMANDE_MAX = 1000;
 /**
  * Rejoue les commandes d'une partie depuis l'état initial du défi et vérifie l'objectif : le
  * serveur n'enregistre une réussite que si ces commandes l'atteignent réellement. Le moteur est
- * déterministe (seule la commande date dépend du jour).
+ * déterministe (seule la commande date dépend du jour) et son calcul est borné (limites.js).
  * @returns {boolean}
  */
 export const rejouerDefi = (idDefi, commandes, { joueur = 'etudiant' } = {}) => {

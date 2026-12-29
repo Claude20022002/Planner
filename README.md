@@ -9,9 +9,9 @@ Planner génère et tient à jour l'emploi du temps d'une école, et fait vivre 
 - quiz et jeux pédagogiques ;
 - application mobile.
 
-Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un **ERP scolaire modulaire** : un socle commun (comptes, rôles, établissement, journal) sur lequel chaque école active les modules dont elle a besoin.
+Né pour une école d'ingénieurs, Planner devient un **ERP scolaire modulaire** : un socle commun (comptes, rôles, établissement, journal) sur lequel chaque école active les modules dont elle a besoin.
 
-[![CI](https://github.com/Claude20022002/plan_B_projet_PACTE/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Claude20022002/plan_B_projet_PACTE/actions/workflows/ci-cd.yml)
+[![CI](https://github.com/Claude20022002/Planner/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Claude20022002/Planner/actions/workflows/ci-cd.yml)
 ![Node.js 22](https://img.shields.io/badge/Node.js-22-339933)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB)
 ![Java 21](https://img.shields.io/badge/Java-21-007396)
@@ -61,7 +61,7 @@ Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un **E
 | **Réponse** | Un emploi du temps **généré** par un solveur de contraintes et **vérifié à chaque modification**, publié à tous, à jour sur le téléphone. Autour de lui, ce qui fait la séance : appel, supports, quiz, jeux. |
 | **Pour qui** | D'abord le **supérieur, jusqu'au bout** (décision du 21 novembre). Ensuite, on descend : la formation professionnelle, le lycée, le collège, puis le primaire et la maternelle. On **conçoit pour toutes les écoles et on construit pour le supérieur** : le modèle de données et le moteur restent « par profil ». |
 | **Objectif** | Un produit qui règle ce qu'on reproche aux autres outils : mise en route sans consultant, interface sobre, chaque refus expliqué, rien à saisir deux fois, application rapide, données qui restent à l'école ([exigences EP](docs/plan/README.md), § 6). |
-| **Où on en est** (25 décembre 2026) | **Le pilote du supérieur** : une seule école, sur sa propre installation (D-01), avancé par **blocs courts** (décision du 7 décembre). Ouverts : **l'application mobile** (étudiant et enseignant, priorité), **l'école se configure seule** (rôles et droits, import, modèle du supérieur) et **l'hébergement d'une école seule** ; la planification et son studio avancent par les PR déjà commencées. Plusieurs écoles sur une installation (PLA) attendent la fin du pilote. 234 fonctions au plan : 53 faites, 24 en cours (relevé du 24 décembre). **La vente reste gelée** : aucun prix n'est fixé. |
+| **Où on en est** (28 décembre 2026) | **Le pilote du supérieur** : une seule école, sur sa propre installation (D-01), avancé par **blocs courts** (décision du 7 décembre). Ouverts : **l'application mobile** (étudiant et enseignant, priorité : les écrans se terminent, l'essai sur un vrai téléphone est commencé), **l'école se configure seule** (rôles et droits, import, modèle du supérieur) et **l'hébergement d'une école seule** ; la planification et son studio avancent par les PR déjà commencées. Plusieurs écoles sur une installation (PLA) attendent la fin du pilote. 234 fonctions au plan : 53 faites, 24 en cours (relevé du 24 décembre). **La vente reste gelée** : aucun prix n'est fixé. |
 
 ---
 
@@ -71,16 +71,17 @@ Né pour une école d'ingénieurs de Casablanca (HESTIM), Planner devient un **E
 |---|---|
 | **Administration de l'école** | Référentiel (filières, groupes emboîtés, cours et composantes CM, TD, TP, enseignants, étudiants, import CSV), calendrier (fériés selon le pays, ramadan, horaires saisonniers, examens), salles et campus, grilles horaires, **génération automatique** avec son écran d'attente, **studio de planification** (lire la semaine, glisser une séance, appliquer un lot, indicateurs), refus et conflits expliqués, publication, imprévus, réservations, examens et surveillances, suivi du réalisé et visa des séances, panneau de configuration de l'école (identité, couleurs, logo, réglages), comptes, **douze rôles et droits nommés**, années, évaluations et relevés du supérieur (unités d'enseignement, coefficients ou crédits), projets de filière et livrables en équipe, stages et anciens élèves, catalogue de documents, demandes et diplômes vérifiables, tableau de bord, journal de sécurité |
 | **Responsable de filière** | Préparer le semestre de ses filières : maquette, groupes, services des enseignants, revue des conflits ; projets de la filière |
-| **Enseignant** | Ses séances et son service, disponibilités et vœux, demandes de report, **appel par QR code** projeté, espace de cours de ses classes (supports en sections, dates d'ouverture, lien de visio, sondages, annonces signées), **Studio quiz** (10 types de questions, médias, quiz en direct, génération par l'IA), jeux proposés à ses classes. **Sur le téléphone** : son emploi du temps, ses classes et le direct, les actions de la séance, le fil et les annonces de la classe, ses demandes de documents, sa fiche et son CV |
-| **Étudiant** | Prochaine séance, semaine et mois (PDF au format de l'école), notifications des changements, appel en scannant le QR code, supports de cours, Bibliothèque, résultats et relevés, offres de stage, demandes de documents, quiz et jeux (dont un terminal Linux de 66 défis). **Sur le téléphone** : tout cela, plus le dépôt d'un rendu de projet et l'aperçu des supports |
+| **Enseignant** | Ses séances et son service, disponibilités et vœux, demandes de report, **appel par QR code** projeté, espace de cours de ses classes (supports en sections, dates d'ouverture, lien de visio, sondages, annonces signées), **Studio quiz** (10 types de questions, médias, quiz en direct, génération par l'IA), jeux proposés à ses classes. **Sur le téléphone** : son emploi du temps, ses classes et le direct, les actions de la séance, le fil et les annonces de la classe, ses demandes de documents, sa fiche et son CV, ses supports et les questions de ses classes, les **devoirs avec fichier** (thème, heure limite, règle de retard, copies et notes), ses quiz, son service (disponibilités, vœux, reports), les stages et les projets qu'il encadre |
+| **Étudiant** | Prochaine séance, semaine et mois (PDF au format de l'école), notifications des changements, appel en scannant le QR code, supports de cours, Bibliothèque, résultats et relevés, offres de stage, demandes de documents, quiz et jeux (dont un terminal Linux de 66 défis). **Page d'un cours** : le flux, les travaux et devoirs, ce qui reste à faire. **Sur le téléphone** : tout cela, plus la remise d'un devoir ou d'un rendu de projet, l'aperçu des supports et **Mon stage** (conversation et dépôts) |
 
 **Ce qui distingue Planner** :
 - **Règles de planification vérifiées à chaque enregistrement** : salle, enseignant et groupe jamais en double (hiérarchie de groupes comprise), capacité, disponibilités, trajets entre campus, heures maximales. Une règle enfreinte renvoie la liste des violations ; l'administration peut forcer avec une justification tracée.
 - **Génération automatique** par le solveur, avec deux moteurs au choix (`SOLVER_MOTEUR`) : [Timefold Solver](https://timefold.ai/) par défaut, ou le **noyau**, moteur écrit pour Planner (MOT-14). La semaine type est calculée, puis déployée sur la période en sautant les dates bloquées. Chaque génération est une version que l'on peut réactiver.
 - **Connexion unique** : Planner est le fournisseur d'identité. La Bibliothèque (StudyLib), le Quiz (ClassQuiz) et l'application mobile vérifient ses jetons.
+- **Entrées contrôlées au serveur** : règle du projet, ce qu'un utilisateur envoie n'est jamais cru sur parole. Un contrôle commun à toutes les routes est planifié ([QUA-21](docs/conception/qualite/qua-21-controle-entrees.md)).
 - **Neutre** : aucun nom d'école dans le code (contrôlé par la CI) ; l'identité vient de la base de chaque école.
 
-**En cours** : l'arabe et le sens de lecture de droite à gauche (UIX-03), l'assistant de planification par l'IA (IAG-02, encore sur un client simulé), l'appel sans réseau sur le téléphone (MOB-08).
+**En cours** : l'arabe et le sens de lecture de droite à gauche (UIX-03), l'assistant de planification par l'IA (IAG-02, encore sur un client simulé), l'appel sans réseau sur le téléphone (MOB-08). Codés mais éteints : les points à vérifier d'un devoir (COU-17) et les justificatifs d'absence (VSC-03a).
 
 **Ce qui manque encore** pour une école scolaire : élèves sans compte, familles et espace parents, notes et bulletins du scolaire, frais et caisse (plan validé, code après les entretiens de VEN-02), Massar, plusieurs écoles sur une installation. Tout cela est planifié, module par module, aux étapes qui suivent le pilote.
 
@@ -302,14 +303,14 @@ convient pas. Les écrans, la sécurité et les constructions EAS sont dans
 
 | Partie | Commande | Contenu |
 |---|---|---|
-| Serveur, unitaires | `cd backend && npm test` | 153 fichiers ; 1 350 tests réussis le 19 décembre : règles métier, catalogue du moteur, droits, utilitaires, horloge de l'école |
-| Serveur, intégration | `cd backend && npm run test:integration` | 171 fichiers sur un vrai MySQL de test reconstruit par les migrations |
-| Site, unitaires | `cd frontend && npm run test:unit` | 101 fichiers `node --test` ; 375 tests réussis le 19 décembre |
-| Parcours | `cd frontend && npm run test:parcours` | 67 fichiers Playwright de bout en bout (site, serveur et base réels), avec des audits d'accessibilité axe-core |
-| Application mobile | `cd mobile && npm test` | 184 fichiers, jest-expo ; 1 229 tests réussis le 23 décembre, en 158 suites |
+| Serveur, unitaires | `cd backend && npm test` | 171 fichiers ; 2 347 tests réussis : règles métier, catalogue du moteur, droits, utilitaires, horloge de l'école |
+| Serveur, intégration | `cd backend && npm run test:integration` | 180 fichiers ; 1 913 tests réussis, sur un vrai MySQL de test reconstruit par les migrations |
+| Site, unitaires | `cd frontend && npm run test:unit` | 109 fichiers `node --test` ; 633 tests réussis |
+| Parcours | `cd frontend && npm run test:parcours` | 69 fichiers Playwright ; 218 parcours réussis, de bout en bout (site, serveur et base réels), avec des audits d'accessibilité axe-core |
+| Application mobile | `cd mobile && npm test` | 233 suites jest-expo ; 1 923 tests réussis |
 | Solveur | `cd solver && mvn test` | 23 classes de test : une vérification par contrainte, résolution complète, noyau, sécurité |
 
-**Fichiers comptés le 25 décembre 2026** ; les nombres de tests sont ceux relevés à la date indiquée (sources : [cahier des charges](docs/cahier-des-charges/01-contexte.md), § « Où en est le projet », pour le serveur et le site ; [fiche du 23 décembre](docs/sessions/2026-12-23-chore-exp-audit-mobile.md) pour le mobile). Un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
+**Chiffres relevés le 28 décembre 2026** dans la CI de la PR #739. Un chiffre non mesuré n'est pas écrit. Docker n'est nécessaire que pour l'intégration et les parcours ; les autres tournent sans base.
 
 **Base de test rapide** pour l'intégration. Elle est en mémoire, et il faut la jeter ensuite :
 

@@ -1,5 +1,6 @@
 // Rôle : routes des emplois du temps (/api/emplois-du-temps) : lire les séances, préparer le mois et générer le planning.
 import express from "express";
+import { param, query } from "express-validator";
 import {
     getEmploiDuTempsEnseignant,
     getEmploiDuTempsGroupe,
@@ -7,8 +8,8 @@ import {
     getEmploiDuTempsSalle,
     genererEmploiDuTemps,
 } from "../controllers/emploiDuTempsController.js";
-import { authenticateToken, requireAdmin, requireOwnResourceOrAdmin } from "../middleware/index.js";
-import { requireGroupAccess, requireSelfOrStaff } from "../middleware/accessMiddleware.js";
+import { authenticateToken, handleValidationErrors, requireAdmin, requireOwnResourceOrAdmin } from "../middleware/index.js";
+import { requireGroupAccess, requireSelfOrStaff, reserverAuPersonnel } from "../middleware/accessMiddleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
 import { seancesDeLEtudiant } from "../services/planning/monEmploiDuTemps.js";
@@ -18,6 +19,18 @@ import { planification } from "../utils/erreursPlanning.js";
 import { getEdtMensuel } from "../controllers/preparationController.js";
 
 const router = express.Router();
+
+/** Un jour AAAA-MM-JJ qui existe, reçu une seule fois. */
+const estJour = (valeur) => {
+    if (typeof valeur !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return false;
+    const date = new Date(`${valeur}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(valeur);
+};
+const verifierSalle = [
+    param("id").isInt({ min: 1, max: 2147483647 }).withMessage("Salle invalide"),
+    query(["date_debut", "date_fin"]).optional().custom(estJour).withMessage("Date invalide (AAAA-MM-JJ)"),
+    handleValidationErrors,
+];
 
 // 📱 GET /api/emplois-du-temps/enseignant/moi?du=&au= — l'enseignant connecté (application mobile,
 // MOB-02) : même forme que `/moi`, annulées comprises, co-enseignement compris, `peut_appeler` par
@@ -39,10 +52,11 @@ router.get(
     asyncHandler(getEmploiDuTempsEnseignant)
 );
 
-// 📅 GET /api/emplois-du-temps/groupe/:id - Emploi du temps d'un groupe (personnel ou membre du groupe)
+// 📅 GET /api/emplois-du-temps/groupe/:id - Emploi du temps d'un groupe (personnel ; un étudiant reçoit 404)
 router.get(
     "/groupe/:id",
     authenticateToken,
+    reserverAuPersonnel,
     requireGroupAccess("id"),
     asyncHandler(getEmploiDuTempsGroupe)
 );
@@ -61,18 +75,20 @@ router.get(
 // 🗓️ GET /api/emplois-du-temps/groupe/:id/mensuel?mois=AAAA-MM - EDT du mois au format HESTIM (impression, PDF)
 router.get("/groupe/:id/mensuel", authenticateToken, requireGroupAccess("id"), getEdtMensuel);
 
-// 📅 GET /api/emplois-du-temps/etudiant/:id - Emploi du temps d'un étudiant (lui-même ou personnel)
+// 📅 GET /api/emplois-du-temps/etudiant/:id - Emploi du temps d'un étudiant (personnel ; l'étudiant lit `/moi`)
 router.get(
     "/etudiant/:id",
     authenticateToken,
+    reserverAuPersonnel,
     requireSelfOrStaff("id"),
     asyncHandler(getEmploiDuTempsEtudiant)
 );
 
-// 📅 GET /api/emplois-du-temps/salle/:id - Emploi du temps d'une salle
+// 📅 GET /api/emplois-du-temps/salle/:id - Emploi du temps d'une salle (un étudiant : ses horaires occupés, rien d'autre)
 router.get(
     "/salle/:id",
     authenticateToken,
+    verifierSalle,
     asyncHandler(getEmploiDuTempsSalle)
 );
 
