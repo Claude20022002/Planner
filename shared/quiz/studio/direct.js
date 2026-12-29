@@ -34,6 +34,18 @@ export const dureeQuestion = (brut) => {
   return Math.min(DUREE_QUESTION.max, Math.max(DUREE_QUESTION.min, n));
 };
 
+/** Temps laissé au moins, en secondes, aux types plus longs à remplir (décision du chef du 29 déc.). */
+export const DUREE_MINIMALE = { association: 60, texte_trous: 60, zone_image: 30 };
+
+/**
+ * Durée d'une question posée en direct : la sienne si l'enseignant l'a réglée ; sinon celle choisie
+ * au lancement, et au moins celle que son type demande.
+ */
+export const dureePour = (question, dureeDiffusion) => {
+  if (question?.duree_s !== undefined && question?.duree_s !== null) return dureeQuestion(question.duree_s);
+  return Math.max(dureeQuestion(dureeDiffusion), DUREE_MINIMALE[question?.type] ?? 0);
+};
+
 /**
  * Points du jeu pour une réponse.
  * @param {{ part: number, delaiMs: number, dureeS: number, poids?: number }} r part des points de la
@@ -109,10 +121,8 @@ export const repartition = (question, reponses) => {
 };
 
 /**
- * Ordre de départ d'une remise en ordre chez le joueur : mélangé, et jamais celui reçu. Le serveur
- * du direct envoie les éléments dans l'ordre juste (vueEtudiant sans ordre tiré) : les afficher
- * tels quels donnerait la réponse. Correction côté serveur demandée au groupe A ; en attendant,
- * le site et l'application partent d'ici.
+ * Ordre de départ d'une remise en ordre chez le joueur : mélangé, et jamais celui reçu. Le site et
+ * l'application partent d'ici, que la partie ait un tirage (tirageDirect.js) ou non.
  * @returns {string[]} identifiants des éléments
  */
 export const ordreDeDepart = (elements, aleatoire = Math.random) => {

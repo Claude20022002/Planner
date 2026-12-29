@@ -1,7 +1,7 @@
 import { col, fn, literal } from "sequelize";
 import { Affectation, Appartenir, Groupe, JoueurDirect, MediaQuiz, ReponseDirect, SessionQuiz, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { MARGE_MS, classer, classerEquipes, dureeQuestion } from "../../../shared/quiz/studio/direct.js";
+import { MARGE_MS, classer, classerEquipes, dureePour } from "../../../shared/quiz/studio/direct.js";
 
 /**
  * Quiz en direct du Studio (lot SC-1a) : état d'une diffusion, commun aux vues de l'enseignant
@@ -15,9 +15,10 @@ export const maintenantMs = () => Date.now();
 
 /**
  * Durée de réponse de la question projetée, en secondes : la sienne si elle en a une (reprise de
- * ClassQuiz, ou réglée dans l'éditeur), sinon celle choisie pour la diffusion.
+ * ClassQuiz, ou réglée dans l'éditeur), sinon celle choisie pour la diffusion, avec un minimum
+ * pour les types plus longs à remplir.
  */
-export const dureeDe = (session) => dureeQuestion(session.questions?.[session.direct_index]?.duree_s ?? session.reglages?.duree_question_s);
+export const dureeDe = (session) => dureePour(session.questions?.[session.direct_index], session.reglages?.duree_question_s);
 
 /** Fin du chrono de la question projetée, en millisecondes. */
 export const finQuestionMs = (session) => Number(session.direct_debut_ms) + dureeDe(session) * 1000;
