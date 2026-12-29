@@ -6,7 +6,7 @@
 | Branche | `fix/qje-corrige-des-quiz`, posée sur `feat/qje-14c-reponses` (#709) |
 | Rédigé par | session Claude, le 2026-12-29 |
 | Taille, migration | M ; **aucune migration** |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef (Claude20022002), le 2026-12-29 : « Oui, je valide le plan du lot 7 avec tes propositions. » (réponses 1 à 4 du § 3). Réponse donnée dans la session de coordination, qui l'a transmise à cette session |
 
 ## 1. Objet et critère de « terminé »
 
@@ -46,10 +46,10 @@ Les règles du § 4 viennent des décisions du chef. Restent quatre choix qu'ell
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | La date de fermeture est passée et le prof appuie sur « Rouvrir ». Jusqu'à quand le quiz est-il rouvert ? | La fenêtre demande une **nouvelle date de fin, facultative**. Sans date, le quiz reste ouvert jusqu'à ce que le prof le ferme. | | étapes 1 et 3 |
-| 2 | Le prof peut-il changer la date d'un quiz encore ouvert depuis un écran ? Aucun écran ne le propose aujourd'hui. | **Pas dans ce lot.** Le serveur appliquera la règle ; l'écran fera l'objet d'une demande à part. | | non |
-| 3 | Des quiz déjà donnés sont encore ouverts, parfois sans date. La règle vaut-elle pour eux ? | **Oui, dès la mise en ligne.** Leur corrigé s'ouvre quand le prof les ferme, et la liste de ses quiz le lui dit. | | étape 1 |
-| 4 | Comment l'étudiant apprend-il que le corrigé est ouvert ? | Sa liste de quiz passés affiche **« Corrigé ouvert »**. Pas de notification dans ce lot. | | étape 3 |
+| 1 | La date de fermeture est passée et le prof appuie sur « Rouvrir ». Jusqu'à quand le quiz est-il rouvert ? | La fenêtre demande une **nouvelle date de fin, facultative**. Sans date, le quiz reste ouvert jusqu'à ce que le prof le ferme. | **oui, comme proposé (29 déc.)** | étapes 1 et 3 |
+| 2 | Le prof peut-il changer la date d'un quiz encore ouvert depuis un écran ? Aucun écran ne le propose aujourd'hui. | **Pas dans ce lot.** Le serveur appliquera la règle ; l'écran fera l'objet d'une demande à part. | **oui, comme proposé (29 déc.)** | non |
+| 3 | Des quiz déjà donnés sont encore ouverts, parfois sans date. La règle vaut-elle pour eux ? | **Oui, dès la mise en ligne.** Leur corrigé s'ouvre quand le prof les ferme, et la liste de ses quiz le lui dit. | **oui, comme proposé (29 déc.)** | étape 1 |
+| 4 | Comment l'étudiant apprend-il que le corrigé est ouvert ? | Sa liste de quiz passés affiche **« Corrigé ouvert »**. Pas de notification dans ce lot. | **oui, comme proposé (29 déc.)** | étape 3 |
 
 ## 4. Solution
 
