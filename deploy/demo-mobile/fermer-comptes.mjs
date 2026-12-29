@@ -6,17 +6,22 @@
 //
 // La base porte un nom en planner_mob : c'est le seul que backend/demo/demoComplete.js accepte de remplir.
 // Usage, depuis backend/ : node ../deploy/demo-mobile/fermer-comptes.mjs <adresse étudiant> <adresse enseignant>
-// Les deux mots de passe neufs s'affichent une seule fois.
+// Les deux mots de passe neufs s'affichent une seule fois. Pour les choisir : MDP_ETUDIANT et MDP_ENSEIGNANT
+// (huit caractères au moins, jamais celui du jeu fictif).
 import crypto from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const BASE_DEMO = "planner_mob_demo";
 
+const MOT_DE_PASSE_PUBLIC = "password123";
+
 /** La raison du refus, ou null */
 export const refusDeFermer = (env, adresses) => {
     if (env.DB_NAME !== BASE_DEMO) return `La base « ${env.DB_NAME ?? ""} » n'est pas ${BASE_DEMO} : rien n'est modifié.`;
     if (adresses.length !== 2 || adresses.some((a) => !a) || adresses[0] === adresses[1]) return "Deux adresses différentes attendues : l'étudiant, puis l'enseignant.";
+    const choisis = [env.MDP_ETUDIANT, env.MDP_ENSEIGNANT].filter((m) => m !== undefined);
+    if (choisis.some((m) => m.length < 8 || /\s/.test(m) || m === MOT_DE_PASSE_PUBLIC)) return "Mot de passe choisi : huit caractères au moins, sans espace, et pas celui du jeu fictif.";
     return null;
 };
 
@@ -38,8 +43,9 @@ const principal = async () => {
     const aleatoire = () => crypto.randomBytes(24).toString("base64url");
     const empreinteFermee = await hashPassword(aleatoire());
     const ouverts = [];
-    for (const compte of comptes) {
-        const motDePasse = `${crypto.randomBytes(6).toString("base64url")}-A9`;
+    const choisis = [process.env.MDP_ETUDIANT, process.env.MDP_ENSEIGNANT];
+    for (const [i, compte] of comptes.entries()) {
+        const motDePasse = choisis[i] ?? `${crypto.randomBytes(6).toString("base64url")}-A9`;
         ouverts.push({ compte, motDePasse, empreinte: await hashPassword(motDePasse) });
     }
     await enTransaction(async (transaction) => {
