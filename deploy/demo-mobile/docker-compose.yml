@@ -104,7 +104,8 @@ services:
     entrypoint: ["/bin/sh", "/preparer-seau.sh"]
     volumes:
       - ./preparer-seau.sh:/preparer-seau.sh:ro
-    mem_limit: 64m
+    # Sous 64 Mo, le client mc tourne sans jamais finir (mesuré le 29 décembre)
+    mem_limit: 256m
     logging: *journaux
     networks: [demo_interne]
 

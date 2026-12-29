@@ -12,5 +12,9 @@ REGLE
 mc admin policy create demo planner-seau /tmp/seau.json >/dev/null
 mc admin user add demo "$S3_CLE_ACCES" "$S3_CLE_SECRETE" >/dev/null
 mc admin policy attach demo planner-seau --user "$S3_CLE_ACCES" >/dev/null 2>&1 || true
-mc admin user info demo "$S3_CLE_ACCES" | grep -q planner-seau
+# L'image n'a pas grep
+case "$(mc admin user info demo "$S3_CLE_ACCES")" in
+    *planner-seau*) ;;
+    *) echo "La clé n'a pas reçu ses droits sur le seau." >&2; exit 1 ;;
+esac
 echo "seau prêt"
