@@ -107,7 +107,7 @@ test("chemin complet, à 390 px : oubli signalé, brouillon gardé, coupure à l
   await sansDebordement(page);
   await page.goto("/quiz");
   await page.getByRole("region", { name: "À remplir" }).getByRole("button", { name: new RegExp(TITRE) }).click();
-  await expect(page.getByText(/votre enseignant ne saura pas ce que vous avez répondu/)).toBeVisible();
+  await expect(page.getByText(/Votre enseignant ne saura pas ce que vous avez répondu/)).toBeVisible();
   await suivant(page);
   const question = page.getByRole("group", { name: new RegExp(Q_VENUE.replace("?", "\\?")) }).first();
   await expect(question).toBeFocused();

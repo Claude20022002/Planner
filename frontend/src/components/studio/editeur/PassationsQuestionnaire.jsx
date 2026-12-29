@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Assessment, QrCode2 } from '@mui/icons-material';
 import { studioAPI } from '../../../services/studioApi';
 import { useToast } from '../../../contexts/ToastContext';
@@ -15,6 +15,8 @@ import CodeAcces from './CodeAcces';
  * Onglet « Réponses » d'un questionnaire non noté (QJE-14c) : une ligne par ouverture à une classe, avec
  * son nombre de réponses, son code, sa date de fin et sa synthèse. Un anonyme fermé ne se rouvre pas.
  */
+
+const cible = { minHeight: 44 };
 
 /** Repousser la fin, ou rouvrir un nominatif : le même geste, une nouvelle date. */
 function DateDeFinDialog({ session, onFermer, onEnregistree }) {
@@ -60,9 +62,9 @@ function DateDeFinDialog({ session, onFermer, onEnregistree }) {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onFermer}>{t('common.cancel')}</Button>
-          <Button type="submit" variant="contained" disabled={envoi}>
-            {t('questionnaires.passations.enregistrerFin')}
+          <Button onClick={onFermer} sx={cible}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="contained" disabled={envoi} sx={cible}>
+            {t(envoi ? 'questionnaires.passations.enCours' : 'questionnaires.passations.enregistrerFin')}
           </Button>
         </DialogActions>
       </form>
@@ -90,21 +92,21 @@ function LignePassation({ session: s, derniere, onQr, onSynthese, onDate, onFerm
         secondary={[p('reponses', { count: s.reponses }), p('fermeLe', { date: date(s.close_le) }), p('effaceLe', { date: date(s.efface_le) })].join(' · ')}
       />
       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-        <Button variant="outlined" startIcon={<Assessment />} onClick={onSynthese} sx={{ minHeight: 44 }}>
+        <Button variant="outlined" startIcon={<Assessment />} onClick={onSynthese} sx={cible}>
           {p('synthese')}
         </Button>
         {s.ouverte && (
-          <Button startIcon={<QrCode2 />} onClick={onQr} sx={{ minHeight: 44 }}>
+          <Button startIcon={<QrCode2 />} onClick={onQr} sx={cible}>
             {t('studio.passation.qr')}
           </Button>
         )}
         {finModifiable(s, aujourdhui()) && (
-          <Button onClick={onDate} sx={{ minHeight: 44 }}>
+          <Button onClick={onDate} sx={cible}>
             {p(s.ouverte ? 'changerFin' : 'rouvrir')}
           </Button>
         )}
         {s.ouverte && (
-          <Button color="error" onClick={onFermer} sx={{ minHeight: 44 }}>
+          <Button color="error" onClick={onFermer} sx={cible}>
             {p('fermer')}
           </Button>
         )}
@@ -151,12 +153,12 @@ export default function PassationsQuestionnaire({ quiz, rafraichir }) {
 
   if (erreur) {
     return (
-      <Alert severity="warning" action={<Button onClick={charger}>{t('common.retry')}</Button>}>
+      <Alert severity="warning" action={<Button color="inherit" onClick={charger} sx={cible}>{t('common.retry')}</Button>}>
         {erreur}
       </Alert>
     );
   }
-  if (sessions === null) return null;
+  if (sessions === null) return <CircularProgress aria-label={t('common.loading')} />;
   if (synthese) return <SyntheseQuestionnaire idSession={synthese} onRetour={() => { setSynthese(null); charger(); }} />;
   if (!sessions.length) return <Typography color="text.secondary">{t('questionnaires.passations.aucune')}</Typography>;
   return (
@@ -170,7 +172,7 @@ export default function PassationsQuestionnaire({ quiz, rafraichir }) {
         <DialogTitle>{acces?.titre}</DialogTitle>
         <DialogContent>{acces && <CodeAcces code={acces.code} titre={acces.titre} />}</DialogContent>
         <DialogActions>
-          <Button onClick={() => setAcces(null)}>{t('common.close')}</Button>
+          <Button onClick={() => setAcces(null)} sx={cible}>{t('common.close')}</Button>
         </DialogActions>
       </Dialog>
       {aDater && <DateDeFinDialog session={aDater} onFermer={() => setADater(null)} onEnregistree={() => { setADater(null); charger(); }} />}

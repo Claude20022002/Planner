@@ -57,9 +57,9 @@ function ReponseGrille({ question, valeur, onChange }) {
             <FormLabel id={id} sx={{ mb: 0.5 }} dir="auto">
               {ligne.texte}
             </FormLabel>
-            <RadioGroup row aria-labelledby={id} value={actuel[ligne.id] ?? ''} onChange={(e) => onChange({ ...actuel, [ligne.id]: e.target.value })}>
+            <RadioGroup row aria-labelledby={id} value={actuel[ligne.id] ?? ''} onChange={(e) => onChange({ ...actuel, [ligne.id]: e.target.value })} sx={{ columnGap: 1 }}>
               {(d.colonnes ?? []).map((col) => (
-                <FormControlLabel key={col.id} value={col.id} control={<Radio />} label={col.texte} sx={{ minHeight: 44 }} />
+                <FormControlLabel key={col.id} value={col.id} control={<Radio />} label={col.texte} sx={{ minHeight: 44, mx: 0 }} />
               ))}
             </RadioGroup>
           </FormControl>

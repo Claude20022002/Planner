@@ -75,6 +75,7 @@ export default function RepondreQuestionnaire() {
   const [index, setIndex] = useState(0);
   const [erreurs, setErreurs] = useState({});
   const [erreur, setErreur] = useState(null);
+  const [essai, setEssai] = useState(0); // « Réessayer » relance la lecture
   const [envoi, setEnvoi] = useState(false);
   const [fin, setFin] = useState(null);
   const enTete = useRef(null);
@@ -83,6 +84,7 @@ export default function RepondreQuestionnaire() {
 
   useEffect(() => {
     let actif = true;
+    setErreur(null);
     questionnaireAPI
       .lire(id)
       .then((q) => {
@@ -95,7 +97,7 @@ export default function RepondreQuestionnaire() {
     return () => {
       actif = false;
     };
-  }, [id, user.id_user]);
+  }, [id, user.id_user, essai]);
 
   const pages = useMemo(() => (questionnaire?.questions ? pagesDuChemin(questionnaire, reponses) : []), [questionnaire, reponses]);
   const page = pages[Math.min(index, pages.length - 1)];
@@ -162,13 +164,19 @@ export default function RepondreQuestionnaire() {
   if (!questionnaire) {
     return (
       <DashboardLayout>
-        {erreur ? <Alert severity="warning">{erreur}</Alert> : <CircularProgress aria-label={t('common.loading')} />}
+        {erreur ? (
+          <Alert severity="warning" action={<Button color="inherit" onClick={() => setEssai((n) => n + 1)} sx={{ minHeight: 44 }}>{t('common.retry')}</Button>}>
+            {erreur}
+          </Alert>
+        ) : (
+          <CircularProgress aria-label={t('common.loading')} />
+        )}
       </DashboardLayout>
     );
   }
 
   const date = dateLongue(questionnaire.close_le, i18n.language);
-  const libelleEnvoi = erreur === 'coupure' ? 'reessayer' : questionnaire.etat === 'modifiable' ? 'enregistrer' : 'envoyer';
+  const libelleEnvoi = envoi ? 'enCours' : erreur === 'coupure' ? 'reessayer' : questionnaire.etat === 'modifiable' ? 'enregistrer' : 'envoyer';
   return (
     <DashboardLayout>
       <Box sx={{ maxWidth: 720, display: 'grid', gap: 2.5 }}>

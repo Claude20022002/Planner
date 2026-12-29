@@ -18,8 +18,8 @@ function Tableau({ libelle, colonnes, lignes }) {
         <TableHead>
           <TableRow>
             {colonnes.map((c, i) => (
-              <TableCell key={c.cle} align={i ? 'right' : 'left'} dir="auto">
-                {c.texte}
+              <TableCell key={c.cle} sx={{ textAlign: i ? 'end' : 'start' }}>
+                <bdi>{c.texte}</bdi>
               </TableCell>
             ))}
           </TableRow>
@@ -27,11 +27,11 @@ function Tableau({ libelle, colonnes, lignes }) {
         <TableBody>
           {lignes.map((l) => (
             <TableRow key={l.cle}>
-              <TableCell component="th" scope="row" dir="auto" sx={{ overflowWrap: 'anywhere' }}>
-                {l.texte}
+              <TableCell component="th" scope="row" sx={{ textAlign: 'start', overflowWrap: 'anywhere' }}>
+                <bdi>{l.texte}</bdi>
               </TableCell>
               {l.nombres.map((n, i) => (
-                <TableCell key={colonnes[i + 1]?.cle ?? i} align="right" colSpan={l.etendue ?? 1} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                <TableCell key={colonnes[i + 1]?.cle ?? i} colSpan={l.etendue ?? 1} sx={{ textAlign: 'end', fontVariantNumeric: 'tabular-nums' }}>
                   {n}
                 </TableCell>
               ))}
@@ -80,12 +80,12 @@ function Question({ question: q }) {
       </Typography>
       {q.reponses > 0 && q.type === 'numerique' && (
         <Typography variant="body2" sx={{ mb: 1 }}>
-          {['minimum', 'mediane', 'maximum'].map((cle) => `${t(`questionnaires.synthese.${cle}`)} : ${nombre(q[cle])}`).join(' · ')}
+          {['minimum', 'mediane', 'maximum'].map((cle) => t(`questionnaires.synthese.${cle}`, { valeur: nombre(q[cle]) })).join(' · ')}
         </Typography>
       )}
       {tableau && <Tableau libelle={q.enonce} {...tableau} />}
       {q.textes?.length > 0 && (
-        <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
+        <Stack component="ul" spacing={1} sx={{ m: 0, p: 0, paddingInlineStart: 2.5 }}>
           {q.textes.map((texte, i) => (
             <Typography key={i} component="li" variant="body2" dir="auto" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
               {texte}
@@ -124,7 +124,7 @@ export default function SyntheseQuestionnaire({ idSession, onRetour }) {
   return (
     <Box>
       <Stack direction="row" spacing={1} justifyContent="space-between" sx={{ mb: 1 }}>
-        <Button startIcon={<ArrowBack />} onClick={onRetour} sx={{ minHeight: 44 }}>
+        <Button startIcon={<ArrowBack sx={{ '[dir="rtl"] &': { transform: 'scaleX(-1)' } }} />} onClick={onRetour} sx={{ minHeight: 44 }}>
           {t('questionnaires.synthese.retour')}
         </Button>
         <Button startIcon={<Refresh />} onClick={charger} sx={{ minHeight: 44 }}>

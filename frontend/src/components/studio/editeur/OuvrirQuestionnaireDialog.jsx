@@ -13,6 +13,7 @@ import CodeAcces from './CodeAcces';
  * le code, le QR code et ce que la classe a reçu. Monté à l'ouverture : l'état repart de zéro.
  */
 
+const cible = { minHeight: 44 };
 const cleDe = (c) => `${c.id_cours}-${c.id_groupe}`;
 
 /** Ce que la notification a donné ; rien si l'enseignant ne l'a pas demandée. */
@@ -37,11 +38,14 @@ export default function OuvrirQuestionnaireDialog({ quiz, onFermer, onOuverte })
   const [modification, setModification] = useState(false);
   const [prevenir, setPrevenir] = useState(true);
   const [erreur, setErreur] = useState(null);
+  const [illisibles, setIllisibles] = useState(null); // message si la liste des classes n'a pas pu se lire
+  const [essai, setEssai] = useState(0);
   const [envoi, setEnvoi] = useState(false);
   const [session, setSession] = useState(null);
 
   useEffect(() => {
     let actif = true;
+    setIllisibles(null);
     enseignantAPI
       .mesClasses()
       .then((r) => {
@@ -50,15 +54,11 @@ export default function OuvrirQuestionnaireDialog({ quiz, onFermer, onOuverte })
         setClasses(liste);
         if (liste.length === 1) setChoix(cleDe(liste[0]));
       })
-      .catch((e) => {
-        if (!actif) return;
-        setClasses([]);
-        setErreur(e.message);
-      });
+      .catch((e) => actif && setIllisibles(e.message));
     return () => {
       actif = false;
     };
-  }, []);
+  }, [essai]);
 
   const ouvrir = async (e) => {
     e.preventDefault();
@@ -91,13 +91,13 @@ export default function OuvrirQuestionnaireDialog({ quiz, onFermer, onOuverte })
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onFermer}>{t('common.close')}</Button>
+          <Button onClick={onFermer} sx={cible}>{t('common.close')}</Button>
         </DialogActions>
       </Dialog>
     );
   }
 
-  const sansClasse = classes?.length === 0 && !erreur;
+  const sansClasse = classes?.length === 0;
   return (
     <Dialog open onClose={onFermer} maxWidth="sm" fullWidth aria-labelledby="ouvrir-questionnaire">
       <form onSubmit={ouvrir}>
@@ -109,12 +109,17 @@ export default function OuvrirQuestionnaireDialog({ quiz, onFermer, onOuverte })
             </Typography>
             {quiz.anonyme && <Alert severity="info">{t('questionnaires.ouvrir.anonyme')}</Alert>}
             {sansClasse && <Alert severity="warning">{t('questionnaires.ouvrir.aucuneClasse')}</Alert>}
+            {illisibles && (
+              <Alert severity="warning" action={<Button color="inherit" onClick={() => setEssai((n) => n + 1)} sx={cible}>{t('common.retry')}</Button>}>
+                {illisibles}
+              </Alert>
+            )}
             {erreur && (
               <Alert severity="error" role="alert">
                 {erreur}
               </Alert>
             )}
-            <TextField select required label={t('questionnaires.ouvrir.classe')} value={choix} onChange={(e) => setChoix(e.target.value)} disabled={!classes?.length}>
+            <TextField select required label={t('questionnaires.ouvrir.classe')} value={choix} onChange={(e) => setChoix(e.target.value)} disabled={!classes?.length} helperText={!classes && !illisibles ? t('common.loading') : undefined}>
               {(classes ?? []).map((c) => (
                 <MenuItem key={cleDe(c)} value={cleDe(c)}>
                   {`${c.nom_groupe} · ${c.nom_cours}`}
@@ -132,15 +137,15 @@ export default function OuvrirQuestionnaireDialog({ quiz, onFermer, onOuverte })
               inputProps={{ min: jour, max: dateMaximale(jour) }}
             />
             <Stack>
-              {!quiz.anonyme && <FormControlLabel control={<Checkbox checked={modification} onChange={(e) => setModification(e.target.checked)} />} label={t('questionnaires.ouvrir.modification')} />}
-              <FormControlLabel control={<Checkbox checked={prevenir} onChange={(e) => setPrevenir(e.target.checked)} />} label={t('questionnaires.ouvrir.prevenir')} />
+              {!quiz.anonyme && <FormControlLabel sx={cible} control={<Checkbox checked={modification} onChange={(e) => setModification(e.target.checked)} />} label={t('questionnaires.ouvrir.modification')} />}
+              <FormControlLabel sx={cible} control={<Checkbox checked={prevenir} onChange={(e) => setPrevenir(e.target.checked)} />} label={t('questionnaires.ouvrir.prevenir')} />
             </Stack>
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onFermer}>{t('common.cancel')}</Button>
-          <Button type="submit" variant="contained" disabled={envoi || !classes?.length} sx={{ minHeight: 44 }}>
-            {t('questionnaires.ouvrir.valider')}
+          <Button onClick={onFermer} sx={cible}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="contained" disabled={envoi || !classes?.length} sx={cible}>
+            {t(envoi ? 'questionnaires.ouvrir.enCours' : 'questionnaires.ouvrir.valider')}
           </Button>
         </DialogActions>
       </form>

@@ -52,9 +52,20 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - Cause des 4 échecs : le test crée son questionnaire sans `reglages`, colonne obligatoire. Les deux écritures du code passent par `lireReglages`, qui rend toujours un objet : aucune route ne peut créer un questionnaire sans réglages. À confirmer en CI.
 - **29 déc., avant de réunir `main`**, sur le poste, sans base : 157 tests du serveur sur 157 (migration 0085, participations, résultats du direct, entrées, réponses, sections, synthèse et types des questionnaires, architecture, routes déclarées) ; 70 du site sur 70 (cours de l'étudiant, studio, textes). ESLint, 0 erreur sur `frontend/src`, et sur les migrations, services, routes et tests unitaires du serveur ; neutralité verte. Les trois cas de la 0085 dans `questionnairesAnonymat.test.js` demandent MySQL : jamais joués.
 - **29 déc., `main` réunie**, sur le poste : tout le serveur sans base, 2488 sur 2488 ; tout le site sans navigateur, 652 sur 652 ; ESLint, 0 erreur sur `backend` entier et `frontend/src` ; neutralité verte. Tests d'intégration et parcours : pas relancés ici.
+- **29 déc., après les skills**, sur le poste : tests ciblés du site (traductions, répondre, cours de l'étudiant, éditeur du studio), 70 sur 70 ; ESLint sur `frontend/src` et le parcours, 0 erreur ; neutralité verte. `backend/` et `shared/` n'ont pas changé.
 - Clients lus : le site et le téléphone n'envoient à ces routes que des champs de la liste permise.
 - Lu : aucune migration arrivée par `main` ne touche les tables du studio, donc la descente de 0085 puis 0084 ne devrait pas en être gênée ; aucun appel à l'ancien `refuserSessionReelle`.
 - Aucun écran n'a été vu dans un navigateur. Restent à vérifier par mutation, avec MySQL : classe, double envoi, purge.
+
+## Skills appliqués
+
+Le 29 déc., sur les fichiers du site de cette branche. Le serveur et `shared/` n'ont pas été touchés, la coordination les relit.
+
+- `unslop` : textes en phrases entières, sans deux-points au milieu, dans les trois langues ; « Named » en anglais partout, au lieu de deux mots pour la même chose. Sans réseau, l'écran dit que les réponses restent dans la page.
+- `impeccable` : quand la lecture échoue, « Réessayer » dans la page de réponse et dans le choix de la classe ; signe d'attente pendant le chargement des ouvertures et des classes ; « Envoi en cours… », « Ouverture… » et « Enregistrement… » dans les boutons. Son détecteur automatique n'a pas pu servir : son module est absent du poste. Les écrans ont été relus à la main.
+- `modern-web-guidance` : guides des formulaires, des fenêtres et des erreurs annoncées. Groupes de champs, erreurs liées à leur question et focus sur la première erreur les suivaient déjà.
+- `conception-mobile` : ne sert pas, aucun écran du téléphone dans cette branche.
+- Grille du § 9 de `regles-interface.md` : boutons et cases des fenêtres à 44 px de haut au moins ; tableaux, listes et flèche de retour de la synthèse dans le sens de lecture, pour l'arabe.
 
 ## Questions
 
