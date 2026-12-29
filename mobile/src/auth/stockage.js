@@ -1,3 +1,4 @@
+import { uuid } from 'expo-modules-core';
 import * as SecureStore from 'expo-secure-store';
 
 /**
@@ -33,12 +34,8 @@ export const effacerJetons = async () => {
  */
 const CLE_INSTALLATION = 'iplanner.installation';
 
-const tirerIdentifiant = () => {
-  const octets = new Uint8Array(24);
-  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(octets);
-  else for (let i = 0; i < octets.length; i += 1) octets[i] = Math.floor(Math.random() * 256);
-  return Array.from(octets, (o) => o.toString(16).padStart(2, '0')).join('');
-};
+/** Deux UUID v4 tirés par le système, sans tirets : 64 caractères, le plus que le serveur accepte. Sans cette source, une erreur : aucun autre tirage. */
+const tirerIdentifiant = () => `${uuid.v4()}${uuid.v4()}`.replaceAll('-', '').toLowerCase();
 
 export const lireIdentifiantInstallation = async () => {
   const existant = await SecureStore.getItemAsync(CLE_INSTALLATION, OPTIONS);

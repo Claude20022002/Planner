@@ -18,7 +18,7 @@ import ChampsPoints from './ChampsPoints';
 import ChoixEcheance from './ChoixEcheance';
 import ChoixRegle from './ChoixRegle';
 import { ECHEANCE_VIDE, lireEcheance } from './regle';
-import useEnvoiEnonce, { choisirEnonce } from './useEnvoiEnonce';
+import useEnvoiEnonce from './useEnvoiEnonce';
 
 const CONSIGNES_MAX = 5000;
 
@@ -47,7 +47,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  const { envoyer, pourcent, arreter } = useEnvoiEnonce();
+  const { choisir, envoyer, pendant, pourcent, arreter } = useEnvoiEnonce();
 
   useEffect(() => {
     if (!POINTS_A_VERIFIER_ACTIFS) return undefined;
@@ -114,7 +114,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
       <View className="gap-1">
         <Text className="font-texte text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.enonce')}</Text>
         <Appui
-          onPress={async () => { const choisi = await choisirEnonce(); if (choisi) setEnonce(choisi); }}
+          onPress={async () => { const choisi = await choisir(); if (choisi) setEnonce(choisi); }}
           accessibilityRole="button"
           accessibilityLabel={enonce ? `${t('app.devoirsEnseignant.joindreEnonce')}, ${enonce.nom}` : t('app.devoirsEnseignant.joindreEnonce')}
           className="min-h-12 justify-center rounded-commande border border-filet px-3"
@@ -139,7 +139,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, themes 
       <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.confirmation', { groupe: nomGroupe || '' })}</Text>
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
       <ProgressionEnvoi pourcent={pourcent} onArreter={arreter} />
-      <BoutonEnvoi titre={t('app.devoirsEnseignant.publier')} onPress={publier} envoi={envoi} />
+      <BoutonEnvoi titre={t('app.devoirsEnseignant.publier')} onPress={() => pendant(publier)} envoi={envoi} />
       {envoi ? null : (
         <Appui onPress={onAnnuler} accessibilityRole="button" accessibilityLabel={t('app.devoirsEnseignant.annuler')} className="min-h-12 items-center justify-center">
           <Text className="font-demi text-sm text-lettre-attenuee">{t('app.devoirsEnseignant.annuler')}</Text>

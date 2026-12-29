@@ -51,6 +51,7 @@ test('après déconnexion : CV, photo et LinkedIn sont absents', async () => {
   await AsyncStorage.clear();
   mockFichiers.set('file:///documents/compte/cv-7.pdf', { size: 8 });
   mockFichiers.set('file:///documents/compte-photos/7.jpg', { size: 8 });
+  mockFichiers.set('file:///cache/DocumentPicker/choisi.pdf', { size: 8 });
   await AsyncStorage.setItem('compte.cv.7', JSON.stringify({ uri: 'file:///documents/compte/cv-7.pdf', nom: 'cv.pdf', ajouteLe: '2099-01-01' }));
   await AsyncStorage.setItem('compte.photo.7', 'file:///documents/compte-photos/7.jpg');
   await AsyncStorage.setItem('compte.linkedin.7', 'https://www.linkedin.com/in/exemple');
@@ -68,4 +69,5 @@ test('après déconnexion : CV, photo et LinkedIn sont absents', async () => {
   await expect(lireLinkedin(7)).resolves.toBeNull();
   expect(mockFichiers.has('file:///documents/compte/cv-7.pdf')).toBe(false);
   expect(await AsyncStorage.getItem('compte.linkedin.7')).toBeNull();
+  expect(mockFichiers.has('file:///cache/DocumentPicker/choisi.pdf')).toBe(false);
 });
