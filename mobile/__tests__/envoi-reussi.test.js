@@ -168,8 +168,8 @@ test('une seule annonce : aucun écran ne garde un reçu en texte simple ni ne l
   const { join } = require('path');
   const racine = join(__dirname, '../src');
   const fichiers = readdirSync(racine, { recursive: true }).map(String).filter((f) => f.endsWith('.jsx'));
-  // Le formulaire et la liste des devoirs du prof (COU-16) et les stages encadrés (MOB-23) : à l'étape 5 du plan
-  const ALaSuite = /enseignant[\\/](devoirs[\\/]PartieDevoirs|stages[\\/])/;
+  // Le formulaire et la liste des devoirs du prof (COU-16) : à l'étape 5 du plan, après #724
+  const ALaSuite = /enseignant[\\/]devoirs[\\/]PartieDevoirs/;
   const fautifs = fichiers.filter((f) => !ALaSuite.test(f) && /\{recu \? <Text|<Text[^>]*>\{recu\}<\/Text>/.test(readFileSync(join(racine, f), 'utf8')));
   // Une suppression n'a pas de coche (plan, § 4.3)
   expect(fautifs.filter((f) => !/PartieDisponibilites/.test(f))).toEqual([]);

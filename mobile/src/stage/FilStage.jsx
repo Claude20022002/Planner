@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import useClavier from '../formulaire/useClavier';
 import Appui from '../ui/Appui';
-import { annoncer } from '../ui/annoncer';
 import EtatLecture, { classerLecture } from '../ui/EtatLecture';
 import { chargerFinDuFil, chargerPageFil, fusionnerMessages } from './monStage';
 import BulleMessage from './BulleMessage';
@@ -67,7 +66,6 @@ export default function FilStage({ id, lecteur, sujet, visible = true }) {
     enBas.current = true;
     setFil((f) => ({ ...f, messages: fusionnerMessages(f.messages, [message]) }));
     setRecu(tx('envoye'));
-    annoncer(tx('envoye'));
   };
   const refuse = (cle) => {
     setRecu('');
@@ -118,7 +116,7 @@ export default function FilStage({ id, lecteur, sujet, visible = true }) {
         {fil.lectureSeule ? (
           <Text className="font-texte text-base text-lettre">{tx('filClos')}</Text>
         ) : (
-          <EcrireMessage id={id} lecteur={lecteur} amorce={sujet ? tx(`sujets.${sujet}`) : ''} recu={recu} onEnvoye={envoye} onRefus={refuse} />
+          <EcrireMessage id={id} lecteur={lecteur} amorce={sujet ? tx(`sujets.${sujet}`) : ''} recu={recu} onSaisie={() => setRecu('')} onEnvoye={envoye} onRefus={refuse} />
         )}
       </View>
     </View>

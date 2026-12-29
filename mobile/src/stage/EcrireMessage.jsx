@@ -8,6 +8,7 @@ import { nouvelleReference } from '../questions/api';
 import { reseauCoupe } from '../questions/logique';
 import { useTheme } from '../theme';
 import Appui from '../ui/Appui';
+import EnvoiReussi from '../ui/EnvoiReussi';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import Icone from '../ui/Icone';
 import { espaceDuFil } from './fil';
@@ -26,8 +27,8 @@ const horsConnexion = async () => {
   }
 };
 
-/** `amorce` : « Rapport : », déjà écrit et modifiable ; seule, elle ne fait pas un message. `recu` : la phrase du dernier envoi réussi, jusqu'à la saisie suivante. `onRefus` reçoit la clé du refus. */
-export default function EcrireMessage({ id, lecteur, amorce = '', recu = '', onEnvoye, onRefus }) {
+/** `amorce` : « Rapport : », déjà écrit et modifiable ; seule, elle ne fait pas un message. `recu` : la phrase du dernier envoi réussi, jusqu'à la saisie suivante, que dit `onSaisie`. `onRefus` reçoit la clé du refus. */
+export default function EcrireMessage({ id, lecteur, amorce = '', recu = '', onSaisie, onEnvoye, onRefus }) {
   const { t } = useTranslation();
   const tx = (cle) => t(`${espaceDuFil(lecteur)}.${cle}`);
   const { couleurs } = useTheme();
@@ -72,7 +73,7 @@ export default function EcrireMessage({ id, lecteur, amorce = '', recu = '', onE
       <View className="flex-row items-end gap-2">
         <TextInput
           value={texte}
-          onChangeText={(v) => { setTexte(v); setErreur(''); }}
+          onChangeText={(v) => { setTexte(v); setErreur(''); onSaisie?.(); }}
           multiline
           maxLength={LIMITE_MESSAGE}
           textAlignVertical="top"
@@ -96,7 +97,7 @@ export default function EcrireMessage({ id, lecteur, amorce = '', recu = '', onE
         </Appui>
       </View>
       <View className="flex-row items-start gap-3">
-        <Text className="flex-1 font-texte text-sm text-lettre-attenuee">{recu && !texte ? recu : tx('messageAide')}</Text>
+        {recu ? <EnvoiReussi classe="flex-1">{recu}</EnvoiReussi> : <Text className="flex-1 font-texte text-sm text-lettre-attenuee">{tx('messageAide')}</Text>}
         {texte.length >= COMPTER_DES ? <Text className="font-texte text-sm text-lettre-attenuee">{`${texte.length} / ${LIMITE_MESSAGE}`}</Text> : null}
       </View>
     </View>

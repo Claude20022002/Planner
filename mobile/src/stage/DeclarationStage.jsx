@@ -20,8 +20,8 @@ function Ligne({ libelle, valeur }) {
   );
 }
 
-/** `onConvention` reçoit la convention déposée ; `onSupprimee` est appelé quand elle n'existe plus. */
-export default function DeclarationStage({ id, convention, onConvention, onSupprimee }) {
+/** `ecrireReferent` : garder le bouton d'e-mail du référent. `onConvention` reçoit la convention déposée ; `onSupprimee` est appelé quand elle n'existe plus. */
+export default function DeclarationStage({ id, convention, ecrireReferent = true, onConvention, onSupprimee }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const [cle, setCle] = useState(null);
@@ -81,7 +81,7 @@ export default function DeclarationStage({ id, convention, onConvention, onSuppr
           <Ligne libelle={t('app.convention.telephone')} valeur={tuteur.telephone} />
         </View>
       ) : null}
-      <ReferentEcole convention={convention} />
+      <ReferentEcole convention={convention} ecrire={ecrireReferent} />
       {cle ? <ErreurAnnoncee>{t(`app.convention.${cle}`)}</ErreurAnnoncee> : null}
       {actions.modifier ? (
         <Appui onPress={() => router.push({ pathname: '/stage/moi/saisie', params: { id: String(id) } })} disabled={occupe} accessibilityRole="button" className="min-h-12 items-center justify-center">
