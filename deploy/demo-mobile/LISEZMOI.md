@@ -14,7 +14,7 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
    node ../deploy/demo-mobile/fermer-comptes.mjs <adresse étudiant> <adresse enseignant>
    ```
 
-   Les deux mots de passe s'affichent une fois. `MDP_ETUDIANT` et `MDP_ENSEIGNANT` permettent d'en choisir de simples. Les garder hors du dépôt.
+   Les deux mots de passe s'affichent une fois. `MDP_ETUDIANT` et `MDP_ENSEIGNANT` permettent d'en choisir de simples : deux mots, sans nom d'école, sans rôle et sans année, jamais utilisés ailleurs. Les garder hors du dépôt.
 2. Exporter la base dans `reference/base.sql.gz` et le dossier du seau dans `reference/fichiers.tar.gz`.
 
 ## 2. Installer sur le serveur
@@ -34,12 +34,19 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
    ```
 
    Ajouter ensuite la ligne `EXPO_TOKEN=…` du compte Expo de test. Ce compte ne sert qu'à ce test.
-5. Démarrer sans ouvrir au public, charger les données, puis ouvrir :
+5. Démarrer sans ouvrir au public et charger les données :
 
    ```bash
    docker compose up -d demo-base demo-fichiers demo-serveur demo-fichiers-init
    bash remise-a-zero.sh
-   docker compose up -d --build demo-expo demo-caddy
+   docker compose build demo-expo
+   docker compose up -d demo-expo
+   ```
+
+   Construire à une heure creuse : cette étape n'est pas bornée en processeur. Poser ensuite les deux tâches du § 4, puis ouvrir :
+
+   ```bash
+   docker compose up -d demo-caddy
    ```
 
 ## 3. Vérifier
@@ -49,17 +56,26 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
 | `https://<adresse appli>/api/etablissement` | 200 et le nom de l'école |
 | `https://<adresse appli>/` | « Le site est fermé pendant ce test » |
 | `curl -X POST https://<adresse appli>/api/auth/change-password` | 403 |
+| `curl -X PUT https://<adresse appli>/api/users/1` | 403 |
+| `curl https://<adresse appli>/api/auth/sessions` | 403 |
 | `curl -X PUT https://<adresse fichiers>/planner/essai` | 405 |
+| `curl -X POST https://<adresse expo>/_expo/touch` | 405 |
+| `SHOW VARIABLES LIKE 'log_bin'` dans `demo_base` | `OFF` |
+| `bash garde-disque.sh 9999` | `demo_caddy` s'arrête, le reste continue ; rouvrir ensuite |
 | connexion d'un autre compte avec le mot de passe public du jeu fictif | refusée |
 | `docker ps`, comparé à `/root/avant-demo.txt` | seuls les conteneurs `demo_` s'ajoutent |
 
-## 4. Remise à zéro chaque nuit
+## 4. Remise à zéro et garde du disque
 
 ```bash
-echo '0 4 * * * root bash /opt/planner-demo/deploy/demo-mobile/remise-a-zero.sh >> /var/log/planner-demo.log 2>&1' > /etc/cron.d/planner-demo
+cat > /etc/cron.d/planner-demo <<'FIN'
+0 4 * * * root bash /opt/planner-demo/deploy/demo-mobile/remise-a-zero.sh >> /var/log/planner-demo.log 2>&1
+* * * * * root bash /opt/planner-demo/deploy/demo-mobile/garde-disque.sh >> /var/log/planner-demo.log 2>&1
+FIN
 ```
 
-À la demande : `bash remise-a-zero.sh`. Les testeurs doivent ensuite se reconnecter.
+- **Remise à zéro** : chaque nuit à 4 h, ou à la demande par `bash remise-a-zero.sh`. Les testeurs doivent ensuite se reconnecter.
+- **Garde du disque** : sous 20 Go libres, elle arrête `demo_caddy` et l'écrit dans `/var/log/planner-demo.log`. Le disque est partagé avec la production. Pour rouvrir, chercher d'abord ce qui l'a rempli, puis `docker compose up -d demo-caddy`.
 
 ## 5. Fermer et retirer
 

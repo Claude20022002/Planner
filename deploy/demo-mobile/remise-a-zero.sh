@@ -27,12 +27,19 @@ docker compose stop demo-fichiers
 docker run --rm -i --network none -v planner-demo_demo_fichiers:/data caddy:2-alpine sh -c 'rm -rf /data/planner && tar xzf - -C /data' < "$FICHIERS"
 docker compose up -d demo-fichiers demo-serveur
 
+pret=non
 for _ in $(seq 1 60); do
     if [ "$(docker inspect -f '{{.State.Health.Status}}' demo_serveur)" = healthy ]; then
-        echo "Démonstration remise à zéro le $(date '+%F à %H:%M')."
-        exit 0
+        pret=oui
+        break
     fi
     sleep 3
 done
-echo "demo_serveur ne répond pas : docker logs --tail 50 demo_serveur" >&2
-exit 1
+trap - ERR
+[ "$pret" = oui ] || { echo "demo_serveur ne répond pas : docker logs --tail 50 demo_serveur" >&2; exit 1; }
+
+# Un conteneur neuf efface le cache d'Expo et tout fichier ajouté dans la journée
+if docker container inspect demo_expo >/dev/null 2>&1; then
+    docker compose up -d --no-build --force-recreate demo-expo
+fi
+echo "Démonstration remise à zéro le $(date '+%F à %H:%M')."

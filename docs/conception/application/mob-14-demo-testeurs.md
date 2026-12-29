@@ -72,7 +72,8 @@ flowchart LR
 ### Comptes partagés
 
 - Tous les autres comptes reçoivent un mot de passe aléatoire que personne ne connaît. Ceux de l'administration sont aussi désactivés. Étudiants et enseignants restent actifs, sinon les listes de classe seraient vides (corrigé en codant, le 29 décembre). Les deux comptes de test reçoivent un mot de passe neuf, donné par le chef.
-- Caddy refuse (403) les actions qui priveraient les autres testeurs du compte : changer ou réinitialiser le mot de passe, activer la double authentification, déconnecter tous les appareils, fermer la session d'un autre. Aucun code de Planner ne change.
+- Caddy refuse (403) les actions qui priveraient les autres testeurs du compte : changer ou réinitialiser le mot de passe, activer la double authentification, déconnecter tous les appareils, voir ou fermer les sessions, modifier le compte par `/api/users`. Aucun code de Planner ne change.
+- Ajouts de la relecture de sécurité du 29 décembre : processeur et mémoire bornés sur chaque conteneur, Expo en lecture seule, journal binaire de la base coupé, quota du seau, et une garde qui ferme la démonstration sous 20 Go libres.
 - Dix erreurs de mot de passe bloquent le compte 15 minutes pour tous. La fiche conseille de copier le mot de passe.
 
 ## 5. Fichiers créés ou modifiés
@@ -85,11 +86,12 @@ flowchart LR
 | `deploy/demo-mobile/generer-env.sh` | créé | secrets propres, tirés au hasard sur le serveur | 50 |
 | `deploy/demo-mobile/fermer-comptes.mjs` | créé | ne laisse que les deux comptes ; refuse une base qui n'est pas la démonstration | 60 |
 | `deploy/demo-mobile/preparer-seau.sh` | créé | seau et clé limitée à ce seau | 20 |
-| `deploy/demo-mobile/remise-a-zero.sh` | créé | recharge la base et les fichiers de référence | 60 |
+| `deploy/demo-mobile/remise-a-zero.sh` | créé | recharge la base et les fichiers de référence, recrée Expo | 60 |
+| `deploy/demo-mobile/garde-disque.sh` | créé | ferme la démonstration quand le disque se remplit | 30 |
 | `deploy/demo-mobile/LISEZMOI.md` | créé | procédure du chef : installer, vérifier, arrêter, retirer | 120 |
 | `docs/recette/demo-mobile.md` | créé | parcours étudiant et enseignant, à remettre aux testeurs | 100 |
 
-`deploy/vps/` et le code de l'application ne changent pas.
+`deploy/vps/` et le code de l'application ne changent pas. `.gitignore` écarte `deploy/demo-mobile/reference/`.
 
 ## 6. Données et migration
 

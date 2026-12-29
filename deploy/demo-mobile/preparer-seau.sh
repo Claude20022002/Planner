@@ -3,6 +3,8 @@
 set -eu
 until mc alias set demo http://demo-fichiers:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; do sleep 2; done
 mc mb --ignore-existing demo/planner >/dev/null
+# Calculé avec retard par MinIO : complète garde-disque.sh, ne le remplace pas
+mc quota set demo/planner --size 5gi >/dev/null
 cat > /tmp/seau.json <<'REGLE'
 {"Version":"2012-10-17","Statement":[
   {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:DeleteObject"],"Resource":["arn:aws:s3:::planner/*"]},
