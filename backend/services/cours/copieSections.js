@@ -37,7 +37,7 @@ const cleTitre = (titre) => String(titre ?? "").trim().toLocaleLowerCase("fr");
 
 /**
  * Seule décision sur une section du même titre : `champs`, ce qu'il faut y écrire (question 8), vide si rien ne manque.
- * `retenue` : il manquait quelque chose, mais la section de départ est masquée, pas encore ouverte ou déjà fermée,
+ * `retenue` : un champ manquait, mais la section de départ est masquée, pas encore ouverte ou déjà fermée,
  * et les étudiants de l'autre groupe voient la leur : elle reste telle quelle (question 11).
  */
 export const champsACompleter = (depart, existante, jour = aujourdhui()) => {
@@ -50,7 +50,7 @@ export const champsACompleter = (depart, existante, jour = aujourdhui()) => {
 
 /**
  * Ce que la copie écrit dans un groupe : `creer`, les sections absentes, et `completer`, [{ id_section, champs }].
- * `laissees` : combien de sections la question 11 a laissées telles quelles.
+ * `laissees` : nombre de sections qui gardent un champ vide, parce que celle de départ est cachée (question 11).
  * Deux sections du même titre se comparent dans l'ordre, la première à la première : copier deux fois ne double rien.
  */
 export const preparerCopie = (source, cible, jour = aujourdhui()) => {

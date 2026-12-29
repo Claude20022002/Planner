@@ -7,6 +7,10 @@ import { enseignantAPI } from '../../services/api';
 import { espaceCoursAPI } from '../../services/espaceCours';
 import { useToast } from '../../contexts/ToastContext';
 
+const cible = { minHeight: 44 };
+// Le bilan prend une phrase de plus quand des sections sont laissées telles quelles : 4 s ne suffisent pas pour le lire
+const LECTURE_LONGUE = 12_000;
+
 /** Fenêtre de la copie : les groupes à cocher. `onCopier(ids)` rend une promesse ; un échec se lit ici et garde les choix. */
 export function FenetreCopie({ ouvert, groupes, onFermer, onCopier }) {
   const { t } = useTranslation();
@@ -49,6 +53,7 @@ export function FenetreCopie({ ouvert, groupes, onFermer, onCopier }) {
               <FormControlLabel
                 key={g.id}
                 label={g.nom}
+                sx={cible}
                 disabled={!choisis.includes(g.id) && choisis.length >= GROUPES_COPIE_MAX}
                 control={<Checkbox checked={choisis.includes(g.id)} onChange={() => basculer(g.id)} />}
               />
@@ -58,8 +63,8 @@ export function FenetreCopie({ ouvert, groupes, onFermer, onCopier }) {
         {erreur && <Alert severity="warning" sx={{ mt: 2 }}>{erreur}</Alert>}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onFermer}>{t('common.cancel')}</Button>
-        <Button type="submit" variant="contained" disabled={!choisis.length || enCours}>{t('espaceCours.copie.copier')}</Button>
+        <Button sx={cible} onClick={onFermer}>{t('common.cancel')}</Button>
+        <Button type="submit" variant="contained" sx={cible} disabled={!choisis.length || enCours}>{t(enCours ? 'espaceCours.copie.enCours' : 'espaceCours.copie.copier')}</Button>
       </DialogActions>
     </Dialog>
   );
@@ -91,13 +96,13 @@ export default function CopieSections({ idCours, idGroupe }) {
 
   const copier = async (ids) => {
     const bilan = await espaceCoursAPI.copierSections(idCours, idGroupe, ids);
-    toast.success(phraseCopie((cle, valeurs) => t(`espaceCours.copie.${cle}`, valeurs), bilan));
+    toast.success(phraseCopie((cle, valeurs) => t(`espaceCours.copie.${cle}`, valeurs), bilan), { duration: bilan.laissees ? LECTURE_LONGUE : undefined });
     setOuvert(false);
   };
 
   return (
     <>
-      <Button startIcon={<ContentCopy />} onClick={() => setOuvert(true)} sx={{ textTransform: 'none' }}>
+      <Button startIcon={<ContentCopy />} onClick={() => setOuvert(true)} sx={{ ...cible, textTransform: 'none' }}>
         {t('espaceCours.copie.titre')}
       </Button>
       <FenetreCopie ouvert={ouvert} groupes={groupes} onFermer={() => setOuvert(false)} onCopier={copier} />

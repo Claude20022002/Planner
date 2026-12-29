@@ -90,7 +90,7 @@ test('les sections laissées telles quelles se disent, même quand rien d\'autre
   await toucher(rendu, OUVRIR);
   await toucher(rendu, 'TD 2');
   await toucher(rendu, COPIER);
-  const phrase = 'Copie terminée. Sections créées : 0. Sections complétées : 0. Sections laissées telles quelles : 2. Elles sont cachées ici, mais déjà visibles dans un autre groupe.';
+  const phrase = 'Copie terminée. Sections créées : 0. Sections complétées : 0. Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : 2.';
   expect(textes(rendu)).toContain(phrase);
   expect(annoncer).toHaveBeenLastCalledWith(phrase);
 });
@@ -100,7 +100,7 @@ test('rien à copier se dit', async () => {
   await toucher(rendu, OUVRIR);
   await toucher(rendu, 'TD 2');
   await toucher(rendu, COPIER);
-  expect(textes(rendu)).toContain('Rien à copier : ces groupes ont déjà toutes vos sections.');
+  expect(textes(rendu)).toContain('Rien à copier. Ces groupes ont déjà toutes vos sections.');
 });
 
 test('sans groupe coché, rien ne part et la feuille le dit', async () => {
@@ -121,8 +121,8 @@ test('dix groupes au plus : le onzième ne se coche pas, un groupe coché se dé
 
 test.each([
   [{ statut: 404 }, 'Les sections n’ont pas été copiées. Vérifiez les groupes choisis, puis réessayez.'],
-  [{ statut: 0, code: 'RESEAU' }, 'La copie n’a pas été confirmée. Réessayez : aucune section ne sera en double.'],
-  [{ statut: 502 }, 'La copie n’a pas été confirmée. Réessayez : aucune section ne sera en double.'],
+  [{ statut: 0, code: 'RESEAU' }, 'La copie n’a pas été confirmée. Réessayez. Aucune section ne sera en double.'],
+  [{ statut: 502 }, 'La copie n’a pas été confirmée. Réessayez. Aucune section ne sera en double.'],
 ])('un échec garde la feuille et les choix (%j)', async (refus, phrase) => {
   const rendu = await monter({ copie: Object.assign(new Error('refus'), refus) });
   await toucher(rendu, OUVRIR);

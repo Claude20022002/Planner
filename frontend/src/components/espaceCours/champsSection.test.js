@@ -39,11 +39,11 @@ test('copie : la phrase de fin dit les sections laissées telles quelles, seulem
   const phrase = (bilan) => phraseCopie(dire(fr), bilan);
   assert.equal(phrase({ creees: 2, completees: 1, laissees: 0 }), 'Copie terminée. Sections créées : 2. Sections complétées : 1.');
   assert.equal(phrase({ creees: 2, completees: 1 }), 'Copie terminée. Sections créées : 2. Sections complétées : 1.');
-  assert.equal(phrase({ creees: 0, completees: 0, laissees: 0 }), 'Rien à copier : ces groupes ont déjà toutes vos sections.');
-  const laissees = ' Sections laissées telles quelles : 3. Elles sont cachées ici, mais déjà visibles dans un autre groupe.';
+  assert.equal(phrase({ creees: 0, completees: 0, laissees: 0 }), 'Rien à copier. Ces groupes ont déjà toutes vos sections.');
+  const laissees = ' Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : 3.';
   assert.equal(phrase({ creees: 1, completees: 0, laissees: 3 }), `Copie terminée. Sections créées : 1. Sections complétées : 0.${laissees}`);
   assert.equal(phrase({ creees: 0, completees: 0, laissees: 3 }), `Copie terminée. Sections créées : 0. Sections complétées : 0.${laissees}`);
-  assert.match(phraseCopie(dire(en), { laissees: 3 }), /left as they are: 3\. They are hidden here/);
+  assert.match(phraseCopie(dire(en), { laissees: 3 }), /^Copy finished\..* left as they are: 3\.$/);
 });
 
 test('copie : les autres groupes du même module seulement, par nom ; une réponse illisible ne propose rien', () => {

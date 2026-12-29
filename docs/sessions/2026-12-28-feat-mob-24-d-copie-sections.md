@@ -34,6 +34,18 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 
 **29 déc., `main` (7d37e6733, #744 comprise) réunie**, sans conflit : les mêmes 56 tests du serveur ; tout le site sans navigateur, 642 sur 642 ; tout le téléphone, 2008 sur 2008 ; ESLint, 0 erreur sur `backend`, `frontend/src` et `mobile/src` ; `verifier-neutre` vert.
 
+**29 déc., après les skills**, tests ciblés : serveur, 37 sur 37 ; site, 27 sur 27 ; téléphone, 36 sur 36. ESLint : 0 erreur sur le serveur, le site et `mobile/src`. `verifier-neutre` : vert.
+
+## Skills appliqués
+
+Le 29 déc., sur les seuls fichiers de cette branche.
+
+- `unslop` : les textes de la copie sont des phrases entières, sans deux-points au milieu, en français et en anglais, les mêmes sur le site et le téléphone. L'aide dit exactement ce qui se remplit dans une section du même titre : la nature et l'objectif. La phrase des sections laissées telles quelles convient aussi pour une seule. Quatre commentaires sont réécrits.
+- `impeccable` (site et téléphone) : pendant l'envoi, le bouton du site dit « Copie en cours… » ; le message de fin reste 12 secondes quand il parle de sections laissées telles quelles. Son détecteur automatique n'a pas pu servir : son module est absent du poste. Les écrans ont été relus à la main.
+- `modern-web-guidance` (site) : guides des formulaires, des fenêtres et des erreurs annoncées. La fenêtre les suivait déjà ; rien à changer.
+- `conception-mobile` (téléphone) : cibles de 48 px, attente dans le bouton, fin annoncée au lecteur d'écran. Rien à changer hors des textes.
+- Grille du § 9 de `regles-interface.md` : boutons et cases du site à 44 px de haut au moins.
+
 ## Non vérifié
 
 - `backend/tests/integration/copieSections.test.js` (7 tests sur la base, dont celui de la question 11) : écrits, jamais joués. Aucune base ouverte ici ; la CI les joue.

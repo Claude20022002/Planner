@@ -100,7 +100,7 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await expect(copie.getByRole("checkbox", { name: "Groupe voisin" })).toBeChecked();
   await prof.route("**/sections/copie", (route) => route.fulfill({ json: { creees: 2, completees: 0, laissees: 1, groupes: [] } }));
   await copie.getByRole("button", { name: "Copier les sections" }).click();
-  await expect(prof.getByText("Copie terminée. Sections créées : 2. Sections complétées : 0. Sections laissées telles quelles : 1.")).toBeVisible();
+  await expect(prof.getByText("Copie terminée. Sections créées : 2. Sections complétées : 0. Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : 1.")).toBeVisible();
   await expect(copie).toHaveCount(0);
   await prof.unroute("**/sections/copie");
   await prof.unroute("**/api/enseignants/mes-classes");
