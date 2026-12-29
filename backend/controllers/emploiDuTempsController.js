@@ -14,6 +14,7 @@ import { Op } from "sequelize";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { seancesDeLEnseignant } from "../services/planning/seancesDeLEnseignant.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
+import { occupationDeLaSalle } from "../services/planning/occupationSalle.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "../services/planning/capaciteSalle.js";
 import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
@@ -338,7 +339,7 @@ export const getEmploiDuTempsEtudiant = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/emplois-du-temps/salle/:id
- * Récupérer l'emploi du temps d'une salle
+ * Récupérer l'emploi du temps d'une salle ; un étudiant n'en reçoit que les horaires occupés
  */
 export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -357,6 +358,27 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
         whereConditions.date_seance = {
             [Op.gte]: date_debut,
         };
+    }
+
+    const salle = await Salle.findByPk(id);
+    const enTete = {
+        salle_id: id,
+        salle: salle
+            ? {
+                  id_salle: salle.id_salle,
+                  nom_salle: salle.nom_salle,
+                  type_salle: salle.type_salle,
+                  capacite: salle.capacite,
+                  batiment: salle.batiment,
+                  campus: salle.campus,
+                  etage: salle.etage,
+              }
+            : null,
+        periode: date_debut && date_fin ? { date_debut, date_fin } : null,
+    };
+    if (req.user.role === "etudiant") {
+        const { date_seance } = whereConditions;
+        return res.json({ ...enTete, occupations: await occupationDeLaSalle(id, date_seance ? { date_seance } : {}) });
     }
 
     const affectations = await Affectation.findAll({
@@ -379,24 +401,10 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
     });
     await appliquerRamadan(affectations);
 
-    const salle = await Salle.findByPk(id);
-
     const emploiParJour = formatEmploiDuTemps(affectations);
 
     res.json({
-        salle_id: id,
-        salle: salle
-            ? {
-                  id_salle: salle.id_salle,
-                  nom_salle: salle.nom_salle,
-                  type_salle: salle.type_salle,
-                  capacite: salle.capacite,
-                  batiment: salle.batiment,
-                  campus: salle.campus,
-                  etage: salle.etage,
-              }
-            : null,
-        periode: date_debut && date_fin ? { date_debut, date_fin } : null,
+        ...enTete,
         emploi_du_temps: emploiParJour,
         affectations: affectations.map((aff) => ({
             id_affectation: aff.id_affectation,

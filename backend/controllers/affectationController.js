@@ -19,7 +19,6 @@ import { repondreErreurPlanning } from "../utils/erreursPlanning.js";
 import { seancesDeLEnseignant, versionsPourEnseignant } from "../services/planning/seancesDeLEnseignant.js";
 import { publierNouvelleSeance } from "../services/calendrier/publicationCreation.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
-import { etudiantAppartientAuGroupe } from "../middleware/accessMiddleware.js";
 import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
@@ -38,14 +37,11 @@ export const getAffectationById = asyncHandler(async (req, res) => {
 
     if (req.user.role === "enseignant" && affectation) [affectation] = await versionsPourEnseignant([affectation]);
 
-    // Admin : tout ; enseignant : ses séances ; étudiant : les séances de son groupe.
+    // Admin : tout ; enseignant : ses séances ; l'étudiant lit les séances publiées par /emplois-du-temps/moi.
     // Une séance inaccessible répond 404 pour ne pas révéler son existence.
     const canRead =
         affectation &&
-        (req.user.role === "admin" ||
-            affectation.id_user_enseignant === req.user.id_user ||
-            (req.user.role === "etudiant" &&
-                (await etudiantAppartientAuGroupe(req.user.id_user, affectation.id_groupe))));
+        (req.user.role === "admin" || affectation.id_user_enseignant === req.user.id_user);
 
     if (!canRead) {
         return res.status(404).json({

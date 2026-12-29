@@ -66,8 +66,8 @@ afterAll(closeDatabase);
 beforeEach(resetRateLimiters);
 
 describe("séances", () => {
-    test.each(["etudiant", "prof"])("%s : le nom de l'enseignant, sans qui a saisi la séance", async (qui) => {
-        verifier(await clients[qui].get(`/api/affectations/${ref.affectation.id_affectation}`), { enseignant: NOM });
+    test("l'enseignant lit le nom de l'enseignant, sans qui a saisi la séance", async () => {
+        verifier(await clients.prof.get(`/api/affectations/${ref.affectation.id_affectation}`), { enseignant: NOM });
     });
 
     test("l'administration voit aussi le nom de qui a saisi la séance", async () => {
@@ -78,7 +78,7 @@ describe("séances", () => {
     });
 
     test("séances d'une classe et d'un enseignant : le nom seulement", async () => {
-        for (const qui of ["etudiant", "admin"]) {
+        for (const qui of ["prof", "admin"]) {
             verifier(await clients[qui].get(`/api/affectations/groupe/${ref.groupe.id_groupe}`), { enseignant: NOM });
         }
         for (const qui of ["prof", "admin"]) {
