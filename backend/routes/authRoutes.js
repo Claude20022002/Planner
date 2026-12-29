@@ -24,6 +24,7 @@ import { authenticateToken, optionalAuth } from "../middleware/authMiddleware.js
 import { issueCsrfToken } from "../middleware/csrfMiddleware.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authRateLimiter, loginCompteRateLimiter, loginIpRateLimiter } from "../middleware/rateLimiterMiddleware.js";
+import { chercherCompteDemande } from "../middleware/compteDemande.js";
 
 const router = express.Router();
 
@@ -33,7 +34,7 @@ const router = express.Router();
 router.get("/csrf-token", issueCsrfToken);
 
 // 🔐 POST /api/auth/login - Connexion
-router.post("/login", loginIpRateLimiter, loginCompteRateLimiter, asyncHandler(login));
+router.post("/login", loginIpRateLimiter, chercherCompteDemande, loginCompteRateLimiter, asyncHandler(login));
 
 // ── Double authentification (services/mfa.js) ──
 // Second temps de la connexion : { defi, code } (échecs comptés par adresse, 5 essais par défi)

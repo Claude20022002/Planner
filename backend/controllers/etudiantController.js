@@ -6,6 +6,7 @@ import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
+import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { groupesDansPortee } from "../services/etudiants/portee.js";
 import { filtreEtudiants } from "../services/recherche/listes.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
@@ -322,8 +323,9 @@ export const importEtudiants = asyncHandler(async (req, res) => {
         try {
             // L'identifiant est la clé de connexion (VSC-03) ; l'adresse est facultative. À défaut
             // d'identifiant, l'adresse en tient lieu (valeur réelle, comme la reprise de 0064).
-            identifiant = String(etudiantData.identifiant ?? etudiantData.email ?? "").trim();
-            const email = String(etudiantData.email ?? "").trim() || null;
+            identifiant = cleAEnregistrer(etudiantData.identifiant ?? etudiantData.email) ?? "";
+            const adresse = cleAEnregistrer(etudiantData.email);
+            const email = adresse || null;
             // Vérifier les champs requis
             if (!identifiant || !etudiantData.nom || !etudiantData.prenom || !etudiantData.numero_etudiant || !etudiantData.niveau) {
                 results.errors.push({
@@ -340,7 +342,7 @@ export const importEtudiants = asyncHandler(async (req, res) => {
             }
 
             // Q-2 : l'identifiant n'a pas d'espace et tient dans la colonne
-            const format = verifierIdentifiant(identifiant);
+            const format = verifierIdentifiant(identifiant) ?? (adresse === "" ? null : verifierAdresse(adresse ?? ""));
             if (format) {
                 results.errors.push({ identifiant, error: format });
                 continue;
