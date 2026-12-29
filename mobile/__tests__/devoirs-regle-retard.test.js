@@ -6,10 +6,12 @@ const parametres = {};
 jest.doMock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../shared/fonctions.js'), DEVOIRS_FICHIER_ACTIFS: true }));
 const mockPlanner = jest.fn();
 jest.doMock('../src/api/client', () => ({ planner: (...a) => mockPlanner(...a), ErreurApi: Error, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
+jest.doMock('../src/enseignant/devoirs/LireCopie', () => ({ __esModule: true, default: () => null }));
 const { act, monter } = doublerEcrans(jest, { parametres });
 
 const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
+const UneCopie = require('../src/app/classe-enseignant/devoir/copie/[etudiant]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { enSaisie, lireEcheance, lirePlusDeTemps, reglesPossibles } = require('../src/enseignant/devoirs/regle');
 const { dansJours, instantEcole } = require('../../shared/dates.js');
@@ -34,6 +36,7 @@ const choisir = async (rendu, libelle, valeur) => {
   await act(async () => champ.props.onChoisir(valeur));
 };
 const ouvrirFiche = () => { Object.assign(parametres, { id: '77' }); return monter(FicheDevoir); };
+const ouvrirCopie = (id) => { Object.assign(parametres, { devoir: '77', etudiant: String(id) }); return monter(UneCopie); };
 
 beforeEach(() => {
   detail = { devoir: DEVOIR, enonce: null, copies: [BRUNO, ALICE] };
@@ -133,8 +136,8 @@ describe('fiche du devoir', () => {
   });
 
   test('un délai pour un seul étudiant : proposé à qui n’a pas rendu, jamais à qui a rendu à temps', async () => {
-    const rendu = await ouvrirFiche();
-    expect(bouton(rendu, TX.delaiPour.replace('{{nom}}', 'Alice Martin'))).toBeFalsy();
+    expect(bouton(await ouvrirCopie(11), TX.delaiPour.replace('{{nom}}', 'Alice Martin'))).toBeFalsy();
+    const rendu = await ouvrirCopie(12);
     await appuyer(rendu, TX.delaiPour.replace('{{nom}}', 'Bruno Durand'));
     await choisir(rendu, TX.nouvelleDate, dansJours(2));
     await appuyer(rendu, TX.accorder);

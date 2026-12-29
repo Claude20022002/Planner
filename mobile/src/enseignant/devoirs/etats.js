@@ -1,4 +1,5 @@
-// Rôle : règles des copies d'un devoir (MOB-16, lot 5b) : état d'une copie (rendu, en retard, rendu papier, non rendu), saisie de la note sur 20 (virgule ou point, deux décimales), commentaire de 2 000 caractères.
+// Rôle : règles des copies d'un devoir (MOB-16, lot 5b) : état d'une copie (rendu, en retard, rendu papier, non rendu), saisie de la note sur 20 (virgule ou point, deux décimales), commentaire de 2 000 caractères ; une copie en une phrase.
+import { direRendu } from '../../devoir/remise';
 
 export const COMMENTAIRE_MAX = 2000;
 
@@ -30,10 +31,18 @@ export const direBilan = ({ rendus, attendus, retards }, t) => [
   retards ? t('app.devoirsEnseignant.dontRetard', { count: retards }) : null,
 ].filter(Boolean).join(', ');
 
-/** Ordre de la liste : à noter d'abord (remis, pas encore noté), puis le reste, par nom. */
+/** Reçue en fichier, pas encore notée. */
+export const aNoter = (copie) => Boolean(copie.fichier) && copie.rendu?.note == null;
+
+/** Un délai sert à qui n'a rien rendu, ou rendu en retard ; jamais après la note. */
+export const delaiUtile = (copie) => copie.rendu?.note == null && ['nonRendu', 'retard'].includes(etatCopie(copie));
+
+export const nomDe = (copie) => [copie.prenom, copie.nom].filter(Boolean).join(' ');
+
+/** Ordre de la liste : à noter d'abord, puis le reste, par nom. */
 export const trierCopies = (copies) => [...(copies ?? [])].sort((a, b) => {
-  const aNoter = (c) => (c.fichier && c.rendu?.note == null ? 0 : 1);
-  return aNoter(a) - aNoter(b) || `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr');
+  const rang = (c) => (aNoter(c) ? 0 : 1);
+  return rang(a) - rang(b) || `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr');
 });
 
 /** « 12,5 » ou « 12.5 » → `{ note: 12.5 }` ; sinon `{ erreur: 'noteBornes' }` (vide, illisible, hors de 0 à 20, plus de deux décimales). */
@@ -46,3 +55,14 @@ export const lireNote = (saisie) => {
 
 /** Note écrite à la française pour la saisie et la liste : 12,5. */
 export const noteEcrite = (note, langue = 'fr') => (note == null ? '' : String(note).replace('.', String(langue).startsWith('en') ? '.' : ','));
+
+/** « Rendu le 10 janv., 9 h, à temps, 15,5 / 20 » ; « Non rendu, Aucun fichier ». `limite` : celle de cet étudiant. */
+export const direCopie = (copie, limite, t, langue) => {
+  const etat = etatCopie(copie);
+  const note = copie.rendu?.note;
+  return [
+    copie.rendu?.rendu_le && etat !== 'nonRendu' ? direRendu(copie.rendu, limite, t, langue) : t(`app.devoirsEnseignant.etats.${etat}`),
+    copie.fichier ? null : t('app.devoirsEnseignant.sansFichier'),
+    note != null ? t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(note, langue) }) : null,
+  ].filter(Boolean).join(', ');
+};

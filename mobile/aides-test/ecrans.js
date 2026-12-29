@@ -32,7 +32,10 @@ export function doublerEcrans(jest, { routeur = {}, parametres = {}, langue = 'f
     useFocusEffect: (effet) => jest.requireActual('react').useEffect(effet, [effet]),
     Redirect: () => null,
     // `routeur.retenue` : ce que l'écran demande avant de se laisser quitter, ou null
-    usePreventRemove: (retenir, demander) => { routeur.retenue = retenir ? demander : null; },
+    usePreventRemove: (retenir, demander) => jest.requireActual('react').useEffect(() => {
+      routeur.retenue = retenir ? demander : null;
+      return () => { routeur.retenue = null; };
+    }),
   }));
   jest.doMock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
   jest.doMock('expo-network', () => {
