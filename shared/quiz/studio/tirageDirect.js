@@ -9,6 +9,8 @@ import { melanger, vueEtudiant } from "./vueEtudiant.js";
  * les réponses avec les identifiants de la question : on traduit à l'arrivée, puis à l'affichage.
  *
  * Une question sans tirage (partie lancée avant, ou type qui n'en a pas besoin) passe telle quelle.
+ *
+ * Un quiz fait seul suit la même règle avec le tirage de chaque copie (`ordre.options`, vueEtudiant.js).
  */
 
 const repere = (rang) => `r${rang + 1}`;

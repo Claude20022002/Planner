@@ -58,7 +58,8 @@ export default function useEpreuve(idTentative) {
     if (echeance !== undefined) setCopie((c) => (c && c.echeance !== echeance ? { ...c, echeance } : c));
   }, []);
 
-  // Envoie les réponses en attente ; une erreur réseau les garde pour un nouvel essai
+  // Envoie les réponses en attente ; une erreur réseau les garde pour un nouvel essai.
+  // Une réponse refusée (400, 413) reste en attente sans empêcher l'envoi des suivantes.
   const vider = useCallback(async () => {
     clearTimeout(minuteur.current);
     const lot = [...enAttente.current.entries()];
@@ -66,7 +67,17 @@ export default function useEpreuve(idTentative) {
     enAttente.current.clear();
     setEnregistrement('en_cours');
     try {
-      for (const [idq, corps] of lot) suivreLaFin(await passationAPI.repondre(idTentative, idq, corps));
+      let refusee = null;
+      for (const [idq, corps] of lot) {
+        try {
+          suivreLaFin(await passationAPI.repondre(idTentative, idq, corps));
+        } catch (e) {
+          if (![400, 413].includes(e.response?.status)) throw e;
+          refusee = e;
+          if (!enAttente.current.has(idq)) enAttente.current.set(idq, corps);
+        }
+      }
+      if (refusee) throw refusee;
       setEnregistrement('ok');
       return true;
     } catch (e) {
@@ -74,7 +85,7 @@ export default function useEpreuve(idTentative) {
         await charger({ garderIndex: true });
         return false;
       }
-      for (const [idq, corps] of lot) if (!enAttente.current.has(idq)) enAttente.current.set(idq, corps);
+      if (![400, 413].includes(e.response?.status)) for (const [idq, corps] of lot) if (!enAttente.current.has(idq)) enAttente.current.set(idq, corps);
       setEnregistrement('erreur');
       minuteur.current = setTimeout(vider, NOUVEL_ESSAI);
       return false;

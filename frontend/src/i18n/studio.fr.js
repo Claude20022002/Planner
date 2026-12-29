@@ -460,6 +460,7 @@ const studio = {
     saisie: 'Votre réponse',
     associer: 'Choisir…',
     ordreAide: 'Utilisez les flèches ou faites glisser les éléments.',
+    ordreGarder: 'Garder cet ordre',
     zoneAide: 'Cliquez sur l’image à l’endroit demandé. Au clavier : flèches pour déplacer le repère.',
     zoneChoisie: 'Repère placé à {{x}} %, {{y}} %',
     caracteres: '{{n}} / {{max}} caractères',

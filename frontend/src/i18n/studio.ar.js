@@ -256,6 +256,7 @@ const studio = {
     corrigeFermeture: 'سيُفتح التصحيح عندما يغلق المعلم الاختبار.',
     corrigeOuvert: 'التصحيح مفتوح',
     saisie: 'إجابتك',
+    ordreGarder: 'الاحتفاظ بهذا الترتيب',
     precedent: 'السابق',
     suivant: 'التالي',
     question: 'السؤال {{n}} من {{total}}',

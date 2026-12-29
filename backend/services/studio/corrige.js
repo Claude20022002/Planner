@@ -5,6 +5,7 @@
  */
 import { bonneReponse } from "../../../shared/quiz/studio/correction.js";
 import { GRACE_MS, questionsDeLaSession } from "./copies.js";
+import { reponseMontree } from "./reperes.js";
 
 /** Le prof a fermé le quiz, ou sa date de fermeture est atteinte : on ne commence plus. */
 export const quizFerme = (session, maintenant = new Date()) => session.statut === "fermee" || (Boolean(session.fermeture) && new Date(session.fermeture) <= maintenant);
@@ -27,8 +28,8 @@ export const lectureDeLaCopie = (session, maintenant = new Date()) => {
     return mode === "fin" && passationFinie(session, maintenant) ? "corrige" : "note";
 };
 
-/** Correction d'une question à montrer : points, statut, bonne réponse, explication. */
-export const retourQuestion = (question, correction) => ({ ...correction, bonne_reponse: bonneReponse(question), explication: question.explication ?? null });
+/** Correction d'une question à montrer : points, statut, bonne réponse (avec les repères de la copie), explication. */
+export const retourQuestion = (copie, question, correction) => ({ ...correction, bonne_reponse: reponseMontree(copie, question, bonneReponse(question)), explication: question.explication ?? null });
 
 const reussite = (session, tentative) => (tentative.complet ? tentative.pourcentage >= session.reglages.seuil_reussite : null);
 
@@ -57,7 +58,7 @@ export const resultatDeLaCopie = (session, tentative, maintenant = new Date()) =
             .filter((id) => questions.has(id))
             .map((id) => {
                 const correction = tentative.corrections?.[id] ?? null;
-                return { id_question: id, ...retourQuestion(questions.get(id), correction), commentaire: correction?.commentaire ?? null };
+                return { id_question: id, ...retourQuestion(tentative, questions.get(id), correction), commentaire: correction?.commentaire ?? null };
             }),
     };
 };

@@ -3,12 +3,12 @@ import { MediaQuiz, SessionQuiz, TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { aRole } from "../habilitations/roles.js";
 import { groupesDeLEtudiant } from "../jeux/jeux.js";
-import { melanger, tirerOrdre, vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 import { corriger } from "../../../shared/quiz/studio/correction.js";
 import { estExpiree, questionsDeLaSession, rendreCopie } from "./copies.js";
 import { lectureDeLaCopie, ligneDHistorique, passationFinie, quizFerme, resultatDeLaCopie, retourQuestion } from "./corrige.js";
 import { avecCopieVerrouillee, echeanceDe, exigerOuvert } from "./fermeture.js";
 import { estQuestionnaire, exigerQuestionnairesOuverts, refuserCopieNotee } from "./natureQuestionnaire.js";
+import { lireEnvoi, lireReponse, questionDeLaCopie, reponsesMontrees, tirerCopie } from "./reperes.js";
 
 /**
  * Épreuve de l'étudiant (Studio quiz), sur le modèle de l'examen Cisco : une question à la fois,
@@ -17,8 +17,6 @@ import { estQuestionnaire, exigerQuestionnairesOuverts, refuserCopieNotee } from
  * serveur, jamais par le navigateur. L'enseignant passe son propre quiz en aperçu (session d'essai).
  * Ce que l'étudiant lit de sa copie rendue se décide dans corrige.js, la fin du quiz dans fermeture.js.
  */
-
-const REPONSE_MAX_OCTETS = 12000;
 
 const maintenant = () => new Date();
 
@@ -136,13 +134,8 @@ export const commencer = async (user, idSession, corps) => {
             copies = await mesCopies(user, session, transaction);
         }
         if (restantes(session, copies) === 0) throw new ErreurMetier("Vous avez utilisé toutes vos tentatives", 409, "TENTATIVES_EPUISEES");
-        const ids = session.questions.map((q) => q.id_question);
-        const ordre = {
-            questions: session.reglages.melanger_questions ? melanger(ids) : ids,
-            options: Object.fromEntries(session.questions.map((q) => [q.id_question, tirerOrdre(q, { melangerOptions: session.reglages.melanger_options })])),
-        };
         const tentative = await TentativeQuiz.create(
-            { id_session: session.id_session, id_user: user.id_user, numero: copies.length + 1, debut, echeance: echeanceDe(session, debut), ordre, reponses: {}, marquees: [], verrouillees: [] },
+            { id_session: session.id_session, id_user: user.id_user, numero: copies.length + 1, debut, echeance: echeanceDe(session, debut), ordre: tirerCopie(session), reponses: {}, marquees: [], verrouillees: [] },
             { transaction }
         );
         return { id_tentative: tentative.id_tentative, reprise: false };
@@ -197,41 +190,22 @@ export const vueTentative = async (user, id) => {
     const immediate = session.reglages.correction === "immediate";
     return {
         ...vue,
-        questions: tentative.ordre.questions.map((idq) => (questions.get(idq) ? vueEtudiant(questions.get(idq), tentative.ordre.options[idq]) : null)).filter(Boolean),
+        questions: tentative.ordre.questions.map((idq) => questions.get(idq)).filter(Boolean).map((q) => questionDeLaCopie(tentative, q)),
         medias: await mediasDe(session, { avecTranscription: rendue }),
-        reponses: tentative.reponses,
+        reponses: reponsesMontrees(session, tentative),
         marquees: tentative.marquees,
         verrouillees: tentative.verrouillees,
         // Entraînement : la correction de chaque question validée reste visible
-        retours: immediate && !rendue ? Object.fromEntries(tentative.verrouillees.map((idq) => [idq, retourQuestion(questions.get(idq), corriger(questions.get(idq), tentative.reponses[idq], { partiel: session.reglages.notation_partielle }))])) : {},
+        retours: immediate && !rendue ? Object.fromEntries(tentative.verrouillees.map((idq) => [idq, retourQuestion(tentative, questions.get(idq), corriger(questions.get(idq), tentative.reponses[idq], { partiel: session.reglages.notation_partielle }))])) : {},
     };
-};
-
-const verifierForme = (question, reponse) => {
-    if (reponse === null || reponse === undefined) return null;
-    if (JSON.stringify(reponse).length > REPONSE_MAX_OCTETS) throw new ErreurMetier("Réponse trop longue", 413);
-    const objet = typeof reponse === "object" && !Array.isArray(reponse);
-    const ok = {
-        choix_unique: typeof reponse === "string",
-        choix_multiple: Array.isArray(reponse) && reponse.every((r) => typeof r === "string"),
-        vrai_faux: typeof reponse === "boolean",
-        reponse_courte: typeof reponse === "string",
-        numerique: typeof reponse === "string" || typeof reponse === "number",
-        texte_trous: objet && Object.values(reponse).every((v) => typeof v === "string"),
-        association: objet && Object.values(reponse).every((v) => typeof v === "string"),
-        ordre: Array.isArray(reponse) && reponse.every((r) => typeof r === "string"),
-        zone_image: objet && Number.isFinite(Number(reponse.x)) && Number.isFinite(Number(reponse.y)),
-        reponse_libre: typeof reponse === "string" && reponse.length <= (question.donnees.longueur_max ?? 5000),
-    }[question.type];
-    if (!ok) throw new ErreurMetier("Réponse illisible pour ce type de question", 400);
-    return reponse;
 };
 
 /**
  * Enregistre la réponse à une question (et sa marque « à revoir »). `valider` verrouille la question
  * (navigation linéaire, ou entraînement : la correction est rendue aussitôt).
  */
-export const enregistrerReponse = async (user, id, idQuestion, { reponse, marquee, valider = false } = {}) => {
+export const enregistrerReponse = async (user, id, idQuestion, corps) => {
+    const { reponse, marquee, valider } = lireEnvoi(corps);
     const idq = Number(idQuestion);
     const { id_session, id_tentative } = await tentativeDe(user, id);
     const sortie = await avecCopieVerrouillee(id_session, id_tentative, async (session, tentative, transaction) => {
@@ -245,7 +219,7 @@ export const enregistrerReponse = async (user, id, idQuestion, { reponse, marque
         if (lineaire && index < tentative.position) throw new ErreurMetier("Navigation linéaire : impossible de revenir sur une question passée", 409, "NAVIGATION_LINEAIRE");
         const maj = {};
         if (reponse !== undefined) {
-            const propre = verifierForme(question, reponse);
+            const propre = lireReponse(tentative, question, reponse);
             const reponses = { ...tentative.reponses };
             if (propre === null) delete reponses[idq];
             else reponses[idq] = propre;
@@ -253,11 +227,10 @@ export const enregistrerReponse = async (user, id, idQuestion, { reponse, marque
         }
         if (marquee !== undefined) maj.marquees = marquee ? [...new Set([...tentative.marquees, idq])] : tentative.marquees.filter((x) => x !== idq);
         // En navigation linéaire, « Suivant » valide la question : le joueur envoie valider
-        const verrouiller = valider === true;
-        if (verrouiller) maj.verrouillees = [...tentative.verrouillees, idq];
-        if (lineaire) maj.position = Math.max(tentative.position, index + (verrouiller ? 1 : 0));
+        if (valider) maj.verrouillees = [...tentative.verrouillees, idq];
+        if (lineaire) maj.position = Math.max(tentative.position, index + (valider ? 1 : 0));
         await tentative.update(maj, { transaction });
-        const correction = verrouiller && session.reglages.correction === "immediate" ? retourQuestion(question, corriger(question, tentative.reponses[idq], { partiel: session.reglages.notation_partielle })) : null;
+        const correction = valider && session.reglages.correction === "immediate" ? retourQuestion(tentative, question, corriger(question, tentative.reponses[idq], { partiel: session.reglages.notation_partielle })) : null;
         // `echeance` : le prof a pu changer la date de fermeture depuis le début de la copie
         return { enregistre: true, marquees: tentative.marquees, position: tentative.position, echeance: tentative.echeance, retour: correction };
     });

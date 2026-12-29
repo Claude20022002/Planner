@@ -460,6 +460,7 @@ const studio = {
     saisie: 'Your answer',
     associer: 'Choose…',
     ordreAide: 'Use the arrows or drag the items.',
+    ordreGarder: 'Keep this order',
     zoneAide: 'Click the requested spot on the image. Keyboard: arrows move the marker.',
     zoneChoisie: 'Marker at {{x}}%, {{y}}%',
     caracteres: '{{n}} / {{max}} characters',

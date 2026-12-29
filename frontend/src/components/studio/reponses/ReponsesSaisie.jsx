@@ -51,7 +51,7 @@ export function ReponseNumerique({ question, valeur, onChange, desactive, correc
         disabled={desactive}
         color={etatChamp(correction)}
         focused={Boolean(correction) || undefined}
-        inputProps={{ inputMode: 'decimal', autoComplete: 'off' }}
+        inputProps={{ inputMode: 'decimal', maxLength: 300, autoComplete: 'off' }}
         InputProps={question.unite ? { endAdornment: <InputAdornment position="end">{question.unite}</InputAdornment> } : undefined}
         sx={{ width: { xs: '100%', sm: 260 } }}
       />

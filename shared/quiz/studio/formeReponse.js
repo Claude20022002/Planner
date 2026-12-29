@@ -1,11 +1,13 @@
 /**
- * Contrôle de forme d'une réponse au quiz en direct (QJE-19, lot 2), avant toute écriture. Fonctions
- * pures. La règle part de la question telle que l'étudiant l'a reçue (`montrerQuestion`) : on ne
- * répond qu'avec ce qui a été montré. Juger si la réponse est juste revient à correction.js.
+ * Contrôle de forme d'une réponse, en direct (QJE-19, lot 2) ou dans un quiz fait seul, avant toute
+ * écriture. Fonctions pures. La règle part de la question telle que l'étudiant l'a reçue
+ * (`montrerQuestion`) : on ne répond qu'avec ce qui a été montré. Juger si la réponse est juste revient à correction.js.
  */
 
 /** Longueur d'un texte saisi : celle des champs du site et de l'application. */
 export const TEXTE_MAX = 300;
+/** Réponse rédigée d'une question sans longueur réglée. */
+const REDIGEE_MAX = 5000;
 
 const estObjet = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const estTexte = (v) => typeof v === "string" && v.length <= TEXTE_MAX;
@@ -34,6 +36,9 @@ const FORMES = {
     zone_image: (_, r) => estObjet(r) && Object.keys(r).length === 2 && pourcentage(r.x) && pourcentage(r.y),
 };
 
+/** Réponse rédigée, quiz fait seul seulement : la longueur est celle que le prof a réglée. */
+const redigeeValide = (question, reponse) => typeof reponse === "string" && reponse.length <= (question.longueur_max ?? REDIGEE_MAX);
+
 /** Rien de rempli : ni texte, ni choix, ni élément placé, ni trou complété. */
 export const reponseVide = (reponse) => {
     if (reponse === undefined || reponse === null || reponse === "") return true;
@@ -46,3 +51,6 @@ export const reponseVide = (reponse) => {
  * @param {object} question question montrée à l'étudiant, avec ses repères
  */
 export const formeValide = (question, reponse) => Object.hasOwn(FORMES, question.type) && FORMES[question.type](question, reponse);
+
+/** La même règle pour un quiz fait seul, réponse rédigée comprise. */
+export const formeValideSeul = (question, reponse) => (question.type === "reponse_libre" ? redigeeValide(question, reponse) : formeValide(question, reponse));

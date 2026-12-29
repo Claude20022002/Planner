@@ -45,7 +45,7 @@ router.post("/rejoindre", limiteCodes, route((req) => rejoindre(req.user, req.bo
 router.get("/mes-tentatives", route((req) => mesTentatives(req.user)));
 router.post("/sessions/:id/tentatives", limiteCodes, route((req) => commencer(req.user, req.params.id, req.body), 201));
 router.get("/tentatives/:id", route((req) => vueTentative(req.user, req.params.id)));
-router.put("/tentatives/:id/reponses/:idq", route((req) => enregistrerReponse(req.user, req.params.id, req.params.idq, req.body ?? {})));
+router.put("/tentatives/:id/reponses/:idq", route((req) => enregistrerReponse(req.user, req.params.id, req.params.idq, req.body)));
 router.post("/tentatives/:id/rendre", route((req) => rendre(req.user, req.params.id)));
 router.get("/tentatives/:id/medias/:idMedia", planification(async (req, res) => diffuserMedia(req, res, await mediaDeTentative(req.user, req.params.id, req.params.idMedia))));
 
