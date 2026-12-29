@@ -160,7 +160,7 @@ Les phrases sur le corrigé n'apparaissent que si le réglage est « À la fin �
 
 | Usage | Effet |
 |---|---|
-| L'étudiant scanne ou tape le code | `POST /rejoindre` ne change pas ; le site s'ouvre et envoie le code lui-même |
+| L'étudiant scanne le code | `POST /rejoindre` ne change pas ; le site s'ouvre et envoie le code lui-même |
 | Le prof donne, ferme, lit les résultats | mêmes appels, mêmes réponses |
 | Quiz en direct | non touché |
 | Textes du prof | l'ancienne application dit encore « Le score et les bonnes réponses » jusqu'à sa mise à jour |

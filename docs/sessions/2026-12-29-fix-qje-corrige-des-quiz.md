@@ -17,7 +17,7 @@
 
 ## Fait
 
-- `11d097aa1` : le plan seul.
+- `11d097aa1` : le plan seul ; une précision au § 5 dans le dernier commit.
 - La fiche, dans son propre commit.
 
 ## Vérifié
