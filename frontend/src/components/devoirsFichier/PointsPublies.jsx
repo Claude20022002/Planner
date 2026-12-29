@@ -20,15 +20,17 @@ export default function PointsPublies({ idDevoir, points, onFait }) {
   const [lignes, setLignes] = useState(null); // null : lecture
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [revenu, setRevenu] = useState(false); // la saisie s'est fermée : « Modifier les points » reprend le focus
   if (!points.length && !lignes) return null;
 
+  const fermer = () => { setRefus(''); setLignes(null); setRevenu(true); };
   const enregistrer = async () => {
     setRefus('');
     setEnvoi(true);
     try {
       await devoirsFichierAPI.changerPoints(idDevoir, pointsSaisis(lignes));
       toast.success(t('pointsAVerifier.enregistres'));
-      setLignes(null);
+      fermer();
       onFait();
     } catch (e) {
       setRefus(cleRefusPoints(e));
@@ -43,6 +45,7 @@ export default function PointsPublies({ idDevoir, points, onFait }) {
         <ChampsPoints
           lignes={lignes}
           ajout={false}
+          focusInitial
           fige={envoi}
           aide={t('pointsAVerifier.apresPublication')}
           refus={refus && t(`pointsAVerifier.${refus}`)}
@@ -50,7 +53,7 @@ export default function PointsPublies({ idDevoir, points, onFait }) {
         />
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button variant="contained" sx={cible} disabled={envoi} onClick={enregistrer}>{t(envoi ? 'pointsAVerifier.enregistrement' : 'pointsAVerifier.enregistrer')}</Button>
-          <Button sx={cible} disabled={envoi} onClick={() => { setRefus(''); setLignes(null); }}>{t('pointsAVerifier.annuler')}</Button>
+          <Button sx={cible} disabled={envoi} onClick={fermer}>{t('pointsAVerifier.annuler')}</Button>
         </Box>
       </Box>
     );
@@ -62,7 +65,7 @@ export default function PointsPublies({ idDevoir, points, onFait }) {
         {points.map((point, i) => <Typography key={i} component="li" sx={{ overflowWrap: 'anywhere' }}><bdi>{point}</bdi></Typography>)}
       </Box>
       {POINTS_A_VERIFIER_ACTIFS && (
-        <Button variant="outlined" sx={{ ...cible, justifySelf: 'start' }} onClick={() => setLignes(points)}>{t('pointsAVerifier.modifier')}</Button>
+        <Button autoFocus={revenu} variant="outlined" sx={{ ...cible, justifySelf: 'start' }} onClick={() => setLignes(points)}>{t('pointsAVerifier.modifier')}</Button>
       )}
     </>
   );

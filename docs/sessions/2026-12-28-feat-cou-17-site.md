@@ -35,6 +35,18 @@ Aucune migration, aucune dépendance, aucun changement du serveur.
 - `verifier-neutre` : vert.
 - Relu contre le plan (§ 3, § 6, § 6 bis) : cinq points de 120 caractères au plus, aucun ajout après la publication, cases non enregistrées, texte affiché tel quel, rien ne part interrupteur éteint.
 
+- 29 déc., après les skills : tests ciblés (devoirs avec fichier, traductions), 26 sur 26 ; ESLint sur `frontend/src` et le parcours, 0 erreur ; `verifier-neutre`, vert.
+
+## Skills appliqués
+
+Le 29 déc., sur les seuls fichiers de cette branche.
+
+- `unslop` : textes en phrases entières, sans deux-points au milieu, dans les trois langues ; guillemets droits en anglais ; « Réessayez plus tard » quand les points sont fermés. Un commentaire réécrit, un `disabled` en double retiré.
+- `impeccable` : « Modifier les points » met le focus dans le premier champ, et le reprend après « Annuler » ou l'enregistrement. À 320 px, « Retirer » passe sous le champ. Son détecteur automatique n'a pas pu servir : son module est absent du poste. Les écrans ont été relus à la main.
+- `modern-web-guidance` : guides des formulaires, des fenêtres et des erreurs annoncées. Groupe de cases, étiquettes et annonce de l'erreur les suivaient déjà.
+- `conception-mobile` : ne sert pas, aucun écran du téléphone dans cette branche.
+- Grille du § 9 de `regles-interface.md` : la croix seule devient un bouton « Retirer » (RI-05), dont le nom accessible dit le numéro du point.
+
 ## Non vérifié
 
 - Parcours `points-a-verifier.spec.cjs` : écrit, jamais joué. La CI le joue.
@@ -43,6 +55,8 @@ Aucune migration, aucune dépendance, aucun changement du serveur.
 ## À savoir
 
 Le reste de l'écran d'un devoir n'est pas encore traduit en arabe : en arabe, seuls les points le sont, et la suite s'affiche en français. L'arabe n'est pas proposé au choix sur le site.
+
+Les textes du téléphone, déjà dans `main`, gardent l'ancienne formulation : à aligner dans une branche du mobile.
 
 ## Questions
 

@@ -1,6 +1,6 @@
 /**
  * Points à vérifier par l'étudiant avant d'envoyer sa copie (COU-17) : une case par point.
- * Un rappel : rien n'est enregistré ni vérifié par Planner, et l'écran le dit.
+ * Planner n'enregistre pas les cases. Il ne vérifie pas les points, et l'écran le dit.
  * `fige` : la copie est en route.
  */
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ export default function PointsAVerifier({ points, coches, fige = false, changer 
   const { t } = useTranslation();
   if (!points.length) return null;
   return (
-    <Box component="fieldset" disabled={fige} sx={{ display: 'grid', border: 0, p: 0, m: 0, minWidth: 0 }}>
+    <Box component="fieldset" sx={{ display: 'grid', border: 0, p: 0, m: 0, minWidth: 0 }}>
       <Typography component="legend" variant="subtitle1" sx={{ p: 0 }}>{t('pointsAVerifier.avantEnvoi')}</Typography>
       <Typography variant="body2" color="text.secondary">{t('pointsAVerifier.avantEnvoiAide')}</Typography>
       {points.map((point, i) => (
