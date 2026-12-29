@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) et [EXP](../../plan/modules/EXP-exploitation.md) |
 | Branche | plan : `doc/mob-14-demo-testeurs` ; fichiers : `feat/mob-14-demo-testeurs` |
 | Rédigé par | Claude (Opus 5.6), le 2026-12-29 |
-| Déjà décidé par le chef | 10 déc. : instance à part sur le VPS. 29 déc. : école pilote, deux comptes partagés (un étudiant, un enseignant), choix de l'école compris dans le test, Expo Go gratuit sur iPhone |
+| Déjà décidé par le chef | 10 déc. : instance à part sur le VPS. 29 déc. : école pilote, deux comptes partagés (un étudiant, un enseignant), choix de l'école compris dans le test, Expo Go gratuit sur iPhone ; l'application seule, sans le site |
 | **Validé** | en attente |
 
 ## 1. Objet et critère de « terminé »
@@ -33,10 +33,10 @@ C'est terminé quand :
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | Combien de temps l'installation reste-t-elle ouverte ? | 7 jours, puis arrêt et retrait | | non |
-| 2 | Quels noms publics ? | deux sous-domaines neufs du domaine actuel, un pour l'application, un pour les fichiers ; jamais écrits dans le dépôt | | l'installation |
-| 3 | Quand les iPhone peuvent-ils tester ? | des créneaux annoncés, car le PC du chef doit être allumé ; les Android testent quand ils veulent | | non |
+| 2 | Quels noms publics ? | trois sous-domaines neufs du domaine actuel : l'application, les fichiers, Expo ; jamais écrits dans le dépôt | | l'installation |
+| 3 | Où tourne Expo, pour les iPhone ? | sur le serveur aussi, puisqu'il a la place : les iPhone testent quand ils veulent, PC éteint. Si l'essai échoue, Expo tourne sur le PC du chef, à des créneaux annoncés | | non |
 | 4 | Remise à zéro ? | chaque nuit à 4 h, et à la demande | | non |
-| 5 | Le site web est-il ouvert aussi ? | oui, avec les deux mêmes comptes : l'application y renvoie pour certains écrans, et le conteneur est léger | | non |
+| 5 | Le site web est-il ouvert aussi ? | oui | **non** (29 déc. : « C'est juste l'app mobile que l'on veut faire tester ») | non |
 
 ## 4. Solution
 
@@ -46,20 +46,22 @@ Un projet Compose séparé, `planner-demo`, avec sa base, son stockage, ses secr
 flowchart LR
     A[Android, APK] -->|HTTPS| T[Traefik du serveur]
     I[iPhone, Expo Go] -->|HTTPS| T
-    I -.->|code de l'application, par un tunnel| PC[PC du chef, Metro]
+    T -->|code de l'application, pour Expo Go| X[demo-expo]
     T --> C[demo-caddy]
-    C --> F[demo-site] --> B[demo-serveur]
+    C -->|api seulement| B[demo-serveur]
     C -->|lecture seule| M[demo-fichiers]
     B --> D[(demo-base)]
     B --> M
 ```
 
-- **Services** : base (512 Mo au plus), serveur (384), fichiers (256), Caddy (128), site (64), soit environ 1,3 Go. Ni solveur, ni StudyLib, ni ClassQuiz : l'emploi du temps est déjà dans la base.
+- **Services** : base (512 Mo au plus), serveur (384), fichiers (256), Caddy (128), Expo (1 536), soit environ 2,8 Go. Ni site, ni solveur, ni StudyLib, ni ClassQuiz : l'emploi du temps est déjà dans la base.
+- **Place** : mesurée par la coordination sur le serveur le 29 décembre, avec l'accord du chef : 5,9 Go de mémoire disponible sur 7,6, 53 Go de disque libre.
+- **Site fermé** : Caddy ne sert que `/api`. Toute autre page répond « Le site est fermé pendant ce test ». C'est ce que montrent les liens de l'écran Compte qui ouvrent le site.
 - **Noms** : tous commencent par `demo-`. Caddy rejoint aussi le réseau de Traefik ; un service nommé `caddy` ou `frontend` y porterait le même nom que ceux de la production. Les routeurs Traefik ont aussi des noms neufs.
 - **Version** : les images de `main` publiées par la CI, au commit exact, une fois les PR du mobile fusionnées. L'APK et Expo partent du même commit.
 - **Réglages** : `RATE_LIMIT_API_MAX=20000`, `PUSH_DISABLED=true`, `DEVOIRS_FICHIER_ACTIFS=true`, `SUPPORTS_COURS_STOCKAGE=bibliotheque`, aucun SMTP, aucune clé d'IA.
 - **Android** : APK de production construit sur le PC, avec l'adresse de la démonstration proposée à l'ouverture. Le chef l'envoie lui-même aux testeurs.
-- **iPhone** : `npx expo start --tunnel --no-dev --minify` sur le PC du chef, avec un compte Expo créé pour ces tests. Le testeur se connecte à ce compte dans Expo Go. **Ce montage n'a pas encore été essayé** : le chef l'essaie d'abord sur son iPhone, hors du Wi-Fi.
+- **iPhone** : `demo-expo` lance `expo start --no-dev --minify` derrière Traefik ; Expo lit son adresse publique dans `EXPO_PACKAGER_PROXY_URL`. Un compte Expo est créé pour ces tests, et le testeur s'y connecte dans Expo Go. Le conteneur ne contient que le code du dossier `mobile/`, déjà public, et le jeton de ce compte. **Ce montage n'a pas encore été essayé** : il l'est d'abord sur le PC, puis sur l'iPhone du chef hors du Wi-Fi. Repli : `npx expo start --tunnel` sur le PC du chef.
 
 ### Données
 
@@ -78,7 +80,8 @@ flowchart LR
 | Fichier | Créé / modifié | Rôle | Taille visée |
 |---|---|---|---|
 | `deploy/demo-mobile/docker-compose.yml` | créé | les cinq services, limites, routes Traefik | 130 lignes |
-| `deploy/demo-mobile/Caddyfile` | créé | site, fichiers en lecture seule, routes refusées | 50 |
+| `deploy/demo-mobile/Caddyfile` | créé | `/api`, fichiers en lecture seule, routes refusées | 50 |
+| `deploy/demo-mobile/Dockerfile.expo` | créé | Expo et le code de l'application | 30 |
 | `deploy/demo-mobile/generer-env.sh` | créé | secrets propres, tirés au hasard sur le serveur | 50 |
 | `deploy/demo-mobile/fermer-comptes.mjs` | créé | ne laisse que les deux comptes ; refuse une base qui n'est pas la démonstration | 60 |
 | `deploy/demo-mobile/remise-a-zero.sh` | créé | recharge la base et les fichiers de référence | 60 |
@@ -98,7 +101,7 @@ Aucune migration nouvelle. Le serveur de démonstration applique celles de `main
 - Les testeurs partagent les comptes, donc voient ce que les autres déposent. La fiche demande de ne mettre ni photo, ni document, ni nom personnels. La remise à zéro efface tout dépôt.
 - Le mot de passe du compte Expo de test est connu des testeurs : ce compte ne sert à rien d'autre et n'a accès à aucun projet.
 - **Données des testeurs** : aucun nom ni courriel de testeur n'entre dans la base. Les journaux du serveur gardent leur adresse IP, et les photos déposées peuvent les montrer. La remise à zéro efface les dépôts et le journal de sécurité chaque nuit ; les journaux des conteneurs partent au retrait, 7 jours au plus.
-- **Envois à des tiers** : sur iPhone, le code de l'application passe par le tunnel d'Expo et le testeur ouvre un compte Expo. Les données de Planner vont directement au serveur de démonstration. Aucun courriel, aucune notification, aucune IA.
+- **Envois à des tiers** : sur iPhone, le testeur utilise Expo Go et le compte Expo de test ; avec le repli, le code de l'application passe aussi par le tunnel d'Expo. Les données de Planner vont directement au serveur de démonstration. Aucun courriel, aucune notification, aucune IA.
 - Relecture de sécurité du Compose, du Caddyfile et de la fermeture des comptes avant toute ouverture. L'ouverture demande l'accord exprès du chef.
 - Ni adresse, ni nom d'école, ni mot de passe dans le dépôt.
 
@@ -130,18 +133,18 @@ Public servi d'abord : le supérieur.
 
 ## 9. Étapes de livraison
 
-1. Le chef mesure la mémoire et le disque du serveur, et valide ce plan. Il faut au moins 2 Go de mémoire disponible.
+1. Le chef valide ce plan. La mémoire et le disque du serveur suffisent (§ 4).
 2. Base et données sur le PC, fermeture des comptes, fiche de parcours.
 3. Fichiers de `deploy/demo-mobile/`, essai complet sur le PC, relecture de sécurité.
-4. APK et essai du tunnel sur l'iPhone du chef.
+4. APK, puis essai d'Expo derrière une adresse HTTPS sur l'iPhone du chef.
 5. Accord du chef, noms publics, installation par le chef, contrôle.
 6. Un enseignant et deux étudiants, puis tous les testeurs.
 7. Retrait à la date choisie.
 
 ## 10. Risques et retour arrière
 
-- **Mémoire du serveur insuffisante** : ne pas installer. Repli : un créneau court depuis le PC du chef, après un nouvel accord.
-- **Tunnel Expo refusé ou trop lent** : Android d'abord ; TestFlight, payant, reste possible pour les iPhone.
+- **Mémoire du serveur** : la remesurer avant l'installation, car la production aura changé de version. Sous 2 Go disponibles, ne pas installer.
+- **Expo refusé ou trop lent sur iPhone** : Android d'abord ; TestFlight, payant, reste possible pour les iPhone.
 - **Retour arrière** : arrêter le projet `planner-demo` et supprimer ses volumes. La production n'est pas concernée.
 
 ## 11. Hors périmètre

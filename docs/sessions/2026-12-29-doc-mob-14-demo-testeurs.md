@@ -17,7 +17,7 @@ Permettre à des membres de l'école pilote d'essayer toute l'application mobile
 
 ## Fait
 
-- Plan écrit. Aucun code, aucune connexion au serveur, rien d'ouvert sur Internet.
+- Plan écrit. Aucun code, une seule lecture sur le serveur, rien d'ouvert sur Internet.
 
 ## Skills appliqués
 
@@ -28,11 +28,12 @@ Permettre à des membres de l'école pilote d'essayer toute l'application mobile
 ## Vérifié
 
 - Lu dans le code : limites de débit, choix de l'installation, jeu fictif, Compose de production.
-- Non essayé : tunnel Expo avec un compte de test, place libre sur le serveur.
+- Mesuré sur le serveur, à la demande du chef, par une commande de lecture : 5,9 Go de mémoire disponible, 53 Go de disque libre.
+- Non essayé : Expo derrière une adresse HTTPS avec un compte de test.
 
 ## Questions
 
-Les cinq questions du plan, § 3, sont au chef.
+Question 5 du plan : répondue, le site reste fermé. Les quatre autres sont au chef.
 
 ## État laissé
 
@@ -40,7 +41,7 @@ Les cinq questions du plan, § 3, sont au chef.
 
 ## Reste à faire, dans l'ordre
 
-1. Mesure du serveur et « validé » du chef.
+1. « Validé » du chef.
 2. Étapes 2 à 7 du plan.
 
 ## Prompt de reprise
