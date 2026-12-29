@@ -53,7 +53,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - **29 déc., avant de réunir `main`**, sur le poste, sans base : 157 tests du serveur sur 157 (migration 0085, participations, résultats du direct, entrées, réponses, sections, synthèse et types des questionnaires, architecture, routes déclarées) ; 70 du site sur 70 (cours de l'étudiant, studio, textes). ESLint, 0 erreur sur `frontend/src`, et sur les migrations, services, routes et tests unitaires du serveur ; neutralité verte. Les trois cas de la 0085 dans `questionnairesAnonymat.test.js` demandent MySQL : pas joués à ce moment-là.
 - **29 déc., `main` réunie**, sur le poste : tout le serveur sans base, 2488 sur 2488 ; tout le site sans navigateur, 652 sur 652 ; ESLint, 0 erreur sur `backend` entier et `frontend/src` ; neutralité verte. Tests d'intégration et parcours : pas relancés ici.
 - **29 déc., après les skills**, sur le poste : tests ciblés du site (traductions, répondre, cours de l'étudiant, éditeur du studio), 70 sur 70 ; ESLint sur `frontend/src` et le parcours, 0 erreur ; neutralité verte. `backend/` et `shared/` n'ont pas changé.
-- **29 déc., avec MySQL**, sur une base jetable, au signal de la coordination : `questionnairesEntrees` 5 sur 5 ; `questionnairesConservation` 4 sur 4 ; `questionnairesAnonymat` 11 sur 11, dont les trois cas de la 0085 ; `questionnairesReponses` 13 sur 13. `questionnairesNotifications` et `questionnairesNature` : arrêtés avant leur résultat, faute de mémoire sur le poste ; à lire en CI.
+- **29 déc., avec MySQL**, sur une base jetable, au signal de la coordination : `questionnairesEntrees` 5 sur 5 ; `questionnairesConservation` 4 sur 4 ; `questionnairesAnonymat` 11 sur 11, dont les trois cas de la 0085 ; `questionnairesReponses` 13 sur 13 ; `questionnairesNotifications` 3 sur 3 ; `questionnairesNature` 7 sur 7.
 - Clients lus : le site et le téléphone n'envoient à ces routes que des champs de la liste permise.
 - Lu : aucune migration arrivée par `main` ne touche les tables du studio, donc la descente de 0085 puis 0084 ne devrait pas en être gênée ; aucun appel à l'ancien `refuserSessionReelle`.
 - Aucun écran n'a été vu dans un navigateur. Restent à vérifier par mutation, avec MySQL : classe, double envoi, purge.
@@ -84,7 +84,7 @@ Le 29 déc., sur les fichiers du site de cette branche. Le serveur et `shared/` 
 
 ## Reste à faire, dans l'ordre
 
-1. Lire la CI de cette tête : `questionnairesNotifications`, `questionnairesNature` et le parcours `questionnaire.spec.cjs`, qui passe maintenant par la page du cours.
+1. Lire la CI de cette tête, surtout le parcours `questionnaire.spec.cjs`, qui passe maintenant par la page du cours.
 2. Vérifier par mutation, avec MySQL et au signal de la coordination : classe, double envoi, purge. Les autres gardes sont faites.
 3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 4. Fusion par le chef, une fois la CI verte et la correction du registre relue.
@@ -105,7 +105,7 @@ la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sess
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
 main réunie le 29 déc. (7d37e6733) ; la garde de suppression compte les réponses anonymes ; contrôle strict des entrées ;
 « À remplir » dans le Flux du cours de l'étudiant.
-Reste : CI de la tête (questionnairesNotifications, questionnairesNature, parcours questionnaire), mutations avec MySQL (classe, double envoi, purge), écrans vus et poids,
+Reste : CI de la tête (parcours questionnaire), mutations avec MySQL (classe, double envoi, purge), écrans vus et poids,
 fusion par le chef ; puis le téléphone.
 Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
