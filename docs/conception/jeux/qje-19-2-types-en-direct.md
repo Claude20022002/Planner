@@ -6,7 +6,7 @@
 | Branche | `feat/qje-19-2-types-en-direct`, à créer depuis `main` après le « validé » |
 | Rédigé par | coordination de Cursor (session Claude), le 2026-12-29 |
 | Taille, migration | M ; **aucune migration** |
-| **Validé** | en attente : cinq questions au chef (§ 3) |
+| **Validé** | par le chef (Claude20022002), le 2026-12-29 : « Oui, je valide le plan du lot 2 avec tes propositions » (réponses 1 à 5 du § 3) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -40,11 +40,11 @@ Il restera un seul type hors du direct : la réponse rédigée. La question ouve
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | 20 secondes suffisent-elles ? | Non. Si le prof n'a pas réglé la durée de la question : au moins **60 s** pour une association ou un texte à trous, **30 s** pour une image. Une durée plus longue choisie au lancement est gardée. | | serveur |
-| 2 | Que devient une réponse commencée quand le temps s'arrête ? | Le téléphone **l'envoie tout seul** à la fin du chrono, si l'étudiant a rempli quelque chose. Ce qui manque compte faux. Pour ces trois types seulement. | | téléphone, site |
-| 3 | Que montre le tableau à la correction d'une association ou d'un texte à trous ? | La bonne réponse et, pour chaque ligne ou chaque trou, le **nombre de réponses justes**. Les textes faux écrits par les étudiants ne vont **jamais au tableau** : le prof les lit ensuite dans ses résultats, sans nom. | | serveur, site |
-| 4 | Et pour une image ? | La bonne zone et **un point par réponse**, sans nom : on voit d'un coup d'œil où la classe s'est trompée. | | serveur, site |
-| 5 | Une image lourde ralentit toute la classe : chaque téléphone la télécharge. Que faire ? | La réduire quand le prof l'ajoute (1 600 px de large, 400 Ko visés). Pour une image déjà enregistrée de plus de 1 Mo, prévenir le prof avant le lancement, sans bloquer. | | site |
+| 1 | 20 secondes suffisent-elles ? | Non. Si le prof n'a pas réglé la durée de la question : au moins **60 s** pour une association ou un texte à trous, **30 s** pour une image. Une durée plus longue choisie au lancement est gardée. | **oui, comme proposé (29 déc.)** | serveur |
+| 2 | Que devient une réponse commencée quand le temps s'arrête ? | Le téléphone **l'envoie tout seul** à la fin du chrono, si l'étudiant a rempli quelque chose. Ce qui manque compte faux. Pour ces trois types seulement. | **oui, comme proposé (29 déc.)** | téléphone, site |
+| 3 | Que montre le tableau à la correction d'une association ou d'un texte à trous ? | La bonne réponse et, pour chaque ligne ou chaque trou, le **nombre de réponses justes**. Les textes faux écrits par les étudiants ne vont **jamais au tableau** : le prof les lit ensuite dans ses résultats, sans nom. | **oui, comme proposé (29 déc.)** | serveur, site |
+| 4 | Et pour une image ? | La bonne zone et **un point par réponse**, sans nom : on voit d'un coup d'œil où la classe s'est trompée. | **oui, comme proposé (29 déc.)** | serveur, site |
+| 5 | Une image lourde ralentit toute la classe : chaque téléphone la télécharge. Que faire ? | La réduire quand le prof l'ajoute (1 600 px de large, 400 Ko visés). Pour une image déjà enregistrée de plus de 1 Mo, prévenir le prof avant le lancement, sans bloquer. | **oui, comme proposé (29 déc.)** | site |
 
 Ce qui ne change pas, donc sans question : les points partiels suivent le réglage du quiz, la rapidité compte comme pour les autres types, et une réponse envoyée ne se modifie plus.
 
