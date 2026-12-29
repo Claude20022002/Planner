@@ -67,12 +67,13 @@ Le bandeau montre le nom du cours et le groupe, sur le bleu nuit de la charte, a
 | | le prof, ou une ligne par prof | sa fiche |
 | | questions et sondages ouverts, s'il y en a | comme aujourd'hui |
 | | « À venir » : les devoirs non rendus dont le dépôt est ouvert, trois au plus | la fiche du devoir |
-| | « Publications » : devoirs, supports, liens, annonces ; vingt, puis « Voir les publications plus anciennes » | l'objet publié |
+| | « Publications » : devoirs absents d'« À venir », supports, liens, annonces ; vingt, puis « Voir les publications plus anciennes » | l'objet publié |
 | **Travaux et devoirs** | un bloc par thème : ses devoirs, puis ses supports | la fiche du devoir, ou le support |
 | | « Autres devoirs », puis le projet du cours | la fiche du devoir ou du projet |
 
 - La ligne du prof s'ouvre toujours, sur le téléphone et sur le site. Une fiche vide dit qu'elle n'est pas encore remplie (demande du chef après son essai, 28 décembre).
 - Une partie vide ne s'affiche pas. Un cours sans rien dit : « Votre prof n'a encore rien publié dans ce cours. »
+- Un devoir n'est écrit qu'une fois dans le Flux : dans « À venir », puis dans « Publications » une fois rendu ou fermé (accord du chef, 29 décembre).
 - Une publication s'ouvre et ne se gère pas. Aucun bouton d'action n'est ajouté : le dépôt reste dans la fiche du devoir.
 - « Nouveau » marque ce qui est arrivé depuis la dernière visite, sur le téléphone, comme aujourd'hui.
 - Les anciens liens de notification s'ouvrent au bon endroit : `supports` ouvre « Travaux et devoirs » ; `flux`, `questions` et `aPropos` ouvrent le Flux.
