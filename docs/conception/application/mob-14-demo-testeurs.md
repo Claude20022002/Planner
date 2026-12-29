@@ -6,7 +6,7 @@
 | Branche | plan : `doc/mob-14-demo-testeurs` ; fichiers : `feat/mob-14-demo-testeurs` |
 | Rédigé par | Claude (Opus 5.6), le 2026-12-29 |
 | Déjà décidé par le chef | 10 déc. : instance à part sur le VPS. 29 déc. : école pilote, deux comptes partagés (un étudiant, un enseignant), choix de l'école compris dans le test, Expo Go gratuit sur iPhone ; l'application seule, sans le site |
-| **Validé** | en attente |
+| **Validé** | par Claude20022002 le 2026-12-29 (« Je valide tes propositions allonsy ») ; accord distinct à demander avant l'installation sur le serveur et avant l'ouverture aux testeurs |
 
 ## 1. Objet et critère de « terminé »
 
@@ -32,10 +32,10 @@ C'est terminé quand :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Combien de temps l'installation reste-t-elle ouverte ? | 7 jours, puis arrêt et retrait | | non |
-| 2 | Quels noms publics ? | trois sous-domaines neufs du domaine actuel : l'application, les fichiers, Expo ; jamais écrits dans le dépôt | | l'installation |
-| 3 | Où tourne Expo, pour les iPhone ? | sur le serveur aussi, puisqu'il a la place : les iPhone testent quand ils veulent, PC éteint. Si l'essai échoue, Expo tourne sur le PC du chef, à des créneaux annoncés | | non |
-| 4 | Remise à zéro ? | chaque nuit à 4 h, et à la demande | | non |
+| 1 | Combien de temps l'installation reste-t-elle ouverte ? | 7 jours, puis arrêt et retrait | oui (29 déc.) | non |
+| 2 | Quels noms publics ? | trois sous-domaines neufs du domaine actuel : l'application, les fichiers, Expo ; jamais écrits dans le dépôt | oui (29 déc.) | l'installation |
+| 3 | Où tourne Expo, pour les iPhone ? | sur le serveur aussi, puisqu'il a la place : les iPhone testent quand ils veulent, PC éteint. Si l'essai échoue, Expo tourne sur le PC du chef, à des créneaux annoncés | oui (29 déc.) | non |
+| 4 | Remise à zéro ? | chaque nuit à 4 h, et à la demande | oui (29 déc.) | non |
 | 5 | Le site web est-il ouvert aussi ? | oui | **non** (29 déc. : « C'est juste l'app mobile que l'on veut faire tester ») | non |
 
 ## 4. Solution
