@@ -592,6 +592,7 @@ const en = {
       groupes: 'Groups in this course',
       copier: 'Copy the sections',
       faite: 'Copy finished. Sections created: {{creees}}. Sections completed: {{completees}}.',
+      laissees: 'Sections left as they are: {{laissees}}. They are hidden here but already visible in another group.',
       rien: 'Nothing to copy: these groups already have all your sections.',
       nonConfirmee: 'The copy was not confirmed. Try again: no section will be duplicated.',
     },

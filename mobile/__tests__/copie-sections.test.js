@@ -85,6 +85,16 @@ test('les autres groupes du module, dans l\'ordre ; la copie part vers ceux qui 
   expect(annoncer).toHaveBeenLastCalledWith('Copie terminée. Sections créées : 3. Sections complétées : 1.');
 });
 
+test('les sections laissées telles quelles se disent, même quand rien d\'autre n\'a changé', async () => {
+  const rendu = await monter({ copie: { creees: 0, completees: 0, laissees: 2, groupes: [] } });
+  await toucher(rendu, OUVRIR);
+  await toucher(rendu, 'TD 2');
+  await toucher(rendu, COPIER);
+  const phrase = 'Copie terminée. Sections créées : 0. Sections complétées : 0. Sections laissées telles quelles : 2. Elles sont cachées ici, mais déjà visibles dans un autre groupe.';
+  expect(textes(rendu)).toContain(phrase);
+  expect(annoncer).toHaveBeenLastCalledWith(phrase);
+});
+
 test('rien à copier se dit', async () => {
   const rendu = await monter({ copie: { creees: 0, completees: 0, groupes: [] } });
   await toucher(rendu, OUVRIR);

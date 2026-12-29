@@ -56,7 +56,7 @@ test("crée ce qui manque à la fin, complète le vide, garde le texte écrit ; 
 
     const reponse = await copier({ groupes: [voisin.id_groupe] });
     expect(reponse.status).toBe(200);
-    expect(reponse.body).toEqual({ creees: 2, completees: 1, groupes: [{ id_groupe: voisin.id_groupe, nom_groupe: "Voisin 2099", creees: 2, completees: 1 }] });
+    expect(reponse.body).toEqual({ creees: 2, completees: 1, laissees: 0, groupes: [{ id_groupe: voisin.id_groupe, nom_groupe: "Voisin 2099", creees: 2, completees: 1, laissees: 0 }] });
     const apres = await sections(voisin);
     expect(apres.map((s) => [s.titre, s.ordre])).toEqual([[" modèle", 3], ["Annales", 7], ["Requêtes", 8], ["Examen", 9]]);
     expect(apres[0]).toMatchObject({ nature: "CM", objectif: "Texte du voisin." });
@@ -76,6 +76,17 @@ test("masquée ou à venir ici, une section copiée reste cachée à l'étudiant
     expect((await copier({ groupes: [voisin.id_groupe] })).body.creees).toBe(3);
     const vue = await (await loginAs(etudiantVoisin)).get(`${classe(voisin)}/supports`);
     expect(vue.body.sections.map((s) => s.titre)).toEqual(["Ouverte"]);
+});
+
+test("cachée ici, elle ne complète pas la section du même titre que l'autre groupe voit déjà ; cachée là-bas aussi, si", async () => {
+    await ecrire(fixture.groupe, "Masquée", { objectif: "Caché.", visible: false });
+    await ecrire(fixture.groupe, "À venir", { ordre: 1, objectif: "Plus tard.", visible_du: "2099-01-04" });
+    await ecrire(fixture.groupe, "Fermée", { ordre: 2, objectif: "Fini.", visible_jusqu_au: "2020-01-04" });
+    await ecrire(fixture.groupe, "Brouillon", { ordre: 3, objectif: "En cours.", visible: false });
+    for (const [ordre, titre] of ["Masquée", "À venir", "Fermée"].entries()) await ecrire(voisin, titre, { ordre });
+    await ecrire(voisin, "Brouillon", { ordre: 3, visible: false });
+    expect((await copier({ groupes: [voisin.id_groupe] })).body).toMatchObject({ creees: 0, completees: 1, laissees: 3 });
+    expect((await sections(voisin)).map((s) => s.objectif)).toEqual([null, null, null, "En cours."]);
 });
 
 test("un groupe que le compte ne gère pas : 404, et rien n'est écrit, même dans le groupe permis", async () => {

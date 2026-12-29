@@ -592,6 +592,7 @@ const fr = {
       groupes: 'Groupes de ce module',
       copier: 'Copier les sections',
       faite: 'Copie terminée. Sections créées : {{creees}}. Sections complétées : {{completees}}.',
+      laissees: 'Sections laissées telles quelles : {{laissees}}. Elles sont cachées ici, mais déjà visibles dans un autre groupe.',
       rien: 'Rien à copier : ces groupes ont déjà toutes vos sections.',
       nonConfirmee: 'La copie n’a pas été confirmée. Réessayez : aucune section ne sera en double.',
     },

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControl, FormControlLabel, FormGroup, FormLabel } from '@mui/material';
 import { ContentCopy } from '@mui/icons-material';
-import { autresGroupes, GROUPES_COPIE_MAX } from '../../../../shared/cours/section.js';
+import { autresGroupes, GROUPES_COPIE_MAX, phraseCopie } from '../../../../shared/cours/section.js';
 import { enseignantAPI } from '../../services/api';
 import { espaceCoursAPI } from '../../services/espaceCours';
 import { useToast } from '../../contexts/ToastContext';
@@ -90,8 +90,8 @@ export default function CopieSections({ idCours, idGroupe }) {
   if (!groupes.length) return null;
 
   const copier = async (ids) => {
-    const { creees, completees } = await espaceCoursAPI.copierSections(idCours, idGroupe, ids);
-    toast.success(creees || completees ? t('espaceCours.copie.faite', { creees, completees }) : t('espaceCours.copie.rien'));
+    const bilan = await espaceCoursAPI.copierSections(idCours, idGroupe, ids);
+    toast.success(phraseCopie((cle, valeurs) => t(`espaceCours.copie.${cle}`, valeurs), bilan));
     setOuvert(false);
   };
 

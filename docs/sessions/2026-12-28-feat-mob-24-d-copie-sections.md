@@ -1,4 +1,4 @@
-# Session du 2026-12-28 · MOB-24, copie des sections · `feat/mob-24-d-copie-sections`
+# Session du 2026-12-28, reprise le 29 · MOB-24, copie des sections · `feat/mob-24-d-copie-sections`
 
 | | |
 |---|---|
@@ -19,6 +19,7 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 
 - Serveur : `POST /api/classes/:idCours/:idGroupe/sections/copie`, corps `{ groupes: [id] }`, dix groupes au plus. Le compte gère la classe de départ et chaque groupe, sinon 404 et rien n'est écrit. Un champ inconnu ou un mauvais type est refusé (400).
 - Règles : une section absente est créée à la fin, avec titre, nature, objectif, état masqué et dates ; une section du même titre reçoit seulement la nature et l'objectif qui lui manquent. Copier deux fois, même en même temps, ne double rien.
+- 29 déc., question 11 : une section que les étudiants ne voient pas ici (masquée, pas encore ouverte ou déjà fermée) ne complète pas une section du même titre qu'ils voient dans l'autre groupe. Elle reste telle quelle ; la réponse la compte dans `laissees`, et la phrase de fin le dit sur le site et le téléphone. La phrase est écrite une fois, `phraseCopie`, dans `shared/cours/section.js`. Une section à qui rien ne manquait n'est pas comptée.
 - Site : « Copier vers d'autres groupes », à côté de « Nouvelle section ». Téléphone : le même bouton sous les sections, et une feuille. Rien ne s'affiche sans autre groupe dans le module.
 - « Thème » devient « Section » dans le formulaire du devoir, l'aide de l'étudiant et deux messages du serveur.
 
@@ -29,9 +30,11 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 - Téléphone : 70 tests verts sur 11 suites, dont la feuille de copie. ESLint sur `src` : 0 erreur, 5 avertissements.
 - `verifier-neutre` : vert.
 
+**29 déc., avec la réponse 11**, avant de réunir `main` : 56 tests du serveur sur 56 (copie, architecture, routes déclarées), dont un par cas de la question 11 ; tout le site sans navigateur, 642 sur 642 ; 61 du téléphone sur 61 (copie, sections, supports, textes). ESLint : 0 erreur sur `backend` et `frontend/src`. `verifier-neutre` : vert.
+
 ## Non vérifié
 
-- `backend/tests/integration/copieSections.test.js` (6 tests sur la base) : écrits, jamais joués. Aucune base ouverte ici ; la CI les joue.
+- `backend/tests/integration/copieSections.test.js` (7 tests sur la base, dont celui de la question 11) : écrits, jamais joués. Aucune base ouverte ici ; la CI les joue.
 - Parcours `espaceCours` : étape de la copie écrite, jamais jouée. La CI la joue.
 - Suites entières du site et du téléphone : la CI.
 - Écran réel : 320 px, texte à 200 %, sombre, VoiceOver, TalkBack.
@@ -42,26 +45,23 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 8, 9, 10 | Règles de la copie, mot « Section » | propositions du plan | validées par le chef, transmis par la coordination le 28 déc. |
-| 11 | Section masquée ou à venir ici, du même titre qu'une section que les étudiants de l'autre groupe voient déjà : remplir son objectif ? | proposition : non, la laisser telle quelle et le dire dans la phrase de fin | **en attente du chef** |
-
-En attendant la réponse 11, la règle 8 s'applique sans exception. Elle tient dans une fonction : `champsACompleter`, `backend/services/cours/copieSections.js`.
+| 11 | Section masquée ou à venir ici, du même titre qu'une section que les étudiants de l'autre groupe voient déjà : remplir son objectif ? | proposition : non, la laisser telle quelle et le dire dans la phrase de fin | oui, comme proposé (« Oui à tout », 28 déc. au soir, transmis par la coordination) |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lot B → #740 ; lot C → relu, PR après #740 ; copie → codée, pas de PR avant la réponse 11.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : MOB-24, lot B → #740, fusionnée ; lot C → #744 ; copie → codée, réponse 11 comprise, à relire ; PR après #744 (lot C).
 - Trois jonctions `node_modules` dans le dossier de travail : backend et frontend vers `uix-03-vague-2`, mobile vers `mob-03-image-lancement-court`. Les enlever seules, en premier. Ne rien installer au travers.
 - `mobile/src/enseignant/devoirs/textes.js` est aussi modifié par COU-17 : le second des deux à partir réunit `main`.
 
 ## Reste à faire, dans l'ordre
 
-1. Réponse 11 : adapter `champsACompleter`, le bilan et ses phrases si le chef retient la proposition, avec un test par cas.
-2. Relecture, puis PR après celle du lot C.
-3. Corriger ce que la CI refuserait.
-4. Recette sur le site et sur un appareil.
+1. Relecture, puis réunion de `main` et PR, après la fusion du lot C (#744).
+2. Corriger ce que la CI refuserait.
+3. Recette sur le site et sur un appareil.
 
 ## Commandes pour le chef de projet
 
-Rien à pousser avant la réponse 11. Ensuite, la coordination relit et pousse.
+Rien à lancer maintenant : la coordination relit, puis pousse après la fusion de #744.
 
 ```powershell
 git -C "..\travaux-planner\mob-24-b-titre" push -u origin feat/mob-24-d-copie-sections
@@ -75,9 +75,9 @@ dans le dossier ..\travaux-planner\mob-24-b-titre.
 Lis d'abord ..\travaux-planner\hors-depot\reprises-2026-12-28\regles-communes.md, AGENTS.md,
 l'avenant du 28 déc. de docs/conception/application/mob-24-page-du-cours.md et cette fiche
 (docs/sessions/2026-12-28-feat-mob-24-d-copie-sections.md).
-Fait : copie des sections (serveur, site, téléphone) et mot « Section », testés sans base.
-Reste : la question 11, au chef ; les corrections de relecture et de CI.
-Première action : te présenter à « Coordination Cursor pour Planner » et demander la réponse 11.
+Fait : copie des sections (serveur, site, téléphone), réponse 11 comprise, et mot « Section », testés sans base.
+Reste : réunir main après la fusion de #744 ; les corrections de relecture et de CI ; la recette.
+Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; tests un processus à la fois, avec le verrou ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```

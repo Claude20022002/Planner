@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Check from 'lucide-react-native/icons/check';
-import { autresGroupes, GROUPES_COPIE_MAX } from '../../../../shared/cours/section.js';
+import { autresGroupes, GROUPES_COPIE_MAX, phraseCopie } from '../../../../shared/cours/section.js';
 import { chargerMesClasses, copierSections } from '../../classes/api';
 import { reponsePerdue } from '../../classes/depot';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
@@ -56,8 +56,8 @@ export default function CopieSections({ idCours, idGroupe }) {
     setEnvoi(true);
     setEchec('');
     try {
-      const { creees, completees } = await copierSections(idCours, idGroupe, choisis);
-      const phrase = creees || completees ? t('app.classes.copie.faite', { creees, completees }) : t('app.classes.copie.rien');
+      const reponse = await copierSections(idCours, idGroupe, choisis);
+      const phrase = phraseCopie((cle, valeurs) => t(`app.classes.copie.${cle}`, valeurs), reponse);
       setBilan(phrase);
       annoncer(phrase);
       setOuverte(false);
