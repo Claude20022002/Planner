@@ -47,7 +47,7 @@ Aucune migration. Un téléphone déjà installé garde le même envoi (`date_de
 - Serveur, avec une base MySQL jetable : 302 tests sur 302, dans les treize fichiers touchés ou voisins. `desactivation.test.js` rejoué après son dernier changement : 15 sur 15.
 - Téléphone, suite entière : 2 002 tests sur 2 002 (238 fichiers).
 - Site, tests unitaires : 640 sur 640. Un premier passage donnait 28 échecs, dus à une jonction `node_modules` créée avec « c: » au lieu de « C: » : React était chargé deux fois. Jonction refaite, suite rejouée en entier.
-- Après l'ajout du 29 décembre (qui traite l'absence redonne la période sans rien écrire) : 19 tests sur 19 dans `tests/unit/absences.test.js`, et 47 sur 47 avec une base MySQL jetable, dans cinq fichiers (`imprevus`, `desactivation`, `margeCapacite`, `seancesRemplacees`, `push`). Les suites entières ci-dessus datent d'avant cet ajout.
+- Après l'ajout du 29 décembre (qui traite l'absence redonne la période sans rien écrire) : 19 tests sur 19 dans `tests/unit/absences.test.js`, et 47 sur 47 avec une base MySQL jetable, dans cinq fichiers (`imprevus`, `desactivation`, `margeCapacite`, `seancesRemplacees`, `push`). Suite entière du serveur sans base rejouée ensuite, en six parts : 2 399 sur 2 399 (175 fichiers). Les suites du téléphone et du site datent d'avant cet ajout, qui ne touche que le serveur.
 - ESLint : 0 erreur sur le serveur, `src` du site et `src` du téléphone. `verifier-neutre` et `verifier-sensible` passent.
 - Pas lancés : les autres tests avec base, les parcours du site. Ils restent à la CI.
 - Pas vus : l'écran du téléphone et les deux formulaires du site.
@@ -60,13 +60,13 @@ Aucune migration. Un téléphone déjà installé garde le même envoi (`date_de
 
 ## État laissé
 
-- Règles des absences : codées. L'ajout du 29 décembre vient après la première relecture : il reste à relire. Rien n'est poussé.
-- Plan de l'écran du motif : branche `etude/edt-absences-declarees`, en attente du « validé » du chef.
+- Règles des absences : codées. Relues par la coordination, avec l'ajout du 29 décembre : bon. Rien n'est poussé.
+- Plan de l'écran du motif (EDT-12) : branche `etude/edt-absences-declarees`, en attente du « validé » du chef.
 - Conflit avec #709 sur deux imports, dans `backend/server.js` et `backend/services/desactivation/anonymisation.js`. Garder les deux versions.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de l'ajout du 29 décembre par la coordination, puis relecture de sécurité.
+1. Relecture de sécurité.
 2. Envoi et fusion dans la fenêtre que le chef fixe.
 3. Voir l'écran « Déclarer une absence » sur un vrai téléphone, et les deux formulaires du site.
 
