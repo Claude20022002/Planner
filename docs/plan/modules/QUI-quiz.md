@@ -30,6 +30,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - 10 types de questions et des médias ;
   - passation par QR code ou par code ;
   - quiz en direct (migration 0046) ; son historique et ses résultats, sans nom d'étudiant (QJE-19 lot 1a, `resultatsDirect.js`, [conception](../../conception/jeux/qje-19-1a-historique-direct.md)) ;
+  - direct, association, texte à trous et zone sur image (QJE-19 lot 2, étape 1 sur 4, plan `docs/conception/jeux/qje-19-2-types-en-direct.md`) : le serveur sait les jouer, les corriger et les détailler, mais **ils ne se lancent pas encore** (`TYPES_DIRECT`). Une partie garde l'ordre d'affichage tiré au lancement (`tirageDirect.js`) ; chaque réponse est contrôlée selon son type avant d'être enregistrée (`formeReponse.js`) ; la réussite par ligne, par trou ou les points sur l'image viennent de `detailDirect.js` ;
   - un quiz ou une diffusion auxquels des étudiants ont répondu, seuls ou en direct, ne se suppriment pas (`participations.js`) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;
   - éditeur sur une page (QJE-14b, prêt pour relecture et PR sur `feat/qje-14b-editeur`) : cartes, sections, aperçu local, onglets Questions | Réglages, traductions FR/EN/AR ;

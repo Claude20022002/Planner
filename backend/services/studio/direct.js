@@ -10,7 +10,8 @@ import { tirerCode, verifierGroupe, verifierSeance } from "./sessions.js";
 import { actualiser, changerEtape, diffusionDirect, dureeDe, equipes, infosMedia, maintenantMs, scores } from "./directEtat.js";
 import { dureeQuestion, nuageDeMots, questionsHorsDirect, repartition } from "../../../shared/quiz/studio/direct.js";
 import { bonneReponse } from "../../../shared/quiz/studio/correction.js";
-import { vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
+import { avecTirage, montrerQuestion, montrerReponse } from "../../../shared/quiz/studio/tirageDirect.js";
+import { detailDirect } from "../../../shared/quiz/studio/detailDirect.js";
 
 /**
  * Quiz en direct du Studio, côté enseignant (docs/archives/plans/sortie-classquiz.md, lot SC-1a) : lancer
@@ -42,7 +43,7 @@ const prevenirLaClasse = async (session, idGroupe) => {
 };
 
 /**
- * Lance un quiz en direct : copie figée des questions, code et QR code, étape « attente ».
+ * Lance un quiz en direct : copie figée des questions avec leur tirage, code et QR code, étape « attente ».
  * Refusé si une question proposée par l'IA n'est pas relue, ou si une question ne se pose pas
  * en direct (réponse rédigée, zone sur image, association, texte à trous).
  */
@@ -68,7 +69,7 @@ export const lancerDirect = async (user, idQuestionnaire, { titre, id_groupe, id
         sections: lignesSections.map((s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite })),
         close_le: null,
         titre: lireTitre(titre, { requis: false }) || quiz.titre,
-        questions: questions.map((q) => ({ id_question: q.id_question, type: q.type, enonce: q.enonce, points: q.points, explication: q.explication, id_media: q.id_media, extrait: q.extrait, duree_s: q.duree_s ?? null, donnees: q.donnees, id_section: q.id_section ?? null, obligatoire: q.obligatoire === true, sauts: q.sauts ?? {} })),
+        questions: questions.map((q) => avecTirage({ id_question: q.id_question, type: q.type, enonce: q.enonce, points: q.points, explication: q.explication, id_media: q.id_media, extrait: q.extrait, duree_s: q.duree_s ?? null, donnees: q.donnees, id_section: q.id_section ?? null, obligatoire: q.obligatoire === true, sauts: q.sauts ?? {} })),
         reglages: { ...lireReglages({}, quiz.reglages), duree_question_s: dureeQuestion(duree_question_s) },
         id_groupe: groupe,
         id_affectation: await verifierSeance(user, id_affectation),
@@ -115,14 +116,16 @@ export const agirDirect = async (user, id, action) => {
     return vueEnseignant(user, id);
 };
 
-/** Correction projetée : bonne réponse, répartition des choix, nuage des réponses courtes. */
+/** Correction projetée : bonne réponse, répartition des choix, nuage des réponses courtes, réussite par élément ou points sur l'image. */
 const correctionDe = async (session, question) => {
     const reponses = await ReponseDirect.findAll({ where: { id_session: session.id_session, index_question: session.direct_index }, attributes: ["reponse", "statut"], raw: true });
+    const donnees = reponses.map((r) => r.reponse);
     return {
-        bonne_reponse: bonneReponse(question),
+        bonne_reponse: montrerReponse(question, bonneReponse(question)),
         explication: question.explication ?? null,
-        repartition: repartition(question, reponses.map((r) => r.reponse)),
-        nuage: question.type === "reponse_courte" ? nuageDeMots(reponses.map((r) => r.reponse).filter((r) => typeof r === "string")) : null,
+        repartition: repartition(question, donnees),
+        nuage: question.type === "reponse_courte" ? nuageDeMots(donnees.filter((r) => typeof r === "string")) : null,
+        ...detailDirect(question, donnees),
         justes: reponses.filter((r) => r.statut === "juste").length,
     };
 };
@@ -171,7 +174,7 @@ export const vueEnseignant = async (user, id, { suivi = false } = {}) => {
         vue.arrivees = joueurs.map((j) => `${j.etudiant?.prenom ?? ""} ${j.etudiant?.nom ?? ""}`.trim());
     }
     if (question) {
-        vue.question = vueEtudiant(question);
+        vue.question = montrerQuestion(question, { corrigee: etape !== "question" });
         vue.media = await infosMedia(question);
     }
     if (question && etape === "question" && suivi) vue.suivi = await suiviDe(session, question);
