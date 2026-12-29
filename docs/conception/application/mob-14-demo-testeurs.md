@@ -46,7 +46,7 @@ Un projet Compose séparé, `planner-demo`, avec sa base, son stockage, ses secr
 flowchart LR
     A[Android, APK] -->|HTTPS| T[Traefik du serveur]
     I[iPhone, Expo Go] -->|HTTPS| T
-    T -->|code de l'application, pour Expo Go| X[demo-expo]
+    C -->|code de l'application, pour Expo Go| X[demo-expo]
     T --> C[demo-caddy]
     C -->|api seulement| B[demo-serveur]
     C -->|lecture seule| M[demo-fichiers]
@@ -61,7 +61,7 @@ flowchart LR
 - **Version** : les images de `main` publiées par la CI, au commit exact, une fois les PR du mobile fusionnées. L'APK et Expo partent du même commit.
 - **Réglages** : `RATE_LIMIT_API_MAX=20000`, `PUSH_DISABLED=true`, `DEVOIRS_FICHIER_ACTIFS=true`, `SUPPORTS_COURS_STOCKAGE=bibliotheque`, aucun SMTP, aucune clé d'IA.
 - **Android** : APK de production construit sur le PC, avec l'adresse de la démonstration proposée à l'ouverture. Le chef l'envoie lui-même aux testeurs.
-- **iPhone** : `demo-expo` lance `expo start --no-dev --minify` derrière Traefik ; Expo lit son adresse publique dans `EXPO_PACKAGER_PROXY_URL`. Un compte Expo est créé pour ces tests, et le testeur s'y connecte dans Expo Go. Le conteneur ne contient que le code du dossier `mobile/`, déjà public, et le jeton de ce compte. **Ce montage n'a pas encore été essayé** : il l'est d'abord sur le PC, puis sur l'iPhone du chef hors du Wi-Fi. Repli : `npx expo start --tunnel` sur le PC du chef.
+- **iPhone** : `demo-expo` lance `expo start --no-dev --minify` derrière `demo-caddy`, sur un réseau qui n'atteint ni la base ni les fichiers ; Expo lit son adresse publique dans `EXPO_PACKAGER_PROXY_URL`. Un compte Expo est créé pour ces tests, et le testeur s'y connecte dans Expo Go. Le conteneur ne contient que le code du dossier `mobile/`, déjà public, et le jeton de ce compte. **Ce montage n'a pas encore été essayé** : il l'est d'abord sur le PC, puis sur l'iPhone du chef hors du Wi-Fi. Repli : `npx expo start --tunnel` sur le PC du chef.
 
 ### Données
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ### Comptes partagés
 
-- Tous les autres comptes sont désactivés, avec un mot de passe aléatoire que personne ne connaît. Les deux comptes de test reçoivent un mot de passe neuf, donné par le chef.
+- Tous les autres comptes reçoivent un mot de passe aléatoire que personne ne connaît. Ceux de l'administration sont aussi désactivés. Étudiants et enseignants restent actifs, sinon les listes de classe seraient vides (corrigé en codant, le 29 décembre). Les deux comptes de test reçoivent un mot de passe neuf, donné par le chef.
 - Caddy refuse (403) les actions qui priveraient les autres testeurs du compte : changer ou réinitialiser le mot de passe, activer la double authentification, déconnecter tous les appareils, fermer la session d'un autre. Aucun code de Planner ne change.
 - Dix erreurs de mot de passe bloquent le compte 15 minutes pour tous. La fiche conseille de copier le mot de passe.
 
@@ -84,6 +84,7 @@ flowchart LR
 | `deploy/demo-mobile/Dockerfile.expo` | créé | Expo et le code de l'application | 30 |
 | `deploy/demo-mobile/generer-env.sh` | créé | secrets propres, tirés au hasard sur le serveur | 50 |
 | `deploy/demo-mobile/fermer-comptes.mjs` | créé | ne laisse que les deux comptes ; refuse une base qui n'est pas la démonstration | 60 |
+| `deploy/demo-mobile/preparer-seau.sh` | créé | seau et clé limitée à ce seau | 20 |
 | `deploy/demo-mobile/remise-a-zero.sh` | créé | recharge la base et les fichiers de référence | 60 |
 | `deploy/demo-mobile/LISEZMOI.md` | créé | procédure du chef : installer, vérifier, arrêter, retirer | 120 |
 | `docs/recette/demo-mobile.md` | créé | parcours étudiant et enseignant, à remettre aux testeurs | 100 |
