@@ -20,6 +20,7 @@ export const alleger = (d) => ({
   rendu_le: d.rendu_le ?? null,
   en_retard: d.en_retard === true,
   note: d.note ?? null,
+  traite: d.traite === true,
   theme: d.theme ?? null,
   groupe: d.groupe ?? null,
   auteur: d.auteur ?? null,
@@ -32,7 +33,7 @@ const enChiffres = (note, langue) => ((langue ?? '').startsWith('en') ? String(n
 
 /**
  * { ton, texte } : « À rendre le lun. 4 janv., 23 h 59 », « En retard, dépôt ouvert jusqu'au… », « Non rendu,
- * dépôt fermé », « Rendu le 18 déc. », « Rendu, note : 15/20 ». `ton` : retard, fait, ou null.
+ * dépôt fermé », « Rendu le 18 déc. », « Rendu, note : 15/20 », « Rendu, validé sans note ». `ton` : retard, fait, ou null.
  */
 export const direDevoir = (d, tx, langue, maintenant = new Date()) => {
   const etat = etatDevoir(d, maintenant);
@@ -40,6 +41,7 @@ export const direDevoir = (d, tx, langue, maintenant = new Date()) => {
   if (etat === 'ferme') return { ton: 'retard', texte: tx.ferme };
   if (etat === 'retard') return { ton: 'retard', texte: d.date_fermeture ? remplir(tx.retardJusqua, { date: jourEtHeure(d.date_fermeture, langue, LONG) }) : tx.retardOuvert };
   if (d.note !== null && d.note !== undefined) return { ton: 'fait', texte: remplir(tx.note, { note: enChiffres(d.note, langue) }) };
+  if (d.traite) return { ton: 'fait', texte: tx.valideSansNote };
   const date = jour(d.rendu_le, langue);
   if (d.en_retard) return { ton: 'fait', texte: date ? remplir(tx.renduEnRetardLe, { date }) : tx.renduEnRetard };
   return { ton: 'fait', texte: date ? remplir(tx.renduLe, { date }) : tx.rendu };

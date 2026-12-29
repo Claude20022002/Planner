@@ -1,4 +1,4 @@
-// Rôle : lire et noter les copies d'un devoir une à une, sans revenir à la liste entre deux. L'ordre est celui de la liste à l'ouverture : une note publiée ne le change pas.
+// Rôle : lire et noter les copies d'un devoir une à une, sans revenir à la liste entre deux. L'ordre est celui de la liste à l'ouverture : une copie traitée ne le change pas.
 import { useCallback, useEffect, useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -6,16 +6,16 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { DEVOIRS_FICHIER_ACTIFS } from '../../../../../../shared/fonctions.js';
 import Ecran from '../../../../board/Ecran';
 import { chargerDevoir, devoirsFermes } from '../../../../enseignant/devoirs/api';
-import { aNoter, nomDe, trierCopies } from '../../../../enseignant/devoirs/etats';
+import { aTraiter, nomDe, trierCopies } from '../../../../enseignant/devoirs/etats';
 import UneCopie from '../../../../enseignant/devoirs/UneCopie';
 import { annoncer } from '../../../../ui/annoncer';
 import BoutonEntete from '../../../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../../../ui/EtatLecture';
 
-/** La prochaine copie reçue et pas encore notée : après celle-ci, puis depuis le début. */
+/** La prochaine copie reçue et pas encore traitée : après celle-ci, puis depuis le début. */
 const trouverSuivante = (copies, idUser) => {
   const ici = copies.findIndex((c) => c.id_user === idUser);
-  return [...copies.slice(ici + 1), ...copies.slice(0, Math.max(ici, 0))].find(aNoter) ?? null;
+  return [...copies.slice(ici + 1), ...copies.slice(0, Math.max(ici, 0))].find(aTraiter) ?? null;
 };
 
 function CopiesUneAUne() {
@@ -49,7 +49,7 @@ function CopiesUneAUne() {
   // Sans relire le devoir : la suite se trouve même si le réseau tombe après la note
   const notee = ({ note, commentaire, mode }) => setFiche((f) => ({
     ...f,
-    copies: f.copies.map((c) => (c.id_user === courant ? { ...c, rendu: { ...c.rendu, note, commentaire, mode_rendu: mode ?? c.rendu?.mode_rendu ?? null } } : c)),
+    copies: f.copies.map((c) => (c.id_user === courant ? { ...c, rendu: { ...c.rendu, note, commentaire, traite: true, mode_rendu: mode ?? c.rendu?.mode_rendu ?? null } } : c)),
   }));
   const suivante = copie ? trouverSuivante(fiche.copies, courant) : null;
   const suite = suivante

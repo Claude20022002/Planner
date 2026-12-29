@@ -48,13 +48,16 @@ const appuyer = async (rendu, libelle) => {
   await act(async () => {});
 };
 const champ = (rendu, libelle) => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === libelle)[0];
+/** Facultative tant que la copie n'est pas notée (COU-18) */
+const champNote = (rendu) => champ(rendu, TX.noteFacultative) ?? champ(rendu, TX.note);
 const notes = () => client.planner.mock.calls.filter(([c, o]) => c.endsWith('/note') && o?.method === 'PUT');
 const ouvrir = () => { Object.assign(parametres, { id: '77' }); return monter(FicheDevoir); };
 const ouvrirCopie = (id) => { Object.assign(parametres, { devoir: '77', etudiant: String(id) }); return monter(UneCopie); };
 const ecrire = (rendu, libelle, valeur) => act(async () => champ(rendu, libelle).props.onChangeText(valeur));
+const ecrireNote = (rendu, valeur) => act(async () => champNote(rendu).props.onChangeText(valeur));
 const noter = async (id, valeur, commentaire) => {
   const rendu = await ouvrirCopie(id);
-  await ecrire(rendu, TX.note, valeur);
+  await ecrireNote(rendu, valeur);
   if (commentaire !== undefined) await ecrire(rendu, TX.commentaire, commentaire);
   return rendu;
 };
@@ -150,9 +153,9 @@ describe('noter une copie', () => {
     expect(notes()[0]).toEqual(['/devoirs/77/copies/11/note', { method: 'PUT', body: { note: 14.5, commentaire: 'Bon schéma.' } }]);
     expect(texteEcrit(rendu)).toContain(TX.notePubliee);
     expect(texteEcrit(rendu)).toContain('14,5 / 20');
-    expect(champ(rendu, TX.note)).toBeUndefined();
+    expect(champNote(rendu)).toBeUndefined();
     await appuyer(rendu, TX.corrigerNote);
-    expect(champ(rendu, TX.note).props.value).toBe('14,5');
+    expect(champNote(rendu).props.value).toBe('14,5');
     expect(champ(rendu, TX.commentaire).props.value).toBe('Bon schéma.');
   });
 
@@ -161,7 +164,7 @@ describe('noter une copie', () => {
     expect(texteEcrit(rendu)).not.toContain('la-copie');
     expect(bouton(rendu, TX.delaiPour.replace('{{nom}}', 'Bruno Durand'))).toBeTruthy();
     await appuyer(rendu, TX.noterCopie);
-    await ecrire(rendu, TX.note, '12');
+    await ecrireNote(rendu, '12');
     await appuyer(rendu, TX.publierNote);
     expect(notes()[0][0]).toBe('/devoirs/77/copies/12/note');
     expect(notes()[0][1].body).toEqual({ note: 12, commentaire: null });
@@ -169,7 +172,7 @@ describe('noter une copie', () => {
 
   test('une note déjà donnée est reprise dans la saisie', async () => {
     const rendu = await ouvrirCopie(13);
-    expect(champ(rendu, TX.note).props.value).toBe('15,5');
+    expect(champNote(rendu).props.value).toBe('15,5');
     expect(champ(rendu, TX.commentaire).props.value).toBe('Bien');
   });
 
@@ -177,12 +180,12 @@ describe('noter une copie', () => {
     note = () => Promise.reject(ErreurApi(403, 'Ce devoir n’est pas dans vos classes'));
     const rendu = await noter(11, '14');
     await appuyer(rendu, TX.publierNote);
-    expect(champ(rendu, TX.note).props.value).toBe('14');
+    expect(champNote(rendu).props.value).toBe('14');
     expect(texteEcrit(rendu)).not.toContain(TX.notePubliee);
     note = () => Promise.reject(ErreurApi(0, 'Réseau indisponible'));
     await appuyer(rendu, TX.publierNote);
     expect(texteEcrit(rendu)).toContain(TX.noteNonConfirmee);
-    expect(champ(rendu, TX.note).props.value).toBe('14');
+    expect(champNote(rendu).props.value).toBe('14');
   });
 
   test('quitter avec une note non publiée se confirme ; publiée ou inchangée, non', async () => {
@@ -201,7 +204,7 @@ describe('noter une copie', () => {
 describe('les copies une à une', () => {
   const DINA = { ...ALICE, id_user: 14, nom: 'Zidane', prenom: 'Dina' };
   const publier = async (rendu, valeur) => {
-    await ecrire(rendu, TX.note, valeur);
+    await ecrireNote(rendu, valeur);
     await appuyer(rendu, TX.publierNote);
   };
 
@@ -216,7 +219,7 @@ describe('les copies une à une', () => {
     expect(texteEcrit(rendu)).toContain('Dina Zidane');
     expect(texteEcrit(rendu)).not.toContain('Alice Martin');
     expect(texteEcrit(rendu)).not.toContain(TX.notePubliee);
-    expect(champ(rendu, TX.note).props.value).toBe('');
+    expect(champNote(rendu).props.value).toBe('');
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('Dina Zidane');
     await publier(rendu, '9');
     expect(notes().map(([chemin]) => chemin)).toEqual(['/devoirs/77/copies/11/note', '/devoirs/77/copies/14/note']);
@@ -242,6 +245,6 @@ describe('les copies une à une', () => {
     const rendu = await ouvrirCopie(11);
     expect(texteEcrit(rendu)).toContain(TX.echec);
     await appuyer(rendu, 'Réessayer');
-    expect(champ(rendu, TX.note)).toBeTruthy();
+    expect(champNote(rendu)).toBeTruthy();
   });
 });

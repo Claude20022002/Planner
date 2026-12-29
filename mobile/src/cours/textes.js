@@ -65,6 +65,7 @@ export const fr = {
       renduEnRetard: 'Rendu en retard',
       renduEnRetardLe: 'Rendu en retard le {{date}}',
       note: 'Rendu, note : {{note}}/20',
+      valideSansNote: 'Rendu, validé sans note',
       aide: 'Ouvre le devoir pour lire l’énoncé et rendre votre fichier',
     },
     aPropos: {
@@ -165,6 +166,7 @@ export const en = {
       renduEnRetard: 'Handed in late',
       renduEnRetardLe: 'Handed in late on {{date}}',
       note: 'Handed in, grade: {{note}}/20',
+      valideSansNote: 'Handed in, approved without a grade',
       aide: 'Opens the assignment to read the instructions and hand in your file',
     },
     aPropos: {
