@@ -5,7 +5,7 @@
 | Fait par | Claude (Opus 5.6) |
 | Chantier | QUI |
 | Dossier de travail | `..\travaux-planner\qje-19-experience` |
-| Dernier commit | `c50f8a3f7` (plan et maquettes), puis cette fiche |
+| Dernier commit | plan complété après la relecture de la coordination, avec cette fiche |
 
 ## Objectif de la session
 
@@ -18,6 +18,8 @@ Demande du chef, le 29 décembre : « Pour les quiz, je veux récréer la même 
 ## Fait
 
 - `c50f8a3f7` : le plan court, une maquette à jouer ([experience.html](../conception/jeux/qje-19/experience.html)) et 17 images.
+- Après la relecture de la coordination (cinq points) : choix fait mais pas envoyé quand le vote se ferme, sans chrono sur les anciens écrans, interrupteur `QUIZ_DEROULE_ACTIF` (§ 4.6), fin sans classement, lettre gardée à côté de la coche. Deux images de plus, huit refaites.
+- « Revoir mes réponses » retiré de la maquette de l'étudiant : cette fonction n'existe pas et n'était pas demandée.
 - Wooclap relevé sans compte, sur ses pages publiques et son centre d'aide. Aucune capture n'est au dépôt.
 - Aucun code du produit modifié.
 
@@ -32,9 +34,10 @@ Demande du chef, le 29 décembre : « Pour les quiz, je veux récréer la même 
 
 ## Vérifié
 
-- 17 planches : aucun débord, aucun défaut axe-core (contraste compris), chaque tableau tient dans 1280 x 720.
+- 19 planches : aucun débord, aucun défaut axe-core (contraste compris), chaque tableau tient dans 1280 x 720.
 - Une partie jouée dans le navigateur, du départ à la fin : aucune erreur, aucune barre ni bonne réponse au tableau avant l'heure.
-- Les 20 liens du plan vers le dépôt existent ; `verifier-neutre`, `verifier-sensible` et `verifier-ton` passent.
+- Les 22 liens du plan vers le dépôt existent ; `verifier-neutre`, `verifier-sensible` et `verifier-ton` passent.
+- Le tableau des anciens écrans (§ 4.6) vient de la lecture du code, pas d'un essai.
 - Pas vérifié : un vrai projecteur, un vrai téléphone, le sens droite à gauche.
 - Lu dans le code, pas reproduit : en plein écran, la confirmation de « Terminer » s'ouvrirait hors de la zone affichée.
 
@@ -49,7 +52,7 @@ Dix questions au chef, avec leurs propositions, au § 3 du plan. La question 1 (
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination.
+1. Seconde relecture par la coordination.
 2. Réponses du chef, puis « validé » dans le plan.
 3. Lot A (le tableau, site seul), sur sa propre branche.
 

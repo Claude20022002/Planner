@@ -12,13 +12,14 @@ const qr = () => `<div class="qr"><svg viewBox="0 0 ${QR.cote} ${QR.cote}" role=
 const code = (bascule) => `<div class="code ${bascule ? 'bascule' : ''}" role="img" aria-label="Code ${[...QUIZ.code].join(' ')}">${[...QUIZ.code].map((c, i) => volet(c, '', i)).join('')}</div>`;
 const bouton = (texte, genre, action) => `<button type="button" class="bouton ${genre}" data-action="${action}">${texte}</button>`;
 const fil = () => `Question ${QUIZ.numero} sur ${QUIZ.total}`;
+const bonneMarque = () => `<em class="marque">${ic('check')} Bonne réponse</em>`;
 const jauge = (p) => `<div class="jauge"><i data-jauge style="--p:${p}"></i></div>`;
 
 /* ---------- Tableau ---------- */
 
 const acces = (e) => {
   if (e.etape === 'attente') return `<div role="group" class="acces" aria-label="Rejoindre le quiz">${qr()}${code(true)}<small class="adresse">Scannez, ou écrivez ce code sur<br><b>${QUIZ.adresse}</b></small></div>`;
-  if (e.etape === 'fin') return `<div role="group" class="acces" aria-label="Le quiz est terminé"><div class="temps"><b class="clos">Quiz terminé</b><small>${QUIZ.joueurs} étudiants</small></div></div>`;
+  if (e.etape.startsWith('fin')) return `<div role="group" class="acces" aria-label="Le quiz est terminé"><div class="temps"><b class="clos">Quiz terminé</b><small>${QUIZ.joueurs} étudiants</small></div></div>`;
   const ouvert = e.etape === 'question';
   const cases = Array.from({ length: QUIZ.joueurs }, (_, i) => `<i class="${i < e.recues ? 'la' : ''}"></i>`).join('');
   const suivi = ouvert
@@ -33,8 +34,8 @@ const reponses = (e) => {
   const corrige = e.etape === 'correction';
   const lignes = QUIZ.choix.map((c, i) => {
     const bonne = corrige && c.bon;
-    return `<li class="rep ${bonne ? 'bonne' : ''}">${volet(bonne ? ic('check') : lettre(i), bonne ? 'bon' : '')}
-      <div><p>${c.texte}${bonne ? '<em>Bonne réponse</em>' : ''}</p><div class="piste">${montre ? `<i style="--p:${part(c.nombre)}"></i>` : ''}</div></div>
+    return `<li class="rep ${bonne ? 'bonne' : ''}">${volet(lettre(i), bonne ? 'bon' : '')}
+      <div><p>${c.texte}${bonne ? bonneMarque() : ''}</p><div class="piste">${montre ? `<i style="--p:${part(c.nombre)}"></i>` : ''}</div></div>
       <div class="nb">${montre ? `<b>${c.nombre}</b> <span>${pourCent(c.nombre)}</span>` : ''}</div></li>`;
   }).join('');
   return `<ol class="reps ${montre ? 'montre' : ''} ${corrige ? 'corrige fige' : ''}">${lignes}</ol>`;
@@ -51,6 +52,8 @@ const SCENES = {
     <p class="bilan"><b>17 bonnes réponses sur ${recuesTotal}.</b> ${QUIZ.pourquoi}</p>`,
   classement: () => `<p class="fil">Après la question ${QUIZ.numero} sur ${QUIZ.total}</p><h2>Classement</h2>
     <div class="depart"><div><h3>Étudiants</h3><ol>${rangs(QUIZ.classement)}</ol></div><div><h3>Groupes de TP, en moyenne</h3><ol>${rangs(QUIZ.equipes)}</ol></div></div>`,
+  finSansClassement: () => `<p class="fil">${QUIZ.titre}</p><h2>Bravo à toute la classe</h2><p class="reussite"><b>71 %</b> de bonnes réponses</p>`,
+  finAvis: () => '<p class="fil">Votre avis sur le cours</p><h2>Merci à toute la classe</h2><p class="reussite">4 questions, sans nom</p>',
   fin: () => `<p class="fil">${QUIZ.titre}</p><h2>Bravo à toute la classe</h2>
     <ol class="podium">${rangs(QUIZ.classement.slice(0, 3), true)}</ol>
     <ol class="suite">${QUIZ.classement.slice(3).map(([nom, n], i) => `<li class="rang">${volet(i + 4)}<span>${nom}</span><b>${points(n)}</b></li>`).join('')}</ol>`,
@@ -67,12 +70,14 @@ const COMMANDES = {
   correction: [['Montrer le classement', 'trait', 'classement'], ['Question suivante', 'plein', 'question']],
   classement: [['Question suivante', 'plein', 'question']],
   fin: [['Voir les résultats', 'plein', 'attente']],
+  finSansClassement: [['Voir les résultats', 'plein', 'attente']],
+  finAvis: [['Voir les résultats', 'plein', 'attente']],
   nuage: [['Question suivante', 'plein', 'question']],
   association: [['Question suivante', 'plein', 'question']],
 };
 
 const tableau = (e, theme = 'clair') => `<div class="cadre"><section class="tableau ${theme} ${e.etape === 'attente' ? 'attente' : ''}" aria-label="Tableau">${acces(e)}
-  <div class="scene entre">${SCENES[e.etape](e)}<div class="commandes">${e.etape === 'fin' ? '' : bouton('Terminer', 'fin discret', 'fin')}${bouton(`${ic('plein')} Plein écran`, 'discret', 'plein')}${COMMANDES[e.etape].map((c) => bouton(...c)).join('')}</div></div></section></div>`;
+  <div class="scene entre">${SCENES[e.etape](e)}<div class="commandes">${e.etape.startsWith('fin') ? '' : bouton('Terminer', 'fin discret', 'fin')}${bouton(`${ic('plein')} Plein écran`, 'discret', 'plein')}${COMMANDES[e.etape].map((c) => bouton(...c)).join('')}</div></div></section></div>`;
 
 /* ---------- Téléphone de l'étudiant ---------- */
 
@@ -94,19 +99,21 @@ const ECRANS_ETUDIANT = {
   resultats: (e) => `${enteteTel(e, false)}<div class="corps"><h2>${QUIZ.enonce}</h2>${choixTel(e, e.choix)}</div><footer><p class="etat" role="status">La bonne réponse arrive.</p></footer>`,
   correction: (e) => {
     const juste = QUIZ.choix[e.choix]?.bon;
-    return `${enteteTel(e, false)}<div class="corps"><div class="verdict ${juste ? '' : 'non'}" role="status">${ic(juste ? 'check' : 'croix')}<b>${juste ? 'Bonne réponse' : 'Ce n’est pas la bonne réponse'}</b><span>${juste ? '870 points gagnés' : 'Aucun point cette fois'}</span></div>
+    return `${enteteTel(e, false)}<div class="corps"><div class="verdict ${juste ? '' : 'non'}" role="status">${ic(juste ? 'check' : 'croix')}<b>${juste ? 'Bonne réponse' : 'Ce n’est pas la bonne réponse'}</b>${e.sansClassement ? '' : `<span>${juste ? '870 points gagnés' : 'Aucun point cette fois'}</span>`}</div>
       <h2 style="margin-top:8px">${QUIZ.enonce}</h2>${choixTel(e, e.choix)}<p>${QUIZ.pourquoi}</p></div>
-      <footer><p class="etat">${juste ? 'Vous êtes 3e sur 32, avec 2 540 points.' : 'Vous êtes 9e sur 32, avec 1 670 points.'}</p></footer>`;
+      <footer><p class="etat">${e.sansClassement ? 'La prochaine question arrive.' : juste ? 'Vous êtes 3e sur 32, avec 2 540 points.' : 'Vous êtes 9e sur 32, avec 1 670 points.'}</p></footer>`;
   },
   classement: () => '<div class="corps centre"><p class="doux">Votre rang</p><p style="font-size:4em">' + volet('3e') + '</p><h2>2 540 points</h2><p>La prochaine question arrive.</p></div>',
-  fin: () => `<div class="corps centre"><h2>C’est fini, Lina.</h2><p style="font-size:4em">${volet('3e', 'premier')}</p><p>sur 32, avec 2 540 points</p><p class="doux">6 bonnes réponses sur 8</p></div><footer>${bouton('Revoir mes réponses', 'plein', 'revoir')}</footer>`,
+  fin: () => `<div class="corps centre"><h2>C’est fini, Lina.</h2><p style="font-size:4em">${volet('3e', 'premier')}</p><p>sur 32, avec 2 540 points</p><p class="doux">6 bonnes réponses sur 8</p></div><footer>${bouton('Fermer', 'plein', 'revoir')}</footer>`,
+  finSansClassement: () => `<div class="corps centre"><h2>C’est fini, Lina.</h2><p>6 bonnes réponses sur 8</p></div><footer>${bouton('Fermer', 'plein', 'revoir')}</footer>`,
+  finAvis: () => `<div class="corps centre"><h2>C’est fini, Lina.</h2><p>Merci pour vos réponses. Elles sont sans nom.</p></div><footer>${bouton('Fermer', 'plein', 'revoir')}</footer>`,
 };
 
 const etudiant = (e, classes = 'clair') => `<section class="tel ${classes}" aria-label="Téléphone de l’étudiant">${ECRANS_ETUDIANT[e.etape](e)}</section>`;
 
 /* ---------- Téléphone du prof ---------- */
 
-const barresTel = (corrige) => `<ol>${QUIZ.choix.map((c, i) => `<li class="barre">${volet(corrige && c.bon ? ic('check') : lettre(i), corrige && c.bon ? 'bon' : '')}<span>${c.texte}</span><b>${c.nombre}</b><div class="piste montre"><i style="--p:${part(c.nombre)};${corrige && c.bon ? 'background:var(--juste)' : ''}"></i></div></li>`).join('')}</ol>`;
+const barresTel = (corrige) => `<ol>${QUIZ.choix.map((c, i) => `<li class="barre">${volet(lettre(i), corrige && c.bon ? 'bon' : '')}<span>${c.texte} ${corrige && c.bon ? bonneMarque() : ''}</span><b>${c.nombre}</b><div class="piste montre"><i style="--p:${part(c.nombre)};${corrige && c.bon ? 'background:var(--juste)' : ''}"></i></div></li>`).join('')}</ol>`;
 
 const ECRANS_PROF = {
   attente: () => `<div class="corps centre">${qr()}<div style="font-size:1.7em">${code(true)}</div><h2>24 étudiants sont là</h2><p class="doux">Les étudiants scannent le QR ou saisissent le code.</p></div><footer>${bouton('Commencer', 'plein', 'question')}</footer>`,

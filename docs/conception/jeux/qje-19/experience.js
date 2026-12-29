@@ -10,6 +10,8 @@ const PLANCHES = {
   'tableau-2': (t) => large('3. Vote fermé : ce que la classe a répondu', { etape: 'resultats', ...FERME }, t) + large('4. La bonne réponse', { etape: 'correction', ...FERME }, t),
   'tableau-3': (t) => large('5. Le classement', { etape: 'classement', ...FERME }, t) + large('6. La fin', { etape: 'fin', ...FERME }, t),
   'tableau-4': (t) => large('7. Un nuage de mots, après l’accord du prof (lot 1b)', { etape: 'nuage', ...FERME }, t) + large('8. Une association corrigée (lot 2)', { etape: 'association', ...FERME }, t),
+  'tableau-5': (t) => large('9. La fin, quand le classement est éteint', { etape: 'finSansClassement', ...FERME }, t) + large('10. La fin d’un quiz d’avis', { etape: 'finAvis', ...FERME }, t)
+    + fig('Étudiant, bonne réponse sans classement', etudiant({ etape: 'correction', ...FERME, sansClassement: true }, t)) + fig('Étudiant, fin sans classement', etudiant({ etape: 'finSansClassement' }, t)) + fig('Étudiant, fin d’un quiz d’avis', etudiant({ etape: 'finAvis' }, t)),
   etudiant: (t) => fig('1. Il a rejoint', etudiant({ etape: 'attente' }, t)) + fig('2. Il choisit', etudiant({ etape: 'question', ...EN_COURS }, t))
     + fig('3. Il a envoyé', etudiant({ etape: 'question', ...EN_COURS, envoyee: true }, t)) + fig('4. Vote fermé', etudiant({ etape: 'resultats', ...FERME }, t))
     + fig('5. Réponse juste', etudiant({ etape: 'correction', ...FERME }, t)) + fig('6. Réponse fausse', etudiant({ etape: 'correction', ...FERME, choix: 3 }, t))

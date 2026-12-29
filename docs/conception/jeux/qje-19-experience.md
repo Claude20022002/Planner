@@ -71,8 +71,8 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 | 2 | Wooclap fait l'inverse sur trois points déjà décidés : résultats visibles pendant le vote, mots libres affichés puis masqués après coup, réponse sans compte. On garde nos décisions ? | **Oui, sans rien changer.** Le tableau montre que les réponses arrivent, une case par réponse, sans dire lesquelles. | | A, B |
 | 3 | Montrer d'abord les réponses de la classe, puis la bonne réponse ? | **Oui**, en deux touchers. Sans barres à montrer (réponse courte, nombre, remise en ordre, association, texte à trous, image), on passe directement à la correction. | | B |
 | 4 | Permettre une partie sans chrono ? | **Oui**, « Sans limite de temps » au lancement. 20 s restent le choix de départ. Sans chrono, la rapidité ne compte plus. | | B |
-| 5 | Rendre le classement facultatif ? | **Oui**, un interrupteur au lancement, allumé au départ comme aujourd'hui. Éteint : ni points, ni rang, nulle part. Juste ou faux reste affiché. | | B |
-| 6 | Choisir, puis « Envoyer », pour tous les types ? | **Oui.** On change d'avis tant qu'on n'a pas envoyé. C'est un toucher de plus pour un choix unique. Si le temps s'arrête, le choix fait part tout seul : le chef l'a validé pour trois types au lot 2, ce serait pour tous. | | C |
+| 5 | Rendre le classement facultatif ? | **Oui**, un interrupteur au lancement, allumé au départ comme aujourd'hui. Éteint : ni points, ni rang, nulle part, et une fin sans podium (§ 4.3). Juste ou faux reste affiché. | | B |
+| 6 | Choisir, puis « Envoyer », pour tous les types ? | **Oui.** On change d'avis tant qu'on n'a pas envoyé. C'est un toucher de plus pour un choix unique. **Un choix fait mais pas envoyé n'est pas perdu** : il part tout seul quand le vote se ferme, par le chrono ou par le prof. Le tableau attend alors 3 secondes au plus. Un avis sans nom, lui, ne part jamais sans « Envoyer ». Cela remplace, pour le lot 2, la phrase « une réponse non validée est perdue ». | | B, C |
 | 7 | Que montrer à la fin ? | Les trois premiers en grand, puis jusqu'au dixième. Chaque étudiant lit son propre rang sur son téléphone. Le prof garde la liste entière dans ses résultats. | | A |
 | 8 | Garder le QR et le code au tableau pendant toute la partie ? | **Oui**, dans la colonne de gauche. Un retardataire entre sans rien demander. Ils disparaissent à l’écran de fin. La question garde les trois quarts de l'écran. | | A |
 | 9 | Rouvrir un vote, ou revenir à une question passée ? | Pas maintenant. Le lot 6 compare deux votes sur la même question : les deux se feront ensemble. | | rien |
@@ -87,7 +87,7 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 - **Les mêmes lettres partout.** A, B, C, D au tableau, chez l'étudiant et chez le prof. On peut dire « regardez la B ».
 - **La barre sous le texte**, jamais derrière : le texte garde son contraste, quelle que soit la longueur de la barre.
 - **Une réponse n'est écrite qu'une fois.** Les barres se remplissent à la place où la classe a lu les choix. Rien ne saute.
-- **Juste ou faux** : une coche ou une croix, un mot, puis la couleur.
+- **Juste ou faux** : une coche ou une croix, un mot, puis la couleur. La bonne réponse garde sa lettre, la coche se met à côté : on peut toujours dire « c'était la B ».
 - **Clair ou sombre** : le tableau suit le thème du site, sans nouveau réglage.
 
 ### 4.2 Le rythme
@@ -96,9 +96,9 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 stateDiagram-v2
     [*] --> attente
     attente --> question: Commencer
-    question --> resultats: Fermer le vote, temps écoulé, ou tous ont répondu
+    question --> resultats: vote fermé (prof, temps écoulé, ou tous ont répondu)
     resultats --> correction: Montrer la bonne réponse
-    question --> correction: type sans barres
+    question --> correction: vote fermé, type sans barres
     resultats --> question: avis, question suivante
     correction --> classement: Montrer le classement
     correction --> question: Question suivante
@@ -113,10 +113,18 @@ stateDiagram-v2
 | Le code s'affiche | les volets tombent l'un après l'autre | 200 ms, 28 ms d'écart |
 | Une réponse arrive | une case du panneau se remplit | 200 ms |
 | Le vote se ferme | les barres poussent depuis zéro, ensemble | 320 ms |
-| La bonne réponse | sa lettre devient une coche, les autres pâlissent | 200 ms |
+| La bonne réponse | sa lettre passe au vert, une coche et un mot s'ajoutent, les autres pâlissent | 200 ms |
 | Question suivante | le contenu monte de 12 px en fondu | 320 ms |
 
 Ce sont les durées de la charte. Si l'appareil demande moins de mouvement, tout s'affiche d'un coup. Aucun son.
+
+**La fermeture du vote.** Quand le prof ferme, l'étape reste `question` pendant 3 secondes au plus :
+
+1. Le téléphone apprend la fermeture à sa relecture suivante, une seconde plus tard au plus. Il bloque les choix et envoie celui qui est fait.
+2. Le serveur accepte cette réponse comme si elle était arrivée à la fermeture. Le tableau montre « Vote fermé », sans barres.
+3. Dès que tous ont répondu, ou au bout des 3 secondes, il passe seul aux barres, ou droit à la correction pour un type sans barres.
+
+La règle est donc la même pour tous les types notés, et rien n'est parti à personne pendant l'attente : ni les barres, ni la bonne réponse. Si le chrono arrive à zéro, le téléphone le sait déjà : la marge actuelle d'une seconde et demie suffit. Une remise en ordre que l'étudiant n'a pas touchée ne part pas. Un téléphone éteint ou hors ligne à ce moment perd son choix, et l'écran le dit.
 
 **Au clavier et à la télécommande** : Page suivante, Flèche et Espace lancent le bouton plein de l'étape. Une télécommande de présentation envoie ces touches. Le bouton reste visible, et « ? » liste les raccourcis (RI-11).
 
@@ -126,10 +134,23 @@ Ce sont les durées de la charte. Si l'appareil demande moins de mouvement, tout
 |---|---|---|---|
 | Avant le départ | QR, code, adresse, prénoms qui arrivent | « Vous y êtes », le titre, le nombre de questions | QR, code, « Commencer » |
 | Vote ouvert | question, choix, temps, une case par réponse | question, choix, temps, « Envoyer » | les réponses qui arrivent, s'il le demande |
+| Fermeture, 3 s au plus | « Vote fermé », le nombre de réponses | ses choix bloqués, son choix part | « Vote fermé », le nombre de réponses |
 | Vote fermé | les barres, sans la bonne réponse | son choix, « La bonne réponse arrive » | les barres, « Montrer la bonne réponse » |
 | Bonne réponse | la bonne ligne, le nombre de justes, l'explication | juste ou faux, ses points, son rang | la même chose, « Question suivante » |
 | Classement | les dix premiers, les groupes de TP | son rang et ses points | les premiers |
 | Fin | les trois premiers en grand, puis jusqu'au dixième | son rang, ses bonnes réponses | « Voir les résultats » |
+
+**Sans classement** (question 5) :
+
+| Moment | Tableau | Étudiant | Prof |
+|---|---|---|---|
+| Bonne réponse | comme au-dessus, sans le bouton « Montrer le classement » | juste ou faux, sans points ; « La prochaine question arrive » | sans ce bouton non plus |
+| Fin, avec des questions notées | « Bravo à toute la classe », la part de bonnes réponses | « C'est fini », ses bonnes réponses sur le nombre de questions notées | la même part, « Voir les résultats » |
+| Fin, avis seulement | « Merci à toute la classe », le nombre de questions, « sans nom » | « C'est fini », merci, « Elles sont sans nom » | « Voir les résultats » |
+
+- La part de bonnes réponses compte les réponses reçues aux questions notées. Sans aucune réponse, la ligne ne s'affiche pas.
+- Un quiz d'avis n'a jamais de classement, quel que soit l'interrupteur (plan du lot 1b).
+- Une partie mêlée garde son classement, sur ses questions notées.
 
 Les noms abrégés des maquettes sont fictifs ; Planner garde le prénom et le nom, comme aujourd'hui.
 
@@ -143,9 +164,33 @@ Deux groupes, avec les mots du plan du 26 décembre : **Vérifier** (une bonne r
 - **Une route de plus**, `POST /api/quiz-direct/:id/corriger`. Le prof de la partie seulement, depuis `resultats` seulement, corps vide.
 - **La bonne réponse ne part à personne avant `correction`**, ni au téléphone de l'étudiant, ni à la page projetée. C'est la règle d'aujourd'hui.
 - **Les mots d'une réponse courte** ne partent plus vers le tableau sans l'accord du prof (question 10). La liste des mots retirés suit la règle du lot 1b.
-- **Deux réglages au lancement**, dans `reglages` (JSON) : `sans_chrono` et `classement`, vrai ou faux, rien d'autre.
-- **Les applications déjà installées.** Pour l'étudiant, `resultats` se présente comme une question dont le temps est écoulé (`etape: "question"`, `vote_ferme: true`, durée 0). Son ancien écran l'affiche sans erreur. L'ancien écran du prof, lui, n'aurait pas de bouton à cette étape : le déroulé en deux temps s'allume donc en dernier, une fois l'application à jour.
+- **L'heure de fermeture** se garde dans `reglages`, écrite avec le changement de version, la partie verrouillée comme au lot 1b. Une réponse arrivée pendant l'attente reçoit cette heure pour le calcul des points. Fermer deux fois ne change rien.
+- **Deux réglages au lancement**, dans `reglages` (JSON) : `sans_chrono` et `classement`, vrai ou faux, rien d'autre. Sans chrono, la question ne se ferme jamais seule tant qu'il manque une réponse, et le temps propre à une question ne compte pas. La question rapide du lot 1b reprend ce réglage, posé par le serveur.
 - **Une partie commencée avant la mise en ligne** se termine comme avant.
+
+### 4.6 Allumer, éteindre, et les applications déjà installées
+
+**Un seul interrupteur, `QUIZ_DEROULE_ACTIF`**, éteint à la livraison. Il allume ensemble les deux temps, « Envoyer » pour tous, l'attente de 3 secondes, « Sans limite de temps » et le classement facultatif.
+
+- Il suit la forme des autres : une variable du serveur, et la même dans `shared/fonctions.js` pour montrer les deux choix au lancement. **Le chef l'allume**, à une mise en ligne.
+- **Chaque partie garde le mode de son lancement**, copié dans ses réglages (`deroule`). Le changer en pleine partie n'y touche pas. Le téléphone et le tableau suivent le mode de la partie, pas l'interrupteur.
+- Éteint, les parties suivantes reprennent le déroulé d'aujourd'hui. Demander alors `sans_chrono` ou `classement` rend 400.
+- Les avis du lot 1b ont besoin de l'étape `resultats` : ils ne s'allument pas sans lui.
+- Restent hors de l'interrupteur : l'aspect du tableau (lot A), le choix d'une activité (lot D), et la règle des mots d'une réponse courte (question 10).
+
+**Ce que reçoit un ancien écran.** Lu dans le code du 29 décembre, à prouver par les tests du § 9.
+
+| Moment | Le serveur envoie | Étudiant, ancienne application ou page déjà ouverte | Prof, ancienne application |
+|---|---|---|---|
+| Sans chrono, vote ouvert | `debut_ms: null`, `duree_s: null`, `sans_chrono: true` | aucun chrono, **il peut répondre** | « 0 s » affiché à tort ; ses boutons marchent |
+| Fermeture, puis `resultats` | `etape: "question"`, `vote_ferme: true`, `debut_ms` à l'heure de fermeture, `duree_s: 0` | « 0 », réponse bloquée | « 0 s », le bouton « Fermer » reste là |
+| Correction sans classement | `mon_total: 0`, `mon_rang: null` | juste ou faux, puis une ligne « 0 points » sans rang | « Montrer le classement » reste là, et le serveur refuse |
+| Fin sans classement | `classement: []`, `podium: []` | la fin, sans rang ni podium | « Aucun étudiant n'a rejoint ce quiz », à tort |
+
+- `debut_ms` vide est ce qui laisse répondre : l'ancien écran ne bloque que si le temps restant vaut 0. Une durée de 0 avec une heure de début le bloquerait dès l'ouverture.
+- **Partie lancée sur le site, pilotée par un ancien téléphone.** Les nouveaux écrans du prof ajoutent `?vue=2` à leurs demandes. Sans cette marque, le serveur présente `resultats` comme une question au temps écoulé, et « Fermer » y montre la bonne réponse. Le prof n'est jamais bloqué, en deux touchers sur le même bouton. Avec la marque, « Fermer » touché deux fois ne saute pas les barres.
+- Un ancien téléphone d'étudiant envoie toujours un choix unique au toucher ; pour les autres types, il perd un choix non validé, comme aujourd'hui.
+- Les phrases fausses du tableau ne bloquent personne, mais elles gênent : l'interrupteur ne s'allume qu'une fois l'application à jour chez les profs.
 
 ## 5. Maquettes
 
@@ -155,6 +200,7 @@ Deux groupes, avec les mots du plan du 26 décembre : **Vérifier** (une bonne r
 | [clair](qje-19/experience-tableau-2-clair.png), [sombre](qje-19/experience-tableau-2-sombre.png) | vote fermé ; bonne réponse |
 | [clair](qje-19/experience-tableau-3-clair.png), [sombre](qje-19/experience-tableau-3-sombre.png) | classement ; fin |
 | [clair](qje-19/experience-tableau-4-clair.png), [sombre](qje-19/experience-tableau-4-sombre.png) | nuage de mots (lot 1b) ; association corrigée (lot 2) |
+| [clair](qje-19/experience-tableau-5-clair.png), [sombre](qje-19/experience-tableau-5-sombre.png) | fin sans classement ; fin d'un quiz d'avis ; l'étudiant dans les deux cas |
 | [clair](qje-19/experience-etudiant-clair.png), [sombre](qje-19/experience-etudiant-sombre.png) | téléphone de l'étudiant, huit moments |
 | [clair](qje-19/experience-prof-clair.png), [sombre](qje-19/experience-prof-sombre.png) | téléphone du prof, cinq moments |
 | [clair](qje-19/experience-activites-clair.png), [sombre](qje-19/experience-activites-sombre.png) | choix d'une activité, site et téléphone |
@@ -166,7 +212,7 @@ Deux groupes, avec les mots du plan du 26 décembre : **Vérifier** (une bonne r
 | Lot | Contenu | Où | Taille |
 |---|---|---|---|
 | **A** | Le tableau : pleine page, panneau d'accès, volets, barres sur place, classement, fin, clavier | site | M |
-| **B** | Les deux temps, sans chrono, classement facultatif | partagé, serveur, puis la fenêtre de lancement | M |
+| **B** | Les deux temps, l'attente à la fermeture, sans chrono, classement facultatif, l'interrupteur | partagé, serveur, puis la fenêtre de lancement | M |
 | **C** | Les téléphones de l'étudiant et du prof ; l'écran de l'étudiant sur le site | mobile, site | M |
 | **D** | Le choix d'une activité, rangé en groupes | site, mobile | S |
 
@@ -180,9 +226,9 @@ Deux groupes, avec les mots du plan du 26 décembre : **Vérifier** (une bonne r
 | 4 | Lot 1b, étape 1 (serveur) | « Montrer à la classe » se pose sur cette étape |
 | 5 | **Lot C**, avec les étapes 2 (téléphone) des lots 2 et 1b | un seul passage sur les écrans du téléphone |
 | 6 | **Lot D**, avec les étapes 3 (site) des lots 2 et 1b | les groupes arrivent avec les avis |
-| 7 | Allumer les deux temps et les nouveaux types | quand les téléphones sont à jour |
+| 7 | Allumer `QUIZ_DEROULE_ACTIF` et les nouveaux types | quand les téléphones sont à jour (§ 4.6) |
 
-Chaque numéro est au moins une PR. Les lots 3 à 7 de QJE-19 ne bougent pas. Les plans validés des lots 1b et 2 restent valables : ce plan ne change que l'aspect de leurs écrans, et l'envoi au toucher si la question 6 reçoit un oui.
+Chaque numéro est au moins une PR. Les lots 3 à 7 de QJE-19 ne bougent pas. Les plans validés des lots 1b et 2 restent valables : ce plan ne change que l'aspect de leurs écrans, et, si la question 6 reçoit un oui, l'envoi au toucher et la réponse perdue à la fermeture (lot 2, § 4.3).
 
 ## 7. Fichiers
 
@@ -193,7 +239,8 @@ Chaque numéro est au moins une PR. Les lots 3 à 7 de QJE-19 ne bougent pas. Le
 | `frontend/src/pages/studio/DirectJoueur.jsx` | choisir puis envoyer, vote fermé, lettres |
 | `shared/quiz/studio/direct.js` | étape `resultats`, types avec barres, points sans chrono |
 | `backend/services/studio/` : `direct.js`, `directEtat.js`, `directJoueur.js` | étape, action, réglages, vue des anciennes applications |
-| `backend/routes/quizDirectRoutes.js` | la route `corriger` |
+| `backend/routes/quizDirectRoutes.js` | la route `corriger`, la marque `vue=2` |
+| `backend/services/studio/derouleActif.js`, `shared/fonctions.js`, `backend/.env.example` | l'interrupteur |
 | `mobile/src/quiz/`, `mobile/src/direct/` | écrans de l'étudiant et du prof |
 | `mobile/.../editeur/FeuilleTypes.jsx`, `frontend/.../editeur/EditeurQuestion.jsx`, `ListeQuestions.jsx` | les deux groupes |
 | textes du direct | français et anglais, comme aujourd'hui ; l'arabe du direct entier est dans UIX-03 |
@@ -202,7 +249,7 @@ Chaque fichier reste sous 300 lignes. Aucune dépendance ajoutée.
 
 ## 8. Sécurité, données, contextes
 
-- **Contrôle strict des entrées** : liste fermée des champs ; `sans_chrono` et `classement` doivent être vrai ou faux, sinon 400.
+- **Contrôle strict des entrées** : liste fermée des champs ; `sans_chrono` et `classement` doivent être vrai ou faux, sinon 400 ; `vue` ne vaut que 2.
 - **Droits inchangés** : la classe visée, avoir rejoint, l'étape en cours, une seule réponse.
 - **Données** : rien de nouveau n'est enregistré sur les étudiants. Moins de noms sont affichés à la fin.
 - **Les cases du panneau** se remplissent dans l'ordre d'arrivée et ne disent ni qui, ni quoi.
@@ -227,9 +274,11 @@ La fonction sert d'abord le supérieur. Rien ne lui est réservé.
 
 - **Le secret** : à l'étape `resultats`, ni la vue du tableau, ni celle de l'étudiant ne contient la bonne réponse, l'explication, les points ou le statut.
 - **Les étapes** : `corriger` refusé hors de `resultats`, pour un autre prof (404), avec un champ en trop (400) ; deux appuis n'avancent qu'une fois ; un type sans barres va droit à la correction.
-- **Les anciennes applications** : l'écran actuel de l'étudiant, nourri de la nouvelle réponse, affiche « Temps écoulé » ou « Réponse envoyée », sans erreur.
+- **La fermeture** : un choix fait et non envoyé arrive et compte, pour un type avec barres et un type sans ; refusé après 3 secondes ; ni barres, ni bonne réponse dans aucune vue pendant l'attente ; un avis non envoyé ne part pas ; tous ont répondu, aucune attente.
+- **Les anciens écrans**, tels qu'ils sont aujourd'hui, nourris de chaque ligne du tableau du § 4.6 : l'étudiant répond sans chrono, sur le téléphone et sur le site ; il est bloqué à la fermeture ; le prof va jusqu'à la fin de la partie sans `vue=2`.
+- **L'interrupteur** : éteint, une partie se déroule comme aujourd'hui ; changé en pleine partie, elle garde son mode.
 - **Sans chrono** : une réponse tardive vaut autant qu'une réponse rapide ; la question se ferme par le prof ou quand tous ont répondu.
-- **Sans classement** : aucun point ni rang dans aucune vue.
+- **Sans classement** : aucun point gagné ni rang dans aucune vue ; la fin, avec des questions notées et avec des avis seulement.
 - **La fin** : le dernier de la classe n'est jamais au tableau.
 - **Le tableau** : « Terminer » se confirme en plein écran ; Page suivante, Flèche et Espace avancent d'une étape ; un appui prolongé n'en saute aucune.
 - **Réponse courte** : aucun mot d'étudiant au tableau avant l'accord ; un mot retiré n'y arrive pas.
@@ -242,12 +291,13 @@ La fonction sert d'abord le supérieur. Rien ne lui est réservé.
 | Risque | Réponse |
 |---|---|
 | Deux touchers au lieu d'un entre deux questions | le même bouton, à la même place ; la télécommande suffit |
+| 3 secondes d'attente à chaque fermeture, si un étudiant ne répond pas | mesurer sur l'essai ; la durée est une seule valeur, facile à baisser |
 | « Envoyer » ralentit les parties rapides | mesurer sur l'essai ; le temps par question se règle déjà |
 | Un vieux projecteur pâlit les couleurs | texte foncé sur fond clair ; le nombre et la coche se lisent sans la couleur |
 | Le prof n'a que l'ordinateur projeté : il ne peut pas relire des mots en cachette | il passe à la suite sans les montrer ; une vraie réponse est à écrire dans l'étape 3 du lot 1b |
 | Des énoncés longs | la taille baisse par paliers, puis la page défile |
 
-Retour arrière : le lot A se retire seul. Les deux temps, le sans chrono et le classement facultatif s'éteignent par leur réglage. Une partie jouée reste lisible.
+Retour arrière : le lot A se retire seul. Le nouveau déroulé s'éteint par `QUIZ_DEROULE_ACTIF`, sans toucher aux parties en cours. Une partie jouée reste lisible.
 
 Hors périmètre : sons, thèmes au choix du prof, image de fond, rouvrir un vote (lot 6), « Je n'ai pas compris » et mur de questions (lot 3).
 

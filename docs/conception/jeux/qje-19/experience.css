@@ -65,7 +65,9 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
 .corrige .piste i { background: var(--gris); }
 .corrige .bonne .piste i { background: var(--juste); }
 .corrige .bonne p { font-weight: 700; }
-.corrige .bonne p em { color: var(--juste); font-style: normal; font-size: 0.72em; margin-inline-start: 0.6em; white-space: nowrap; }
+.marque { display: inline-flex; align-items: center; gap: 0.3em; color: var(--juste); font-style: normal; font-weight: 700; white-space: nowrap; vertical-align: -0.2em; }
+.marque svg { stroke-width: 3; }
+.rep .marque { font-size: 0.72em; margin-inline-start: 0.6em; }
 .corrige .rep:not(.bonne) p { color: var(--second); }
 .bilan { font-size: 1.35em; margin-top: 0.8em; max-width: 62ch; }
 .bilan b { font-weight: 700; }
@@ -95,6 +97,8 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
 .podium .rang { font-size: 2.5em; border: 0; padding: 0.22em 0; }
 .podium + .suite { columns: 2; column-gap: 3em; margin-top: 1.2em; }
 .suite .rang { break-inside: avoid; font-size: 1.3em; padding: 0.2em 0; }
+.reussite { font-size: 2.5em; }
+.reussite b { font-weight: 700; }
 .mots { flex: 1; display: flex; flex-wrap: wrap; gap: 0.1em 0.7em; align-items: center; justify-content: center; align-content: center; font-weight: 700; line-height: 1.1; }
 .mots .fort { color: var(--action); }
 
@@ -121,6 +125,7 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
 .verdict svg { width: 2.2em; height: 2.2em; color: var(--juste); grid-row: span 2; }
 .verdict.non { border-color: var(--faux); }
 .verdict.non svg { color: var(--faux); }
+.verdict b:last-child { grid-row: span 2; }
 .verdict b { font-size: 1.25em; line-height: 1.2; }
 .doux { color: var(--second); }
 .centre { flex: 1; align-content: center !important; text-align: center; justify-items: center; }
