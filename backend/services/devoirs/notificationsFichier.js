@@ -2,7 +2,7 @@
  * Notifications des devoirs fichier (COU-02, lot c).
  * Mêmes titres que les devoirs-quiz : « Nouveau devoir », « Devoir corrigé ».
  * Rien n'est écrit tant que DEVOIRS_FICHIER_ACTIFS est éteint.
- * Une seule par étudiant : à la création, et à la première note ; puis une à chaque délai donné (lot 2).
+ * Une seule par étudiant : à la création, à la validation sans note (COU-18) et à la première note ; puis une à chaque délai donné (lot 2).
  */
 import { Cours } from "../../models/index.js";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
@@ -40,6 +40,19 @@ export const notifierDevoirCorrige = async (devoir, idUser, note) => {
         lien: lienDe(devoir.id_devoir),
     });
     return 1;
+};
+
+/** Copies validées sans note (COU-18) : une notification par étudiant. Rend le nombre écrit. */
+export const notifierCopiesValidees = async (devoir, idUsers) => {
+    if (!devoirsFichierActifs() || !idUsers.length) return 0;
+    await creerNotificationsMultiples({
+        id_users: idUsers,
+        titre: "Devoir corrigé",
+        message: `${devoir.titre} : validé, sans note.`,
+        type_notification: "info",
+        lien: lienDe(devoir.id_devoir),
+    });
+    return idUsers.length;
 };
 
 /** Plus de temps pour toute la classe. Rend le nombre écrit. */
