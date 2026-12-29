@@ -111,7 +111,7 @@ describe("Disponibilités : permanent opt-out, vacataire opt-in", () => {
         await clients.permanent.send("post", "/api/disponibilites", {
             disponible: false, raison_indisponibilite: "Jury externe", date_debut: "2026-10-05", date_fin: "2026-10-05", id_creneau: creneau.id_creneau,
         });
-        expect((await verifier(permanent.id_user)).body).toMatchObject({ disponible: false, raison: "Jury externe" });
+        expect((await verifier(permanent.id_user)).body).toMatchObject({ disponible: false, raison: "indisponibilité déclarée" });
     });
 
     test("un vacataire n'est disponible que là où il l'a déclaré ; le vœu est rendu", async () => {

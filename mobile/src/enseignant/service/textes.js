@@ -1,4 +1,5 @@
 // Rôle : textes de Mon service (MOB-23, lot 2), repris du site (ref.services, ref.availability, incidents) ; français, puis anglais sur le même sens.
+import { JOURS_AVANT_MAX_POUR_SOI, JOURS_MAX_POUR_SOI } from '../../../../shared/absences.js';
 import { deA } from '../../quand';
 
 /** Le paquet de la langue de l'écran */
@@ -52,7 +53,7 @@ export const fr = {
   jeSuis: 'Je suis',
   voeu: 'Vœu',
   raison: 'Raison (facultative)',
-  raisonAide: 'Ex. jury externe, déplacement',
+  raisonAide: 'Ex. jury externe, déplacement. N’écrivez aucun détail de santé.',
   joursChoix: 'Jours',
   touteLaJournee: 'Toute la journée',
   memesHeures: (jour) => `Mêmes heures que ${jour.toLowerCase()}`,
@@ -78,6 +79,11 @@ export const fr = {
   // Absence sur une période
   declarerAbsence: 'Déclarer une absence',
   absenceIntro: 'Tous vos créneaux de la période deviennent indisponibles ; l’administration est prévenue et traite vos séances (remplaçant ou rattrapage).',
+  absenceDuree: `${JOURS_MAX_POUR_SOI} jours au plus. Au-delà, adressez-vous à l’administration.`,
+  absenceMotifAide: 'Lu par vous et par qui réorganise vos cours. N’écrivez aucun détail de santé.',
+  absenceTropAncienne: `Une absence se déclare au plus tard ${JOURS_AVANT_MAX_POUR_SOI} jours après son début. Adressez-vous à l’administration.`,
+  absenceTropLongue: `Une absence dure ${JOURS_MAX_POUR_SOI} jours au plus. Au-delà, adressez-vous à l’administration.`,
+  absenceDejaDeclaree: 'Une absence est déjà déclarée sur ces dates. Choisissez d’autres dates.',
   declarer: 'Déclarer',
   absenceEnregistree: (n) => (n > 1 ? `Absence enregistrée : ${n} séances concernées` : `Absence enregistrée : ${n} séance concernée`),
   // Reports
@@ -143,7 +149,7 @@ export const en = {
   jeSuis: 'I am',
   voeu: 'Wish',
   raison: 'Reason (optional)',
-  raisonAide: 'E.g. external jury, travel',
+  raisonAide: 'E.g. external jury, travel. Do not write any health detail.',
   joursChoix: 'Days',
   touteLaJournee: 'All day',
   memesHeures: (jour) => `Same times as ${jour}`,
@@ -168,6 +174,11 @@ export const en = {
   finAvantDebut: 'The end must come after the start.',
   declarerAbsence: 'Report an absence',
   absenceIntro: 'All your slots in the period become unavailable; the administration is notified and handles your sessions (substitute or make-up).',
+  absenceDuree: `${JOURS_MAX_POUR_SOI} days at most. For longer, contact the administration.`,
+  absenceMotifAide: 'Read by you and by whoever reorganizes your classes. Do not write any health detail.',
+  absenceTropAncienne: `An absence must be reported within ${JOURS_AVANT_MAX_POUR_SOI} days of its start. Contact the administration.`,
+  absenceTropLongue: `An absence lasts ${JOURS_MAX_POUR_SOI} days at most. For longer, contact the administration.`,
+  absenceDejaDeclaree: 'An absence is already reported on these dates. Choose other dates.',
   declarer: 'Report',
   absenceEnregistree: (n) => (n > 1 ? `Absence saved: ${n} sessions affected` : `Absence saved: ${n} session affected`),
   videReports: 'Your rescheduling requests will show up here. Request one from a class session.',

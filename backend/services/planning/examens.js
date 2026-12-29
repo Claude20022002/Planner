@@ -21,6 +21,7 @@ import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { aDroit } from "../habilitations/matrice.js";
+import { libelleIndisponibilite } from "../enseignants/raisonIndisponibilite.js";
 import { ROLES_PERSONNEL } from "../habilitations/codes.js";
 import { aUnRoleDuPersonnel, inclureHabilitations } from "../habilitations/roles.js";
 import { accorder } from "../../../shared/accords.js";
@@ -77,7 +78,7 @@ const personnesPrises = async ({ date, heure_debut, heure_fin, idSession, nature
         transaction,
     });
     for (const d of indisponibles.filter((x) => x.creneau && x.creneau.jour_semaine === jourDe(date) && seChevauchent(plage, x.creneau))) {
-        prises.set(d.id_user_enseignant, d.raison_indisponibilite || "indisponibilité déclarée");
+        prises.set(d.id_user_enseignant, libelleIndisponibilite(d));
     }
     return prises;
 };

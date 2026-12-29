@@ -7,6 +7,7 @@ import {
     CompetenceEnseignant,
     Cours,
     Creneau,
+    Disponibilite,
     Evenement,
     Filiere,
     Groupe,
@@ -124,12 +125,45 @@ describe("Imprévus (P6)", () => {
         expect(response.status).toBe(201);
         expect(response.body.seances).toHaveLength(1);
         expect(response.body.seances[0].remplacants[0]).toMatchObject({ id_user: profB.id_user, competent: true });
-        expect(await Notification.count({ where: { id_user: admin.id_user, titre: "Absence d'enseignant" } })).toBe(1);
+        const avis = await Notification.findAll({ where: { id_user: admin.id_user, titre: "Absence d'enseignant" } });
+        expect(avis).toHaveLength(1);
+        expect(avis[0].message).not.toContain("Malade");
 
         const nouvelle = await creer({ id_groupe: ref.td2.id_groupe, id_salle: ref.salles.st.id_salle, id_creneau: ref.creneaux.lun2.id_creneau });
         expect(nouvelle.body.violations.filter((v) => v.bloquant).map((v) => v.code)).toContain("enseignant_indisponible");
+        expect(JSON.stringify(nouvelle.body)).not.toContain("Malade");
         // Un enseignant ne déclare pas l'absence d'un autre
         expect((await clients.profB.send("post", "/api/imprevus/absences", { id_user: profA.id_user, date_debut: LUNDI, date_fin: LUNDI, motif: "x" })).body.absence.id_user).toBe(profB.id_user);
+    });
+
+    test("absence : hors des limites ou sur une période déjà déclarée, rien ne s'écrit", async () => {
+        const lignes = () => Disponibilite.count({ where: { id_user_enseignant: profA.id_user } });
+        const avant = await lignes();
+        const envoyer = (champs) => clients.profA.send("post", "/api/imprevus/absences", { date_debut: LUNDI, date_fin: LUNDI, motif: "Déplacement", ...champs });
+        for (const [champs, code] of [
+            [{}, "ABSENCE_DEJA_DECLAREE"],
+            [{ date_debut: "2027-05-01", date_fin: MARDI }, "ABSENCE_DEJA_DECLAREE"],
+            [{ date_debut: "2027-08-01", date_fin: "2027-09-30" }, "ABSENCE_TROP_LONGUE"],
+            [{ date_debut: "2020-01-01", date_fin: "2020-01-02" }, "DEBUT_TROP_ANCIEN"],
+            [{ motif: { a: 1 } }, "MOTIF_REQUIS"],
+            [{ motif: "a".repeat(501) }, "MOTIF_TROP_LONG"],
+        ]) {
+            const reponse = await envoyer(champs);
+            expect([reponse.status, reponse.body.code]).toEqual([400, code]);
+        }
+        expect(await lignes()).toBe(avant);
+        // Le lendemain n'est pas couvert ; deux envois simultanés n'en laissent passer qu'un
+        const statuts = (await Promise.all([1, 2].map(() => envoyer({ date_debut: "2027-06-01", date_fin: "2027-06-01" })))).map((r) => r.status);
+        expect(statuts.sort()).toEqual([201, 400]);
+        expect(await lignes()).toBe(avant + (await Creneau.count()));
+    });
+
+    test("absence d'un collègue : 366 jours au plus, pour qui traite les changements", async () => {
+        const envoyer = (date_fin, id_user = profC.id_user) => clients.admin.send("post", "/api/imprevus/absences", { id_user, date_debut: "2028-01-01", date_fin, motif: "Détachement" });
+        expect((await envoyer("2029-01-01")).body.code).toBe("ABSENCE_TROP_LONGUE");
+        expect((await envoyer("2028-12-31", String(profC.id_user))).body.code).toBe("ENSEIGNANT_REQUIS");
+        const reponse = await envoyer("2028-12-31");
+        expect([reponse.status, reponse.body.absence?.id_user]).toEqual([201, profC.id_user]);
     });
 
     test("remplacement : la séance passe au remplaçant, les étudiants sont prévenus", async () => {
