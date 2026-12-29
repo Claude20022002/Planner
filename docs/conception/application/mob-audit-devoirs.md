@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branches | `feat/mob-devoir-photo` (lot C), `feat/mob-copies-une-a-une` (lot D), `feat/mob-donner-devoir` (lot E) |
 | Rédigé par | coordination de Cursor (Claude), le 29 décembre 2026 |
-| **Validé** | en attente |
+| **Validé** | par Claude20022002 le 29 décembre 2026 (« Oui, je valide le plan, code les trois améliorations ») |
 
 ## 1. Objet et critère de « terminé »
 
@@ -29,8 +29,8 @@ Aucun lot ne demande de migration, de route ni de dépendance.
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Après « Publier la note », passer seul à la copie suivante ? | Non. L'écran confirme la note, et « Copie suivante » devient le bouton principal. Le prof garde le temps de se corriger. | |
-| 2 | Quels réglages mettre sous « Plus d'options » ? | Le thème, la règle de retard et les points à vérifier. Titre, consigne, énoncé et date limite restent visibles. | |
+| 1 | Après « Publier la note », passer seul à la copie suivante ? | Non. L'écran confirme la note, et « Copie suivante » devient le bouton principal. Le prof garde le temps de se corriger. | accepté |
+| 2 | Quels réglages mettre sous « Plus d'options » ? | Le thème, la règle de retard et les points à vérifier. Titre, consigne, énoncé et date limite restent visibles. | accepté |
 
 ## 4. Solution
 
