@@ -38,6 +38,7 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
 
    ```bash
    docker compose up -d demo-base demo-fichiers demo-serveur demo-fichiers-init
+   docker wait demo_fichiers_init && docker logs demo_fichiers_init   # attendre 0 et « seau prêt »
    bash remise-a-zero.sh
    docker compose build demo-expo
    docker compose up -d demo-expo

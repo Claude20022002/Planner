@@ -3,6 +3,7 @@
 # Tout porte le nom demo- : base, fichiers, secrets, volumes et réseaux ne sont partagés avec rien.
 # Seul demo-caddy rejoint le réseau de Traefik. Aucun port n'est publié sur l'hôte.
 # Mémoire et processeur sont bornés partout : la production tourne sur la même machine.
+# cpu_shares sous 1024, la valeur de la production : elle passe d'abord quand le processeur manque.
 # Procédure : LISEZMOI.md, dans ce dossier.
 name: planner-demo
 
@@ -36,6 +37,7 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     cpus: "0.75"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_interne]
 
@@ -80,6 +82,7 @@ services:
     mem_limit: 384m
     memswap_limit: 384m
     cpus: "0.75"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_interne]
 
@@ -96,6 +99,7 @@ services:
     mem_limit: 256m
     memswap_limit: 256m
     cpus: "0.5"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_interne]
 
@@ -117,6 +121,7 @@ services:
     mem_limit: 256m
     memswap_limit: 256m
     cpus: "0.25"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_interne]
 
@@ -138,6 +143,7 @@ services:
     mem_limit: 1536m
     memswap_limit: 1536m
     cpus: "1.0"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_expo]
 
@@ -155,6 +161,7 @@ services:
     mem_limit: 128m
     memswap_limit: 128m
     cpus: "0.25"
+    cpu_shares: 256
     logging: *journaux
     networks: [demo_interne, demo_expo, traefik]
     labels:
