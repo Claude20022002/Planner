@@ -9,6 +9,7 @@ import { champCsv } from "../planning/suivi.js";
 import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
 import { lireReglages, lireTitre } from "./reglages.js";
 import { noterQuestionAMain, rendreCopiesExpirees } from "./copies.js";
+import { quizFerme } from "./corrige.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
 import { refuserSiParticipations } from "./participations.js";
 import { compteursDirects, estDirect, resultatsDirect } from "./resultatsDirect.js";
@@ -105,6 +106,8 @@ export const vueSession = (s, compteurs = null) => ({
     code: s.code,
     titre: s.titre,
     statut: s.statut,
+    // Fermé par le prof, ou date passée : les écrans affichent cet état
+    fermee: quizFerme(s),
     mode: s.mode ?? "rythme",
     essai: s.essai,
     reglages: s.reglages,

@@ -8,6 +8,7 @@ import { useToast } from '../../../contexts/ToastContext';
 import ConfirmDialog from '../../common/ConfirmDialog';
 import FormReglages from './FormReglages';
 import CodeAcces from './CodeAcces';
+import RouvrirDialog from './RouvrirDialog';
 import { ChampEtiquettes } from './NouveauQuizDialog';
 import { localeEcran } from '../../../utils/dates';
 import { actionsDirect, estDirect, pourcent } from '../../../utils/passationDirect';
@@ -73,7 +74,10 @@ export function OngletReglages({ quiz, onModifie }) {
 }
 
 /** Boutons d'une diffusion : ceux d'un direct dépendent aussi de l'étape de la partie. */
-const boutonsDe = (s) => (estDirect(s) ? actionsDirect(s) : { code: s.statut === 'ouverte', fermer: s.statut === 'ouverte', rouvrir: s.statut !== 'ouverte' });
+const boutonsDe = (s) => (estDirect(s) ? actionsDirect(s) : { code: !s.fermee, fermer: !s.fermee, rouvrir: s.fermee });
+
+/** Le corrigé de ce quiz s'ouvre-t-il à sa fermeture ? */
+const corrigeALaFermeture = (s) => !estDirect(s) && s?.reglages.correction === 'fin';
 
 /** Onglet « Passations » : code et QR code de chacune, état, copies ou participants, accès aux résultats. */
 export function OngletPassations({ quiz, rafraichir }) {
@@ -83,6 +87,7 @@ export function OngletPassations({ quiz, rafraichir }) {
   const [sessions, setSessions] = useState(null);
   const [acces, setAcces] = useState(null);
   const [aFermer, setAFermer] = useState(null);
+  const [aRouvrir, setARouvrir] = useState(null);
 
   const charger = useCallback(() => studioAPI.sessions(quiz.id_questionnaire).then(setSessions).catch(() => setSessions([])), [quiz.id_questionnaire]);
   useEffect(() => {
@@ -115,7 +120,7 @@ export function OngletPassations({ quiz, rafraichir }) {
               primary={
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <Typography sx={{ fontWeight: 700, letterSpacing: '0.12em', fontVariantNumeric: 'tabular-nums' }}>{s.code}</Typography>
-                  <Chip size="small" color={s.statut === 'ouverte' ? 'success' : 'default'} variant={s.statut === 'ouverte' ? 'filled' : 'outlined'} label={s.statut === 'ouverte' ? t('studio.passation.ouverte') : t('studio.passation.fermee')} />
+                  <Chip size="small" color={s.fermee ? 'default' : 'success'} variant={s.fermee ? 'outlined' : 'filled'} label={t(s.fermee ? 'studio.passation.fermee' : 'studio.passation.ouverte')} />
                   {estDirect(s) && <Chip size="small" color="primary" variant="outlined" label={t('studio.direct.etiquette')} />}
                   <Typography variant="body2">{s.titre}</Typography>
                 </Stack>
@@ -124,6 +129,7 @@ export function OngletPassations({ quiz, rafraichir }) {
                 date(s.cree_le),
                 ...bilan(s),
                 s.fermeture ? t('studio.passation.jusqua', { date: date(s.fermeture) }) : null,
+                corrigeALaFermeture(s) && !s.fermee && !s.fermeture ? t('studio.passation.corrigeALaFermeture') : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -148,7 +154,7 @@ export function OngletPassations({ quiz, rafraichir }) {
                 </Button>
               )}
               {boutonsDe(s).rouvrir && (
-                <Button size="small" onClick={() => changerStatut(s, 'ouverte')}>
+                <Button size="small" onClick={() => (estDirect(s) ? changerStatut(s, 'ouverte') : setARouvrir(s))}>
                   {t('studio.passation.rouvrir')}
                 </Button>
               )}
@@ -163,11 +169,22 @@ export function OngletPassations({ quiz, rafraichir }) {
           <Button onClick={() => setAcces(null)}>{t('common.close')}</Button>
         </DialogActions>
       </Dialog>
+      {aRouvrir && (
+        <RouvrirDialog
+          session={aRouvrir}
+          onFermer={() => setARouvrir(null)}
+          onRouvert={() => {
+            setARouvrir(null);
+            charger();
+          }}
+        />
+      )}
       <ConfirmDialog
         open={Boolean(aFermer)}
         title={t('studio.passation.fermerTitre')}
-        message={t(estDirect(aFermer) ? 'studio.direct.fermerTexte' : 'studio.passation.fermerTexte')}
+        message={[t(estDirect(aFermer) ? 'studio.direct.fermerTexte' : 'studio.passation.fermerTexte'), corrigeALaFermeture(aFermer) ? t('studio.passation.fermerCorrige') : null].filter(Boolean).join(' ')}
         confirmLabel={t('studio.passation.fermer')}
+        cancelLabel={t('common.cancel')}
         onCancel={() => setAFermer(null)}
         onConfirm={() => {
           changerStatut(aFermer, 'fermee');

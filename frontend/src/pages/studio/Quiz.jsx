@@ -169,7 +169,7 @@ export default function Quiz() {
               <List disablePadding>
                 {historique.map((h) => (
                   <ListItemButton key={h.id_tentative} divider onClick={() => navigate(`/quiz/tentative/${h.id_tentative}`)} sx={{ gap: 2, minHeight: 56, '&:focus-visible': { outlineOffset: -3 } }}>
-                    <ListItemText primary={h.titre} secondary={`${date(h.debut)}${h.numero > 1 ? ` · #${h.numero}` : ''}`} primaryTypographyProps={{ fontWeight: 600 }} />
+                    <ListItemText primary={h.titre} secondary={[date(h.debut), h.numero > 1 ? `#${h.numero}` : null, h.corrige_ouvert ? t('studio.joueur.corrigeOuvert') : null].filter(Boolean).join(' · ')} primaryTypographyProps={{ fontWeight: 600 }} />
                     {h.statut === 'en_cours' ? (
                       <Chip size="small" color="primary" label={t('studio.joueur.reprendre')} />
                     ) : h.pourcentage !== undefined ? (

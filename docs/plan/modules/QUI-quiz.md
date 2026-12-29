@@ -29,6 +29,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - fichiers : `studioQuizRoutes`, `passationRoutes`, `quizDirectRoutes`, `services/studio/*`, `shared/quiz/studio/*` ; écrans `pages/studio/*` ;
   - 10 types de questions et des médias ;
   - passation par QR code ou par code ;
+  - **quiz fait seul** ([conception](../../conception/jeux/qje-corrige-des-quiz.md)) : avant la fermeture, l'étudiant lit sa note totale ; le corrigé, le commentaire et la transcription s'ouvrent quand le prof ferme le quiz, ou 30 secondes après sa date (`corrige.js`). La date vaut pour les copies déjà commencées (`fermeture.js`). Un quiz sans classe se commence avec son code. Le réglage « après chaque question » montre le corrigé aussitôt ;
   - quiz en direct (migration 0046) ; son historique et ses résultats, sans nom d'étudiant (QJE-19 lot 1a, `resultatsDirect.js`, [conception](../../conception/jeux/qje-19-1a-historique-direct.md)) ;
   - un quiz ou une diffusion auxquels des étudiants ont répondu, seuls ou en direct, ne se suppriment pas (`participations.js`) ;
   - feuille imprimable sans les réponses (`shared/quiz/studio/feuille.js`, bouton « Imprimer » de l'éditeur) : l'ordre est celui de la vue étudiant, et un média est annoncé sans être imprimé ;

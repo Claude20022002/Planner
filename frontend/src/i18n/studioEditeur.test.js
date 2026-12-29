@@ -43,3 +43,15 @@ test('éditeur : l’arabe n’est pas une copie du français', () => {
   assert.notEqual(ar.editeur.fermerApercu, fr.editeur.fermerApercu);
   assert.notEqual(ar.banque.natureQuestionnaire, fr.banque.natureQuestionnaire);
 });
+
+test('corrigé et réouverture d’un quiz : les trois langues ont leurs textes', () => {
+  const PASSATION = ['sansDateCorrige', 'corrigeALaFermeture', 'fermerCorrige', 'rouvrirTitre', 'rouvrirCorrige', 'rouvrirDejaLu', 'nouvelleFin', 'nouvelleFinAide', 'rouvrir'];
+  const JOUEUR = ['corrigeLe', 'corrigeFermeture', 'corrigeOuvert'];
+  for (const [branche, liste] of [['passation', PASSATION], ['joueur', JOUEUR]]) {
+    for (const cle of liste) {
+      const textes = [fr, en, ar].map((dico) => dico[branche][cle]);
+      assert.ok(textes.every((texte) => typeof texte === 'string' && texte.trim()), `${branche}.${cle}`);
+      assert.equal(new Set(textes).size, 3, `${branche}.${cle}`);
+    }
+  }
+});

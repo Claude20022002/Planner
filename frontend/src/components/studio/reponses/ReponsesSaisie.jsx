@@ -114,7 +114,7 @@ export function ReponseTrous({ question, valeur, onChange, desactive, correction
             disabled: desactive,
             color: juste === null ? undefined : juste ? 'success' : 'error',
             focused: juste !== null || undefined,
-            inputProps: { 'aria-label': libelle, autoComplete: 'off', spellCheck: false },
+            inputProps: { 'aria-label': libelle, maxLength: 300, autoComplete: 'off', spellCheck: false },
             sx: { mx: 0.5, verticalAlign: 'middle', minWidth: 120, width: trou.options ? 'auto' : '16ch' },
           };
           return (

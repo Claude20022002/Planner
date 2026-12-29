@@ -53,6 +53,11 @@ export default function useEpreuve(idTentative) {
     charger();
   }, [charger]);
 
+  // Le prof a pu changer la date de fermeture : chaque enregistrement rend l'heure de fin à jour
+  const suivreLaFin = useCallback(({ echeance }) => {
+    if (echeance !== undefined) setCopie((c) => (c && c.echeance !== echeance ? { ...c, echeance } : c));
+  }, []);
+
   // Envoie les réponses en attente ; une erreur réseau les garde pour un nouvel essai
   const vider = useCallback(async () => {
     clearTimeout(minuteur.current);
@@ -61,7 +66,7 @@ export default function useEpreuve(idTentative) {
     enAttente.current.clear();
     setEnregistrement('en_cours');
     try {
-      for (const [idq, corps] of lot) await passationAPI.repondre(idTentative, idq, corps);
+      for (const [idq, corps] of lot) suivreLaFin(await passationAPI.repondre(idTentative, idq, corps));
       setEnregistrement('ok');
       return true;
     } catch (e) {
@@ -74,7 +79,7 @@ export default function useEpreuve(idTentative) {
       minuteur.current = setTimeout(vider, NOUVEL_ESSAI);
       return false;
     }
-  }, [idTentative, charger]);
+  }, [idTentative, charger, suivreLaFin]);
 
   const programmer = useCallback(
     (idq, corps) => {
@@ -115,6 +120,7 @@ export default function useEpreuve(idTentative) {
       setEnregistrement('en_cours');
       try {
         const r = await passationAPI.repondre(idTentative, idq, { reponse: reponses[idq] ?? null, valider: true });
+        suivreLaFin(r);
         setVerrouillees((v) => [...new Set([...v, idq])]);
         if (r.retour) setRetours((x) => ({ ...x, [idq]: r.retour }));
         setEnregistrement('ok');
@@ -130,7 +136,7 @@ export default function useEpreuve(idTentative) {
         return false;
       }
     },
-    [idTentative, reponses, vider, charger]
+    [idTentative, reponses, vider, charger, suivreLaFin]
   );
 
   const aller = useCallback(
