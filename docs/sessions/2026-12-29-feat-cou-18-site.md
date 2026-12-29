@@ -27,7 +27,7 @@ Précisions, dans le périmètre du plan :
 - Une copie traitée pendant l'envoi relit la page de l'étudiant. Une panne ne se dit plus « Écrivez une note entre 0 et 20 ».
 - `DepotFichier.jsx`, `devoirsFichier/phrases.js` et `services/devoirsFichier.js` s'ajoutent à la liste du § 5.
 
-**Écart avec le plan, l'arabe** : seule la liste de l'étudiant (`coursEtudiant`) existe en arabe, et elle est traduite. Les écrans d'un devoir (`devoirsFichier`) n'ont aucun texte arabe dans `main` ; les nouveaux sont en français et en anglais, comme les autres. La phrase arabe est à relire par une personne qui parle arabe.
+**Écart avec le plan, l'arabe** : seule la liste de l'étudiant (`coursEtudiant`) existe en arabe, et elle est traduite. Les écrans d'un devoir (`devoirsFichier`) n'ont aucun texte arabe dans `main` ; les nouveaux sont en français et en anglais, comme les autres (plan, § 7, EP-16). La question est posée au chef : rien n'est ajouté sans sa réponse. La phrase arabe est à relire par une personne qui parle arabe.
 
 ## Skills appliqués
 
@@ -50,13 +50,14 @@ Aucune.
 ## État laissé
 
 - État de la fonction, pour `suivi.md` (le coordinateur le reporte) : COU-18 → en cours, étape 3 écrite sur `feat/cou-18-site`, à relire
-- La ligne COU-18 du fichier du module arrive avec l'étape 1. Elle dit encore « téléphone et site à faire » : la corriger ici en reprenant `main`, une fois l'étape 1 fusionnée.
+- La ligne COU-18 du fichier du module est aussi ajoutée ici, avec l'état des trois étapes. L'étape 1 (PR #754) en ajoute une autre version : en reprenant `main`, garder celle de cette branche, une seule fois.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture par la coordination.
-2. Fusion de l'étape 1, puis reprise de `main` et de la ligne COU-18 du module.
-3. Recette dans un navigateur : 320 px, zoom à 200 %, clair et sombre, arabe sur « À faire ».
+1. Relecture par la coordination : faite le 29 décembre, rien à corriger dans le code.
+2. Fusion de l'étape 1 (PR #754), puis reprise de `main`, avec un conflit attendu sur la ligne COU-18 du module.
+3. Parcours `devoirs-fichier.spec.cjs`, joué par la CI de la PR.
+4. Recette dans un navigateur : 320 px, zoom à 200 %, clair et sombre, arabe sur « À faire ».
 
 ## Commandes pour le chef de projet
 
