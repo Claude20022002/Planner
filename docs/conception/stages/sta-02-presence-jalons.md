@@ -66,7 +66,7 @@ Le critère se lit donc en trois morceaux vérifiables :
 
 Le routeur public `suiviStagePubliques` est monté **avant** `csrfProtection`, comme `offreStagePubliques` : la route ne lit aucun cookie de session, donc il n'y a pas de requête à protéger d'un tiers ; le jeton de 128 bits, révocable et limité à une convention, est la seule autorisation. Il porte le même limiteur de débit que les autres routes publiques.
 
-Codes : 400 `PRESENCE_STAGE_INVALIDE`, 400 `MOTIF_REQUIS` (un `justifie` sans motif), 404 `JETON_INVALIDE` (même réponse pour un jeton inconnu et un jeton révoqué), 409 `CONVENTION_NON_SIGNEE`, 403 hors de ses droits.
+Codes : 400 `PRESENCE_STAGE_INVALIDE`, 400 `MOTIF_REQUIS` (un `justifie` sans motif), 404 `JETON_INVALIDE` (même réponse pour un jeton inconnu et un jeton révoqué), 409 `CONVENTION_NON_SIGNEE`, 403 hors de ses droits. Depuis le 28 décembre : 400 `PRESENCE_A_VENIR`, 400 `PRESENCE_HORS_SEMAINE` (le tuteur, pour un jour d'avant le lundi en cours), 409 `PRESENCE_NOTEE_PAR_ECOLE` et 409 `PRESENCE_RETIREE`.
 
 ## 7. Écrans
 
@@ -111,6 +111,12 @@ Le coût est réel : chaque jour en entreprise devient une ligne d'emploi du tem
 2. **Le référent est choisi à la signature par l'administration** : `referent_id_user` est posé au moment où la convention devient `signee`, et l'administration peut le corriger ensuite.
 3. **Le tuteur saisit la semaine en cours**, sept jours, deux demi-journées par jour. Pas de grille de plusieurs semaines ; une semaine oubliée se corrige par le référent ou l'administration.
 4. **La note de stage reste hors de STA** : elle relève du bulletin (VSC, EDT), et ce lot ne crée aucune seconde saisie de note.
+
+### Décisions du chef, 28 décembre 2026
+
+1. **L'école a le dernier mot** : le tuteur corrige ses propres déclarations, jamais une demi-journée notée par le référent ou l'administration. Il ne déclare pas une demi-journée à venir.
+2. **La page du tuteur** montre la date, la demi-journée et « présent » ou « absent », jamais un motif. Son taux suit ce qu'elle montre.
+3. **Changer de référent coupe le lien du tuteur** : l'écran invite l'administration à créer le nouveau lien et à l'envoyer. Désigner le premier référent ne coupe rien.
 
 ## 13. Risques et retour arrière
 

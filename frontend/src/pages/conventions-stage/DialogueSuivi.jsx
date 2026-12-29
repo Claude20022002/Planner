@@ -41,6 +41,8 @@ export default function DialogueSuivi({ convention, onFermer, estAdmin = false }
   const [referent, setReferent] = useState('');
   const [enseignants, setEnseignants] = useState([]);
   const [commentaires, setCommentaires] = useState({});
+  // Vrai après un changement de référent qui a coupé le lien, jusqu'au nouveau lien
+  const [lienCoupe, setLienCoupe] = useState(false);
 
   const enDate = (valeur) =>
     valeur
@@ -122,6 +124,7 @@ export default function DialogueSuivi({ convention, onFermer, estAdmin = false }
     try {
       const reponse = remplacer(await conventionStageAPI.poserReferent(convention.id, referent === '' ? null : Number(referent)));
       setReferent(reponse?.referent?.id ?? '');
+      if (reponse?.lien_coupe) setLienCoupe(true);
       toast.success(t('suiviStage.messages.referentPose'));
     } catch (cause) {
       echec(cause);
@@ -131,6 +134,7 @@ export default function DialogueSuivi({ convention, onFermer, estAdmin = false }
   const tirerLien = async () => {
     try {
       remplacer(await conventionStageAPI.tirerLien(convention.id));
+      setLienCoupe(false);
       toast.success(t('suiviStage.messages.lienTire'));
     } catch (cause) {
       echec(cause);
@@ -431,6 +435,11 @@ export default function DialogueSuivi({ convention, onFermer, estAdmin = false }
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }} dir="auto">
                   {t('suiviStage.lien.aide')}
                 </Typography>
+                {lienCoupe && (
+                  <Alert severity="warning" sx={{ mt: 1 }}>
+                    {t('suiviStage.lien.coupe')}
+                  </Alert>
+                )}
                 <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mt: 1 }}>
                   <Chip size="small" color={suivi.lien.actif ? 'success' : 'default'} label={t(suivi.lien.actif ? 'suiviStage.lien.actif' : 'suiviStage.lien.inactif')} />
                   <Button variant="outlined" onClick={tirerLien} sx={{ minHeight: 44 }}>

@@ -165,8 +165,7 @@ describe("Le lien du tuteur", () => {
             .put(`/api/suivi-stage/p/${lien.jeton}/presences`)
             .send({ date: jour(0), demi_journee: "apres_midi", statut: "present" });
         expect(depot.status).toBe(201);
-        expect(depot.body).toMatchObject({ creee: true, presence: { source: "tuteur" } });
-        expect(depot.body.presence.saisi_par).toBeNull();
+        expect(depot.body).toStrictEqual({ creee: true, presence: { date: jour(0), demi_journee: "apres_midi", statut: "present" } });
 
         const apres = await suivi(convention.id);
         expect(apres.presences).toHaveLength(1);
