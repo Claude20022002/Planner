@@ -36,6 +36,8 @@ Le prof copie les sections d'une classe vers ses autres groupes du même module,
 
 **29 déc., après les skills**, tests ciblés : serveur, 37 sur 37 ; site, 27 sur 27 ; téléphone, 36 sur 36. ESLint : 0 erreur sur le serveur, le site et `mobile/src`. `verifier-neutre` : vert.
 
+**29 déc., après la relecture de la coordination** : la copie lisait les sections du groupe visé sans verrou, et pouvait écraser un objectif enregistré par un prof au même moment. Elle les verrouille maintenant jusqu'à la fin de la copie. Un test sur la base le prouve : sans la correction, il échoue ; avec elle, `integration/copieSections.test.js` passe en entier, 8 sur 8, sur une base MySQL jetable. Règles de la copie et architecture, sans base : 47 sur 47. ESLint, 0 erreur sur les deux fichiers changés ; `verifier-neutre`, vert.
+
 ## Skills appliqués
 
 Le 29 déc., sur les seuls fichiers de cette branche.
@@ -48,7 +50,6 @@ Le 29 déc., sur les seuls fichiers de cette branche.
 
 ## Non vérifié
 
-- `backend/tests/integration/copieSections.test.js` (7 tests sur la base, dont celui de la question 11) : écrits, jamais joués. Aucune base ouverte ici ; la CI les joue.
 - Parcours `espaceCours` : étape de la copie écrite, jamais jouée. La CI la joue.
 - Écran réel : 320 px, texte à 200 %, sombre, VoiceOver, TalkBack.
 - Arabe : l'espace d'une classe n'existe qu'en français et en anglais, comme avant.

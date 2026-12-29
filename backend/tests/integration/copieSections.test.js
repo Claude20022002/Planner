@@ -1,5 +1,6 @@
 // Rôle : MOB-24, sur la vraie base : copie des sections d'une classe vers d'autres groupes, droits sur chaque groupe, tout ou rien, seconde copie sans doublon.
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
+import sequelize from "../../config/db.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Enseignement, EnseignementEnseignant, Groupe, Periode, SectionCours, SupportCours } from "../../models/index.js";
 
@@ -87,6 +88,26 @@ test("cachée ici, elle ne complète pas la section du même titre que l'autre g
     await ecrire(voisin, "Brouillon", { ordre: 3, visible: false });
     expect((await copier({ groupes: [voisin.id_groupe] })).body).toMatchObject({ creees: 0, completees: 1, laissees: 3 });
     expect((await sections(voisin)).map((s) => s.objectif)).toEqual([null, null, null, "En cours."]);
+});
+
+test("un objectif enregistré par un prof pendant la copie n'est pas remplacé", async () => {
+    await ecrire(fixture.groupe, "Requêtes", { nature: "TP", objectif: "Texte copié." });
+    const existante = await ecrire(voisin, "Requêtes");
+    const enAttente = async () => (await sequelize.query("SELECT COUNT(*) AS n FROM information_schema.innodb_trx WHERE trx_state = 'LOCK WAIT'", { type: sequelize.QueryTypes.SELECT }))[0].n;
+    const saisie = await sequelize.transaction();
+    let copie;
+    try {
+        await existante.update({ objectif: "Texte du prof." }, { transaction: saisie });
+        copie = copier({ groupes: [voisin.id_groupe] });
+        // La saisie se valide seulement quand la copie attend cette section
+        const limite = Date.now() + 15000;
+        while (!(await enAttente()) && Date.now() < limite) await new Promise((suite) => setTimeout(suite, 100));
+        expect(await enAttente()).toBe(1);
+    } finally {
+        await saisie.commit();
+    }
+    expect((await copie).body).toMatchObject({ creees: 0, completees: 1 });
+    expect((await sections(voisin)).map((s) => [s.nature, s.objectif])).toEqual([["TP", "Texte du prof."]]);
 });
 
 test("un groupe que le compte ne gère pas : 404, et rien n'est écrit, même dans le groupe permis", async () => {

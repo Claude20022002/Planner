@@ -85,12 +85,13 @@ export const copierSections = async (user, idCours, idGroupe, corps) => {
     const groupes = await SectionCours.sequelize.transaction(async (transaction) => {
         // Deux copies au même moment passent l'une après l'autre : la seconde voit les sections de la première
         await Groupe.findAll({ where: { id_groupe: cibles.map((g) => g.id_groupe) }, attributes: ["id_groupe"], order: [["id_groupe", "ASC"]], transaction, lock: transaction.LOCK.UPDATE });
-        const lire = (id) => SectionCours.findAll({ where: { id_cours: cours.id_cours, id_groupe: id }, order: ORDRE, transaction, raw: true });
+        const lire = (id, verrou = {}) => SectionCours.findAll({ where: { id_cours: cours.id_cours, id_groupe: id }, order: ORDRE, transaction, raw: true, ...verrou });
         const source = await lire(groupe.id_groupe);
         if (!source.length) throw refus("Cette classe n'a pas encore de section à copier");
         const bilan = [];
         for (const { id_groupe, nom_groupe } of cibles) {
-            const existantes = await lire(id_groupe);
+            // Verrouillées : un objectif enregistré pendant la copie se lit ici ou attend la fin, il n'est jamais remplacé (question 8)
+            const existantes = await lire(id_groupe, { lock: transaction.LOCK.UPDATE });
             const { creer, completer, laissees } = preparerCopie(source, existantes);
             const debut = Math.max(-1, ...existantes.map((s) => s.ordre)) + 1;
             await SectionCours.bulkCreate(creer.map((s, rang) => ({ ...s, id_cours: cours.id_cours, id_groupe, ordre: debut + rang, id_user_auteur: user.id_user })), { transaction });
