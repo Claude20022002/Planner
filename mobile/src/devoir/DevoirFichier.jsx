@@ -4,13 +4,14 @@ import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import Ecran, { Message } from '../board/Ecran';
+import Ecran from '../board/Ecran';
 import { planner } from '../api/client';
 import { formaterPoids } from '../apercu/signatures';
 import Appui from '../ui/Appui';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
+import EtatLecture, { classerLecture } from '../ui/EtatLecture';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
 import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
@@ -32,6 +33,7 @@ export default function DevoirFichier() {
   const { id } = useLocalSearchParams();
   const [detail, setDetail] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [lecture, setLecture] = useState(null); // le devoir n'a pas pu être lu
   const [attente, setAttente] = useState(null); // copie choisie, pas encore arrivée : un échec la garde
   const [recu, setRecu] = useState(''); // seulement après la réponse du serveur
   const [coches, setCoches] = useState([]); // points cochés, jamais enregistrés
@@ -41,9 +43,13 @@ export default function DevoirFichier() {
   const charger = useCallback(() => {
     lire().then(
       (d) => { setDetail(d); setErreur(''); },
-      () => setErreur(t('app.devoirs.erreur'))
+      (e) => setLecture(classerLecture(e))
     );
-  }, [lire, t]);
+  }, [lire]);
+  const reessayer = () => {
+    setLecture(null);
+    charger();
+  };
   /** Relecture discrète : le message de l'envoi reste à l'écran */
   const relire = () => lire().then(setDetail, () => {});
 
@@ -98,8 +104,8 @@ export default function DevoirFichier() {
   return (
     <Ecran titre={t('app.devoirs.titre')} retour={retour} espaces={false}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        {erreur && !d ? <Message>{erreur}</Message> : null}
-        {!detail && !erreur ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
+        {!d ? <EtatLecture etat={lecture} phrase={t('app.devoirs.erreur')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={reessayer} /> : null}
+        {!detail && !lecture ? <View className="px-4 pt-4"><SqueletteListe libelle={t('app.commun.chargement')} /></View> : null}
         {d ? (
           <View className="gap-3 px-4 pt-4">
             <Text className="font-gras text-2xl text-lettre" accessibilityRole="header">{d.titre}</Text>

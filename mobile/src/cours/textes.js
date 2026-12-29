@@ -101,7 +101,7 @@ export const fr = {
       lien: 'Lien : {{titre}}',
       annonce: 'Annonce : {{titre}}',
     },
-    travaux: { devoirs: 'Devoirs', autres: 'Autres devoirs', projet: 'Projet du cours', projets: 'Projets du cours' },
+    travaux: { vide: 'Aucun support ni devoir dans ce cours pour le moment.', devoirs: 'Devoirs', autres: 'Autres devoirs', projet: 'Projet du cours', projets: 'Projets du cours' },
     natures: { CM: 'Cours magistral', TD: 'Travaux dirigés', TP: 'Travaux pratiques', Projet: 'Projet' },
     supports: {
       lien: 'Lien',
@@ -200,7 +200,7 @@ export const en = {
       lien: 'Link: {{titre}}',
       annonce: 'Announcement: {{titre}}',
     },
-    travaux: { devoirs: 'Assignments', autres: 'Other assignments', projet: 'Course project', projets: 'Course projects' },
+    travaux: { vide: 'No materials or assignments in this course yet.', devoirs: 'Assignments', autres: 'Other assignments', projet: 'Course project', projets: 'Course projects' },
     natures: { CM: 'Lecture', TD: 'Tutorial', TP: 'Lab', Projet: 'Project' },
     supports: {
       lien: 'Link',

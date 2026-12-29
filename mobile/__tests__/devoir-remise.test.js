@@ -35,6 +35,17 @@ test('le retard se compte en minutes, en heures, puis en jours, à l’unité en
   expect(ecartRetard(limite, null)).toBeNull();
 });
 
+test('un devoir mal chargé se relit d’un geste ; introuvable, il n’y a rien à relire', async () => {
+  mockPlanner.mockReset().mockRejectedValueOnce(Object.assign(new Error('refus'), { statut: 500 })).mockResolvedValue(fiche({ limite: dans(48 * HEURE) }));
+  const rendu = await monter(Ecran);
+  expect(texteEcrit(rendu)).toContain('Ce devoir n’a pas pu s’ouvrir.');
+  await act(async () => { await bouton(rendu, 'Réessayer').props.onPress(); });
+  expect(texteEcrit(rendu)).toContain('Rapport fictif');
+  expect(texteEcrit(rendu)).not.toContain('n’a pas pu s’ouvrir');
+  mockPlanner.mockReset().mockRejectedValue(Object.assign(new Error('refus'), { statut: 404 }));
+  expect(bouton(await monter(Ecran), 'Réessayer')).toBeUndefined();
+});
+
 test('rien de rendu : la date limite, puis le retard et ce qui reste possible', async () => {
   const avant = await ouvrir(fiche({ limite: dans(48 * HEURE) }));
   expect(texteEcrit(avant)).toContain('À rendre avant le');
