@@ -32,6 +32,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
   - **terminal Linux** : recherche à coût borné, tailles et calcul d'une partie limités (`shared/terminal/limites.js` et `motif.js`), 120 réussites envoyées par quart d'heure et par compte ;
   - dix simulations, trente défis (branche `jeux-pedagogique` fusionnée par QJE-04, #196) ;
   - **Robot Route se joue aussi au tableau** (EP-18) : session collective, programme de classe saisi par l'enseignant ; les élèves ne rejoignent pas par le code (409) ;
+  - **suivi d'un jeu dans un module** (`services/jeux/suivi.js`) : un prof voit les étudiants de ses classes et de leurs sous-groupes, remplacements compris ; le responsable de la filière voit tout le module ([conception](../../conception/jeux/qje-corrige-des-quiz.md), § 4.6) ;
   - **unité des défis** (M-11, #283, fusionnée) : les consignes et les bilans comptent en crédits. Les montants ne changent pas.
 - **Vue par module** : `activiteRoutes` (`GET /api/activites`) regroupe encore les quiz en cours, les devoirs et les jeux par module. Seul l'écran mobile « Activités » la lit. QJE-17 la garde telle quelle jusqu'à l'étape 17g.
 - **Encore mêlé aux quiz** jusqu'aux étapes 17c à 17g de QJE-17 : la page web « Activités » (`/jeux`), l'écran mobile « Activités », la page « Quiz et jeux » du site et son onglet « Bibliothèque des jeux », le logo `activites`.

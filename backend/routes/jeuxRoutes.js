@@ -12,8 +12,8 @@ import {
     progressionDuJeu,
     proposerDansModule,
     retirerDuModule,
-    suiviDuModule,
 } from "../services/jeux/jeux.js";
+import { suiviDuModule } from "../services/jeux/suivi.js";
 import { historiqueEnseignant } from "../services/jeux/historique.js";
 import { essayerSimulation, voirSolutionSimulation } from "../services/jeux/simulations.js";
 
