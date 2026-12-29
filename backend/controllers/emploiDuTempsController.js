@@ -15,6 +15,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { seancesDeLEnseignant } from "../services/planning/seancesDeLEnseignant.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "../services/planning/capaciteSalle.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Formate les affectations en emploi du temps organisé par jour
@@ -123,7 +124,7 @@ export const getEmploiDuTempsEnseignant = asyncHandler(async (req, res) => {
         {
             model: Users,
             as: "enseignant",
-            attributes: { exclude: ["password_hash"] },
+            attributes: COMPTE_AFFICHE,
         },
         { model: Salle, as: "salle" },
         { model: Creneau, as: "creneau" },
@@ -193,7 +194,7 @@ export const getEmploiDuTempsGroupe = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },
@@ -284,7 +285,7 @@ export const getEmploiDuTempsEtudiant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },
@@ -366,7 +367,7 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },

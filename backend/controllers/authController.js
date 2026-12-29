@@ -382,7 +382,6 @@ export const getMe = asyncHandler(async (req, res) => {
     // Recharger l'utilisateur depuis la base de données pour avoir les données à jour,
     // rôles et portées compris (sinon getAdditionalInfo les relit : deux requêtes de plus)
     const user = await Users.findByPk(req.user.id_user, {
-        attributes: { exclude: ["password_hash"] },
         include: inclureHabilitations(),
     });
 

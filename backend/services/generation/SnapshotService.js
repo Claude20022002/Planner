@@ -10,6 +10,7 @@ import {
     Salle,
     Users,
 } from "../../models/index.js";
+import { COMPTE_AFFICHE } from "../../utils/champsCompte.js";
 
 /**
  * Versions de planning (snapshots) : chaque génération Timefold en crée une ; on peut les lister,
@@ -101,7 +102,7 @@ export class SnapshotService {
                 {
                     model: Users,
                     as: "admin_createur",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
             ],
             order: [["createdAt", "DESC"]],
@@ -122,7 +123,7 @@ export class SnapshotService {
                         {
                             model: Users,
                             as: "enseignant",
-                            attributes: { exclude: ["password_hash"] },
+                            attributes: COMPTE_AFFICHE,
                         },
                     ],
                 },

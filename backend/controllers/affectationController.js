@@ -20,6 +20,7 @@ import { seancesDeLEnseignant, versionsPourEnseignant } from "../services/planni
 import { publierNouvelleSeance } from "../services/calendrier/publicationCreation.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
 import { etudiantAppartientAuGroupe } from "../middleware/accessMiddleware.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Contrôleur pour les affectations
@@ -29,9 +30,10 @@ export { getAllAffectations } from "./listeAffectationsController.js";
 
 // 🔍 Récupérer une affectation par ID
 export const getAffectationById = asyncHandler(async (req, res) => {
+    // Qui a saisi la séance ne regarde que l'administration
     let affectation = await Affectation.findOne({
         where: { id_affectation: req.params.id },
-        include: INCLUDES_AFFECTATION,
+        include: req.user.role === "admin" ? INCLUDES_AFFECTATION : INCLUDES_SANS_CREATEUR,
     });
 
     if (req.user.role === "enseignant" && affectation) [affectation] = await versionsPourEnseignant([affectation]);
@@ -71,11 +73,12 @@ const AFFECTATION_FIELDS = [
 const INCLUDES_AFFECTATION = [
     { model: Cours, as: "cours" },
     { model: Groupe, as: "groupe" },
-    { model: Users, as: "enseignant", attributes: { exclude: ["password_hash"] } },
+    { model: Users, as: "enseignant", attributes: COMPTE_AFFICHE },
     { model: Salle, as: "salle" },
     { model: Creneau, as: "creneau" },
-    { model: Users, as: "admin_createur", attributes: { exclude: ["password_hash"] } },
+    { model: Users, as: "admin_createur", attributes: COMPTE_AFFICHE },
 ];
+const INCLUDES_SANS_CREATEUR = INCLUDES_AFFECTATION.filter(({ as }) => as !== "admin_createur");
 
 // La date arrive en chaîne « AAAA-MM-JJ » (le validateur ne la convertit plus en Date)
 const lireDonnees = (body) => {
@@ -194,7 +197,7 @@ export const getAffectationsByEnseignant = asyncHandler(async (req, res) => {
     }
 
     const include = [
-        ...INCLUDES_AFFECTATION.filter(({ as }) => as !== "admin_createur"),
+        ...INCLUDES_SANS_CREATEUR,
         // Modalité : la fiche propose le lien de visio pour une séance à distance (lot EC-11)
         { model: Enseignement, as: "enseignement", attributes: ["id_enseignement"], include: [{ model: CoursComposante, as: "composante", attributes: ["modalite"] }] },
     ];
@@ -236,7 +239,7 @@ export const getAffectationsByGroupe = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },

@@ -43,7 +43,6 @@ export const getAllUsers = asyncHandler(async (req, res) => {
     const where = { ...(["admin", "enseignant", "etudiant"].includes(req.query.role) ? { role: req.query.role } : {}), ...filtreComptes(req.query.q) };
     const { count, rows: users } = await Users.findAndCountAll({
         where,
-        attributes: { exclude: ["password_hash"] },
         limit,
         offset,
         order: ordreComptes(req.query.tri, req.query.sens),
@@ -54,9 +53,7 @@ export const getAllUsers = asyncHandler(async (req, res) => {
 
 // 🔍 Récupérer un utilisateur par ID
 export const getUserById = asyncHandler(async (req, res) => {
-    const user = await Users.findByPk(req.params.id, {
-        attributes: { exclude: ["password_hash"] },
-    });
+    const user = await Users.findByPk(req.params.id);
 
     if (!user) {
         return res.status(404).json({

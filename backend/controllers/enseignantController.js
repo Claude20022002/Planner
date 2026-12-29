@@ -13,6 +13,8 @@ import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { conditionPortee } from "../services/habilitations/portee.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
+import { COMPTE_ENSEIGNANT, COMPTE_ENSEIGNANT_FICHE } from "../utils/champsCompte.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Contrôleur pour les enseignants : permanents et vacataires, service dû, compétences.
@@ -93,7 +95,8 @@ export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
 const campusInconnu = async (data) =>
     data.id_campus_prefere !== undefined && data.id_campus_prefere !== null && !(await Campus.findByPk(data.id_campus_prefere));
 
-// 🔍 Récupérer tous les enseignants (avec pagination)
+// 🔍 Récupérer tous les enseignants (avec pagination). La liste sert aussi aux choix des enseignants et de
+// la planification : l'adresse et le téléphone n'y sont que pour qui peut ouvrir la fiche.
 export const getAllEnseignants = asyncHandler(async (req, res) => {
     const { page, limit, offset } = getPaginationParams(req, 10);
 
@@ -106,7 +109,7 @@ export const getAllEnseignants = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: aDroit(req.user, "enseignants.fiche") ? COMPTE_ENSEIGNANT_FICHE : COMPTE_ENSEIGNANT,
             },
             { model: Campus, as: "campus_prefere", attributes: ["id_campus", "code", "nom"] },
         ],
@@ -125,7 +128,7 @@ export const getEnseignantById = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -174,7 +177,7 @@ export const createEnseignant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -207,7 +210,7 @@ export const updateEnseignant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -333,7 +336,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             if (lien) await envoyerInvitation(user, lien);
 
             results.success.push(await Enseignant.findByPk(user.id_user, {
-                include: [{ model: Users, as: "user", attributes: { exclude: ["password_hash"] } }],
+                include: [{ model: Users, as: "user", attributes: COMPTE_ENSEIGNANT_FICHE }],
             }));
         } catch (error) {
             if (error.message !== "Enseignant déjà existant") {

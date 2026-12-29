@@ -10,6 +10,7 @@ import { groupesDansPortee } from "../services/etudiants/portee.js";
 import { filtreEtudiants } from "../services/recherche/listes.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
+import { COMPTE_FICHE } from "../utils/champsCompte.js";
 
 /**
  * Contrôleur pour les étudiants
@@ -66,7 +67,7 @@ export const getAllEtudiants = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_FICHE,
             },
             appartenance,
         ],
@@ -95,7 +96,7 @@ export const getEtudiantById = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_FICHE,
             },
             {
                 model: Appartenir,
@@ -196,7 +197,7 @@ export const createEtudiant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_FICHE,
             },
             {
                 model: Appartenir,
@@ -264,7 +265,7 @@ export const updateEtudiant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_FICHE,
             },
             {
                 model: Appartenir,
@@ -430,7 +431,7 @@ export const importEtudiants = asyncHandler(async (req, res) => {
             }
 
             const etudiantAvecUser = await Etudiant.findByPk(etudiant.id_user, {
-                include: [{ model: Users, as: "user", attributes: { exclude: ["password_hash"] } }],
+                include: [{ model: Users, as: "user", attributes: COMPTE_FICHE }],
             });
 
             results.success.push(etudiantAvecUser);
