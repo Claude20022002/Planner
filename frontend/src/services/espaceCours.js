@@ -9,7 +9,8 @@ const classe = (idCours, idGroupe) => `/classes/${idCours}/${idGroupe}`;
 
 export const espaceCoursAPI = {
   lire: (idCours, idGroupe) => request(`${classe(idCours, idGroupe)}/supports`),
-  creerSection: (idCours, idGroupe, titre) => request(`${classe(idCours, idGroupe)}/sections`, { method: 'POST', body: { titre } }),
+  // `precisions` : { nature, objectif }, facultatives
+  creerSection: (idCours, idGroupe, titre, precisions = {}) => request(`${classe(idCours, idGroupe)}/sections`, { method: 'POST', body: { titre, ...precisions } }),
   ordonnerSections: (idCours, idGroupe, ids) => request(`${classe(idCours, idGroupe)}/sections/ordre`, { method: 'PUT', body: { ids } }),
   modifierSection: (id, champs) => request(`/sections-cours/${id}`, { method: 'PUT', body: champs }),
   supprimerSection: (id) => request(`/sections-cours/${id}`, { method: 'DELETE' }),

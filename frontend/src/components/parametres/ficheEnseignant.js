@@ -12,6 +12,7 @@ export const LIMITES = {
 };
 
 export const ficheVide = () => ({
+  titre: '',
   email_contact: '',
   lien_linkedin: '',
   lien_site: '',
@@ -23,12 +24,14 @@ export const ficheVide = () => ({
 
 export const depuisServeur = (fiche) => ({
   ...ficheVide(),
+  titre: fiche?.titre ?? '',
   ...Object.fromEntries(CHAMPS_TEXTE.map((champ) => [champ, fiche?.[champ] ?? ''])),
   photo_visible: fiche?.photo_visible === true,
 });
 
 /** Corps du PUT : une chaîne vide efface le champ. */
 export const corpsEnvoi = (valeurs) => ({
+  titre: valeurs?.titre ?? '',
   ...Object.fromEntries(CHAMPS_TEXTE.map((champ) => [champ, String(valeurs?.[champ] ?? '').trim()])),
   photo_visible: valeurs?.photo_visible === true,
 });
@@ -38,6 +41,7 @@ export const champsApercu = (valeurs) =>
   Object.fromEntries(CHAMPS_TEXTE.filter((champ) => String(valeurs?.[champ] ?? '').trim()).map((champ) => [champ, String(valeurs[champ]).trim()]));
 
 const MESSAGES = [
+  [/titre parmi/i, 'titre'],
   [/e-mail valide/i, 'email'],
   [/adresse LinkedIn/i, 'linkedin'],
   [/https:\/\//i, 'lien'],

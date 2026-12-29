@@ -2,8 +2,7 @@
 import { chargerDocumentsCours, chargerEspaceCours, chargerMesCours, chargerSeances, chargerSondages } from '../api/donnees';
 import { chargerAnnoncesCours, chargerEnseignantsCours } from '../api/ficheCours';
 import { troisProchaines } from './ficheCours';
-import { chargerProjets } from '../projets/api';
-import { projetsDuCours } from '../projets/lire';
+import { chargerProjetsDuCours } from '../projets/api';
 import { ecrireCache, lireCache } from '../cache';
 import { derniereNouveaute, documentsDuCours, regrouperParCours, reperesDeVisite } from './donneesCours';
 import { estFermee, lireDevoirsEnCache, lireMesDevoirs } from './chargerDevoirs';
@@ -17,8 +16,6 @@ export const BIBLIOTHEQUE_DANS_COURS = false;
 
 const PAGES_BIBLIOTHEQUE = 4;
 const EN_PARALLELE = 3;
-// Le plus que le serveur accepte : la liste des projets n'a pas encore de filtre par cours (MOB-24, lot B)
-const PROJETS_LUS = 100;
 const CLE_LISTE = 'cours.liste';
 const CLE_VUS = 'cours.vus';
 export const cleCours = (idCours) => `cours.${idCours}`;
@@ -103,7 +100,7 @@ const lireFicheCours = async (cours, maintenant) => {
     chargerEnseignantsCours(cours.id_cours).then((e) => e ?? []).catch(garder('enseignants')),
     chargerAnnoncesCours(cours.id_cours).then((a) => a?.annonces ?? []).catch(garder('annonces')),
     chargerSeances(maintenant, jusqua).then((e) => troisProchaines(e?.seances, cours.id_cours, cours.code_cours, maintenant)).catch(garder('seances')),
-    chargerProjets(1, PROJETS_LUS).then((p) => projetsDuCours(p?.projets, cours.id_cours)).catch(garder('projets')),
+    chargerProjetsDuCours(cours.id_cours).catch(garder('projets')),
     lireMesDevoirs(maintenant),
   ]);
   const devoirs = devoirsDuCours(mesDevoirs.devoirs, cours.id_cours, maintenant);

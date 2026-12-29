@@ -2,6 +2,9 @@
 export default {
   titre: 'Ma fiche pour mes étudiants',
   intro: 'Les étudiants de vos groupes lisent les champs que vous remplissez.',
+  titreNom: 'Titre devant votre nom',
+  titreNomAide: 'Facultatif. Vos étudiants le lisent devant votre nom, dans leurs cours.',
+  titreAucun: 'Aucun',
   email: 'E-mail de contact',
   linkedin: 'LinkedIn',
   site: 'Site',
@@ -26,6 +29,7 @@ export default {
   chargement: 'Chargement de votre fiche…',
   reessayer: 'Réessayer',
   erreurs: {
+    titre: 'Choisissez un titre de la liste, ou aucun.',
     email: 'Saisissez une adresse e-mail valide.',
     linkedin: 'Saisissez une adresse LinkedIn qui commence par https://.',
     lien: 'Saisissez une adresse qui commence par https://.',

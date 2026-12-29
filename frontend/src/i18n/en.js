@@ -605,7 +605,12 @@ const en = {
     epingler: 'Add',
     epinglerDocument: 'Add {{titre}} to the section',
     renommer: 'Rename',
-    renommerSection: 'Rename the section',
+    modifier: 'Edit',
+    modifierSection: 'Edit the section',
+    nature: 'Type (optional)',
+    natureAucune: 'None',
+    objectif: 'Goal (optional)',
+    objectifAide: 'One sentence, which your students can read even before the section has any material.',
     masquer: 'Hide from students',
     afficher: 'Show to students',
     masquerSection: 'Hide the section',
@@ -1039,7 +1044,7 @@ const en = {
         "etapes": [
           "In “My classes”, open the class card: the “Materials” tab is shown.",
           "Drop your files in the upload area, or click “Add a link”. A document already in the Library: “From the Library”, without copying it.",
-          "Arrange them in sections. A material’s menu lets you hide it from students, set its opening and closing dates (students only see it between those two days), or publish it in the Library for the whole school."
+          "Arrange them in sections. A section’s menu lets you write its type (lecture, tutorial, lab or project) and its goal, which your students read. A material’s menu lets you hide it from students, set its opening and closing dates (students only see it between those two days), or publish it in the Library for the whole school."
         ],
         "note": "Only the students of this class see its materials. A file is 20 MB at most."
       },
