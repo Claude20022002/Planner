@@ -101,6 +101,7 @@ describe('étudiant', () => {
     expect(texteEcrit(rendu)).not.toContain('Il reste');
     expect(bloque(rendu, 'Rendre ma copie')).toBe(false);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(1);
     expect(client.planner.mock.calls.every(([, o]) => !o?.method)).toBe(true);
     // Une autre copie se vérifie à son tour
@@ -122,6 +123,7 @@ describe('étudiant', () => {
     await appuyer(rendu, NOM);
     await appuyer(rendu, SOURCES);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(cases(rendu)).toEqual([true, true]);
     await appuyer(rendu, 'Renvoyer « fictif.pdf »');
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(2);
@@ -136,6 +138,7 @@ describe('étudiant', () => {
     await appuyer(rendu, NOM);
     await appuyer(rendu, SOURCES);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(cases(rendu)).toEqual([true, false]);
     expect(bloque(rendu, 'Renvoyer « fictif.pdf »')).toBe(true);
   });

@@ -1,6 +1,6 @@
-// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02). Il coche les points à vérifier avant d'envoyer (COU-17).
+// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02). Il coche les points à vérifier avant d'envoyer (COU-17). Une copie écrite à la main part en photo.
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -15,9 +15,10 @@ import EtatLecture, { classerLecture } from '../ui/EtatLecture';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
 import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
-import { choisirCopie } from './copie';
+import ChoisirCopie, { RelirePhoto } from './ChoisirCopie';
 import PointsAVerifier from './PointsAVerifier';
 import { direRemise } from './remise';
+import useChoixCopie from './useChoixCopie';
 import useEnvoiCopie from './useEnvoiCopie';
 
 const ouvrirApercu = (router, id, source, fichier) => router.push({
@@ -25,6 +26,7 @@ const ouvrirApercu = (router, id, source, fichier) => router.push({
   params: { source, id: String(id), titre: fichier.nom, nom: fichier.nom, mime: fichier.type_mime ?? '', taille: String(fichier.taille ?? '') },
 });
 
+const REFUS_CHOIX = { signature: 'app.devoirs.signature', appareil: 'app.remise.appareilRefuse', lourde: 'app.remise.photoLourde', photo: 'app.remise.photoErreur' };
 const REFUS_ENVOI = { arrete: 'app.devoirs.envoiArrete', ferme: 'app.remise.refusFerme' };
 
 export default function DevoirFichier() {
@@ -37,7 +39,10 @@ export default function DevoirFichier() {
   const [attente, setAttente] = useState(null); // copie choisie, pas encore arrivée : un échec la garde
   const [recu, setRecu] = useState(''); // seulement après la réponse du serveur
   const [coches, setCoches] = useState([]); // points cochés, jamais enregistrés
+  const [ouvert, setOuvert] = useState(false); // les trois façons de rendre sa copie
+  const [photo, setPhoto] = useState(null); // photo à relire avant l'envoi
   const copie = useEnvoiCopie();
+  const choix = useChoixCopie();
 
   const lire = useCallback(() => planner(`/devoirs/${encodeURIComponent(id)}/fichier`), [id]);
   const charger = useCallback(() => {
@@ -60,6 +65,7 @@ export default function DevoirFichier() {
   const partir = async (choisi) => {
     setErreur('');
     setRecu('');
+    setPhoto(null);
     setAttente(choisi);
     const fait = await copie.envoyer(id, choisi);
     if (fait.ok) {
@@ -77,26 +83,45 @@ export default function DevoirFichier() {
     if (fait.ok || ['arrete', 'ferme'].includes(fait.raison)) relire();
   };
 
-  const rendre = async () => {
+  const rendre = () => {
     setErreur('');
     setRecu(''); // jamais la coche d'avant à côté d'une erreur
-    const choisi = await choisirCopie();
-    if (choisi.ok) {
+    choix.oublierRefus();
+    setOuvert(true);
+  };
+
+  const choisir = async (source) => {
+    setErreur('');
+    const choisi = await choix.choisir(source);
+    if (!choisi) return;
+    setOuvert(false);
+    if (source === 'fichier') {
       await partir(choisi);
       return;
     }
-    if (choisi.raison === 'signature') setErreur(t('app.devoirs.signature'));
-    else if (choisi.raison === 'echec') setErreur(t('app.devoirs.lectureErreur'));
+    copie.garder(choisi.uri);
+    setAttente(null); // la photo prend la place d'une copie qui n'était pas partie
+    setPhoto({ ...choisi, source });
+  };
+
+  const renoncer = () => {
+    choix.oublierRefus();
+    setOuvert(false);
+    if (!photo) return;
+    copie.garder(null);
+    setPhoto(null);
   };
 
   const d = detail?.devoir;
   const note = detail?.rendu?.note;
   const remise = direRemise(detail ?? {}, t, i18n.language);
   // Un envoi déjà parti garde sa progression, même si l'heure de fermeture passe pendant ce temps
-  const depot = !remise.ferme || copie.envoi || Boolean(attente);
+  const depot = !remise.ferme || copie.envoi || Boolean(attente ?? photo);
   const points = pointsLus(d?.points_a_verifier);
   const restants = points.filter((p) => !coches.includes(p)).length;
   const raison = restants ? t('app.remise.pointsRestants', { count: restants }) : '';
+  const refus = choix.refus ? t(REFUS_CHOIX[choix.refus] ?? 'app.devoirs.lectureErreur') : '';
+  const boutons = depot && !ouvert && !photo; // sinon, l'étape en cours a les siens
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -133,15 +158,22 @@ export default function DevoirFichier() {
             {note == null ? (
               <View className="mt-2 gap-3">
                 {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
-                {depot ? <PointsAVerifier points={points} coches={coches} fige={copie.envoi} onChanger={setCoches} /> : null}
-                <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
-                {depot && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} raison={raison} /> : null}
-                {depot && attente && !copie.envoi && !raison ? (
+                {depot ? <PointsAVerifier points={points} coches={coches} fige={copie.envoi || ouvert} onChanger={setCoches} /> : null}
+                <ErreurAnnoncee>{erreur || refus}</ErreurAnnoncee>
+                {choix.refus === 'appareil' ? (
+                  <Appui onPress={() => Linking.openSettings().catch(() => {})} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
+                    <Text className="font-demi text-base text-lettre">{t('app.appel.reglages')}</Text>
+                  </Appui>
+                ) : null}
+                {depot && ouvert ? <ChoisirCopie occupe={choix.occupe} onChoisir={choisir} onAnnuler={renoncer} /> : null}
+                {depot && photo && !ouvert ? <RelirePhoto photo={photo} occupe={choix.occupe} raison={raison} onEnvoyer={() => partir(photo)} onReprendre={() => choisir(photo.source)} onAnnuler={renoncer} /> : null}
+                {boutons && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} raison={raison} /> : null}
+                {boutons && attente && !copie.envoi && !raison ? (
                   <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
                 ) : null}
-                {depot && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /> : null}
+                {boutons && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /> : null}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} recu={recu} />
               </View>
             ) : null}
