@@ -1,4 +1,4 @@
-// Rôle : pilotage d'un quiz en direct (MOB-23, lot 1 ; MOB-25, lot B) : code et QR en grand, réponses qui arrivent, correction, classement ; écran allumé.
+// Rôle : pilotage d'un quiz en direct (MOB-23, lot 1 ; MOB-25, lot B) : code et QR en grand, réponses qui arrivent, correction, classement ; écran allumé ; l'action de l'étape reste fixe en bas.
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,11 +11,12 @@ import { agirQuizDirect, lienQrQuiz, vueQuizDirect } from '../../../direct/lance
 import Classement from '../../../direct/suivi/Classement';
 import EtapeCorrection from '../../../direct/suivi/EtapeCorrection';
 import EtapeQuestion from '../../../direct/suivi/EtapeQuestion';
+import { cheminResultats } from '../../../enseignant/quiz/historique';
 import usePilotage, { confirmerTerminer, phraseAction } from '../../../direct/usePilotage';
-import BoutonEnvoi from '../../../formulaire/BoutonEnvoi';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
 import EtatLecture from '../../../ui/EtatLecture';
+import PiedAction from '../../../ui/PiedAction';
 
 /** Le bouton plein de chaque étape : la suite naturelle, et son action chez Planner. */
 const SUITE = {
@@ -72,8 +73,6 @@ export default function PilotageQuiz() {
             {vue.etape === 'classement' || vue.etape === 'termine' ? <Classement classement={vue.classement} equipes={vue.equipes} /> : null}
           </View>
           <View className="gap-3 px-4 pb-10 pt-4">
-            {phrase ? <Text className="font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{phrase}</Text> : null}
-            {suite ? <BoutonEnvoi titre={t(`app.pilotage.${suite[0]}`)} onPress={() => agir(suite[1])} envoi={envoi} /> : null}
             {vue.etape === 'correction' ? (
               <Appui onPress={() => agir('classement')} disabled={envoi} accessibilityRole="button" accessibilityLabel={t('app.pilotage.classement')} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
                 <Text className="font-demi text-base text-lettre">{t('app.pilotage.classement')}</Text>
@@ -87,6 +86,8 @@ export default function PilotageQuiz() {
           </View>
         </ScrollView>
       ) : null}
+      {suite ? <PiedAction libelle={t(`app.pilotage.${suite[0]}`)} onPress={() => agir(suite[1])} envoi={envoi} refus={phrase} /> : null}
+      {vue?.etape === 'termine' ? <PiedAction libelle={t('app.quizProf.voirResultats')} onPress={() => router.replace(cheminResultats(id))} /> : null}
     </Ecran>
   );
 }

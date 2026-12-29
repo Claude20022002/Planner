@@ -14,12 +14,14 @@ const AVEC_ANNEE = { day: 'numeric', month: 'short', year: 'numeric' };
 const jourPasse = (iso, langue) => jour(iso, langue, new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : AVEC_ANNEE);
 const joindre = (morceaux) => morceaux.filter(Boolean).join(', ');
 
-/** Le direct n'a pas de copies : le serveur ne compte que celles des quiz faits seul, on ne dit donc pas « 0 copie ». */
 const copies = (p, t, { surEffectif = false } = {}) => {
   const n = p.copies_rendues ?? 0;
   if (!n) return t('app.quizProf.aucuneCopieCourt');
   return surEffectif && p.effectif ? compte(t, 'app.quizProf.copiesSur', n, { total: p.effectif }) : compte(t, 'app.quizProf.copies', n);
 };
+
+/** Un direct a des participants, que le serveur range avec les copies rendues. */
+const participants = (p, t) => (p.copies_rendues ? compte(t, 'app.quizProf.participants', p.copies_rendues) : t('app.quizProf.aucunParticipantCourt'));
 
 function Texte({ titre, details }) {
   return (
@@ -49,19 +51,14 @@ export function LigneEnCours({ passation: p }) {
 export function LigneDonnee({ passation: p }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const direct = estDirect(p);
   const reussite = p.moyenne === null || p.moyenne === undefined ? null : t('app.quizProf.tauxReussite', { valeur: pourcent(p.moyenne, i18n.language) });
-  const details = [joindre([p.classe, jourPasse(p.cree_le, i18n.language)]), direct ? t('app.quizProf.enDirect') : joindre([copies(p, t), reussite])];
+  const details = [joindre([p.classe, jourPasse(p.cree_le, i18n.language)]), joindre(estDirect(p) ? [t('app.quizProf.enDirect'), participants(p, t), reussite] : [copies(p, t), reussite])];
   const lu = joindre([p.titre, ...details]);
   return (
     <View className="flex-row flex-wrap items-center">
-      {direct ? (
-        <View accessible accessibilityLabel={lu} className="min-h-[64px] grow basis-48 justify-center px-4 py-3"><Texte titre={p.titre} details={details} /></View>
-      ) : (
-        <Appui onPress={() => router.push(cheminPassation(p))} accessibilityRole="button" accessibilityLabel={lu} accessibilityHint={t('app.quizProf.voirResultats')} exterieur="grow basis-48" className="min-h-[64px] justify-center px-4 py-3">
-          <Texte titre={p.titre} details={details} />
-        </Appui>
-      )}
+      <Appui onPress={() => router.push(cheminPassation(p))} accessibilityRole="button" accessibilityLabel={lu} accessibilityHint={t('app.quizProf.voirResultats')} exterieur="grow basis-48" className="min-h-[64px] justify-center px-4 py-3">
+        <Texte titre={p.titre} details={details} />
+      </Appui>
       {p.relancable ? (
         <Appui onPress={() => router.push(cheminRelance(p))} accessibilityRole="button" accessibilityLabel={`${t('app.quizProf.relancer')}, ${joindre([p.titre, p.classe])}`} exterieur="ms-auto" className="min-h-12 justify-center px-4">
           <Text className="font-demi text-base text-accent">{t('app.quizProf.relancer')}</Text>

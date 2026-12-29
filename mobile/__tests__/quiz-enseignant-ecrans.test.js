@@ -69,6 +69,17 @@ test('la synthèse montre les chiffres et la réussite par question, en anglais 
   expect(textes(rendu)).toContain('Correct: 33.3% · 3 answers');
 });
 
+test('la synthèse d’un direct compte des participants, jamais des copies', async () => {
+  const direct = (session, questions) => syntheseDe({ session: { mode: 'direct', copies_en_cours: 0, ...session }, statistiques: { copies: session.copies_rendues }, questions });
+  let ecrit = textes(await monter(<Synthese synthese={direct({ copies_rendues: 24 }, [{ id_question: 1, enonce: 'Combien ?', reponses: 24, facilite: 72 }])} />));
+  expect(ecrit).toContain('Participants');
+  expect(ecrit).toContain('1. Combien ?');
+  expect(ecrit).not.toMatch(/[Cc]opie/);
+  ecrit = textes(await monter(<Synthese synthese={direct({ copies_rendues: 0 }, [])} />));
+  expect(ecrit).toContain('Aucune question n’a reçu de réponse.');
+  expect(ecrit).not.toMatch(/[Cc]opie/);
+});
+
 test('un formulaire sous le seuil cache la répartition et propose de le clore', async () => {
   const sondage = { id_sondage: 3, question: 'Quel créneau ?', ferme_le: null, clos_le: null, reponses: 1, effectif: 20, choix: [{ id_choix: 1, libelle: 'Lundi', reponses: null, total: null }, { id_choix: 2, libelle: 'Mardi', reponses: null, total: null }] };
   const onClore = jest.fn();
