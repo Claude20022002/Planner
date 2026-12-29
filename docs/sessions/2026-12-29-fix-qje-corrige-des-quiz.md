@@ -52,9 +52,9 @@
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture du plan par la coordination, puis réponse du chef aux questions 1 à 4 et son « validé ».
+1. Plan relu par la coordination le 29 déc. : bon à présenter. Attendre la réponse du chef aux questions 1 à 4 et son « validé ».
 2. Inscrire les réponses et le « validé » dans le plan.
-3. Attendre dans `main` : #709, l'étape 1 de QJE-19 lot 2, et les branches qui touchent `copies.js` et les textes du téléphone. Reprendre `main`.
+3. Attendre dans `main` : #709, l'étape 1 de QJE-19 lot 2, `fix/lecture-des-notes` (`copies.js`), `fix/mob-audit-direct` et les autres branches mobiles de `enseignant/quiz`. Reprendre `main`.
 4. Coder les étapes 1 à 5 du § 10.
 
 ## Commandes pour le chef de projet
@@ -72,7 +72,7 @@ docs/plan/README.md, docs/plan/suivi.md, le plan docs/conception/jeux/qje-corrig
 et cette fiche (docs/sessions/2026-12-29-fix-qje-corrige-des-quiz.md).
 Fait : le plan (11d097aa1). Aucun code.
 Reste : le « validé » du chef et ses réponses aux questions 1 à 4, à inscrire dans le plan ; puis reprendre main
-(avec #709 et l'étape 1 de QJE-19 lot 2) et coder les étapes 1 à 5 du § 10.
+(avec toutes les branches du point 3 de « Reste à faire ») et coder les étapes 1 à 5 du § 10.
 Règles : pas de code avant le « validé » ; textes neutres ; un test par refus et un test de régression par
 correction ; commits en local, sans co-auteur ; suivi.md et decisions.md non modifiés ; jamais de git push.
 ```
