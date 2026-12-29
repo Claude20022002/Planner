@@ -44,7 +44,7 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
    docker compose up -d demo-expo
    ```
 
-   Construire à une heure creuse : cette étape n'est pas bornée en processeur. Poser ensuite les deux tâches du § 4, puis ouvrir :
+   Construire à une heure creuse : cette étape n'est pas bornée en processeur. Poser ensuite les deux minuteries du § 4, puis ouvrir :
 
    ```bash
    docker compose up -d demo-caddy
@@ -62,17 +62,15 @@ La base s'appelle `planner_mob_demo`. Elle est remplie par `backend/demo/demoCom
 | `curl -X PUT https://<adresse fichiers>/planner/essai` | 405 |
 | `curl -X POST https://<adresse expo>/_expo/touch` | 405 |
 | `SHOW VARIABLES LIKE 'log_bin'` dans `demo_base` | `OFF` |
-| `bash garde-disque.sh 9999` | `demo_caddy` s'arrête, le reste continue ; rouvrir ensuite |
+| `bash minuteries.sh installer 9999`, puis attendre une minute | `demo_caddy` s'arrête, le reste continue ; relancer `bash minuteries.sh installer`, puis rouvrir |
 | connexion d'un autre compte avec le mot de passe public du jeu fictif | refusée |
 | `docker ps`, comparé à `/root/avant-demo.txt` | seuls les conteneurs `demo_` s'ajoutent |
 
 ## 4. Remise à zéro et garde du disque
 
 ```bash
-cat > /etc/cron.d/planner-demo <<'FIN'
-0 4 * * * root bash /opt/planner-demo/deploy/demo-mobile/remise-a-zero.sh >> /var/log/planner-demo.log 2>&1
-* * * * * root bash /opt/planner-demo/deploy/demo-mobile/garde-disque.sh >> /var/log/planner-demo.log 2>&1
-FIN
+bash minuteries.sh installer
+systemctl list-timers 'planner-demo-*'
 ```
 
 - **Remise à zéro** : chaque nuit à 4 h, ou à la demande par `bash remise-a-zero.sh`. Les testeurs doivent ensuite se reconnecter.
@@ -89,7 +87,7 @@ docker compose stop demo-caddy
 Tout retirer, à la date choisie. Les données de la démonstration sont effacées :
 
 ```bash
-rm /etc/cron.d/planner-demo
+bash minuteries.sh retirer
 docker compose down --volumes
 ```
 

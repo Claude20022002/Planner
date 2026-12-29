@@ -33,7 +33,10 @@
 - Garde du disque, espace simulé : ouverte à 30 Go, fermée à 10 Go, fermée si la mesure est illisible ; les autres conteneurs restent en marche.
 - `mysqld --disable-log-bin` : journal binaire coupé. Quota de 5 Go lu sur le seau.
 - Base : aucun rôle ajouté aux deux comptes, 760 autres comptes fermés, aucun administrateur actif.
-- Non essayé : installation complète, remise à zéro, garde sous cron, Expo derrière HTTPS. Le PC n'a pas la mémoire pour tout lancer ; ces essais se font sur le serveur, avant l'ouverture.
+- Sur le serveur, sans adresse publique (12 h 19 à 12 h 35) : installation, remise à zéro, connexion, renouvellement et déconnexion des deux comptes, lectures, refus, journal binaire coupé. Expo : manifeste à l'adresse publique, code assemblé en 107 s la première fois, 2 s ensuite, sans jeton dedans.
+- Garde sous minuterie systemd, seuil relevé pour l'essai : l'entrée fermée à la minute, les autres conteneurs en marche. cron n'est pas installé sur ce serveur : `minuteries.sh` le remplace.
+- Emploi du temps fictif publié pour toutes les classes : l'étudiant ne voit que les mois publiés.
+- Non essayé : Expo Go sur un vrai iPhone par l'adresse HTTPS.
 
 ## Questions
 
@@ -41,14 +44,13 @@ Aucune.
 
 ## État laissé
 
-- MOB-14 : codée, non installée, non ouverte. Installation autorisée par le chef ; l'ouverture aux testeurs demande son accord.
+- MOB-14 : codée, installée sur le serveur, non ouverte. L'ouverture demande l'accord du chef.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de l'écart par la session de sécurité.
-2. Installation sur le serveur sans `demo-caddy`, puis contrôles du `LISEZMOI.md`.
-3. APK et Expo du même commit de `main`, essai du chef hors du Wi-Fi.
-4. Accord du chef, envoi aux testeurs, retrait après sept jours.
+1. Accord du chef, puis `demo-caddy` et les contrôles du `LISEZMOI.md` par l'adresse publique.
+2. APK et Expo du même commit de `main`, essai du chef hors du Wi-Fi.
+3. Accord du chef, envoi aux testeurs, retrait après sept jours.
 
 ## Prompt de reprise
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rôle : fermer la démonstration quand le disque se remplit (MOB-14). Lancé chaque minute par cron.
+# Rôle : fermer la démonstration quand le disque se remplit (MOB-14). Lancé chaque minute (minuteries.sh).
 # Le disque est partagé avec la production, qui passe toujours avant la démonstration.
 # N'arrête que demo_caddy, la seule entrée. La réouverture se fait à la main (LISEZMOI.md, § 4).
 # Usage : bash garde-disque.sh [seuil en Go libres, 20 par défaut]

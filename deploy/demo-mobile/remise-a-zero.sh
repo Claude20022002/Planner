@@ -41,5 +41,7 @@ trap - ERR
 # Un conteneur neuf efface le cache d'Expo et tout fichier ajouté dans la journée
 if docker container inspect demo_expo >/dev/null 2>&1; then
     docker compose up -d --no-build --force-recreate demo-expo
+    # Le premier assemblage du code prend deux minutes : fait ici, pas par le premier testeur
+    docker exec -i demo_expo node --input-type=module - < prechauffer-expo.mjs || echo "Expo n'a pas assemblé le code : docker logs --tail 50 demo_expo" >&2
 fi
 echo "Démonstration remise à zéro le $(date '+%F à %H:%M')."

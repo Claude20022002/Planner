@@ -87,6 +87,8 @@ flowchart LR
 | `deploy/demo-mobile/fermer-comptes.mjs` | créé | ne laisse que les deux comptes ; refuse une base qui n'est pas la démonstration | 60 |
 | `deploy/demo-mobile/preparer-seau.sh` | créé | seau et clé limitée à ce seau | 20 |
 | `deploy/demo-mobile/remise-a-zero.sh` | créé | recharge la base et les fichiers de référence, recrée Expo | 60 |
+| `deploy/demo-mobile/minuteries.sh` | créé | garde chaque minute et remise à zéro chaque nuit, par systemd | 55 |
+| `deploy/demo-mobile/prechauffer-expo.mjs` | créé | assemble le code iPhone après la remise à zéro | 25 |
 | `deploy/demo-mobile/garde-disque.sh` | créé | ferme la démonstration quand le disque se remplit | 30 |
 | `deploy/demo-mobile/LISEZMOI.md` | créé | procédure du chef : installer, vérifier, arrêter, retirer | 120 |
 | `docs/recette/demo-mobile.md` | créé | parcours étudiant et enseignant, à remettre aux testeurs | 100 |
