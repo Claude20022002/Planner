@@ -68,6 +68,20 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await prof.getByRole("button", { name: "Créer" }).click();
   await expect(prof.getByRole("heading", { name: "Semaine 2" })).toBeVisible();
 
+  // Nature et objectif d'une section (MOB-24) : écrits dans la même fenêtre que le titre, relus après rechargement
+  await prof.getByRole("button", { name: "Actions pour la section Général" }).click();
+  await prof.getByRole("menuitem", { name: "Modifier" }).click();
+  await expect(prof.getByRole("dialog").getByRole("textbox", { name: "Titre" })).toHaveValue("Général");
+  await prof.getByRole("combobox", { name: "Nature (facultative)" }).click();
+  await prof.getByRole("option", { name: "Travaux pratiques" }).click();
+  await prof.getByRole("textbox", { name: "Objectif (facultatif)" }).fill("Reconnaître les obligations de la directive.");
+  await verifierAxe(prof);
+  await prof.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(prof.getByRole("dialog")).toHaveCount(0);
+  await prof.reload();
+  await expect(prof.getByText("Reconnaître les obligations de la directive.")).toBeVisible({ timeout: 20_000 });
+  await expect(prof.getByText("Travaux pratiques", { exact: true })).toBeVisible();
+
   // Un document de la Bibliothèque épinglé dans « Général », sans copie (lot E-9)
   await prof.getByRole("button", { name: "Depuis la Bibliothèque" }).first().click();
   await prof.getByRole("textbox", { name: "Rechercher un document" }).fill("OSI");
@@ -106,6 +120,7 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await etu.reload();
   await expect(etu.getByRole("tab", { name: "Travaux et devoirs", selected: true })).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByRole("heading", { name: "Général" })).toBeVisible();
+  await expect(etu.getByText("Reconnaître les obligations de la directive.")).toBeVisible();
   await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
   await verifierAxe(etu);
   await capturer(etu, "espace-etudiant-travaux");

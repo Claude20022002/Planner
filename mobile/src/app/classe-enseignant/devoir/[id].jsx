@@ -1,4 +1,4 @@
-// Rôle : fiche d'un devoir donné par l'enseignant (MOB-16, lots 5a et 5b), derrière DEVOIRS_FICHIER_ACTIFS : titre, échéance, règle de retard et « Donner plus de temps » (COU-02), consigne, énoncé (ouvrir, joindre avec progression), puis les copies et leur note.
+// Rôle : fiche d'un devoir donné par l'enseignant (MOB-16, lots 5a et 5b), derrière DEVOIRS_FICHIER_ACTIFS : titre, échéance, règle de retard et « Donner plus de temps » (COU-02), consigne, points à vérifier (COU-17), énoncé (ouvrir, joindre avec progression), puis les copies et leur note.
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -17,6 +17,7 @@ import { chargerDevoir, devoirsFermes } from '../../../enseignant/devoirs/api';
 import Copies from '../../../enseignant/devoirs/Copies';
 import { echeanceEcrite } from '../../../enseignant/devoirs/PartieDevoirs';
 import { PlusDeTempsClasse } from '../../../enseignant/devoirs/PlusDeTemps';
+import PointsPublies from '../../../enseignant/devoirs/PointsPublies';
 import { direRegle } from '../../../enseignant/devoirs/regle';
 import useEnvoiEnonce, { choisirEnonce } from '../../../enseignant/devoirs/useEnvoiEnonce';
 
@@ -72,6 +73,12 @@ function FicheDevoir() {
     charger();
   };
 
+  const pointsChanges = () => {
+    setJoint('');
+    setMessage(t('app.devoirsEnseignant.pointsEnregistres'));
+    charger();
+  };
+
   const ouvrirEnonce = () => router.push({
     pathname: '/apercu',
     params: { source: 'devoir-enonce', id: String(id), titre: fiche.enonce.nom, nom: fiche.enonce.nom, mime: fiche.enonce.type_mime ?? '', taille: String(fiche.enonce.taille ?? '') },
@@ -97,6 +104,7 @@ function FicheDevoir() {
             </Appui>
           )}
           {devoir.consignes ? <Text className="font-texte text-base leading-6 text-lettre">{devoir.consignes}</Text> : null}
+          <PointsPublies devoir={devoir} onOuvrir={() => setMessage('')} onFait={pointsChanges} />
           <View className="gap-1">
             <Text className="font-demi text-base text-lettre" accessibilityRole="header">{t('app.devoirsEnseignant.enonce')}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">

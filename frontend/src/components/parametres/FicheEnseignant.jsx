@@ -1,7 +1,8 @@
 /** Carte Paramètres : l'enseignant remplit la fiche que ses étudiants lisent (MOB-22). */
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Checkbox, FormControlLabel, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Paper, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { TITRES_ENSEIGNANT } from '../../../../shared/titresEnseignant.js';
 import { ecrireMaFiche, lireMaFiche } from '../../services/ficheEnseignantApi';
 import ApercuFiche from './ApercuFiche';
 import CvFiche from './CvFiche.jsx';
@@ -74,6 +75,10 @@ export default function FicheEnseignant({ user }) {
         <Box component="form" onSubmit={enregistrer} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {erreur ? <Alert severity="error">{erreur}</Alert> : null}
           {succes ? <Alert severity="success">{succes}</Alert> : null}
+          <TextField select label={t('ficheEnseignant.titreNom')} value={valeurs.titre} onChange={changer('titre')} helperText={t('ficheEnseignant.titreNomAide')} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }} sx={champSx}>
+            <MenuItem value="">{t('ficheEnseignant.titreAucun')}</MenuItem>
+            {TITRES_ENSEIGNANT.map((titre) => <MenuItem key={titre} value={titre}>{titre}</MenuItem>)}
+          </TextField>
           <TextField label={t('ficheEnseignant.email')} value={valeurs.email_contact} onChange={changer('email_contact')} inputProps={{ maxLength: LIMITES.email_contact }} sx={champSx} />
           <TextField label={t('ficheEnseignant.linkedin')} value={valeurs.lien_linkedin} onChange={changer('lien_linkedin')} inputProps={{ maxLength: LIMITES.lien_linkedin }} sx={champSx} />
           <TextField label={t('ficheEnseignant.site')} value={valeurs.lien_site} onChange={changer('lien_site')} inputProps={{ maxLength: LIMITES.lien_site }} sx={champSx} />

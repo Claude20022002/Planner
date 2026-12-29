@@ -82,6 +82,7 @@ function Jalon({ jalon, passe, livrable, coupe }) {
 
   const choisir = async (source) => {
     if (envoi || coupe) return;
+    setRecu(''); // jamais la coche d'avant à côté d'une erreur
     try {
       const choisi = await source();
       if (choisi) garder(choisi);

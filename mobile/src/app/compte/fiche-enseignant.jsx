@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
+import { TITRES_ENSEIGNANT } from '../../../../shared/titresEnseignant.js';
 import { Champ, Bouton } from '../../auth/Formulaire';
+import { SousChamp } from '../../formulaire/ChampTexte';
+import Choix from '../../formulaire/Choix';
 import { ecrireMaFiche, lireMaFiche } from '../../api/ficheCours';
 import CvCompte from '../../compte/CvCompte';
 import { cvDepuisServeur } from '../../compte/cvFiche';
@@ -77,6 +80,10 @@ export default function FicheEnseignantCompte() {
         ) : null}
         {etat === 'pret' ? (
           <View>
+            <View className="mb-3 gap-1">
+              <Choix libelle={tx.titreNom} options={[{ id: '', nom: tx.titreAucun }, ...TITRES_ENSEIGNANT.map((id) => ({ id, nom: id }))]} valeur={valeurs.titre} onChoisir={changer('titre')} />
+              <SousChamp aide={tx.titreNomAide} />
+            </View>
             <Champ libelle={tx.email} value={valeurs.email_contact} onChangeText={changer('email_contact')} autoCapitalize="none" keyboardType="email-address" />
             <Champ libelle={tx.linkedin} value={valeurs.lien_linkedin} onChangeText={changer('lien_linkedin')} autoCapitalize="none" />
             <Champ libelle={tx.site} value={valeurs.lien_site} onChangeText={changer('lien_site')} autoCapitalize="none" />

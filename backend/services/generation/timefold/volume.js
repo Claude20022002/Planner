@@ -1,15 +1,13 @@
+import { FUSEAU_ECOLE } from "../../../config/fuseau.js";
 import { minutes } from "../../planning/affectationRules.js";
+import { ajouterJours } from "./dates.js";
 
 /**
  * Règles de date et de volume du déploiement de la semaine type (recette du 20 octobre, M-1 et M-2),
  * à part pour pouvoir les tester sans base de données.
  */
 
-export const ajouterJours = (iso, n) => {
-    const d = new Date(`${iso}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + n);
-    return d.toISOString().slice(0, 10);
-};
+export { ajouterJours };
 
 /**
  * Première date où une séance peut être créée. Jamais dans le passé, ni aujourd'hui : les créneaux
@@ -17,6 +15,10 @@ export const ajouterJours = (iso, n) => {
  */
 export const debutDeploiement = (dateDebutPeriode, aujourdhui) =>
     dateDebutPeriode > aujourdhui ? dateDebutPeriode : ajouterJours(aujourdhui, 1);
+
+/** La même, à la date du jour de l'école. */
+export const premiereDatePossible = (periode) =>
+    debutDeploiement(periode.date_debut, new Date().toLocaleDateString("en-CA", { timeZone: FUSEAU_ECOLE }));
 
 const dureeHeures = (creneau) => (minutes(creneau.heure_fin) - minutes(creneau.heure_debut)) / 60;
 

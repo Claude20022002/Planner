@@ -1,4 +1,4 @@
-// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02).
+// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02). Il coche les points à vérifier avant d'envoyer (COU-17).
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,7 +13,9 @@ import BoutonEntete from '../ui/BoutonEntete';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
+import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
 import { choisirCopie } from './copie';
+import PointsAVerifier from './PointsAVerifier';
 import { direRemise } from './remise';
 import useEnvoiCopie from './useEnvoiCopie';
 
@@ -32,6 +34,7 @@ export default function DevoirFichier() {
   const [erreur, setErreur] = useState('');
   const [attente, setAttente] = useState(null); // copie choisie, pas encore arrivée : un échec la garde
   const [recu, setRecu] = useState(''); // seulement après la réponse du serveur
+  const [coches, setCoches] = useState([]); // points cochés, jamais enregistrés
   const copie = useEnvoiCopie();
 
   const lire = useCallback(() => planner(`/devoirs/${encodeURIComponent(id)}/fichier`), [id]);
@@ -56,6 +59,7 @@ export default function DevoirFichier() {
     if (fait.ok) {
       setAttente(null);
       setRecu(t('app.remise.arrivee'));
+      setCoches([]); // une autre copie se vérifie à son tour
     }
     else if (fait.raison === 'signature') {
       setAttente(null);
@@ -84,6 +88,9 @@ export default function DevoirFichier() {
   const remise = direRemise(detail ?? {}, t, i18n.language);
   // Un envoi déjà parti garde sa progression, même si l'heure de fermeture passe pendant ce temps
   const depot = !remise.ferme || copie.envoi || Boolean(attente);
+  const points = pointsLus(d?.points_a_verifier);
+  const restants = points.filter((p) => !coches.includes(p)).length;
+  const raison = restants ? t('app.remise.pointsRestants', { count: restants }) : '';
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
   );
@@ -120,14 +127,15 @@ export default function DevoirFichier() {
             {note == null ? (
               <View className="mt-2 gap-3">
                 {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
+                {depot ? <PointsAVerifier points={points} coches={coches} fige={copie.envoi} onChanger={setCoches} /> : null}
                 <ErreurAnnoncee>{erreur}</ErreurAnnoncee>
-                {depot && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} /> : null}
-                {depot && attente && !copie.envoi ? (
+                {depot && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} raison={raison} /> : null}
+                {depot && attente && !copie.envoi && !raison ? (
                   <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
                 ) : null}
-                {depot && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} /> : null}
+                {depot && (!attente || copie.envoi) ? <BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /> : null}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} recu={recu} />
               </View>
             ) : null}

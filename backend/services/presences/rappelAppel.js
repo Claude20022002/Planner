@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { FUSEAU_ECOLE as FUSEAU } from "../../config/fuseau.js";
 import { AppelSeance, Cours, Creneau, Enseignement, EnseignementEnseignant, Groupe, Notification } from "../../models/index.js";
 import { minutes } from "../planning/affectationRules.js";
@@ -12,8 +13,8 @@ import { accorder } from "../../../shared/accords.js";
  */
 
 const STATUTS_A_RAPPELER = ["planifie", "confirme", "reporte"];
-const TITRE_A_FAIRE = "Rappel : faites l'appel";
-const TITRE_A_TERMINER = "Rappel : terminez l'appel";
+const TITRE_A_FAIRE = "Rappel : l'appel n'est pas encore fait";
+const TITRE_A_TERMINER = "Rappel : l'appel est encore ouvert";
 
 export const delaiRappelAppel = () => {
     const n = Number(process.env.RAPPEL_APPEL_MINUTES ?? 5);
@@ -73,7 +74,7 @@ export const rappelerAppels = async (maintenant = new Date(), delai = delaiRappe
     const ids = proches.map((p) => p.seance.id_affectation);
     const [appels, dejaRappeles] = await Promise.all([
         AppelSeance.findAll({ where: { id_affectation: ids }, attributes: ["id_affectation", "ferme_le"] }),
-        Notification.findAll({ where: { lien: ids.map(lienAppel), titre: [TITRE_A_FAIRE, TITRE_A_TERMINER] }, attributes: ["id_user", "lien"], raw: true }),
+        Notification.findAll({ where: { lien: ids.map(lienAppel), titre: { [Op.startsWith]: "Rappel :" } }, attributes: ["id_user", "lien"], raw: true }),
     ]);
     const appelDe = new Map(appels.map((a) => [a.id_affectation, a]));
     const rappeles = new Set(dejaRappeles.map((n) => `${n.id_user}|${n.lien}`));
@@ -90,8 +91,8 @@ export const rappelerAppels = async (maintenant = new Date(), delai = delaiRappe
                 id_user: idUser,
                 titre: appel ? TITRE_A_TERMINER : TITRE_A_FAIRE,
                 message: appel
-                    ? `${classe} se termine à ${fin} : l'appel est encore ouvert. Terminez-le pour enregistrer les présences.`
-                    : `${classe} se termine à ${fin} et l'appel n'a pas été fait.`,
+                    ? `${classe} se termine à ${fin}. Vous pouvez encore terminer l'appel pour enregistrer les présences.`
+                    : `${classe} se termine à ${fin}. Vous pouvez encore faire l'appel.`,
                 type_notification: "warning",
                 lue: false,
                 lien,

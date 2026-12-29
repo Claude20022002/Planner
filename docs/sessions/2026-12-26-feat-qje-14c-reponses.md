@@ -1,4 +1,4 @@
-# Session du 2026-12-26, reprise le 28 · QJE-14c · `feat/qje-14c-reponses`
+# Session du 2026-12-26, reprise les 28 et 29 · QJE-14c · `feat/qje-14c-reponses`
 
 | | |
 |---|---|
@@ -34,6 +34,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - `01f2c4861` : `main` (d1948ba94) réunie, sans conflit de texte.
 - Puis « À remplir » replacé : #725 donne à l'étudiant une nouvelle page de cours, et le questionnaire n'y paraissait plus, alors que la notification y mène : une régression, trouvée en relisant la réunion. Il est maintenant dans le Flux, sous la prochaine séance ; `EspaceClasse.jsx`, réservé au prof, redevient celui de `main`.
 - Migration 0085, à la demande de la coordination : `down` refuse, sans rien toucher, dès qu'une réponse ou une participation anonyme existe ; vide, il descend comme avant. `up` arrêté au milieu se rejoue. Tests : `tests/unit/migration0085.test.js` (sans base) et trois cas dans `questionnairesAnonymat.test.js`.
+- 29 déc. : `main` (7d37e6733, #736 à #746 comprises) réunie, sans conflit. Un seul fichier commun, `services/studio/sessions.js` : le contrôle du champ `essai` (#736) passe avant l'ouverture d'un questionnaire.
 
 ## Vérifié
 
@@ -50,6 +51,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 - **CI de `5127d578d`** (28 déc.), avant le contrôle des entrées : sans base, 2322 passés ; intégration, lot 1 : 609 ; lot 2 : 602, dont la garde de suppression ; lot 3, lu pour la première fois : 716 passés, **4 échecs**, tous dans `questionnairesConservation.test.js`. Parcours : 222 passés, 3 ignorés. « Test Mobile » rouge par `main`, corrigé par #735.
 - Cause des 4 échecs : le test crée son questionnaire sans `reglages`, colonne obligatoire. Les deux écritures du code passent par `lireReglages`, qui rend toujours un objet : aucune route ne peut créer un questionnaire sans réglages. À confirmer en CI.
 - **29 déc., avant de réunir `main`**, sur le poste, sans base : 157 tests du serveur sur 157 (migration 0085, participations, résultats du direct, entrées, réponses, sections, synthèse et types des questionnaires, architecture, routes déclarées) ; 70 du site sur 70 (cours de l'étudiant, studio, textes). ESLint, 0 erreur sur `frontend/src`, et sur les migrations, services, routes et tests unitaires du serveur ; neutralité verte. Les trois cas de la 0085 dans `questionnairesAnonymat.test.js` demandent MySQL : jamais joués.
+- **29 déc., `main` réunie**, sur le poste : tout le serveur sans base, 2488 sur 2488 ; tout le site sans navigateur, 652 sur 652 ; ESLint, 0 erreur sur `backend` entier et `frontend/src` ; neutralité verte. Tests d'intégration et parcours : pas relancés ici.
 - Clients lus : le site et le téléphone n'envoient à ces routes que des champs de la liste permise.
 - Lu : aucune migration arrivée par `main` ne touche les tables du studio, donc la descente de 0085 puis 0084 ne devrait pas en être gênée ; aucun appel à l'ancien `refuserSessionReelle`.
 - Aucun écran n'a été vu dans un navigateur. Restent à vérifier par mutation, avec MySQL : classe, double envoi, purge.
@@ -62,7 +64,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), réunie avec `main` (d1948ba94) le 28 déc. ; CI de cette tête à lire.
+- État de la fonction, pour `suivi.md` (le coordinateur le reporte) : QJE-14c → codée (serveur et site), réunie avec `main` (7d37e6733) le 29 déc. ; CI de cette tête à lire.
 - La garde de suppression est en place : le test de `questionnairesAnonymat.test.js` qui échouait exprès passe en CI.
 - Écarts avec le plan : le § 5 est à jour des fichiers ajoutés. « À remplir » se filtre par module seul, sans filtre de groupe (le groupe est déjà celui de l'étudiant).
 - Défaut antérieur à 14c, corrigé ici à la demande de la coordination (27 déc.) : dans `frontend/src/pages/studio/Quiz.jsx`, le fond des lignes de « Mes résultats » dépassait des coins arrondis du cadre. Contour de focus passé à l'intérieur, sinon le cadre le couperait. ESLint sans erreur le 28 déc., pas encore passé en CI ni vu à l'écran.
@@ -70,7 +72,7 @@ Coder QJE-14c : un étudiant répond à un questionnaire non noté, l'auteur en 
 
 ## Reste à faire, dans l'ordre
 
-1. Lire la CI de cette tête : `questionnairesEntrees` (jamais lancé), `questionnairesConservation` et le parcours `questionnaire.spec.cjs`, qui passe maintenant par la page du cours.
+1. Lire la CI de cette tête : `questionnairesEntrees` et les trois cas de la 0085 dans `questionnairesAnonymat` (jamais lancés), `questionnairesConservation` et le parcours `questionnaire.spec.cjs`, qui passe maintenant par la page du cours.
 2. Vérifier par mutation, avec MySQL et au signal de la coordination : classe, double envoi, purge. Les autres gardes sont faites.
 3. Voir les écrans à 390 et 1440 px, en français, anglais et arabe ; mesurer le poids des pages pour la PR.
 4. Relecture de sécurité, puis fusion par le chef.
@@ -89,7 +91,7 @@ dans le dossier ..\travaux-planner\qje-14c-reponses.
 Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/jeux/qje-14c-reponses.md et cette fiche (docs/sessions/2026-12-26-feat-qje-14c-reponses.md).
 Fait : serveur (migration 0085, réponses, synthèse, notifications, purge) et site, tests écrits.
-main réunie le 28 déc., après la fusion de #710 ; la garde de suppression compte les réponses anonymes ; contrôle strict des entrées ;
+main réunie le 29 déc. (7d37e6733) ; la garde de suppression compte les réponses anonymes ; contrôle strict des entrées ;
 « À remplir » dans le Flux du cours de l'étudiant.
 Reste : CI de la tête (questionnairesEntrees, questionnairesConservation, parcours questionnaire), mutations avec MySQL (classe, double envoi, purge), écrans vus et poids, relecture de sécurité,
 fusion par le chef ; puis le téléphone.

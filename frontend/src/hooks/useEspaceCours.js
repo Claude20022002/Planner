@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { corpsSection } from '../../../shared/cours/section.js';
+import { champsSection } from '../components/espaceCours/champsSection';
 import { espaceCoursAPI } from '../services/espaceCours';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirmation } from '../contexts/ConfirmationContext';
@@ -114,9 +116,9 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
 
   const actionSection = async (nom, section) => {
     switch (nom) {
-      case 'renommer': {
-        const v = await saisir({ titre: t('espaceCours.renommerSection'), champs: [{ nom: 'titre', libelle: t('espaceCours.titre'), valeur: section.titre, requis: true, max: 120 }] });
-        if (v) await faire(() => espaceCoursAPI.modifierSection(section.id_section, { titre: v.titre }));
+      case 'modifier': {
+        const v = await saisir({ titre: t('espaceCours.modifierSection'), champs: champsSection(t, section) });
+        if (v) await faire(() => espaceCoursAPI.modifierSection(section.id_section, corpsSection(v)));
         break;
       }
       case 'visibilite':
@@ -156,8 +158,10 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
   };
 
   const nouvelleSection = async () => {
-    const v = await saisir({ titre: t('espaceCours.nouvelleSection'), libelleValider: t('espaceCours.creer'), champs: [{ nom: 'titre', libelle: t('espaceCours.titre'), valeur: '', requis: true, max: 120, aide: t('espaceCours.titreSectionAide') }] });
-    if (v) await faire(() => espaceCoursAPI.creerSection(idCours, idGroupe, v.titre));
+    const v = await saisir({ titre: t('espaceCours.nouvelleSection'), libelleValider: t('espaceCours.creer'), champs: champsSection(t) });
+    if (!v) return;
+    const { titre, ...precisions } = corpsSection(v);
+    await faire(() => espaceCoursAPI.creerSection(idCours, idGroupe, titre, precisions));
   };
 
   return { espace, erreur, charger, ouvrir, actionSupport, actionSection, nouvelleSection };

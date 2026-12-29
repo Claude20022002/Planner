@@ -4,6 +4,9 @@ export const textesFiche = (langue) => ((langue || '').startsWith('en') ? en : f
 const fr = {
   titre: 'Ma fiche pour mes étudiants',
   intro: 'Les étudiants de vos groupes lisent les champs que vous remplissez.',
+  titreNom: 'Titre devant votre nom',
+  titreNomAide: 'Facultatif. Vos étudiants le lisent devant votre nom, dans leurs cours.',
+  titreAucun: 'Aucun',
   email: 'E-mail de contact',
   linkedin: 'LinkedIn',
   site: 'Site',
@@ -27,8 +30,9 @@ const fr = {
   chargement: 'Chargement de votre fiche…',
   reessayer: 'Réessayer',
   compteTitre: 'Ma fiche pour mes étudiants',
-  compteAide: 'E-mail, liens, présentation, bureau et heures de réception.',
+  compteAide: 'Titre, e-mail, liens, présentation, bureau et heures de réception.',
   erreurs: {
+    titre: 'Choisissez un titre de la liste, ou aucun.',
     email: 'Saisissez une adresse e-mail valide.',
     linkedin: 'Saisissez une adresse LinkedIn qui commence par https://.',
     lien: 'Saisissez une adresse qui commence par https://.',
@@ -51,6 +55,9 @@ const fr = {
 const en = {
   titre: 'My card for my students',
   intro: 'Students in your groups read the fields you fill in.',
+  titreNom: 'Title before your name',
+  titreNomAide: 'Optional. Your students see it before your name, in their courses.',
+  titreAucun: 'None',
   email: 'Contact email',
   linkedin: 'LinkedIn',
   site: 'Website',
@@ -74,8 +81,9 @@ const en = {
   chargement: 'Loading your card…',
   reessayer: 'Try again',
   compteTitre: 'My card for my students',
-  compteAide: 'Email, links, introduction, office and office hours.',
+  compteAide: 'Title, email, links, introduction, office and office hours.',
   erreurs: {
+    titre: 'Choose a title from the list, or none.',
     email: 'Enter a valid email address.',
     linkedin: 'Enter a LinkedIn address that starts with https://.',
     lien: 'Enter an address that starts with https://.',

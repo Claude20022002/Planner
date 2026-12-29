@@ -1,7 +1,7 @@
 // Rôle : appels des projets de filière (lot 13m) : adresse et pagination, 404 = rien, copie gardée relue hors réseau, fiche effacée sur 404, sondage de la tuile ; données fictives.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { planner } from '../src/api/client';
-import { chargerProjet, chargerProjets, sonderProjets } from '../src/projets/api';
+import { chargerProjet, chargerProjets, chargerProjetsDuCours, sonderProjets } from '../src/projets/api';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
@@ -30,10 +30,29 @@ test('la première page se lit par 20 et se garde ; la suivante ne se garde pas'
   expect(JSON.parse(await AsyncStorage.getItem('planner.cache.projets')).donnees.page).toBe(1);
 });
 
-test('la page d\'un cours lit plus de projets d\'un coup', async () => {
-  planner.mockResolvedValueOnce(LISTE);
-  await chargerProjets(1, 100);
-  expect(planner).toHaveBeenCalledWith('/projets-filiere?page=1&limite=100');
+describe('projets d\'un cours (MOB-24)', () => {
+  const duCours = { id_projet: 7, titre: 'Projet du cours', rattachement: { id_cours: 2, nom_cours: 'Bases de données' }, prochain_jalon: null };
+  const autreCours = { ...duCours, id_projet: 8, rattachement: { id_cours: 3, nom_cours: 'Réseaux' } };
+  const reponse = { ...LISTE, projets: [duCours, autreCours, LISTE.projets[0]] };
+  const ids = (projets) => projets.map((p) => p.id);
+
+  test('le cours part au serveur ; un serveur plus ancien, qui rend tout, est filtré ici', async () => {
+    planner.mockResolvedValueOnce(reponse);
+    expect(ids(await chargerProjetsDuCours(2))).toEqual([7]);
+    expect(planner).toHaveBeenCalledWith('/projets-filiere?page=1&limite=100&cours=2');
+    expect(await AsyncStorage.getItem('planner.cache.projets')).toBeNull();
+  });
+
+  test('hors réseau, la liste entière gardée sert, puis l\'erreur remonte sans elle ; un 404 ne donne rien', async () => {
+    planner.mockRejectedValueOnce(RESEAU);
+    await expect(chargerProjetsDuCours(2)).rejects.toBe(RESEAU);
+    planner.mockResolvedValueOnce(reponse);
+    await chargerProjets();
+    planner.mockRejectedValueOnce(RESEAU);
+    expect(ids(await chargerProjetsDuCours(2))).toEqual([7]);
+    planner.mockRejectedValueOnce(erreur(404));
+    await expect(chargerProjetsDuCours(2)).resolves.toEqual([]);
+  });
 });
 
 test('hors réseau, la liste gardée revient avec sa date ; sans copie, l’erreur remonte', async () => {

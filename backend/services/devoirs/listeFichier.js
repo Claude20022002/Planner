@@ -1,4 +1,5 @@
 import { Cours, CoursComposante, DelaiDevoir, Devoir, DevoirRendu, Enseignement, Groupe, SectionCours, Users } from "../../models/index.js";
+import { COMPTE_AVEC_TITRE, vueEnseignant } from "../enseignants/titres.js";
 import { groupesDeLEtudiant, modulesDuJoueur } from "../jeux/jeux.js";
 import { devoirsFichierActifs } from "./fichierActif.js";
 import { enTeteDevoir } from "./reglesRetard.js";
@@ -16,7 +17,7 @@ const INCLUDE = [
     { model: Groupe, as: "groupe", attributes: ["id_groupe", "nom_groupe"] },
     { model: SectionCours, as: "section", attributes: ATTRIBUTS_THEME },
 ];
-const AUTEUR = { model: Users, as: "enseignant", attributes: ["id_user", "nom", "prenom"] };
+const AUTEUR = { model: Users, as: "enseignant", ...COMPTE_AVEC_TITRE };
 
 const enTete = (d, jusquAu) => ({
     ...enTeteDevoir(d, jusquAu),
@@ -24,8 +25,6 @@ const enTete = (d, jusquAu) => ({
     module: d.cours ? { id_cours: d.cours.id_cours, code: d.cours.code_cours, nom: d.cours.nom_cours } : null,
     groupe: d.groupe ? { id_groupe: d.groupe.id_groupe, nom: d.groupe.nom_groupe } : null,
 });
-
-const vueAuteur = (e) => (e ? { id_user: e.id_user, nom: e.nom, prenom: e.prenom } : null);
 
 /** État du rendu de l'étudiant connecté. Absent : rien n'est déposé. */
 const etatRendu = (r) =>
@@ -105,7 +104,7 @@ const listeEtudiant = async (user) => {
     const delaiDe = (d) => mesDelais.find((x) => x.id_devoir === d.id_devoir)?.jusqu_au ?? null;
     // Un délai accordé déplace la date limite : la liste reste rangée par échéance
     return visibles
-        .map((d) => ({ ...enTete(d, delaiDe(d)), theme: themePourEtudiant(d.section), auteur: vueAuteur(d.enseignant), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }))
+        .map((d) => ({ ...enTete(d, delaiDe(d)), theme: themePourEtudiant(d.section), auteur: vueEnseignant(d.enseignant), ...etatRendu(mesRendus.find((r) => r.id_devoir === d.id_devoir)) }))
         .sort((a, b) => a.date_limite - b.date_limite);
 };
 
