@@ -134,7 +134,7 @@ describe("après la publication", () => {
     test("droits : ni un étudiant, ni un autre enseignant ; un étudiant hors de la classe reçoit 404", async () => {
         const id = await nouveau({ points_a_verifier: POINTS });
         expect((await modifier(amina, id, null)).status).toBe(403);
-        expect((await modifier(autreEnseignant, id, null)).status).toBe(403);
+        expect((await modifier(autreEnseignant, id, null)).status).toBe(404);
         expect((await modifier(enseignant, 999999, null)).status).toBe(404);
         const horsClasse = await (await loginAs(etranger)).get(`/api/devoirs/${id}/fichier`);
         expect(horsClasse.status).toBe(404);

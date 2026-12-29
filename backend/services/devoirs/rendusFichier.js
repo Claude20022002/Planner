@@ -210,7 +210,7 @@ export const lireCopie = async (user, id, idCible) => {
     if (user.role === "etudiant") {
         if (!(await estVise(devoir, user)) || idUser !== user.id_user) throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await peutGerer(user, devoir))) {
-        throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
+        throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await etudiantsVises(devoir)).includes(idUser)) {
         throw new ErreurMetier("Devoir introuvable", 404);
     }

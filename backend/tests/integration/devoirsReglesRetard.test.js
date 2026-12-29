@@ -170,8 +170,8 @@ describe("délai d'un étudiant", () => {
         const id = await nouveau();
         expect((await accorder(amina, id, amina, dans(48))).status).toBe(403);
         expect((await echeance(amina, id, { date_limite: dans(48) })).status).toBe(403);
-        expect((await accorder(autreEnseignant, id, amina, dans(48))).status).toBe(403);
-        expect((await echeance(autreEnseignant, id, { date_limite: dans(48) })).status).toBe(403);
+        expect((await accorder(autreEnseignant, id, amina, dans(48))).status).toBe(404);
+        expect((await echeance(autreEnseignant, id, { date_limite: dans(48) })).status).toBe(404);
         expect((await accorder(enseignant, id, etranger, dans(48))).status).toBe(404);
         expect((await accorder(enseignant, 999999, amina, dans(48))).status).toBe(404);
         expect(await DelaiDevoir.count({ where: { id_devoir: id } })).toBe(0);
