@@ -138,11 +138,13 @@ const nomSeance = (a) => `${a.module}${a.type_seance ? ` (${a.type_seance})` : "
  * enseignements sans enseignant ou sans classe, enseignements incomplets, vœux trop courts pour compter.
  * @returns {{ type: string, texte: string, lien: string }[]}
  */
-export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], voeuxCourts = 0 }) => {
+export const aCorriger = ({ avertissements = [], exclus = [], enseignements = [], leconsEnConflit = [], ecartes = [], voeuxCourts = 0 }) => {
     const points = [];
     for (const a of avertissements) {
         if (a.type === "plafond_hebdomadaire") {
             points.push({ type: a.type, texte: `${a.enseignant} : ${a.heures_semaine} h par semaine pour un plafond de ${a.plafond_heures} h. Augmentez le plafond ou confiez une partie des cours.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
+        } else if (a.type === "disponibilites_insuffisantes" && a.partielles) {
+            points.push({ type: a.type, texte: `${a.enseignant} : disponible une partie de la période seulement, des heures risquent de manquer (${pluriel(a.seances, "séance")} par semaine, dont ${a.creneaux_libres} avec assez de dates). Demandez-lui de prolonger ses créneaux.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
         } else if (a.type === "disponibilites_insuffisantes") {
             points.push({ type: a.type, texte: `${a.enseignant} : ${pluriel(a.seances, "séance")} par semaine pour ${pluriel(a.creneaux_libres, "créneau libre")}. Demandez-lui d'ouvrir des créneaux.`, lien: `/gestion/enseignants?enseignant=${a.id_user}` });
         } else if (COMPTAGES[a.type]) {
@@ -173,6 +175,13 @@ export const aCorriger = ({ avertissements = [], exclus = [], enseignements = []
     const modules = [...new Set(leconsEnConflit)];
     if (modules.length) {
         points.push({ type: "semaine_type", texte: `La semaine type n'a pas trouvé de place sans conflit pour ${pluriel(modules.length, "module")} (${modules.slice(0, 5).join(", ")}${modules.length > 5 ? "…" : ""}) : ouvrez des créneaux ou des salles, puis relancez.`, lien: "/gestion/enseignants" });
+    }
+    for (const e of ecartes) {
+        points.push({
+            type: "creneaux_ecartes",
+            texte: `${e.enseignant} : ${pluriel(e.modules.length, "module")} sans place (${e.modules.join(", ")}), et ${e.creneaux > 1 ? `${e.creneaux} de ses créneaux ont été écartés, car ils ne couvrent` : "un de ses créneaux a été écarté, car il ne couvre"} pas assez de dates de la période. Demandez-lui de ${e.creneaux > 1 ? "les" : "le"} prolonger.`,
+            lien: `/gestion/enseignants?enseignant=${e.id_user}`,
+        });
     }
     if (voeuxCourts) {
         points.push({

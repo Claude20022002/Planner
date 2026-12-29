@@ -25,6 +25,8 @@ import { lireParametres } from "../../planning/referentiel.js";
 import { avertissementsAvantGeneration } from "./avertissements.js";
 import { decrireExclusion, groupeVise } from "./preuvesGeneration.js";
 import { tousLesComptages } from "./comptagesFins.js";
+import { fermerCreneauxTropCourts } from "./vacataires.js";
+import { premiereDatePossible } from "./volume.js";
 import { voeuxDeLaSemaineType } from "./voeux.js";
 
 /**
@@ -43,7 +45,7 @@ const minutes = (h) => {
 const demi = (c) => (minutes(c.heure_debut) < APRES_MIDI ? "matin" : "apres_midi");
 
 /** Créneaux d'une grille avec leur créneau suivant dans la même demi-journée. */
-const construireCreneaux = (creneaux) =>
+export const construireCreneaux = (creneaux) =>
     creneaux.map((c) => {
         const suivant = creneaux.find(
             (x) => x.jour_semaine === c.jour_semaine && x.regime === c.regime && x.rang === c.rang + 1 && demi(x) === demi(c) && minutes(x.heure_debut) - minutes(c.heure_fin) <= 30
@@ -230,11 +232,15 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
     });
     const { voeux, voeuxCourts } = voeuxDeLaSemaineType({ enseignants: enseignantsInfos, declarations, creneaux, periode });
 
+    // Vacataire libre sur une partie de la période : ses créneaux trop courts sont fermés si les autres suffisent
+    const retenus = fermerCreneauxTropCourts({ voeux, enseignants: enseignantsInfos, lecons, index, occupations: [...motifs.values()], creneaux, declarations, periode, debut: premiereDatePossible(periode) });
+
     // Ce qu'aucun calcul ne peut résoudre (disponibilités insuffisantes, plafond hebdomadaire dépassé)
     // est signalé avant tout
     const connus = {
         enseignants: enseignantsInfos.map((e) => ({ id_user: e.id_user, nom: `${e.user?.prenom ?? ""} ${e.user?.nom ?? ""}`.trim(), statut: e.statut, max_heures_semaine: e.max_heures_semaine })),
-        voeux,
+        voeux: retenus.voeux,
+        partiels: retenus.partiels,
         lecons,
         occupations: [...motifs.values()],
         creneaux,
@@ -256,12 +262,13 @@ export const construireProbleme = async ({ id_periode, id_filieres = [], dureeSe
         exclus: exclus.map(({ cibles, ...resume }) => resume),
         exclusionsDetaillees: exclus, selectionVide: enseignements.length === 0,
         avertissements,
+        creneauxFermes: retenus.fermes,
         voeuxCourts,
         probleme: {
             dureeSecondes,
             creneaux,
             salles,
-            voeux,
+            voeux: retenus.voeux,
             ressources: [
                 ...[...groupesUtilises].map((id) => ({ nature: "GROUPE", id })),
                 ...[...enseignantsUtilises].map((id) => ({ nature: "ENSEIGNANT", id })),

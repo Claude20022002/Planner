@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran from '../../board/Ecran';
-import FilStage from '../../enseignant/stages/FilStage';
+import FilStage from '../../stage/FilStage';
 import BoutonEntete from '../../ui/BoutonEntete';
 
 const SUJETS = ['rapport', 'presentation'];
@@ -16,7 +16,7 @@ export default function EchangesStage() {
   return (
     <Ecran titre={t('app.stagesEncadres.echanges')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <FilStage id={id} sujet={SUJETS.includes(sujet) ? sujet : null} />
+        <FilStage id={id} lecteur="referent" sujet={SUJETS.includes(sujet) ? sujet : null} />
       </KeyboardAvoidingView>
     </Ecran>
   );

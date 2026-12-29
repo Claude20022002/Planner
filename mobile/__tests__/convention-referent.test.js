@@ -81,11 +81,14 @@ test('référent lu avec une liste blanche : nom borné, e-mail sûr ou null', (
 });
 
 test('Mon stage place le référent sous le tuteur, avant le suivi', () => {
-  const detail = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'stage', 'moi', '[id].jsx'), 'utf8');
+  const lire = (...morceaux) => fs.readFileSync(path.join(__dirname, '..', 'src', ...morceaux), 'utf8');
+  const detail = lire('stage', 'DeclarationStage.jsx');
+  const ecran = lire('app', 'stage', 'moi', '[id].jsx');
   const tuteur = detail.indexOf("t('app.convention.tuteur')");
-  const referent = detail.indexOf('<ReferentEcole convention={convention} />');
-  const suivi = detail.indexOf('<SuiviStage');
+  const referent = detail.indexOf('<ReferentEcole convention={convention}');
+  const declaration = ecran.indexOf('<DeclarationStage');
   expect(tuteur).toBeGreaterThan(-1);
   expect(referent).toBeGreaterThan(tuteur);
-  expect(suivi).toBeGreaterThan(referent);
+  expect(declaration).toBeGreaterThan(-1);
+  expect(ecran.indexOf('<SuiviStage')).toBeGreaterThan(declaration);
 });

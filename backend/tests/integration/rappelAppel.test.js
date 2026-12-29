@@ -44,8 +44,11 @@ describe("Rappel de l'appel", () => {
         expect(await rappelerAppels(a("10:45"))).toBe(0);
         const recus = await rappels();
         expect(recus).toHaveLength(1);
-        expect(recus[0]).toMatchObject({ titre: "Rappel : faites l'appel", type_notification: "warning" });
-        expect(recus[0].message).toContain("10:45");
+        expect(recus[0]).toMatchObject({ titre: "Rappel : l'appel n'est pas encore fait", type_notification: "warning" });
+        expect(recus[0].message).toMatch(/se termine à 10:45\. Vous pouvez encore faire l'appel\.$/);
+        // Un rappel envoyé avec un ancien titre compte aussi : pas de second envoi après une mise à jour
+        await Notification.update({ titre: "Rappel : faites l'appel" }, { where: { lien } });
+        expect(await rappelerAppels(a("10:45"))).toBe(0);
     });
 
     test("le délai est réglable, et 0 coupe les rappels", async () => {
@@ -61,7 +64,9 @@ describe("Rappel de l'appel", () => {
             expect.objectContaining({ en_cours: true, prochaine_seance: expect.objectContaining({ appel: "ouvert" }) }),
         ]);
         expect(await rappelerAppels(a("10:42"))).toBe(1);
-        expect((await rappels())[0].titre).toBe("Rappel : terminez l'appel");
+        const [recu] = await rappels();
+        expect(recu.titre).toBe("Rappel : l'appel est encore ouvert");
+        expect(recu.message).toContain("Vous pouvez encore terminer l'appel pour enregistrer les présences.");
 
         await Notification.destroy({ where: { lien } });
         await fermerAppel(enseignant, fixture.affectation.id_affectation);
