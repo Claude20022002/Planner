@@ -90,9 +90,10 @@ const prochainsJalons = async (projets, transaction) => {
     return parProjet;
 };
 
-export const listerProjets = (user, { page, limite }) => enLecture(async (transaction) => {
+/** Projets visibles par le compte ; `cours` restreint la liste, sans rien ajouter à ce qu'il voit. */
+export const listerProjets = (user, { page, limite, cours: idCours = null }) => enLecture(async (transaction) => {
     const gestion = await filieresGerees(user, transaction);
-    const where = await conditionVisibilite(user, gestion, transaction);
+    const where = { ...(await conditionVisibilite(user, gestion, transaction)), ...(idCours && { id_cours: idCours }) };
     const { count, rows } = await ProjetFiliere.findAndCountAll({
         where, attributes: ATTRIBUTS_LISTE, order: [["id_projet", "DESC"]], limit: limite, offset: (page - 1) * limite, transaction,
     });

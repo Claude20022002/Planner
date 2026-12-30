@@ -21,6 +21,10 @@ const disponibilitesInsuffisantes = (enseignant, siennes, voeux, creneaux) => {
     return { type: "disponibilites_insuffisantes", id_user: enseignant.id_user, enseignant: enseignant.nom, statut: enseignant.statut, seances: siennes.length, creneaux_libres: libres };
 };
 
+/** Assez de créneaux dans la semaine, mais pas assez de dates dans la période : même motif, dit autrement. */
+const datesInsuffisantes = ({ id_user, nom, statut }, manque) =>
+    manque ? { type: "disponibilites_insuffisantes", id_user, enseignant: nom, statut, ...manque, partielles: true } : null;
+
 /**
  * Durée la plus courte qu'une leçon peut prendre dans sa grille : le solveur n'a pas encore choisi
  * son créneau, et tous n'ont pas la même durée. Une leçon épinglée a déjà le sien.
@@ -53,17 +57,18 @@ const plafondHebdomadaireDepasse = (enseignant, siennes, creneaux) => {
  * @param {object} donnees
  * @param {object[]} donnees.enseignants { id_user, nom, statut, max_heures_semaine }
  * @param {object[]} donnees.voeux vœux envoyés au solveur
+ * @param {Map} [donnees.partiels] vacataires sans assez de dates (vacataires.js) : { seances, creneaux_libres }
  * @param {object[]} donnees.lecons leçons à placer (les seules comptées pour les disponibilités)
  * @param {object[]} donnees.occupations leçons épinglées, déjà en place (comptées dans le plafond)
  * @param {object[]} donnees.creneaux grille envoyée au solveur
  * @returns {object[]} les avertissements, dans l'ordre des enseignants
  */
-export const avertissementsAvantGeneration = ({ enseignants, voeux, lecons, occupations = [], creneaux }) =>
+export const avertissementsAvantGeneration = ({ enseignants, voeux, partiels = new Map(), lecons, occupations = [], creneaux }) =>
     enseignants.flatMap((enseignant) => {
         const aPlacer = lecons.filter((l) => l.enseignants.includes(enseignant.id_user));
         const enPlace = occupations.filter((l) => l.enseignants.includes(enseignant.id_user));
         return [
-            disponibilitesInsuffisantes(enseignant, aPlacer, voeux, creneaux),
+            disponibilitesInsuffisantes(enseignant, aPlacer, voeux, creneaux) ?? datesInsuffisantes(enseignant, partiels.get(enseignant.id_user)),
             plafondHebdomadaireDepasse(enseignant, [...aPlacer, ...enPlace], creneaux),
         ].filter(Boolean);
     });

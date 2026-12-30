@@ -1,0 +1,12 @@
+# Rôle : servir le code de l'application à Expo Go, pour les iPhone de la démonstration (MOB-14).
+# L'image ne contient que mobile/ et shared/, déjà publics, et leurs dépendances.
+FROM node:22-bookworm-slim
+WORKDIR /app/mobile
+RUN chown -R node:node /app
+USER node
+COPY --chown=node:node mobile/package.json mobile/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --chown=node:node shared /app/shared
+COPY --chown=node:node mobile ./
+EXPOSE 8081
+CMD ["npx", "expo", "start", "--no-dev", "--minify", "--port", "8081", "--max-workers", "1"]

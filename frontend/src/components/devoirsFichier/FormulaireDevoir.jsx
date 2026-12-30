@@ -1,5 +1,6 @@
 /**
- * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, titre, consignes, date limite, règle de retard.
+ * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, thème facultatif (COU-16), titre, consignes, date limite,
+ * règle de retard, points à vérifier facultatifs (COU-17).
  * Les quatre états portent sur la liste des classes. La saisie reste après un refus.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -7,9 +8,13 @@ import { useTranslation } from 'react-i18next';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField, Typography } from '@mui/material';
 import { enseignantAPI } from '../../services/api';
 import { devoirsFichierAPI } from '../../services/devoirsFichier';
+import { espaceCoursAPI } from '../../services/espaceCours';
 import { useToast } from '../../contexts/ToastContext';
 import { EtatsDevoir } from './etats';
 import { appliquerErreur, etatListe, lireEcheance, REGLES_RETARD } from './phrases';
+import ChampsPoints from './ChampsPoints';
+import { pointsFermes } from './points';
+import { usePointsDevoir } from './usePointsDevoir';
 
 const cible = { minHeight: 44 };
 const cle = (c) => (c ? `${c.id_cours}:${c.id_groupe}` : '');
@@ -21,7 +26,7 @@ const dansUneSemaine = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const saisieVide = () => ({ titre: '', consignes: '', date: dansUneSemaine(), regle: 'accepter', fermeture: '', erreur: null });
+const saisieVide = () => ({ theme: '', titre: '', consignes: '', date: dansUneSemaine(), regle: 'accepter', fermeture: '', erreur: null });
 
 export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = null }) {
   const { t } = useTranslation();
@@ -33,6 +38,8 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
   const [saisie, setSaisie] = useState(saisieVide);
   const [champs, setChamps] = useState({});
   const [envoi, setEnvoi] = useState(false);
+  const [themes, setThemes] = useState({ classe: '', sections: [] });
+  const points = usePointsDevoir({ ouvert, idCours: classe?.id_cours, idGroupe: classe?.id_groupe });
 
   const charger = useCallback(() => {
     setEchec(false);
@@ -58,6 +65,21 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
     setClasse(liste.find((c) => cle(c) === voulue) ?? liste[0]);
   }, [classe, classes, filtre, preselection]);
 
+  // Les thèmes de la classe choisie sont ses sections. Illisibles : le devoir se donne quand même, sans thème.
+  useEffect(() => {
+    if (!ouvert || !classe) return undefined;
+    let actif = true;
+    espaceCoursAPI.lire(classe.id_cours, classe.id_groupe)
+      .then((espace) => actif && setThemes({ classe: cle(classe), sections: espace?.sections ?? [] }))
+      .catch(() => actif && setThemes({ classe: cle(classe), sections: [] }));
+    return () => {
+      actif = false;
+    };
+  }, [ouvert, classe]);
+  const sections = themes.classe === cle(classe) ? themes.sections : [];
+  // Un thème choisi pour une autre classe ne part pas avec le devoir
+  const theme = sections.find((s) => String(s.id_section) === saisie.theme) ?? null;
+
   const textes = { ...t('devoirsFichier.etats.formulaire', { returnObjects: true }), reessayer: t('devoirsFichier.reessayer') };
 
   const changer = (champ) => (e) => {
@@ -77,13 +99,17 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
         consignes: saisie.consignes.trim(),
         id_cours: classe.id_cours,
         id_groupe: classe.id_groupe,
+        ...(theme && { id_section: theme.id_section }),
+        ...(points.aEnvoyer.length > 0 && { points_a_verifier: points.aEnvoyer }),
         ...donnees,
       });
       toast.success(t('devoirsFichier.devoirDonne'));
       setSaisie(saisieVide());
+      points.vider();
       cree();
     } catch (e) {
-      setSaisie((s) => appliquerErreur(s, e?.status));
+      if (pointsFermes(e)) points.refuser();
+      else setSaisie((s) => appliquerErreur(s, e?.status));
     } finally {
       setEnvoi(false);
     }
@@ -107,6 +133,12 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
                 ))}
               </TextField>
             )}
+            {sections.length > 0 && (
+              <TextField select label={t('devoirsFichier.theme')} value={theme ? saisie.theme : ''} onChange={changer('theme')} helperText={t('devoirsFichier.themeAide')} InputLabelProps={{ shrink: true }} SelectProps={{ displayEmpty: true }}>
+                <MenuItem value="">{t('devoirsFichier.sansTheme')}</MenuItem>
+                {sections.map((s) => <MenuItem key={s.id_section} value={String(s.id_section)}>{s.titre}</MenuItem>)}
+              </TextField>
+            )}
             <TextField label={t('devoirsFichier.titreLabel')} value={saisie.titre} onChange={changer('titre')} error={Boolean(champs.titre)} helperText={champs.titre ? t(champs.titre) : undefined} inputProps={{ maxLength: 255 }} />
             <TextField label={t('devoirsFichier.consignesLabel')} value={saisie.consignes} onChange={changer('consignes')} multiline minRows={3} inputProps={{ maxLength: 5000 }} />
             <TextField type="datetime-local" label={t('devoirsFichier.dateLabel')} value={saisie.date} onChange={changer('date')} error={Boolean(champs.date)} helperText={champs.date ? t(champs.date) : undefined} InputLabelProps={{ shrink: true }} />
@@ -115,6 +147,15 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
             </TextField>
             {saisie.regle === 'delai' && (
               <TextField type="datetime-local" label={t('devoirsFichier.finDepots')} value={saisie.fermeture} onChange={changer('fermeture')} error={Boolean(champs.fermeture)} helperText={champs.fermeture ? t(champs.fermeture) : undefined} InputLabelProps={{ shrink: true }} />
+            )}
+            {points.visibles && (
+              <ChampsPoints
+                lignes={points.lignes}
+                aide={t(points.repris ? 'pointsAVerifier.repris' : 'pointsAVerifier.aide')}
+                fige={envoi}
+                refus={points.refus ? t('pointsAVerifier.refuses') : ''}
+                changer={points.changer}
+              />
             )}
             {saisie.erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${saisie.erreur}`)}</Typography>}
           </>

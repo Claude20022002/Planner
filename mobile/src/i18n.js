@@ -18,6 +18,8 @@ import { fr as questionsClasseFr, en as questionsClasseEn } from './enseignant/q
 import { fr as quizProfFr, en as quizProfEn } from './enseignant/quiz/textes.js';
 import { fr as formulairesProfFr, en as formulairesProfEn } from './enseignant/formulaires/textes.js';
 import { fr as projetsEnseignantFr, en as projetsEnseignantEn } from './enseignant/projets/textes.js';
+import { fr as stagesEncadresFr, en as stagesEncadresEn } from './enseignant/stages/textes.js';
+import { fr as monStageFr, en as monStageEn } from './stage/textes.js';
 
 /**
  * Traductions : espaces communs avec le web (status, board : shared/i18n) et espace « app »
@@ -51,6 +53,7 @@ const fr = {
       classes: { titre: 'Mes classes', aide: 'Vos classes, leurs supports, leurs annonces et leurs étudiants' },
       service: { titre: 'Mon service', aide: 'Services proposés, disponibilités, vœux et reports' },
       quiz: { titre: 'Quiz', aide: 'Écrire un quiz, seul ou avec l’IA, le donner à une classe et lire les résultats' },
+      stages: { titre: 'Stages encadrés', aide: 'Le suivi, les remises et les messages des étudiants que vous encadrez' },
     },
     absences: { semestreEnCours: 'Semestre en cours' },
     finance: {
@@ -323,6 +326,7 @@ const fr = {
       debut: 'Début',
       fin: 'Fin',
       enregistrementErreur: 'Votre stage n’a pas été enregistré. Réessayez.',
+      merci: 'Votre stage est enregistré.',
       tuteur: 'Tuteur',
       nom: 'Nom',
       fonction: 'Fonction',
@@ -394,6 +398,7 @@ const fr = {
       consentement: 'J’accepte de paraître dans l’annuaire des anciens.',
       enregistrer: 'Publier ma fiche',
       enregistrementErreur: 'Votre fiche n’a pas été publiée. Réessayez.',
+      merci: 'Votre fiche est publiée dans l’annuaire.',
       enregistrementHorsLigne: 'Votre fiche n’a pas été envoyée. Réessayez quand vous serez de nouveau en ligne.',
       filtres: 'Filtres',
       filtresActifs: 'Filtres actifs',
@@ -445,7 +450,6 @@ const fr = {
       groupe: 'Groupe',
       version: 'Version {{version}}',
       theme: 'Apparence',
-      mode: 'Mode d’affichage',
       modes: { automatique: 'Auto', clair: 'Clair', sombre: 'Sombre' },
     },
     espaces: {
@@ -691,6 +695,7 @@ const fr = {
       restant_other: 'Temps restant : {{count}} secondes',
       valider: 'Valider',
       envoyee: 'Réponse envoyée. Regardez l’écran de la classe.',
+      tempsEcoule: 'Temps écoulé. La correction arrive.',
       resultat: {
         juste: 'Bonne réponse',
         partiel: 'En partie juste',
@@ -776,9 +781,11 @@ const fr = {
       aCorriger_one: '{{count}} champ à corriger.',
       aCorriger_other: 'Corrigez les {{count}} champs indiqués.',
       choisirDate: 'Choisir une date',
+      choisir: 'Choisir',
+      liste: 'liste de choix',
     },
-    envoi: { enCours: 'Envoi en cours', progression: 'Envoi : {{pourcent}} %', arreter: 'Arrêter' },
-    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler', plus: 'Augmenter', moins: 'Diminuer' },
+    envoi: { enCours: 'Envoi en cours', progression: 'Envoi : {{pourcent}} %', verification: 'Fichier envoyé, vérification en cours.', arreter: 'Arrêter' },
+    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler', plus: 'Augmenter', moins: 'Diminuer', rester: 'Continuer', quitter: 'Quitter', saisiePerdue: 'Ce que vous avez saisi sera perdu.' },
     distanciel: 'Distanciel',
     salleAVenir: 'Salle à venir',
     aDistance: 'à distance',
@@ -811,6 +818,7 @@ const en = {
       classes: { titre: 'My classes', aide: 'Your classes, their materials, announcements and students' },
       service: { titre: 'My teaching', aide: 'Proposed assignments, availability, wishes and rescheduling' },
       quiz: { titre: 'Quizzes', aide: 'Write a quiz, on your own or with AI, give it to a class and read the results' },
+      stages: { titre: 'Supervised internships', aide: 'Follow-up, submissions and messages for the students you supervise' },
     },
     absences: { semestreEnCours: 'Current semester' },
     finance: {
@@ -1083,6 +1091,7 @@ const en = {
       debut: 'Start',
       fin: 'End',
       enregistrementErreur: 'Your internship was not saved. Try again.',
+      merci: 'Your internship is saved.',
       tuteur: 'Supervisor',
       nom: 'Name',
       fonction: 'Role',
@@ -1155,6 +1164,7 @@ const en = {
       consentement: 'I agree to appear in the alumni directory.',
       enregistrer: 'Publish my profile',
       enregistrementErreur: 'Your profile was not published. Try again.',
+      merci: 'Your profile is now in the directory.',
       enregistrementHorsLigne: 'Your profile wasn’t sent. Try again when you’re back online.',
       filtres: 'Filters',
       filtresActifs: 'Filters on',
@@ -1206,7 +1216,6 @@ const en = {
       groupe: 'Group',
       version: 'Version {{version}}',
       theme: 'Appearance',
-      mode: 'Display mode',
       modes: { automatique: 'Auto', clair: 'Light', sombre: 'Dark' },
     },
     espaces: {
@@ -1458,6 +1467,7 @@ const en = {
       restant_other: 'Time left: {{count}} seconds',
       valider: 'Submit',
       envoyee: 'Answer sent. Look at the class screen.',
+      tempsEcoule: 'Time’s up. The answer is coming.',
       resultat: {
         juste: 'Correct',
         partiel: 'Partly correct',
@@ -1543,9 +1553,11 @@ const en = {
       aCorriger_one: '{{count}} field to fix.',
       aCorriger_other: 'Correct the {{count}} fields marked below.',
       choisirDate: 'Choose a date',
+      choisir: 'Choose',
+      liste: 'list of choices',
     },
-    envoi: { enCours: 'Sending', progression: 'Sending: {{pourcent}}%', arreter: 'Stop' },
-    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel', plus: 'Increase', moins: 'Decrease' },
+    envoi: { enCours: 'Sending', progression: 'Sending: {{pourcent}}%', verification: 'File sent, being checked.', arreter: 'Stop' },
+    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel', plus: 'Increase', moins: 'Decrease', rester: 'Keep editing', quitter: 'Leave', saisiePerdue: 'What you entered will be lost.' },
     distanciel: 'Remote',
     salleAVenir: 'Room to come',
     aDistance: 'remote',
@@ -1560,7 +1572,7 @@ i18n.use(initReactI18next).init({
     fr: {
       translation: {
         ...fr,
-        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...remiseFr, ...projetsEnseignantFr },
+        app: { ...fr.app, ...accesFr, ...installationFr, ...refusFr, ...justificatifsFr, ...applicationsFr, ...projetsFr, ...classesFr, ...directFr, ...quizProfFr, ...formulairesProfFr, ...questionsClasseFr, ...devoirsEnseignantFr, ...remiseFr, ...projetsEnseignantFr, ...stagesEncadresFr, ...monStageFr },
         simulations: {
           ...simulationsFr,
           retour: 'Revenir aux jeux',
@@ -1576,7 +1588,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         ...en,
-        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...remiseEn, ...projetsEnseignantEn },
+        app: { ...en.app, ...accesEn, ...installationEn, ...refusEn, ...justificatifsEn, ...applicationsEn, ...projetsEn, ...classesEn, ...directEn, ...quizProfEn, ...formulairesProfEn, ...questionsClasseEn, ...devoirsEnseignantEn, ...remiseEn, ...projetsEnseignantEn, ...stagesEncadresEn, ...monStageEn },
         simulations: {
           ...simulationsEn,
           retour: 'Back to games',

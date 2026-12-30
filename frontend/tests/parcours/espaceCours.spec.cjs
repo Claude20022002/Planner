@@ -1,7 +1,8 @@
 /**
  * Parcours « espace de cours » (docs/archives/plans/espace-de-cours.md, lots E-3 et E-5) : l'enseignante
  * ouvre sa classe depuis Mes classes, dépose un fichier et ajoute un lien, en masque un ; un
- * étudiant de la classe retrouve le cours dans « Mes cours » et n'y voit que ce qui est publié.
+ * étudiant de la classe retrouve le cours dans « Mes cours » et n'y voit que ce qui est publié, dans le
+ * Flux et dans « Travaux et devoirs » (COU-16) ; l'onglet reste dans l'adresse.
  * La Bibliothèque est la fausse de fausseBibliotheque.mjs. PARCOURS_CAPTURES=<dossier> enregistre
  * des captures des écrans, pour la relecture visuelle.
  * UIX-03, vague 2 (page 2) : « Mes cours », côté étudiant, passe l'audit axe-core une fois chargée.
@@ -67,6 +68,43 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await prof.getByRole("button", { name: "Créer" }).click();
   await expect(prof.getByRole("heading", { name: "Semaine 2" })).toBeVisible();
 
+  // Nature et objectif d'une section (MOB-24) : écrits dans la même fenêtre que le titre, relus après rechargement
+  await prof.getByRole("button", { name: "Actions pour la section Général" }).click();
+  await prof.getByRole("menuitem", { name: "Modifier" }).click();
+  await expect(prof.getByRole("dialog").getByRole("textbox", { name: "Titre" })).toHaveValue("Général");
+  await prof.getByRole("combobox", { name: "Nature (facultative)" }).click();
+  await prof.getByRole("option", { name: "Travaux pratiques" }).click();
+  await prof.getByRole("textbox", { name: "Objectif (facultatif)" }).fill("Reconnaître les obligations de la directive.");
+  await verifierAxe(prof);
+  await prof.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(prof.getByRole("dialog")).toHaveCount(0);
+  await prof.reload();
+  await expect(prof.getByText("Reconnaître les obligations de la directive.")).toBeVisible({ timeout: 20_000 });
+  await expect(prof.getByText("Travaux pratiques", { exact: true })).toBeVisible();
+
+  // Copie des sections (MOB-24) : absente sans autre groupe ; avec un groupe que le prof ne gère pas, le refus du serveur se lit et le choix reste
+  await expect(prof.getByRole("button", { name: "Copier vers d’autres groupes" })).toHaveCount(0);
+  const [, idCours] = new URL(prof.url()).pathname.match(/mes-classes\/(\d+)\/(\d+)/);
+  await prof.route("**/api/enseignants/mes-classes", async (route) => {
+    const reponse = await route.fetch();
+    await route.fulfill({ response: reponse, json: [...(await reponse.json()), { id_cours: Number(idCours), id_groupe: 99999999, nom_groupe: "Groupe voisin" }] });
+  });
+  await prof.reload();
+  await prof.getByRole("button", { name: "Copier vers d’autres groupes" }).click();
+  const copie = prof.getByRole("dialog");
+  await expect(copie.getByRole("button", { name: "Copier les sections" })).toBeDisabled();
+  await copie.getByRole("checkbox", { name: "Groupe voisin" }).press("Space");
+  await verifierAxe(prof);
+  await copie.getByRole("button", { name: "Copier les sections" }).click();
+  await expect(copie.getByText("Classe introuvable")).toBeVisible();
+  await expect(copie.getByRole("checkbox", { name: "Groupe voisin" })).toBeChecked();
+  await prof.route("**/sections/copie", (route) => route.fulfill({ json: { creees: 2, completees: 0, laissees: 1, groupes: [] } }));
+  await copie.getByRole("button", { name: "Copier les sections" }).click();
+  await expect(prof.getByText("Copie terminée. Sections créées : 2. Sections complétées : 0. Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : 1.")).toBeVisible();
+  await expect(copie).toHaveCount(0);
+  await prof.unroute("**/sections/copie");
+  await prof.unroute("**/api/enseignants/mes-classes");
+
   // Un document de la Bibliothèque épinglé dans « Général », sans copie (lot E-9)
   await prof.getByRole("button", { name: "Depuis la Bibliothèque" }).first().click();
   await prof.getByRole("textbox", { name: "Rechercher un document" }).fill("OSI");
@@ -84,16 +122,41 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   const etu = await browser.newPage();
   await seConnecter(etu, { email: etudiants[0].email, motDePasse, role: "etudiant" });
   await etu.goto("/mes-cours");
-  await expect(etu.getByRole("button", { name: new RegExp(seance.cours) })).toBeVisible();
+  await expect(etu.getByRole("link", { name: new RegExp(seance.cours) })).toBeVisible();
   await expect(etu.locator("main .MuiSkeleton-root")).toHaveCount(0);
   await verifierAxe(etu);
-  await etu.getByRole("button", { name: new RegExp(seance.cours) }).click();
-  await expect(etu.getByText("Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
+  await etu.getByRole("link", { name: new RegExp(seance.cours) }).click();
+  await expect(etu.getByRole("tab", { name: "Flux", selected: true })).toBeVisible({ timeout: 20_000 });
+  await expect(etu.getByText("Support : Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByText("Le modèle OSI")).toBeVisible();
   await expect(etu.getByText("La directive NIS 2")).toHaveCount(0);
   await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
   await expect(etu.getByRole("button", { name: /Actions pour/ })).toHaveCount(0);
   await capturer(etu, "espace-etudiant");
+  await verifierAxe(etu);
+
+  // « Travaux et devoirs » : les sections du prof ; l'onglet survit au rechargement, au clavier aussi
+  await etu.getByRole("tab", { name: "Flux" }).focus();
+  await etu.keyboard.press("ArrowRight");
+  await etu.keyboard.press("Enter");
+  await expect(etu).toHaveURL(/[?]onglet=travaux$/);
+  await etu.reload();
+  await expect(etu.getByRole("tab", { name: "Travaux et devoirs", selected: true })).toBeVisible({ timeout: 20_000 });
+  await expect(etu.getByRole("heading", { name: "Général" })).toBeVisible();
+  await expect(etu.getByText("Reconnaître les obligations de la directive.")).toBeVisible();
+  await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
+  await verifierAxe(etu);
+  await capturer(etu, "espace-etudiant-travaux");
+
+  // 320 px : rien ne déborde, dans aucun des deux onglets (WCAG 1.4.10)
+  const taille = etu.viewportSize();
+  await etu.setViewportSize({ width: 320, height: 640 });
+  for (const onglet of ["Travaux et devoirs", "Flux"]) {
+    await etu.getByRole("tab", { name: onglet }).click();
+    await expect(etu.getByText("Chapitre 1 Introduction")).toBeVisible();
+    expect(await etu.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), onglet).toBe(true);
+  }
+  await etu.setViewportSize(taille);
 
   // Dates d'ouverture (lot EC-1) : le modèle OSI est programmé pour demain ; l'enseignante le voit
   // marqué « Ouvre le … », l'étudiant ne le voit plus jusqu'à ce que la date soit retirée

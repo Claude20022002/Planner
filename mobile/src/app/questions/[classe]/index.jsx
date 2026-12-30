@@ -11,12 +11,15 @@ import { localeEcran, maintenantEcole } from '../../../../../shared/dates.js';
 import { chargerFilsQuestions } from '../../../api/donnees';
 import { ecrireCache, lireCache } from '../../../cache';
 import Ecran, { Message } from '../../../board/Ecran';
+import ListeChoix from '../../../formulaire/ListeChoix';
 import { cleCacheFils, cleErreur, filtreServeur, FILTRES, fusionnerFils, idValide, lireClasse, libelleAuteur, libelleEtat, relirePremierePage, remplir } from '../../../questions/logique';
 import { textesQuestions } from '../../../questions/textes';
 import { lineColor, useTheme } from '../../../theme';
 import Appui from '../../../ui/Appui';
 import BoutonEntete from '../../../ui/BoutonEntete';
+import EnvoiReussi from '../../../ui/EnvoiReussi';
 import Icone from '../../../ui/Icone';
+import { useMessageLaisse } from '../../../ui/messageLaisse';
 import { SqueletteListe } from '../../../ui/Squelette';
 import { couleursRoue } from '../../../ui/rafraichir';
 import { heure } from '../../../quand';
@@ -42,6 +45,7 @@ function CarteFil({ fil, tx, langue, onPress }) {
 
 export default function QuestionsDeLaClasse() {
   const router = useRouter();
+  const message = useMessageLaisse('questions');
   const { i18n } = useTranslation();
   const { couleurs } = useTheme();
   const margeBas = useSafeAreaInsets().bottom;
@@ -128,6 +132,7 @@ export default function QuestionsDeLaClasse() {
   }, [charger]));
 
   const changerFiltre = (f) => {
+    if (f === filtre) return; // la liste affichée est déjà la bonne
     setFiltre(f);
     setListe((e) => ({ ...e, fils: null, idsPremiere: null, curseur: null, misAJour: null, chargement: true, rafraichit: false, erreur: false, horsLigne: false, cle: null }));
   };
@@ -147,6 +152,7 @@ export default function QuestionsDeLaClasse() {
         contentContainerStyle={{ paddingBottom: margeBas + 128, paddingHorizontal: 16, paddingTop: 12, gap: 12 }}
         refreshControl={<RefreshControl refreshing={liste.rafraichit} onRefresh={() => charger(null, { silencieux: true, tirer: true })} {...couleursRoue(couleurs)} />}
       >
+        <EnvoiReussi>{message}</EnvoiReussi>
         {ligne ? (
           <View className="flex-row items-center gap-2">
             <View className="w-3 h-3 rounded-commande" style={{ backgroundColor: lineColor(ligne) }} />
@@ -155,22 +161,7 @@ export default function QuestionsDeLaClasse() {
         ) : null}
         <Text className="text-lettre-attenuee font-texte text-sm">{tx.confidentialite}</Text>
 
-        <View className="flex-row flex-wrap gap-2" accessibilityRole="tablist">
-          {FILTRES.map((f) => {
-            const actif = filtre === f;
-            return (
-              <Appui
-                key={f}
-                onPress={() => changerFiltre(f)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: actif }}
-                className={`min-h-[44px] justify-center rounded-pilule px-4 border ${actif ? 'bg-accent border-accent' : 'border-bord'}`}
-              >
-                <Text className={`font-demi text-sm ${actif ? 'text-sur-accent' : 'text-lettre'}`}>{tx.filtres[f]}</Text>
-              </Appui>
-            );
-          })}
-        </View>
+        <ListeChoix libelle={tx.afficher} options={FILTRES.map((f) => ({ id: f, nom: tx.filtres[f] }))} valeur={filtre} onChoisir={changerFiltre} />
 
         {horsLigne && fils ? (
           <Message discret>{misAJour ? remplir(tx.liste.horsLigne, { heure: heureCourte(misAJour, i18n.language) }) : tx.liste.horsLigneVide}</Message>

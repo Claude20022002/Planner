@@ -9,6 +9,8 @@ import EcranResultat from '../src/app/etudes/resultat';
 import EcranAbsences from '../src/app/etudes/absences';
 import { cheminEpreuves, cheminPublications, formaterMoyenne, ordonnerEpreuves, vueDetail } from '../src/etudes/resultatsApi';
 
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 jest.setTimeout(20000);

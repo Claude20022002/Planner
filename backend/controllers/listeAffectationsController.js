@@ -4,6 +4,7 @@ import { Affectation, Cours, Groupe, Salle, Creneau, Users } from "../models/ind
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 // 🔍 Récupérer toutes les affectations (avec pagination)
 export const getAllAffectations = asyncHandler(async (req, res) => {
@@ -55,14 +56,14 @@ export const getAllAffectations = asyncHandler(async (req, res) => {
                 {
                     model: Users,
                     as: "enseignant",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
                 { model: Salle, as: "salle" },
                 { model: Creneau, as: "creneau" },
                 {
                     model: Users,
                     as: "admin_createur",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
             ],
             order: ordre,

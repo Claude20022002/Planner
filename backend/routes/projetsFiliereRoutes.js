@@ -58,10 +58,16 @@ const parametrePage = (valeur, defaut, max) => {
     return Number(valeur);
 };
 
+const parametreCours = (valeur) => {
+    if (valeur === undefined) return null;
+    if (typeof valeur !== "string" || !/^\d+$/.test(valeur) || !estIdentifiant(Number(valeur))) throw invalide("Le cours demandé est invalide.");
+    return Number(valeur);
+};
+
 router.get("/", routePrivee(async (req, res) => {
     const page = parametrePage(req.query.page, 1, 2147483647);
     const limite = parametrePage(req.query.limite, 20, 100);
-    res.json(await listerProjets(req.user, { page, limite }));
+    res.json(await listerProjets(req.user, { page, limite, cours: parametreCours(req.query.cours) }));
 }));
 
 router.get("/:id", routePrivee(async (req, res) => {

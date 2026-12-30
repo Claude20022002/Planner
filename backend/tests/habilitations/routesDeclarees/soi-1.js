@@ -48,12 +48,12 @@ export const SOI_1 = [
             "GET /api/calendrier/annees", // R36
             "GET /api/evenements", // R161
             "GET /api/evenements/:id", // R162
-            "GET /api/emplois-du-temps/salle/:id", // R104
+            "GET /api/emplois-du-temps/salle/:id", // R104 (un étudiant : horaires occupés seulement)
         ],
     },
     {
         categorie: "soi",
-        raison: "contrôle dans le contrôleur : l'enseignant de la séance, l'étudiant du groupe, l'administration (rôle de compatibilité)",
+        raison: "contrôle dans le contrôleur : l'enseignant de la séance, l'administration (rôle de compatibilité) ; un étudiant reçoit 404",
         routes: [
             "GET /api/affectations/:id", // R6
         ],

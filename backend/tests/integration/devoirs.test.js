@@ -202,7 +202,7 @@ describe("Faire le devoir", () => {
         expect(await Devoir.count()).toBe(1);
     });
 
-    test("suppression réservée aux enseignants du module", async () => {
+    test("suppression : jamais un enseignant étranger au devoir, toujours son auteur", async () => {
         // ADM-01 : hors de ses devoirs, la réponse est 404, comme un devoir qui n'existe pas
         expect((await (await loginAs(autreEnseignant)).send("delete", `/api/devoirs/${idDevoir}`)).status).toBe(404);
         expect((await (await loginAs(enseignant)).send("delete", `/api/devoirs/${idDevoir}`)).body).toEqual({ supprime: true });

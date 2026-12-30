@@ -133,7 +133,7 @@ describe("devoir fichier", () => {
         expect(lien.body.taille).toBe(PDF.length);
         expect(lien.body.url).toContain("/devoirs/");
         expect((await (await loginAs(etranger)).get(`/api/devoirs/${idDevoir}/enonce`)).status).toBe(404);
-        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/enonce`)).status).toBe(403);
+        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/enonce`)).status).toBe(404);
         expect((await (await loginAs(etudiant)).get(`/api/devoirs/${idDevoir}/enonce`)).status).toBe(200);
     });
 
@@ -149,7 +149,7 @@ describe("devoir fichier", () => {
         expect(sienne.body.taille).toBe(PDF.length);
         const pourLeProf = await (await loginAs(enseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`);
         expect(pourLeProf.status).toBe(200);
-        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`)).status).toBe(403);
+        expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`)).status).toBe(404);
     });
 
     test("remplacer tant que ce n'est pas noté ; après la note, 409", async () => {

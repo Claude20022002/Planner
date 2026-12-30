@@ -112,6 +112,7 @@ describe('écran Questions de la classe', () => {
     liste = { fils: [], curseur: null };
     const rendu = await ouvrir(QuestionsClasse, { classe: '3-10' });
     expect(texteEcrit(rendu)).toContain(TX.vide);
+    await toucher(rendu, 'Afficher, liste de choix, Toutes');
     await toucher(rendu, 'Sans réponse');
     expect(client.planner).toHaveBeenCalledWith(`${BASE}/fils?filtre=sans_reponse`);
     expect(texteEcrit(rendu)).toContain(TX.videFiltre);

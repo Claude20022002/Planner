@@ -89,6 +89,7 @@ export default {
     actif: 'Lien actif',
     inactif: 'Aucun lien actif',
     renouvelerAide: 'Renouveler périme immédiatement l’ancien lien.',
+    coupe: 'Le référent a changé : l’ancien lien ne marche plus. Créez un nouveau lien et envoyez-le au tuteur.',
   },
 
   publique: {
@@ -117,6 +118,10 @@ export default {
     REFERENT_INVALIDE: 'Le référent indiqué doit être un enseignant.',
     JALON_INVALIDE: 'Ce jalon n’existe pas : démarrage, mi-parcours ou bilan.',
     JETON_INVALIDE: 'Ce lien de suivi n’est plus valable.',
+    PRESENCE_HORS_SEMAINE: 'Cette page sert à déclarer la semaine en cours. Pour un jour plus ancien, contactez l’école.',
+    PRESENCE_A_VENIR: 'Une demi-journée à venir ne se déclare pas encore.',
+    PRESENCE_NOTEE_PAR_ECOLE: 'L’école a déjà noté cette demi-journée. Pour la corriger, contactez-la.',
+    PRESENCE_RETIREE: 'Cette demi-journée vient d’être retirée. Déclarez-la de nouveau.',
     defaut: 'L’opération n’a pas abouti.',
   },
 };

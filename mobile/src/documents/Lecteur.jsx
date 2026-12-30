@@ -186,6 +186,7 @@ export default function Lecteur({ fichier, mime, lecture, surErreur }) {
           onShouldStartLoadWithRequest={({ url }) => navigationInterne(url, fichier.uri, false)}
           onMessage={message}
           style={fond}
+          nestedScrollEnabled // Android : la copie d'un étudiant se lit dans une page qui défile
           setBuiltInZoomControls
           setDisplayZoomControls={false}
         />

@@ -1,12 +1,14 @@
 // Rôle : formulaire d'une annonce au groupe (MOB-16, lot 2), commun à l'onglet Annonces et à l'avis de retard : public confirmé avant l'envoi, champs requis, refus et réponse perdue sans perdre la saisie.
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { chargerAnnoncesClasse, ecrireAnnonceClasse, joindrePieceAnnonce, phrasePlafond } from './annonces';
 import { retrouverPublication } from './cibles';
 import { choisirPieceAnnonce } from './choix';
+import { useCopieTemporaire } from '../fichiers/copies';
 import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
+import Interrupteur from '../formulaire/Interrupteur';
 import Appui from '../ui/Appui';
 import ErreurAction from '../ui/ErreurAction';
 import { annoncer } from '../ui/annoncer';
@@ -26,6 +28,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
   const [corps, setCorps] = useState(corpsInitial);
   const [courriel, setCourriel] = useState(false);
   const [piece, setPiece] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(piece?.uri);
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
@@ -101,10 +104,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       />
       {options ? (
         <>
-          <View className="min-h-12 flex-row items-center justify-between">
-            <Text className="font-texte text-base text-lettre">{t('app.classes.courriel')}</Text>
-            <Switch value={courriel} onValueChange={setCourriel} accessibilityLabel={t('app.classes.courriel')} />
-          </View>
+          <Interrupteur libelle={t('app.classes.courriel')} valeur={courriel} onChanger={setCourriel} />
           <Appui onPress={async () => setPiece(await choisirPieceAnnonce())} accessibilityRole="button" accessibilityLabel={t('app.classes.piece')} className="min-h-12 justify-center">
             <Text className="font-texte text-base text-lettre">{piece?.nom || t('app.classes.piece')}</Text>
           </Appui>
@@ -112,7 +112,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       ) : null}
       {nomGroupe ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.classes.publicAnnonce', { groupe: nomGroupe })}</Text> : null}
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
-      <BoutonEnvoi titre={t('app.classes.publierAnnonce')} onPress={publier} envoi={envoi} />
+      <BoutonEnvoi titre={t('app.classes.publierAnnonce')} onPress={() => pendantEnvoi(publier)} envoi={envoi} />
     </View>
   );
 }

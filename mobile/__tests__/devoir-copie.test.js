@@ -91,6 +91,7 @@ describe('copie en fichier (G5-11)', () => {
   const partir = async () => {
     const rendu = await monter(Ecran);
     await act(async () => { bouton(rendu, 'Rendre ma copie').props.onPress(); });
+    await act(async () => { bouton(rendu, 'Choisir un fichier').props.onPress(); });
     return rendu;
   };
 
@@ -107,8 +108,10 @@ describe('copie en fichier (G5-11)', () => {
     expect(bouton(rendu, 'Arrêter')).toBeDefined();
     act(() => envoi.surProgression(100));
     expect(bouton(rendu, 'Arrêter')).toBeUndefined();
+    expect(texteEcrit(rendu)).not.toContain('Votre copie est arrivée.');
     await act(async () => envoi.resoudre({ ok: true }));
     expect(barre(rendu)).toBeUndefined();
+    expect(texteEcrit(rendu)).toContain('Votre copie est arrivée.');
     expect(mockPlanner).toHaveBeenCalledTimes(2);
   });
 
@@ -118,6 +121,7 @@ describe('copie en fichier (G5-11)', () => {
     await act(async () => bouton(rendu, 'Arrêter').props.onPress());
     expect(envoi.signal.aborted).toBe(true);
     expect(texteEcrit(rendu)).toContain('Envoi arrêté.');
+    expect(texteEcrit(rendu)).not.toContain('Votre copie est arrivée.');
     expect(mockPlanner).toHaveBeenCalledTimes(2);
     await act(async () => { bouton(rendu, 'Renvoyer « fictif.pdf »').props.onPress(); });
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(2);

@@ -393,6 +393,7 @@ const fr = {
       groupsOk_other: '{{count}} promotions en place',
       services: 'Enseignements avec un principal accepté : {{assigned}} sur {{total}} · à accepter : {{pending}}',
       availabilityMissing: 'Sans disponibilité : {{names}}',
+      availabilityShort: 'Pas assez de dates pour donner toutes les heures : {{names}}',
       availabilityOk_one: '{{count}} vacataire, qui a déclaré ses disponibilités',
       availabilityOk_other: '{{count}} vacataires, tous ont déclaré leurs disponibilités',
       generation: 'Enseignements planifiés : {{planned}} · séances : {{sessions}}',
@@ -557,8 +558,8 @@ const fr = {
       ouvrir: 'Ouvrir {{classe}}',
       appelOuvertCarte: 'Appel du jour encore ouvert',
       appelLeJour: 'Appel le jour de la séance',
-      rappelFaire: '{{classe}} se termine à {{fin}} et l’appel n’a pas été fait.',
-      rappelTerminer: '{{classe}} se termine à {{fin}} : l’appel est encore ouvert. Terminez-le pour enregistrer les présences.',
+      rappelFaire: '{{classe}} se termine à {{fin}}. Vous pouvez encore faire l’appel.',
+      rappelTerminer: '{{classe}} se termine à {{fin}}. Vous pouvez encore terminer l’appel pour enregistrer les présences.',
     },
   },
   // « Mon service » de l'enseignant : trois onglets (lot E-8)
@@ -579,9 +580,6 @@ const fr = {
       lienExpire: 'Ce lien a expiré. Cliquez de nouveau sur le document pour l’ouvrir.',
     },
     mesCours: 'Mes cours',
-    mesCoursAide: 'Les supports que vos enseignants partagent avec vos classes.',
-    aucunCours: 'Aucun support pour l’instant',
-    aucunCoursAide: 'Vos enseignants n’ont encore rien partagé avec vos classes. Les documents de toute l’école sont dans la Bibliothèque.',
     introuvable: 'Cette classe n’existe pas ou ne fait pas partie des vôtres.',
     general: 'Général',
     videEnseignant: 'Aucun support dans cette classe',
@@ -589,6 +587,17 @@ const fr = {
     videEtudiant: 'Votre enseignant n’a encore rien partagé ici.',
     commencer: 'Ajouter des supports',
     nouvelleSection: 'Nouvelle section',
+    copie: {
+      titre: 'Copier vers d’autres groupes',
+      aide: 'Planner copie le titre, la nature, l’objectif, les dates et l’état masqué de toutes vos sections, sans les supports ni les devoirs. Si une section du même titre existe déjà, il remplit seulement sa nature et son objectif, s’ils sont vides.',
+      groupes: 'Groupes de ce module',
+      copier: 'Copier les sections',
+      enCours: 'Copie en cours…',
+      faite: 'Copie terminée. Sections créées : {{creees}}. Sections complétées : {{completees}}.',
+      laissees: 'Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : {{laissees}}.',
+      rien: 'Rien à copier. Ces groupes ont déjà toutes vos sections.',
+      nonConfirmee: 'La copie n’a pas été confirmée. Réessayez. Aucune section ne sera en double.',
+    },
     creer: 'Créer',
     ajouter: 'Ajouter',
     titre: 'Titre',
@@ -607,7 +616,12 @@ const fr = {
     epingler: 'Ajouter',
     epinglerDocument: 'Ajouter {{titre}} à la section',
     renommer: 'Renommer',
-    renommerSection: 'Renommer la section',
+    modifier: 'Modifier',
+    modifierSection: 'Modifier la section',
+    nature: 'Nature (facultative)',
+    natureAucune: 'Aucune',
+    objectif: 'Objectif (facultatif)',
+    objectifAide: 'Une phrase, que vos étudiants lisent même si la section n’a pas encore de support.',
     masquer: 'Masquer aux étudiants',
     afficher: 'Montrer aux étudiants',
     masquerSection: 'Masquer la section',
@@ -1041,7 +1055,7 @@ const fr = {
         "etapes": [
           "Dans « Mes classes », ouvrez la carte de la classe : l’onglet « Supports » s’affiche.",
           "Glissez vos fichiers dans la zone de dépôt, ou cliquez sur « Ajouter un lien ». Un document déjà dans la Bibliothèque : « Depuis la Bibliothèque », sans le copier.",
-          "Rangez-les en sections. Le menu d’un support permet de le masquer aux étudiants, de choisir ses dates d’ouverture et de fermeture (il n’apparaît chez eux qu’entre ces deux jours), ou de le publier dans la Bibliothèque pour toute l’école."
+          "Rangez-les en sections. Le menu d’une section permet d’écrire sa nature (CM, TD, TP ou projet) et son objectif, que vos étudiants lisent. Le menu d’un support permet de le masquer aux étudiants, de choisir ses dates d’ouverture et de fermeture (il n’apparaît chez eux qu’entre ces deux jours), ou de le publier dans la Bibliothèque pour toute l’école."
         ],
         "note": "Seuls les étudiants de cette classe voient ses supports. Un fichier fait 20 Mo au plus."
       },
@@ -1122,12 +1136,20 @@ const fr = {
           "La correction d’un devoir est visible après la date limite."
         ]
       },
+      "etuAFaire": {
+        "titre": "Voir et rendre mes devoirs",
+        "etapes": [
+          "Ouvrez « Mes cours », puis « À faire » : les devoirs de tous vos cours y sont, en retard, à rendre et rendus.",
+          "Ouvrez un devoir pour lire les consignes et déposer votre copie.",
+          "La note et le commentaire de votre enseignant s’affichent au même endroit."
+        ]
+      },
       "etuCours": {
         "titre": "Retrouver les supports de mes cours",
         "etapes": [
-          "Ouvrez « Mes cours » : une carte par module que vous suivez.",
-          "Ouvrez un module : ses supports sont rangés en sections, et un document s’ouvre dans un nouvel onglet.",
-          "Sur le téléphone, ils sont en tête de l’onglet « Bibliothèque » de l’application."
+          "Ouvrez « Mes cours » : une ligne par cours que vous suivez.",
+          "Ouvrez un cours : « Flux » montre les dernières publications, « Travaux et devoirs » range les supports et les devoirs par section.",
+          "Touchez un document pour le télécharger ; un lien s’ouvre dans un nouvel onglet."
         ],
         "note": "Vous ne voyez que ce que vos enseignants ont partagé avec vos classes. Les documents de toute l’école sont dans la Bibliothèque."
       },

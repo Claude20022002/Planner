@@ -7,14 +7,20 @@ import { chargerEspace, creerSection, publierSupport, TITRES_SECTIONS } from './
 import { choisirFichierSupport } from './choix';
 import { cleRefusDepot, deposerFichier, deposerLien, reponsePerdue } from './depot';
 import { cleRecu, idsSupports, supportArrive, titreAttendu, titreSection } from '../enseignant/supports/recu';
+import CopieSections from '../enseignant/supports/CopieSections';
+import FeuilleSection from '../enseignant/supports/FeuilleSection';
 import FormulaireSupport from '../enseignant/supports/FormulaireSupport';
 import ListeSupports from '../enseignant/supports/ListeSupports';
-import { annoncer } from '../ui/annoncer';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import Appui from '../ui/Appui';
+import EnvoiReussi from '../ui/EnvoiReussi';
 import EtatLecture from '../ui/EtatLecture';
+import ProgressionEnvoi from '../ui/ProgressionEnvoi';
+import { useCopieTemporaire } from '../fichiers/copies';
 
 const DELAI_ARRETER_MS = 10_000;
+/** Un fichier fait filer la barre avant la coche ; un lien n'a que la coche */
+const SANS_RECU = { fichier: '', lien: '' };
 
 /** Un seul bouton d'ajout à la fois : créer les sections, puis « Ajouter », qui laisse sa place au choix et au formulaire. */
 export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, lecture, onReessayer }) {
@@ -25,11 +31,14 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   const [lienTitre, setLienTitre] = useState('');
   const [lienUrl, setLienUrl] = useState('');
   const [fichier, setFichier] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(fichier?.uri);
   const [pourcent, setPourcent] = useState(null);
   const [peutArreter, setPeutArreter] = useState(false);
   const [refus, setRefus] = useState('');
   const [idBrouillon, setIdBrouillon] = useState(null);
-  const [recu, setRecu] = useState('');
+  const [recu, setRecu] = useState(SANS_RECU);
+  // La section ouverte dans sa feuille : { section }, ou { section: null } pour une nouvelle ; null : feuille fermée
+  const [edition, setEdition] = useState(null);
   const controle = useRef(null);
 
   const sections = espace?.sections ?? [];
@@ -52,9 +61,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   };
 
   const reussi = (nomSection) => {
-    const phrase = t(cleRecu(publier), { section: nomSection });
-    setRecu(phrase);
-    annoncer(phrase);
+    setRecu({ ...SANS_RECU, [choix]: t(cleRecu(publier), { section: nomSection }) });
     setChoix(null);
     setFichier(null);
     onReessayer?.();
@@ -80,7 +87,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   const lancerDepot = async () => {
     if (!section) return;
     setRefus('');
-    setRecu('');
+    setRecu(SANS_RECU);
     setIdBrouillon(null);
     const nomSection = titreSection(espace, section);
     const attendu = { idSection: section, avant: idsSupports(espace), titre: titreAttendu({ mode: choix, titreLien: lienTitre, nomFichier: fichier?.nom }) };
@@ -137,7 +144,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           <BoutonEnvoi titre={t('app.classes.creerSections')} onPress={creerTrois} />
         </View>
       ) : null}
-      {sections.length && !choix ? <Appui onPress={() => { setRecu(''); setChoix('menu'); }} accessibilityRole="button" accessibilityLabel={t('app.classes.ajouter')} className="mx-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
+      {sections.length && !choix ? <Appui onPress={() => { setRecu(SANS_RECU); setChoix('menu'); }} accessibilityRole="button" accessibilityLabel={t('app.classes.ajouter')} className="mx-4 min-h-12 items-center justify-center rounded-petit bg-accent px-4">
         <Text className="font-demi text-base text-sur-accent">{t('app.classes.ajouter')}</Text>
       </Appui> : null}
       {choix === 'menu' ? (
@@ -145,6 +152,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           {[
             ['fichier', t('app.classes.fichier'), async () => { const choisi = await choisirFichierSupport(); if (choisi) { setFichier(choisi); setChoix('fichier'); } }],
             ['lien', t('app.classes.lien'), () => setChoix('lien')],
+            ['section', t('app.classes.section'), () => { setChoix(null); setEdition({ section: null }); }],
           ].map(([cle, libelle, action]) => (
             <Appui key={cle} onPress={action} accessibilityRole="button" accessibilityLabel={libelle} className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
               <Text className="font-demi text-base text-lettre">{libelle}</Text>
@@ -152,7 +160,6 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           ))}
         </View>
       ) : null}
-      {recu ? <Text className="px-4 font-demi text-base text-lettre" accessibilityLiveRegion="polite">{recu}</Text> : null}
       {refus ? (
         <View className="gap-2 px-4">
           <Text className="font-texte text-sm text-lettre">{refus}</Text>
@@ -174,17 +181,22 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           onSection={setSection}
           publier={publier}
           onPublier={setPublier}
-          pourcent={pourcent}
-          onArreter={peutArreter ? () => controle.current?.abort() : undefined}
-          onEnvoyer={lancerDepot}
+          onEnvoyer={() => pendantEnvoi(lancerDepot)}
         />
       ) : null}
+      {/* Hors du formulaire, qui se ferme à la réussite : la même barre va jusqu'à la coche */}
+      {choix === 'fichier' || recu.fichier || recu.lien ? <View className="px-4">
+        <ProgressionEnvoi pourcent={choix === 'fichier' ? pourcent : null} onArreter={peutArreter ? () => controle.current?.abort() : undefined} recu={recu.fichier} />
+        <EnvoiReussi>{recu.lien}</EnvoiReussi>
+      </View> : null}
       {choix && pourcent === null ? (
         <Appui onPress={() => { setChoix(null); setFichier(null); setRefus(''); }} accessibilityRole="button" accessibilityLabel={t('app.commun.annuler')} className="mx-4 min-h-12 items-center justify-center">
           <Text className="font-demi text-sm text-lettre-attenuee">{t('app.commun.annuler')}</Text>
         </Appui>
       ) : null}
-      <ListeSupports espace={espace} />
+      <ListeSupports espace={espace} onModifierSection={(s) => setEdition({ section: s })} />
+      {sections.length ? <CopieSections idCours={idCours} idGroupe={idGroupe} /> : null}
+      {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} relire={onReessayer} fermer={() => setEdition(null)} /> : null}
     </View>
   );
 }

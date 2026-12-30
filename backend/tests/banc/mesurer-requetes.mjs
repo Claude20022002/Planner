@@ -87,7 +87,8 @@ const ROUTES = [
     ["admin", `/api/suivi/modules?id_periode=${periode.id_periode}`, 7],
     ["admin", `/api/suivi/enseignants?mois=${mois}`, 4],
     // 12 depuis M-4 (PR #71) : une lecture des mois publiés (EnvoisEdt), une seule quel que soit le nombre de filières
-    ["admin", `/api/preparation?id_periode=${periode.id_periode}`, 12],
+    // 13 depuis la règle des vacataires (28 déc.) : une lecture de la grille horaire, une seule quel que soit le nombre de filières
+    ["admin", `/api/preparation?id_periode=${periode.id_periode}`, 13],
     ["admin", `/api/enseignements?id_periode=${periode.id_periode}`, 3],
     ["planificateur", `/api/studio-planification/indicateurs?debut=${debut}&fin=${finMois}&portee=groupe:${groupe.id_groupe}`, 5],
     ["admin", "/api/annonces/envoyees", 2],
@@ -106,7 +107,7 @@ const ROUTES = [
     ["enseignant", "/api/quiz/parties/en-cours", 2],
     ["etudiant", "/api/auth/me", 6], // + appartenances et année courante (filière du profil, 13 déc.)
     ["etudiant", `/api/emplois-du-temps/moi?du=${debut}&au=${finMois}`, 11],
-    ["etudiant", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
+    ["admin", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
     ["etudiant", "/api/activites", 16],
     // 7 depuis ME-18 : les groupes de l'étudiant (année en cours comprise) lus une seule fois
     ["etudiant", "/api/devoirs", 7],

@@ -393,6 +393,7 @@ const en = {
       groupsOk_other: '{{count}} cohorts in place',
       services: 'Units with an accepted lead: {{assigned}} of {{total}} · to accept: {{pending}}',
       availabilityMissing: 'No availability: {{names}}',
+      availabilityShort: 'Not enough dates to teach all the hours: {{names}}',
       availabilityOk_one: '{{count}} visiting teacher, who has declared their availability',
       availabilityOk_other: '{{count}} visiting teachers, all have declared their availability',
       generation: 'Units scheduled: {{planned}} · sessions: {{sessions}}',
@@ -557,8 +558,8 @@ const en = {
       ouvrir: 'Open {{classe}}',
       appelOuvertCarte: 'Today’s attendance is still open',
       appelLeJour: 'Attendance on the day of the session',
-      rappelFaire: '{{classe}} ends at {{fin}} and attendance has not been taken.',
-      rappelTerminer: '{{classe}} ends at {{fin}}: attendance is still open. Close it to record who was present.',
+      rappelFaire: '{{classe}} ends at {{fin}}. You can still take attendance.',
+      rappelTerminer: '{{classe}} ends at {{fin}}. You can still close attendance to record who was present.',
     },
   },
   // Teacher's "My teaching": three tabs (lot E-8)
@@ -579,9 +580,6 @@ const en = {
     },
     titrePage: 'Course space',
     mesCours: 'My courses',
-    mesCoursAide: 'Materials your teachers share with your classes.',
-    aucunCours: 'No materials yet',
-    aucunCoursAide: 'Your teachers have not shared anything with your classes yet. Documents for the whole school are in the Library.',
     introuvable: 'This class does not exist or is not one of yours.',
     general: 'General',
     videEnseignant: 'No materials in this class',
@@ -589,6 +587,17 @@ const en = {
     videEtudiant: 'Your teacher has not shared anything here yet.',
     commencer: 'Add materials',
     nouvelleSection: 'New section',
+    copie: {
+      titre: 'Copy to other groups',
+      aide: 'Planner copies the title, type, goal, dates and hidden state of all your sections, without the materials or the assignments. If a section with the same title already exists, it only fills in the type and the goal, if they are empty.',
+      groupes: 'Groups in this course',
+      copier: 'Copy the sections',
+      enCours: 'Copying…',
+      faite: 'Copy finished. Sections created: {{creees}}. Sections completed: {{completees}}.',
+      laissees: 'Sections hidden here, already visible in another group and left as they are: {{laissees}}.',
+      rien: 'Nothing to copy. These groups already have all your sections.',
+      nonConfirmee: 'The copy was not confirmed. Try again. No section will be duplicated.',
+    },
     creer: 'Create',
     ajouter: 'Add',
     titre: 'Title',
@@ -607,7 +616,12 @@ const en = {
     epingler: 'Add',
     epinglerDocument: 'Add {{titre}} to the section',
     renommer: 'Rename',
-    renommerSection: 'Rename the section',
+    modifier: 'Edit',
+    modifierSection: 'Edit the section',
+    nature: 'Type (optional)',
+    natureAucune: 'None',
+    objectif: 'Goal (optional)',
+    objectifAide: 'One sentence, which your students can read even before the section has any material.',
     masquer: 'Hide from students',
     afficher: 'Show to students',
     masquerSection: 'Hide the section',
@@ -1041,7 +1055,7 @@ const en = {
         "etapes": [
           "In “My classes”, open the class card: the “Materials” tab is shown.",
           "Drop your files in the upload area, or click “Add a link”. A document already in the Library: “From the Library”, without copying it.",
-          "Arrange them in sections. A material’s menu lets you hide it from students, set its opening and closing dates (students only see it between those two days), or publish it in the Library for the whole school."
+          "Arrange them in sections. A section’s menu lets you write its type (lecture, tutorial, lab or project) and its goal, which your students read. A material’s menu lets you hide it from students, set its opening and closing dates (students only see it between those two days), or publish it in the Library for the whole school."
         ],
         "note": "Only the students of this class see its materials. A file is 20 MB at most."
       },
@@ -1122,12 +1136,20 @@ const en = {
           "The answers to an assignment are visible after the deadline."
         ]
       },
+      "etuAFaire": {
+        "titre": "See and hand in my assignments",
+        "etapes": [
+          "Open “My courses”, then “To do”: the assignments of all your courses are there, late, to hand in and handed in.",
+          "Open an assignment to read the instructions and hand in your work.",
+          "Your teacher’s grade and comment appear in the same place."
+        ]
+      },
       "etuCours": {
         "titre": "Find the materials of my courses",
         "etapes": [
-          "Open “My courses”: one card per module you follow.",
-          "Open a module: its materials are arranged in sections, and a document opens in a new tab.",
-          "On the phone, they come first in the “Library” tab of the app."
+          "Open “My courses”: one line per course you follow.",
+          "Open a course: “Stream” shows the latest posts, “Classwork” groups materials and assignments by section.",
+          "Select a document to download it; a link opens in a new tab."
         ],
         "note": "You only see what your teachers shared with your classes. Documents for the whole school are in the Library."
       },

@@ -26,6 +26,7 @@ import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAction from '../../ui/ErreurAction';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 import Icone from '../../ui/Icone';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import ProgressionEnvoi from '../../ui/ProgressionEnvoi';
 
 function Bloc({ icone, titre, children }) {
@@ -58,6 +59,7 @@ function Jalon({ jalon, passe, livrable, coupe }) {
   const [envoi, setEnvoi] = useState(false);
   const [suivi, setSuivi] = useState(null);
   const [arretable, setArretable] = useState(false);
+  const [recu, setRecu] = useState(''); // seulement après la réponse du serveur
   const copie = useRef(null);
   const controleur = useRef(null);
   const courant = livrable?.rendu;
@@ -73,12 +75,14 @@ function Jalon({ jalon, passe, livrable, coupe }) {
     if (copie.current && copie.current !== nouveau?.uri) effacerCopie(copie.current);
     copie.current = nouveau?.uri ?? null;
     setFichier(nouveau);
+    setRecu('');
     const avis = nouveau ? avisFichier(nouveau, type) : null;
     setErreur(avis ? t(`app.projets.erreurs.${avis}`) : '');
   };
 
   const choisir = async (source) => {
     if (envoi || coupe) return;
+    setRecu(''); // jamais la coche d'avant à côté d'une erreur
     try {
       const choisi = await source();
       if (choisi) garder(choisi);
@@ -94,6 +98,7 @@ function Jalon({ jalon, passe, livrable, coupe }) {
       return;
     }
     setErreur('');
+    setRecu('');
     setEnvoi(true);
     setSuivi(null);
     setArretable(false);
@@ -110,7 +115,11 @@ function Jalon({ jalon, passe, livrable, coupe }) {
       copie.current = null;
       setFichier(null);
       setLien('');
-      await livrable.recharger();
+      setRecu(t('app.projets.arrive'));
+      clearTimeout(minuterie); // arrivé : plus rien à arrêter pendant la relecture
+      setArretable(false);
+      // Le rendu est déposé : une relecture en échec ne doit pas dire le contraire
+      await Promise.resolve(livrable.recharger()).catch(() => {});
     } catch (e) {
       if (e?.code === 'ARRET' || celui.signal.aborted) {
         if (copie.current) effacerCopie(copie.current);
@@ -161,7 +170,7 @@ function Jalon({ jalon, passe, livrable, coupe }) {
             </>
           )}
           {erreur ? <ErreurAction>{erreur}</ErreurAction> : null}
-          {arretable && suivi?.pourcent != null ? <ProgressionEnvoi pourcent={suivi.pourcent} onArreter={arreter} /> : null}
+          {type === 'lien' ? <EnvoiReussi>{recu}</EnvoiReussi> : <ProgressionEnvoi pourcent={suivi?.pourcent ?? null} onArreter={arretable ? arreter : undefined} recu={recu} />}
           {arretable && suivi?.pourcent == null ? (
             <View className="gap-2">
               <ActivityIndicator />

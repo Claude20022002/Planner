@@ -1,6 +1,7 @@
 /** Vues ordinaires et reçus : l'étudiant reste pseudonyme, la réponse masquée reste absente. */
 import { Op } from "sequelize";
 import { QuestionClasse, ReponseQuestionClasse, Users } from "../../../models/index.js";
+import { COMPTE_AVEC_TITRE, titreDe } from "../../enseignants/titres.js";
 import { classeQuestions } from "./droits.js";
 import { chargerFil, chargerReponse, filsDuCouple } from "./fils.js";
 import { identifiant, introuvable, invalide, referenceDemande } from "./regles.js";
@@ -25,7 +26,7 @@ export const avantCurseur = (curseur, date, id) => curseur ? {
     [Op.or]: [{ [date]: { [Op.lt]: curseur.date } }, { [date]: curseur.date, [id]: { [Op.lt]: curseur.id } }],
 } : {};
 
-const nomPublic = (auteur) => auteur ? [auteur.prenom, auteur.nom].filter(Boolean).join(" ") : null;
+const nomPublic = (auteur) => auteur ? [titreDe(auteur), auteur.prenom, auteur.nom].filter(Boolean).join(" ") : null;
 
 const assemblerFil = (fil, reponse, user, auteurs) => {
     const estAuteur = fil.id_user_auteur === user.id_user;
@@ -52,7 +53,7 @@ const auteursDesFils = async (fils) => {
         if (fil.reponse?.visible) ids.add(fil.reponse.id_user_auteur);
     }
     if (!ids.size) return new Map();
-    const comptes = await Users.findAll({ where: { id_user: [...ids] }, attributes: ["id_user", "nom", "prenom"], raw: true });
+    const comptes = await Users.findAll({ where: { id_user: [...ids] }, ...COMPTE_AVEC_TITRE });
     return new Map(comptes.map((a) => [a.id_user, a]));
 };
 

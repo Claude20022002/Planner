@@ -14,6 +14,8 @@ import { lancerSurFichier, lancerSurSupport } from '../../enseignant/quiz/source
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
+import ListeChoix from '../../formulaire/ListeChoix';
+import { useCopieTemporaire } from '../../fichiers/copies';
 import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -45,6 +47,7 @@ export default function GenererQuiz() {
   const [lecture, setLecture] = useState(null);
   const [source, setSource] = useState('sujet');
   const [cible, setCible] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(cible?.fichier?.uri);
   const [sujet, setSujet] = useState('');
   const [nombre, setNombre] = useState(String(NOMBRE_DEFAUT));
   const [difficulte, setDifficulte] = useState('application');
@@ -67,7 +70,7 @@ export default function GenererQuiz() {
     try {
       const reglages = { nombre: Number(nombre), difficulte, langue: i18n.language };
       const { id_questionnaire: idQuiz } =
-        source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await lancerSurFichier(cible.fichier, reglages) : await lancerSurSujet({ sujet, ...reglages });
+        source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await pendantEnvoi(() => lancerSurFichier(cible.fichier, reglages)) : await lancerSurSujet({ sujet, ...reglages });
       await attendreGeneration(idQuiz, { signal: arret.current.signal });
       router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz), ...classeSuivie(groupe) } });
     } catch (e) {
@@ -91,7 +94,7 @@ export default function GenererQuiz() {
         <ScrollView keyboardShouldPersistTaps="handled">
           <View className="gap-4 px-4 py-4">
             <ChampSource source={source} setSource={setSource} setCible={setCible} attente={attente} sujet={sujet} setSujet={setSujet} t={t} />
-            <Choix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
+            <ListeChoix libelle={t('app.quizProf.ia.nombre')} options={nombres.map((n) => ({ id: String(n), nom: String(n) }))} valeur={nombre} onChoisir={setNombre} />
             <Choix libelle={t('app.quizProf.ia.difficulte')} options={DIFFICULTES.map((d) => ({ id: d, nom: t(`app.quizProf.ia.difficultes.${d}`) }))} valeur={difficulte} onChoisir={setDifficulte} />
             <Text className="font-texte text-sm text-lettre-attenuee">{compte(t, 'app.quizProf.ia.restantes', dispo.restantes)}</Text>
             <Text className="font-texte text-sm text-lettre-attenuee">{t('app.quizProf.ia.rappel')}</Text>

@@ -22,7 +22,9 @@ import {
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import Appui from '../../ui/Appui';
 import ErreurAnnoncee from '../../ui/ErreurAnnoncee';
+import EnvoiReussi from '../../ui/EnvoiReussi';
 import confirmer from '../../ui/confirmer';
+import { useMessageLaisse } from '../../ui/messageLaisse';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EtatLecture, { classerLecture } from '../../ui/EtatLecture';
 
@@ -105,6 +107,7 @@ function SuiviDemande({ id }) {
   const margeBas = useSafeAreaInsets().bottom + 16;
   const tx = textesDemandes(i18n.language);
   const { empile } = dispositionDemande(width, fontScale);
+  const message = useMessageLaisse('demande');
   const [demande, setDemande] = useState(null);
   const [document, setDocument] = useState(null);
   const [etat, setEtat] = useState({ chargement: Boolean(id), horsLigne: false, erreur: false, introuvable: !id, heure: '' });
@@ -232,6 +235,7 @@ function SuiviDemande({ id }) {
   return (
     <Ecran titre={titre} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => router.back()} />}>
       <ScrollView contentContainerStyle={{ paddingBottom: margeBas }}>
+        <EnvoiReussi classe="p-4">{message}</EnvoiReussi>
         {etat.chargement ? <EtatLecture etat="chargement" nombreSquelette={2} libelleChargement={t('app.commun.chargement')} /> : null}
         {etat.horsLigne ? (
           <EtatLecture etat="horsLigne" phrase={etat.heure ? tx.copieA(etat.heure) : tx.copie} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => setEssai((n) => n + 1)} />

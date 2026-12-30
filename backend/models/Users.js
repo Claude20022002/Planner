@@ -73,9 +73,9 @@ const Users = sequelize.define(
                 user.identifiant = identifiant || String(user.email ?? "").trim() || null;
             },
         },
-        // Le hash et le secret de double authentification ne sortent jamais par défaut, y compris
-        // via les `include` d'autres modèles. Le login charge le hash (« withPassword »), la
-        // vérification d'un code le secret (« withMfa »).
+        // Le hash et le secret de double authentification ne sortent pas par défaut. Le login charge le
+        // hash (« withPassword »), la vérification d'un code le secret (« withMfa »).
+        // Un compte joint à une réponse nomme ses champs, avec une liste de utils/champsCompte.js.
         defaultScope: {
             attributes: { exclude: ["password_hash", "mfa_secret", "mfa_dernier_pas"] },
         },

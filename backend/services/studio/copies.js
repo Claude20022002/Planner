@@ -3,6 +3,7 @@ import { TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { corriger, totaliser } from "../../../shared/quiz/studio/correction.js";
 import { avantNettoyage, sansBalises } from "../../../shared/texte/sansBalises.js";
+import { lireNotation } from "../../utils/lectureNote.js";
 
 /**
  * Correction des copies du Studio quiz, commune au parcours de l'étudiant (rendre) et à celui de
@@ -72,17 +73,15 @@ export const rendreToutesLesCopies = async (session, maintenant = new Date()) =>
  * Note posée par l'enseignant sur une question (réponse rédigée, ou réponse juste que la
  * correction automatique n'a pas reconnue). Le total est recalculé.
  */
-export const noterQuestionAMain = async (session, tentative, idQuestion, { points, commentaire } = {}) => {
+export const noterQuestionAMain = async (session, tentative, idQuestion, demande) => {
     if (tentative.statut !== "rendue") throw new ErreurMetier("Cette copie n'est pas encore rendue", 409);
     const question = questionsDeLaSession(session).get(Number(idQuestion));
     if (!question || !tentative.ordre.questions.includes(question.id_question)) throw new ErreurMetier("Question introuvable dans cette copie", 404);
-    const note = Number(points);
-    if (!Number.isFinite(note) || note < 0 || note > question.points) throw new ErreurMetier(`Points : de 0 à ${question.points}`, 400);
+    const { note, commentaire } = lireNotation(demande, { champ: "points", max: question.points, message: `Points : de 0 à ${question.points}` });
     const remarque = commentaire ? sansBalises(avantNettoyage(commentaire, 1000)).trim().slice(0, 1000) : null;
-    const arrondie = Math.round(note * 100) / 100;
     const corrections = {
         ...(tentative.corrections ?? {}),
-        [question.id_question]: { points: arrondie, max: question.points, statut: arrondie >= question.points ? "juste" : arrondie > 0 ? "partiel" : "faux", main: true, commentaire: remarque },
+        [question.id_question]: { points: note, max: question.points, statut: note >= question.points ? "juste" : note > 0 ? "partiel" : "faux", main: true, commentaire: remarque },
     };
     const total = totaliser(Object.values(corrections));
     await tentative.update({ corrections, points: total.points, max: total.max, pourcentage: total.pourcentage, complet: total.complet });

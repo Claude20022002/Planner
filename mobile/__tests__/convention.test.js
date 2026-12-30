@@ -47,7 +47,7 @@ test('brouillon : modifier, déposer, supprimer. Déposée et signée : lecture 
 });
 
 test('déposer ne part pas sans confirmation', () => {
-  const detail = lire('app', 'stage', 'moi', '[id].jsx');
+  const detail = lire('stage', 'DeclarationStage.jsx');
   const bloc = detail.slice(detail.indexOf('const deposer ='), detail.indexOf('const supprimer ='));
   expect(bloc).toMatch(/Alert\.alert/);
   expect(bloc.indexOf('deposerConvention(')).toBeGreaterThan(bloc.indexOf('Alert.alert'));
@@ -58,7 +58,7 @@ test('déposer ne part pas sans confirmation', () => {
 });
 
 test('supprimer ne part pas sans confirmation, et l’action est destructive', () => {
-  const detail = lire('app', 'stage', 'moi', '[id].jsx');
+  const detail = lire('stage', 'DeclarationStage.jsx');
   const bloc = detail.slice(detail.indexOf('const supprimer ='), detail.indexOf('const tuteur ='));
   expect(bloc).toMatch(/Alert\.alert/);
   expect(bloc.indexOf('supprimerConvention(')).toBeGreaterThan(bloc.indexOf("style: 'destructive'"));
@@ -67,7 +67,7 @@ test('supprimer ne part pas sans confirmation, et l’action est destructive', (
 
 test('le formulaire contrôle avant d’envoyer, et le suivi ne montre pas le lien du tuteur', () => {
   const saisie = lire('app', 'stage', 'moi', 'saisie.jsx');
-  const detail = lire('app', 'stage', 'moi', '[id].jsx');
+  const detail = lire('app', 'stage', 'moi', '[id].jsx') + lire('stage', 'DeclarationStage.jsx');
   const groupe = lire('compte', 'GroupeCarriere.jsx');
   expect(saisie.indexOf('if (!prepare.envoi)')).toBeGreaterThan(-1);
   expect(saisie.indexOf('creerConvention(')).toBeGreaterThan(saisie.indexOf('if (!prepare.envoi)'));

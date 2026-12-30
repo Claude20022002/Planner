@@ -1,45 +1,42 @@
-// Rôle : état de l'envoi d'une copie (G5-11) : occupé tout de suite, pourcentage après une seconde, « Arrêter » après dix (RI-35).
-import { useEffect, useRef, useState } from 'react';
+// Rôle : état de l'envoi d'une copie (G5-11) ; le suivi est commun à tous les envois (api/useEnvoiSuivi.js), et la copie locale part dès qu'elle ne sert plus.
+import { useEffect, useRef } from 'react';
+import useEnvoiSuivi from '../api/useEnvoiSuivi';
+import { effacerCopie } from '../fichiers/copies';
 import { envoyerCopie } from './copie';
 
-export const DELAI_PROGRESSION_MS = 1_000;
-export const DELAI_ARRET_MS = 10_000;
-const REPOS = { envoi: false, pourcent: null, arretable: false };
+export { DELAI_ARRET_MS, DELAI_PROGRESSION_MS } from '../api/useEnvoiSuivi';
 
-/** Rend { envoi, pourcent, arretable, envoyer(id, fichier) → { ok, raison }, arreter }. Quitter l'écran laisse partir la copie. */
+/** Après ces réponses, l'écran ne propose plus de renvoyer le même fichier : sa copie locale ne sert plus. */
+const SANS_SUITE = ['signature', 'ferme'];
+
+const partir = (id, fichier, options) => envoyerCopie(id, fichier, options);
+
+/** Rend { envoi, pourcent, arretable, envoyer(id, fichier) → { ok, raison }, arreter, garder(uri) : la photo que l'étudiant relit, null quand il renonce }. */
 export default function useEnvoiCopie() {
-  const [etat, setEtat] = useState(REPOS);
-  const controleur = useRef(null);
+  const suivi = useEnvoiSuivi(partir);
   const monte = useRef(true);
+  const gardee = useRef(null); // copie locale d'un envoi à refaire ; pendant l'envoi, elle est lue : rien ne l'efface
+  const garder = (uri) => {
+    if (gardee.current && gardee.current !== uri) effacerCopie(gardee.current);
+    gardee.current = uri;
+    if (!monte.current) effacerCopie(uri); // l'écran s'est fermé pendant le choix
+  };
   useEffect(() => {
     monte.current = true;
-    return () => { monte.current = false; };
+    return () => {
+      monte.current = false;
+      garder(null);
+    };
   }, []);
 
   const envoyer = async (id, fichier) => {
-    const celui = new AbortController();
-    controleur.current = celui;
-    const dire = (suite) => { if (monte.current && controleur.current === celui) setEtat((e) => ({ ...e, ...suite })); };
-    let parti = 0;
-    let visible = false;
-    dire({ ...REPOS, envoi: true });
-    const minuteries = [
-      setTimeout(() => { visible = true; dire({ pourcent: parti }); }, DELAI_PROGRESSION_MS),
-      setTimeout(() => dire({ arretable: true }), DELAI_ARRET_MS),
-    ];
-    try {
-      return await envoyerCopie(id, fichier, {
-        signal: celui.signal,
-        surProgression: (valeur) => {
-          parti = valeur;
-          if (visible) dire({ pourcent: valeur });
-        },
-      });
-    } finally {
-      minuteries.forEach(clearTimeout);
-      dire(REPOS);
-    }
+    if (gardee.current !== fichier.uri) garder(null);
+    gardee.current = null;
+    const fait = await suivi.envoyer(id, fichier);
+    if (fait.ok || SANS_SUITE.includes(fait.raison) || !monte.current) effacerCopie(fichier.uri);
+    else garder(fichier.uri);
+    return fait;
   };
 
-  return { ...etat, envoyer, arreter: () => controleur.current?.abort() };
+  return { ...suivi, envoyer, garder };
 }

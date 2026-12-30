@@ -1,7 +1,7 @@
 /**
  * Parcours « demande de report puis décision » (lot B-8, repris après la recette du 20 octobre,
  * B-2, puis la décision du 21 octobre : l'enseignant confirme) : l'enseignante choisit un créneau
- * libre de sa séance du lundi 4 janvier 2027 ; l'administration le valide, l'enseignante
+ * libre de sa séance fixe, un lundi à 9 h ; l'administration le valide, l'enseignante
  * l'accepte. Puis une seconde demande : l'administration renonce à un refus (confirmation) et
  * valide un autre créneau libre ; l'enseignante en propose un troisième, retenu aussitôt.
  * Puis un refus avec sa raison, que l'enseignante lit dans sa liste. Enfin (R-1), un report
@@ -10,6 +10,7 @@
  * Les créneaux proposés ont déjà passé les règles de planification, qui ont leurs propres tests.
  * UIX-03, vague 2 (page 3) : la liste de l'enseignante et celle de l'administration passent l'audit
  * axe-core, dans le premier parcours.
+ * Les jours viennent de la préparation (jours.mjs) : écrits en dur, ils finissaient par passer.
  */
 const { test, expect } = require("@playwright/test");
 const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
@@ -17,6 +18,13 @@ const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 // Deux connexions et deux écrans, souvent juste après les générations qui chargent la machine
 test.setTimeout(120_000);
 test.describe.configure({ mode: "serial" });
+
+/** « 11/01/2027 » : la date d'une liste, écrite ici sans passer par le code du site. */
+const enChiffres = (iso) => iso.split("-").reverse().join("/");
+/** « lundi 11 janvier » : la date d'une phrase, écrite ici sans passer par le code du site. */
+const enToutesLettres = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+/** Le vendredi de la semaine qui commence à ce lundi. */
+const vendrediDe = (lundi) => new Date(Date.parse(`${lundi}T12:00:00Z`) + 4 * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Envoie une demande de report : la séance (sa date, ou la première de la liste sans `seance`),
@@ -43,16 +51,17 @@ const demander = async (prof, { seance, jour, jusquau = jour, motif }) => {
 };
 
 test("demande de report : un créneau libre choisi par l'enseignante, approuvé par l'administration", async ({ browser }) => {
-  const { admin, enseignante, motDePasse } = lireDonnees();
+  const { admin, enseignante, motDePasse, jours } = lireDonnees();
+  const origine = enChiffres(jours.seanceFixe);
 
   const prof = await (await browser.newContext()).newPage();
   await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
-  await demander(prof, { seance: "04/01/2027", jour: "2027-01-11", motif: "Jury de soutenance le même jour" });
+  await demander(prof, { seance: origine, jour: jours.report, motif: "Jury de soutenance le même jour" });
   const ligne = prof.getByRole("row").filter({ hasText: "En attente" });
   await expect(ligne).toHaveCount(1);
   // La date d'origine et la date demandée, chacune avec son heure
-  await expect(ligne).toContainText("04/01/2027 ·");
-  await expect(ligne).toContainText("11/01/2027 ·");
+  await expect(ligne).toContainText(`${origine} ·`);
+  await expect(ligne).toContainText(`${enChiffres(jours.report)} ·`);
   await verifierAxe(prof);
 
   const adm = await (await browser.newContext()).newPage();
@@ -67,22 +76,22 @@ test("demande de report : un créneau libre choisi par l'enseignante, approuvé 
 
   await prof.reload();
   await expect(prof.getByRole("row").filter({ hasText: "À confirmer" })).toHaveCount(1);
-  await expect(prof.getByText(/^L’administration propose le lundi 11 janvier/)).toBeVisible();
+  await expect(prof.getByText(new RegExp(`^L’administration propose le ${enToutesLettres(jours.report)} `))).toBeVisible();
   await prof.getByRole("button", { name: "Accepter" }).click();
   await expect(prof.getByRole("row").filter({ hasText: "Approuvée" })).toHaveCount(1);
 
   await adm.reload();
   await expect(demande.getByText("Approuvée")).toBeVisible();
-  // La date d'origine reste le 4 janvier, même si la séance a changé de date
-  await expect(demande).toContainText("04/01/2027");
+  // La date d'origine reste affichée, même si la séance a changé de date
+  await expect(demande).toContainText(origine);
 });
 
 test("l'administration renonce à refuser, puis approuve sur un autre créneau libre", async ({ browser }) => {
-  const { admin, enseignante, motDePasse } = lireDonnees();
+  const { admin, enseignante, motDePasse, jours } = lireDonnees();
 
   const prof = await (await browser.newContext()).newPage();
   await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
-  await demander(prof, { seance: "11/01/2027", jour: "2027-01-18", motif: "Conférence à l'étranger" });
+  await demander(prof, { seance: enChiffres(jours.report), jour: jours.secondReport, motif: "Conférence à l'étranger" });
 
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
@@ -115,20 +124,20 @@ test("l'administration renonce à refuser, puis approuve sur un autre créneau l
 
   await adm.reload();
   await expect(adm.getByRole("row").filter({ hasText: "Approuvée" })).toHaveCount(2);
-  // M-6 : la séance venait d'être reportée du 4 au 11 janvier ; la date d'origine de cette seconde
-  // demande est le 11, et non sa toute première date
+  // M-6 : la séance venait d'être reportée une première fois ; la date d'origine de cette seconde
+  // demande est celle de ce premier report, et non sa toute première date
   const seconde = adm.getByRole("row").filter({ hasText: "Conférence à l'étranger" });
-  await expect(seconde).toContainText("11/01/2027 ·");
-  await expect(seconde).not.toContainText("04/01/2027");
+  await expect(seconde).toContainText(`${enChiffres(jours.report)} ·`);
+  await expect(seconde).not.toContainText(enChiffres(jours.seanceFixe));
 });
 
 test("un refus avec sa raison, lue par l'enseignante", async ({ browser }) => {
-  const { admin, enseignante, motDePasse } = lireDonnees();
+  const { admin, enseignante, motDePasse, jours } = lireDonnees();
 
-  // Les séances de janvier ont été déplacées par les deux parcours précédents : la première venue suffit
+  // La séance fixe a été déplacée par les deux parcours précédents : la première venue suffit
   const prof = await (await browser.newContext()).newPage();
   await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
-  await demander(prof, { jour: "2027-02-01", jusquau: "2027-02-05", motif: "Formation hors de l'école" });
+  await demander(prof, { jour: jours.refus, jusquau: vendrediDe(jours.refus), motif: "Formation hors de l'école" });
 
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });
@@ -146,11 +155,11 @@ test("un refus avec sa raison, lue par l'enseignante", async ({ browser }) => {
 });
 
 test("un report approuvé sans date, puis la date fixée par l'administration et acceptée (R-1)", async ({ browser }) => {
-  const { admin, enseignante, motDePasse } = lireDonnees();
+  const { admin, enseignante, motDePasse, jours } = lireDonnees();
 
   const prof = await (await browser.newContext()).newPage();
   await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
-  await demander(prof, { jour: "2027-02-08", jusquau: "2027-02-12", motif: "Date du jury pas encore connue" });
+  await demander(prof, { jour: jours.dateUlterieure, jusquau: vendrediDe(jours.dateUlterieure), motif: "Date du jury pas encore connue" });
 
   const adm = await (await browser.newContext()).newPage();
   await seConnecter(adm, { email: admin.email, motDePasse, role: "admin" });

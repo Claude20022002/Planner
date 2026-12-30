@@ -2,6 +2,9 @@
 export default {
   titre: 'My card for my students',
   intro: 'Students in your groups read the fields you fill in.',
+  titreNom: 'Title before your name',
+  titreNomAide: 'Optional. Your students see it before your name, in their courses.',
+  titreAucun: 'None',
   email: 'Contact email',
   linkedin: 'LinkedIn',
   site: 'Website',
@@ -26,6 +29,7 @@ export default {
   chargement: 'Loading your card…',
   reessayer: 'Try again',
   erreurs: {
+    titre: 'Choose a title from the list, or none.',
     email: 'Enter a valid email address.',
     linkedin: 'Enter a LinkedIn address that starts with https://.',
     lien: 'Enter an address that starts with https://.',

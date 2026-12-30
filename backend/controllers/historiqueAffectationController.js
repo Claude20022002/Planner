@@ -1,4 +1,5 @@
 import { HistoriqueAffectation, Affectation, Users } from "../models/index.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Contrôleur pour l'historique des affectations
@@ -12,7 +13,7 @@ export const getAllHistoriques = async (req, res) => {
             {
                 model: Users,
                 as: "user_modificateur",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
         ],
         order: [["date_action", "DESC"]],
@@ -29,7 +30,7 @@ export const getHistoriqueById = async (req, res) => {
             {
                 model: Users,
                 as: "user_modificateur",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
         ],
     });
@@ -53,7 +54,7 @@ export const createHistorique = async (req, res) => {
                 {
                     model: Users,
                     as: "user_modificateur",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
             ],
         }
@@ -70,7 +71,7 @@ export const getHistoriqueByAffectation = async (req, res) => {
             {
                 model: Users,
                 as: "user_modificateur",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
         ],
         order: [["date_action", "DESC"]],
@@ -99,7 +100,7 @@ export const getHistoriqueByAction = async (req, res) => {
             {
                 model: Users,
                 as: "user_modificateur",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
         ],
         order: [["date_action", "DESC"]],

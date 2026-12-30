@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
 import { Cours, DelaiDevoir, Devoir, DevoirRendu, FichierDevoir, Groupe, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { inscritsDuModule, peutProposerDansModule } from "../jeux/jeux.js";
@@ -10,17 +11,17 @@ import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "..
 import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVisible, peutGerer } from "./accesDevoir.js";
 import { themeDuDevoir, vueTheme } from "./themes.js";
 import { verifierFichierDevoir } from "./fichiers.js";
-import { notifierDevoirCorrige, notifierNouveauDevoirFichier } from "./notificationsFichier.js";
+import { notifierNouveauDevoirFichier } from "./notificationsFichier.js";
+import { pointsALaCreation } from "./pointsAVerifierDevoir.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
+import { estTraitee, refuserSiTraitee, verrouillerDevoir } from "./validerCopies.js";
 
 /**
- * Devoirs avec rendu de fichier (COU-02) : création, énoncé, copie et note.
+ * Devoirs avec rendu de fichier (COU-02) : création, énoncé et copie. Les notes sont dans validerCopies.js.
  * Le fichier est dans MinIO (domaine `devoirs`).
- * « Nouveau devoir » à la création, « Devoir corrigé » à la première note (lot c).
+ * « Nouveau devoir » à la création (lot c).
  * Un étudiant hors de la classe, ou la copie d'un autre, répond 404.
  */
-
-const MODES = ["fichier", "papier"];
 
 const coursOuErreur = async (idCours) => {
     const id = Number(idCours);
@@ -34,6 +35,7 @@ const vueRendu = (r) =>
         ? {
               note: r.note === null ? null : Number(r.note),
               commentaire: r.commentaire ?? null,
+              traite: estTraitee(r),
               en_retard: Boolean(r.en_retard),
               mode_rendu: r.mode_rendu ?? null,
               rendu_le: r.rendu_le,
@@ -49,23 +51,33 @@ const lienDe = async (fichier) => {
 
 /**
  * Range un fichier vérifié (énoncé : idUser nul) et remplace l'objet précédent.
+ * `enregistrerRendu` écrit dans la même transaction, sous le verrou du devoir ; s'il refuse, l'objet envoyé est supprimé.
+ * L'objet précédent n'est supprimé qu'une fois le nouveau enregistré.
  * @param {number|null} idUser
  */
-const ranger = async (devoir, idUser, fichier) => {
+const ranger = async (devoir, idUser, fichier, enregistrerRendu = async () => {}) => {
     const verifie = verifierFichierDevoir(fichier);
     const uid = crypto.randomUUID();
     const cle = await deposerObjet("devoirs", uid, verifie);
+    let range;
     try {
-        const existant = await FichierDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idUser } });
-        const ancienne = existant?.cle_objet ?? null;
-        const champs = { nom: verifie.nom, type_mime: verifie.type_mime, taille: verifie.taille, cle_objet: cle, empreinte: verifie.empreinte, contenu: null };
-        const ligne = existant ? await existant.update(champs) : await FichierDevoir.create({ id_devoir: devoir.id_devoir, id_user: idUser, ...champs });
-        if (ancienne) await supprimerObjet(ancienne).catch(() => {});
-        return { ligne, remplace: Boolean(existant) };
+        range = await enTransaction(async (transaction) => {
+            await verrouillerDevoir(devoir, transaction);
+            await enregistrerRendu(transaction);
+            const existant = await FichierDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idUser }, transaction });
+            const ancienne = existant?.cle_objet ?? null;
+            const champs = { nom: verifie.nom, type_mime: verifie.type_mime, taille: verifie.taille, cle_objet: cle, empreinte: verifie.empreinte, contenu: null };
+            const ligne = existant
+                ? await existant.update(champs, { transaction })
+                : await FichierDevoir.create({ id_devoir: devoir.id_devoir, id_user: idUser, ...champs }, { transaction });
+            return { ligne, ancienne, remplace: Boolean(existant) };
+        });
     } catch (erreur) {
         await supprimerObjet(cle).catch(() => {});
         throw erreur;
     }
+    if (range.ancienne) await supprimerObjet(range.ancienne).catch(() => {});
+    return { ligne: range.ligne, remplace: range.remplace };
 };
 
 /** Délai accordé à cet étudiant, ou nul. */
@@ -84,6 +96,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
     }
     const limite = dateAVenir(dateLimite, "date_limite doit être une date à venir (un an au plus)");
     const regle = lireRegle(donnees, limite);
+    const points = pointsALaCreation(donnees);
     if (typeof titre !== "string" || !titre.trim()) throw new ErreurMetier("Le titre est obligatoire", 400);
     const texteConsignes = typeof consignes === "string" ? consignes.trim() : "";
     if (texteConsignes.length > 5000) throw new ErreurMetier("Les consignes tiennent en 5 000 caractères au plus", 400);
@@ -113,6 +126,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         id_user_enseignant: user.id_user,
         date_limite: limite,
         ...regle,
+        points_a_verifier: points,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
     return { devoir: { ...enTeteDevoir(devoir), theme: vueTheme(theme) }, notifies };
@@ -168,30 +182,25 @@ export const lireEnonce = async (user, id) => {
     return lienDe(enonce);
 };
 
-/** Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME. Une fois noté : 409. */
+/** Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME. Copie notée ou validée : 409. */
 export const deposerCopie = async (user, id, fichier) => {
     const devoir = await devoirFichierOuErreur(id);
     if (!(await estVise(devoir, user))) throw new ErreurMetier("Devoir introuvable", 404);
-    const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: user.id_user } });
-    if (rendu && rendu.note !== null) throw new ErreurMetier("La copie est déjà notée", 409);
+    const copie = { id_devoir: devoir.id_devoir, id_user: user.id_user };
+    refuserSiTraitee(await DevoirRendu.findOne({ where: copie }));
     // L'heure d'arrivée fait foi, avant de ranger le fichier : un stockage lent ne met personne en retard
     const arrivee = new Date();
     const dates = echeancesDe(devoir, await delaiDe(devoir, user.id_user));
     if (depotRefuse(dates, arrivee)) throw new ErreurMetier("Le dépôt est fermé pour ce devoir", 409, "DEPOT_FERME");
-    const { ligne, remplace } = await ranger(devoir, user.id_user, fichier);
     const enRetard = estEnRetard(dates, arrivee);
-    if (rendu) await rendu.update({ en_retard: enRetard, rendu_le: arrivee, mode_rendu: "fichier" });
-    else {
-        await DevoirRendu.create({
-            id_devoir: devoir.id_devoir,
-            id_user: user.id_user,
-            reponses: null,
-            note: null,
-            en_retard: enRetard,
-            rendu_le: arrivee,
-            mode_rendu: "fichier",
-        });
-    }
+    const { ligne, remplace } = await ranger(devoir, user.id_user, fichier, async (transaction) => {
+        // Relu sous le verrou : l'enseignant a pu traiter la copie pendant l'envoi du fichier
+        const rendu = await DevoirRendu.findOne({ where: copie, transaction });
+        refuserSiTraitee(rendu);
+        const champs = { en_retard: enRetard, rendu_le: arrivee, mode_rendu: "fichier" };
+        if (rendu) await rendu.update(champs, { transaction });
+        else await DevoirRendu.create({ ...copie, reponses: null, note: null, ...champs }, { transaction });
+    });
     return { ...metaFichier(ligne), en_retard: enRetard, remplace };
 };
 
@@ -207,7 +216,7 @@ export const lireCopie = async (user, id, idCible) => {
     if (user.role === "etudiant") {
         if (!(await estVise(devoir, user)) || idUser !== user.id_user) throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await peutGerer(user, devoir))) {
-        throw new ErreurMetier(user.role === "enseignant" ? "Ce devoir n'est pas dans vos classes" : "Devoir introuvable", user.role === "enseignant" ? 403 : 404);
+        throw new ErreurMetier("Devoir introuvable", 404);
     } else if (!(await etudiantsVises(devoir)).includes(idUser)) {
         throw new ErreurMetier("Devoir introuvable", 404);
     }
@@ -215,26 +224,4 @@ export const lireCopie = async (user, id, idCible) => {
     if (!copie?.cle_objet) throw new ErreurMetier("Devoir introuvable", 404);
     const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idUser } });
     return { ...(await lienDe(copie)), en_retard: Boolean(rendu?.en_retard) };
-};
-
-/** Noter sur 20, avec ou sans fichier déposé (rendu papier, EP-18). Une notification à la première note. */
-export const noterCopie = async (user, id, idUser, donnees = {}) => {
-    const devoir = await exigerGestion(user, id);
-    const idCible = Number(idUser);
-    if (!Number.isInteger(idCible) || !(await etudiantsVises(devoir)).includes(idCible)) throw new ErreurMetier("Devoir introuvable", 404);
-    const note = Number(donnees.note);
-    if (!Number.isFinite(note) || note < 0 || note > 20) throw new ErreurMetier("La note est un nombre entre 0 et 20", 400);
-    const noteRonde = Math.round(note * 100) / 100;
-    const commentaire = typeof donnees.commentaire === "string" && donnees.commentaire.trim() ? donnees.commentaire.trim().slice(0, 2000) : null;
-    const fichier = await FichierDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idCible } });
-    const mode = fichier?.cle_objet ? "fichier" : "papier";
-    if (!MODES.includes(mode)) throw new ErreurMetier("Mode de rendu inconnu", 400);
-    const [rendu, cree] = await DevoirRendu.findOrCreate({
-        where: { id_devoir: devoir.id_devoir, id_user: idCible },
-        defaults: { reponses: null, note: noteRonde, commentaire, note_le: new Date(), en_retard: false, rendu_le: new Date(), mode_rendu: mode },
-    });
-    const premiereNote = cree || rendu.note === null;
-    if (!cree) await rendu.update({ note: noteRonde, commentaire, note_le: new Date(), mode_rendu: mode });
-    if (premiereNote) await notifierDevoirCorrige(devoir, idCible, noteRonde);
-    return { id_user: idCible, note: noteRonde, commentaire, mode_rendu: mode, en_retard: Boolean(rendu.en_retard) };
 };

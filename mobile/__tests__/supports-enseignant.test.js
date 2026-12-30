@@ -3,6 +3,9 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 
+jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
+jest.mock('lucide-react-native/icons/check', () => () => null);
+jest.mock('../src/ui/haptique', () => ({ reussir: jest.fn(), toucher: jest.fn() }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (cle, vars = {}) => {
@@ -47,11 +50,14 @@ jest.mock('../src/formulaire/BoutonEnvoi', () => {
     </View>
   );
 });
+jest.mock('../src/ui/BoutonEntete', () => () => null);
+jest.mock('../src/enseignant/supports/FeuilleSection', () => () => null);
+jest.mock('../src/enseignant/supports/CopieSections', () => () => null);
+jest.mock('lucide-react-native/icons/pencil', () => () => null);
 jest.mock('../src/ui/EtatLecture', () => {
   const { Text } = require('react-native');
   return ({ phrase }) => (phrase ? <Text>{phrase}</Text> : null);
 });
-jest.mock('../src/ui/ProgressionEnvoi', () => () => null);
 jest.mock('../src/classes/api', () => ({
   chargerEspace: jest.fn(),
   creerSection: jest.fn(),
@@ -69,6 +75,8 @@ jest.mock('../src/classes/depot', () => ({
 }));
 
 const { chargerEspace } = require('../src/classes/api');
+const { annoncer } = require('../src/ui/annoncer');
+const { reussir } = require('../src/ui/haptique');
 const { cleRefusDepot, deposerFichier, deposerLien, reponsePerdue } = require('../src/classes/depot');
 const { supportArrive, titreAttendu } = require('../src/enseignant/supports/recu');
 const PartieSupportsEnseignant = require('../src/classes/PartieSupportsEnseignant').default;
@@ -102,7 +110,7 @@ const ecrire = async (rendu, libelle, valeur) => {
 };
 
 const preparerLien = async (rendu) => {
-  await toucher(rendu, 'Ajouter un support');
+  await toucher(rendu, 'Ajouter');
   await toucher(rendu, 'Lien');
   await ecrire(rendu, 'Titre du lien', 'Plan du TP');
   await ecrire(rendu, 'Adresse https', 'https://exemple.test/plan');
@@ -163,13 +171,30 @@ describe('écran Supports', () => {
   test('un fichier gardé en brouillon a son propre reçu', async () => {
     deposerFichier.mockResolvedValueOnce({ id_support: 9, visible: false });
     const rendu = await monter();
-    await toucher(rendu, 'Ajouter un support');
+    await toucher(rendu, 'Ajouter');
     await toucher(rendu, 'Fichier');
     await toucher(rendu, 'Cours');
     await toucher(rendu, 'Garder en brouillon');
     await toucher(rendu, 'Enregistrer le brouillon');
     expect(deposerFichier).toHaveBeenCalledWith(expect.objectContaining({ idSection: 3, nom: 'plan.pdf', publier: false }));
     expect(textes(rendu)).toContain('Brouillon enregistré dans « Cours ».');
+    expect(reussir).toHaveBeenCalledTimes(1);
+    expect(annoncer.mock.calls).toEqual([['Brouillon enregistré dans « Cours ».']]);
+  });
+
+  test('un fichier refusé ou arrêté : ni barre restée là, ni coche, ni vibration', async () => {
+    for (const erreur of [Object.assign(new Error('refus'), { statut: 413 }), Object.assign(new Error('arrêt'), { name: 'AbortError' })]) {
+      deposerFichier.mockRejectedValueOnce(erreur);
+      const rendu = await monter();
+      await toucher(rendu, 'Ajouter');
+      await toucher(rendu, 'Fichier');
+      await toucher(rendu, 'Cours');
+      await toucher(rendu, 'Publier le support');
+      expect(rendu.root.findAll((n) => n.props.accessibilityRole === 'progressbar')).toHaveLength(0);
+      expect(textes(rendu)).not.toContain('Support publié');
+      expect(textes(rendu)).toContain('plan.pdf');
+    }
+    expect(reussir).not.toHaveBeenCalled();
   });
 
   test('lien refusé par le serveur : la phrase du lien, la saisie reste', async () => {
