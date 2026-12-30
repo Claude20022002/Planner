@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import ListeChoix from '../../formulaire/ListeChoix';
 import { chargerFilsQuestions } from '../../api/donnees';
 import { filtreServeur, FILTRES, fusionnerFils, libelleAuteur, libelleEtat } from '../../questions/logique';
 import { textesQuestions } from '../../questions/textes';
@@ -36,6 +37,7 @@ export default function PartieQuestions({ idCours, idGroupe }) {
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
   const choisir = (f) => {
+    if (f === filtre) return; // la liste affichée est déjà la bonne
     setFiltre(f);
     setEtat(VIDE);
   };
@@ -44,13 +46,7 @@ export default function PartieQuestions({ idCours, idGroupe }) {
 
   return (
     <View className="gap-3 px-4 pt-4 pb-10">
-      <View className="flex-row flex-wrap gap-2" accessibilityRole="tablist">
-        {FILTRES.map((f) => (
-          <Appui key={f} onPress={() => choisir(f)} accessibilityRole="tab" accessibilityLabel={t(`app.questionsClasse.filtres.${f}`)} accessibilityState={{ selected: filtre === f }} className={`min-h-12 justify-center rounded-pilule px-4 ${filtre === f ? 'bg-accent' : 'border border-filet'}`}>
-            <Text className={filtre === f ? 'font-demi text-base text-sur-accent' : 'font-texte text-base text-lettre'}>{t(`app.questionsClasse.filtres.${f}`)}</Text>
-          </Appui>
-        ))}
-      </View>
+      <ListeChoix libelle={t('app.questionsClasse.afficher')} options={FILTRES.map((f) => ({ id: f, nom: t(`app.questionsClasse.filtres.${f}`) }))} valeur={filtre} onChoisir={choisir} />
       {etat.lecture ? <EtatLecture etat={etat.lecture} phrase={t('app.questionsClasse.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={() => charger()} /> : null}
       {etat.fils && !etat.fils.length && !etat.lecture ? (
         <Text className="font-texte text-base leading-6 text-lettre">{t(filtre === 'toutes' ? 'app.questionsClasse.vide' : 'app.questionsClasse.videFiltre')}</Text>

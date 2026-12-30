@@ -62,19 +62,25 @@ const flux = (donnees, plus = {}, langue) => rendu(m.Flux, { donnees, prochaine:
 const travaux = (donnees, langue) => rendu(m.Travaux, { donnees, vuLe: dans(-1.5), onOuvrirSupport() {} }, langue);
 const compter = (html, texte) => html.split(texte).length - 1;
 
-test('Flux : chaque publication mène à sa page, chaque devoir une fois par partie', () => {
+test('Flux : chaque publication mène à sa page, chaque devoir une seule fois', () => {
   const html = flux(plein, { prochaine: { date: '2027-01-11', heure_debut: '08:30:00', salle: 'B12' } });
-  for (const texte of ['Lundi 11 janv., 08:30', 'Prochaine séance, salle B12', 'À venir', 'Publications', 'Devoir : Compte rendu', 'Support : Énoncé', 'Lien : Documentation', 'Annonce : Apportez votre ordinateur']) assert.ok(html.includes(texte), texte);
+  for (const texte of ['Lundi 11 janv., 08:30', 'Prochaine séance, salle B12', 'À venir', 'Publications', 'Devoir : Schéma', 'Support : Énoncé', 'Lien : Documentation', 'Annonce : Apportez votre ordinateur']) assert.ok(html.includes(texte), texte);
   for (const adresse of ['/emploi-du-temps/etudiant?date=2027-01-11', '/annonces/9', '/jeux/devoirs-fichier/1']) assert.ok(html.includes(`href="${adresse}"`), adresse);
-  // « À venir » : le retard ouvert et le devoir à rendre, pas le rendu
-  assert.equal(compter(html, 'href="/jeux/devoirs-fichier/2"'), 2);
-  assert.equal(compter(html, 'href="/jeux/devoirs-fichier/3"'), 1);
+  // « À venir » : le retard ouvert et le devoir à rendre ; « Publications » : le rendu. Aucun n'est écrit deux fois
+  for (const id of [1, 2, 3]) assert.equal(compter(html, `href="/jeux/devoirs-fichier/${id}"`), 1);
+  assert.ok(!html.includes('Devoir : Compte rendu'));
 });
 
 test('Flux : chaque prof s’ouvre, même sans fiche (essai du chef, 28 déc.)', () => {
   const html = flux(plein);
   assert.ok(html.includes('Dr Sara Exemple') && html.includes('Sans fiche'));
   assert.equal(compter(html, 'aria-haspopup="dialog"'), 2);
+});
+
+test('Flux : un seul devoir à venir, marqué nouveau, et le cours n’est pas dit vide', () => {
+  const html = flux({ ...vide, devoirs: [devoir(1, 'Seul')] }, { vuLe: dans(-2) });
+  assert.ok(html.includes('À venir') && html.includes('>Nouveau<'));
+  assert.ok(!html.includes(texteFr.cours.vide) && !html.includes('Publications'));
 });
 
 test('Flux vide : une phrase, aucun titre de partie', () => {

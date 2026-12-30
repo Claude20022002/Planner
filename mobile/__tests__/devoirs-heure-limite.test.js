@@ -8,7 +8,7 @@ const mockPlanner = jest.fn();
 jest.doMock('../src/api/client', () => ({ planner: (...a) => mockPlanner(...a), ErreurApi: Error, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
 const { act, monter } = doublerEcrans(jest, { parametres });
 
-const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const ChampDate = require('../src/formulaire/ChampDate').default;
 const { fr, en } = require('../src/enseignant/devoirs/textes');
@@ -37,8 +37,7 @@ const cochees = (rendu) => parRole(rendu, 'radio').filter((n) => n.props.accessi
 
 const donner = async (jours = 3) => {
   Object.assign(parametres, { classe: '3-10' });
-  const rendu = await monter(DevoirsClasse);
-  await appuyer(rendu, TX.donner);
+  const rendu = await monter(DonnerDevoir);
   await taper(rendu, TX.titre, 'TP');
   if (jours) await choisirJour(rendu, jours);
   return rendu;

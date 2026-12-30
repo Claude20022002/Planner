@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Hourglass from 'lucide-react-native/icons/hourglass';
 import X from 'lucide-react-native/icons/x';
 import Ecran, { Message } from '../../board/Ecran';
+import useEcranAllume from '../../direct/ecranAllume';
 import ReponseDirect from '../../quiz/ReponseDirect';
 import useDirect from '../../quiz/useDirect';
 import { phraseRefus } from '../../refus/phrase';
@@ -27,11 +28,15 @@ export default function QuizDirect() {
   const { id } = useLocalSearchParams();
   const { vue, restant, valeur, changer, envoyer, envoi, erreur, termine } = useDirect(id);
 
+  useEcranAllume(Boolean(vue) && !termine && vue.etape !== 'termine');
+
   const quitter = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const fermer = <BoutonEntete icone={X} libelle={t('app.commun.fermer')} onPress={quitter} />;
 
   const enQuestion = vue?.etape === 'question';
   const question = vue?.question;
+  // Le serveur ferme la question lui-même ; d'ici là, l'étudiant sait qu'il est trop tard
+  const tempsEcoule = enQuestion && restant === 0 && !vue.repondu && !envoi;
   const figee = !enQuestion || vue.repondu || envoi || restant === 0;
   const choisir = (r) => {
     changer(r);
@@ -104,7 +109,9 @@ export default function QuizDirect() {
             desactive={figee}
             bonneReponse={enQuestion ? undefined : vue.bonne_reponse}
           />
-          {enQuestion && !vue.repondu && !ENVOI_IMMEDIAT.includes(question.type) ? (
+          {!enQuestion && vue.explication ? <Text className="font-texte text-base leading-6 text-lettre">{vue.explication}</Text> : null}
+          {tempsEcoule ? <Text className="font-demi text-base leading-6 text-lettre" accessibilityLiveRegion="polite">{t('app.direct.tempsEcoule')}</Text> : null}
+          {enQuestion && !vue.repondu && !tempsEcoule && !ENVOI_IMMEDIAT.includes(question.type) ? (
             <Appui onPress={() => envoyer(valeur)} disabled={bloque} accessibilityRole="button" className={`min-h-14 items-center justify-center rounded-petit bg-accent px-4 ${bloque ? 'opacity-60' : ''}`}>
               <Text className="font-gras text-base text-sur-accent">{t('app.direct.valider')}</Text>
             </Appui>

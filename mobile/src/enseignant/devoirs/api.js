@@ -47,8 +47,8 @@ export const chargerDevoirsClasse = async (idCours, idGroupe) => {
     .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
 };
 
-/** Crée le devoir fichier pour ce groupe ; `idSection` : le thème choisi, ou rien ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
-export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, idSection = null, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
+/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
   const cree = await planner('/devoirs', {
     method: 'POST',
     body: {
@@ -59,7 +59,6 @@ export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, idSecti
       id_groupe: Number(idGroupe),
       date_limite: dateLimite.toISOString(),
       regle_retard: regle,
-      ...(idSection ? { id_section: idSection } : {}),
       ...(fermeture ? { date_fermeture: fermeture.toISOString() } : {}),
       ...(points.length ? { points_a_verifier: points } : {}),
     },

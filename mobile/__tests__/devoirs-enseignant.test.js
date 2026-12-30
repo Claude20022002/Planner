@@ -1,5 +1,5 @@
-// Rôle : devoirs de l'enseignant (MOB-16, lot 5a), interrupteur allumé pour le test : partie « Devoirs » de la classe, liste du groupe, serveur fermé, formulaire (groupe confirmé, champs requis, thème facultatif, date à venir), publication, énoncé joint ou en échec, refus et réponse perdue sans perte de saisie, fiche du devoir.
-import { AccessibilityInfo } from 'react-native';
+// Rôle : devoirs de l'enseignant (MOB-16, lot 5a), interrupteur allumé pour le test : partie « Devoirs » de la classe, liste du groupe, serveur fermé, formulaire (groupe confirmé, champs requis, aucun thème, date à venir), publication, énoncé joint ou en échec, refus et réponse perdue sans perte de saisie, fiche du devoir.
+import { AccessibilityInfo, Alert } from 'react-native';
 import { doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const routeur = {};
@@ -24,6 +24,7 @@ const client = require('../src/api/client');
 const Picker = require('expo-document-picker');
 const UneClasse = require('../src/app/classes/[classe]/index').default;
 const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { verifierEcheance } = require('../src/enseignant/choixDate');
@@ -84,19 +85,26 @@ const choisirJour = async (rendu, iso) => {
 };
 const postes = () => client.planner.mock.calls.filter(([c, o]) => c === '/devoirs' && o?.method === 'POST');
 
-const ouvrirDevoirs = async (params = {}) => {
+const ouvrir = (Ecran) => {
   Object.keys(parametres).forEach((k) => delete parametres[k]);
-  Object.assign(parametres, { classe: '3-10', ...params });
-  return monter(DevoirsClasse);
+  Object.assign(parametres, { classe: '3-10' });
+  return monter(Ecran);
+};
+const ouvrirDevoirs = () => ouvrir(DevoirsClasse);
+const ouvrirFormulaire = () => ouvrir(DonnerDevoir);
+/** Le devoir est publié : l'écran se referme, et la liste où l'on revient dit le reçu. */
+const recuAuRetour = async () => {
+  expect(routeur.back).toHaveBeenCalledTimes(1);
+  return texteEcrit(await ouvrirDevoirs());
 };
 const remplir = async (rendu, { titre = 'TP réseaux', jour = JOUR } = {}) => {
-  await appuyer(rendu, TX.donner);
   await act(async () => champ(rendu, TX.titre).props.onChangeText(titre));
   await act(async () => champ(rendu, TX.consigne).props.onChangeText('Rendre le schéma.'));
   if (jour) await choisirJour(rendu, jour);
 };
 
 beforeEach(() => {
+  routeur.back.mockClear();
   client.planner.mockReset();
   liste = { data: [DEVOIR_10, DEVOIR_11] };
   eleves = () => Promise.resolve({ etudiants: [{ id_user: 1 }, { id_user: 2 }, { id_user: 3 }] });
@@ -131,17 +139,12 @@ describe('partie Devoirs de la classe', () => {
     expect(routeur.push).toHaveBeenCalledWith('/classes/3-10/devoirs');
   });
 
-  test('la saisie s’ouvre par « Donner un devoir », l’énoncé suit la consigne, et « Annuler » la referme', async () => {
+  test('« Donner un devoir » ouvre son écran ; la liste reste en place', async () => {
     const rendu = await ouvrirDevoirs();
-    expect(champ(rendu, TX.titre)).toBeUndefined();
     await appuyer(rendu, TX.donner);
-    const texte = texteEcrit(rendu);
-    expect(texte).not.toContain(TX.donner);
-    expect(texte.indexOf(TX.consigne)).toBeLessThan(texte.indexOf(TX.joindreEnonce));
-    expect(texte.indexOf(TX.joindreEnonce)).toBeLessThan(texte.indexOf(TX.heure));
-    await appuyer(rendu, TX.annuler);
+    expect(routeur.push).toHaveBeenLastCalledWith('/classes/3-10/donner-devoir');
+    expect(texteEcrit(rendu)).toContain('TP réseaux');
     expect(champ(rendu, TX.titre)).toBeUndefined();
-    expect(texteEcrit(rendu)).toContain(TX.donner);
   });
 
   test('la liste ne garde que les devoirs de ce groupe', async () => {
@@ -171,8 +174,7 @@ describe('partie Devoirs de la classe', () => {
 
 describe('donner un devoir', () => {
   test('le groupe est confirmé avant l’envoi ; titre et date requis, date passée refusée, sans appel au serveur', async () => {
-    const rendu = await ouvrirDevoirs();
-    await appuyer(rendu, TX.donner);
+    const rendu = await ouvrirFormulaire();
     expect(texteEcrit(rendu)).toContain(TX.confirmation.replace('{{groupe}}', 'TD1'));
     await appuyer(rendu, TX.publier);
     expect(texteEcrit(rendu)).toContain(TX.titreRequis);
@@ -185,75 +187,139 @@ describe('donner un devoir', () => {
   });
 
   test('publie au groupe avec la date à l’heure de l’école, puis montre le reçu', async () => {
-    const rendu = await ouvrirDevoirs();
+    const rendu = await ouvrirFormulaire();
     await remplir(rendu);
     await appuyer(rendu, TX.publier);
     expect(postes()[0][1].body).toEqual({ type: 'fichier', titre: 'TP réseaux', consignes: 'Rendre le schéma.', id_cours: 3, id_groupe: 10, date_limite: ECHEANCE, regle_retard: 'accepter' });
-    expect(texteEcrit(rendu)).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
+    expect(await recuAuRetour()).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
     expect(envois).toHaveLength(0);
   });
 
-  test('le thème est facultatif : proposé avec les sections de la classe, « Sans thème » au départ, envoyé une fois choisi', async () => {
-    sections = [{ id_section: 5, titre: 'Requêtes', supports: [] }, { id_section: 6, titre: 'Jointures', supports: [] }];
-    const rendu = await ouvrirDevoirs();
+  test('le devoir paraît dans la classe : aucun thème à choisir, aucun envoyé, même si la classe a des sections', async () => {
+    sections = [{ id_section: 5, titre: 'Requêtes', supports: [] }];
+    const rendu = await ouvrirFormulaire();
     await remplir(rendu);
-    const coche = () => parRole(rendu, 'radio').filter((n) => n.props.accessibilityState.checked).map((n) => n.props.accessibilityLabel);
-    expect(coche()).toContain(TX.sansTheme);
-    await appuyer(rendu, 'Jointures');
-    expect(coche()).toContain('Jointures');
-    expect(coche()).not.toContain(TX.sansTheme);
+    await appuyer(rendu, TX.plusOptions);
+    expect(texteEcrit(rendu)).not.toMatch(/Thème|Requêtes/);
     await appuyer(rendu, TX.publier);
-    expect(postes()[0][1].body).toMatchObject({ id_section: 6 });
-  });
-
-  test('une classe sans section : pas de choix de thème', async () => {
-    const rendu = await ouvrirDevoirs();
-    await appuyer(rendu, TX.donner);
-    expect(texteEcrit(rendu)).not.toContain(TX.sansTheme);
+    expect(postes()[0][1].body).not.toHaveProperty('id_section');
   });
 
   test('l’énoncé choisi part en PUT brut après la création', async () => {
     Picker.getDocumentAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///sujet.pdf', name: 'sujet.pdf', mimeType: 'application/pdf', size: 1024 }] });
-    const rendu = await ouvrirDevoirs();
+    const rendu = await ouvrirFormulaire();
     await remplir(rendu);
     await appuyer(rendu, TX.joindreEnonce);
     expect(texteEcrit(rendu)).toContain('sujet.pdf (1 Ko)');
     await appuyer(rendu, TX.publier);
     expect(envois[0]).toMatchObject({ methode: 'PUT', url: 'https://ecole.exemple/api/devoirs/77/enonce?nom=sujet.pdf', corps: 'octets-fictifs' });
-    expect(texteEcrit(rendu)).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
+    expect(await recuAuRetour()).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
   });
 
   test('énoncé refusé après la création : le reçu dit que le devoir existe sans énoncé', async () => {
     Picker.getDocumentAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///sujet.pdf', name: 'sujet.pdf', mimeType: 'application/pdf', size: 1024 }] });
     statutEnvoi = 503;
-    const rendu = await ouvrirDevoirs();
+    const rendu = await ouvrirFormulaire();
     await remplir(rendu);
     await appuyer(rendu, TX.joindreEnonce);
     await appuyer(rendu, TX.publier);
-    expect(texteEcrit(rendu)).toContain(TX.publieSansEnonce.replace('{{groupe}}', 'TD1'));
+    expect(await recuAuRetour()).toContain(TX.publieSansEnonce.replace('{{groupe}}', 'TD1'));
   });
 
   test('refus du serveur (400) : sa phrase, et la saisie reste', async () => {
     creation = () => Promise.reject(ErreurApi(400, 'Ce groupe ne suit pas ce module'));
-    const rendu = await ouvrirDevoirs();
+    const rendu = await ouvrirFormulaire();
     await remplir(rendu);
     await appuyer(rendu, TX.publier);
     expect(champ(rendu, TX.titre).props.value).toBe('TP réseaux');
-    expect(texteEcrit(rendu)).not.toContain(TX.publie.replace('{{groupe}}', 'TD1'));
+    expect(routeur.back).not.toHaveBeenCalled();
   });
 
   test('réponse perdue : le devoir retrouvé dans la liste donne le reçu ; sinon « non confirmée », saisie gardée', async () => {
     creation = () => Promise.reject(ErreurApi(0, 'Réseau indisponible', 'RESEAU'));
-    let rendu = await ouvrirDevoirs();
+    let rendu = await ouvrirFormulaire();
     await remplir(rendu);
     await appuyer(rendu, TX.publier);
-    expect(texteEcrit(rendu)).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
+    expect(await recuAuRetour()).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
 
-    rendu = await ouvrirDevoirs();
+    rendu = await ouvrirFormulaire();
     await remplir(rendu, { titre: 'Nouveau TP' });
     await appuyer(rendu, TX.publier);
     expect(texteEcrit(rendu)).toContain(TX.nonConfirme);
     expect(champ(rendu, TX.titre).props.value).toBe('Nouveau TP');
+  });
+
+  test('un titre et une date suffisent ; énoncé après la consigne, options fermées et résumées', async () => {
+    const rendu = await ouvrirFormulaire();
+    const texte = texteEcrit(rendu);
+    const places = [TX.titre, TX.consigne, TX.joindreEnonce, TX.dateLimite, TX.plusOptions, TX.publier].map((x) => texte.indexOf(x));
+    expect(places).toEqual([...places].sort((x, y) => x - y));
+    expect(texte).toContain(TX.resume.accepter);
+    expect(texte).not.toContain(TX.apresLimite);
+    await act(async () => champ(rendu, TX.titre).props.onChangeText('TP'));
+    await choisirJour(rendu, JOUR);
+    await appuyer(rendu, TX.publier);
+    expect(postes()).toHaveLength(1);
+  });
+
+  describe('quitter', () => {
+    const quitter = async () => {
+      const alerte = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      const repeat = jest.fn();
+      await act(async () => routeur.retenue({ repeat }));
+      const [question, , boutons] = alerte.mock.calls[0];
+      return { question, boutons, repeat };
+    };
+
+    test('sans saisie, rien n’est demandé', async () => {
+      await ouvrirFormulaire();
+      expect(routeur.retenue).toBeNull();
+    });
+
+    test.each([
+      ['titre', async (rendu) => act(async () => champ(rendu, TX.titre).props.onChangeText('TP'))],
+      ['date', async (rendu) => choisirJour(rendu, JOUR)],
+      ['option', async (rendu) => { await appuyer(rendu, TX.plusOptions); await appuyer(rendu, TX.regles.fermer); }],
+    ])('%s saisi : la question, « Continuer » ne quitte pas, « Quitter » quitte', async (_nom, saisir) => {
+      const rendu = await ouvrirFormulaire();
+      await saisir(rendu);
+      const { question, boutons, repeat } = await quitter();
+      expect(question).toBe('Quitter sans donner ce devoir ?');
+      expect(boutons.map((b) => b.text)).toEqual(['Continuer', 'Quitter']);
+      expect(boutons[0].onPress).toBeUndefined();
+      expect(repeat).not.toHaveBeenCalled();
+      await act(async () => boutons[1].onPress());
+      expect(repeat).toHaveBeenCalledTimes(1);
+      expect(routeur.retenue).toBeNull();
+    });
+
+    test('pendant l’envoi et après, rien n’est demandé ; un refus redemande', async () => {
+      let repondre;
+      creation = () => new Promise((_resoudre, rejeter) => { repondre = rejeter; });
+      const rendu = await ouvrirFormulaire();
+      await remplir(rendu);
+      expect(routeur.retenue).not.toBeNull();
+      await appuyer(rendu, TX.publier);
+      expect(routeur.retenue).toBeNull();
+      await act(async () => repondre(ErreurApi(400, 'Refus')));
+      expect(routeur.retenue).not.toBeNull();
+      creation = () => Promise.resolve({ devoir: DEVOIR_10 });
+      await appuyer(rendu, TX.publier);
+      expect(routeur.retenue).toBeNull();
+      expect(routeur.back).toHaveBeenCalledTimes(1);
+    });
+
+    test('écran quitté pendant l’envoi : il ne referme pas l’écran suivant', async () => {
+      let repondre;
+      creation = () => new Promise((resoudre) => { repondre = resoudre; });
+      const rendu = await ouvrirFormulaire();
+      await remplir(rendu);
+      await appuyer(rendu, TX.publier);
+      await act(async () => rendu.unmount());
+      await act(async () => repondre({ devoir: DEVOIR_10 }));
+      expect(routeur.back).not.toHaveBeenCalled();
+      expect(texteEcrit(await ouvrirDevoirs())).toContain(TX.publie.replace('{{groupe}}', 'TD1'));
+    });
   });
 });
 

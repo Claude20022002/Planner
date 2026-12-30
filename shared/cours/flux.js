@@ -77,13 +77,15 @@ const RANG = { devoir: 0, support: 1, lien: 2, annonce: 3 };
 /**
  * Les publications d'un cours, de la plus récente à la plus ancienne : { cle, genre, titre, date, auteur,
  * groupe, nouveau, objet }. `genre` : devoir, support, lien ou annonce. Le groupe n'est donné que si le
- * cours réunit plusieurs classes. Ce qui n'a pas de date n'est pas une publication.
+ * cours réunit plusieurs classes. Ce qui n'a pas de date n'est pas une publication. Un devoir écrit dans
+ * « À venir » n'est pas répété ici : il y revient une fois rendu ou fermé.
  */
-export const listerPublications = ({ espaces, devoirs, annonces, vuLe }) => {
+export const listerPublications = ({ espaces, devoirs, annonces, vuLe, maintenant = new Date() }) => {
+  const aVenir = new Set(devoirsAVenir(devoirs, maintenant).map((d) => d.id));
   const plusieurs = (espaces ?? []).length > 1;
   const ligne = (genre, id, titre, date, objet, groupe) => ({ cle: `${genre}-${id}`, genre, titre, date, auteur: objet.auteur ?? null, groupe: (plusieurs && groupe) || null, nouveau: estNouveau(date, vuLe), objet });
   return [
-    ...(devoirs ?? []).map((d) => ligne('devoir', d.id, d.titre, d.donne_le, d, d.groupe?.nom)),
+    ...(devoirs ?? []).filter((d) => !aVenir.has(d.id)).map((d) => ligne('devoir', d.id, d.titre, d.donne_le, d, d.groupe?.nom)),
     ...(espaces ?? []).flatMap(({ classe, sections }) => sections.flatMap((s) => s.supports.map((x) => ligne(x.type === 'lien' ? 'lien' : 'support', x.id_support, x.titre, x.createdAt, x, classe.nom_groupe)))),
     ...(annonces ?? []).map((a) => ligne('annonce', a.id, a.titre, a.date, a)),
   ]

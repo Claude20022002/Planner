@@ -10,6 +10,7 @@ const { monter } = doublerEcrans(jest, { routeur, parametres });
 const client = require('../src/api/client');
 const UneClasse = require('../src/app/classes/[classe]/index').default;
 const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 
@@ -27,8 +28,10 @@ test('pas de ligne « Devoirs », même demandée par l’adresse, et aucun appe
   const rendu = await monter(UneClasse);
   expect(texteEcrit(rendu)).toContain('Supports');
   expect(texteEcrit(rendu)).not.toContain(fr.devoirsEnseignant.partie);
-  const ecran = await monter(DevoirsClasse);
-  expect(ecran.root.findAll((n) => n.props.href)[0].props.href).toBe('/classes/3-10');
+  for (const Ecran of [DevoirsClasse, DonnerDevoir]) {
+    const ecran = await monter(Ecran);
+    expect(ecran.root.findAll((n) => n.props.href)[0].props.href).toBe('/classes/3-10');
+  }
   expect(client.planner.mock.calls.some(([c]) => String(c).startsWith('/devoirs'))).toBe(false);
 });
 
