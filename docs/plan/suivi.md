@@ -6,6 +6,16 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 30 décembre 2026, 21 h 45 (coordinateur de VS Code, studio de planification)
+
+État des onze sessions du studio : [fiche du 30 décembre](../sessions/2026-12-30-doc-coordination-2026-12-30-vscode.md).
+
+- **Studio (EDT-09), en local** : réajustement fini (`feat/edt-09-e7c`, `082d36e7`), style corrigé par Codex (`feat/edt-09-style`, `15dee165`). Les deux restent à réunir, avec un conflit dans `CarteSeance.jsx`, puis à rejouer dans un navigateur.
+- **Studio autonome** : conception écrite le 28 décembre dans un dépôt local séparé, à la demande du chef. Aucun code. Le mode de calcul et les données du premier essai attendent le chef.
+- **Essai local du studio** arrêté par le redémarrage du poste, base fictive à recréer.
+- **Au chef** : place du Studio autonome par rapport à l'essai dans Planner, et cinq questions du studio et de l'accueil (fiche, « Questions »).
+- La demande d'essai de `01500983` (état du 27 décembre) est périmée : la production est à `c29a33e22`.
+
 ## État au 30 décembre 2026, 14 h (coordination de Cursor, à la demande du chef)
 
 Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md).
