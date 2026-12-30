@@ -8,14 +8,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 30 décembre 2026, 14 h (coordination de Cursor, à la demande du chef)
 
-Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md).
+Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md). PR mises à jour à 23 h.
 
-- **Main à `e9e36517d`** : 51 PR fusionnées depuis le 27 décembre, dont #752 (téléphone), #754 (COU-18, serveur) et #753 (MOB-14) le 30 à 13 h 47.
+- **Main à `989d441ac`**, sa CI en cours. Fusionnées le 30 : #752 (téléphone), #753 (MOB-14) et #754 (COU-18, serveur) à 13 h 47 ; #755 et #756 (COU-18, téléphone et site), #757 (COU-17, site, éteint), #758 (MOB-24, copie des sections) et #759 (suivi) au soir.
 - **Production à `c29a33e22`** depuis le 29 décembre, 12 h 16, avec les migrations 0135, 0136 et 0138. Copies en fichier et supports éteints, faute de stockage.
-- **PR ouvertes le 30** : #755 et #756 (COU-18, téléphone et site), #757 (COU-17, site, éteint), #758 (MOB-24, copie des sections).
+- **PR ouverte** : #761 (COU-16, donner un devoir sans choisir de section, site), pour la fenêtre du 31 à 13 h.
 - **Démonstration (MOB-14)** ouverte depuis le 29 décembre pour l'essai du chef. Aucun testeur avant son accord.
 - **Au chef** : sauvegardes de la production (#587), #709 (0085), dix questions de QJE-19 (#750), heure d'envoi de deux lots de l'audit gardés en local.
-- **Cette branche réunit #557** (coordination de VS Code, jusqu'au 27 décembre) : une fois fusionnée, #557 se ferme.
+- **#557 est fermée** : son contenu est dans `main` par #759.
 
 ## État au 27 décembre 2026, 7 h 20 (coordinateur de VS Code)
 
@@ -1339,9 +1339,9 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [COU-11](modules/COU-espace-de-cours.md) | Classe virtuelle | 4 | M | à faire ; parité, placée le 26 nov. |  |
 | [COU-12](modules/COU-espace-de-cours.md) | Annonces de l'école et de la classe, rallumées après revue | libre | M | fait : plafond de 20 courriels par jour par enseignant (#380, fusionnée le 7 déc.) | #380 |
 | [COU-15](modules/COU-espace-de-cours.md) | Envois programmés | libre | M | plan à confirmer (migration 0134 réservée) | `etude/cou-15-envois-programmes` |
-| [COU-16](modules/COU-espace-de-cours.md) | Le cours de l’étudiant : Flux, Travaux et devoirs, À faire | libre | L | fait : serveur, téléphone et site (migration 0135) ; le chef regarde encore les écrans du site ; le choix de thème côté enseignant se retire après #757 | #723, #724, #725, #746, `fix/cou-16-devoir-sans-theme` |
-| [COU-17](modules/COU-espace-de-cours.md) | Points à vérifier par l’étudiant avant de rendre sa copie | libre | S | éteint : serveur (#734, migration 0138) et téléphone (#741) fusionnés ; site : PR ouverte (#757) | #734, #741, #757 |
-| [COU-18](modules/COU-espace-de-cours.md) | Valider un travail rendu sans mettre de note | libre | S | serveur fusionné (#754) ; téléphone et site : PR ouvertes ; écrans à voir sur un appareil | #754, #755, #756 |
+| [COU-16](modules/COU-espace-de-cours.md) | Le cours de l’étudiant : Flux, Travaux et devoirs, À faire | libre | L | fait : serveur, téléphone et site (migration 0135) ; le chef regarde encore les écrans du site ; retrait du choix de section côté enseignant : PR ouverte (#761) | #723, #724, #725, #746, #761 |
+| [COU-17](modules/COU-espace-de-cours.md) | Points à vérifier par l’étudiant avant de rendre sa copie | libre | S | éteint : serveur (#734, migration 0138), téléphone (#741) et site (#757) fusionnés ; écrans à voir, puis fonction à allumer | #734, #741, #757 |
+| [COU-18](modules/COU-espace-de-cours.md) | Valider un travail rendu sans mettre de note | libre | S | code fini : serveur (#754), téléphone (#755) et site (#756) fusionnés ; écrans à voir sur un appareil | #754, #755, #756 |
 | [QJE-10](modules/QUI-quiz.md) | Évaluation en ligne notée (note versée à VSC-08 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
@@ -1374,7 +1374,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [MOB-21](modules/MOB-application.md) | Retours de la démo du 22 déc. : rendus, Postuler, documents, aperçu, étape d’une demande, coefficients, signatures, référent | 3 | L | fait : lots A1 à A5 et B1 à B3 fusionnés (migrations 0125 et 0126) | #643, #600, #611, #601, #602, #605, #606 |
 | [MOB-22](modules/MOB-application.md) | Fiche de l’enseignant lue par ses étudiants, « Mes cours » et CV | 3 | M | fait (migration 0128) | #615, #616 |
 | [MOB-23](modules/MOB-application.md) | Applications de l’enseignant sur le téléphone, par lots | 3 | L | lots 1 à 5 et 7a fusionnés (migration 0129), disponibilités de la semaine comprises (#730) ; lot 7b, attestation de service, à faire | #610, #694, #714, #698, #692, #624, #625 |
-| [MOB-24](modules/MOB-application.md) | Page d’un cours, titre de l’enseignant, sections | 3 | L | lots A, B, C et D1 fusionnés ; copie des sections : PR ouverte (#758) | #702, #740, #744, #718, #758 |
+| [MOB-24](modules/MOB-application.md) | Page d’un cours, titre de l’enseignant, sections | 3 | L | lots A, B, C et D1 et copie des sections (#758) fusionnés ; écrans à voir sur un appareil | #702, #740, #744, #718, #758 |
 | [MOB-25](modules/MOB-application.md) | Espace de l’enseignant : page d’une classe, éditeur de quiz, catalogue des jeux | 3 | L | lots A et B fusionnés (#712) ; lot C en brouillon (#707), ses tests d’écran attendent | #712, #707 |
 | [MOB-26](modules/MOB-application.md) | Mesurer l’usage de l’application, avec l’accord de l’école et de chacun | 3 | M | à faire : plan validé par le chef le 28 déc. ; corrections du plan à relire ; avis du juriste avant toute donnée réelle | `etude/mob-26-donnees-usage` |
 | [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
