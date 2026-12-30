@@ -6,6 +6,7 @@ import * as Sharing from 'expo-sharing';
 import { Linking } from 'react-native';
 import { premiersOctets } from '../apercu/octets';
 import { controlerEnvoi, TYPES_CV } from '../apercu/signatures';
+import { effacerCopie } from '../fichiers/copies';
 
 /** Au-delà, le PDF n'est pas gardé. */
 export const TAILLE_MAX_CV = 5 * 1024 * 1024;
@@ -31,13 +32,12 @@ export const estPdf = (fichier) => {
 export const depasseCinqMo = (octets) => typeof octets === 'number' && octets > TAILLE_MAX_CV;
 
 /**
- * Adresse acceptée : elle commence par https:// et contient linkedin.com/.
+ * Adresse acceptée : en https, sur linkedin.com ou l'un de ses sous-domaines (ma.linkedin.com).
  * @returns {string | null}
  */
 export const validerLinkedin = (adresse) => {
   const texte = String(adresse ?? '').trim();
-  if (!texte.startsWith('https://') || !texte.includes('linkedin.com/')) return null;
-  return texte;
+  return /^https:\/\/([a-z0-9-]+\.)*linkedin\.com\//i.test(texte) ? texte : null;
 };
 
 const lireJson = async (cle) => {
@@ -76,21 +76,8 @@ export const lireCv = async (idUser) => {
   }
 };
 
-/**
- * Choisit un PDF, le copie dans les documents du téléphone, retient le nom et la date.
- * Un fichier trop lourd ou qui n'est pas un PDF n'est pas gardé.
- */
-export const ajouterCv = async (idUser) => {
-  const cle = cleCv(idUser);
-  if (!cle) return { ok: false, raison: 'sans-compte' };
-  let resultat;
-  try {
-    resultat = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
-  } catch {
-    return { ok: false, raison: 'echec' };
-  }
-  if (resultat?.canceled || !resultat?.assets?.[0]) return { ok: false, raison: 'annule' };
-  const choisi = resultat.assets[0];
+/** Contrôle le PDF choisi, puis le copie dans les documents du téléphone, avec son nom et la date. */
+const garderCv = async (idUser, cle, choisi) => {
   if (depasseCinqMo(choisi.size)) return { ok: false, raison: 'trop-gros' };
   let entete;
   try {
@@ -120,6 +107,27 @@ export const ajouterCv = async (idUser) => {
   }
 };
 
+/**
+ * Choisit un PDF et le garde. Un fichier trop lourd ou qui n'est pas un PDF n'est pas gardé ; la copie
+ * du sélecteur est effacée dans tous les cas.
+ */
+export const ajouterCv = async (idUser) => {
+  const cle = cleCv(idUser);
+  if (!cle) return { ok: false, raison: 'sans-compte' };
+  let resultat;
+  try {
+    resultat = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+  } catch {
+    return { ok: false, raison: 'echec' };
+  }
+  if (resultat?.canceled || !resultat?.assets?.[0]) return { ok: false, raison: 'annule' };
+  try {
+    return await garderCv(idUser, cle, resultat.assets[0]);
+  } finally {
+    effacerCopie(resultat.assets[0].uri);
+  }
+};
+
 /** Retire le CV de cet étudiant. Le CV d'un autre compte reste. */
 export const retirerCv = async (idUser) => {
   const cle = cleCv(idUser);
@@ -142,7 +150,7 @@ export const lireLinkedin = async (idUser) => {
   return valide;
 };
 
-/** Garde l'adresse si elle commence par https:// et contient linkedin.com/. */
+/** Garde l'adresse si `validerLinkedin` l'accepte. */
 export const enregistrerLinkedin = async (idUser, adresse) => {
   const cle = cleLinkedin(idUser);
   if (!cle) return { ok: false, raison: 'sans-compte' };

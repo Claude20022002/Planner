@@ -1,6 +1,7 @@
 // Rôle : routes de l'historique des affectations (désactivées dans app.js) : lire, créer et filtrer l'historique.
 import express from "express";
 import { HistoriqueAffectation, Affectation, Users } from "../models/index.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 const router = express.Router();
 
@@ -10,7 +11,7 @@ router.get("/", async (req, res) => {
         const historiques = await HistoriqueAffectation.findAll({
             include: [
                 { model: Affectation, as: "affectation" },
-                { model: Users, as: "user_modificateur" },
+                { model: Users, as: "user_modificateur", attributes: COMPTE_AFFICHE },
             ],
             order: [["date_action", "DESC"]],
         });
@@ -29,7 +30,7 @@ router.get("/:id", async (req, res) => {
         const historique = await HistoriqueAffectation.findByPk(req.params.id, {
             include: [
                 { model: Affectation, as: "affectation" },
-                { model: Users, as: "user_modificateur" },
+                { model: Users, as: "user_modificateur", attributes: COMPTE_AFFICHE },
             ],
         });
         if (!historique) {
@@ -53,7 +54,7 @@ router.post("/", async (req, res) => {
             {
                 include: [
                     { model: Affectation, as: "affectation" },
-                    { model: Users, as: "user_modificateur" },
+                    { model: Users, as: "user_modificateur", attributes: COMPTE_AFFICHE },
                 ],
             }
         );
@@ -71,7 +72,7 @@ router.get("/affectation/:id_affectation", async (req, res) => {
     try {
         const historiques = await HistoriqueAffectation.findAll({
             where: { id_affectation: req.params.id_affectation },
-            include: [{ model: Users, as: "user_modificateur" }],
+            include: [{ model: Users, as: "user_modificateur", attributes: COMPTE_AFFICHE }],
             order: [["date_action", "DESC"]],
         });
         res.json(historiques);
@@ -107,7 +108,7 @@ router.get("/action/:action", async (req, res) => {
             where: { action: req.params.action },
             include: [
                 { model: Affectation, as: "affectation" },
-                { model: Users, as: "user_modificateur" },
+                { model: Users, as: "user_modificateur", attributes: COMPTE_AFFICHE },
             ],
             order: [["date_action", "DESC"]],
         });

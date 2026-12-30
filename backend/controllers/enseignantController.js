@@ -6,13 +6,16 @@ import { getPaginationParams, createPaginationResponse } from "../utils/paginati
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { chargesEnseignants, disponibiliteEnseignant } from "../services/planning/enseignants.js";
-import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation } from "../services/comptes.js";
+import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
+import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
 import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { conditionPortee } from "../services/habilitations/portee.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
 import { accorder } from "../../shared/accords.js";
+import { COMPTE_ENSEIGNANT, COMPTE_ENSEIGNANT_FICHE } from "../utils/champsCompte.js";
+import { aDroit } from "../services/habilitations/matrice.js";
 
 /**
  * Contrôleur pour les enseignants : permanents et vacataires, service dû, compétences.
@@ -93,7 +96,8 @@ export const getDisponibiliteEnseignant = asyncHandler(async (req, res) => {
 const campusInconnu = async (data) =>
     data.id_campus_prefere !== undefined && data.id_campus_prefere !== null && !(await Campus.findByPk(data.id_campus_prefere));
 
-// 🔍 Récupérer tous les enseignants (avec pagination)
+// 🔍 Récupérer tous les enseignants (avec pagination). La liste sert aussi aux choix des enseignants et de
+// la planification : l'adresse et le téléphone n'y sont que pour qui peut ouvrir la fiche.
 export const getAllEnseignants = asyncHandler(async (req, res) => {
     const { page, limit, offset } = getPaginationParams(req, 10);
 
@@ -106,7 +110,7 @@ export const getAllEnseignants = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: aDroit(req.user, "enseignants.fiche") ? COMPTE_ENSEIGNANT_FICHE : COMPTE_ENSEIGNANT,
             },
             { model: Campus, as: "campus_prefere", attributes: ["id_campus", "code", "nom"] },
         ],
@@ -125,7 +129,7 @@ export const getEnseignantById = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -174,7 +178,7 @@ export const createEnseignant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -207,7 +211,7 @@ export const updateEnseignant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "user",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_ENSEIGNANT_FICHE,
             },
         ],
     });
@@ -250,33 +254,41 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             results.errors.push({ email: libelleCelluleImport(enseignantData?.email), error: "Ligne d'import invalide" });
             continue;
         }
+        // Nettoyée une fois : la recherche, le compte, l'invitation et le compte rendu lisent la même
+        const email = cleAEnregistrer(enseignantData.email) ?? "";
         try {
-            if (!enseignantData.email || !enseignantData.nom || !enseignantData.prenom) {
+            if (!email || !enseignantData.nom || !enseignantData.prenom) {
                 results.errors.push({
-                    email: enseignantData.email || "N/A",
+                    email: email || "N/A",
                     error: "Champs requis manquants (email, nom, prenom)",
                 });
+                continue;
+            }
+
+            const format = verifierIdentifiant(email) ?? verifierAdresse(email);
+            if (format) {
+                results.errors.push({ email, error: format });
                 continue;
             }
 
             // Spécialité, département et colonnes facultatives : avant toute requête
             const ligne = verifierLigne(enseignantData);
             if (ligne.erreur) {
-                results.errors.push({ email: enseignantData.email, error: ligne.erreur });
+                results.errors.push({ email, error: ligne.erreur });
                 continue;
             }
 
-            let user = await Users.findOne({ where: { email: enseignantData.email } });
+            let user = await Users.findOne({ where: { email } });
 
             // Le compte prend son adresse comme identifiant (reprise de 0064) : il ne peut pas
             // reprendre l'identifiant d'un autre compte (condition du chef du 26 nov.)
             const collision = await collisionCleConnexion({
-                identifiant: String(enseignantData.email).trim(),
-                email: String(enseignantData.email).trim(),
+                identifiant: email,
+                email,
                 idExclu: user?.id_user ?? null,
             });
             if (collision) {
-                results.errors.push({ email: enseignantData.email, error: collision.error });
+                results.errors.push({ email, error: collision.error });
                 continue;
             }
 
@@ -285,7 +297,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 const error = (await estCompteGere(user.id_user))
                     ? "Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles"
                     : "Le compte existant doit avoir le rôle enseignant";
-                results.errors.push({ email: enseignantData.email, error });
+                results.errors.push({ email, error });
                 continue;
             }
 
@@ -297,7 +309,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
                 if (enseignantData.password) {
                     const verification = await verifierMotDePasse(String(enseignantData.password), { user: enseignantData });
                     if (!verification.valid) {
-                        results.errors.push({ email: enseignantData.email, error: verification.errors[0] });
+                        results.errors.push({ email, error: verification.errors[0] });
                         continue;
                     }
                     password_hash = await hashPassword(String(enseignantData.password));
@@ -319,7 +331,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             await enTransaction(async (transaction) => {
                 if (!user) {
                     user = await Users.create({
-                        nom: enseignantData.nom, prenom: enseignantData.prenom, email: enseignantData.email,
+                        nom: enseignantData.nom, prenom: enseignantData.prenom, email,
                         role: "enseignant", telephone: enseignantData.telephone || null,
                         actif: enseignantData.actif !== undefined ? enseignantData.actif : true,
                         password_hash, must_change_password: true,
@@ -333,14 +345,15 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             if (lien) await envoyerInvitation(user, lien);
 
             results.success.push(await Enseignant.findByPk(user.id_user, {
-                include: [{ model: Users, as: "user", attributes: { exclude: ["password_hash"] } }],
+                include: [{ model: Users, as: "user", attributes: COMPTE_ENSEIGNANT_FICHE }],
             }));
         } catch (error) {
             if (error.message !== "Enseignant déjà existant") {
-                console.error(`Erreur lors de la création de l'enseignant ${enseignantData.email}:`, error);
+                // Sans retour à la ligne : une valeur importée ne peut pas écrire une fausse ligne de journal
+                console.error("Erreur lors de la création d'un enseignant importé :", String(error.stack).replace(/\n|\r/g, ""));
             }
             results.errors.push({
-                email: enseignantData.email || "N/A",
+                email: email || "N/A",
                 error: error.message || "Erreur lors de la création",
             });
         }

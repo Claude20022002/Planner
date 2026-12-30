@@ -39,6 +39,7 @@ export default {
     renduEnRetard: 'Rendu en retard',
     renduEnRetardLe: 'Rendu en retard le {{date}}',
     note: 'Rendu, note : {{note}}/20',
+    valideSansNote: 'Rendu, validé sans note',
   },
   cours: {
     chargement: 'Ouverture du cours…',

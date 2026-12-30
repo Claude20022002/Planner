@@ -8,7 +8,8 @@ import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fic
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { accorderDelai, modifierEcheance } from "../services/devoirs/echeances.js";
 import { derniersPoints, modifierPoints } from "../services/devoirs/pointsAVerifierDevoir.js";
-import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce, noterCopie } from "../services/devoirs/rendusFichier.js";
+import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce } from "../services/devoirs/rendusFichier.js";
+import { noterCopie, validerCopies } from "../services/devoirs/validerCopies.js";
 
 /**
  * Routes des devoirs fichier (COU-02, lot a), montées avant la garde des quiz.
@@ -22,7 +23,8 @@ import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, l
  *  - PUT  /:id/copie            copie de l'étudiant
  *  - GET  /:id/copie            sa copie
  *  - GET  /:id/copies/:idUser   copie d'un étudiant (enseignant)
- *  - PUT  /:id/copies/:idUser/note   { note, commentaire? }, fichier facultatif
+ *  - PUT  /:id/copies/:idUser/note   { note, commentaire? }, fichier facultatif ; note nulle : validée sans note (COU-18)
+ *  - POST /:id/copies/valider   { etudiants: [id, …] } : valider sans note leurs copies pas encore traitées (COU-18)
  *  - PUT  /:id/echeance         { date_limite?, regle_retard?, date_fermeture? } : plus de temps pour la classe
  *  - PUT  /:id/delais/:idUser   { jusqu_au } : plus de temps pour un étudiant
  *  - GET  /points-a-verifier      ?id_cours=&id_groupe= : points de son dernier devoir dans cette classe, pour préremplir (COU-17)
@@ -78,6 +80,10 @@ router.get("/:id/copies/:idUser", garde, planification(async (req, res) => {
 
 router.put("/:id/copies/:idUser/note", garde, planification(async (req, res) => {
     res.json(await noterCopie(req.user, idDe(req), req.params.idUser, req.body ?? {}));
+}));
+
+router.post("/:id/copies/valider", garde, planification(async (req, res) => {
+    res.json(await validerCopies(req.user, idDe(req), req.body));
 }));
 
 router.put("/:id/echeance", exigerDroit("devoirs.ecrire"), garde, planification(async (req, res) => {

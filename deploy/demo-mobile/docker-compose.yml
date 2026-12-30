@@ -1,0 +1,187 @@
+# Rôle : installation de démonstration de l'application mobile, à part de la production (MOB-14).
+#
+# Tout porte le nom demo- : base, fichiers, secrets, volumes et réseaux ne sont partagés avec rien.
+# Seul demo-caddy rejoint le réseau de Traefik. Aucun port n'est publié sur l'hôte.
+# Mémoire et processeur sont bornés partout : la production tourne sur la même machine.
+# cpu_shares sous 1024, la valeur de la production : elle passe d'abord quand le processeur manque.
+# Procédure : LISEZMOI.md, dans ce dossier.
+name: planner-demo
+
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  demo-base:
+    image: mysql:8.4.13
+    container_name: demo_base
+    restart: unless-stopped
+    # Sans journal binaire : il garde 30 jours d'écritures, que la remise à zéro n'efface pas
+    command: ["--disable-log-bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manque}
+      MYSQL_DATABASE: planner_mob_demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manque}
+    volumes:
+      - demo_base:/var/lib/mysql
+      - ../vps/mysql.cnf:/etc/mysql/conf.d/demo.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "0.75"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_interne]
+
+  demo-serveur:
+    image: ghcr.io/claude20022002/hestim-backend:${VERSION:?VERSION manque (commit de main)}
+    container_name: demo_serveur
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: demo-base
+      DB_NAME: planner_mob_demo
+      DB_USER: demo
+      DB_PASSWORD: ${DB_PASSWORD}
+      COOKIE_SAMESITE: strict
+      APP_TIMEZONE: ${APP_TIMEZONE:?APP_TIMEZONE manque}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY manque}
+      DOCUMENTS_CLE_HMAC: ${DOCUMENTS_CLE_HMAC:?DOCUMENTS_CLE_HMAC manque}
+      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET manque}
+      INTEGRATION_TOKEN: ${INTEGRATION_TOKEN:?INTEGRATION_TOKEN manque}
+      SOLVER_TOKEN: ${SOLVER_TOKEN:?SOLVER_TOKEN manque}
+      # Traefik puis demo-caddy
+      TRUST_PROXY_HOPS: 2
+      ALLOWED_ORIGINS: https://${APPLI_ADDRESS:?APPLI_ADDRESS manque}
+      FRONTEND_URL: https://${APPLI_ADDRESS}
+      # Plusieurs testeurs partagent un compte, et la limite se compte par compte
+      RATE_LIMIT_API_MAX: 5000
+      PUSH_DISABLED: "true"
+      DEVOIRS_FICHIER_ACTIFS: "true"
+      SUPPORTS_COURS_STOCKAGE: bibliotheque
+      S3_ENDPOINT: http://demo-fichiers:9000
+      S3_ADRESSE_PUBLIQUE: https://${FICHIERS_ADDRESS:?FICHIERS_ADDRESS manque}
+      S3_SEAU: planner
+      S3_CLE_ACCES: ${S3_CLE_ACCES:?S3_CLE_ACCES manque}
+      S3_CLE_SECRETE: ${S3_CLE_SECRETE:?S3_CLE_SECRETE manque}
+    depends_on:
+      demo-base:
+        condition: service_healthy
+      demo-fichiers:
+        condition: service_started
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: "0.75"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_interne]
+
+  demo-fichiers:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: demo_fichiers
+    restart: unless-stopped
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER manque}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD manque}
+    volumes:
+      - demo_fichiers:/data
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: "0.5"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_interne]
+
+  # Crée le seau et une clé limitée à ce seau, puis s'arrête. Le relancer ne change rien.
+  demo-fichiers-init:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: demo_fichiers_init
+    restart: "no"
+    depends_on: [demo-fichiers]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_CLE_ACCES: ${S3_CLE_ACCES}
+      S3_CLE_SECRETE: ${S3_CLE_SECRETE}
+    entrypoint: ["/bin/sh", "/preparer-seau.sh"]
+    volumes:
+      - ./preparer-seau.sh:/preparer-seau.sh:ro
+    # Sous 64 Mo, le client mc tourne sans jamais finir (mesuré le 29 décembre)
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: "0.25"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_interne]
+
+  # Sert le code de l'application à Expo Go (iPhone). Il n'atteint ni la base ni les fichiers.
+  demo-expo:
+    image: planner-demo-expo:${VERSION}
+    build:
+      context: ../..
+      dockerfile: deploy/demo-mobile/Dockerfile.expo
+    container_name: demo_expo
+    restart: unless-stopped
+    environment:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_TOKEN: ${EXPO_TOKEN:-}
+      EXPO_PACKAGER_PROXY_URL: https://${EXPO_ADDRESS:?EXPO_ADDRESS manque}
+      EXPO_PUBLIC_API_URL: https://${APPLI_ADDRESS}
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: "1.0"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_expo]
+
+  demo-caddy:
+    image: caddy:2-alpine
+    container_name: demo_caddy
+    restart: unless-stopped
+    environment:
+      APPLI_ADDRESS: ${APPLI_ADDRESS}
+      FICHIERS_ADDRESS: ${FICHIERS_ADDRESS}
+      EXPO_ADDRESS: ${EXPO_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: "0.25"
+    cpu_shares: 256
+    logging: *journaux
+    networks: [demo_interne, demo_expo, traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${RESEAU_TRAEFIK:-n8n_default}
+      traefik.http.routers.planner-demo.rule: "Host(`${APPLI_ADDRESS}`) || Host(`${FICHIERS_ADDRESS}`) || Host(`${EXPO_ADDRESS}`)"
+      traefik.http.routers.planner-demo.entrypoints: websecure
+      traefik.http.routers.planner-demo.tls.certresolver: mytlschallenge
+      traefik.http.routers.planner-demo.service: planner-demo
+      traefik.http.services.planner-demo.loadbalancer.server.port: "80"
+
+volumes:
+  demo_base:
+  demo_fichiers:
+
+networks:
+  # Sans sortie vers Internet : la base, le serveur et les fichiers n'envoient rien
+  demo_interne:
+    internal: true
+  demo_expo:
+  traefik:
+    external: true
+    name: ${RESEAU_TRAEFIK:-n8n_default}

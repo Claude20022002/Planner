@@ -65,10 +65,12 @@ export const fr = {
       renduEnRetard: 'Rendu en retard',
       renduEnRetardLe: 'Rendu en retard le {{date}}',
       note: 'Rendu, note : {{note}}/20',
+      valideSansNote: 'Rendu, validé sans note',
       aide: 'Ouvre le devoir pour lire l’énoncé et rendre votre fichier',
     },
     aPropos: {
       titre: 'Votre prof',
+      role: 'Enseignant',
       voirFiche: 'Voir sa fiche',
       biographie: 'Biographie',
       bureauReception: 'Bureau et réception',
@@ -101,7 +103,7 @@ export const fr = {
       lien: 'Lien : {{titre}}',
       annonce: 'Annonce : {{titre}}',
     },
-    travaux: { devoirs: 'Devoirs', autres: 'Autres devoirs', projet: 'Projet du cours', projets: 'Projets du cours' },
+    travaux: { vide: 'Aucun support ni devoir dans ce cours pour le moment.', devoirs: 'Devoirs', autres: 'Autres devoirs', projet: 'Projet du cours', projets: 'Projets du cours' },
     natures: { CM: 'Cours magistral', TD: 'Travaux dirigés', TP: 'Travaux pratiques', Projet: 'Projet' },
     supports: {
       lien: 'Lien',
@@ -164,10 +166,12 @@ export const en = {
       renduEnRetard: 'Handed in late',
       renduEnRetardLe: 'Handed in late on {{date}}',
       note: 'Handed in, grade: {{note}}/20',
+      valideSansNote: 'Handed in, approved without a grade',
       aide: 'Opens the assignment to read the instructions and hand in your file',
     },
     aPropos: {
       titre: 'Your teacher',
+      role: 'Teacher',
       voirFiche: 'See their page',
       biographie: 'Biography',
       bureauReception: 'Office and office hours',
@@ -200,7 +204,7 @@ export const en = {
       lien: 'Link: {{titre}}',
       annonce: 'Announcement: {{titre}}',
     },
-    travaux: { devoirs: 'Assignments', autres: 'Other assignments', projet: 'Course project', projets: 'Course projects' },
+    travaux: { vide: 'No materials or assignments in this course yet.', devoirs: 'Assignments', autres: 'Other assignments', projet: 'Course project', projets: 'Course projects' },
     natures: { CM: 'Lecture', TD: 'Tutorial', TP: 'Lab', Projet: 'Project' },
     supports: {
       lien: 'Link',

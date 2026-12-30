@@ -1,0 +1,64 @@
+# Rôle : aiguillage de l'installation de démonstration (MOB-14). Traefik fait le HTTPS.
+{
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(refus_compte) {
+	header Content-Type "application/json; charset=utf-8"
+	respond `{"message":"Action désactivée pendant ce test : le compte est partagé."}` 403
+}
+
+http://{$APPLI_ADDRESS} {
+	encode zstd gzip
+	header -Server
+
+	# Les testeurs partagent deux comptes : aucun ne doit en priver les autres
+	@compte_partage {
+		not method GET HEAD OPTIONS
+		path /api/users* /api/auth/change-password* /api/auth/forgot-password* /api/auth/reset-password* /api/auth/mfa /api/auth/mfa/* /api/auth/logout-all*
+	}
+	# Les sessions sont celles de plusieurs personnes : fermées aussi en lecture
+	@sessions path /api/auth/sessions*
+	handle @compte_partage {
+		import refus_compte
+	}
+	handle @sessions {
+		import refus_compte
+	}
+	handle /api/* {
+		reverse_proxy demo-serveur:5000
+	}
+	handle {
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!doctype html><html lang="fr"><meta name="viewport" content="width=device-width"><title>Planner</title><p>Le site est fermé pendant ce test. Revenez à l'application.</p></html>` 200
+	}
+}
+
+# Liens signés par le serveur pour demo-fichiers:9000, en lecture seule
+http://{$FICHIERS_ADDRESS} {
+	header -Server
+	@lecture method GET HEAD OPTIONS
+	handle @lecture {
+		reverse_proxy demo-fichiers:9000 {
+			header_up Host demo-fichiers:9000
+		}
+	}
+	handle {
+		respond "Méthode non autorisée" 405
+	}
+}
+
+# Code de l'application pour Expo Go, en lecture seule. Les WebSocket s'ouvrent en GET.
+http://{$EXPO_ADDRESS} {
+	header -Server
+	@lecture method GET HEAD
+	handle @lecture {
+		reverse_proxy demo-expo:8081
+	}
+	handle {
+		respond "Méthode non autorisée" 405
+	}
+}

@@ -6,6 +6,7 @@ import envoyerFichier from '../api/envoiFichier';
 import { apiPlanner } from '../config';
 import { premiersOctets } from '../apercu/octets';
 import { controlerEnvoi, TYPES_COPIE } from '../apercu/signatures';
+import { effacerCopie } from '../fichiers/copies';
 
 const TYPES_CHOIX = [
   'application/pdf',
@@ -35,10 +36,14 @@ export const choisirCopie = async () => {
   try {
     octets = await premiersOctets(choisi.uri);
   } catch {
+    effacerCopie(choisi.uri);
     return { ok: false, raison: 'echec' };
   }
   const verdict = jugerCopie(octets, choisi.mimeType, choisi.name);
-  if (!verdict.ok) return { ok: false, raison: 'signature' };
+  if (!verdict.ok) {
+    effacerCopie(choisi.uri);
+    return { ok: false, raison: 'signature' };
+  }
   return { ok: true, uri: choisi.uri, nom: choisi.name || 'copie', mime: choisi.mimeType || 'application/octet-stream', taille: choisi.size ?? null, ...verdict };
 };
 

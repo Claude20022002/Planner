@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import fr from '../../i18n/devoirsFichier.fr.js';
 import en from '../../i18n/devoirsFichier.en.js';
 import { EtatsDevoir } from './etats.js';
-import { appliquerErreur, avisFichier, cleErreur, cleErreurDepot, cleRegle, etatListe, lireEcheance, poidsLisible, REGLES_RETARD } from './phrases.js';
+import { appliquerErreur, aTraiter, avisFichier, cleErreur, cleErreurDepot, cleRegle, estTraite, etatListe, lireEcheance, lireNote, poidsLisible, REGLES_RETARD, trierCopies } from './phrases.js';
 
 const ecrans = ['listeEnseignant', 'copies', 'formulaire', 'etudiant'];
 const etats = ['chargement', 'echec', 'vide', 'aucun'];
@@ -94,4 +94,39 @@ test('un dépôt fermé n’est pas dit « déjà noté », et chaque règle a s
       for (const suite of ['', 'Aide', 'Dit']) assert.ok(langue.regles[`${regle}${suite}`], `${regle}${suite}`);
     }
   }
+});
+
+test('une copie est traitée si elle est notée, zéro compris, ou validée sans note (COU-18)', () => {
+  assert.equal(estTraite(null), false);
+  assert.equal(estTraite({ note: null, traite: false }), false);
+  assert.equal(estTraite({ note: null, traite: true }), true);
+  // Serveur plus ancien : pas de champ `traite`
+  assert.equal(estTraite({ note: 0 }), true);
+  assert.equal(estTraite({ note: null }), false);
+});
+
+test('les copies à traiter passent d’abord, le reste garde son ordre', () => {
+  const fichier = { nom: 'copie.pdf' };
+  const copies = [
+    { id_user: 1, fichier: null, rendu: null },
+    { id_user: 2, fichier, rendu: { note: null, traite: true } },
+    { id_user: 3, fichier, rendu: { note: null, traite: false } },
+    { id_user: 4, fichier, rendu: { note: 12, traite: true } },
+    { id_user: 5, fichier, rendu: { note: null, traite: false } },
+  ];
+  assert.deepEqual(trierCopies(copies).map((c) => c.id_user), [3, 5, 1, 2, 4]);
+  assert.deepEqual(copies.filter(aTraiter).map((c) => c.id_user), [3, 5]);
+});
+
+test('la note est facultative, sauf si elle est déjà publiée ; mal écrite, elle reste une erreur', () => {
+  assert.deepEqual(lireNote('', false), { note: null });
+  assert.deepEqual(lireNote(' ', false), { note: null });
+  assert.deepEqual(lireNote('', true), { erreur: 'noteARemplacer' });
+  assert.deepEqual(lireNote('12,5', true), { note: 12.5 });
+  assert.deepEqual(lireNote(0, false), { note: 0 });
+  for (const saisie of ['douze', '-1', '20,5', '12abc']) assert.deepEqual(lireNote(saisie, false), { erreur: 'noteIncorrecte' });
+});
+
+test('mêmes textes en français et en anglais', () => {
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(fr).sort());
 });

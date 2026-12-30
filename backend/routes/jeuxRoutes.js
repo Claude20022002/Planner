@@ -2,6 +2,7 @@
 import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
+import { createRateLimiter } from "../middleware/rateLimiterMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import {
     accueilJeux,
@@ -37,6 +38,15 @@ router.use(authenticateToken);
 // l'enseignant et l'intervenant n'animent que les leurs.
 router.use(exigerDroit("jeux.jouer"));
 
+// Le serveur rejoue la partie à chaque réussite : 120 par quart d'heure et par compte, soit près de
+// deux fois le nombre de défis du terminal
+const limiteReussites = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 120,
+    keyGenerator: (req) => (req.user ? `user:${req.user.id_user}` : null),
+    message: "Trop de défis envoyés : réessayez dans quelques minutes.",
+});
+
 router.get("/", planification(async (req, res) => {
     res.json(await accueilJeux(req.user, { inclureIntervenant: true }));
 }));
@@ -53,7 +63,7 @@ router.get("/:code/progression", planification(async (req, res) => {
     res.json(await progressionDuJeu(req.user, req.params.code));
 }));
 
-router.post("/:code/defis/:idDefi/reussite", planification(async (req, res) => {
+router.post("/:code/defis/:idDefi/reussite", limiteReussites, planification(async (req, res) => {
     const resultat = await enregistrerReussite(req.user, req.params.code, req.params.idDefi, req.body?.indices, req.body?.commandes);
     res.status(resultat.cree ? 201 : 200).json(resultat);
 }));

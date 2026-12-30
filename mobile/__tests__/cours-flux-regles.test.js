@@ -40,13 +40,22 @@ test('publications : la plus récente d\'abord ; à la même date, devoir, suppo
   const auteur = { prenom: 'Ada', nom: 'Martin' };
   const lignes = listerPublications({
     espaces: [espace([{ id_section: 1, supports: [support(1, le(20), { auteur }), support(2, le(10), { type: 'lien' }), support(3, null)] }])],
-    devoirs: [devoir(7, le(30), { donne_le: le(20) }), devoir(8, le(30), { donne_le: null })],
+    devoirs: [devoir(7, le(30), { donne_le: le(20), rendu: true }), devoir(8, le(30), { donne_le: null })],
     annonces: [{ id: 9, titre: 'Salle', date: le(20), auteur }],
     vuLe: le(15),
   });
   expect(lignes.map((p) => [p.cle, p.nouveau])).toEqual([['devoir-7', true], ['support-1', true], ['annonce-9', true], ['lien-2', false]]);
   expect(lignes[1]).toMatchObject({ genre: 'support', titre: 'Support 1', auteur, groupe: null, objet: { id_support: 1 } });
   expect(listerPublications({})).toEqual([]);
+});
+
+test('publications : un devoir écrit dans « À venir » n\'y est pas répété ; rendu, fermé ou quatrième, il y est', () => {
+  const devoirs = [
+    devoir(1, le(20)), devoir(2, le(28)), devoir(3, le(29)), devoir(4, le(30)),
+    devoir(5, le(28), { rendu: true }), devoir(6, le(20), { depot_ouvert: false }),
+  ];
+  expect(ids(devoirsAVenir(devoirs, MAINTENANT))).toEqual([1, 2, 3]);
+  expect(listerPublications({ devoirs, maintenant: MAINTENANT }).map((p) => p.objet.id)).toEqual([4, 5, 6]);
 });
 
 test('publications : le groupe est écrit seulement si le cours réunit deux classes', () => {

@@ -88,6 +88,7 @@ export default {
     actif: 'Link active',
     inactif: 'No active link',
     renouvelerAide: 'Renewing immediately invalidates the previous link.',
+    coupe: 'The supervisor has changed: the previous link no longer works. Create a new link and send it to the tutor.',
   },
 
   publique: {
@@ -116,6 +117,10 @@ export default {
     REFERENT_INVALIDE: 'The chosen supervisor must be a teacher.',
     JALON_INVALIDE: 'This milestone does not exist: start, midway or review.',
     JETON_INVALIDE: 'This follow-up link is no longer valid.',
+    PRESENCE_HORS_SEMAINE: 'This page is for the current week. For an earlier day, contact the school.',
+    PRESENCE_A_VENIR: 'An upcoming half-day cannot be declared yet.',
+    PRESENCE_NOTEE_PAR_ECOLE: 'The school has already recorded this half-day. Contact the school to correct it.',
+    PRESENCE_RETIREE: 'This half-day has just been removed. Declare it again.',
     defaut: 'The operation did not complete.',
   },
 };

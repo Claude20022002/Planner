@@ -29,4 +29,4 @@
 - [ ] La fonction appartient à un chantier ouvert de `docs/plan/suivi.md` (ou c'est un correctif urgent accepté par le chef)
 - [ ] La branche porte une seule tâche et suit le nommage `<type>/<identifiant>-<mot>`
 - [ ] Le plan de conception a été validé par le chef de projet avant le premier commit de code
-- [ ] Chaque session a sa fiche dans `docs/sessions/`, avec son prompt de reprise
+- [ ] Chaque session a sa fiche dans `docs/sessions/`, avec son prompt de reprise et ses skills appliqués

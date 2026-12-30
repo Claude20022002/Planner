@@ -85,6 +85,8 @@ test('les phrases d’un devoir disent l’état et la date', () => {
   assert.equal(dire({ rendu: true, en_retard: true }).texte, 'Rendu en retard');
   assert.deepEqual(dire({ rendu: true, note: 15.5 }), { ton: 'fait', texte: 'Rendu, note : 15,5/20' });
   assert.equal(dire({ rendu: true, note: 0 }).texte, 'Rendu, note : 0/20');
+  assert.equal(dire({ rendu: true, note: 0, traite: true }).texte, 'Rendu, note : 0/20');
+  assert.deepEqual(dire({ rendu: true, note: null, traite: true, en_retard: true }), { ton: 'fait', texte: 'Rendu, validé sans note' });
 });
 
 test('« À faire » compte ce qui peut encore se rendre', () => {

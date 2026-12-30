@@ -7,6 +7,7 @@ import { cleErreurCv, cvDepuisServeur, dateDepotCv, deposerCvApresAvis, retirerC
 import Appui from '../ui/Appui';
 import ErreurAnnoncee from '../ui/ErreurAnnoncee';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
+import { effacerCopie } from '../fichiers/copies';
 
 const SELECTEUR_PRESENT = typeof DocumentPicker.getDocumentAsync === 'function';
 
@@ -46,6 +47,7 @@ export default function CvCompte({ cv, langue, tx, onCv }) {
     } catch (e) {
       setErreur(tx.erreurs[cleErreurCv(e)] ?? tx.erreurs.cvEchec);
     } finally {
+      effacerCopie(asset.uri);
       setEnvoi(false);
     }
   };
