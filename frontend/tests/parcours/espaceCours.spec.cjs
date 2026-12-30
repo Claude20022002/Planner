@@ -82,6 +82,29 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await expect(prof.getByText("Reconnaître les obligations de la directive.")).toBeVisible({ timeout: 20_000 });
   await expect(prof.getByText("Travaux pratiques", { exact: true })).toBeVisible();
 
+  // Copie des sections (MOB-24) : absente sans autre groupe ; avec un groupe que le prof ne gère pas, le refus du serveur se lit et le choix reste
+  await expect(prof.getByRole("button", { name: "Copier vers d’autres groupes" })).toHaveCount(0);
+  const [, idCours] = new URL(prof.url()).pathname.match(/mes-classes\/(\d+)\/(\d+)/);
+  await prof.route("**/api/enseignants/mes-classes", async (route) => {
+    const reponse = await route.fetch();
+    await route.fulfill({ response: reponse, json: [...(await reponse.json()), { id_cours: Number(idCours), id_groupe: 99999999, nom_groupe: "Groupe voisin" }] });
+  });
+  await prof.reload();
+  await prof.getByRole("button", { name: "Copier vers d’autres groupes" }).click();
+  const copie = prof.getByRole("dialog");
+  await expect(copie.getByRole("button", { name: "Copier les sections" })).toBeDisabled();
+  await copie.getByRole("checkbox", { name: "Groupe voisin" }).press("Space");
+  await verifierAxe(prof);
+  await copie.getByRole("button", { name: "Copier les sections" }).click();
+  await expect(copie.getByText("Classe introuvable")).toBeVisible();
+  await expect(copie.getByRole("checkbox", { name: "Groupe voisin" })).toBeChecked();
+  await prof.route("**/sections/copie", (route) => route.fulfill({ json: { creees: 2, completees: 0, laissees: 1, groupes: [] } }));
+  await copie.getByRole("button", { name: "Copier les sections" }).click();
+  await expect(prof.getByText("Copie terminée. Sections créées : 2. Sections complétées : 0. Sections cachées ici, déjà visibles dans un autre groupe et laissées telles quelles : 1.")).toBeVisible();
+  await expect(copie).toHaveCount(0);
+  await prof.unroute("**/sections/copie");
+  await prof.unroute("**/api/enseignants/mes-classes");
+
   // Un document de la Bibliothèque épinglé dans « Général », sans copie (lot E-9)
   await prof.getByRole("button", { name: "Depuis la Bibliothèque" }).first().click();
   await prof.getByRole("textbox", { name: "Rechercher un document" }).fill("OSI");
@@ -112,7 +135,7 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await capturer(etu, "espace-etudiant");
   await verifierAxe(etu);
 
-  // « Travaux et devoirs » : la section est un thème ; l'onglet survit au rechargement, au clavier aussi
+  // « Travaux et devoirs » : les sections du prof ; l'onglet survit au rechargement, au clavier aussi
   await etu.getByRole("tab", { name: "Flux" }).focus();
   await etu.keyboard.press("ArrowRight");
   await etu.keyboard.press("Enter");

@@ -7,6 +7,7 @@ import DashboardLayout from '../components/layouts/DashboardLayout';
 import PageHeader from '../design-system/components/PageHeader';
 import EmptyState from '../design-system/components/EmptyState';
 import SectionCours from '../components/espaceCours/SectionCours';
+import CopieSections from '../components/espaceCours/CopieSections';
 import SaisieDialog from '../components/espaceCours/SaisieDialog';
 import BibliothequeDialog from '../components/espaceCours/BibliothequeDialog';
 import OngletAppel from '../components/espaceCours/OngletAppel';
@@ -95,12 +96,13 @@ export default function EspaceClasse() {
           />
         ))}
       </Stack>
-      {/* Une seule action par écran : « Nouvelle section » est sous la dernière section */}
+      {/* Une seule place par action : « Nouvelle section » et la copie sont sous la dernière section */}
       {gere && sections.length > 0 && (
-        <Box sx={{ mt: 2 }}>
+        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button startIcon={<CreateNewFolder />} onClick={nouvelleSection} sx={{ textTransform: 'none' }}>
             {t('espaceCours.nouvelleSection')}
           </Button>
+          {user?.role === 'enseignant' && <CopieSections idCours={idCours} idGroupe={idGroupe} />}
         </Box>
       )}
     </>
