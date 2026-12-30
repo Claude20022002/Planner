@@ -6,6 +6,17 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 30 décembre 2026, 14 h (coordination de Cursor, à la demande du chef)
+
+Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md).
+
+- **Main à `e9e36517d`** : 51 PR fusionnées depuis le 27 décembre, dont #752 (téléphone), #754 (COU-18, serveur) et #753 (MOB-14) le 30 à 13 h 47.
+- **Production à `c29a33e22`** depuis le 29 décembre, 12 h 16, avec les migrations 0135, 0136 et 0138. Copies en fichier et supports éteints, faute de stockage.
+- **PR ouvertes le 30** : #755 et #756 (COU-18, téléphone et site), #757 (COU-17, site, éteint), #758 (MOB-24, copie des sections).
+- **Démonstration (MOB-14)** ouverte depuis le 29 décembre pour l'essai du chef. Aucun testeur avant son accord.
+- **Au chef** : sauvegardes de la production (#587), #709 (0085), dix questions de QJE-19 (#750), heure d'envoi de deux lots de l'audit gardés en local.
+- **Cette branche réunit #557** (coordination de VS Code, jusqu'au 27 décembre) : une fois fusionnée, #557 se ferme.
+
 ## État au 27 décembre 2026, 7 h 20 (coordinateur de VS Code)
 
 - **Main à `01500983`** : CI verte, quatre images publiées, aucune migration. Commande d'essai remise au chef ; **rien mis en ligne**, main reste gelée. File de Cursor inchangée derrière le gel.
@@ -1059,7 +1070,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0082 | QJE-04 : solution vue d'un défi de jeu (contrat des jeux, § 1.0) ; réservée le 10 nov. sous le numéro 0080, renumérotée le 15 nov. (0080 et 0081 prises par MOT-13) | écrite le 18 nov. (`backend/migrations/0082-jeux-solutions.js`), non appliquée |
 | 0083 | STA-01 offres de stage (`OffresStage`), réservée par le coordinateur le 21 nov. ; plan validé par le chef le 26 nov. (devise sans défaut) | écrite (#230), à corriger |
 | 0084 | QJE-14a : migration A (nature, anonyme, sections, sauts, « obligatoire », copie figée, interrupteur `questionnaires_actifs`) ; réservée par le coordinateur le 22 nov. | sur `main` (#555, `a59e5beb`, 19 déc.) |
-| 0085 | QJE-14c : migration B (`ReponsesAnonymes`, `ParticipationsAnonymes`, sans horodatage) ; réservée le 22 nov. | réservée |
+| 0085 | QJE-14c : migration B (`ReponsesAnonymes`, `ParticipationsAnonymes`, sans horodatage) ; réservée le 22 nov. | écrite (#709), fusion par le chef |
 | 0086 | QJE-14e : migration C (`SessionsQuizGroupes`, recopie de `id_groupe`) ; réservée le 22 nov. | réservée |
 | 0087 | BIB-05 : documents, notes, téléchargements de la Bibliothèque reconstruite, avec `uid` ; réservée le 22 nov. ; un deuxième numéro se demande au coordinateur | écrite (`feat/bib-05-modele-stockage`, `5691fe48`), non appliquée |
 | 0088 | ADM-02 : reprise des anciens réglages (`parametresPlanning`) dans MP-1 ; réservée par le coordinateur le 22 nov. sur l'arbitrage du chef (plan de 9 h 37, réponse 15) | réservée |
@@ -1109,8 +1120,12 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | 0132 | IAG-02 q. 46, report avec groupe, colonne `groupe_reajuste` (avenant 1, § 7) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** | réservée |
 | 0133 | EDT-09 T6, campagne de disponibilités : `CampagnesDisponibilites`, `ReponsesCampagne`, `Disponibilite.id_campagne` (avenant 2, § 5.5) ; réservée le 25 déc. ; **visée par le chef le 25 déc. (11 h 51)** ; code après la relecture des routes des disponibilités par l'équipe 6 | réservée |
 | 0134 | COU-15, d'après la coordination de Cursor (26 déc., 15 h 56) | réservée, plan à confirmer |
-| 0135 | MOB-24 lot B : `FicheEnseignant.titre`, `SectionsCours.nature`, `SectionsCours.objectif`, `Devoirs.nature` (facultatives) ; réservée le 26 déc. | réservée ; rien n'est écrit avant le visa du chef |
-| 0136 et plus | libres ; **le numéro se réserve ici avant d'écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
+| 0135 | COU-16 lot 1 et MOB-24 lot B : thème d’un devoir, nature et objectif d’une section, titre d’un enseignant | écrite (#723), en production le 29 déc. |
+| 0136 | COU-02 : règle de retard d’un devoir | écrite (#722), en production le 29 déc. |
+| 0137 | STA-05 lot D2 : états d’avancement d’un stage ; plan validé par le chef le 28 déc. | réservée |
+| 0138 | COU-17 : points à vérifier d’un devoir | écrite (#734), en production le 29 déc. |
+| 0139 | ADM-12 : table `NaissancesEtudiants` et un réglage ; plan validé par le chef le 29 déc. ; réservée le 30 déc. | réservée |
+| 0140 et plus | libres ; **le numéro se réserve ici avant d’écrire la migration**, et un test refuse deux fichiers au même numéro (#424) | — |
 
 ## Fonctions
 
@@ -1132,7 +1147,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [EXP-01](modules/EXP-exploitation.md) | Nouveau serveur | 0 | S | fait (#172, 15 nov.) | #172 |
 | [EXP-02](modules/EXP-exploitation.md) | Première installation conteneurisée à côté de n8n. Comprend | 1 | L | fait : la production tourne à côté de n8n depuis le 18 déc. (chef, 24 déc.) | `feat/exp-02a-traefik` |
 | [EXP-03](modules/EXP-exploitation.md) | ME-0b adapté au nouveau serveur | 1 | M | fait : déploiement par images et `deployer.sh` en service (production à `61fde397` le 22 déc. ; chef, 24 déc.) | #145 |
-| [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | en cours : clé GPG, B2 et rclone faits par le chef le 22 déc. ; mise en service avec #587 (chef, 24 déc.) |  |
+| [EXP-04](modules/EXP-exploitation.md) | Sauvegardes sur le nouveau serveur | 1 | M | en cours : plan #587 visé par le chef le 21 déc. ; **aucune sauvegarde automatique au 30 déc.** : le serveur n’a ni clé publique GPG ni réglage de `rclone` (relevé du 30 déc., qui corrige la note du 22) ; à lancer par une minuterie `systemd`, `cron` étant absent | #587 |
 | [EXP-05](modules/EXP-exploitation.md) | Supervision en service | 1 | M | code fait, mise en service à faire (confirmé par le chef le 24 déc.) | ME-21 |
 | [EXP-06](modules/EXP-exploitation.md) | Premier administrateur d'une vraie école, sans le jeu de démonstration d'HESTIM… | 3 | S | fait (#304, 29 nov.) | #304 |
 | [EXP-07](modules/EXP-exploitation.md) | Noms neutres | 2 | M | à faire |  |
@@ -1168,6 +1183,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [ADM-08](modules/ADM-administration.md) | Annuaire de l'école | — | M | reporté |  |
 | [ADM-09](modules/ADM-administration.md) | Échanges OneRoster | — | M | reporté |  |
 | [ADM-11](modules/ADM-administration.md) | Fériés selon le pays choisi par l'école, ou aucun (EP-5) | 3 | M | fait : #341 fusionnée le 5 déc. (5 h 01) | #341 |
+| [ADM-12](modules/ADM-administration.md) | Date de naissance d’un étudiant, pour répondre « majeur ou non » | libre | M | à faire : plan validé par le chef le 29 déc. ; relecture de sécurité à chaque lot (migration 0139) | `etude/adm-12-date-naissance` |
 | [VSC-01](modules/VSC-vie-scolaire.md) | Modèle de données du scolaire (conception seule, avec diagrammes) | 1 | L | en cours : plan validé (chef, 18 nov.), conception écrite et corrigée, N7 ajouté (#215, poussée le 21 nov.) ; à relire par les groupes A et B, puis gelée sans code | #215 |
 | [VSC-02](modules/VSC-vie-scolaire.md) | Élèves et familles | 6 | L | PR ouverte : conception seule ; en conflit avec `main` ; dépend de PLA-01 | #269 |
 | [VSC-03](modules/VSC-vie-scolaire.md) | Absences prévenues aux parents, justificatifs, saisie déléguée (EP-6) | 6 | M | à faire ; la part des justificatifs avance en VSC-03a |  |
@@ -1177,7 +1193,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [VSC-07](modules/VSC-vie-scolaire.md) | Affectation des élèves aux groupes de langue et d'option | 5 | M | à faire |  |
 | [VSC-08](modules/VSC-vie-scolaire.md) | Évaluations, crédits et jurys du supérieur (modèle commun avec VSC-04) | 3 | L | en cours : plan visé (`bd2b59e9`) ; étapes 2a (`cd091e76`, migration 0119) et 2b (`ec61991d`, saisie, mandats, jury, publication, lecture de l'étudiant) acceptées le 15 déc. ; étape 3a acceptée le 15 déc. (`16dd3fed`, écrans du site, parcours Playwright vert) ; étape 3b acceptée le 15 déc. (`cdf419c2`, relevé DOC-01) ; plan de l'étape 4 (application) visé par le coordinateur (`0ba77861`), code après la fusion | `feat/vsc-08-evaluations-releves` |
 | [COU-01](modules/COU-espace-de-cours.md) | Sondage de l'enseignant à sa classe | libre | S | fait (#148) | #148 |
-| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fusionnée le 7 déc. : lots a (serveur, migration 0101), b (écrans) et c (notifications), drapeaux éteints ; mise en service : parcours axe-core drapeaux allumés, comptage des anciens BLOB (chef) | #385, #386, #387 |
+| [COU-02](modules/COU-espace-de-cours.md) | Devoirs avec rendu de fichier, après une revue de sécurité (taille, type, antivirus,… | 3 | L | fonction complète sur `main` : suivi des rendus (#721), règle de retard (#722, migration 0136), ouverture (#719) ; éteinte en production, faute de stockage des fichiers | #385, #386, #387, #719, #721, #722 |
 | [COU-03](modules/COU-espace-de-cours.md) | Commentaires sur un support ou un devoir | 3 | M | à faire |  |
 | [COU-04](modules/COU-espace-de-cours.md) | Questions partagées de la classe | 3 | M | socle serveur et écrans web fusionnés le 7 déc. (migration 0109, éteint) ; restent l'entrée mobile, « Mes classes » et le contact de recours (chef) | #392 |
 | [COU-05](modules/COU-espace-de-cours.md) | « Vu » | 3 | M | fusionnée le 7 déc. : « Vu » côté serveur (migration 0102, éteint), N3 serveur (#394) et N3 mobile (#397) ; avant l'activation : recette des plages et essai `206` sur téléphone (chef) | #390, #394, #397 |
@@ -1208,14 +1224,16 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [QJE-17](modules/JEU-jeux-pedagogiques.md) | Séparer les quiz et les jeux : site, application (web et mobile), offre, plan ; le module des jeux ne porte pas le nom « quiz » | libre, décision du chef du 26 nov. | L | en cours : plan validé par le chef le 27 nov. (#291) ; 17a faite (#292, modules QUI, JEU, IAG) ; 17b (logos, Codex) et 17c (site) après VIT-24 | #291, #292 |
 | [QJE-16](modules/IAG-ia.md) | Interrupteur de l'IA par école (aujourd'hui, la clé du serveur l'allume pour toutes) | 3 | à estimer | à faire, sans date : décision D2 du chef (18 nov.) ; une migration est probable, donc au chef | |
 | [QJE-18](modules/JEU-jeux-pedagogiques.md) | L'atelier des jeux : nouveaux jeux par matière, conçus un à un, chacun avec son image | libre, demande du chef du 27 nov. | M, puis un S ou M par jeu | en cours : étude commitée (`bc44598e`, onze jeux, trois pour commencer), **au chef** (neuf questions) | `etude/qje-18-atelier-jeux` |
+| [QJE-14](modules/QUI-quiz.md) | Le Studio quiz « comme Google Forms », en lots 14a à 14f | libre | L | en cours : 14c, réponses des étudiants, prête et relue ; **fusion par le chef** (migration 0085) | #709 |
+| [QJE-19](modules/QUI-quiz.md) | Quiz complet : direct, historique, nouveaux types, avis sans nom | libre | XL | en cours : lot 1a fusionné (#710), plans fusionnés (#748) ; lot 2, étape 1 écrite et relue, envoi après #709 ; expérience au tableau et au téléphone : **dix questions au chef** (#750) | #710, #748, #750, `feat/qje-19-2-types-en-direct` |
 | [MOB-01](modules/MOB-application.md) | Essai sur un vrai téléphone (Android d'entrée de gamme), noté dans la recette | 3 | S | en cours : essai du 17-18 déc. sur l'Android du chef, correctifs fusionnés (#558) ; essai complet T1 à T5 et feuille d'essai à faire (sans notification pour la 1re version, chef 22 déc.) ; [bilan](../conception/mobile/bilan-mob-2026-12.md) | `feat/mob-01-essai-telephone` |
 | [MOB-02](modules/MOB-application.md) | Rôle enseignant | 3 | L | en grande partie fait : serveur (#523), rôle, accueil, semaine et appel en ligne (#544, #545) ; recette sur téléphone et bascule vers la version publiée avec E9 d'EDT-09 ; [bilan](../conception/mobile/bilan-mob-2026-12.md) | #523, #544 |
-| [MOB-03](modules/MOB-application.md) | Thème neutre et thème de l'école | 2 | M | à faire : mesure sur l'Android du chef, puis un Android d'entrée de gamme comme référence d'EP-3 (chef, 22 déc.) ; image de lancement sur `fix/mob-03-image-lancement`, sans PR | `feat/mob-03-ouverture` |
+| [MOB-03](modules/MOB-application.md) | Thème neutre et thème de l'école | 2 | M | image de lancement fusionnée (#686) ; mesure sur un Android d’entrée de gamme à faire (chef, 22 déc.) | #686 |
 | [MOB-04](modules/MOB-application.md) | Trouver son école | 5 | M | reporté |  |
 | [MOB-05](modules/MOB-application.md) | Espace parents | 6 | L | à faire |  |
 | [MOB-06](modules/MOB-application.md) | Emploi du temps lisible hors ligne (EP-3) | 3 | M | codée (#470, préchargement de 28 jours) ; preuve en mode avion sur un téléphone avec MOB-01 | #470 |
 | [MOB-07](modules/MOB-application.md) | Adresse de l'API qui n'est plus figée à la construction (une application pour toutes… | 3 | M | fait : fusionnée le 7 déc. (#393) | #393 |
-| [MOB-08](modules/MOB-application.md) | Appel à la main sans réseau, envoyé au retour du réseau avec l'heure de la saisie (N2) | 3 | M | serveur et web faits (#308) ; téléphone : #579, corrections acceptées le 21 déc., fusion après la preuve du chiffrement et l'essai d'une nuit sur le téléphone du chef | #308, #579 |
+| [MOB-08](modules/MOB-application.md) | Appel à la main sans réseau, envoyé au retour du réseau avec l'heure de la saisie (N2) | 3 | M | serveur et web faits (#308) ; téléphone : #579, en conflit avec `main` et à relire par l’audit ; fusion après la preuve du chiffrement et l’essai d’une nuit sur le téléphone du chef | #308, #579 |
 | [MOB-09](modules/MOB-application.md) | pdf.js servi par l'application, plus aucun envoi vers cdnjs à la lecture d'un PDF (EP-13) ; numérotée MOB-08 le 16 nov., renumérotée le 21 nov. (coordinateur) | libre | S | fusionnée le 10 déc. (#384) ; essai en mode avion sur un vrai téléphone avec MOB-01 | #384 |
 | [UIX-01](modules/UIX-interface.md) | Socle neutre | 2 | L | conçu, à coder ; UIX-01a (navigation, #184) fusionnée le 15 nov. ; UIX-06a (interface unifiée, #185) fusionnée le 16 nov. |  |
 | [UIX-01a](modules/UIX-interface.md) | Accueil des applications et navigation web, exception autorisée par le chef le 15 nov. | libre | M | fait : #184 fusionnée, CI verte, 43 parcours | #184 |
@@ -1320,11 +1338,18 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [COU-10](modules/COU-espace-de-cours.md) | Cours en ligne | 4 | XL | à faire ; parité, placée le 26 nov. |  |
 | [COU-11](modules/COU-espace-de-cours.md) | Classe virtuelle | 4 | M | à faire ; parité, placée le 26 nov. |  |
 | [COU-12](modules/COU-espace-de-cours.md) | Annonces de l'école et de la classe, rallumées après revue | libre | M | fait : plafond de 20 courriels par jour par enseignant (#380, fusionnée le 7 déc.) | #380 |
+| [COU-15](modules/COU-espace-de-cours.md) | Envois programmés | libre | M | plan à confirmer (migration 0134 réservée) | `etude/cou-15-envois-programmes` |
+| [COU-16](modules/COU-espace-de-cours.md) | Le cours de l’étudiant : Flux, Travaux et devoirs, À faire | libre | L | fait : serveur, téléphone et site (migration 0135) ; le chef regarde encore les écrans du site ; le choix de thème côté enseignant se retire après #757 | #723, #724, #725, #746, `fix/cou-16-devoir-sans-theme` |
+| [COU-17](modules/COU-espace-de-cours.md) | Points à vérifier par l’étudiant avant de rendre sa copie | libre | S | éteint : serveur (#734, migration 0138) et téléphone (#741) fusionnés ; site : PR ouverte (#757) | #734, #741, #757 |
+| [COU-18](modules/COU-espace-de-cours.md) | Valider un travail rendu sans mettre de note | libre | S | serveur fusionné (#754) ; téléphone et site : PR ouvertes ; écrans à voir sur un appareil | #754, #755, #756 |
 | [QJE-10](modules/QUI-quiz.md) | Évaluation en ligne notée (note versée à VSC-08 depuis le 26 nov.) | 3 | M | à faire ; parité, placée le 26 nov. |  |
 | [QJE-11](modules/QUI-quiz.md) | Correction de QCM papier par photo | 6 | L | à faire ; parité, placée le 26 nov. |  |
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; PR ouverte, relue prête le 8 déc. ; fusion accordée par le chef le 9 déc. (0111) | #429, #452 |
+| [EDT-09](modules/EDT-emploi-du-temps.md) | Studio de planification | 3 | XL | en cours, coordination de VS Code : D1, E2, E3 et E9 sur `main` ; la suite reste en local jusqu’à l’essai complet accepté par le chef ; dernier rapport le 28 déc. | #608, #653, #654, #704, `feat/edt-09-style` |
+| [EDT-11](modules/EDT-emploi-du-temps.md) | Attente de la génération | 3 | S | fait | #636 |
+| [EDT-12](modules/EDT-emploi-du-temps.md) | Absences déclarées dans la page Imprévus, avec leur motif | libre | S | à faire : plan accepté par le chef le 29 déc. ; code après le lot des absences | `etude/edt-absences-declarees` (locale) |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-04](modules/COM-communication.md) | Guichet des demandes | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [COM-05](modules/COM-communication.md) | Réunions parents-enseignants | 6 | M | à faire ; parité, placée le 26 nov. |  |
@@ -1334,22 +1359,33 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [FIN-05](modules/FIN-finance-ecole.md) | Échange comptable relu | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [RHP-04](modules/RHP-personnel-paie.md) | Congés et absences du personnel | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [STA-04](modules/STA-stages-alternance.md) | Anciens élèves | 7 | M | fait : #399 fusionnée le 6 déc. (opt-in, sans coordonnées), avant son étape 7 | #399 |
+| [STA-05](modules/STA-stages-alternance.md) | Mon stage : déclaration, suivi, échanges, rapport et présentation | 3 | L | en cours : serveur (#570), stages encadrés (#714) et téléphone de l’étudiant (lot D1, #737) fusionnés ; lots D2 à D4, états d’avancement, validés le 28 déc., pas commencés (migration 0137) | #570, #714, #737 |
 | [MOB-10](modules/MOB-application.md) | Rôle de la scolarité et de la direction sur le téléphone | 6 | M | à faire ; parité, placée le 26 nov. |  |
 | [MOB-11](modules/MOB-application.md) | Premier accès et mot de passe oublié depuis le téléphone seul | 3 | M | fusionnée le 7 déc. (#366) ; essai sur émulateur Android 15 par l'agent de Whissy, essai sur téléphone physique à faire | #326, #366 |
 | [MOB-12](modules/MOB-application.md) | Version C de l'application et test A/B/C (A = Whissy, B = Alexis, C = chef) | bloc D | L | fait : version C sur `main` le 19 déc. (#457) ; test A/B/C clos par le choix de C (12 déc.), #471 et #383 fermées (22 déc.) | #457 |
 | [MOB-13](modules/MOB-application.md) | Finir l'application mobile : feuille de route en lots 0 à 7, pilote avec les données d'Odoo (avenant 1) | bloc D | XL | plan validé par le chef le 9 déc. ; lots répartis ([fiche](missions/mob-13-finir-application.md)) | #469 |
-| [MOB-14](modules/MOB-application.md) | Instance de démonstration de l'application sur le VPS, à part de la production (démos du chef, testeurs des tours A/B/C) | bloc D | M (à confirmer) | close (chef, 22 déc.) : couverte par l'installation d'essai | — |
+| [MOB-14](modules/MOB-application.md) | Instance de démonstration de l'application sur le VPS, à part de la production (démos du chef, testeurs des tours A/B/C) | bloc D | M (à confirmer) | en cours : **rouverte par le chef le 29 déc.** pour des testeurs à distance ; installation fusionnée (#753), en marche sur le serveur, ouverte pour l’essai du chef seulement ; testeurs après son accord, retrait 7 jours après ; APK à construire | #753 |
 | [MOB-15](modules/MOB-application.md) | Audit des écrans de la version C, et charte du téléphone (MOB-15b) | 3 | M | fait (#493, #494) | #493, #494 |
-| [MOB-16](modules/MOB-application.md) | Espace de cours de l'enseignant sur le téléphone (façon Classroom), lots 1a à 6 | 3 | L | à faire : plan visé le 18 déc. (#559) ; pendant le pilote (chef, 22 déc.) ; attend la réponse d'Alexis sur #508 | #559 |
+| [MOB-16](modules/MOB-application.md) | Espace de cours de l'enseignant sur le téléphone (façon Classroom), lots 1a à 6 | 3 | L | fait : lots 1a à 6 fusionnés du 24 au 27 déc. ; recette sur un vrai téléphone à faire | #650, #637, #659, #693, #691, #698, #692 |
 | [MOB-17](modules/MOB-application.md) | Écrans d'accès illustrés (la nuée) | 3 | S | fait (#562) | #562 |
 | [MOB-18](modules/MOB-application.md) | Notifications sur une construction autonome : projet EAS, Firebase, envoi sortant listé (EP-13) | 3 | S | reporté : la 1re version part sans notifications (chef, 22 déc.) |  |
-| [MOB-19](modules/MOB-application.md) | Publication en test interne de Google Play : compte, clé d'envoi, AAB, fiche « Sécurité des données », politique de confidentialité ; Android seul d'abord | 3 | M | à faire : plan au chef, après MOB-01 et MOB-03 |  |
-| [MOB-20](modules/MOB-application.md) | Recette d'accessibilité du téléphone (TalkBack, 200 %, 320 dp, contrastes) | 3 | S | à faire : avec l'essai MOB-01 |  |
+| [MOB-19](modules/MOB-application.md) | Publication en test interne de Google Play : compte, clé d'envoi, AAB, fiche « Sécurité des données », politique de confidentialité ; Android seul d'abord | 3 | M | en cours : plan #677 visé ; préparation du test interne et du client iPhone fusionnée (#700) ; publication après MOB-01 | #677, #700 |
+| [MOB-20](modules/MOB-application.md) | Recette d'accessibilité du téléphone (TalkBack, 200 %, 320 dp, contrastes) | 3 | S | en cours : noms des champs annoncés par TalkBack (#699) ; recette sur un vrai téléphone à faire | #699 |
+| [MOB-21](modules/MOB-application.md) | Retours de la démo du 22 déc. : rendus, Postuler, documents, aperçu, étape d’une demande, coefficients, signatures, référent | 3 | L | fait : lots A1 à A5 et B1 à B3 fusionnés (migrations 0125 et 0126) | #643, #600, #611, #601, #602, #605, #606 |
+| [MOB-22](modules/MOB-application.md) | Fiche de l’enseignant lue par ses étudiants, « Mes cours » et CV | 3 | M | fait (migration 0128) | #615, #616 |
+| [MOB-23](modules/MOB-application.md) | Applications de l’enseignant sur le téléphone, par lots | 3 | L | lots 1 à 5 et 7a fusionnés (migration 0129), disponibilités de la semaine comprises (#730) ; lot 7b, attestation de service, à faire | #610, #694, #714, #698, #692, #624, #625 |
+| [MOB-24](modules/MOB-application.md) | Page d’un cours, titre de l’enseignant, sections | 3 | L | lots A, B, C et D1 fusionnés ; copie des sections : PR ouverte (#758) | #702, #740, #744, #718, #758 |
+| [MOB-25](modules/MOB-application.md) | Espace de l’enseignant : page d’une classe, éditeur de quiz, catalogue des jeux | 3 | L | lots A et B fusionnés (#712) ; lot C en brouillon (#707), ses tests d’écran attendent | #712, #707 |
+| [MOB-26](modules/MOB-application.md) | Mesurer l’usage de l’application, avec l’accord de l’école et de chacun | 3 | M | à faire : plan validé par le chef le 28 déc. ; corrections du plan à relire ; avis du juriste avant toute donnée réelle | `etude/mob-26-donnees-usage` |
 | [RES-01](modules/RES-ressources.md) | Tickets et maintenance des salles et du matériel | — | à estimer | à concevoir (T5, réponse 20, chef, 4 déc.) |  |
 | [RES-02](modules/RES-ressources.md) | Salles de travail (réservation par les étudiants) | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [SUI-01](modules/SUI-suivi.md) | Alertes d'assiduité | — | à estimer | à concevoir (T5, réponse 20) |  |
 | [IAG-01](modules/IAG-ia.md) | Clé d'API de l'enseignant : chiffrée, jamais lue par l'école ni par Planner, hors quota gratuit | — | à estimer | à concevoir (T5, réponse 17) ; enjeu de sécurité : plan validé par le chef |  |
 | [QUA-14](modules/QUA-qualite-docs.md) | Parcours de démonstration indépendants du passage de minuit | libre | S | fait : #340 fusionnée le 5 déc. (4 h 28) | #340 |
+| [QUA-18](modules/QUA-qualite-docs.md) | Cahier des charges d’ingénieur, tenu à jour | libre | L | version 1.4.1 fusionnée ; questions ouvertes pour la 1.5 | #655, #697 |
+| [QUA-19](modules/QUA-qualite-docs.md) | Audit de sécurité et durcissements | libre | L | en cours : audit du 28 déc. fini, neuf correctifs en production (#751) ; deux lots relus, gardés en local jusqu’à l’heure fixée par le chef | #620, #642, #751 |
+| [QUA-20](modules/QUA-qualite-docs.md) | Remise à zéro rapide de la base d’intégration | libre | S | fait | #639 |
+| [QUA-21](modules/QUA-qualite-docs.md) | Contrôle commun et strict des entrées du serveur, en douze étapes | libre | L | à faire : plan validé par le chef le 28 déc. et fusionné ; étape 1 à commencer | #745 |
 
 ## Conception UIX-06a proposée le 15 novembre
 

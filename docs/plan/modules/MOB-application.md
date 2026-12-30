@@ -105,6 +105,10 @@
 | MOB-21 | Retours de la démo du 22 déc. Lot A5 : étape d’une demande visible sur la liste et sur l’accueil ([plan](../../conception/application/mob-21-retours-demo-hestim.md)) | — | 3 | S | DOC-03 | A5 codé sur `feat/mob-21-a5-suivi-demandes` : pastilles du parcours Envoyée, En cours, Prête ; Documents prêts en tête ; carte d’accueil. Relecture du coordinateur attendue. |
 | MOB-21 | Retours de la démo du 22 déc. : lots A2 (Postuler, sans montant) et A3 (liste des documents) | — | 3 | S | — | A2 et A3 codés sur `feat/mob-21-a2-a3-postuler-documents` ; A1, A4, A5 et la tranche B restent à faire |
 | MOB-22 | Fiche de l'enseignant lue par ses étudiants ; « Mes cours » complet (en-tête, À propos, annonces du cours) | — | 3 | M | MOB-02 | site et téléphone codés sur `feat/mob-22-ecrans` ([plan](../../conception/application/mob-22-fiche-enseignant-et-cours.md)), CV compris ; essai iPhone et relecture attendus |
+| MOB-14 | Installation de démonstration de l’application, à part de la production, pour des testeurs à distance ([plan](../../conception/application/mob-14-demo-testeurs.md)) | — | bloc D | M | — | fusionnée (#753), installée, ouverte pour l’essai du chef depuis le 29 déc. |
+| MOB-24 | Page d’un cours, titre de l’enseignant, sections et leur copie ([plan](../../conception/application/mob-24-page-du-cours.md)) | — | 3 | L | MOB-22 | lots A, B, C et D1 fusionnés ; copie : #758 |
+| MOB-25 | Espace de l’enseignant : page d’une classe, éditeur de quiz, catalogue des jeux ([plan](../../conception/application/mob-25-espace-du-prof.md)) | — | 3 | L | MOB-16 | lots A et B fusionnés (#712) ; lot C en brouillon (#707) |
+| MOB-26 | Mesurer l’usage de l’application, avec l’accord de l’école et de chacun ([plan](../../conception/application/mob-26-donnees-usage.md)) | — | 3 | M | — | plan validé le 28 déc., à faire |
 
 ## Critères de « terminé »
 
