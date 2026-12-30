@@ -52,6 +52,7 @@ Module né le 27 nov. de la séparation des quiz et des jeux (QJE-17, [conceptio
 | QJE-10 | Évaluation en ligne notée : quiz du Studio passé comme évaluation (minuté, ordre aléatoire, une tentative), note versée au carnet de VSC-08 | — | 3 | M | VSC-08 (VSC-04 remplacée le 26 nov., décision du chef : barème et résultat communs, N7) | à faire |
 | QJE-11 | Correction de QCM papier par photo : feuille-réponse imprimable, photo prise par le téléphone de l'enseignant, note proposée puis validée | — | 6 | L | QJE-10 | à faire |
 | QJE-14 | Le Studio quiz « comme Google Forms » : sections et sauts, questionnaires non notés (anonymes possibles), tableau des réponses et export CSV et Excel, éditeur sur une page, questionnaires de l'administration ; découpée en QJE-14a à 14e ([conception](../../conception/jeux/qje-14-studio-forms.md)) | — | libre (exception de la sortie de ClassQuiz) | M + L + L + M + M | — | plan validé par le chef le 21 nov. ; 14a livrée (modèle 0084) ; 14b : plan visé le 20 déc., quatre étapes codées sur `feat/qje-14b-editeur`, prête pour relecture et PR |
+| QJE-19 | Quiz complet : direct, historique, nouveaux types, avis sans nom ([plan](../../conception/jeux/qje-19-quiz-complet.md)) | — | libre | XL | QJE-14 | lot 1a fusionné (#710) ; lot 2, étape 1 écrite ; expérience au visa du chef (#750) |
 
 La séparation elle-même (QJE-17) est rangée dans [JEU](JEU-jeux-pedagogiques.md), avec le module qu'elle crée.
 

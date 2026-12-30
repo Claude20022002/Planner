@@ -42,3 +42,6 @@ Le plan, `docs/plan/modules/QJE-quiz-jeux-ia.md` (la ligne QJE-14) et sa fiche d
 |---|---|---|
 | 2026-11-18 14 h 00 | fiche écrite, sur décision du chef | — |
 | 2026-11-22 | plan validé par le chef le 21 nov. (24 réponses, découpage 14a à 14e) ; migrations 0084 (A), 0085 (B), 0086 (C) réservées par le coordinateur ; QJE-14a ensuite | — |
+| 2026-12-17 22 h 33 | QJE-14a, plan court, à l'agent de Cursor (`doc/qje-14a-plan-court`) ; avenant QJE-14f (évaluation des enseignements, 0123) visé à 22 h 15, après 14a à 14e | — |
+| 2026-12-17 23 h 05 | plan court de QJE-14a relu (`870d5f8c`) : aucun code, périmètre tenu ; 0084 garde son numéro (`up()` sans borne) | conforme |
+| 2026-12-17 23 h 09 | plan de QJE-14a **visé par le chef** (`053ae0ad`, #551), quatre propositions retenues ; code à l'agent de Cursor, `feat/qje-14a-modele` (dossier `qje-14a-modele`) | en cours |
