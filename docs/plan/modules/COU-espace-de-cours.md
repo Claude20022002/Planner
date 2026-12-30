@@ -57,7 +57,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-16 | Le cours de l’étudiant : Flux, Travaux et devoirs, À faire ([plan](../../conception/espace-de-cours/cou-16-flux-du-cours.md)) | — | libre | L | COU-02 | fait (#723, #724, #725, migration 0135) |
 | COU-13 | Cahier de textes et progression : contenu de chaque séance, travail à faire, progression prévue et réalisée par matière, rempli depuis la séance de l'emploi du temps | — | libre | M | — | à faire |
 | COU-17 | Points à vérifier par l'étudiant avant de rendre sa copie, écrits par l'enseignant | — | libre | S | COU-02 | plan révisé et validé le 28 déc. (types et poids retirés) ; serveur écrit (`feat/cou-17-serveur`, migration 0138, éteint) ; téléphone écrit (`feat/cou-17-telephone`, éteint) ; site écrit (`feat/cou-17-site`, éteint), à relire |
-| COU-18 | Valider un travail rendu sans mettre de note, une copie à la fois ou toutes les copies restantes | — | libre | S | COU-02 | plan validé le 29 déc. ; serveur écrit (`feat/cou-18-serveur`, sans migration) ; téléphone et site à faire |
+| COU-18 | Valider un travail rendu sans mettre de note, une copie à la fois ou toutes les copies restantes | — | libre | S | COU-02 | plan validé le 29 déc. ; serveur fusionné (#754, sans migration) ; téléphone (`feat/cou-18-telephone`) et site (`feat/cou-18-site`) écrits ; recette des écrans à faire |
 
 ## Critères de « terminé »
 

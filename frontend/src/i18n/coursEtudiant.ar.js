@@ -47,6 +47,7 @@ export default {
     renduEnRetard: 'تم التسليم متأخرًا',
     renduEnRetardLe: 'تم التسليم متأخرًا في {{date}}',
     note: 'تم التسليم، النقطة: {{note}}/20',
+    valideSansNote: 'تم التسليم، تمت المصادقة عليه دون نقطة',
   },
   cours: {
     chargement: 'جارٍ فتح المقرر…',
