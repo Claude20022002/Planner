@@ -8,7 +8,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 ## État au 30 décembre 2026, 14 h (coordination de Cursor, à la demande du chef)
 
-Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md). PR mises à jour à 23 h.
+Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md). PR mises à jour à 22 h.
 
 - **Main à `989d441ac`**, sa CI en cours. Fusionnées le 30 : #752 (téléphone), #753 (MOB-14) et #754 (COU-18, serveur) à 13 h 47 ; #755 et #756 (COU-18, téléphone et site), #757 (COU-17, site, éteint), #758 (MOB-24, copie des sections) et #759 (suivi) au soir.
 - **Production à `c29a33e22`** depuis le 29 décembre, 12 h 16, avec les migrations 0135, 0136 et 0138. Copies en fichier et supports éteints, faute de stockage.
