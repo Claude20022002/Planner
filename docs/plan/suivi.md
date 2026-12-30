@@ -6,14 +6,14 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
-## État au 30 décembre 2026, 22 h 18 (coordinateur de VS Code, studio de planification)
+## État au 30 décembre 2026, 22 h 40 (coordinateur de VS Code, studio de planification)
 
-- **Le studio seul remplace l'essai dans Planner** (chef, ce soir). Plan validé, `feat/edt-09-studio-seul`, en local.
+- **Le studio seul remplace l'essai dans Planner** (chef, ce soir). Plan validé, `feat/edt-09-studio-seul`, en local. Étape 1, l'accueil : codée, relue, 17 tests et contrôle navigateur passés (`debb5a268`), attend l'avis du chef. Étape 2, le tableau du jour : confiée à Codex.
 - **Réunion faite** sur cette branche : réajustement, style et tableau du jour. 374 tests du site et 534 tests du serveur verts, sans base. Rien rejoué avec MySQL ni dans un navigateur.
-- **En code chez Codex** : l'accueil du studio, demandé en premier par le chef. Ensuite S2b, Retoucher seul, puis les trois autres temps.
+- **En code chez Codex** : S2b, le tableau du jour. Ensuite Retoucher seul, puis les trois autres temps.
 - **Parcours court de Codex** (dépôt local `studio-autonome`, `000c7002`) : rendu, relu, dix tests verts. Il sert de modèle aux quatre temps.
 - **Seconde lecture de `a43edda17`** demandée à la relecture de sécurité ; obligatoire avant toute PR du studio.
-- **Copie des branches du studio** : deux fichiers prêts sur le poste, à copier sur le disque externe quand le chef le branche.
+- **Copie des branches du studio** : faite sur le disque externe du chef, restauration testée (25 branches et le parcours court).
 
 ## État au 30 décembre 2026, 21 h 45 (coordinateur de VS Code, studio de planification)
 
