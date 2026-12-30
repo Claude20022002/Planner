@@ -31,6 +31,24 @@ describe("lireNotation", () => {
     });
 });
 
+describe("lireNotation avec sansNote (COU-18)", () => {
+    const facultative = { ...options, sansNote: true };
+
+    test("une note nulle passe, avec ou sans commentaire ; un nombre passe comme avant", () => {
+        expect(lireNotation({ note: null }, facultative)).toEqual({ note: null, commentaire: "" });
+        expect(lireNotation({ note: null, commentaire: "Bon plan" }, facultative)).toEqual({ note: null, commentaire: "Bon plan" });
+        expect(lireNotation({ note: 0 }, facultative)).toEqual({ note: 0, commentaire: "" });
+    });
+
+    test.each([...REFUSEES.filter((v) => v !== null).map((note) => [{ note }]), [{}], [{ commentaire: "Bien" }], [{ note: null, id_user: 4 }], [{ note: null, commentaire: 5 }]])("refuse en 400 : %p", (corps) => {
+        expect(() => lireNotation(corps, facultative)).toThrow(expect.objectContaining({ status: 400 }));
+    });
+
+    test("sans l'option, une note nulle reste refusée", () => {
+        expect(() => lireNotation({ note: null }, options)).toThrow(expect.objectContaining({ status: 400 }));
+    });
+});
+
 describe("note posée sur une question de quiz", () => {
     const session = { questions: [{ id_question: 1, points: 2 }, { id_question: 2, points: 1 }] };
     const deja = { 1: { points: 1.5, max: 2, statut: "partiel", main: true, commentaire: null }, 2: { points: 1, max: 1, statut: "juste" } };

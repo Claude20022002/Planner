@@ -37,7 +37,8 @@ test("devoir : refus en 400, ni note ni notification ; un vrai 0 est enregistré
     const noter = (corps) => p.send("put", `/api/devoirs/${devoir.id_devoir}/copies/${etudiant.id_user}/note`, corps);
     const rendus = () => DevoirRendu.count({ where: { id_devoir: devoir.id_devoir } });
     const alertes = () => Notification.count({ where: { titre: "Devoir corrigé", id_user: etudiant.id_user } });
-    for (const corps of [...MAUVAISES.map((note) => ({ note })), {}, { note: 21 }, { note: 12, id_user: prof.id_user }, { note: 12, commentaire: {} }]) {
+    // Sur un devoir, null veut dire « validé sans note » (COU-18, devoirsSansNote.test.js)
+    for (const corps of [...MAUVAISES.filter((v) => v !== null).map((note) => ({ note })), {}, { note: 21 }, { note: 12, id_user: prof.id_user }, { note: 12, commentaire: {} }]) {
         expect([corps, (await noter(corps)).status]).toEqual([corps, 400]);
     }
     expect([await rendus(), await alertes()]).toEqual([0, 0]);
