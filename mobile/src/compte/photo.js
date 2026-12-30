@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
+import { effacerCopie } from '../fichiers/copies';
 
 const clePhoto = (idUser) => (idUser == null || idUser === '' ? null : `compte.photo.${idUser}`);
 
@@ -72,6 +73,8 @@ export const choisirPhoto = async (idUser) => {
     return { ok: true, uri: destination.uri };
   } catch {
     return { ok: false, raison: 'echec' };
+  } finally {
+    effacerCopie(resultat.assets[0].uri);
   }
 };
 

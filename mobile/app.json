@@ -40,7 +40,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Planner accède à vos photos seulement pour celle que vous choisissez d'ajouter à un retour de stage ou à un justificatif d'absence.",
+          "photosPermission": "Planner accède à vos photos seulement pour celle que vous choisissez d'ajouter à un retour de stage, à un justificatif d'absence ou à une copie de devoir.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -48,7 +48,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Planner utilise l'appareil photo pour scanner le QR code de l'appel en classe, et pour photographier un justificatif d'absence que vous choisissez d'envoyer.",
+          "cameraPermission": "Planner utilise l'appareil photo pour scanner le QR code de l'appel en classe, et pour photographier un justificatif d'absence ou une copie de devoir que vous choisissez d'envoyer.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

@@ -4,6 +4,7 @@
 export const fr = {
   questionsClasse: {
     partie: 'Questions',
+    afficher: 'Afficher',
     filtres: { toutes: 'Toutes', sans_reponse: 'Sans réponse', avec_reponse: 'Avec réponse' },
     vide: 'Aucune question pour cette classe.',
     videFiltre: 'Aucune question ne correspond à ce filtre.',
@@ -25,6 +26,7 @@ export const fr = {
 export const en = {
   questionsClasse: {
     partie: 'Questions',
+    afficher: 'Show',
     filtres: { toutes: 'All', sans_reponse: 'Unanswered', avec_reponse: 'Answered' },
     vide: 'No questions for this class.',
     videFiltre: 'No questions match this filter.',

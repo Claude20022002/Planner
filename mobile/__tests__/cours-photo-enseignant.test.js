@@ -30,3 +30,8 @@ test('une image illisible laisse la place aux initiales', async () => {
   expect(images(rendu)).toHaveLength(0);
   expect(texteEcrit(rendu)).toMatch(/\bAM\b/);
 });
+
+test('sans titre choisi, « Enseignant » sous le nom ; avec un titre, les deux', async () => {
+  expect(texteEcrit(await monter(CarteEnseignant, fiche()))).toContain('Ada Martin Enseignant');
+  expect(texteEcrit(await monter(CarteEnseignant, fiche({ titre: 'Dr' })))).toContain('Dr Ada Martin Enseignant');
+});

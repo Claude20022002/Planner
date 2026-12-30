@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { effacerCopie } from '../fichiers/copies';
 import { reduirePhoto } from '../stage/photo';
 import { TAILLE_MAX_OCTETS } from './regles';
 
@@ -19,16 +19,7 @@ export class ChoixRefuse extends Error {
   }
 }
 
-/** Efface une copie du cache. Jamais un fichier hors du cache de l'application (la photothèque de l'étudiant est intacte). */
-export const effacerCopie = (uri) => {
-  try {
-    if (typeof uri !== 'string' || !uri.startsWith(Paths.cache.uri)) return;
-    const fichier = new File(uri);
-    if (fichier.exists) fichier.delete();
-  } catch {
-    // Le cache est vidé par le système : rien de plus à faire
-  }
-};
+export { effacerCopie };
 
 const reduireEtNettoyer = async (asset) => {
   try {

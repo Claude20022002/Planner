@@ -1,11 +1,14 @@
 /**
- * Qui lit et qui gère un devoir fichier (COU-02), sorti de rendusFichier au lot 2.
- * Un étudiant hors de la classe répond 404 ; un enseignant d'une autre classe, 403.
+ * Qui lit et qui gère un devoir (COU-02), sorti de rendusFichier au lot 2.
+ * Un devoir se gère par son auteur, un enseignant de la classe visée (remplaçant compris) et le
+ * responsable de la filière du module. Tous les autres reçoivent 404, comme pour un devoir absent.
  */
 import { Appartenir, Cours, Devoir } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { groupesANotifier } from "../planning/seances.js";
-import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDansModule } from "../jeux/jeux.js";
+import { peutGererFiliere } from "../planning/droits.js";
+import { peutViserClasse } from "../planning/mesClasses.js";
+import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur } from "../jeux/jeux.js";
 
 /** Étudiants visés : le groupe choisi (et ses sous-groupes), sinon tout le module. */
 export const etudiantsVises = async (devoir) => {
@@ -26,9 +29,26 @@ export const estVise = async (devoir, user) => {
     return (await modulesDuJoueur(user)).includes(devoir.id_cours);
 };
 
-/** Vrai si l'enseignant a créé le devoir ou enseigne le module. */
-export const peutGerer = async (user, devoir) =>
-    devoir.id_user_enseignant === user.id_user || (user.role === "enseignant" && (await peutProposerDansModule(user, await Cours.findByPk(devoir.id_cours))));
+/** Vrai si cet enseignant est responsable de la filière du module. */
+export const estResponsableDuModule = async (user, devoir) => {
+    if (user.role !== "enseignant") return false;
+    const cours = await Cours.findByPk(devoir.id_cours);
+    return Boolean(cours) && peutGererFiliere(user, cours.id_filiere);
+};
+
+/**
+ * Vrai si cet enseignant a la classe visée (service, emploi du temps, ou groupe dont elle dépend),
+ * ou s'il est responsable de la filière. Un devoir donné à tout le module ne vise pas de classe :
+ * il reste à son auteur et au responsable.
+ */
+export const enseigneLaClasseVisee = async (user, devoir) => {
+    if (!devoir.id_groupe) return estResponsableDuModule(user, devoir);
+    if (user.role !== "enseignant") return false;
+    const cours = await Cours.findByPk(devoir.id_cours);
+    return Boolean(cours) && peutViserClasse(user, cours, devoir.id_groupe);
+};
+
+export const peutGerer = async (user, devoir) => devoir.id_user_enseignant === user.id_user || enseigneLaClasseVisee(user, devoir);
 
 export const devoirFichierOuErreur = async (id) => {
     const n = Number(id);
@@ -37,11 +57,10 @@ export const devoirFichierOuErreur = async (id) => {
     return devoir;
 };
 
-/** Enseignant de la classe, ou étudiant visé. Les autres étudiants : 404. Un autre enseignant : 403. */
+/** Qui gère le devoir, ou étudiant visé. Tous les autres : 404. */
 export const exigerVisible = async (user, devoir) => {
     if (await peutGerer(user, devoir)) return "enseignant";
     if (await estVise(devoir, user)) return "etudiant";
-    if (user.role === "enseignant") throw new ErreurMetier("Ce devoir n'est pas dans vos classes", 403);
     throw new ErreurMetier("Devoir introuvable", 404);
 };
 
@@ -49,5 +68,5 @@ export const exigerVisible = async (user, devoir) => {
 export const exigerGestion = async (user, id) => {
     const devoir = await devoirFichierOuErreur(id);
     if (await peutGerer(user, devoir)) return devoir;
-    throw user.role === "enseignant" ? new ErreurMetier("Ce devoir n'est pas dans vos classes", 403) : new ErreurMetier("Devoir introuvable", 404);
+    throw new ErreurMetier("Devoir introuvable", 404);
 };

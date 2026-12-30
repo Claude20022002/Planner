@@ -4,7 +4,8 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, comparePassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
-import { collisionCleConnexion, creerCompte, importerComptes } from "../services/comptes.js";
+import { collisionCleConnexion, creerCompte, importerComptes, verifierIdentifiant } from "../services/comptes.js";
+import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
 import { changerActif } from "../services/desactivation/desactivation.js";
 import { aUnHistorique } from "../services/desactivation/regles.js";
@@ -43,7 +44,6 @@ export const getAllUsers = asyncHandler(async (req, res) => {
     const where = { ...(["admin", "enseignant", "etudiant"].includes(req.query.role) ? { role: req.query.role } : {}), ...filtreComptes(req.query.q) };
     const { count, rows: users } = await Users.findAndCountAll({
         where,
-        attributes: { exclude: ["password_hash"] },
         limit,
         offset,
         order: ordreComptes(req.query.tri, req.query.sens),
@@ -54,9 +54,7 @@ export const getAllUsers = asyncHandler(async (req, res) => {
 
 // 🔍 Récupérer un utilisateur par ID
 export const getUserById = asyncHandler(async (req, res) => {
-    const user = await Users.findByPk(req.params.id, {
-        attributes: { exclude: ["password_hash"] },
-    });
+    const user = await Users.findByPk(req.params.id);
 
     if (!user) {
         return res.status(404).json({
@@ -115,14 +113,20 @@ export const updateUser = asyncHandler(async (req, res) => {
         throw new ErreurMetier("Les rôles de ce compte sont attribués : changez-les depuis l'écran des rôles", 409, "role_gere");
     }
 
+    // La base tient pour égaux deux textes qui ne diffèrent que par un caractère sans largeur : corriger
+    // un tel compte ne doit pas le trouver « déjà pris » par lui-même
+    const saufLui = { id_user: { [Op.ne]: user.id_user } };
+
     // Si l'identifiant est modifié, vérifier qu'il n'est pas déjà pris (c'est la clé de connexion)
     if (updateData.identifiant !== undefined) {
-        updateData.identifiant = String(updateData.identifiant ?? "").trim();
+        updateData.identifiant = cleAEnregistrer(updateData.identifiant);
         if (!updateData.identifiant) {
             return res.status(400).json({ message: "Identifiant requis", error: "L'identifiant ne peut pas être vide" });
         }
+        const format = verifierIdentifiant(updateData.identifiant);
+        if (format) return res.status(400).json({ message: format, error: format });
         if (updateData.identifiant !== user.identifiant) {
-            const existingUser = await Users.findOne({ where: { identifiant: updateData.identifiant } });
+            const existingUser = await Users.findOne({ where: { identifiant: updateData.identifiant, ...saufLui } });
             if (existingUser) {
                 return res.status(409).json({
                     message: "Identifiant déjà utilisé",
@@ -135,12 +139,15 @@ export const updateUser = asyncHandler(async (req, res) => {
     // L'adresse est facultative (VSC-03) : une saisie vide vaut « pas d'adresse », jamais une
     // chaîne vide, qui serait unique et enverrait des courriels dans le vide
     if (updateData.email !== undefined) {
-        updateData.email = String(updateData.email ?? "").trim() || null;
+        const email = cleAEnregistrer(updateData.email);
+        const format = email === null ? "L'email doit être valide" : email && verifierAdresse(email);
+        if (format) return res.status(400).json({ message: format, error: format });
+        updateData.email = email || null;
     }
 
     // Si l'email est modifié, vérifier qu'il n'existe pas déjà
     if (updateData.email && updateData.email !== user.email) {
-        const existingUser = await Users.findOne({ where: { email: updateData.email } });
+        const existingUser = await Users.findOne({ where: { email: updateData.email, ...saufLui } });
         if (existingUser) {
             return res.status(409).json({
                 message: "Email déjà utilisé",

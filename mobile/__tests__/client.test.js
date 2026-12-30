@@ -40,7 +40,7 @@ test("envoie à Planner l'identifiant de l'installation, stable et gardé à la 
   fetch.mockResolvedValue(reponse(200, { ok: true }));
   await client.planner('/auth/me');
   const premier = fetch.mock.calls[0][1].headers['X-Appareil'];
-  expect(premier).toMatch(/^[0-9a-f]{48}$/);
+  expect(premier).toMatch(/^[0-9a-f]{64}$/);
   await client.definirJetons(null);
   expect(SecureStore.__coffre.get('iplanner.installation')).toBe(premier);
   await client.planner('/presences/scanner', { method: 'POST', body: { code: 'x' }, auth: false });

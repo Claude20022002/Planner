@@ -9,6 +9,7 @@ import { ErreurMetier } from "../planning/enseignements.js";
 import { etudiantsVises, exigerGestion } from "./accesDevoir.js";
 import { notifierDelaiAccorde, notifierPlusDeTemps } from "./notificationsFichier.js";
 import { dateAVenir, echeancesDe, enTeteDevoir, estEnRetard, lireRegle, retireDuTemps } from "./reglesRetard.js";
+import { refuserSiTraitee, verrouillerDevoir } from "./validerCopies.js";
 
 const refusReduction = () => new ErreurMetier("Vous pouvez seulement donner plus de temps", 400, "DELAI_REDUIT");
 
@@ -52,9 +53,9 @@ export const accorderDelai = async (user, id, idUser, donnees = {}) => {
     if (!Number.isInteger(idCible) || !(await etudiantsVises(devoir)).includes(idCible)) throw new ErreurMetier("Devoir introuvable", 404);
     const jusquAu = dateAVenir(donnees.jusqu_au, "Le délai doit être une date à venir (un an au plus)");
     await enTransaction(async (transaction) => {
-        await Devoir.findByPk(devoir.id_devoir, { transaction, lock: transaction.LOCK.UPDATE });
+        await verrouillerDevoir(devoir, transaction);
         const rendu = await DevoirRendu.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idCible }, transaction });
-        if (rendu && rendu.note !== null) throw new ErreurMetier("La copie est déjà notée", 409);
+        refuserSiTraitee(rendu);
         const existant = await DelaiDevoir.findOne({ where: { id_devoir: devoir.id_devoir, id_user: idCible }, transaction });
         if (jusquAu <= echeancesDe(devoir, existant?.jusqu_au).limite) throw refusReduction();
         if (existant) await existant.update({ jusqu_au: jusquAu }, { transaction });

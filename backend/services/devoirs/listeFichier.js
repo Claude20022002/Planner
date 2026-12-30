@@ -4,12 +4,13 @@ import { groupesDeLEtudiant, modulesDuJoueur } from "../jeux/jeux.js";
 import { devoirsFichierActifs } from "./fichierActif.js";
 import { enTeteDevoir } from "./reglesRetard.js";
 import { ATTRIBUTS_THEME, themePourEtudiant, vueTheme } from "./themes.js";
+import { estTraitee } from "./validerCopies.js";
 
 /**
  * Liste des devoirs fichier (COU-02, lot a) : GET /api/devoirs/fichiers.
  * Enseignant : ceux qu'il a donnés, 50 au plus, comme devoirsDe.
  * Étudiant : ceux de ses classes, avec l'état de son rendu seulement
- * (rendu ou non, sa date, en retard, note), l'auteur et la date de publication (COU-16). Jamais la copie ni la note d'un camarade.
+ * (rendu ou non, sa date, en retard, note, traité ou non), l'auteur et la date de publication (COU-16). Jamais la copie ni la note d'un camarade.
  */
 
 const INCLUDE = [
@@ -29,8 +30,8 @@ const enTete = (d, jusquAu) => ({
 /** État du rendu de l'étudiant connecté. Absent : rien n'est déposé. */
 const etatRendu = (r) =>
     r
-        ? { rendu: true, rendu_le: r.rendu_le, en_retard: Boolean(r.en_retard), note: r.note === null ? null : Number(r.note) }
-        : { rendu: false, rendu_le: null, en_retard: false, note: null };
+        ? { rendu: true, rendu_le: r.rendu_le, en_retard: Boolean(r.en_retard), note: r.note === null ? null : Number(r.note), traite: estTraitee(r) }
+        : { rendu: false, rendu_le: null, en_retard: false, note: null, traite: false };
 
 const listeEnseignant = async (user) => {
     const devoirs = await Devoir.findAll({
@@ -97,7 +98,7 @@ const listeEtudiant = async (user) => {
     const mesRendus = visibles.length
         ? await DevoirRendu.findAll({
               where: { id_devoir: visibles.map((d) => d.id_devoir), id_user: user.id_user },
-              attributes: ["id_devoir", "note", "en_retard", "rendu_le"],
+              attributes: ["id_devoir", "note", "note_le", "en_retard", "rendu_le"],
           })
         : [];
     const mesDelais = visibles.length ? await DelaiDevoir.findAll({ where: { id_devoir: visibles.map((d) => d.id_devoir), id_user: user.id_user } }) : [];

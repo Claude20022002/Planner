@@ -695,6 +695,7 @@ const fr = {
       restant_other: 'Temps restant : {{count}} secondes',
       valider: 'Valider',
       envoyee: 'Réponse envoyée. Regardez l’écran de la classe.',
+      tempsEcoule: 'Temps écoulé. La correction arrive.',
       resultat: {
         juste: 'Bonne réponse',
         partiel: 'En partie juste',
@@ -784,7 +785,7 @@ const fr = {
       liste: 'liste de choix',
     },
     envoi: { enCours: 'Envoi en cours', progression: 'Envoi : {{pourcent}} %', verification: 'Fichier envoyé, vérification en cours.', arreter: 'Arrêter' },
-    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler', plus: 'Augmenter', moins: 'Diminuer' },
+    commun: { fermer: 'Fermer', retour: 'Retour', chargement: 'Chargement…', annuler: 'Annuler', plus: 'Augmenter', moins: 'Diminuer', rester: 'Continuer', quitter: 'Quitter', saisiePerdue: 'Ce que vous avez saisi sera perdu.' },
     distanciel: 'Distanciel',
     salleAVenir: 'Salle à venir',
     aDistance: 'à distance',
@@ -1466,6 +1467,7 @@ const en = {
       restant_other: 'Time left: {{count}} seconds',
       valider: 'Submit',
       envoyee: 'Answer sent. Look at the class screen.',
+      tempsEcoule: 'Time’s up. The answer is coming.',
       resultat: {
         juste: 'Correct',
         partiel: 'Partly correct',
@@ -1555,7 +1557,7 @@ const en = {
       liste: 'list of choices',
     },
     envoi: { enCours: 'Sending', progression: 'Sending: {{pourcent}}%', verification: 'File sent, being checked.', arreter: 'Stop' },
-    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel', plus: 'Increase', moins: 'Decrease' },
+    commun: { fermer: 'Close', retour: 'Back', chargement: 'Loading…', annuler: 'Cancel', plus: 'Increase', moins: 'Decrease', rester: 'Keep editing', quitter: 'Leave', saisiePerdue: 'What you entered will be lost.' },
     distanciel: 'Remote',
     salleAVenir: 'Room to come',
     aDistance: 'remote',

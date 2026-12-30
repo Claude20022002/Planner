@@ -339,12 +339,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: ShellCheck
         run: shellcheck -x deploy/vps/deployer.sh deploy/vps/deploiement-commun.sh deploy/vps/tests/tester-deployer.sh
 
       - name: Tests de deployer.sh
         run: bash deploy/vps/tests/tester-deployer.sh
+
+      # Règle du chef du 29 déc. 2026 (AGENTS.md, « Les skills, à chaque session ») : la fiche de
+      # session dit ce que chaque skill attendu a changé.
+      - name: Tests du contrôle des skills
+        run: node --test scripts/tests/verifier-skills.test.mjs
+
+      - name: Skills appliqués, d'après la fiche de session
+        if: github.event_name == 'pull_request'
+        run: node scripts/verifier-skills.mjs "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   # ── 7. Le README suffit-il ? (lot QUA-01, réponse Q-35) ───────────────────
   # Rejoue le bloc « Installation et lancement » du README sur une base neuve : install:all, .env

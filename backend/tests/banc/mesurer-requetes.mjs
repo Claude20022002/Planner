@@ -107,7 +107,7 @@ const ROUTES = [
     ["enseignant", "/api/quiz/parties/en-cours", 2],
     ["etudiant", "/api/auth/me", 6], // + appartenances et année courante (filière du profil, 13 déc.)
     ["etudiant", `/api/emplois-du-temps/moi?du=${debut}&au=${finMois}`, 11],
-    ["etudiant", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
+    ["admin", `/api/emplois-du-temps/etudiant/${etudiant.id_user}?date_debut=${debut}&date_fin=${finMois}`, 5],
     ["etudiant", "/api/activites", 16],
     // 7 depuis ME-18 : les groupes de l'étudiant (année en cours comprise) lus une seule fois
     ["etudiant", "/api/devoirs", 7],

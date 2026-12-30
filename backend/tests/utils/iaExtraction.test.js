@@ -3,7 +3,7 @@
  * fabriqués par tests/helpers/supports.js : aucun binaire dans le dépôt.
  */
 import JSZip from "jszip";
-import { extraireSupport, lirePlage, MOTS_MAX } from "../../services/ia/extraction.js";
+import { extraireSupport, lirePlage, MOTS_MAX, XML_DIAPOSITIVE_MAX } from "../../services/ia/extraction.js";
 import { DOCX, PDF, PPTX, creerDocx, creerPdf, creerPptx, phrase } from "../helpers/supports.js";
 
 describe("PDF", () => {
@@ -72,6 +72,67 @@ describe("PowerPoint (.pptx)", () => {
         const pptx = await creerPptx(Array.from({ length: 5 }, (_, i) => [`Titre ${i + 1}`, phrase("index B-arbre"), phrase("normalisation")]));
         const resultat = await extraireSupport({ contenu: pptx, type: PPTX }, { plage: "2-3, 5" });
         expect(resultat.unites.map((u) => u.repere)).toEqual(["diapositive 2", "diapositive 3", "diapositive 5"]);
+    });
+});
+
+describe("Lecture à coût borné", () => {
+    // Borne large : la CI est lente. Le coût suit la taille du texte, ces fichiers se lisent bien avant
+    const DELAI_MS = 5_000;
+    const REPETITIONS = 200_000;
+    const cours = [phrase("protocole TCP"), phrase("routage IP"), phrase("chiffrement")];
+
+    /** Une présentation d'une diapositive dont le XML est donné tel quel. */
+    const pptxBrut = async (xml) => {
+        const zip = await JSZip.loadAsync(await creerPptx([["x"]]));
+        zip.file("ppt/slides/slide1.xml", xml);
+        return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+    };
+    const enTempsBorne = async (action) => {
+        const debut = performance.now();
+        const rendu = await action();
+        expect(performance.now() - debut).toBeLessThan(DELAI_MS);
+        return rendu;
+    };
+
+    test("diapositive aux fragments jamais fermés : refusée vite, faute de texte", async () => {
+        const contenu = await pptxBrut(`<p:sld>${"<a:t>".repeat(REPETITIONS)}</p:sld>`);
+        await enTempsBorne(() => expect(extraireSupport({ contenu, type: PPTX })).rejects.toMatchObject({ status: 422 }));
+        const sansFin = await pptxBrut(`<p:sld>${"<a:t ".repeat(REPETITIONS)}`);
+        await enTempsBorne(() => expect(extraireSupport({ contenu: sansFin, type: PPTX })).rejects.toMatchObject({ status: 422 }));
+    });
+
+    test("longue suite d'espaces dans une diapositive et dans un Word : lue vite, texte gardé", async () => {
+        const lignes = [`${cours[0]}${"\u2003".repeat(REPETITIONS)}fin`, ...cours.slice(1)];
+        for (const [contenu, type] of [[await creerPptx([lignes]), PPTX], [await creerDocx(lignes), DOCX]]) {
+            const { unites } = await enTempsBorne(() => extraireSupport({ contenu, type }));
+            expect(unites).toHaveLength(1);
+            expect(unites[0].texte === lignes.join("\n")).toBe(true);
+        }
+    });
+
+    test("fragments avec attributs, balises voisines et blancs : même texte qu'attendu", async () => {
+        const xml = `<p:sld><a:p><a:r><a:t xml:space="preserve">Le </a:t></a:r><a:tab/><a:r><a:t\n>r&#233;seau</a:t></a:r></a:p>
+            <a:p><a:tbl></a:tbl><a:t></a:t></a:p><a:p><a:t>  un \u00a0 deux \u2003\r\n \n\n\t trois  </a:t></a:p>
+            ${cours.map((l) => `<a:p><a:t>${l}</a:t></a:p>`).join("")}<a:p><a:t>jamais fermé</a:p></p:sld>`;
+        const { unites } = await extraireSupport({ contenu: await pptxBrut(xml), type: PPTX });
+        expect(unites[0].texte).toBe(["Le réseau", "un deux", "trois", ...cours].join("\n"));
+    });
+
+    test("entité numérique sans caractère : remplacée par U+FFFD, le reste du texte est gardé", async () => {
+        const entites = ["&#x110000;", "&#xD800;", "&#xDFFF;", "&#57343;", `&#${"9".repeat(400)};`, `&#x${"f".repeat(400)};`, "&#x10FFFF;", "&#xD7FF;", "&#xE000;", "&#233;"];
+        const xml = `<p:sld>${[`a${entites.join("|")}b`, ...cours].map((l) => `<a:p><a:t>${l}</a:t></a:p>`).join("")}</p:sld>`;
+        const { unites } = await extraireSupport({ contenu: await pptxBrut(xml), type: PPTX });
+        const attendu = [...Array(6).fill("\ufffd"), "\u{10ffff}", "\ud7ff", "\ue000", "é"].join("|");
+        expect(unites[0].texte).toBe([`a${attendu}b`, ...cours].join("\n"));
+    });
+
+    test("diapositive ou notes au-delà de la taille permise : refusées avant l'analyse", async () => {
+        const trop = `<p:sld>${" ".repeat(XML_DIAPOSITIVE_MAX)}</p:sld>`;
+        await expect(extraireSupport({ contenu: await pptxBrut(trop), type: PPTX })).rejects.toMatchObject({ status: 413 });
+        const zip = await JSZip.loadAsync(await creerPptx([cours]));
+        zip.file("ppt/notesSlides/notesSlide1.xml", trop);
+        const contenu = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+        await expect(extraireSupport({ contenu, type: PPTX })).rejects.toMatchObject({ status: 413 });
     });
 });
 
