@@ -30,6 +30,7 @@ jest.mock('../src/formulaire/BoutonEnvoi', () => {
 });
 jest.mock('../src/ui/BoutonEntete', () => () => null);
 jest.mock('../src/enseignant/supports/FeuilleSection', () => () => null);
+jest.mock('../src/enseignant/supports/CopieSections', () => () => null);
 jest.mock('lucide-react-native/icons/pencil', () => () => null);
 jest.mock('../src/ui/EtatLecture', () => {
   const { Text } = require('react-native');

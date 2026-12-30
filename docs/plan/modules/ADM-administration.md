@@ -57,6 +57,7 @@
 | ADM-09 | Échanges OneRoster | ME-9b | — | M | ADM-03 | reporté |
 | ADM-10 | Champs et listes propres à l'école, sans code : champs ajoutés aux fiches élève, enseignant et candidature, listes de valeurs ; repris par l'import, les exports et les modèles de documents | — | 5 | L | VSC-01, ADM-02 | à faire |
 | ADM-11 | Fériés selon le pays : l'école choisit son pays, ou aucun, et le Calendrier propose les fériés de ce pays (EP-5, décision du chef du 21 nov.) | — | 3 | M | ADM-02 | code écrit, migration 0098, à relire |
+| ADM-12 | Date de naissance d’un étudiant, pour répondre « majeur ou non » ([plan](../../conception/administration/adm-12-date-naissance.md)) | — | libre | M | — | plan validé le 29 déc., à faire (migration 0139) |
 
 ## Critères de « terminé »
 

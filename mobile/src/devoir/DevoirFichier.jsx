@@ -18,7 +18,7 @@ import { SqueletteListe } from '../ui/Squelette';
 import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
 import ChoisirCopie, { RelirePhoto } from './ChoisirCopie';
 import PointsAVerifier from './PointsAVerifier';
-import { direRemise } from './remise';
+import { direRemise, estTraite } from './remise';
 import useChoixCopie from './useChoixCopie';
 import useEnvoiCopie from './useEnvoiCopie';
 
@@ -82,8 +82,8 @@ export default function DevoirFichier() {
       return;
     } else setErreur(t(REFUS_ENVOI[fait.raison] ?? 'app.devoirs.envoiErreur'));
     if (fait.raison === 'ferme') setAttente(null);
-    // Après un arrêt aussi : la copie a pu arriver juste avant, l'écran montre ce que le serveur a
-    if (fait.ok || ['arrete', 'ferme'].includes(fait.raison)) relire();
+    // Après un arrêt ou un refus aussi : la copie a pu arriver juste avant, ou être déjà traitée ; l'écran montre ce que le serveur a
+    relire();
   };
 
   const rendre = () => {
@@ -119,6 +119,7 @@ export default function DevoirFichier() {
 
   const d = detail?.devoir;
   const note = detail?.rendu?.note;
+  const traite = estTraite(detail?.rendu);
   const remise = direRemise(detail ?? {}, t, i18n.language);
   // Un envoi déjà parti garde sa progression, même si l'heure de fermeture passe pendant ce temps
   const depot = !remise.ferme || copie.envoi || Boolean(attente ?? photo);
@@ -141,7 +142,7 @@ export default function DevoirFichier() {
             <Text className="font-gras text-2xl text-lettre" accessibilityRole="header">{d.titre}</Text>
             {remise.phrase ? <Text className="font-demi text-base text-lettre" accessibilityLiveRegion="polite">{remise.phrase}</Text> : null}
             {d.consignes ? <Text className="font-texte text-base leading-6 text-lettre">{d.consignes}</Text> : null}
-            {note != null ? <Text className="font-demi text-base text-lettre">{t('app.devoirs.note', { note })}</Text> : null}
+            {traite ? <Text className="font-demi text-base text-lettre">{note != null ? t('app.devoirs.note', { note }) : t('app.remise.valideSansNote')}</Text> : null}
             {detail.rendu?.commentaire ? (
               <View className="gap-1">
                 <Text className="font-texte text-sm text-lettre-attenuee">{t('app.remise.commentaire')}</Text>
@@ -160,7 +161,7 @@ export default function DevoirFichier() {
                 <Text className="font-texte text-sm text-lettre-attenuee">{[detail.copie.nom, formaterPoids(detail.copie.taille)].filter(Boolean).join(', ')}</Text>
               </Appui>
             ) : null}
-            {note == null ? (
+            {!traite ? (
               <View className="mt-2 gap-3">
                 {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
                 {depot ? <PointsAVerifier points={points} coches={coches} fige={copie.envoi || ouvert} onChanger={setCoches} /> : null}
