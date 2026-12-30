@@ -1,4 +1,4 @@
-// Rôle : une copie à noter : la remise, la copie, puis la note et le commentaire ; la note publiée, « Copie suivante » prend la place du formulaire. Sans fichier : noter un rendu papier ou accorder un délai.
+// Rôle : une copie à noter : la remise, la copie, puis la note, facultative (COU-18), et le commentaire ; la copie traitée, « Copie suivante » prend la place du formulaire. Sans fichier : noter un rendu papier ou accorder un délai.
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ function Bouton({ libelle, onPress, principal = false }) {
   );
 }
 
-/** `onNotee(resultat)` et `onDelai()` : enregistré ; `suite` : `{ libelle, aller }` du bouton principal une fois la note publiée. À monter avec une clé par étudiant. */
+/** `onNotee(resultat)` et `onDelai()` : enregistré ; `suite` : `{ libelle, aller }` du bouton principal une fois la copie traitée. À monter avec une clé par étudiant. */
 export default function UneCopie({ devoir, copie, suite, onNotee, onDelai }) {
   const { t, i18n } = useTranslation();
   const [saisie, setSaisie] = useState(Boolean(copie.fichier)); // une copie reçue s'ouvre prête à noter
@@ -31,7 +31,7 @@ export default function UneCopie({ devoir, copie, suite, onNotee, onDelai }) {
     setSaisie(false);
     setPubliee(true);
     setDelai(false);
-    setRecu(t('app.devoirsEnseignant.notePubliee'));
+    setRecu(t(resultat.note === null ? 'app.devoirsEnseignant.copieValidee' : 'app.devoirsEnseignant.notePubliee'));
     onNotee(resultat);
   };
   const delaiAccorde = () => {
@@ -39,6 +39,7 @@ export default function UneCopie({ devoir, copie, suite, onNotee, onDelai }) {
     setRecu(t('app.devoirsEnseignant.delaiDonne', { nom: nomDe(copie) }));
     onDelai();
   };
+  const sansNote = copie.rendu?.note == null;
   const ouvrirNote = () => { setRecu(''); setSaisie(true); };
 
   return (
@@ -52,10 +53,10 @@ export default function UneCopie({ devoir, copie, suite, onNotee, onDelai }) {
       {saisie ? <NoterCopie idDevoir={devoir.id} copie={copie} onPubliee={notee} onAnnuler={publiee || !copie.fichier ? () => setSaisie(false) : undefined} /> : null}
       {publiee && !saisie ? (
         <View className="gap-3">
-          <Text className="font-demi text-lg text-lettre">{t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(copie.rendu?.note, i18n.language) })}</Text>
+          <Text className="font-demi text-lg text-lettre">{sansNote ? t('app.devoirsEnseignant.valideeSansNote') : t('app.devoirsEnseignant.noteSur20', { note: noteEcrite(copie.rendu.note, i18n.language) })}</Text>
           {copie.rendu?.commentaire ? <Text className="font-texte text-base leading-6 text-lettre">{copie.rendu.commentaire}</Text> : null}
           <Bouton principal libelle={suite.libelle} onPress={suite.aller} />
-          <Bouton libelle={t('app.devoirsEnseignant.corrigerNote')} onPress={ouvrirNote} />
+          <Bouton libelle={t(sansNote ? 'app.devoirsEnseignant.ajouterNote' : 'app.devoirsEnseignant.corrigerNote')} onPress={ouvrirNote} />
         </View>
       ) : null}
       {!saisie && !publiee ? <Bouton principal libelle={t('app.devoirsEnseignant.noterCopie')} onPress={ouvrirNote} /> : null}

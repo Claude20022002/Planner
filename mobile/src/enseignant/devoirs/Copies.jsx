@@ -1,4 +1,4 @@
-// Rôle : copies d'un devoir (MOB-16, lot 5b) : combien ont rendu et combien en retard, puis une ligne par étudiant visé, à noter d'abord, avec une pastille qui montre qui a rendu ; la ligne ouvre l'écran où la copie se lit et se note.
+// Rôle : copies d'un devoir (MOB-16, lot 5b) : combien ont rendu et combien en retard, puis une ligne par étudiant visé, à traiter d'abord, avec une pastille qui montre qui a rendu ; la ligne ouvre l'écran où la copie se lit et se note. En bas, valider sans note les copies restantes (COU-18).
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +8,10 @@ import Groupe from '../../ui/Groupe';
 import { jourEtHeure } from '../../quand';
 import { bilanCopies, detailCopie, direBilan, etatCopie, nomDe, trierCopies } from './etats';
 import PastilleCopie from './PastilleCopie';
+import ValiderRestantes from './ValiderRestantes';
 
-export default function Copies({ idDevoir, dateLimite, copies }) {
+/** `onChange` : des copies ont été validées, relire le devoir. */
+export default function Copies({ idDevoir, dateLimite, copies, onChange }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
 
@@ -43,6 +45,7 @@ export default function Copies({ idDevoir, dateLimite, copies }) {
           );
         })}
       </Groupe>
+      <ValiderRestantes idDevoir={idDevoir} copies={copies} onValidees={onChange} />
     </View>
   );
 }
