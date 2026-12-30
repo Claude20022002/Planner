@@ -124,13 +124,17 @@ describe('écran Quiz', () => {
     expect(routeur.push).toHaveBeenLastCalledWith('/quiz-enseignant/passation/1');
   });
 
-  // Le serveur ne compte pas les réponses d'un direct (listerSessions) : « 0 copie » serait faux, et ses résultats sont vides
-  test('un direct terminé dit « En direct », sans nombre, n’ouvre rien et se relance', async () => {
-    sessions = [passation(1, { mode: 'direct' })];
+  test('un direct terminé dit ses participants et sa réussite, ouvre ses résultats et se relance', async () => {
+    sessions = [
+      passation(1, { mode: 'direct', direct_etape: 'termine', copies_rendues: 24, moyenne: 72 }),
+      passation(2, { mode: 'direct', id_groupe: 20, cree_le: '2026-12-06T09:00:00Z' }),
+    ];
     const rendu = await afficher(Quiz);
-    expect(texteEcrit(rendu)).toContain(TX.enDirect);
+    const lignes = boutons(rendu).map((l) => l.replace(/\s/g, ' '));
+    expect(lignes).toEqual(expect.arrayContaining(['Méthode ABC, G1, 7 déc., En direct, 24 participants, 72 % de réussite', 'Méthode ABC, G2, 6 déc., En direct, Aucun participant']));
     expect(texteEcrit(rendu)).not.toContain(TX.aucuneCopieCourt);
-    expect(boutons(rendu).some((l) => l.startsWith('Méthode ABC, G1'))).toBe(false);
+    await toucher(rendu, boutons(rendu).find((l) => l.includes('24 participants')));
+    expect(routeur.push).toHaveBeenLastCalledWith('/quiz-enseignant/passation/1');
     await toucher(rendu, 'Relancer, Méthode ABC, G1');
     expect(routeur.push).toHaveBeenLastCalledWith({ pathname: '/quiz-enseignant/donner/[id]', params: { id: '5', mode: 'direct', groupe: '10' } });
   });

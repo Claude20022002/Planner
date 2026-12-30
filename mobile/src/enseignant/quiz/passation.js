@@ -41,6 +41,7 @@ export const syntheseDe = (resultats) => {
       titre: s.titre ?? '',
       code: s.code ?? '',
       statut: s.statut,
+      direct: s.mode === 'direct',
       ouverture: s.ouverture ?? null,
       fermeture: s.fermeture ?? null,
       rendues: Number(s.copies_rendues ?? 0),

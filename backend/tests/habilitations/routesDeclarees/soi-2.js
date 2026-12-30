@@ -45,6 +45,7 @@ export const SOI_2 = [
             "GET /api/devoirs/:id/copie", // A021
             "GET /api/devoirs/:id/copies/:idUser", // A022
             "PUT /api/devoirs/:id/copies/:idUser/note", // A023
+            "POST /api/devoirs/:id/copies/valider", // COU-18, même contrôle que A023 (validerCopies)
         ],
     },
     {

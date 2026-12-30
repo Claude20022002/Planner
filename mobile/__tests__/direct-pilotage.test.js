@@ -3,7 +3,8 @@ import { Alert } from 'react-native';
 import { bouton, doublerEcrans, texteEcrit } from '../aides-test/ecrans';
 
 const parametres = { id: '7' };
-const { act, monter } = doublerEcrans(jest, { parametres });
+const routeur = {};
+const { act, monter } = doublerEcrans(jest, { parametres, routeur });
 
 const mockLancer = {
   vueQuizDirect: jest.fn(),
@@ -161,4 +162,21 @@ test('le classement final nomme les joueurs avec leurs points', async () => {
   const rendu = await ouvrirQuiz({ ...vueQuestion, etape: 'termine', question: undefined, classement: [{ id_user: 4, rang: 1, prenom: 'Aya', nom: 'Fictive', points: 1500 }], equipes: null });
   expect(etiquettes(rendu)).toContain('1. Aya Fictive, 1 500 points');
   expect(bouton(rendu, 'Terminer')).toBeUndefined();
+  await act(async () => { await bouton(rendu, 'Voir les résultats').props.onPress(); });
+  expect(routeur.replace).toHaveBeenLastCalledWith('/quiz-enseignant/passation/7');
+});
+
+test('le bouton de l’étape et son refus restent sous la page, hors de ce qui défile', async () => {
+  const { ScrollView, Text } = require('react-native');
+  mockLancer.agirQuizDirect.mockRejectedValue({ code: 'RESEAU' });
+  for (const [etape, libelle] of [['attente', 'Commencer'], ['question', 'Fermer les réponses'], ['classement', 'Question suivante']]) {
+    const rendu = await ouvrirQuiz({ ...vueQuestion, etape, classement: [], equipes: null });
+    await act(async () => { await bouton(rendu, libelle).props.onPress(); });
+    const defile = rendu.root.findByType(ScrollView);
+    const textesDefilants = defile.findAllByType(Text).map((n) => [].concat(n.props.children).join('')).join(' ');
+    expect(texteEcrit(rendu)).toMatch(/Pas de connexion/);
+    expect(textesDefilants).not.toMatch(/Pas de connexion/);
+    expect(bouton({ root: defile }, libelle)).toBeUndefined();
+    expect(bouton({ root: defile }, 'Terminer')).toBeTruthy();
+  }
 });

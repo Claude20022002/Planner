@@ -8,9 +8,10 @@ const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 jest.doMock('../src/apercu/reseau', () => ({ useModeTelechargement: () => mockReseau.mode }));
 jest.doMock('../src/auth/AuthContext', () => ({ useAuth: () => ({ etat: 'connecte', utilisateur: { id_user: 7 } }) }));
 jest.doMock('expo-file-system', () => ({
+  FileMode: { ReadOnly: 'r' },
   File: class {
     constructor(uri) { this.uri = uri; this.exists = false; }
-    slice() { return { arrayBuffer: async () => new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]).buffer }; }
+    open() { return { readBytesSync: () => new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]), close() {} }; }
   },
   Paths: { document: { uri: 'file:///documents' }, cache: { uri: 'file:///cache' } },
 }));

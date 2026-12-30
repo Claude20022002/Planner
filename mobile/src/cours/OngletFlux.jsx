@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Megaphone from 'lucide-react-native/icons/megaphone';
-import { devoirsAVenir, listerPublications, PUBLICATIONS_PAR_PAGE } from '../../../shared/cours/flux.js';
+import { devoirsAVenir, estNouveau, listerPublications, PUBLICATIONS_PAR_PAGE } from '../../../shared/cours/flux.js';
 import { remplir } from '../etudes/textes';
 import { heure, jour } from '../quand';
 import Appui from '../ui/Appui';
@@ -54,7 +54,7 @@ export default function OngletFlux({ cours, prochaine, enseignants, sondages, do
       <SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} />
       {aVenir.length ? (
         <Partie titre={tx.flux.aVenir}>
-          {aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} tx={tx} langue={langue} onPress={() => ouvrir.devoir(d)} />)}
+          {aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} nouveau={estNouveau(d.donne_le, vuLe) ? tx.nouveau : ''} tx={tx} langue={langue} onPress={() => ouvrir.devoir(d)} />)}
         </Partie>
       ) : null}
       {publications.length ? (

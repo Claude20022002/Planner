@@ -11,7 +11,7 @@ const SANS_SUITE = ['signature', 'ferme'];
 
 const partir = (id, fichier, options) => envoyerCopie(id, fichier, options);
 
-/** Rend { envoi, pourcent, arretable, envoyer(id, fichier) → { ok, raison }, arreter }. */
+/** Rend { envoi, pourcent, arretable, envoyer(id, fichier) → { ok, raison }, arreter, garder(uri) : la photo que l'étudiant relit, null quand il renonce }. */
 export default function useEnvoiCopie() {
   const suivi = useEnvoiSuivi(partir);
   const monte = useRef(true);
@@ -19,6 +19,7 @@ export default function useEnvoiCopie() {
   const garder = (uri) => {
     if (gardee.current && gardee.current !== uri) effacerCopie(gardee.current);
     gardee.current = uri;
+    if (!monte.current) effacerCopie(uri); // l'écran s'est fermé pendant le choix
   };
   useEffect(() => {
     monte.current = true;
@@ -37,5 +38,5 @@ export default function useEnvoiCopie() {
     return fait;
   };
 
-  return { ...suivi, envoyer };
+  return { ...suivi, envoyer, garder };
 }

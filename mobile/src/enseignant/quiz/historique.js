@@ -29,8 +29,13 @@ export const deLaClasse = ({ quiz = [], enCours, donnes }, idGroupe) => {
   return { ...classe, quiz: quiz.filter((q) => !recus.has(q.id_questionnaire)) };
 };
 
-/** Écran d'une passation : le pilotage tant qu'un direct est ouvert, sinon ses copies et ses résultats. */
-export const cheminPassation = (passation) => (estDirect(passation) ? `/direct/quiz/${passation.id_session}` : `/quiz-enseignant/passation/${passation.id_session}`);
+export const cheminResultats = (idSession) => `/quiz-enseignant/passation/${idSession}`;
+
+/** Partie jouée, arrêtée, ou fermée en cours de route : même règle que le serveur (resultatsDirect.js). */
+const directTermine = (passation) => passation.direct_etape === 'termine' || passation.statut === 'fermee';
+
+/** Écran d'une passation : le pilotage tant qu'un direct n'est pas terminé, sinon ses résultats. */
+export const cheminPassation = (passation) => (estDirect(passation) && !directTermine(passation) ? `/direct/quiz/${passation.id_session}` : cheminResultats(passation.id_session));
 
 /** « Donner aux étudiants » avec la même classe et le même mode, que l'enseignant peut changer. */
 export const cheminRelance = (passation) => ({

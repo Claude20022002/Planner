@@ -13,9 +13,9 @@ const ICONES = { documents: FileText, liens: Link, videos: Video };
 
 export const iconeSupport = (support) => ICONES[typeSupport(support)];
 
-/** `tete` : la pastille du cours dans « À faire » ; `details` : le nom du cours */
-export function LigneDevoir({ devoir, tete = <Rond icone={ClipboardList} fort />, details, tx, langue, onPress }) {
-  return <LigneCours tete={tete} titre={devoir.titre} details={details} etat={direDevoir(devoir, tx.aRendre, langue)} aide={tx.aRendre.aide} onPress={onPress} />;
+/** `tete` : la pastille du cours dans « À faire » ; `details` : le nom du cours ; `nouveau` : le mot à écrire, dans le Flux */
+export function LigneDevoir({ devoir, tete = <Rond icone={ClipboardList} fort />, details, nouveau, tx, langue, onPress }) {
+  return <LigneCours tete={tete} titre={devoir.titre} details={details} etat={direDevoir(devoir, tx.aRendre, langue)} nouveau={nouveau} aide={tx.aRendre.aide} onPress={onPress} />;
 }
 
 /** « PDF, 420 Ko, 21 déc. » ; le poids reste écrit avant tout téléchargement (N3, R10) */

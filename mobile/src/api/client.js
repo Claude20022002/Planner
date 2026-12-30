@@ -1,5 +1,6 @@
 import { ADRESSE_PROPOSEE, apiPlanner, configurationSure, origine } from '../config';
 import { effacerJetons, enregistrerJetons, lireIdentifiantInstallation, lireJetons, oublierIdentifiantInstallation } from '../auth/stockage';
+import { direFinDeSession } from './finSession';
 
 /**
  * Client HTTP de l'application : jeton d'accès de Planner en Bearer, en-tête X-Client: mobile
@@ -46,7 +47,10 @@ export const definirSurSessionPerdue = (rappel) => {
 
 export const definirJetons = async (nouveaux) => {
   jetons = nouveaux ? { ...nouveaux, origine: nouveaux.origine ?? origine() } : null;
-  if (!jetons) session += 1;
+  if (!jetons) {
+    session += 1;
+    direFinDeSession();
+  }
   if (jetons) await enregistrerJetons(jetons);
   else await effacerJetons();
 };
