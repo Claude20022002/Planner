@@ -14,12 +14,13 @@ export const lireNote = (valeur, max) => (typeof valeur === "number" && valeur >
 /**
  * Corps d'une demande de notation : `{ [champ]: nombre, commentaire?: texte ou null }`.
  * Rend `{ note, commentaire }`, le commentaire tel que reçu ('' s'il manque) ; toute autre forme : 400.
+ * Avec `sansNote`, `null` est accepté et rendu tel quel ; une note absente reste refusée.
  */
-export const lireNotation = (corps, { champ, max, message }) => {
+export const lireNotation = (corps, { champ, max, message, sansNote = false }) => {
     if (!corps || typeof corps !== "object" || Array.isArray(corps)) refuser(message);
     if (Object.keys(corps).some((cle) => cle !== champ && cle !== "commentaire")) refuser("La demande contient un champ inconnu");
     const note = lireNote(corps[champ], max);
-    if (note === null) refuser(message);
+    if (note === null && !(sansNote && corps[champ] === null)) refuser(message);
     const commentaire = corps.commentaire ?? "";
     if (typeof commentaire !== "string") refuser("Le commentaire est un texte");
     return { note, commentaire };
