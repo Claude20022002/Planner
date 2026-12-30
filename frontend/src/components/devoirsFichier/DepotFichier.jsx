@@ -1,15 +1,18 @@
 /**
  * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
  * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `bloque` : clé du texte qui dit pourquoi la copie ne se remplace plus. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
+ * `points` : ce que l'étudiant coche avant l'envoi (COU-17) ; les cases ne sont pas enregistrées et restent après un échec.
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Typography } from '@mui/material';
+import PointsAVerifier from './PointsAVerifier';
 import { avisFichier, cleErreurDepot, poidsLisible } from './phrases';
+import { pointsRestants } from './points';
 
 const cible = { minHeight: 44 };
 
-export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer }) {
+export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer, points = [] }) {
   const { t } = useTranslation();
   const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
   const [fichier, setFichier] = useState(null);
@@ -17,6 +20,9 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
   const [progres, setProgres] = useState(null);
   const [coupe, setCoupe] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
+  const [coches, setCoches] = useState([]);
+  const idRestants = useId();
+  const restants = pointsRestants(points, coches);
 
   const choisir = (e) => {
     const choisi = e.target.files?.[0] ?? null;
@@ -29,7 +35,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
 
   const lancer = async () => {
     setConfirmer(false);
-    if (!fichier || erreur) return;
+    if (!fichier || erreur || restants) return;
     const envoi = envoyer(fichier, setProgres);
     setCoupe(() => envoi.arreter);
     setProgres(0);
@@ -37,6 +43,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
       await envoi.promesse;
       setFichier(null);
       setErreur(null);
+      setCoches([]); // une autre copie se vérifie à son tour
       onFini?.();
     } catch (e) {
       if (!e?.arrete) setErreur(cleErreurDepot(e?.status, e?.code));
@@ -60,6 +67,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
           {existant.nom} ({poidsLisible(existant.taille, unites)})
         </Typography>
       )}
+      {!bloque && !ferme && <PointsAVerifier points={points} coches={coches} fige={progres !== null} changer={setCoches} />}
       {bloque ? (
         <Typography role="status">{t(`devoirsFichier.${bloque}`)}</Typography>
       ) : ferme ? null : (
@@ -69,7 +77,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
             <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx" onChange={choisir} />
           </Button>
           {fichier && !erreur && progres === null && (
-            <Button variant="contained" sx={cible} onClick={demanderEnvoi}>
+            <Button variant="contained" sx={cible} disabled={restants > 0} aria-describedby={restants ? idRestants : undefined} onClick={demanderEnvoi}>
               {existant ? libelleRemplacer : libelleDeposer}
             </Button>
           )}
@@ -77,6 +85,9 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
       )}
       {fichier && (
         <Typography variant="body2">{t('devoirsFichier.poidsChoisi', { poids: poidsLisible(fichier.size, unites) })}</Typography>
+      )}
+      {fichier && !erreur && progres === null && restants > 0 && (
+        <Typography id={idRestants} role="status" variant="body2">{t('pointsAVerifier.restants', { count: restants })}</Typography>
       )}
       {erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${erreur}`)}</Typography>}
       {progres !== null && (
