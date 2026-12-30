@@ -1,9 +1,12 @@
 import crypto from "node:crypto";
 import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
 import { ConventionStage, Filiere, JalonStage, PresenceStage, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { filieresDuResponsable } from "../planning/droits.js";
-import { JALONS_STAGE, semaineDe, tauxPresenceStage, verifierJalon, verifierPresence } from "../../../shared/presenceStage.js";
+import { aujourdhui } from "../planning/affectationRules.js";
+import { JALONS_STAGE, tauxPresenceStage, verifierJalon, verifierPresence } from "../../../shared/presenceStage.js";
+import { presencePourTuteur, refuserAVenir, refuserNoteeParEcole, refuserSemainePassee, semaineEnCours, semainePourTuteur } from "./vueTuteur.js";
 
 /**
  * Suivi d'un stage (STA-02, lot 2 ; docs/conception/stages/sta-02-presence-jalons.md).
@@ -12,7 +15,8 @@ import { JALONS_STAGE, semaineDe, tauxPresenceStage, verifierJalon, verifierPres
  * c'est ce qui a sorti ce lot de sa dépendance à FOR-01 (décision du 6 décembre 2026). Trois chemins
  * d'écriture, une seule table : le tuteur par son lien, le référent enseignant, l'administration. La
  * contrainte d'unicité (convention, date, demi-journée) porte la règle « une demi-journée ne se
- * déclare qu'une fois » ; ce service la complète en mettant à jour au lieu de doubler.
+ * déclare qu'une fois » ; ce service la complète en mettant à jour au lieu de doubler. Le tuteur ne
+ * corrige que ses propres déclarations : ce qu'il lit et peut écrire est dans vueTuteur.js.
  *
  * Rien n'est figé comme une convention signée : une déclaration fausse se corrige, et la ligne garde
  * son auteur. Le jeton de suivi ne vaut que pour une convention, ne donne que la présence, et se
@@ -41,7 +45,6 @@ const AVEC = [
 
 const introuvable = () => new ErreurMetier("Convention de stage introuvable", 404);
 const enDate = (valeur) => (valeur ? String(valeur).slice(0, 10) : null);
-const aujourdhui = () => new Date().toISOString().slice(0, 10);
 const nomComplet = (compte) => (compte ? `${compte.prenom} ${compte.nom}`.trim() : null);
 /** Le nom que la page publique peut montrer : un prénom et une initiale, comme l'annuaire. */
 const abrege = (compte) => (compte ? `${compte.prenom} ${(compte.nom ?? "").charAt(0).toUpperCase()}.` : null);
@@ -142,7 +145,7 @@ const suiviDe = async (convention, ecriture) => {
 
 /**
  * Déclare ou corrige une demi-journée. L'unicité est celle de la table : la seconde déclaration met
- * à jour la première, elle n'ajoute pas de ligne. Rend { presence, creee }.
+ * à jour la première, elle n'ajoute pas de ligne. Rend { ligne, creee }.
  */
 const poserPresence = async (convention, contenu, { source, saisiPar }) => {
     const { presence } = contenu;
@@ -151,8 +154,15 @@ const poserPresence = async (convention, contenu, { source, saisiPar }) => {
         where: { id_convention: convention.id_convention, date: presence.date, demi_journee: presence.demi_journee },
         defaults: { ...presence, source, saisi_par: saisiPar },
     });
-    if (!creee) await ligne.update({ statut: presence.statut, motif: presence.motif, source, saisi_par: saisiPar });
-    return { presence: presenterPresence(ligne), creee };
+    if (creee) return { ligne, creee };
+    // Verrouillée : l'école et le tuteur peuvent déclarer la même demi-journée au même moment
+    const corrigee = await enTransaction(async (transaction) => {
+        const actuelle = await PresenceStage.findByPk(ligne.id_presence_stage, { transaction, lock: transaction.LOCK.UPDATE });
+        if (!actuelle) throw new ErreurMetier("Cette demi-journée vient d'être retirée : déclarez-la de nouveau", 409, "PRESENCE_RETIREE");
+        if (source === "tuteur") refuserNoteeParEcole(actuelle);
+        return actuelle.update({ statut: presence.statut, motif: presence.motif, source, saisi_par: saisiPar }, { transaction });
+    });
+    return { ligne: corrigee, creee };
 };
 
 const controles = (corps) => {
@@ -176,11 +186,11 @@ export const declarerPresence = async (user, id, corps = {}) => {
     const { convention, ecriture } = await accesConvention(user, id);
     if (!ecriture) throw new ErreurMetier("La présence se déclare par le référent ou l'administration", 403);
     exigerSignee(convention);
-    const resultat = await poserPresence(convention, controles(corps), {
+    const { ligne, creee } = await poserPresence(convention, controles(corps), {
         source: user.role === "admin" ? "admin" : "referent",
         saisiPar: user.id_user,
     });
-    return { ...resultat, suivi: await suiviDe(convention, true) };
+    return { presence: presenterPresence(ligne), creee, suivi: await suiviDe(convention, true) };
 };
 
 /** Retire une déclaration fausse ; la ligne disparaît, l'auteur reste dans le journal applicatif. */
@@ -218,7 +228,10 @@ export const validerJalon = async (user, id, type, corps = {}) => {
     return { jalon: presenterJalon(ligne), suivi: await suiviDe(convention, true) };
 };
 
-/** Le référent enseignant : posé par l'administration, corrigeable ensuite (décision du 6 décembre). */
+/**
+ * Le référent enseignant : posé par l'administration, corrigeable ensuite (décision du 6 décembre).
+ * En changer coupe le lien du tuteur : l'administration en crée un nouveau et l'envoie (`lien_coupe`).
+ */
 export const choisirReferent = async (user, id, valeur) => {
     if (user.role !== "admin") throw new ErreurMetier("Le référent est choisi par l'administration", 403);
     const { convention } = await accesConvention(user, id);
@@ -229,8 +242,10 @@ export const choisirReferent = async (user, id, valeur) => {
         referent = await Users.findByPk(idReferent, { attributes: ["id_user", "nom", "prenom", "role"] });
         if (!referent || referent.role !== "enseignant") throw new ErreurMetier(MESSAGES.referent, 400, "REFERENT_INVALIDE");
     }
-    await convention.update({ referent_id_user: idReferent });
-    return { referent: referent ? { id: referent.id_user, nom: nomComplet(referent) } : null, suivi: await suiviDe(convention, true) };
+    const ancien = convention.referent_id_user;
+    const lienCoupe = Boolean(convention.jeton_suivi && ancien && ancien !== idReferent);
+    await convention.update({ referent_id_user: idReferent, ...(lienCoupe ? { jeton_suivi: null, jeton_revoque_le: new Date() } : {}) });
+    return { lien_coupe: lienCoupe, referent: referent ? { id: referent.id_user, nom: nomComplet(referent) } : null, suivi: await suiviDe(convention, true) };
 };
 
 /** Tire un lien de suivi, ou le renouvelle : l'ancien cesse de valoir au même instant. */
@@ -280,7 +295,8 @@ const conventionDuJeton = async (jeton) => {
  */
 export const suiviPublique = async (jeton) => {
     const convention = await conventionDuJeton(jeton);
-    const semaine = semaineDe();
+    // Les jours que la page montre sont ceux que le tuteur peut déclarer
+    const semaine = semaineEnCours(aujourdhui());
     const presences = await PresenceStage.findAll({
         where: { id_convention: convention.id_convention, date: { [Op.between]: [semaine.debut, semaine.fin] } },
         order: [["date", "ASC"], ["demi_journee", "ASC"]],
@@ -295,14 +311,17 @@ export const suiviPublique = async (jeton) => {
             date_fin: enDate(convention.date_fin),
         },
         semaine,
-        presences: presences.map(presenterPresence),
-        taux: tauxPresenceStage({ presences: presences.map((presence) => ({ statut: presence.statut })) }),
+        ...semainePourTuteur(presences),
     };
 };
 
-/** Déclaration du tuteur : même règle que le référent, avec la source « tuteur » et aucun compte. */
+/** Déclaration du tuteur, avec la source « tuteur » et aucun compte : dans la semaine en cours, ni à venir, ni sur une demi-journée notée par l'école. */
 export const declarerPublique = async (jeton, corps = {}) => {
     const convention = await conventionDuJeton(jeton);
-    const resultat = await poserPresence(convention, controles(corps), { source: "tuteur", saisiPar: null });
-    return resultat;
+    const contenu = controles(corps);
+    const jour = aujourdhui();
+    refuserAVenir(contenu.presence.date, jour);
+    refuserSemainePassee(contenu.presence.date, jour);
+    const { ligne, creee } = await poserPresence(convention, contenu, { source: "tuteur", saisiPar: null });
+    return { presence: presencePourTuteur(ligne), creee };
 };

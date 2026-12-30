@@ -15,6 +15,13 @@ export const etudiantAppartientAuGroupe = async (idEtudiant, idGroupe) => {
 };
 
 /**
+ * Séances de travail (planning en préparation) : réservées au personnel. L'étudiant lit son emploi du
+ * temps publié par `/api/emplois-du-temps/moi` et par le mois de sa classe ; ici, il reçoit 404.
+ */
+export const reserverAuPersonnel = (req, res, next) =>
+    req.user?.role === "etudiant" ? res.status(404).json({ message: "Emploi du temps non trouvé" }) : next();
+
+/**
  * Accès aux données d'un groupe (emploi du temps, séances) :
  * le personnel (enseignant, admin) voit tous les groupes, un étudiant uniquement le sien.
  * @param {string} idParam - Nom du paramètre d'URL contenant l'ID du groupe

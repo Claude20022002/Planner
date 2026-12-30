@@ -180,6 +180,16 @@ describe("Progression", () => {
         expect(await JeuProgression.count({ where: { id_user: etudiantTp.id_user } })).toBe(0);
     });
 
+    test("au plus 120 envois par quart d'heure et par compte ; les autres comptes ne sont pas touchés", async () => {
+        const client = await loginAs(etudiantTp);
+        const url = "/api/jeux/terminal-linux/defis/inexistant/reussite";
+        const statuts = new Set();
+        for (let i = 0; i < 120; i += 1) statuts.add((await client.send("post", url, {})).status);
+        expect([...statuts]).toEqual([404]);
+        expect((await client.send("post", url, {})).status).toBe(429);
+        expect((await (await loginAs(etudiant)).send("post", url, {})).status).toBe(404);
+    }, 60_000);
+
     test("la progression de chacun lui est propre", async () => {
         const res = await (await loginAs(etudiantTp)).get("/api/jeux/terminal-linux/progression");
         expect(res.body).toMatchObject({ reussis: 0, points: 0, defis: [] });

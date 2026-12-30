@@ -10,6 +10,7 @@ export const fr = {
   questions: {
     titre: 'Questions de classe',
     retour: 'Retour',
+    afficher: 'Afficher',
     filtres: { toutes: 'Toutes', sans_reponse: 'Sans réponse', avec_reponse: 'Avec réponse' },
     etats: {
       a_repondre: 'À répondre',
@@ -87,6 +88,7 @@ export const en = {
   questions: {
     titre: 'Class questions',
     retour: 'Back',
+    afficher: 'Show',
     filtres: { toutes: 'All', sans_reponse: 'Unanswered', avec_reponse: 'Answered' },
     etats: {
       a_repondre: 'To answer',

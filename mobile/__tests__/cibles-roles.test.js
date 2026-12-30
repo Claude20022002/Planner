@@ -84,12 +84,23 @@ test('question à curseur : « Diminuer » et « Augmenter » (G5-9)', async () 
 });
 
 describe('onglets de filtre (G5-12, G8-5)', () => {
-  test.each([['questions', ['app', 'questions', '[classe]', 'index.jsx']], ['bibliothèque', ['app', 'bibliotheque.jsx']]])('%s : une liste d’onglets, des onglets de 44 px', (_, chemin) => {
-    const source = lire(...chemin);
+  test('bibliothèque : une liste d’onglets, des onglets de 44 px', () => {
+    const source = lire('app', 'bibliotheque.jsx');
     expect(source).toMatch(/accessibilityRole="tablist"/);
     const onglet = source.slice(source.indexOf('accessibilityRole="tab"'));
     expect(onglet).toMatch(/^[^>]*accessibilityState=\{\{ selected: actif \}\}/);
     expect(hautMinimal(onglet.slice(0, onglet.indexOf('<Text')))).toBeGreaterThanOrEqual(42);
+  });
+
+  // Un filtre s'ouvre en liste déroulante (demande du chef, 28 déc.) ; les onglets restent aux vues d'un écran
+  test('questions, étudiant et prof : une liste déroulante de 44 px au moins, plus aucun onglet', () => {
+    for (const chemin of [['app', 'questions', '[classe]', 'index.jsx'], ['enseignant', 'questions', 'PartieQuestions.jsx']]) {
+      const source = lire(...chemin);
+      expect(source).toContain('<ListeChoix ');
+      expect(/accessibilityRole="tab/.test(source)).toBe(false);
+    }
+    const champ = lire('ui', 'ChampListe.jsx');
+    expect(hautMinimal(champ.slice(champ.indexOf('<Appui'), champ.indexOf('<Text', champ.indexOf('<Appui'))))).toBeGreaterThanOrEqual(42);
   });
 });
 

@@ -18,7 +18,7 @@ import {
     validateAffectationCreation,
     validateAffectationUpdate,
 } from "../middleware/index.js";
-import { requireGroupAccess } from "../middleware/accessMiddleware.js";
+import { requireGroupAccess, reserverAuPersonnel } from "../middleware/accessMiddleware.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { modifierLienVisio } from "../services/planning/lienVisio.js";
@@ -37,14 +37,14 @@ router.get(
     asyncHandler(getAffectationsByEnseignant)
 );
 
-// 🔍 Récupérer les affectations par groupe (personnel, ou étudiant membre du groupe)
-router.get("/groupe/:id_groupe", requireGroupAccess("id_groupe"), asyncHandler(getAffectationsByGroupe));
+// 🔍 Récupérer les affectations par groupe (personnel ; un étudiant reçoit 404)
+router.get("/groupe/:id_groupe", reserverAuPersonnel, requireGroupAccess("id_groupe"), asyncHandler(getAffectationsByGroupe));
 
 // 🧪 Vérifier une séance sans l'enregistrer (Admin) : règles enfreintes, bloquantes ou non
 router.post("/verifier", requireAdmin, validateAffectationCreation, asyncHandler(verifierAffectation));
 
-// 🔍 Récupérer une affectation par ID (accès vérifié dans le contrôleur)
-router.get("/:id", asyncHandler(getAffectationById));
+// 🔍 Récupérer une affectation par ID (accès vérifié dans le contrôleur ; un étudiant reçoit 404)
+router.get("/:id", reserverAuPersonnel, asyncHandler(getAffectationById));
 
 // ➕ Créer une affectation (Admin seulement)
 router.post(

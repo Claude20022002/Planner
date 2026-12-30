@@ -6,10 +6,12 @@ const parametres = {};
 jest.doMock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../shared/fonctions.js'), DEVOIRS_FICHIER_ACTIFS: true }));
 const mockPlanner = jest.fn();
 jest.doMock('../src/api/client', () => ({ planner: (...a) => mockPlanner(...a), ErreurApi: Error, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
+jest.doMock('../src/enseignant/devoirs/LireCopie', () => ({ __esModule: true, default: () => null }));
 const { act, monter } = doublerEcrans(jest, { parametres });
 
-const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
+const UneCopie = require('../src/app/classe-enseignant/devoir/copie/[etudiant]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { enSaisie, lireEcheance, lirePlusDeTemps, reglesPossibles } = require('../src/enseignant/devoirs/regle');
 const { dansJours, instantEcole } = require('../../shared/dates.js');
@@ -34,6 +36,7 @@ const choisir = async (rendu, libelle, valeur) => {
   await act(async () => champ.props.onChoisir(valeur));
 };
 const ouvrirFiche = () => { Object.assign(parametres, { id: '77' }); return monter(FicheDevoir); };
+const ouvrirCopie = (id) => { Object.assign(parametres, { devoir: '77', etudiant: String(id) }); return monter(UneCopie); };
 
 beforeEach(() => {
   detail = { devoir: DEVOIR, enonce: null, copies: [BRUNO, ALICE] };
@@ -88,8 +91,8 @@ describe('lecture de la saisie', () => {
 
 test('donner un devoir : la règle choisie et son effet, la seconde date demandée puis envoyée', async () => {
   Object.assign(parametres, { classe: '3-10' });
-  const rendu = await monter(DevoirsClasse);
-  await appuyer(rendu, TX.donner);
+  const rendu = await monter(DonnerDevoir);
+  await appuyer(rendu, TX.plusOptions);
   expect(texteEcrit(rendu)).toContain(TX.regles.accepterAide);
   expect(texteEcrit(rendu)).not.toContain(TX.finDepots);
   const titre = rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titre)[0];
@@ -97,6 +100,10 @@ test('donner un devoir : la règle choisie et son effet, la seconde date demand�
   await choisir(rendu, TX.dateLimite, dansJours(3));
   await choisir(rendu, TX.apresLimite, 'delai');
   expect(texteEcrit(rendu)).toContain(TX.regles.delaiAide);
+  // Refermées, les options se rouvrent sur l'erreur
+  await appuyer(rendu, TX.plusOptions);
+  expect(texteEcrit(rendu)).toContain(TX.resume.delai);
+  expect(texteEcrit(rendu)).not.toContain(TX.finDepots);
   await appuyer(rendu, TX.publier);
   expect(envois()).toHaveLength(0);
   expect(texteEcrit(rendu)).toContain(TX.dateRequise);
@@ -129,8 +136,8 @@ describe('fiche du devoir', () => {
   });
 
   test('un délai pour un seul étudiant : proposé à qui n’a pas rendu, jamais à qui a rendu à temps', async () => {
-    const rendu = await ouvrirFiche();
-    expect(bouton(rendu, TX.delaiPour.replace('{{nom}}', 'Alice Martin'))).toBeFalsy();
+    expect(bouton(await ouvrirCopie(11), TX.delaiPour.replace('{{nom}}', 'Alice Martin'))).toBeFalsy();
+    const rendu = await ouvrirCopie(12);
     await appuyer(rendu, TX.delaiPour.replace('{{nom}}', 'Bruno Durand'));
     await choisir(rendu, TX.nouvelleDate, dansJours(2));
     await appuyer(rendu, TX.accorder);
@@ -146,6 +153,6 @@ describe('fiche du devoir', () => {
     detail = { ...detail, devoir, copies: [{ ...ALICE, delai: a(-3), rendu: remis({ en_retard: true, rendu_le: a(-1) }) }] };
     const texte = texteEcrit(await ouvrirFiche());
     expect(texte).toContain('Délai accordé jusqu’au');
-    expect(texte).toContain('en retard de 2 jours');
+    expect(texte).toContain('2 jours de retard');
   });
 });

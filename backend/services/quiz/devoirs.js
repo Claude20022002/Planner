@@ -8,6 +8,7 @@ import { groupesANotifier } from "../planning/seances.js";
 import { groupesDeLEtudiant, inscritsDuModule, modulesDuJoueur, peutProposerDansModule } from "../jeux/jeux.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { mesClasses, peutViserClasse } from "../planning/mesClasses.js";
+import { enseigneLaClasseVisee, estResponsableDuModule } from "../devoirs/accesDevoir.js";
 import { coupleDuModule, dansSaPortee } from "../cours/droits.js";
 import { aDroit, porteesDuDroit } from "../habilitations/matrice.js";
 import { conditionPortee } from "../habilitations/portee.js";
@@ -170,15 +171,15 @@ const estVise = async (devoir, user) => {
     return (await modulesDuJoueur(user)).includes(devoir.id_cours);
 };
 
-/**
- * Le compte gère le devoir : il l'a donné, il enseigne dans le module, ou il est responsable
- * pédagogique du module dans sa portée (ADM-01, annexe R90 et R91, « PED* »).
- */
-const peutGerer = async (user, devoir) => {
-    if (devoir.id_user_enseignant === user.id_user) return true;
-    if (dansSaPortee(user, "devoirs.lire", await coupleDuModule(devoir.id_cours))) return true;
-    return user.role === "enseignant" && (await peutProposerDansModule(user, await Cours.findByPk(devoir.id_cours)));
-};
+/** Son auteur, ou le responsable pédagogique du module dans sa portée (ADM-01, annexe R90 et R91, « PED* »). */
+const estAuteurOuDansSaPortee = async (user, devoir) =>
+    devoir.id_user_enseignant === user.id_user || dansSaPortee(user, "devoirs.lire", await coupleDuModule(devoir.id_cours));
+
+/** Le compte gère le devoir : ceux-là, un enseignant de la classe visée et le responsable de la filière. */
+const peutGerer = async (user, devoir) => (await estAuteurOuDansSaPortee(user, devoir)) || enseigneLaClasseVisee(user, devoir);
+
+/** Supprimer retire aussi les copies : jamais un collègue qui a seulement la classe. */
+const peutSupprimer = async (user, devoir) => (await estAuteurOuDansSaPortee(user, devoir)) || estResponsableDuModule(user, devoir);
 
 const devoirOuErreur = async (id) => {
     const n = Number(id);
@@ -360,7 +361,7 @@ export const rendreDevoir = async (user, id, reponses) => {
     return { note: Number(rendu.note), bonnes, notees };
 };
 
-/** Résultats d'un devoir (enseignant du module, ou responsable pédagogique dans sa portée) */
+/** Résultats d'un devoir : qui le gère */
 export const resultatsDuDevoir = async (user, id) => {
     const devoir = await devoirOuErreur(id);
     // Hors de ses devoirs : introuvable (ADM-01, § 4.10 : un objet hors portée ne se distingue pas d'un objet absent)
@@ -404,10 +405,10 @@ const renduVu = (r) => ({
     rendu_le: r.rendu_le,
 });
 
-/** Supprimer un devoir (et ses copies) : son auteur, ou le responsable pédagogique dans sa portée */
+/** Supprimer un devoir (et ses copies) : son auteur, ou un responsable (filière, ou pédagogique dans sa portée) */
 export const supprimerDevoir = async (user, id) => {
     const devoir = await devoirOuErreur(id);
-    if (!(await peutGerer(user, devoir))) throw new ErreurMetier("Devoir introuvable", 404);
+    if (!(await peutSupprimer(user, devoir))) throw new ErreurMetier("Devoir introuvable", 404);
     await devoir.destroy();
     return { supprime: true };
 };

@@ -1,4 +1,5 @@
 import { Appartenir, Etudiant, Groupe, Users } from "../models/index.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Contrôleur pour les appartenances (étudiant-groupe)
@@ -15,7 +16,7 @@ export const getAllAppartenances = async (req, res) => {
                     {
                         model: Users,
                         as: "user",
-                        attributes: { exclude: ["password_hash"] },
+                        attributes: COMPTE_AFFICHE,
                     },
                 ],
             },
@@ -43,7 +44,7 @@ export const createAppartenance = async (req, res) => {
                     {
                         model: Users,
                         as: "user",
-                        attributes: { exclude: ["password_hash"] },
+                        attributes: COMPTE_AFFICHE,
                     },
                 ],
             },
@@ -100,7 +101,7 @@ export const getEtudiantsByGroupe = async (req, res) => {
                     {
                         model: Users,
                         as: "user",
-                        attributes: { exclude: ["password_hash"] },
+                        attributes: COMPTE_AFFICHE,
                     },
                 ],
             },

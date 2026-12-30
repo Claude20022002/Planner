@@ -1,4 +1,5 @@
 import { Disponibilite, Users, Creneau } from "../models/index.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Contrôleur pour les disponibilités
@@ -11,7 +12,7 @@ export const getAllDisponibilites = async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Creneau, as: "creneau" },
         ],
@@ -27,7 +28,7 @@ export const getDisponibiliteById = async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Creneau, as: "creneau" },
         ],
@@ -51,7 +52,7 @@ export const createDisponibilite = async (req, res) => {
                 {
                     model: Users,
                     as: "enseignant",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
                 { model: Creneau, as: "creneau" },
             ],
@@ -78,7 +79,7 @@ export const updateDisponibilite = async (req, res) => {
                 {
                     model: Users,
                     as: "enseignant",
-                    attributes: { exclude: ["password_hash"] },
+                    attributes: COMPTE_AFFICHE,
                 },
                 { model: Creneau, as: "creneau" },
             ],

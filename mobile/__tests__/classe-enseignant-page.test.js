@@ -272,6 +272,40 @@ describe('lecture de la classe', () => {
   });
 });
 
+test('Mes classes : la liste s’affiche avant les supports, la date se lit, un compte en échec ne cache rien', async () => {
+  const lent = enAttente();
+  const classe = (id, nom, seance) => ({ id_cours: 2, id_groupe: id, nom_cours: 'Algèbre', nom_groupe: nom, prochaine_seance: seance });
+  planner.mockImplementation((chemin) => {
+    if (chemin === '/enseignants/mes-classes') return Promise.resolve([classe(10, 'G1', { date: '2027-01-04', heure_debut: '08:30:00' }), classe(20, 'G2', null)]);
+    return chemin.includes('20') ? Promise.reject(refus(500)) : lent.promesse;
+  });
+  const rendu = await monter(MesClasses);
+  const ecrit = () => lignes(rendu).map((l) => l.replace(/\u00a0/g, ' '));
+  expect(ecrit()).toEqual(['Algèbre. G1. Prochaine séance : lundi 4 janv., 8 h 30', 'Algèbre. G2. Aucune séance à venir']);
+  await act(async () => { lent.resoudre(reponses.espace); });
+  expect(ecrit()[0]).toBe('Algèbre. G1. Prochaine séance : lundi 4 janv., 8 h 30. 2 supports');
+  expect(ecrit()[1]).toBe('Algèbre. G2. Aucune séance à venir');
+});
+
+test('Mes classes : tirer relit ; un échec garde la liste et propose de réessayer', async () => {
+  const { RefreshControl } = require('react-native');
+  let panne = false;
+  planner.mockImplementation((chemin) => {
+    if (chemin !== '/enseignants/mes-classes') return Promise.resolve(espaceDe('G1'));
+    return panne ? Promise.reject(refus(500)) : Promise.resolve([{ id_cours: 2, id_groupe: 10, nom_cours: 'Algèbre', nom_groupe: 'G1' }]);
+  });
+  const rendu = await monter(MesClasses);
+  panne = true;
+  const roue = rendu.root.findAll((n) => n.props.refreshControl)[0].props.refreshControl;
+  expect(roue.type).toBe(RefreshControl);
+  await act(async () => { await roue.props.onRefresh(); });
+  expect(texteEcrit(rendu)).toContain(TX.echec);
+  expect(texteEcrit(rendu)).toContain('Algèbre');
+  panne = false;
+  await toucher(rendu, 'Réessayer');
+  expect(texteEcrit(rendu)).not.toContain(TX.echec);
+});
+
 test('Mes classes : une liste en retard n’écrase pas le rechargement plus récent', async () => {
   const lente = enAttente();
   const listes = [lente.promesse, Promise.resolve([{ id_cours: 2, id_groupe: 20, nom_cours: 'Algèbre', nom_groupe: 'Récent' }])];

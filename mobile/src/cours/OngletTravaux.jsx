@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import { estNouveau, rangerParTheme } from '../../../shared/cours/flux.js';
+import { Message } from '../board/Ecran';
 import { dateLongue } from '../etudes/format';
 import Groupe from '../ui/Groupe';
 import { rangerParType } from './donneesCours';
@@ -37,8 +38,11 @@ export default function OngletTravaux({ donnees, vuLe, tx, langue, ouvrir, rate 
   const { t } = useTranslation();
   const { themes, autres } = rangerParTheme({ espaces: donnees?.espaces, devoirs: donnees?.devoirs });
   const projets = donnees?.projets ?? [];
+  // Une lecture incomplète ne dit pas que l'onglet est vide
+  const vide = donnees && !donnees.partiel && ![themes, autres, projets, donnees.documents ?? []].some((l) => l.length);
   const jalon = (p) => (p ? t('app.projets.prochainJalon', { titre: p.titre, date: dateLongue(p.date, langue) }) : t('app.projets.aucunJalon'));
   const ligneDevoir = (d) => <LigneDevoir key={`devoir-${d.id}`} devoir={d} tx={tx} langue={langue} onPress={() => ouvrir.devoir(d)} />;
+  if (vide) return <Message>{tx.travaux.vide}</Message>;
   return (
     <>
       {themes.map((theme) => (

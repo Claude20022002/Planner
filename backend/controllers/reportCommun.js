@@ -1,13 +1,12 @@
 import { Affectation, Cours, Creneau, DemandeReport, Groupe, Salle, Users } from "../models/index.js";
 import { dateLisible } from "../services/planning/reports.js";
 import { repondreErreur } from "../utils/erreurs.js";
+import { COMPTE_AFFICHE, COMPTE_DEMANDEUR } from "../utils/champsCompte.js";
 
 /**
  * Ce que partagent les contrôleurs des demandes de report : la demande renvoyée aux écrans (séance,
  * enseignant, place retenue) et la réponse « aucun créneau libre ».
  */
-
-const SANS_MOT_DE_PASSE = { exclude: ["password_hash"] };
 
 // Créneau et salle retenus pour le report, joints aux demandes renvoyées
 const PLACE_RETENUE = [
@@ -23,7 +22,7 @@ const SEANCE = {
     include: [
         { model: Cours, as: "cours" },
         { model: Groupe, as: "groupe" },
-        { model: Users, as: "enseignant", attributes: SANS_MOT_DE_PASSE },
+        { model: Users, as: "enseignant", attributes: COMPTE_AFFICHE },
         { model: Salle, as: "salle" },
         { model: Creneau, as: "creneau" },
     ],
@@ -32,7 +31,7 @@ const SEANCE = {
 /** Inclusions d'une demande complète ; `avecEnseignant` : l'enseignant demandeur (inutile dans sa propre liste). */
 export const inclusionsDemande = ({ avecEnseignant = true } = {}) => [
     ...PLACE_RETENUE,
-    ...(avecEnseignant ? [{ model: Users, as: "enseignant", attributes: SANS_MOT_DE_PASSE }] : []),
+    ...(avecEnseignant ? [{ model: Users, as: "enseignant", attributes: COMPTE_DEMANDEUR }] : []),
     SEANCE,
 ];
 

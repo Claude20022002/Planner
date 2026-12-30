@@ -1,6 +1,7 @@
 import { body, param, validationResult } from "express-validator";
 import { LONGUEUR_MIN } from "../utils/passwordHelper.js";
 import { LIMITE_JSON } from "./limitesCorps.js";
+import { IDENTIFIANT_MAX, SAISIE_MAX, identifiantPropre } from "../../shared/identifiant.js";
 import {
     TYPES_SALLE,
     RESERVABLE_PAR,
@@ -52,6 +53,22 @@ const telephoneOptionnel = () =>
         .matches(/^[\d\s\-+()]{6,20}$/)
         .withMessage("Numéro de téléphone invalide");
 
+// Un caractère invisible collé est retiré avant les contrôles ; ce qui n'est pas un texte, ou un texte démesuré, reste tel quel et sera refusé
+const cleNettoyee = (valeur) => (typeof valeur === "string" && valeur.length <= SAISIE_MAX ? identifiantPropre(valeur) : valeur);
+
+// Adresse facultative (VSC-03, Q-20)
+const adresseOptionnelle = () =>
+    body("email")
+        .optional({ values: "falsy" })
+        .isString()
+        .withMessage("L'email doit être valide")
+        .bail()
+        .customSanitizer(cleNettoyee)
+        .isLength({ max: IDENTIFIANT_MAX })
+        .withMessage(`L'adresse dépasse ${IDENTIFIANT_MAX} caractères`)
+        .isEmail()
+        .withMessage("L'email doit être valide");
+
 // Identifiant de connexion (VSC-03) : facultatif dans cette API — l'adresse en tient lieu pour les
 // clients existants — mais s'il est envoyé, il ne peut être vide ni contenir d'espace
 const identifiantOptionnel = () =>
@@ -59,7 +76,7 @@ const identifiantOptionnel = () =>
         .optional({ values: "falsy" })
         .isString()
         .withMessage("Identifiant invalide")
-        .trim()
+        .customSanitizer(cleNettoyee)
         .notEmpty()
         .withMessage("L'identifiant ne peut pas être vide")
         .isLength({ max: 255 })
@@ -72,10 +89,7 @@ export const validateUserCreation = [
     body("prenom").trim().notEmpty().withMessage("Le prénom est requis"),
     // Adresse facultative (VSC-03, Q-20) : l'identifiant suffit ; le contrôleur refuse un compte
     // qui n'aurait ni l'un ni l'autre
-    body("email")
-        .optional({ values: "falsy" })
-        .isEmail()
-        .withMessage("L'email doit être valide"),
+    adresseOptionnelle(),
     identifiantOptionnel(),
     // Facultatif : sans mot de passe, le compte reçoit un lien d'invitation
     body("password")
@@ -105,7 +119,7 @@ export const validateUserUpdate = [
         .trim()
         .notEmpty()
         .withMessage("Le prénom ne peut pas être vide"),
-    body("email").optional({ values: "falsy" }).isEmail().withMessage("L'email doit être valide"),
+    adresseOptionnelle(),
     identifiantOptionnel(),
     body("role")
         .optional()

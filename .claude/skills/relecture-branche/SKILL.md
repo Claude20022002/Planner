@@ -37,6 +37,7 @@ Et : la fiche de mission (`docs/plan/missions/<identifiant>.md`), le plan de con
 | 12 | **Rien de non commité** dans le dossier de travail | `git status -s` vide |
 | 13 | **Règles d'interface**, si la branche touche un écran (site, mobile, vitrine, jeux) : la grille de `docs/plan/regles-interface.md` (§ 9) est remplie dans la PR, chaque « non » expliqué ; aucune règle [B] enfreinte | lire la grille, puis vérifier soi-même les règles [B] sur le diff : `window.confirm`, propriétés gauche ou droite, `letterSpacing`, couleurs d'état, boutons-icônes sans nom, textes en dur ; axe-core dans les parcours de la CI |
 | 14 | **Données personnelles et légal** : si la branche ajoute, lit, garde, envoie ou efface une donnée personnelle, la grille du skill `protection-donnees`, et la ligne du traitement à jour dans `docs/conformite/registre-traitements.md` (règle C-5) ; si elle touche une page légale, une licence de dépendance, un média, une prospection ou la propriété intellectuelle, la grille du skill `juridique` | lire le diff contre ces grilles ; ce qui touche au légal ou à une donnée de mineur ou de santé remonte au chef |
+| 15 | **Skills** : ceux que le travail demande (`AGENTS.md`, « Les skills, à chaque session ») ont été appliqués | `node scripts/verifier-skills.mjs origin/main <branche>`, puis lire le diff : ce que la fiche attribue à un skill s'y voit ; sinon « À corriger ». Les fiches d'avant le 30 déc. 2026 ne sont pas contrôlées |
 
 Ne lancez pas les parcours du site en même temps que la suite du serveur : ils tournent dans la CI de la PR.
 
@@ -46,7 +47,7 @@ Lisez le diff vous-même. Une fiche de session qui dit « tests verts » est une
 
 Un seul des trois, en première ligne :
 
-- **Prête pour la PR** : les treize contrôles passent. Vous donnez au chef les commandes de push et de PR.
+- **Prête pour la PR** : tous les contrôles passent. Vous donnez au chef les commandes de push et de PR.
 - **À corriger** : la liste numérotée de ce qui manque, chaque point avec le fichier et la ligne, et ce qui est attendu. Elle part à l'agent (message direct pour une session Claude, texte à coller pour Codex ou l'agent de Cursor).
 - **Au chef** : la branche contient une décision qui lui revient (produit, migration, sécurité, schéma partagé, sortie du périmètre non demandée). Vous lui présentez la question avec votre recommandation.
 

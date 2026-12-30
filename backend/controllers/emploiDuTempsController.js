@@ -14,7 +14,9 @@ import { Op } from "sequelize";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { seancesDeLEnseignant } from "../services/planning/seancesDeLEnseignant.js";
 import { appliquerRamadan } from "../services/planning/ramadan.js";
+import { occupationDeLaSalle } from "../services/planning/occupationSalle.js";
 import { evaluerCapaciteSalle, lireMargeSalle } from "../services/planning/capaciteSalle.js";
+import { COMPTE_AFFICHE } from "../utils/champsCompte.js";
 
 /**
  * Formate les affectations en emploi du temps organisé par jour
@@ -123,7 +125,7 @@ export const getEmploiDuTempsEnseignant = asyncHandler(async (req, res) => {
         {
             model: Users,
             as: "enseignant",
-            attributes: { exclude: ["password_hash"] },
+            attributes: COMPTE_AFFICHE,
         },
         { model: Salle, as: "salle" },
         { model: Creneau, as: "creneau" },
@@ -193,7 +195,7 @@ export const getEmploiDuTempsGroupe = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },
@@ -284,7 +286,7 @@ export const getEmploiDuTempsEtudiant = asyncHandler(async (req, res) => {
             {
                 model: Users,
                 as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
+                attributes: COMPTE_AFFICHE,
             },
             { model: Salle, as: "salle" },
             { model: Creneau, as: "creneau" },
@@ -337,7 +339,7 @@ export const getEmploiDuTempsEtudiant = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/emplois-du-temps/salle/:id
- * Récupérer l'emploi du temps d'une salle
+ * Récupérer l'emploi du temps d'une salle ; un étudiant n'en reçoit que les horaires occupés
  */
 export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -358,31 +360,8 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
         };
     }
 
-    const affectations = await Affectation.findAll({
-        where: whereConditions,
-        include: [
-            { model: Cours, as: "cours" },
-            { model: Groupe, as: "groupe" },
-            {
-                model: Users,
-                as: "enseignant",
-                attributes: { exclude: ["password_hash"] },
-            },
-            { model: Salle, as: "salle" },
-            { model: Creneau, as: "creneau" },
-        ],
-        order: [
-            ["date_seance", "ASC"],
-            [{ model: Creneau, as: "creneau" }, "heure_debut", "ASC"],
-        ],
-    });
-    await appliquerRamadan(affectations);
-
     const salle = await Salle.findByPk(id);
-
-    const emploiParJour = formatEmploiDuTemps(affectations);
-
-    res.json({
+    const enTete = {
         salle_id: id,
         salle: salle
             ? {
@@ -396,6 +375,36 @@ export const getEmploiDuTempsSalle = asyncHandler(async (req, res) => {
               }
             : null,
         periode: date_debut && date_fin ? { date_debut, date_fin } : null,
+    };
+    if (req.user.role === "etudiant") {
+        const { date_seance } = whereConditions;
+        return res.json({ ...enTete, occupations: await occupationDeLaSalle(id, date_seance ? { date_seance } : {}) });
+    }
+
+    const affectations = await Affectation.findAll({
+        where: whereConditions,
+        include: [
+            { model: Cours, as: "cours" },
+            { model: Groupe, as: "groupe" },
+            {
+                model: Users,
+                as: "enseignant",
+                attributes: COMPTE_AFFICHE,
+            },
+            { model: Salle, as: "salle" },
+            { model: Creneau, as: "creneau" },
+        ],
+        order: [
+            ["date_seance", "ASC"],
+            [{ model: Creneau, as: "creneau" }, "heure_debut", "ASC"],
+        ],
+    });
+    await appliquerRamadan(affectations);
+
+    const emploiParJour = formatEmploiDuTemps(affectations);
+
+    res.json({
+        ...enTete,
         emploi_du_temps: emploiParJour,
         affectations: affectations.map((aff) => ({
             id_affectation: aff.id_affectation,

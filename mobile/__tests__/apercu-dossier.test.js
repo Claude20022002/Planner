@@ -27,6 +27,7 @@ jest.mock('expo-sharing', () => ({}));
 jest.mock('expo-intent-launcher', () => ({}));
 
 const dossier = require('../src/apercu/dossier');
+const { poserTitulaire } = require('../src/titulaire');
 
 beforeEach(async () => {
   __disque.clear();
@@ -57,12 +58,13 @@ describe('dossier de l’aperçu', () => {
   test('le titulaire est retrouvé au démarrage hors réseau, pas après une déconnexion', async () => {
     dossier.definirTitulaire(42);
     await new Promise((fin) => setTimeout(fin, 0));
-    dossier.definirTitulaire(null);
+    // Démarrage hors réseau : compte pas encore connu, la clé du cache est encore là (pas de déconnexion entre-temps)
+    poserTitulaire(undefined);
     expect(dossier.titulaireCourant()).toBeNull();
-    // Démarrage hors réseau : la clé du cache est encore là (pas de déconnexion entre-temps)
     expect(await dossier.restaurerTitulaire()).toBe('42');
-    // La déconnexion vide le cache de l'application, titulaire compris
+    // Déconnecté : la copie ne se relit plus, avant même que le cache de l'application soit vidé, titulaire compris
     dossier.definirTitulaire(null);
+    expect(await dossier.restaurerTitulaire()).toBeNull();
     await require('../src/cache').viderCache();
     expect(await dossier.restaurerTitulaire()).toBeNull();
   });

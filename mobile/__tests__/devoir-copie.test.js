@@ -91,6 +91,7 @@ describe('copie en fichier (G5-11)', () => {
   const partir = async () => {
     const rendu = await monter(Ecran);
     await act(async () => { bouton(rendu, 'Rendre ma copie').props.onPress(); });
+    await act(async () => { bouton(rendu, 'Choisir un fichier').props.onPress(); });
     return rendu;
   };
 
