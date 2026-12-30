@@ -6,6 +6,15 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 30 décembre 2026, 22 h 18 (coordinateur de VS Code, studio de planification)
+
+- **Le studio seul remplace l'essai dans Planner** (chef, ce soir). Plan validé, `feat/edt-09-studio-seul`, en local.
+- **Réunion faite** sur cette branche : réajustement, style et tableau du jour. 374 tests du site et 534 tests du serveur verts, sans base. Rien rejoué avec MySQL ni dans un navigateur.
+- **En code chez Codex** : l'accueil du studio, demandé en premier par le chef. Ensuite S2b, Retoucher seul, puis les trois autres temps.
+- **Parcours court de Codex** (dépôt local `studio-autonome`, `000c7002`) : rendu, relu, dix tests verts. Il sert de modèle aux quatre temps.
+- **Seconde lecture de `a43edda17`** demandée à la relecture de sécurité ; obligatoire avant toute PR du studio.
+- **Copie des branches du studio** : deux fichiers prêts sur le poste, à copier sur le disque externe quand le chef le branche.
+
 ## État au 30 décembre 2026, 21 h 45 (coordinateur de VS Code, studio de planification)
 
 État des onze sessions du studio : [fiche du 30 décembre](../sessions/2026-12-30-doc-coordination-2026-12-30-vscode.md).
@@ -1357,7 +1366,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; PR ouverte, relue prête le 8 déc. ; fusion accordée par le chef le 9 déc. (0111) | #429, #452 |
-| [EDT-09](modules/EDT-emploi-du-temps.md) | Studio de planification | 3 | XL | en cours, coordination de VS Code : D1, E2, E3 et E9 sur `main` ; la suite reste en local jusqu’à l’essai complet accepté par le chef ; dernier rapport le 28 déc. | #608, #653, #654, #704, `feat/edt-09-style` |
+| [EDT-09](modules/EDT-emploi-du-temps.md) | Studio de planification | 3 | XL | en cours, coordination de VS Code : D1, E2, E3 et E9 sur `main` ; la suite reste en local ; **studio seul** en code pour l’essai des planificateurs (30 déc.) | #608, #653, #654, #704, `feat/edt-09-style` |
 | [EDT-11](modules/EDT-emploi-du-temps.md) | Attente de la génération | 3 | S | fait | #636 |
 | [EDT-12](modules/EDT-emploi-du-temps.md) | Absences déclarées dans la page Imprévus, avec leur motif | libre | S | à faire : plan accepté par le chef le 29 déc. ; code après le lot des absences | `etude/edt-absences-declarees` (locale) |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
