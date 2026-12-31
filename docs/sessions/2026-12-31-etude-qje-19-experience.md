@@ -13,7 +13,7 @@ Demande du chef, le 31 décembre : Nunito avec une couleur visible, pendant la p
 
 ## Plan
 
-[qje-19-experience.md](../conception/jeux/qje-19-experience.md), § 3 bis. Le plan attend encore le « validé » du chef.
+[qje-19-experience.md](../conception/jeux/qje-19-experience.md), § 3 bis. Validé par le chef le 31 décembre.
 
 ## Fait
 
@@ -39,17 +39,17 @@ Demande du chef, le 31 décembre : Nunito avec une couleur visible, pendant la p
 
 ## Questions
 
-Au chef : la nuance de bleu, le seuil de cinq réponses, la police des questions en arabe, et les autres questions du § 3, dont la 1, qui bloque tout.
+Au chef : la police des questions en arabe. Le reste est répondu (plan, § 3 et § 3 bis).
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` : QJE-19, expérience → plan complété, à valider
+- État de la fonction, pour `suivi.md` : QJE-19, expérience → plan validé, lot A à coder
 
 ## Reste à faire, dans l'ordre
 
-1. Réponses du chef, puis « validé » dans le plan.
-2. Lot A (le tableau, site seul), sur sa propre branche.
+1. Lot A (le tableau, site seul), sur sa propre branche.
+2. La suite dans l'ordre du § 6.
 
 ## Prompt de reprise
 
-> Reprends QJE-19, l'expérience des quiz, sur `etude/qje-19-experience`. Lis AGENTS.md, `docs/conception/jeux/qje-19-experience.md` (§ 3 et § 3 bis) et cette fiche. Si le plan porte « validé », commence le lot A sur sa branche ; sinon, reporte les réponses du chef et ne code pas.
+> Reprends QJE-19, l'expérience des quiz, sur `etude/qje-19-experience`. Lis AGENTS.md, `docs/conception/jeux/qje-19-experience.md` (§ 3 et § 3 bis) et cette fiche. Le plan est validé : fais le lot A sur `feat/qje-19-a-tableau`.

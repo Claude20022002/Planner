@@ -67,18 +67,20 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Jusqu'où ressembler à Wooclap ? | Reprendre le déroulé et le rythme, avec le dessin de Planner, comme sur les maquettes. Plus près : seulement après l'avis du juriste. | | tout |
-| 2 | Wooclap fait l'inverse sur trois points déjà décidés : résultats visibles pendant le vote, mots libres affichés puis masqués après coup, réponse sans compte. On garde nos décisions ? | **Oui, sans rien changer.** Le tableau montre que les réponses arrivent, une case par réponse, sans dire lesquelles. | **Résultats en direct pour les sondages** (31 déc., § 3 bis). Le reste de la question attend sa réponse. | A, B |
-| 3 | Montrer d'abord les réponses de la classe, puis la bonne réponse ? | **Oui**, en deux touchers. Sans barres à montrer (réponse courte, nombre, remise en ordre, association, texte à trous, image), on passe directement à la correction. | | B |
-| 4 | Permettre une partie sans chrono ? | **Oui**, « Sans limite de temps » au lancement. 20 s restent le choix de départ. Sans chrono, la rapidité ne compte plus. | | B |
-| 5 | Rendre le classement facultatif ? | **Oui**, un interrupteur au lancement, allumé au départ comme aujourd'hui. Éteint : ni points, ni rang, nulle part, et une fin sans podium (§ 4.3). Juste ou faux reste affiché. | | B |
-| 6 | Choisir, puis « Envoyer », pour tous les types ? | **Oui.** On change d'avis tant qu'on n'a pas envoyé. C'est un toucher de plus pour un choix unique. **Un choix fait mais pas envoyé n'est pas perdu** : il part tout seul quand le vote se ferme, par le chrono ou par le prof. Le tableau attend alors 3 secondes au plus. Un avis sans nom, lui, ne part jamais sans « Envoyer ». Cela remplace, pour le lot 2, la phrase « une réponse non validée est perdue ». | | B, C |
-| 7 | Que montrer à la fin ? | Les trois premiers en grand, puis jusqu'au dixième. Chaque étudiant lit son propre rang sur son téléphone. Le prof garde la liste entière dans ses résultats. | | A |
-| 8 | Garder le QR et le code au tableau pendant toute la partie ? | **Oui**, dans la colonne de gauche. Un retardataire entre sans rien demander. Ils disparaissent à l’écran de fin. La question garde les trois quarts de l'écran. | | A |
-| 9 | Rouvrir un vote, ou revenir à une question passée ? | Pas maintenant. Le lot 6 compare deux votes sur la même question : les deux se feront ensemble. | | rien |
-| 10 | Aujourd'hui, les mots écrits à une **réponse courte** vont au tableau dès la correction, sans votre accord. Vous avez décidé l'inverse pour les mots libres. On corrige ? | **Oui.** Le tableau montre la réponse attendue et le nombre de justes. Le prof relit les mots sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe », comme pour un nuage. | | B |
+| 1 | Jusqu'où ressembler à Wooclap ? | Reprendre le déroulé et le rythme, avec le dessin de Planner, comme sur les maquettes. Plus près : seulement après l'avis du juriste. | **Oui, selon la proposition** (31 déc.) | tout |
+| 2 | Wooclap fait l'inverse sur trois points déjà décidés : résultats visibles pendant le vote, mots libres affichés puis masqués après coup, réponse sans compte. On garde nos décisions ? | **Oui, sans rien changer.** Le tableau montre que les réponses arrivent, une case par réponse, sans dire lesquelles. | **Résultats en direct pour les sondages** (§ 3 bis) ; pour le reste, oui, selon la proposition (31 déc.) | A, B |
+| 3 | Montrer d'abord les réponses de la classe, puis la bonne réponse ? | **Oui**, en deux touchers. Sans barres à montrer (réponse courte, nombre, remise en ordre, association, texte à trous, image), on passe directement à la correction. | **Oui, selon la proposition** (31 déc.) | B |
+| 4 | Permettre une partie sans chrono ? | **Oui**, « Sans limite de temps » au lancement. 20 s restent le choix de départ. Sans chrono, la rapidité ne compte plus. | **Oui, selon la proposition** (31 déc.) | B |
+| 5 | Rendre le classement facultatif ? | **Oui**, un interrupteur au lancement, allumé au départ comme aujourd'hui. Éteint : ni points, ni rang, nulle part, et une fin sans podium (§ 4.3). Juste ou faux reste affiché. | **Oui, selon la proposition** (31 déc.) | B |
+| 6 | Choisir, puis « Envoyer », pour tous les types ? | **Oui.** On change d'avis tant qu'on n'a pas envoyé. C'est un toucher de plus pour un choix unique. **Un choix fait mais pas envoyé n'est pas perdu** : il part tout seul quand le vote se ferme, par le chrono ou par le prof. Le tableau attend alors 3 secondes au plus. Un avis sans nom, lui, ne part jamais sans « Envoyer ». Cela remplace, pour le lot 2, la phrase « une réponse non validée est perdue ». | **Oui, selon la proposition** (31 déc.) | B, C |
+| 7 | Que montrer à la fin ? | Les trois premiers en grand, puis jusqu'au dixième. Chaque étudiant lit son propre rang sur son téléphone. Le prof garde la liste entière dans ses résultats. | **Oui, selon la proposition** (31 déc.) | A |
+| 8 | Garder le QR et le code au tableau pendant toute la partie ? | **Oui**, dans la colonne de gauche. Un retardataire entre sans rien demander. Ils disparaissent à l’écran de fin. La question garde les trois quarts de l'écran. | **Oui, selon la proposition** (31 déc.) | A |
+| 9 | Rouvrir un vote, ou revenir à une question passée ? | Pas maintenant. Le lot 6 compare deux votes sur la même question : les deux se feront ensemble. | **Oui, selon la proposition** (31 déc.) | rien |
+| 10 | Aujourd'hui, les mots écrits à une **réponse courte** vont au tableau dès la correction, sans votre accord. Vous avez décidé l'inverse pour les mots libres. On corrige ? | **Oui.** Le tableau montre la réponse attendue et le nombre de justes. Le prof relit les mots sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe », comme pour un nuage. | **Oui, selon la proposition** (31 déc.) | B |
 
 ## 3 bis. Décisions du chef du 31 décembre
+
+**Plan validé par le chef le 31 décembre 2026**, avec les propositions du § 3, le bleu vif et le seuil de cinq réponses. Reste ouverte : la police des questions en arabe.
 
 1. **La police est Nunito**, avec une couleur bien visible. Elle ne sert que **pendant la partie** : le tableau, le téléphone de l'étudiant et la télécommande du prof. La création d'un quiz garde Inter.
 2. **Cette couleur est aussi celle des barres** des sondages.
@@ -86,9 +88,9 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 
 | Point | Ce que montre la maquette | État |
 |---|---|---|
-| La couleur | bleu vif `#0b63e5` en clair (contraste 4,9 sur le fond), `#62abfb` en sombre ; elle porte la question, les lettres, les barres et le bouton. Une école qui a sa couleur garde la sienne, en version vive. | à confirmer par le chef |
-| Le sondage en direct | les barres se montrent à la 5e réponse, puis avancent toutes les 3 secondes, au tableau et chez le prof ; l'étudiant les voit après avoir voté | à confirmer par le chef |
-| Une question notée | les barres restent cachées pendant le vote, puis s'animent à la fermeture : sinon la classe suit la majorité | proposition inchangée |
+| La couleur | bleu vif `#0b63e5` en clair (contraste 4,9 sur le fond), `#62abfb` en sombre ; elle porte la question, les lettres, les barres et le bouton. Une école qui a sa couleur garde la sienne, en version vive. | validé par le chef le 31 décembre |
+| Le sondage en direct | les barres se montrent à la 5e réponse, puis avancent toutes les 3 secondes, au tableau et chez le prof ; l'étudiant les voit après avoir voté | validé par le chef le 31 décembre |
+| Une question notée | les barres restent cachées pendant le vote, puis s'animent à la fermeture : sinon la classe suit la majorité | validé par le chef le 31 décembre |
 | L'arabe | Nunito n'a pas de lettres arabes : une question en arabe s'affiche dans la police du système | police à choisir |
 
 **Ce que cela remplace.** Le 28 décembre, le chef avait décidé que l'enseignant voit seulement le nombre de réponses tant qu'un sondage est ouvert. La décision du 31 passe avant, pour un sondage joué en direct. Le seuil et le rythme par groupes existent pour cela : quand une barre avance d'une seule voix juste après la réponse d'une personne, on devine son vote. Ils réduisent ce risque sans le supprimer dans une très petite classe.
