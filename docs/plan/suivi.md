@@ -6,6 +6,12 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 31 décembre 2026, 8 h (coordinateur de VS Code, studio de planification)
+
+- **Studio seul, étape 3b codée et vérifiée** (`feat/edt-09-accueil-apercus`, `05f24a088`, en local) : école complète inventée, 516 séances, 50 groupes, 76 enseignants, 41 salles. 652 tests, dix-huit parcours, durées sous les limites. **Attend l'accord du chef.**
+- **Demandes du chef du 31 décembre faites** : plein écran du tableau, raccourcis, zoom à deux doigts, tous les écrans revus.
+- **Ensuite** : étape 4 (recette, mode d'emploi, feuille de retours), puis seconde lecture de sécurité de `a43edda17` avant toute PR du studio.
+
 ## État au 30 décembre 2026, 23 h 10 (coordinateur de VS Code, studio de planification)
 
 - **Le studio seul remplace l'essai dans Planner** (chef, ce soir). Plan validé, `feat/edt-09-studio-seul`, en local. Étape 1, l'accueil : codée, relue, 17 tests et contrôle navigateur passés (`debb5a268`), **acceptée par le chef**, avec le bleu de l'école (`6a0f28d40`). Animations de l'accueil refaites et **acceptées**. Étape 2, le tableau du jour : codée et relue. En-tête complet avec assistant simulé, Recueillir, Construire, Résultats et Retoucher : codés et branchés. Le 31 déc. : fond de nuages et de feuilles, assistante nommée **Cybel**, onglets Modifier et Règles branchés, **toutes les pages acceptées par le chef**. Même nuit, à sa demande : passages entre pages refaits, Recueillir devenu un **classeur modifiable**, fichier **Excel** écrit et repris, lien **Google Drive** (`bf7f9c023`, 510 tests, onze parcours), **accepté**. Demandes suivantes du 31 déc. codées avec Codex et l'agent de Cursor : contraintes, disponibilités, simulation, reports, annonces, distribution, aide, paramètres (637 tests, dix-huit parcours), **acceptées par le chef**. Reste : la base fictive (étape 3b), dans une nouvelle session, puis la recette, la capture de la base fictive (3b), puis la recette et la feuille de retours (4).
