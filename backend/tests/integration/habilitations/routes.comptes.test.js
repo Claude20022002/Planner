@@ -77,7 +77,7 @@ describe("profil : soi-même, ou administrateur système (R386, R388)", () => {
     test("chacun lit et modifie son profil (200), l'administrateur système lit celui des autres", async () => {
         expect((await appel("etu", "get", `/api/users/${comptes.etu.id_user}`)).status).toBe(200);
         expect((await appel("ens", "get", `/api/users/${comptes.ens.id_user}`)).status).toBe(200);
-        const maj = await clients.etu.send("put", `/api/users/${comptes.etu.id_user}`, { prenom: "PrenomMaj" });
+        const maj = await clients.etu.send("put", `/api/users/${comptes.etu.id_user}`, { telephone: "0612345604" });
         expect(maj.status).toBe(200);
         expect((await appel("sys", "get", `/api/users/${comptes.etu.id_user}`)).status).toBe(200);
     });
