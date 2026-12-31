@@ -7,7 +7,7 @@ import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
 import ActionsCarte from './editeur/ActionsCarte';
 import { reponsesDe } from './editeur/apercu';
-import { iconeDuType } from './editeur/typesQuestion';
+import { iconeDuMedia, iconeDuType } from './editeur/typesQuestion';
 import { estModifiable } from './question';
 
 const Action = ({ libelle, onPress }) => (
@@ -26,14 +26,15 @@ function Badges({ question: q, t }) {
   );
 }
 
-/** `iaPossible` : l'IA peut encore proposer une autre question aujourd'hui ; `actions` : celles d'ActionsCarte. */
-export default function CarteQuestion({ question: q, rang, occupe = false, iaPossible = false, onModifier, onRelue, onRegenerer, actions }) {
+/** `iaPossible` : l'IA peut encore proposer une autre question aujourd'hui ; `actions` : celles d'ActionsCarte ; `media` : ce qu'on sait de son image, de son son ou de sa vidéo. */
+export default function CarteQuestion({ question: q, media, rang, occupe = false, iaPossible = false, onModifier, onRelue, onRegenerer, actions }) {
   const { t } = useTranslation();
   const { couleurs } = useTheme();
   const modifiable = estModifiable(q);
   const reponses = reponsesDe(q, t);
   const type = t(`app.quizProf.types.${q.type}`);
-  const lu = [t('app.quizProf.questionRang', { n: rang }), q.a_relire ? t('app.quizProf.badgeRelire') : null, q.enonce, type].filter(Boolean).join('. ');
+  const avec = q.id_media ? t(`app.quizProf.media.avec.${media?.type ?? 'media'}`) : null;
+  const lu = [t('app.quizProf.questionRang', { n: rang }), q.a_relire ? t('app.quizProf.badgeRelire') : null, q.enonce, avec, type].filter(Boolean).join('. ');
   const regenerable = q.origine === 'ia' && iaPossible;
   const contenu = (
     <>
@@ -46,6 +47,12 @@ export default function CarteQuestion({ question: q, rang, occupe = false, iaPos
             <Icone de={iconeDuType(q.type)} taille={16} couleur={couleurs.lettreAttenuee} />
             <Text className="shrink font-texte text-sm text-lettre-attenuee">{type}</Text>
           </View>
+          {avec ? (
+            <View className="flex-row items-center gap-2">
+              <Icone de={iconeDuMedia(media?.type)} taille={16} couleur={couleurs.lettreAttenuee} />
+              <Text className="shrink font-texte text-sm text-lettre-attenuee">{avec}</Text>
+            </View>
+          ) : null}
         </View>
         {modifiable ? <Icone de={Pencil} taille={18} couleur={couleurs.lettreAttenuee} /> : null}
       </View>

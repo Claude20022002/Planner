@@ -58,6 +58,9 @@ export default function OngletQuestions({ editeur, onDonner, ajouter = false }) 
       rang={rang}
       envoi={editeur.envoi}
       actions={actions}
+      media={editeur.medias[carte.b.id_media]}
+      onConnaitre={editeur.connaitre}
+      onImagePart={editeur.attendreImage}
       onEcrire={editeur.ecrire}
       onTerminer={editeur.quitter}
       onRetirer={editeur.abandonner}
@@ -86,6 +89,7 @@ export default function OngletQuestions({ editeur, onDonner, ajouter = false }) 
             <CarteQuestion
               key={q.id_question}
               question={q}
+              media={editeur.medias[q.id_media]}
               rang={i + 1}
               occupe={occupe === q.id_question}
               iaPossible={editeur.iaPossible}
