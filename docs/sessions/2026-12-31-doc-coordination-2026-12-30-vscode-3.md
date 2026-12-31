@@ -20,6 +20,13 @@ Faire coder les étapes 1 à 3 de Cybel avec une vraie IA, en partageant avec Co
 
 Les chiffres sont dans la fiche de la branche. Aucun vrai modèle n'a encore répondu.
 
+## Skills appliqués
+
+- `coordination` : mission bornée à des fichiers distincts, rapports rangés, état reporté.
+- `relecture-branche` : relais de Codex relu, trois défauts corrigés à l'assemblage.
+- `unslop` : décisions, état et fiche relus.
+- `fin-de-session` : fiches et prompts de reprise écrits.
+
 ## Questions
 
 | N° | Question | Réponse | État |
