@@ -6,6 +6,11 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 31 décembre 2026, après-midi (coordinateur de VS Code, studio de planification)
+
+- **École complète acceptée par le chef.** Étape 4 du studio seul prête : recette de douze tâches passée, mode d'emploi et feuille de retours écrits. Reste l'essai avec les planificateurs.
+- **Cybel avec une vraie IA** (demande du chef) : [plan](../conception/emploi-du-temps/edt-09-studio-cybel-ia.md) écrit sur la branche du studio, **au visa du chef**. Aucun code. La clé sera posée par le chef, hors du dépôt.
+
 ## État au 31 décembre 2026, 8 h (coordinateur de VS Code, studio de planification)
 
 - **Studio seul, étape 3b codée et vérifiée** (`feat/edt-09-accueil-apercus`, `05f24a088`, en local) : école complète inventée, 516 séances, 50 groupes, 76 enseignants, 41 salles. 652 tests, dix-huit parcours, durées sous les limites. **Attend l'accord du chef.**

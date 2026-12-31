@@ -14,11 +14,12 @@
 ## Fait
 
 - Étape 3b codée et vérifiée, demandes du chef faites. Détail dans la fiche `2026-12-31-feat-edt-09-accueil-apercus-3.md` de la branche du studio.
+- École complète acceptée par le chef. Étape 4 prête : recette, mode d'emploi, feuille de retours. Plan d'une Cybel avec une vraie IA, au visa. Fiche `…-accueil-apercus-4.md`.
 - `suivi.md` et `decisions.md` à jour.
 
 ## Vérifié
 
-652 tests, ESLint, compilation, dix-huit parcours, mesures de durée sur l'école complète. Le geste à deux doigts n'a pas été essayé sur un vrai pavé tactile.
+654 tests, ESLint, compilation, dix-huit parcours, douze tâches de recette, mesures de durée sur l'école complète. Le geste à deux doigts n'a pas été essayé sur un vrai pavé tactile.
 
 ## Questions
 
@@ -35,8 +36,8 @@
 
 ## Reste à faire, dans l'ordre
 
-1. Retours du chef sur l'école complète.
-2. Étape 4 : recette, mode d'emploi, feuille de retours.
+1. Visa du plan de Cybel, puis son code.
+2. Essai des planificateurs avec la feuille de retours (étape 4, prête).
 3. Seconde lecture de sécurité de `a43edda17`, avant toute PR du studio.
 
 ## Commandes pour le chef de projet
@@ -55,19 +56,20 @@ LIS D'ABORD
   et docs/sessions/2026-12-31-doc-coordination-2026-12-30-vscode-2.md ;
 - dans travaux-planner\edt-09-accueil-apercus (branche feat/edt-09-accueil-apercus, locale) :
   docs/conception/emploi-du-temps/edt-09-studio-seul.md, edt-09-studio-base-fictive.md, edt-09-studio-plein-ecran-zoom.md
-  et docs/sessions/2026-12-31-feat-edt-09-accueil-apercus-3.md ;
+  et docs/sessions/2026-12-31-feat-edt-09-accueil-apercus-4.md ;
 - travaux-planner\etudes-hors-depot\essai-studio-seul-2026-12-30\LIRE-MOI.md (compiler, tester, montrer).
 Lance ListAgents avant tout commit : une autre session peut être ouverte.
 
 OÙ ON EN EST
-L'étape 3b est codée et vérifiée (05f24a088) : le studio s'ouvre sur une école complète inventée. Le plein écran, le zoom
-à deux doigts et les raccourcis demandés par le chef sont faits. Tout est visible sur http://localhost:5195/.
-Le chef n'a pas encore donné son accord sur cette version.
+Le chef a accepté l'école complète le 31 décembre. L'étape 4 est prête : docs/recette/studio-seul-recette.md, mode d'emploi,
+feuille de retours (branche du studio). Tout est visible sur http://localhost:5195/.
+Il veut une Cybel avec une vraie IA, qui agisse dans tout le studio, et fournira la clé. Le plan est écrit :
+docs/conception/emploi-du-temps/edt-09-studio-cybel-ia.md (branche du studio), au visa.
 
 À FAIRE, DANS L'ORDRE
-1. Prendre les retours du chef sur l'école complète et le plein écran, et les corriger.
-2. Étape 4 : recette, mode d'emploi pour les planificateurs, feuille de retours. Plan court d'abord.
-3. Avant toute PR du studio : seconde lecture de sécurité de a43edda17.
+1. Obtenir le visa du plan de Cybel et les réponses à ses cinq questions. Aucun code avant.
+2. Ses étapes 1 à 3 avec un faux modèle, puis la clé du chef : fichier hors du dépôt, jamais lu ni affiché.
+3. Essai des planificateurs, après la relecture de l'équipe 6. Avant toute PR du studio : seconde lecture de sécurité de a43edda17.
 
 EN ATTENTE DU CHEF
 - Plein écran : tout l'écran (proposé et en place) ou dans la fenêtre, comme choisi le 23 décembre.
@@ -75,7 +77,7 @@ EN ATTENTE DU CHEF
 - L'audit de sécurité, dont il a déjà le prompt.
 
 RÈGLES
-- Rien du studio dans main avant un essai local complet accepté par le chef. Cybel reste simulée.
+- Rien du studio dans main avant un essai local complet accepté par le chef. Cybel reste simulée jusqu'au visa de son plan.
 - Données fictives seulement. Les données réelles d'écoles restent dans travaux-planner\donnees-terrain\, jamais dans Git.
 - L'outil de référence du chef inspire le principe : ni image, ni logo, ni texte, ni nom de cet outil dans le dépôt public.
 - Aucune dépendance ajoutée, fichiers de 300 lignes au plus, un test par correctif, pas de texte en double sur les pages.
