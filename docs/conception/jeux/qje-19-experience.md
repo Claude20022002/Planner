@@ -7,7 +7,7 @@
 | Rédigé par | Claude (Opus 5.6), le 2026-12-29 |
 | Maquettes | [à jouer](qje-19/experience.html) (télécharger le dossier, puis double-cliquer) ; images au § 5 |
 | Taille, migration | quatre lots, S à M ; **aucune migration** |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef, le 31 décembre 2026 |
 
 ## 0. La limite, à lire d'abord
 
