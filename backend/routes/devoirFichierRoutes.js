@@ -66,7 +66,7 @@ const depot = (autoriser, route) => [
 ];
 
 // Une réponse peut porter un lien signé, valable cinq minutes : aucun cache ne la garde
-router.use((_req, res, next) => {
+router.use(function sansCacheDevoirs(_req, res, next) {
     res.set("Cache-Control", "private, no-store");
     next();
 });
