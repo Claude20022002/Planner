@@ -36,7 +36,6 @@ export const handleValidationErrors = (req, res, next) => {
                 field: err.path || err.param,
                 location: err.location,
                 message: err.msg,
-                value: err.value,
             })),
         });
     }
@@ -195,13 +194,30 @@ export const validateService = (requis) => [
 
 // ==================== VALIDATIONS ETUDIANT ====================
 
+const CHAMPS_ETUDIANT = ["id_user", "numero_etudiant", "niveau", "date_inscription", "id_groupe"];
+// express-validator contrôle chaque élément d'une liste : le type est donc vérifié avant le format
+const texteCourt = (champ, message) => body(champ, message).custom((v) => typeof v === "string" && v.length <= 255).bail().trim().notEmpty();
+const entier = (champ, message) => body(champ, message).custom((v) => !Array.isArray(v)).bail().isInt({ min: 1, max: 2147483647 });
+const etudiantCommun = [
+    // Champ vide = le corps entier ; une liste vide, elle, ne contrôlerait rien
+    body("", "La demande contient un champ inconnu").custom((corps) => Object.keys(corps ?? {}).every((cle) => CHAMPS_ETUDIANT.includes(cle))),
+    entier("id_groupe", "Groupe invalide").optional({ values: "falsy" }),
+    body("date_inscription", "Date d'inscription invalide").optional({ values: "null" }).custom((v) => typeof v === "string").bail().isISO8601({ strict: true }),
+];
+
 export const validateEtudiantCreation = [
-    body("id_user").isInt({ min: 1 }).withMessage("ID utilisateur invalide"),
-    body("numero_etudiant")
-        .trim()
-        .notEmpty()
-        .withMessage("Le numéro d'étudiant est requis"),
-    body("niveau").trim().notEmpty().withMessage("Le niveau est requis"),
+    ...etudiantCommun,
+    entier("id_user", "ID utilisateur invalide"),
+    texteCourt("numero_etudiant", "Le numéro d'étudiant est requis"),
+    texteCourt("niveau", "Le niveau est requis"),
+    handleValidationErrors,
+];
+
+// L'écran renvoie la fiche entière, id_user compris : il est accepté et jamais écrit
+export const validateEtudiantUpdate = [
+    ...etudiantCommun,
+    texteCourt("numero_etudiant", "Le numéro d'étudiant ne peut pas être vide").optional(),
+    texteCourt("niveau", "Le niveau ne peut pas être vide").optional(),
     handleValidationErrors,
 ];
 

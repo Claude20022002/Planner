@@ -303,14 +303,14 @@ export const reordonnerQuestions = async (user, id, ids, sectionsBrutes) => {
     return detailQuestionnaire(user, id);
 };
 
+/** Une question duplique ses sauts vers les nouvelles sections ; un saut d'une autre forme est laissé de côté. */
 const traduireSauts = (sauts, correspondance) => {
     if (!sauts || typeof sauts !== "object") return {};
-    const propre = {};
-    for (const [option, saut] of Object.entries(sauts)) {
-        if (saut?.vers === "envoi") propre[option] = { vers: "envoi" };
-        else if (saut?.vers === "section") propre[option] = { vers: "section", id_section: correspondance.get(saut.id_section) };
-    }
-    return propre;
+    return Object.fromEntries(Object.entries(sauts).flatMap(([option, saut]) => {
+        if (saut?.vers === "envoi") return [[option, { vers: "envoi" }]];
+        if (saut?.vers === "section") return [[option, { vers: "section", id_section: correspondance.get(saut.id_section) }]];
+        return [];
+    }));
 };
 
 const poserSections = async (idQuestionnaire, sections) => {

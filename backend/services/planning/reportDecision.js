@@ -3,6 +3,7 @@ import { creerNotification, notifierAdministrateurs } from "../../utils/notifica
 import { ViolationsBloquantes, enregistrerSeance, notifierChangementSeance, verifierSeance } from "./seances.js";
 import { dateISO, dateLisible } from "./reports.js";
 import { ErreurMetier } from "./enseignements.js";
+import { resumeErreur } from "../../utils/erreurJournal.js";
 
 /**
  * Décision d'un report (décision du 21 octobre 2026) : le système propose un créneau et une salle,
@@ -54,11 +55,11 @@ export const notifierNouvelleDemande = async (demande) => {
             try {
                 await sendDemandeReportNotification({ to: admin.email, demande });
             } catch (emailError) {
-                console.error(`Erreur lors de l'envoi de l'email à l'admin ${admin.id_user}:`, emailError);
+                console.error(`Erreur lors de l'envoi de l'email à l'admin ${admin.id_user}:`, resumeErreur(emailError));
             }
         }
     } catch (error) {
-        console.error("Erreur lors de l'envoi de la notification de demande de report:", error);
+        console.error("Erreur lors de l'envoi de la notification de demande de report:", resumeErreur(error));
     }
 };
 

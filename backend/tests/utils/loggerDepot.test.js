@@ -13,6 +13,18 @@ test("hors dépôt, le paramètre nom garde sa valeur", () => {
     expect(urlMasquee("/api/cours?nom=Botanique")).toBe("/api/cours?nom=Botanique");
 });
 
+test.each([
+    ["/api/etudiants?q=Camille%20Fictif&page=2", "/api/etudiants?q=***&page=2"],
+    ["/api/etudiants?page=2&%71=Camille", "/api/etudiants?page=2&%71=***"],
+    ["/api/etudiants?q[]=Camille", "/api/etudiants?q[]=***"],
+    ["/api/etudiants?q%5Bx%5D=Camille", "/api/etudiants?q%5Bx%5D=***"],
+    ["/api/livrables?RECHERCHE=Camille#x", "/api/livrables?RECHERCHE=***#x"],
+    ["/api/etudiants?%zz=Camille", "/api/etudiants?%zz=***"],
+    ["/api/cours?quota=2&niveau=3A", "/api/cours?quota=2&niveau=3A"],
+])("la recherche par nom n'est pas écrite : %s", (url, attendu) => {
+    expect(urlMasquee(url)).toBe(attendu);
+});
+
 test("un nom de fichier d'événement n'apparaît pas dans le journal HTTP", () => {
     expect(urlMasquee("/api/evenements/12/fichiers/1/?n%6fm=fiche.pdf")).toBe("/api/evenements/12/fichiers/1/");
 });
@@ -87,5 +99,11 @@ test.each(["frontend/nginx.conf", "deploy/vps/nginx-hestim.conf"])(
             expect(regle).toBeDefined();
             expect(url.replace(new RegExp(regle[1], "i"), regle[2])).toBe(libelle);
         }
+        for (const parametre of ["q", "%71", "q[]", "q%5Bx%5D", "recherche"]) {
+            const url = `/api/etudiants?page=2&${parametre}=Camille`;
+            const regle = regles.find(([, motif]) => new RegExp(motif, "i").test(url));
+            expect(url.replace(new RegExp(regle?.[1], "i"), regle?.[2])).toBe("/api/etudiants?***");
+        }
+        expect(regles.some(([, motif]) => new RegExp(motif, "i").test("/api/cours?quota=2&niveau=3A"))).toBe(false);
     }
 );

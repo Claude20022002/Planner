@@ -8,6 +8,7 @@ import { planification } from "../utils/erreursPlanning.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { LIBELLE_REFUS, demandeComplete, inclusionsDemande, repondreSansCreneau } from "./reportCommun.js";
 import { aDroit } from "../services/habilitations/matrice.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
 
 /**
  * Demandes de report : l'enseignant demande (le système retient un créneau et une salle libres),
@@ -222,7 +223,7 @@ export const traiterDemandeReport = planification(async (req, res) => {
                 lien: "/demandes-report",
             });
         } catch (error) {
-            console.error("Erreur lors de la notification de refus:", error);
+            console.error("Erreur lors de la notification de refus:", resumeErreur(error));
         }
     }
 
