@@ -1,5 +1,6 @@
 import { Notification, Users } from "../models/index.js";
 import { sendAffectationNotification, sendConflitNotification, sendDemandeReportNotification } from "./sendEmail.js";
+import { resumeErreur } from "./erreurJournal.js";
 
 /**
  * Utilitaires pour créer et gérer les notifications
@@ -129,7 +130,7 @@ export const notifierNouvelleAffectation = async ({
             });
         }
     } catch (error) {
-        console.error("Erreur lors de l'envoi de l'email de notification d'affectation:", error);
+        console.error("Erreur lors de l'envoi de l'email de notification d'affectation:", resumeErreur(error));
         // Ne pas bloquer si l'email échoue
     }
 
@@ -171,7 +172,7 @@ export const notifierConflit = async ({ id_users, conflit }) => {
             }
         }
     } catch (error) {
-        console.error("Erreur lors de l'envoi des emails de notification de conflit:", error);
+        console.error("Erreur lors de l'envoi des emails de notification de conflit:", resumeErreur(error));
         // Ne pas bloquer si l'email échoue
     }
 
@@ -209,7 +210,7 @@ export const notifierDemandeReport = async ({ id_user_admin, demande }) => {
             });
         }
     } catch (error) {
-        console.error("Erreur lors de l'envoi de l'email de notification de demande de report:", error);
+        console.error("Erreur lors de l'envoi de l'email de notification de demande de report:", resumeErreur(error));
         // Ne pas bloquer si l'email échoue
     }
 

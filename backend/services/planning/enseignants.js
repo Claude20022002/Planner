@@ -9,6 +9,7 @@ import {
     Periode,
     Users,
 } from "../../models/index.js";
+import { libelleIndisponibilite } from "../enseignants/raisonIndisponibilite.js";
 import { composanteDansPortee } from "../enseignants/portee.js";
 
 /**
@@ -41,7 +42,7 @@ export const disponibiliteEnseignant = async ({ idUser, date, idCreneau }, { cac
     const preference = declarations.find((d) => d.preference !== "neutre")?.preference || "neutre";
 
     if (indisponibilite) {
-        return { disponible: false, raison: indisponibilite.raison_indisponibilite || "Indisponibilité déclarée", preference };
+        return { disponible: false, raison: libelleIndisponibilite(indisponibilite), preference };
     }
     if (enseignant.statut === "vacataire" && !declarations.some((d) => d.disponible === true)) {
         return { disponible: false, raison: "Vacataire : aucune disponibilité déclarée sur ce créneau", preference };

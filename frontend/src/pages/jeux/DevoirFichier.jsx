@@ -133,6 +133,7 @@ function Etudiant({ id }) {
       )}
       <Typography variant="h6" component="h2">{t('devoirsFichier.maCopie')}</Typography>
       <DepotFichier
+        copie
         existant={copie}
         points={pointsLus(devoir.points_a_verifier)}
         bloque={traite && (note ? 'dejaNotee' : 'dejaValidee')}

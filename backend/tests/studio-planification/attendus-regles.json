@@ -893,7 +893,7 @@
           {
             "code": "enseignant_indisponible",
             "bloquant": true,
-            "message": "Ens Cinq : Formation fictive",
+            "message": "Ens Cinq : indisponibilité déclarée",
             "id_user": 5
           }
         ],
@@ -904,7 +904,7 @@
           {
             "code": "enseignant_indisponible",
             "bloquant": true,
-            "message": "Ens Cinq : Formation fictive",
+            "message": "Ens Cinq : indisponibilité déclarée",
             "id_user": 5
           }
         ],

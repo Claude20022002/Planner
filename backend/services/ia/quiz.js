@@ -1,8 +1,10 @@
 import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
 import { Cours, GenerationQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { contexteAutorise } from "./droits.js";
 import { journaliser } from "../journalSecurite.js";
+import { verrouillerCompte } from "../verrouCompte.js";
 import { estConfigure, genererJson } from "./client.js";
 import { consigneSysteme, difficulteConnue, langueConnue, lireSujet, messageUtilisateur } from "./consigne.js";
 import { extraireSupport } from "./extraction.js";
@@ -149,10 +151,20 @@ const executer = async (generation, cours, contexte) => {
 
 const depuis24h = () => new Date(Date.now() - 24 * 3600 * 1000);
 
+const compterUtilisees = (user, transaction) =>
+    GenerationQuiz.count({ transaction, where: { id_user: user.id_user, statut: { [Op.ne]: "erreur" }, createdAt: { [Op.gte]: depuis24h() } } });
+
+/** Refuse au-delà du quota, ou si une génération tourne déjà. Sous une transaction, le compte est verrouillé par l'appelant. */
+const verifierPlace = async (user, transaction) => {
+    if ((await compterUtilisees(user, transaction)) >= quotaParJour()) throw new ErreurMetier(`Limite de ${quotaParJour()} générations par 24 heures atteinte : réessayez plus tard`, 429);
+    const enCoursUser = await GenerationQuiz.findOne({ transaction, where: { id_user: user.id_user, statut: "en_cours", createdAt: { [Op.gte]: new Date(Date.now() - GENERATION_MAX_MS) } } });
+    if (enCoursUser) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
+};
+
 /** Disponibilité pour l'écran : service configuré, générations restantes sur 24 heures. */
 export const disponibilite = async (user) => {
     if (user?.role !== "enseignant") throw new ErreurMetier("Réservé aux enseignants", 403);
-    const utilisees = await GenerationQuiz.count({ where: { id_user: user.id_user, statut: { [Op.ne]: "erreur" }, createdAt: { [Op.gte]: depuis24h() } } });
+    const utilisees = await compterUtilisees(user);
     // sujet : la génération à partir d'un sujet seul, sans document, est possible sur ce serveur
     return { disponible: estConfigure(), sujet: estConfigure(), max_par_jour: quotaParJour(), restantes: Math.max(0, quotaParJour() - utilisees) };
 };
@@ -181,13 +193,10 @@ export const lancerGeneration = async (user, { id_cours, id_groupe, plage, regla
     const sujet = sujetDe(sujetBrut);
     // Sans fichier ni sujet, extraireSupport refuse le fichier absent, comme avant
     const surSujetSeul = Boolean(sujet) && !fichier?.contenu?.length;
-    const { restantes } = await disponibilite(user);
-    if (!restantes) throw new ErreurMetier(`Limite de ${quotaParJour()} générations par 24 heures atteinte : réessayez plus tard`, 429);
-    const enCoursUser = await GenerationQuiz.findOne({ where: { id_user: user.id_user, statut: "en_cours", createdAt: { [Op.gte]: new Date(Date.now() - GENERATION_MAX_MS) } } });
-    if (enCoursUser) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
+    await verifierPlace(user);
 
     const support = surSujetSeul ? null : await extraireSupport(fichier, { plage });
-    const generation = await GenerationQuiz.create({
+    const champs = {
         id_user: user.id_user,
         id_cours: cours.id_cours,
         id_groupe: groupe?.id_groupe ?? null,
@@ -198,6 +207,12 @@ export const lancerGeneration = async (user, { id_cours, id_groupe, plage, regla
         reglages: sujet ? { ...reglages, sujet } : reglages,
         statut: "en_cours",
         support_texte: support ? support.unites.map((u) => `[${u.repere}]\n${u.texte}`).join("\n\n") : null,
+    };
+    // Revérifié sous le verrou du compte : la lecture du support a pris du temps
+    const generation = await enTransaction(async (transaction) => {
+        await verrouillerCompte(user, transaction);
+        await verifierPlace(user, transaction);
+        return GenerationQuiz.create(champs, { transaction });
     });
     const tache = executer(generation, cours, contexte).finally(() => enCours.delete(tache));
     enCours.add(tache);

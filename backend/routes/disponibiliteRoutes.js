@@ -10,6 +10,7 @@ import {
 import { detailErreur } from "../middleware/errorHandler.js";
 import { exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
 import { journaliserErreurHttp } from "../middleware/loggerMiddleware.js";
+import { declarationLisible } from "../services/enseignants/raisonIndisponibilite.js";
 import { datesDansLOrdre, datesInvalides, declarerLot, preparerDisponibilite } from "../services/enseignants/disponibilites.js";
 import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { aDroit, droitSansPortee } from "../services/habilitations/matrice.js";
@@ -47,7 +48,7 @@ router.get("/", requireAdmin, async (req, res) => {
         const disponibilites = await Disponibilite.findAll({
             include: associations,
         });
-        res.json(disponibilites);
+        res.json(disponibilites.map((d) => declarationLisible(req.user, d)));
     } catch (error) {
         res.status(500).json({
             message: "Erreur de récupération des disponibilités",
@@ -67,7 +68,7 @@ const listerPourEnseignant = (filtre = {}) => async (req, res) => {
             where: { id_user_enseignant: idEnseignant, ...filtre },
             include: [creneau],
         });
-        res.json(disponibilites);
+        res.json(disponibilites.map((d) => declarationLisible(req.user, d)));
     } catch (error) {
         res.status(500).json({
             message: "Erreur de récupération des indisponibilités",
@@ -92,7 +93,7 @@ router.get("/:id", async (req, res) => {
             !(aDroit(req.user, DROIT_LECTURE) && await dansPorteeDeLecture(req.user, idEnseignant))) {
             return res.status(404).json({ message: introuvable });
         }
-        res.json(disponibilite);
+        res.json(declarationLisible(req.user, disponibilite));
     } catch (error) {
         res.status(500).json({
             message: "Erreur de récupération de la disponibilité",
@@ -116,7 +117,7 @@ router.post("/", requireEnseignant, async (req, res) => {
             disponibilite.id_disponibilite,
             { include: associations }
         );
-        res.status(201).json(disponibiliteComplete);
+        res.status(201).json(declarationLisible(req.user, disponibiliteComplete));
     } catch (error) {
         res.status(400).json({
             message: "Erreur lors de la création de la disponibilité",
@@ -155,7 +156,7 @@ router.put("/:id", requireEnseignant, async (req, res) => {
             }
             await disponibilite.save({ transaction });
             const corps = await Disponibilite.findByPk(disponibilite.id_disponibilite, { include: associations, transaction });
-            return { statut: 200, corps };
+            return { statut: 200, corps: declarationLisible(req.user, corps) };
         });
         res.status(statut).json(corps);
     } catch (error) {

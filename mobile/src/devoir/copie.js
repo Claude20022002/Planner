@@ -5,22 +5,21 @@ import { entetesAuthentifies, planner } from '../api/client';
 import envoyerFichier from '../api/envoiFichier';
 import { apiPlanner } from '../config';
 import { premiersOctets } from '../apercu/octets';
-import { controlerEnvoi, TYPES_COPIE } from '../apercu/signatures';
+import { controlerEnvoi, TYPES_COPIE_RENDUE } from '../apercu/signatures';
 import { effacerCopie } from '../fichiers/copies';
 
+// Sans les anciens .doc et .ppt, comme le serveur
 const TYPES_CHOIX = [
   'application/pdf',
   'image/png',
   'image/jpeg',
   'image/webp',
-  'application/msword',
-  'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 ];
 
 /** Lit les premiers octets et tranche. Rien n'est envoyé ici. */
-export const jugerCopie = (octets, mime, nom) => controlerEnvoi(octets, TYPES_COPIE, mime, nom);
+export const jugerCopie = (octets, mime, nom) => controlerEnvoi(octets, TYPES_COPIE_RENDUE, mime, nom);
 
 /** Ouvre le sélecteur, puis refuse aussitôt un fichier dont la signature ne correspond pas. */
 export const choisirCopie = async () => {

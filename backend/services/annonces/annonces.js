@@ -229,6 +229,9 @@ export const supprimerAnnonce = async (user, id) => {
 
 // ── Pièce jointe ─────────────────────────────────────────────────────────
 
+/** Portée d'une pièce jointe, vérifiée avant de lire le fichier. */
+export const autoriserPieceJointe = annonceDeLAuteur;
+
 /** Ajoute ou remplace la pièce jointe (l'auteur seulement). */
 export const deposerPieceJointe = async (user, id, { contenu, type, nom }) => {
     await annonceDeLAuteur(user, id);

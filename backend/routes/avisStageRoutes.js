@@ -1,9 +1,10 @@
 // Rôle : routes des avis de stage (/api/avis-stage) : lire, publier, retirer les avis et gérer leurs photos.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
+import { DELAIS_DEPOT, placesRendus } from "../utils/placesDepot.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
-import { avisPublies, deposerAvis, detailAvis, retirerAvis } from "../services/stages/avis.js";
+import { avisModifiable, avisPublies, deposerAvis, detailAvis, retirerAvis } from "../services/stages/avis.js";
 import { TAILLE_MAX_PHOTO, TYPES_PHOTO, deposerPhoto, lienPhoto } from "../services/stages/photos.js";
 
 /**
@@ -37,19 +38,25 @@ router.get("/:id", planification(async (req, res) => {
     res.json(await detailAvis(req.user, idAvis(req)));
 }));
 
-// Corps brut limité à 2 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
-const lirePhoto = lireDepot({ types: TYPES_PHOTO, tailleMax: TAILLE_MAX_PHOTO, libelle: "photo de 2 Mo au plus" });
+// Portée d'abord, puis une place, puis le corps brut, limité à 2 Mo
+const lirePhoto = lireDepot({ types: TYPES_PHOTO, tailleMax: TAILLE_MAX_PHOTO, libelle: "photo de 2 Mo au plus", delaiLecture: DELAIS_DEPOT });
 router.put(
     "/:id/photo",
+    planification(async (req, _res, next) => {
+        await avisModifiable(req.user, idAvis(req));
+        next();
+    }),
+    placesRendus.prendre,
     lirePhoto,
-    planification(async (req, res) => {
+    planification(placesRendus.traiter(async (req, res) => {
         const contenu = Buffer.isBuffer(req.body) ? req.body : null;
         res.json(await deposerPhoto(req.user, idAvis(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));
-    })
+    }))
 );
 
 router.get("/:id/photo", planification(async (req, res) => {
-    res.json(await lienPhoto(idAvis(req)));
+    // Un lien signé, valable cinq minutes : aucun cache ne le garde
+    res.set("Cache-Control", "private, no-store").json(await lienPhoto(idAvis(req)));
 }));
 
 router.post("/:id/retrait", planification(async (req, res) => {

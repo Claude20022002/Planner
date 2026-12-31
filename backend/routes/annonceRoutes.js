@@ -1,6 +1,7 @@
 // Rôle : routes des annonces (/api/annonces) : lire, publier, relancer, supprimer et joindre des fichiers aux annonces.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
+import { DELAIS_DEPOT, placesRendus } from "../utils/placesDepot.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { LIBELLE_TYPES_IMAGES_PDF, enTetesTelechargement } from "../utils/fichiers.js";
@@ -9,6 +10,7 @@ import {
     TYPES_PIECE,
     annoncesEnvoyees,
     annoncesRecues,
+    autoriserPieceJointe,
     ciblesPossibles,
     deposerPieceJointe,
     detailAnnonce,
@@ -77,20 +79,26 @@ router.post("/:id/relancer", planification(async (req, res) => {
     res.json(await relancer(req.user, idAnnonce(req)));
 }));
 
-// Corps brut limité à 5 Mo (+ marge) ; au-delà, 413 avant toute lecture en base
+// Portée d'abord, puis une place, puis le corps brut, limité à 5 Mo
 const lirePiece = lireDepot({
     types: TYPES_PIECE,
     tailleMax: TAILLE_MAX_PIECE,
     libelle: "pièce jointe de 5 Mo au plus",
     messageTypeRefuse: `Fichier : ${LIBELLE_TYPES_IMAGES_PDF} seulement`,
+    delaiLecture: DELAIS_DEPOT,
 });
 router.put(
     "/:id/piece-jointe",
+    planification(async (req, _res, next) => {
+        await autoriserPieceJointe(req.user, idAnnonce(req));
+        next();
+    }),
+    placesRendus.prendre,
     lirePiece,
-    planification(async (req, res) => {
+    planification(placesRendus.traiter(async (req, res) => {
         const contenu = Buffer.isBuffer(req.body) ? req.body : null;
         res.json(await deposerPieceJointe(req.user, idAnnonce(req), { contenu, type: req.get("Content-Type"), nom: req.query.nom }));
-    })
+    }))
 );
 
 router.get("/:id/piece-jointe", planification(async (req, res) => {
