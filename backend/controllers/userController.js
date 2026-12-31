@@ -4,6 +4,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, comparePassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { photoVerifiee } from "../utils/photoCompte.js";
 import { collisionCleConnexion, creerCompte, importerComptes, verifierIdentifiant } from "../services/comptes.js";
 import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { contexteDe, journaliser } from "../services/journalSecurite.js";
@@ -16,7 +17,7 @@ import { accorder } from "../../shared/accords.js";
 import { filtreComptes, ordreComptes } from "../services/recherche/listes.js";
 
 // Champs dont un changement est une décision de sécurité (journalisée avec avant / après)
-const CHAMPS_SENSIBLES = ["role", "actif", "identifiant", "email"];
+const CHAMPS_SENSIBLES = ["role", "actif", "identifiant", "email", "nom", "prenom"];
 
 /**
  * Contrôleur pour les utilisateurs
@@ -102,10 +103,25 @@ export const updateUser = asyncHandler(async (req, res) => {
 
     // Liste blanche selon le rôle : un utilisateur ne peut jamais modifier son propre rôle, ni
     // son statut actif. L'identifiant (clé de connexion, VSC-03) et l'adresse sont réservés à
-    // l'administrateur ; seuls le nom, le prénom, le téléphone, la photo et le mot de passe
-    // restent au titulaire.
+    // l'administrateur ; seuls le téléphone, la photo et le mot de passe restent au titulaire.
     const isAdmin = req.user.role === "admin";
     const updateData = pick(req.body, isAdmin ? ADMIN_EDITABLE_FIELDS : SELF_EDITABLE_FIELDS);
+
+    // Le nom s'imprime sur les documents officiels : seul qui gère les comptes le change. Un nom
+    // identique reste accepté, les pages déjà ouvertes renvoyant l'objet entier.
+    if (!aDroit(req.user, "comptes.ecrire")) {
+        if (["nom", "prenom"].some((champ) => champ in updateData && updateData[champ] !== user[champ])) {
+            throw new ErreurMetier("Pour corriger votre nom, contactez l'administration", 400, "NOM_RESERVE");
+        }
+        delete updateData.nom;
+        delete updateData.prenom;
+    }
+
+    // Une photo déjà enregistrée peut revenir telle quelle ; toute nouvelle photo est vérifiée
+    if ("avatar_url" in updateData) {
+        if (updateData.avatar_url === user.avatar_url) delete updateData.avatar_url;
+        else updateData.avatar_url = photoVerifiee(updateData.avatar_url);
+    }
 
     // Un compte géré tient ses rôles de l'attribution (ADM-01, § 4.6) : l'ancien formulaire ne les
     // change pas. Un rôle identique reste accepté, les clients renvoyant l'objet entier.
