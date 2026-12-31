@@ -9,7 +9,7 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 ## État au 31 décembre 2026, après-midi (coordinateur de VS Code, studio de planification)
 
 - **École complète acceptée par le chef.** Étape 4 du studio seul prête : recette de douze tâches passée, mode d'emploi et feuille de retours écrits. Reste l'essai avec les planificateurs.
-- **Cybel avec une vraie IA** (demande du chef) : [plan](../conception/emploi-du-temps/edt-09-studio-cybel-ia.md) écrit sur la branche du studio, **au visa du chef**. Aucun code. La clé sera posée par le chef, hors du dépôt.
+- **Cybel avec une vraie IA** : plan **validé par le chef** (`docs/conception/emploi-du-temps/edt-09-studio-cybel-ia.md`, sur la branche du studio), avec plusieurs modèles au choix. Étapes 1 à 3 codées sur `feat/edt-09-accueil-apercus`, en local, avec Codex ([mission](missions/edt-09-cybel-codex.md)), vérifiées avec un faux modèle. Reste l'étape 4 : la clé, que le chef pose hors du dépôt, les quarante phrases, puis la relecture de sécurité.
 
 ## État au 31 décembre 2026, 8 h (coordinateur de VS Code, studio de planification)
 
