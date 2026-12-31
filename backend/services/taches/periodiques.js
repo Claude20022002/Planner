@@ -16,6 +16,7 @@ import { purgerJustificatifs } from "../absences/conservation.js";
 import { purgerRaisonsIndisponibilite } from "../enseignants/absences.js";
 import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
 import { purgerRemisesStage } from "../stages/conservation.js";
+import { purgerQuestionnaires } from "../studio/conservation.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -118,6 +119,15 @@ export const purgerRemisesStageDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-remises-stage", () => dansEtablissement(ecole, () =>
             purgerRemisesStage(maintenant).catch(() => { throw new Error("purge des remises de stage indisponible"); })
         ), (n) => n ? `remises de stage expirées effacées (${n})` : null, ecole.sequelize);
+    }
+};
+
+/** QJE-14c : passations de questionnaire et leurs réponses, 12 mois après la fermeture, même fonction éteinte. */
+export const purgerQuestionnairesDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-questionnaires", () => dansEtablissement(ecole, () =>
+            purgerQuestionnaires(maintenant).catch(() => { throw new Error("purge des questionnaires indisponible"); })
+        ), (n) => n ? `questionnaires expirés effacés (${n})` : null, ecole.sequelize);
     }
 };
 

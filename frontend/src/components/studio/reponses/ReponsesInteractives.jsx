@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, IconButton, MenuItem, Paper, Stack, TextField, Typography, alpha } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Paper, Stack, TextField, Typography, alpha } from '@mui/material';
 import { CancelOutlined, CheckCircleOutline, DragIndicator, KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
 
 /**
@@ -69,6 +69,7 @@ export function ReponseAssociation({ question, valeur, onChange, desactive, corr
 export function ReponseOrdre({ question, valeur, onChange, desactive, correction }) {
   const { t } = useTranslation();
   const [glisse, setGlisse] = useState(null);
+  const liste = useRef(null);
   const parId = new Map(question.elements.map((e) => [e.id, e]));
   const ordre = Array.isArray(valeur) && valeur.length === question.elements.length ? valeur : question.elements.map((e) => e.id);
   const bonnes = correction?.bonne_reponse ?? null;
@@ -79,6 +80,11 @@ export function ReponseOrdre({ question, valeur, onChange, desactive, correction
     suivant.splice(vers, 0, element);
     onChange(suivant);
   };
+  // L'ordre affiché peut être le bon : sans ce bouton, il faudrait déplacer un élément puis le remettre
+  const garder = () => {
+    onChange(ordre);
+    liste.current?.focus();
+  };
   return (
     <Box>
       {!desactive && (
@@ -86,7 +92,7 @@ export function ReponseOrdre({ question, valeur, onChange, desactive, correction
           {t('studio.joueur.ordreAide')}
         </Typography>
       )}
-      <Stack component="ol" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+      <Stack component="ol" ref={liste} tabIndex={-1} spacing={1} sx={{ listStyle: 'none', p: 0, m: 0, outline: 'none' }}>
         {ordre.map((id, i) => {
           const juste = bonnes ? bonnes[i] === id : null;
           return (
@@ -125,6 +131,11 @@ export function ReponseOrdre({ question, valeur, onChange, desactive, correction
           );
         })}
       </Stack>
+      {!desactive && !Array.isArray(valeur) && (
+        <Button variant="outlined" onClick={garder} sx={{ mt: 1.5, minHeight: 44 }}>
+          {t('studio.joueur.ordreGarder')}
+        </Button>
+      )}
       {bonnes && correction?.statut !== 'juste' && (
         <Typography variant="body2" sx={{ mt: 1, color: 'success.main', fontWeight: 600 }}>
           {t('studio.joueur.bonneReponse')} : {bonnes.map((id) => parId.get(id)?.texte).join(' → ')}

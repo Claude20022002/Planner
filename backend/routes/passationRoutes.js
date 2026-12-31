@@ -11,7 +11,7 @@ import { commencer, enregistrerReponse, mediaDeTentative, mesTentatives, rejoind
  * Passer un quiz du Studio (étudiant ; l'enseignant pour l'aperçu de ses propres quiz).
  *  - POST /api/passations/rejoindre { code }              accueil du quiz : consignes, temps, tentatives
  *  - GET  /api/passations/mes-tentatives                  historique
- *  - POST /api/passations/sessions/:id/tentatives         commence (ou reprend) une tentative
+ *  - POST /api/passations/sessions/:id/tentatives         { code? } commence (ou reprend) une tentative ; code exigé sans classe
  *  - GET  /api/passations/tentatives/:id                  la copie (questions sans les réponses justes)
  *  - PUT  /api/passations/tentatives/:id/reponses/:idq    { reponse?, marquee?, valider? } enregistrement immédiat
  *  - POST /api/passations/tentatives/:id/rendre           rend la copie → résultat selon le mode de correction
@@ -23,13 +23,19 @@ router.use(authenticateToken);
 // propre quiz d'aperçu. La classe et la tentative se vérifient dans services/studio/tentatives.js.
 router.use(exigerDroit("jeux.jouer"));
 
-// Un code se devine en essayant : 20 essais par quart d'heure et par compte
+const parCompte = (req) => (req.user ? `user:${req.user.id_user}` : null);
+// La route déclarée, et non l'adresse reçue : Express accepte aussi /Rejoindre/
+const aLAccueil = (req) => req.route.path === "/rejoindre";
+
+// Un code se devine en essayant : 20 essais par quart d'heure et par compte, à l'accueil et au début
+// d'un quiz ensemble. Un début sans code n'essaie rien ; un début réussi ne compte pas.
 const limiteCodes = createRateLimiter({
     nom: "passation-code",
     persistant: true,
     windowMs: 15 * 60 * 1000,
     max: 20,
-    keyGenerator: (req) => (req.user ? `user:${req.user.id_user}` : null),
+    keyGenerator: (req) => (aLAccueil(req) || req.body?.code !== undefined ? parCompte(req) : null),
+    skipSuccessfulRequests: (req) => !aLAccueil(req),
     message: "Trop de codes essayés : réessayez dans quelques minutes.",
 });
 
@@ -37,9 +43,9 @@ const route = (fn, statut = 200) => planification(async (req, res) => res.status
 
 router.post("/rejoindre", limiteCodes, route((req) => rejoindre(req.user, req.body?.code)));
 router.get("/mes-tentatives", route((req) => mesTentatives(req.user)));
-router.post("/sessions/:id/tentatives", route((req) => commencer(req.user, req.params.id), 201));
+router.post("/sessions/:id/tentatives", limiteCodes, route((req) => commencer(req.user, req.params.id, req.body), 201));
 router.get("/tentatives/:id", route((req) => vueTentative(req.user, req.params.id)));
-router.put("/tentatives/:id/reponses/:idq", route((req) => enregistrerReponse(req.user, req.params.id, req.params.idq, req.body ?? {})));
+router.put("/tentatives/:id/reponses/:idq", route((req) => enregistrerReponse(req.user, req.params.id, req.params.idq, req.body)));
 router.post("/tentatives/:id/rendre", route((req) => rendre(req.user, req.params.id)));
 router.get("/tentatives/:id/medias/:idMedia", planification(async (req, res) => diffuserMedia(req, res, await mediaDeTentative(req.user, req.params.id, req.params.idMedia))));
 

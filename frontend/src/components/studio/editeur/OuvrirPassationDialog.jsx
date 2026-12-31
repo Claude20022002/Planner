@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuI
 import { enseignantAPI } from '../../../services/api';
 import { directAPI, studioAPI } from '../../../services/studioApi';
 import { DUREE_QUESTION } from '../../../../../shared/quiz/studio/direct.js';
+import { versInstant } from '../../../utils/passationSeul';
 import FormReglages from './FormReglages';
 import CodeAcces from './CodeAcces';
 
@@ -15,9 +16,6 @@ import CodeAcces from './CodeAcces';
  */
 
 const DUREES = [10, DUREE_QUESTION.defaut, 30, 60];
-
-// Valeur d'un champ datetime-local → ISO (heure locale de l'enseignant)
-const versIso = (valeur) => (valeur ? new Date(valeur).toISOString() : null);
 
 export default function OuvrirPassationDialog({ ouvert, onFermer, quiz, onOuverte }) {
   const { t } = useTranslation();
@@ -64,7 +62,7 @@ export default function OuvrirPassationDialog({ ouvert, onFermer, quiz, onOuvert
         navigate(`/studio-quiz/direct/${direct.id_session}`);
         return;
       }
-      const s = await studioAPI.ouvrir(quiz.id_questionnaire, { titre: titre || undefined, reglages, id_groupe: groupe || undefined, ouverture: versIso(ouverture), fermeture: versIso(fermeture) });
+      const s = await studioAPI.ouvrir(quiz.id_questionnaire, { titre: titre || undefined, reglages, id_groupe: groupe || undefined, ouverture: versInstant(ouverture), fermeture: versInstant(fermeture) });
       setSession(s);
       onOuverte(s);
     } catch (e) {
@@ -112,7 +110,7 @@ export default function OuvrirPassationDialog({ ouvert, onFermer, quiz, onOuvert
             {mode === 'rythme' && (
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
               <TextField type="datetime-local" label={t('studio.passation.ouverture')} value={ouverture} onChange={(e) => setOuverture(e.target.value)} InputLabelProps={{ shrink: true }} fullWidth />
-              <TextField type="datetime-local" label={t('studio.passation.fermeture')} value={fermeture} onChange={(e) => setFermeture(e.target.value)} InputLabelProps={{ shrink: true }} fullWidth />
+              <TextField type="datetime-local" label={t('studio.passation.fermeture')} value={fermeture} onChange={(e) => setFermeture(e.target.value)} InputLabelProps={{ shrink: true }} helperText={reglages.correction === 'fin' ? t('studio.passation.sansDateCorrige') : undefined} fullWidth />
             </Stack>
             )}
             {mode === 'rythme' && <FormReglages reglages={reglages} onChange={setReglages} compact />}

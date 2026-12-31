@@ -1,7 +1,7 @@
 /** Lectures du cours de l'étudiant (COU-16, lot 3) : une panne partielle garde le reste, une partie fermée est absente. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lireCours, lireListe, lireMesDevoirs, lireSondages, parcourirEspaces } from './lectures.js';
+import { lireCours, lireListe, lireMesDevoirs, lireQuestionnaires, lireSondages, parcourirEspaces } from './lectures.js';
 
 const refus = (status) => Object.assign(new Error('refus'), { status });
 const cours = { id_cours: 1, classes: [{ id_groupe: 10 }, { id_groupe: 11 }] };
@@ -53,6 +53,13 @@ test('les sondages éteints ou illisibles sont absents', async () => {
   const lus = await lireSondages(api({ sondages: async (c, g) => { if (g === 10) throw refus(500); return { actif: true, sondages: [{ id_sondage: g }] }; } }), cours);
   assert.deepEqual(lus.map((s) => s.id_sondage), [11]);
   assert.deepEqual(await lireSondages(api({ sondages: async () => ({ actif: false, sondages: [{}] }) }), cours), []);
+});
+
+test('les questionnaires du cours se lisent pour ce cours ; éteints ou illisibles, ils sont absents', async () => {
+  const demandes = [];
+  const lus = await lireQuestionnaires(api({ questionnaires: async (c) => { demandes.push(c); return { questionnaires: [{ id_session: 7 }] }; } }), cours);
+  assert.deepEqual([lus.map((q) => q.id_session), demandes], [[7], [1]]);
+  for (const reponse of [async () => { throw refus(500); }, async () => null]) assert.deepEqual(await lireQuestionnaires(api({ questionnaires: reponse }), cours), []);
 });
 
 test('le parcours des espaces rend chaque cours lisible et saute les autres, trois à la fois au plus', async () => {

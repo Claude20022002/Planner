@@ -69,6 +69,7 @@ import sondageRoutes from "./routes/sondageRoutes.js";
 import signauxRoutes from "./routes/signauxRoutes.js";
 import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
+import questionnaireRoutes from "./routes/questionnaireRoutes.js";
 import passationRoutes from "./routes/passationRoutes.js";
 import supervisionRoutes from "./routes/supervisionRoutes.js";
 // Avis de stage et idées de projet (STA-03, docs/conception/stages/sta-03-avis-idees.md)
@@ -263,6 +264,8 @@ app.use("/api", signauxRoutes);
 app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
 app.use("/api/studio-quiz", studioQuizRoutes);
+// Questionnaires non notés : réponses des étudiants (QJE-14c)
+app.use("/api/questionnaires", questionnaireRoutes);
 app.use("/api/passations", passationRoutes);
 app.use("/api/avis-stage", avisStageRoutes);
 app.use("/api/idees-projet", ideeProjetRoutes);

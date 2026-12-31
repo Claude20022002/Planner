@@ -51,7 +51,7 @@ export function ReponseNumerique({ question, valeur, onChange, desactive, correc
         disabled={desactive}
         color={etatChamp(correction)}
         focused={Boolean(correction) || undefined}
-        inputProps={{ inputMode: 'decimal', autoComplete: 'off' }}
+        inputProps={{ inputMode: 'decimal', maxLength: 300, autoComplete: 'off' }}
         InputProps={question.unite ? { endAdornment: <InputAdornment position="end">{question.unite}</InputAdornment> } : undefined}
         sx={{ width: { xs: '100%', sm: 260 } }}
       />
@@ -114,7 +114,7 @@ export function ReponseTrous({ question, valeur, onChange, desactive, correction
             disabled: desactive,
             color: juste === null ? undefined : juste ? 'success' : 'error',
             focused: juste !== null || undefined,
-            inputProps: { 'aria-label': libelle, autoComplete: 'off', spellCheck: false },
+            inputProps: { 'aria-label': libelle, maxLength: 300, autoComplete: 'off', spellCheck: false },
             sx: { mx: 0.5, verticalAlign: 'middle', minWidth: 120, width: trou.options ? 'auto' : '16ch' },
           };
           return (
