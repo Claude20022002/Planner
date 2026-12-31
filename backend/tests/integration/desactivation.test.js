@@ -1,9 +1,10 @@
 // Rôle : vérifier les effets de la désactivation et de l'anonymisation des comptes.
 import { resetDatabase, closeDatabase, createUser, loginAs, anonymous, createPlanningFixture, PASSWORD } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, Appartenir, AuthSession, Desactivation, FicheEnseignant, JournalSecurite, PushToken, Users } from "../../models/index.js";
+import { Affectation, Appartenir, AuthSession, Creneau, Desactivation, Disponibilite, FicheEnseignant, JournalSecurite, PushToken, Users } from "../../models/index.js";
 import { aujourdhui } from "../../services/planning/affectationRules.js";
 import { appliquerProgrammees, envoyerPreavis } from "../../services/desactivation/programmation.js";
+import { purgerRaisonsIndisponibilite } from "../../services/enseignants/absences.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 
 /**
@@ -219,6 +220,28 @@ describe("Supprimer ou désactiver", () => {
         expect((await adminClient.send("post", `/api/users/${prof.id_user}/desactivation`, { motif: "depart" })).status).toBe(200);
         expect((await adminClient.send("post", `/api/users/${prof.id_user}/anonymisation`)).status).toBe(200);
         expect(await FicheEnseignant.findByPk(prof.id_user)).toBeNull();
+    });
+
+    test("la raison d'une indisponibilité part à l'anonymisation, ou 12 mois après la fin ; la ligne reste", async () => {
+        const [prof, collegue] = [await createUser("enseignant"), await createUser("enseignant")];
+        const creneau = await Creneau.create({ jour_semaine: "lundi", heure_debut: "07:00", heure_fin: "08:00", duree_minutes: 60 });
+        const declarer = (user, date_fin) => Disponibilite.create({
+            id_user_enseignant: user.id_user, id_creneau: creneau.id_creneau, date_debut: "2026-01-05", date_fin, disponible: false, raison_indisponibilite: "Raison fictive",
+        });
+        const [sienne, ancienne, recente] = [await declarer(prof, "2027-12-31"), await declarer(collegue, "2026-03-31"), await declarer(collegue, "2026-04-01")];
+        const raison = async (ligne) => (await ligne.reload()).raison_indisponibilite;
+
+        expect(await purgerRaisonsIndisponibilite("2027-03-30")).toBe(0);
+        expect(await purgerRaisonsIndisponibilite("2027-03-31")).toBe(1);
+        expect(await raison(ancienne)).toBeNull();
+        expect(ancienne).toMatchObject({ disponible: false, date_debut: "2026-01-05", date_fin: "2026-03-31" });
+        expect(await raison(recente)).toBe("Raison fictive");
+        expect(await JournalSecurite.count({ where: { evenement: "raisons_indisponibilite_purgees" } })).toBe(1);
+
+        await adminClient.send("post", `/api/users/${prof.id_user}/desactivation`, { motif: "depart" });
+        expect((await adminClient.send("post", `/api/users/${prof.id_user}/anonymisation`)).status).toBe(200);
+        expect(await raison(sienne)).toBeNull();
+        expect(await raison(recente)).toBe("Raison fictive");
     });
 
     test("l'anonymisation reprend après une panne de stockage et efface le CV avant la fiche", async () => {

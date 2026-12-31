@@ -4,6 +4,7 @@ import { ErreurMetier } from "../services/planning/enseignements.js";
 import { proposerCreneauxReservation, proposerCreneauxSeance, proposerPourSeance } from "../services/planning/assistant.js";
 import { annulerJournee, declarerAbsence, relogerSeances, remplacantsPossibles, remplacerEnseignant, seancesDuJour } from "../services/planning/imprevus.js";
 import { aDroit } from "../services/habilitations/matrice.js";
+import { lireAbsence } from "../services/enseignants/absences.js";
 
 /**
  * Imprévus (phase P6) et assistant de créneaux (I8).
@@ -49,12 +50,7 @@ export const creneauxPourReservation = planification(async (req, res) => {
 
 // 🤒 Absence d'un enseignant (lui-même ou l'administration)
 export const postAbsence = planification(async (req, res) => {
-    const { date_debut, date_fin, motif } = req.body;
-    exigerDates(date_debut, date_fin);
-    if (!String(motif || "").trim()) throw new ErreurMetier("Indiquez le motif de l'absence", 400);
-    const idUser = aDroit(req.user, "changements.traiter") ? Number(req.body.id_user) : req.user.id_user;
-    if (!idUser) throw new ErreurMetier("Enseignant requis", 400);
-    res.status(201).json(await declarerAbsence({ id_user: idUser, date_debut, date_fin, motif: motif.trim(), user: req.user }));
+    res.status(201).json(await declarerAbsence({ ...lireAbsence(req.user, req.body), user: req.user }));
 });
 
 export const getRemplacants = planification(async (req, res) => {

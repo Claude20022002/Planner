@@ -13,6 +13,7 @@ import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
 import { purgerSignaux } from "../cours/signaux.js";
 import { purgerJustificatifs } from "../absences/conservation.js";
+import { purgerRaisonsIndisponibilite } from "../enseignants/absences.js";
 import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
 import { purgerRemisesStage } from "../stages/conservation.js";
 
@@ -126,5 +127,14 @@ export const purgerJustificatifsDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-justificatifs", () => dansEtablissement(ecole, () =>
             purgerJustificatifs(maintenant).catch(() => { throw new Error("purge des justificatifs indisponible"); })
         ), (n) => n ? `fichiers de justificatifs effacés (${n})` : null, ecole.sequelize);
+    }
+};
+
+/** T-04 : la raison d'une indisponibilité part 12 mois après la fin de la période. */
+export const purgerRaisonsDesEcoles = async () => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-raisons-indisponibilite", () => dansEtablissement(ecole, () =>
+            purgerRaisonsIndisponibilite().catch(() => { throw new Error("purge des raisons d'indisponibilité indisponible"); })
+        ), (n) => n ? `raisons d'indisponibilité effacées (${n})` : null, ecole.sequelize);
     }
 };

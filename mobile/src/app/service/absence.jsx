@@ -5,13 +5,14 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useNetworkState } from 'expo-network';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { ajouterJours, JOURS_AVANT_MAX_POUR_SOI, JOURS_MAX_POUR_SOI, MOTIF_ABSENCE_MAX } from '../../../../shared/absences.js';
 import { aujourdhui } from '../../../../shared/dates.js';
 import Ecran from '../../board/Ecran';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampDate from '../../formulaire/ChampDate';
 import ChampTexte from '../../formulaire/ChampTexte';
 import { declarerAbsencePeriode } from '../../enseignant/service/api';
-import { cleEchec, erreursAbsence, reseauCoupe } from '../../enseignant/service/regles';
+import { cleEchecAbsence, erreursAbsence, reseauCoupe } from '../../enseignant/service/regles';
 import { textesService } from '../../enseignant/service/textes';
 import BoutonEntete from '../../ui/BoutonEntete';
 import ErreurAction from '../../ui/ErreurAction';
@@ -37,7 +38,7 @@ export default function AbsencePeriode() {
 
   const declarer = async () => {
     if (enCours.current) return;
-    const trouvees = erreursAbsence(absence);
+    const trouvees = erreursAbsence(absence, aujourdhui());
     setErreurs(trouvees);
     const premiere = Object.values(trouvees)[0];
     if (premiere) {
@@ -57,7 +58,7 @@ export default function AbsencePeriode() {
       const phrase = tx.absenceEnregistree(Array.isArray(reponse?.seances) ? reponse.seances.length : 0);
       setRecu(phrase);
     } catch (erreur) {
-      const cle = cleEchec(erreur);
+      const cle = cleEchecAbsence(erreur);
       setEchec(tx[cle]);
       annoncer(tx[cle]);
     } finally {
@@ -77,9 +78,9 @@ export default function AbsencePeriode() {
         ) : (
           <>
             <Text className="font-texte text-base leading-6 text-lettre">{tx.absenceIntro}</Text>
-            <ChampDate libelle={tx.depuis} valeur={absence.date_debut} onChoisir={changer('date_debut', 'debut')} erreur={libelleErreur(erreurs.debut)} />
-            <ChampDate libelle={tx.jusqua} valeur={absence.date_fin} min={absence.date_debut || undefined} onChoisir={changer('date_fin', 'fin')} erreur={libelleErreur(erreurs.fin)} />
-            <ChampTexte libelle={tx.motif} value={absence.motif} onChangeText={changer('motif', 'motif')} erreur={libelleErreur(erreurs.motif)} accessibilityLabel={tx.motif} />
+            <ChampDate libelle={tx.depuis} valeur={absence.date_debut} min={ajouterJours(aujourdhui(), -JOURS_AVANT_MAX_POUR_SOI)} onChoisir={changer('date_debut', 'debut')} erreur={libelleErreur(erreurs.debut)} />
+            <ChampDate libelle={tx.jusqua} aide={tx.absenceDuree} valeur={absence.date_fin} min={absence.date_debut} max={ajouterJours(absence.date_debut, JOURS_MAX_POUR_SOI - 1)} onChoisir={changer('date_fin', 'fin')} erreur={libelleErreur(erreurs.fin)} />
+            <ChampTexte libelle={tx.motif} aide={tx.absenceMotifAide} maxLength={MOTIF_ABSENCE_MAX} value={absence.motif} onChangeText={changer('motif', 'motif')} erreur={libelleErreur(erreurs.motif)} accessibilityLabel={tx.motif} />
             {echec ? <ErreurAction>{echec}</ErreurAction> : null}
             <BoutonEnvoi titre={tx.declarer} onPress={declarer} envoi={envoi} raison={coupe ? tx.horsLigne : ''} />
           </>

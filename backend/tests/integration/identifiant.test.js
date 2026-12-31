@@ -87,10 +87,10 @@ describe("Identifiant de connexion (VSC-03)", () => {
         // loginAs se connecte sur le champ « email » de l'API : on y met l'identifiant, seul moyen d'entrer
         const client = await loginAs({ ...compte.toJSON(), email: compte.identifiant });
 
-        const reponse = await client.send("put", `/api/users/${compte.id_user}`, { nom: "Nom modifié", telephone: "0600000000" });
+        const reponse = await client.send("put", `/api/users/${compte.id_user}`, { telephone: "0600000000" });
         expect(reponse.status).toBe(200);
         await compte.reload();
-        expect(compte.nom).toBe("Nom modifié");
+        expect(compte.telephone).toBe("0600000000");
         expect(compte.email).toBeNull();
     });
 

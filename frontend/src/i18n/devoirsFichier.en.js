@@ -89,6 +89,7 @@ export default {
   refus: 'This assignment was not accepted. Check the title, the class, the section and the due date.',
   classeRefusee: 'You cannot set an assignment for this class. Choose one of your classes.',
   tropLourd: 'This file is over 20 MB. Choose a lighter file.',
+  ancienFormat: 'Older .doc and .ppt files are not accepted. In Word or PowerPoint, save your work as .docx, .pptx or PDF.',
   refuse: 'This file is not accepted. Send a PDF, a Word or PowerPoint document, or an image.',
   dejaNotee: 'This paper is already graded. You can no longer replace it.',
   dejaValidee: 'This paper is already approved. You can no longer replace it.',

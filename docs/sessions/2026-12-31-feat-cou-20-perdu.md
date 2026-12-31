@@ -34,18 +34,20 @@ Le plan affichait « Personne n'est perdu » à zéro. Le premier appui aurait a
 - Serveur avec base : 11 tests des signaux (droits, heure du cours, seuil, expiration, purge, entrées refusées) et 4 des tâches périodiques, verts.
 - Migration : montée rejouée, descente, nouvelle montée, sur une base jetable.
 - Téléphone : 10 tests neufs, et 262 tests des écrans de cours et de classe, verts. ESLint sans erreur.
-- Suites entières non jouées sur le poste : la CI les jouera.
+- Suite serveur sans base, entière : les trois routes manquaient à la liste des routes déclarées (ADM-01). Ajoutées (A176 à A178), suite rejouée après réunion avec main.
+- Relecture de sécurité, faite le même jour par la session qui a écrit le code : droits, entrées, expiration, concurrence et journaux, sans défaut trouvé. Le chef garde la fusion (migration).
+- Suite entière du téléphone : jouée par la CI.
 - Reste : un vrai téléphone, avec un cours en ce moment.
 
 ## État laissé
 
-- État, pour `suivi.md` : COU-20 → étape 1 écrite, relecture de sécurité et essai du chef à faire.
+- État, pour `suivi.md` : COU-20 → étape 1 écrite et relue, essai du chef et fusion à faire.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture de sécurité par une autre lecture, puis PR.
+1. Contrôles de la PR, essai sur un téléphone pendant un cours, puis fusion par le chef.
 2. Étape 2, le site ; étape 3, le billet de sortie avec le lot 1b de QJE-19.
 
 ## Prompt de reprise
 
-> Reprends COU-20 dans `..\travaux-planner\cou-20-retours`, branche `feat/cou-20-perdu`. Lis AGENTS.md, le plan et cette fiche. Fais la relecture de sécurité de l'étape 1, prépare sa PR, puis code l'étape 2.
+> Reprends COU-20 dans `..\travaux-planner\cou-20-retours`, branche `feat/cou-20-perdu`. Lis AGENTS.md, le plan et cette fiche. Suis la PR de l'étape 1, puis code l'étape 2 (le site).

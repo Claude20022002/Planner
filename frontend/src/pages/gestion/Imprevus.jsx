@@ -10,6 +10,7 @@ import { affectationAPI, enseignantAPI, filiereAPI, imprevuAPI, salleAPI } from 
 import { useToast } from '../../contexts/ToastContext';
 import { fetchAll } from '../../utils/fetchAll';
 import { ds } from '../../design-system/tokens';
+import { ajouterJours, estJour, JOURS_MAX_POUR_AUTRUI, MOTIF_ABSENCE_MAX } from '../../../../shared/absences.js';
 import { aujourdhui } from '../../../../shared/dates.js';
 import { localeEcran } from '../../utils/dates';
 
@@ -127,7 +128,7 @@ function Absence({ ref_, ligneSeance, ouvrirAssistant, erreur }) {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2, maxWidth: 760 }}>
                 {t('incidents.absenceIntro')}
             </Typography>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mb: 2 }}>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'flex-start' }} sx={{ mb: 2 }}>
                 <Autocomplete
                     sx={{ minWidth: 260 }}
                     size="small"
@@ -139,8 +140,8 @@ function Absence({ ref_, ligneSeance, ouvrirAssistant, erreur }) {
                     renderInput={(params) => <TextField {...params} label={t('incidents.teacher')} />}
                 />
                 <TextField size="small" type="date" label={t('assistant.from')} value={form.date_debut} onChange={(e) => setForm((f) => ({ ...f, date_debut: e.target.value }))} InputLabelProps={{ shrink: true }} />
-                <TextField size="small" type="date" label={t('assistant.to')} value={form.date_fin} onChange={(e) => setForm((f) => ({ ...f, date_fin: e.target.value }))} InputLabelProps={{ shrink: true }} />
-                <TextField size="small" label={t('incidents.reason')} value={form.motif} onChange={(e) => setForm((f) => ({ ...f, motif: e.target.value }))} sx={{ flex: 1 }} />
+                <TextField size="small" type="date" label={t('assistant.to')} value={form.date_fin} onChange={(e) => setForm((f) => ({ ...f, date_fin: e.target.value }))} InputLabelProps={{ shrink: true }} inputProps={{ min: form.date_debut, max: estJour(form.date_debut) ? ajouterJours(form.date_debut, JOURS_MAX_POUR_AUTRUI - 1) : undefined }} helperText={t('incidents.absenceMaxDays', { jours: JOURS_MAX_POUR_AUTRUI })} />
+                <TextField size="small" label={t('incidents.reason')} value={form.motif} onChange={(e) => setForm((f) => ({ ...f, motif: e.target.value }))} helperText={t('incidents.absenceReasonHelp')} inputProps={{ maxLength: MOTIF_ABSENCE_MAX }} sx={{ flex: 1 }} />
                 <Button variant="contained" onClick={declarer} disabled={!form.enseignant || !form.motif.trim()}>
                     {t('incidents.declare')}
                 </Button>

@@ -20,6 +20,7 @@ import { occupationsDuJour } from "./occupations.js";
 import { ViolationsBloquantes, notifierChangementSeance } from "./seances.js";
 import { creerNotificationsMultiples } from "../../utils/notificationHelper.js";
 import { aDroit } from "../habilitations/matrice.js";
+import { libelleIndisponibilite } from "../enseignants/raisonIndisponibilite.js";
 
 /**
  * Réservations de salles hors cours (phase P5). Une demande ne bloque rien tant qu'elle n'est
@@ -113,7 +114,7 @@ export const validerReservation = async (resa, { transaction, verrouiller = fals
             transaction,
         });
         for (const d of indisponibles.filter((x) => x.creneau && x.creneau.jour_semaine === jourDe(resa.date) && seChevauchent(plage, x.creneau))) {
-            signaler("participant_indisponible", `${nomComplet(parId.get(d.id_user_enseignant))} : ${d.raison_indisponibilite || "indisponibilité déclarée"}`, { id_user: d.id_user_enseignant });
+            signaler("participant_indisponible", `${nomComplet(parId.get(d.id_user_enseignant))} : ${libelleIndisponibilite(d)}`, { id_user: d.id_user_enseignant });
         }
     }
 

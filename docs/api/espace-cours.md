@@ -55,7 +55,7 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 | 408 | En chemin natif, 120 s sans nouvel octet ou 600 s au total à partir du début de la lecture. Code `DELAI_LECTURE_DEPOT`, message « L’envoi du support s’est interrompu. Réessayez quand la connexion est stable. » |
 | 411 | `Content-Length` absent |
 | 413 | Corps de plus de 21 Mo, enveloppe comprise, ou fichier de plus de 20 Mo |
-| 429 | Plus de 30 dépôts en une heure pour le compte. En chemin natif seulement, 2 dépôts déjà en cours sur le serveur : « Trop de dépôts en cours sur le serveur : réessayez dans une minute. », code `DEPOTS_EN_COURS`, sans `Retry-After` |
+| 429 | Plus de 30 dépôts en une heure pour le compte. En chemin natif seulement, 2 dépôts déjà en cours sur le serveur : « Trop de dépôts en cours sur le serveur : réessayez dans une minute. », code `DEPOTS_EN_COURS`, sans `Retry-After`. Un second dépôt du même compte pendant le premier : code `DEPOT_DEJA_EN_COURS` |
 | 502 | Stockage ou StudyLib injoignable |
 | 503 | Stockage des fichiers non configuré sur le serveur (chemin natif) |
 

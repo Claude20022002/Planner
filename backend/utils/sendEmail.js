@@ -30,6 +30,9 @@ const expediteur = (adresseServeur, nom) => {
     return nom ? { name: nom, address: adresse } : adresseServeur;
 };
 
+const echapper = (valeur) =>
+    String(valeur ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 export const sendEmail = async (message) => {
     // Un compte sans adresse (VSC-03) ne reçoit rien : ce n'est pas une panne, rien n'est compté.
     if (!message?.to) return { success: false, message: "Destinataire sans adresse : aucun envoi" };
@@ -98,21 +101,11 @@ Cordialement,
             <p>Bonjour,</p>
             <p>Une nouvelle affectation de cours a été créée pour vous.</p>
             <div class="details">
-                <p><strong>Date :</strong> ${affectation.date_seance}</p>
-                <p><strong>Cours :</strong> ${
-                    affectation.cours?.nom_cours || "N/A"
-                }</p>
-                <p><strong>Groupe :</strong> ${
-                    affectation.groupe?.nom_groupe || "N/A"
-                }</p>
-                <p><strong>Salle :</strong> ${
-                    affectation.salle?.nom_salle || "N/A"
-                }</p>
-                <p><strong>Créneau :</strong> ${
-                    affectation.creneau?.jour_semaine
-                } de ${affectation.creneau?.heure_debut} à ${
-        affectation.creneau?.heure_fin
-    }</p>
+                <p><strong>Date :</strong> ${echapper(affectation.date_seance)}</p>
+                <p><strong>Cours :</strong> ${echapper(affectation.cours?.nom_cours || "N/A")}</p>
+                <p><strong>Groupe :</strong> ${echapper(affectation.groupe?.nom_groupe || "N/A")}</p>
+                <p><strong>Salle :</strong> ${echapper(affectation.salle?.nom_salle || "N/A")}</p>
+                <p><strong>Créneau :</strong> ${echapper(affectation.creneau?.jour_semaine)} de ${echapper(affectation.creneau?.heure_debut)} à ${echapper(affectation.creneau?.heure_fin)}</p>
             </div>
         </div>
         <div class="footer">

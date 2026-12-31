@@ -31,6 +31,7 @@ export {
     validateCompetences,
     validateService,
     validateEtudiantCreation,
+    validateEtudiantUpdate,
     validateFiliereCreation,
     validateFiliereUpdate,
     validateGroupeCreation,

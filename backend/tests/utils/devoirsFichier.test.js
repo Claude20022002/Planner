@@ -1,6 +1,6 @@
 import { creerCatalogueOle } from "../helpers/fichiers.js";
 import { creerDocx, creerPptx } from "../helpers/supports.js";
-import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR, empreinte, verifierFichierDevoir } from "../../services/devoirs/fichiers.js";
+import { TAILLE_MAX_DEVOIR, TYPES_COPIE_DEVOIR, TYPES_FICHIER_DEVOIR, empreinte, verifierCopieDevoir, verifierFichierDevoir } from "../../services/devoirs/fichiers.js";
 
 // Fichiers d'un devoir (COU-02) : jeu de la Bibliothèque, images de utils/fichiers.js, 20 Mo, signature
 const PDF = Buffer.from("%PDF-1.7\n%contenu de test\n");
@@ -46,6 +46,15 @@ describe("formats d'un devoir fichier", () => {
             taille: contenu.length,
             empreinte: empreinte(contenu),
         });
+    });
+
+    test("une copie : les mêmes types sans les anciens .doc et .ppt", () => {
+        expect([...TYPES_COPIE_DEVOIR].sort()).toEqual(["application/pdf", "image/jpeg", "image/png", "image/webp", DOCX, PPTX].sort());
+        expect(statut(() => verifierCopieDevoir({ contenu: OLE, type: "application/msword", nom: "a.doc" })).status).toBe(400);
+        expect(statut(() => verifierCopieDevoir({ contenu: creerCatalogueOle("ppt"), type: "application/vnd.ms-powerpoint", nom: "a.ppt" })).status).toBe(400);
+        // Renommé en .docx, l'ancien fichier garde sa signature : refusé aussi
+        expect(statut(() => verifierCopieDevoir({ contenu: OLE, type: DOCX, nom: "a.docx" })).status).toBe(400);
+        expect(verifierCopieDevoir({ contenu: DOCX_VALIDE, type: DOCX, nom: "a.docx" }).type_mime).toBe(DOCX);
     });
 
     test("un type hors jeu est refusé", () => {

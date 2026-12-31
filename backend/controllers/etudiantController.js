@@ -1,12 +1,15 @@
 // Rôle : traiter les requêtes sur les fiches et les appartenances des étudiants.
+import { enTransaction } from "../models/acces.js";
 import { Etudiant, Users, Groupe, Appartenir, Filiere } from "../models/index.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { getPaginationParams, createPaginationResponse } from "../utils/paginationHelper.js";
 import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
 import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
 import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
+import { changerDeGroupe, groupeDemande, placerDansGroupe } from "../services/etudiants/groupe.js";
 import { groupesDansPortee } from "../services/etudiants/portee.js";
 import { filtreEtudiants } from "../services/recherche/listes.js";
 import { aRole, avecRoles, estCompteGere } from "../services/habilitations/roles.js";
@@ -18,6 +21,7 @@ import { COMPTE_FICHE } from "../utils/champsCompte.js";
  */
 
 const ETUDIANT_FIELDS = ["numero_etudiant", "niveau", "date_inscription"];
+const refuserGroupe = (res, refus) => res.status(400).json({ message: refus, error: refus, code: "GROUPE_INCONNU" });
 
 // 🔍 Récupérer tous les étudiants (avec pagination)
 export const getAllEtudiants = asyncHandler(async (req, res) => {
@@ -177,21 +181,15 @@ export const createEtudiant = asyncHandler(async (req, res) => {
         }
     }
 
-    // Séparer id_groupe (table Appartenir) des champs Etudiant
-    const { id_groupe } = req.body;
+    const groupe = await groupeDemande(req.body.id_groupe);
+    if (groupe.refus) return refuserGroupe(res, groupe.refus);
 
-    const etudiant = await Etudiant.create({
-        ...pick(req.body, ETUDIANT_FIELDS),
-        id_user: user.id_user,
+    // La fiche et sa classe ensemble : jamais de fiche créée sans la classe demandée
+    const etudiant = await enTransaction(async (transaction) => {
+        const fiche = await Etudiant.create({ ...pick(req.body, ETUDIANT_FIELDS), id_user: user.id_user }, { transaction });
+        await placerDansGroupe(fiche.id_user, groupe.id, transaction);
+        return fiche;
     });
-
-    // Créer le lien Appartenir si un groupe est fourni
-    if (id_groupe) {
-        await Appartenir.findOrCreate({
-            where: { id_user_etudiant: etudiant.id_user, id_groupe },
-            defaults: { id_user_etudiant: etudiant.id_user, id_groupe },
-        });
-    }
 
     const etudiantAvecUser = await Etudiant.findByPk(etudiant.id_user, {
         include: [
@@ -243,23 +241,15 @@ export const updateEtudiant = asyncHandler(async (req, res) => {
         }
     }
 
-    // Séparer id_groupe (table Appartenir) des champs Etudiant ; id_user (clé) n'est jamais modifiable
-    const { id_groupe } = req.body;
-    const updateData = pick(req.body, ETUDIANT_FIELDS);
+    // Le groupe est vérifié avant la moindre écriture : refusé, l'étudiant garde sa classe
+    const groupe = await groupeDemande(req.body.id_groupe);
+    if (groupe.refus) return refuserGroupe(res, groupe.refus);
 
-    await etudiant.update(updateData);
-
-    // Mettre à jour le groupe si fourni
-    if (id_groupe !== undefined) {
-        // Supprimer l'ancien lien puis créer le nouveau
-        await Appartenir.destroy({ where: { id_user_etudiant: etudiant.id_user } });
-        if (id_groupe) {
-            await Appartenir.findOrCreate({
-                where: { id_user_etudiant: etudiant.id_user, id_groupe },
-                defaults: { id_user_etudiant: etudiant.id_user, id_groupe },
-            });
-        }
-    }
+    // id_user (clé) n'est jamais modifiable
+    await enTransaction(async (transaction) => {
+        await etudiant.update(pick(req.body, ETUDIANT_FIELDS), { transaction });
+        if (req.body.id_groupe !== undefined) await changerDeGroupe(etudiant.id_user, groupe.id, transaction);
+    });
 
     const etudiantAvecUser = await Etudiant.findByPk(etudiant.id_user, {
         include: [
@@ -314,7 +304,7 @@ export const importEtudiants = asyncHandler(async (req, res) => {
         errors: [],
     };
 
-    for (const etudiantData of etudiants) {
+    for (const [index, etudiantData] of etudiants.entries()) {
         if (!formeLigneImportPersonne(etudiantData, "etudiant")) {
             results.errors.push({ identifiant: libelleCelluleImport(etudiantData?.identifiant ?? etudiantData?.email), error: "Ligne d'import invalide" });
             continue;
@@ -367,8 +357,25 @@ export const importEtudiants = asyncHandler(async (req, res) => {
                 continue;
             }
 
-            if (!user) {
-                // Créer l'utilisateur
+            // Tout est vérifié avant la première écriture : une ligne refusée ne laisse pas de compte
+            if (user && (await Etudiant.findByPk(user.id_user))) {
+                results.errors.push({ identifiant, error: "Étudiant déjà existant" });
+                continue;
+            }
+            const existingNumero = await Etudiant.findOne({ where: { numero_etudiant: etudiantData.numero_etudiant } });
+            if (existingNumero) {
+                results.errors.push({ identifiant, error: `Numéro étudiant "${etudiantData.numero_etudiant}" déjà utilisé` });
+                continue;
+            }
+            const groupe = await groupeDemande(etudiantData.id_groupe);
+            if (groupe.refus) {
+                results.errors.push({ identifiant, error: groupe.refus });
+                continue;
+            }
+
+            const compteNouveau = !user;
+            let password_hash = null;
+            if (compteNouveau) {
                 // Mot de passe du fichier (provisoire) ou aléatoire + invitation ; à changer à la connexion.
                 // Provisoire, il suit quand même la politique : il reste valable jusqu'à la première connexion
                 if (etudiantData.password) {
@@ -378,70 +385,41 @@ export const importEtudiants = asyncHandler(async (req, res) => {
                         continue;
                     }
                 }
-                const password_hash = etudiantData.password ? await hashPassword(String(etudiantData.password)) : await empreinteInutilisable();
-
-                user = await Users.create({
-                    nom: etudiantData.nom,
-                    prenom: etudiantData.prenom,
-                    identifiant,
-                    email,
-                    role: "etudiant",
-                    telephone: etudiantData.telephone || null,
-                    actif: etudiantData.actif !== undefined ? etudiantData.actif : true,
-                    password_hash: password_hash,
-                    must_change_password: true,
-                });
-                if (!etudiantData.password) await envoyerInvitation(user, await creerLienInvitation(user));
+                password_hash = etudiantData.password ? await hashPassword(String(etudiantData.password)) : await empreinteInutilisable();
             }
 
-            // Vérifier si l'étudiant existe déjà
-            const existingEtudiant = await Etudiant.findByPk(user.id_user);
-            if (existingEtudiant) {
-                results.errors.push({
-                    identifiant,
-                    error: "Étudiant déjà existant",
-                });
-                continue;
-            }
-
-            // Vérifier l'unicité du numéro étudiant
-            const existingNumero = await Etudiant.findOne({
-                where: { numero_etudiant: etudiantData.numero_etudiant },
+            // Compte, fiche et classe : une transaction par ligne. L'invitation attend la validation.
+            let lien = null;
+            await enTransaction(async (transaction) => {
+                if (compteNouveau) {
+                    user = await Users.create({
+                        nom: etudiantData.nom, prenom: etudiantData.prenom, identifiant, email,
+                        role: "etudiant", telephone: etudiantData.telephone || null,
+                        actif: etudiantData.actif !== undefined ? etudiantData.actif : true,
+                        password_hash, must_change_password: true,
+                    }, { transaction });
+                }
+                await Etudiant.create({
+                    id_user: user.id_user,
+                    numero_etudiant: etudiantData.numero_etudiant,
+                    niveau: etudiantData.niveau,
+                    date_inscription: etudiantData.date_inscription || new Date(),
+                }, { transaction });
+                await placerDansGroupe(user.id_user, groupe.id, transaction);
+                if (compteNouveau && !etudiantData.password) lien = await creerLienInvitation(user, transaction);
             });
-            if (existingNumero) {
-                results.errors.push({
-                    identifiant,
-                    error: `Numéro étudiant "${etudiantData.numero_etudiant}" déjà utilisé`,
-                });
-                continue;
-            }
+            if (lien) await envoyerInvitation(user, lien);
 
-            // Créer l'étudiant (sans id_groupe — champ Appartenir)
-            const etudiant = await Etudiant.create({
-                id_user: user.id_user,
-                numero_etudiant: etudiantData.numero_etudiant,
-                niveau: etudiantData.niveau,
-                date_inscription: etudiantData.date_inscription || new Date(),
-            });
-
-            // Créer le lien groupe si fourni
-            if (etudiantData.id_groupe) {
-                await Appartenir.findOrCreate({
-                    where: { id_user_etudiant: etudiant.id_user, id_groupe: etudiantData.id_groupe },
-                    defaults: { id_user_etudiant: etudiant.id_user, id_groupe: etudiantData.id_groupe },
-                });
-            }
-
-            const etudiantAvecUser = await Etudiant.findByPk(etudiant.id_user, {
+            const etudiantAvecUser = await Etudiant.findByPk(user.id_user, {
                 include: [{ model: Users, as: "user", attributes: COMPTE_FICHE }],
             });
 
             results.success.push(etudiantAvecUser);
         } catch (error) {
-            console.error(`Erreur lors de la création de l'étudiant ${identifiant}:`, error);
+            console.error(`Import d'étudiants, ligne ${index + 1} non créée : ${resumeErreur(error)}`);
             results.errors.push({
                 identifiant: identifiant || "N/A",
-                error: error.message || "Erreur lors de la création",
+                error: "Erreur lors de la création",
             });
         }
     }

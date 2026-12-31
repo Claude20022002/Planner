@@ -27,7 +27,7 @@
 | T-01 | Comptes, connexion, double authentification | tous les comptes ; mineurs possibles | non | 5 ans après l'année close ; sessions 30 jours après expiration (R-1) ; non codées |
 | T-02 | Sécurité et journaux | tous les comptes, et qui tente de se connecter | non | 365 jours |
 | T-03 | Fiches des étudiants et leurs groupes | étudiants ; mineurs possibles | non | 5 ans après l'année close, non codée |
-| T-04 | Fiches, services et disponibilités des enseignants | enseignants, intervenants | texte libre à risque | 5 ans après la dernière année servie (R-3), non codée |
+| T-04 | Fiches, services et disponibilités des enseignants | enseignants, intervenants | texte libre à risque | 5 ans après la dernière année servie (R-3), non codée ; raison d'indisponibilité 12 mois |
 | T-05 | Emploi du temps, séances, reports, réservations | enseignants, étudiants, personnel | texte libre à risque | 5 ans après l'année close, non codée |
 | T-06 | Appel, présences, visa, retours de séance | étudiants, enseignants ; mineurs possibles | non | reçus hors ligne 12 mois ; le reste non codé |
 | T-07 | Justificatifs d'absence | étudiants ; mineurs possibles | **santé possible** | fichier 12 mois ; décision 5 ans après l'année close (R-4), non codée |
@@ -78,9 +78,9 @@
 ### T-04 · Fiches, services et disponibilités des enseignants
 - **Données** : spécialité, département, grade, bureau, statut, service annuel, heures maximales, campus préféré, entreprise (vacataire) ; compétences ; services et motifs de refus ; disponibilités et **raison d'indisponibilité** (texte libre) — `Enseignant.js`, `CompetenceEnseignant.js`, `EnseignementEnseignant.js`, `Disponibilite.js`.
 - **Base proposée** : b (contrat de travail ou de vacation) ; RGPD 6-1-b.
-- **Destinataires internes** : direction, scolarité, responsable pédagogique, responsable de planification ; l'enseignant (sa fiche).
-- **Conservation** : 5 ans après la dernière année où l'enseignant a servi (R-3, décidée le 11 déc., pas encore codée). **Effacement** : anonymisation (bureau et entreprise effacés).
-- **Écart** : la raison d'indisponibilité et le motif de refus sont des **textes libres** ; une personne peut y écrire une raison de santé (donnée sensible, art. 1-3). Une aide à la saisie est proposée (fonction à créer, [conformite.md](../plan/conformite.md)).
+- **Destinataires internes** : direction, scolarité, responsable pédagogique, responsable de planification ; l'enseignant (sa fiche). La **raison d'indisponibilité** : l'enseignant et qui traite les changements (`changements.traiter`) ; les autres lisent « absence déclarée » ou « indisponibilité déclarée » (chef, 28 déc.).
+- **Conservation** : 5 ans après la dernière année où l'enseignant a servi (R-3, décidée le 11 déc., pas encore codée). La raison d'indisponibilité est effacée 12 mois après la fin de la période, la ligne reste (chef, 28 déc. ; `backend/services/enseignants/absences.js`). **Effacement** : anonymisation (bureau, entreprise et raisons d'indisponibilité effacés).
+- **Écart** : la raison d'indisponibilité et le motif de refus sont des **textes libres** ; une personne peut y écrire une raison de santé (donnée sensible, art. 1-3). Pour la raison d'indisponibilité, le site et le téléphone demandent de n'écrire aucun détail de santé ; l'aide à la saisie du motif de refus reste à créer ([conformite.md](../plan/conformite.md)).
 
 ### T-05 · Emploi du temps, séances, reports, réservations
 - **Données** : séances (enseignant, groupe, salle, lien de visioconférence, report, réalisée) ; historique des changements (anciennes et nouvelles valeurs, auteur, forçage) ; demandes de report (**motif**, décision, justification d'un forçage) ; envois de l'emploi du temps ; **jeton secret** de l'agenda personnel ; réservations et participants ; événements ; auteurs des générations et des versions de paramètres ; conflits — `Affectation.js`, `HistoriqueAffectation.js`, `DemandeReport.js`, `EnvoiEdt.js`, `AbonnementCalendrier.js`, `Reservation.js`, `ReservationParticipant.js`, `Evenement.js`, `GenerationSession.js`, `PlanningSnapshot.js`, `VersionParametres.js`, `Conflit.js`.
