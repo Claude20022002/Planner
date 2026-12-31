@@ -37,8 +37,8 @@ Correctif, plan court.
 ## Vérifié
 
 - 152 tests ciblés sans base verts ; ESLint sans erreur.
-- Avec une base MySQL jetable : premier passage, 95 tests verts sur 98. Les trois échecs venaient des nouveaux tests ; corrigés, second passage en cours.
-- Reste : la suite complète du serveur sans base.
+- Avec une base MySQL jetable : 128 tests verts sur 129 au second passage. L'échec venait du test lui-même (il envoyait 20 Mo à une route qui répond sans les lire) ; réécrit, le fichier passe, 13 sur 13.
+- Suite complète sans base : 2 682 tests verts sur 2 683. L'échec demandait de déclarer l'en-tête sans cache des devoirs dans la liste des montages ; fait (`194ab7858`), le fichier passe, 9 sur 9.
 
 ## État laissé
 
