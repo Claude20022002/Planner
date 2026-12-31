@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branche | `etude/mob-30-outils`, puis `feat/mob-30-outils` |
 | Rédigé par | Claude (Opus 5.6), coordination, le 2026-12-31 |
-| **Validé** | en attente du chef |
+| **Validé** | par Claude20022002 le 2026-12-31 (« Oui », avec les propositions du § 3) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -32,9 +32,9 @@ Cette décision remplace, pour la tuile seulement, « Quiz reste une application
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Garde-t-on les noms des étudiants sur le téléphone pour un usage sans Internet ? | Non. Ils restent en mémoire tant que l'application est ouverte. Une fois fermée, il faut du réseau pour recharger la classe et le tirage repart de zéro. Aucun nom n'est écrit sur l'appareil. | | étapes 2 et 3 |
-| 2 | Que devient le prof sans classe ? | Il voit « Aucune classe » dans Tirage et Groupes ; le minuteur marche pour tous. | | étape 2 |
-| 3 | Le minuteur et le tirage au sort prévus dans les quiz (QJE-19, lot 5) ? | Retirés du lot 5 : ils n'existent que dans Outils. | | non |
+| 1 | Garde-t-on les noms des étudiants sur le téléphone pour un usage sans Internet ? | Non. Ils restent en mémoire tant que l'application est ouverte. Une fois fermée, il faut du réseau pour recharger la classe et le tirage repart de zéro. Aucun nom n'est écrit sur l'appareil. | acceptée, 31 déc. | étapes 2 et 3 |
+| 2 | Que devient le prof sans classe ? | Il voit « Aucune classe » dans Tirage et Groupes ; le minuteur marche pour tous. | acceptée, 31 déc. | étape 2 |
+| 3 | Le minuteur et le tirage au sort prévus dans les quiz (QJE-19, lot 5) ? | Retirés du lot 5 : ils n'existent que dans Outils. | acceptée, 31 déc. | non |
 
 ## 4. Solution
 
