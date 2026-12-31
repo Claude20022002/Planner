@@ -34,15 +34,16 @@ Correctif, plan court, selon la décision du chef du 28 décembre : une personne
 ## Vérifié
 
 - 36 tests sans base verts, dont 11 sur la photo ; ESLint sans erreur.
-- Reste : les tests avec une base (`users`, `routes.comptes`), et la page Paramètres à voir en clair, en sombre et sur téléphone.
+- Avec une base MySQL jetable : 82 tests sur 82.
+- Reste : la page Paramètres à voir en clair, en sombre et sur téléphone.
 
 ## État laissé
 
-- État, pour `suivi.md` : QUA-19, lot 11 → codé, tests avec base et écran à voir
+- État, pour `suivi.md` : QUA-19, lot 11 → codé, testé, écran à voir
 
 ## Reste à faire, dans l'ordre
 
-1. Tests avec une base, page à voir.
+1. Page Paramètres à voir.
 2. Relecture.
 3. Envoi dans la fenêtre choisie par le chef.
 
