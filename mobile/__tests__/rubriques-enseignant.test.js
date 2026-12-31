@@ -14,8 +14,8 @@ const routeExiste = (chemin) => {
   return [`${morceaux}.jsx`, `${morceaux}/index.jsx`].some((c) => fs.existsSync(path.join(app, c)));
 };
 
-test('les tuiles sont Mes classes, Quiz, Mes projets, Mon service, Stages encadrés, Mes documents, Bibliothèque : ni « Quiz et jeux », ni Formulaires', () => {
-  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'quiz', 'projets', 'service', 'stages', 'documents', 'bibliotheque']);
+test('les tuiles sont Mes classes, Outils, Mes projets, Mon service, Stages encadrés, Mes documents, Bibliothèque : ni Quiz (dans la classe), ni Formulaires', () => {
+  expect(rubriquesEnseignantVisibles().map((r) => r.cle)).toEqual(['classes', 'outils', 'projets', 'service', 'stages', 'documents', 'bibliotheque']);
 });
 
 test('deux tuiles n’ont jamais le même logo', () => {

@@ -95,7 +95,7 @@ export default function DonnerQuiz() {
   };
 
   return (
-    <Ecran titre={t('app.quizProf.donner')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/quiz-enseignant'))} />}>
+    <Ecran titre={t('app.quizProf.donner')} espaces={false} retour={<BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/classes'))} />}>
       <ScrollView keyboardShouldPersistTaps="handled">
         {lu ? <Text className="px-4 font-texte text-base text-lettre-attenuee">{lu.quiz.titre}</Text> : null}
         {lecture ? <EtatLecture etat={lecture} phrase={t(lecture === 'introuvable' ? 'app.quizProf.quizIntrouvable' : 'app.quizProf.echec')} libelleReessayer={t('app.tableau.reessayer')} onReessayer={charger} /> : null}

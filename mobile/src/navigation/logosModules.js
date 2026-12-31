@@ -18,7 +18,6 @@ export const LOGOS_RUBRIQUES = {
   bibliotheque: { module: 'bibliotheque', ressource: require('../../../shared/icones/modules/bibliotheque.svg') },
   classes: { module: 'cours', ressource: require('../../../shared/icones/modules/cours.svg') },
   service: { module: 'planning', ressource: require('../../../shared/icones/modules/planning.svg') },
-  quiz: { module: 'evaluations', ressource: require('../../../shared/icones/modules/evaluations.svg') },
 };
 
 /** Le logo d'une rubrique, ou null : la tuile garde alors son icône Lucide. */

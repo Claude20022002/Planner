@@ -7,6 +7,7 @@ import { LocalSvg } from 'react-native-svg/css';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import FolderKanban from 'lucide-react-native/icons/folder-kanban';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
+import Wrench from 'lucide-react-native/icons/wrench';
 import { sonderAbsences } from '../etudes/justificatifsC';
 import { sonderProjets } from '../projets/api';
 import { nonLuesCourantes, suivreNonLues } from '../alertes/compteNonLues';
@@ -28,7 +29,7 @@ import { roleDuCompte } from '../api/donnees';
 import { ECHELLE_MIN_TITRE, PLAFOND_TITRE, TAILLE_TITRE_TUILE } from './titresTuiles';
 
 /** Les rubriques sans logo de module (avenant 6, lot 13h) : Idées, Projets (lot 13m), et le repli d'une rubrique future */
-const ICONES = { idees: Lightbulb, projets: FolderKanban };
+const ICONES = { idees: Lightbulb, projets: FolderKanban, outils: Wrench };
 const TAILLE_LOGO = 56;
 
 /** Le logo du module porte sa propre tuile arrondie ; décoratif, le nom de la tuile dit ce qu'elle ouvre */

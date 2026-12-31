@@ -72,6 +72,7 @@ flowchart LR
 |---|---|---|---|
 | `mobile/src/navigation/rubriquesEnseignant.js` | modifié | « Outils » à la place de « Quiz » | +1 / −1 |
 | `mobile/src/app/quiz-enseignant/[id].jsx`, `donner/[id].jsx` | modifiés | retour vers `/classes` sans page précédente | 2 lignes |
+| `mobile/src/enseignant/outils/EcranOutil.jsx`, `memoire.js`, `classes.js`, `useClasseOutils.js` | créés | cadre réservé au prof, mémoire vidée à la déconnexion, classes du prof | 60 chacun |
 | `mobile/src/app/outils/index.jsx` | créé | la liste des outils | 60 |
 | `mobile/src/app/outils/tirage.jsx`, `groupes.jsx`, `minuteur.jsx` | créés | un écran par outil | 150 chacun |
 | `mobile/src/enseignant/outils/tirage.js`, `groupes.js`, `minuteur.js` | créés | la logique, sans écran | 60 chacun |
