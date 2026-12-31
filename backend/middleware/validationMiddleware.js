@@ -199,7 +199,8 @@ const CHAMPS_ETUDIANT = ["id_user", "numero_etudiant", "niveau", "date_inscripti
 const texteCourt = (champ, message) => body(champ, message).custom((v) => typeof v === "string" && v.length <= 255).bail().trim().notEmpty();
 const entier = (champ, message) => body(champ, message).custom((v) => !Array.isArray(v)).bail().isInt({ min: 1, max: 2147483647 });
 const etudiantCommun = [
-    body([], "La demande contient un champ inconnu").custom((corps) => Object.keys(corps ?? {}).every((cle) => CHAMPS_ETUDIANT.includes(cle))),
+    // Champ vide = le corps entier ; une liste vide, elle, ne contrôlerait rien
+    body("", "La demande contient un champ inconnu").custom((corps) => Object.keys(corps ?? {}).every((cle) => CHAMPS_ETUDIANT.includes(cle))),
     entier("id_groupe", "Groupe invalide").optional({ values: "falsy" }),
     body("date_inscription", "Date d'inscription invalide").optional({ values: "null" }).custom((v) => typeof v === "string").bail().isISO8601({ strict: true }),
 ];
