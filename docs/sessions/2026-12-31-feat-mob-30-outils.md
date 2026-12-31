@@ -36,6 +36,7 @@ L'écran ne garde que l'identifiant, le nom et le prénom. L'adresse e-mail n'es
 
 - `conception-mobile` : une action principale par écran, composants existants, fondu à la durée de la charte, mouvement réduit respecté.
 - `securite-droits` : accès vérifié au serveur et à l'écran, données réduites aux noms, mémoire vidée à la déconnexion.
+- `impeccable` (audit du code des écrans) : le bouton à filet était recopié quatre fois, il n'a plus qu'une forme (`BoutonOutil.jsx`) ; « Absent » devient « Marquer absent », qui dit l'action. Zones d'appui de 48 px, couleurs de la charte et lecteur d'écran : rien à reprendre.
 - `unslop` : aucun son, aucune animation de roue ; textes courts.
 
 ## Vérifié

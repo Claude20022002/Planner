@@ -93,10 +93,10 @@ test('les classes viennent de « mes classes » ; un seul groupe s’ouvre sans 
   expect(JSON.stringify(rendu.toJSON())).not.toContain('@exemple.test');
 });
 
-test('« Absent » écarte la personne tirée, la liste permet de la remettre', async () => {
+test('« Marquer absent » écarte la personne tirée, la liste permet de la remettre', async () => {
   const rendu = await monter(Tirage);
   await appuyer(rendu, 'Tirer un étudiant');
-  await appuyer(rendu, 'Absent');
+  await appuyer(rendu, 'Marquer absent');
   expect(texte(rendu)).toContain('Encore 3 sur 3');
   await appuyer(rendu, 'Revoir la liste');
   const absente = rendu.root.findAll((n) => n.props.accessibilityRole === 'switch' && n.props.accessibilityState?.checked === false)[0];

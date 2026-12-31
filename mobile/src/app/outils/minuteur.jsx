@@ -3,13 +3,13 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import useEcranAllume from '../../direct/ecranAllume';
+import BoutonOutil from '../../enseignant/outils/BoutonOutil';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
 import { lancerMinuteur, lireOutils, reglerMinuteur, suivreOutils, suspendreMinuteur } from '../../enseignant/outils/memoire';
 import { DUREE_MAX_S, DUREES_MIN, ecrireReste, etatDe, resteA } from '../../enseignant/outils/minuteur';
 import { textesOutils } from '../../enseignant/outils/textes';
 import Choix from '../../formulaire/Choix';
 import ChampPas from '../../formulaire/ChampPas';
-import Appui from '../../ui/Appui';
 import PiedAction from '../../ui/PiedAction';
 import { annoncer } from '../../ui/annoncer';
 
@@ -61,9 +61,7 @@ export default function Minuteur() {
         </View>
       ) : null}
       {etat === 'pause' ? (
-        <Appui onPress={() => reglerMinuteur(secondes)} accessibilityRole="button" accessibilityLabel={tx.recommencer} exterieur="self-center" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-          <Text className="font-demi text-base text-lettre">{tx.recommencer}</Text>
-        </Appui>
+        <BoutonOutil libelle={tx.recommencer} onPress={() => reglerMinuteur(secondes)} />
       ) : null}
     </EcranOutil>
   );

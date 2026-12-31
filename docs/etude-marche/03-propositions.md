@@ -200,10 +200,11 @@ Recherche demandée par le chef le 31 déc., d'après les pages publiques de Cla
 
 | N° | Date | Proposition | Origine | Statut |
 | --- | --- | --- | --- | --- |
-| P-99 | 31 déc. | **« Je suis perdu »** : pendant le cours, l'étudiant le signale d'un appui ; le prof voit un nombre, jamais un nom. | Wooclap ; déjà prévu au lot 3 de QJE-19 pour les quiz | proposée |
-| P-100 | 31 déc. | **Billet de sortie** : deux questions en fin de cours (« ce que je retiens », « ce qui reste flou »), prêtes à lancer depuis la classe. | pratique répandue à l'université ; preuves d'efficacité minces | proposée |
+| P-99 | 31 déc. | **« Je suis perdu »** : pendant le cours, l'étudiant le signale d'un appui ; le prof voit un nombre, jamais un nom. | Wooclap ; déjà prévu au lot 3 de QJE-19 pour les quiz | plan court demandé par le chef le 31 déc. (COU-20) |
+| P-100 | 31 déc. | **Billet de sortie** : deux questions en fin de cours (« ce que je retiens », « ce qui reste flou »), prêtes à lancer depuis la classe. | pratique répandue à l'université ; preuves d'efficacité minces | plan court demandé par le chef le 31 déc. (COU-20) |
 | P-101 | 31 déc. | **Réfléchir, à deux, partager** : le minuteur enchaîne trois temps et dit lequel est en cours. | ClassDojo (Think Pair Share) | proposée, dans Outils |
 | P-102 | 31 déc. | **Séparer deux étudiants** quand on forme les groupes. | ClassDojo (Group Maker) | proposée, dans Outils |
 | P-103 | 31 déc. | **Points d'équipes** pendant une activité. | ClassroomScreen (scoreboard) | proposée, dans Outils |
 | P-104 | 31 déc. | **Mur de questions** : les étudiants posent leurs questions et votent pour celles des autres. | Wooclap (mur de messages) ; lot 3 de QJE-19 | proposée |
 | P-105 | 31 déc. | Mesure du bruit et feu tricolore. | ClassroomScreen, ClassDojo, Digiscreen | à écarter : pensés pour les petites classes, et le premier demande le micro |
+| P-106 | 31 déc. | **Bouton « ? » sur chaque écran** : il explique l'écran et dit comment chaque élément fonctionne. | demande du chef | acceptée ; à faire à la fin, quand les écrans ne bougeront plus |

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import BoutonOutil from '../../enseignant/outils/BoutonOutil';
 import ChoixClasse from '../../enseignant/outils/ChoixClasse';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
 import { deplacer, nomComplet, nombreDeGroupes, repartir, texteGroupes } from '../../enseignant/outils/groupes';
@@ -57,9 +58,7 @@ export default function Groupes() {
           </View>
         ))}
         {liste.length ? (
-          <Appui onPress={partager} accessibilityRole="button" accessibilityLabel={tx.partager} exterieur="self-center" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-            <Text className="font-demi text-base text-lettre">{tx.partager}</Text>
-          </Appui>
+          <BoutonOutil libelle={tx.partager} onPress={partager} />
         ) : null}
       </ChoixClasse>
       <FeuilleChoix

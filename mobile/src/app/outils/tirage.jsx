@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import BoutonOutil from '../../enseignant/outils/BoutonOutil';
 import ChoixClasse from '../../enseignant/outils/ChoixClasse';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
 import { nomComplet } from '../../enseignant/outils/groupes';
@@ -14,12 +15,6 @@ import Groupe from '../../ui/Groupe';
 import PiedAction from '../../ui/PiedAction';
 import { annoncer } from '../../ui/annoncer';
 import { DUREE_MS } from '../../ui/mouvement';
-
-const Bouton = ({ libelle, onPress }) => (
-  <Appui onPress={onPress} accessibilityRole="button" accessibilityLabel={libelle} exterieur="self-center" className="min-h-12 items-center justify-center rounded-petit border border-filet px-4">
-    <Text className="font-demi text-base text-lettre">{libelle}</Text>
-  </Appui>
-);
 
 export default function Tirage() {
   const { i18n } = useTranslation();
@@ -55,9 +50,9 @@ export default function Tirage() {
             </Animated.View>
           ) : <Text className="text-center font-texte text-base leading-6 text-lettre">{tx.pretTirage}</Text>}
           <Text className="text-center font-texte text-sm text-lettre-attenuee">{tx.reste(encore, la)}</Text>
-          {tire ? <Bouton libelle={tx.absent} onPress={() => basculer(tire.id_user)} /> : null}
+          {tire ? <BoutonOutil libelle={tx.marquerAbsent} onPress={() => basculer(tire.id_user)} /> : null}
         </View>
-        <Bouton libelle={liste ? tx.cacherListe : tx.voirListe} onPress={() => setListe(!liste)} />
+        <BoutonOutil libelle={liste ? tx.cacherListe : tx.voirListe} onPress={() => setListe(!liste)} />
         {liste ? (
           <View className="gap-2">
             <Text className="px-4 font-texte text-sm text-lettre-attenuee">{tx.aideListe}</Text>
