@@ -170,6 +170,44 @@ test("R156 : un compte sans le rôle étudiant ne reçoit pas de fiche", async (
     expect(await Etudiant.findByPk(compte.id_user)).toBeNull();
 });
 
+describe("R156, R157, R159 : le groupe est vérifié avant toute écriture", () => {
+    const classes = async (id) => (await Appartenir.findAll({ where: { id_user_etudiant: id } })).map((a) => a.id_groupe);
+
+    test("mise à jour refusée : l'étudiant garde sa classe et sa fiche", async () => {
+        const compte = await placer(await createUser("etudiant"), groupeF1.id_groupe);
+        const avant = (await Etudiant.findByPk(compte.id_user)).niveau;
+        for (const id_groupe of [999999, "abc", [groupeF2.id_groupe], -1, { a: 1 }, 1e12]) {
+            const res = await clients.sco.send("put", `/api/etudiants/${compte.id_user}`, { niveau: "M2", id_groupe });
+            expect({ id_groupe, statut: res.status }).toEqual({ id_groupe, statut: 400 });
+        }
+        expect(await classes(compte.id_user)).toEqual([groupeF1.id_groupe]);
+        expect((await Etudiant.findByPk(compte.id_user)).niveau).toBe(avant);
+        const change = await clients.sco.send("put", `/api/etudiants/${compte.id_user}`, { id_groupe: String(groupeF2.id_groupe) });
+        expect(change.status).toBe(200);
+        expect(await classes(compte.id_user)).toEqual([groupeF2.id_groupe]);
+        expect((await clients.sco.send("put", `/api/etudiants/${compte.id_user}`, { id_groupe: "" })).status).toBe(200);
+        expect(await classes(compte.id_user)).toEqual([]);
+    });
+
+    test("mise à jour : champ inconnu, liste ou texte vide refusés sans répéter la valeur", async () => {
+        for (const corps of [{ role: "admin" }, { niveau: ["M2"] }, { niveau: " " }, { numero_etudiant: { a: 1 } }, { niveau: "x".repeat(256) }, { date_inscription: "hier" }]) {
+            const res = await clients.sco.send("put", `/api/etudiants/${autre()}`, corps);
+            expect({ corps, statut: res.status }).toEqual({ corps, statut: 400 });
+            for (const erreur of res.body.errors) expect(erreur).not.toHaveProperty("value");
+        }
+    });
+
+    test("création et import : groupe inconnu, ni compte ni fiche", async () => {
+        const nouvelle = await nouvelleFiche();
+        expect((await clients.sco.send("post", "/api/etudiants", { ...nouvelle, id_groupe: 999999 })).status).toBe(400);
+        expect(await Etudiant.findByPk(nouvelle.id_user)).toBeNull();
+        const { etudiants } = ligneImport();
+        const res = await clients.sco.send("post", "/api/etudiants/import", { etudiants: [{ ...etudiants[0], id_groupe: 999999 }] });
+        expect(res.body).toMatchObject({ successCount: 0, errorCount: 1 });
+        expect(await Users.findOne({ where: { email: etudiants[0].email } })).toBeNull();
+    });
+});
+
 test("R159 : l'import ne convertit pas un compte existant", async () => {
     const compte = await createUser("enseignant");
     const { etudiants } = ligneImport();

@@ -9,6 +9,7 @@ import { planification } from "../utils/erreursPlanning.js";
 import { lireDepot } from "../utils/depotFichier.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import { creerSection, lireEspace, modifierSection, ordonnerSections, supprimerSection } from "../services/cours/sections.js";
+import { copierSections } from "../services/cours/copieSections.js";
 import { ajouterLien, chercherBibliotheque, cibleDuDepot, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
 import { jetonDe } from "../services/cours/studylib.js";
 import { lireCorpsNatif, preparerDepot } from "../services/cours/depotSupport.js";
@@ -58,6 +59,9 @@ router.get("/classes/:idCours/:idGroupe/supports", authenticateToken, exigerDroi
 }));
 router.post("/classes/:idCours/:idGroupe/sections", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     res.status(201).json(await creerSection(req.user, req.params.idCours, req.params.idGroupe, req.body));
+}));
+router.post("/classes/:idCours/:idGroupe/sections/copie", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
+    res.json(await copierSections(req.user, req.params.idCours, req.params.idGroupe, req.body));
 }));
 router.put("/classes/:idCours/:idGroupe/sections/ordre", authenticateToken, exigerDroit("espace_cours.ecrire"), planification(async (req, res) => {
     await ordonnerSections(req.user, req.params.idCours, req.params.idGroupe, req.body?.ids);

@@ -1,4 +1,4 @@
-// Rôle : fiche complète d'un enseignant (MOB-22, refaite par MOB-24) : photo, nom, actions, biographie, bureau et heures de réception ; un champ vide ne s'affiche pas.
+// Rôle : fiche complète d'un enseignant (MOB-22, refaite par MOB-24) : photo, nom, « Enseignant » (le titre ne se devine pas), actions, biographie, bureau et heures de réception ; un champ vide ne s'affiche pas.
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import FileText from 'lucide-react-native/icons/file-text';
@@ -70,7 +70,10 @@ export default function CarteEnseignant({ enseignant, tx, idCours, horsLigne }) 
     <View>
       <View className="items-center gap-3 px-4 pt-2">
         <PhotoEnseignant enseignant={enseignant} taille={112} fond="bg-cellule" />
-        <Text className="text-center font-gras text-2xl text-lettre" accessibilityRole="header">{nom}</Text>
+        <View className="gap-1">
+          <Text className="text-center font-gras text-2xl text-lettre" accessibilityRole="header">{nom}</Text>
+          <Text className="text-center font-texte text-base text-lettre-attenuee">{tx.role}</Text>
+        </View>
       </View>
       <View className="gap-3 px-4 pt-4">
         {!aUneFiche(enseignant) ? <Text className="text-center font-texte text-sm text-lettre-attenuee">{tx.sansFiche.replace('{{nom}}', nom)}</Text> : null}

@@ -250,7 +250,7 @@ export const rendre = async (user, id) => {
 
 /** Historique de l'étudiant : ses copies, avec le score quand le mode de correction le permet. */
 export const mesTentatives = async (user) => {
-    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code", "nature", "statut", "fermeture"], where: { nature: "quiz" }, required: true }], order: [["createdAt", "DESC"]], limit: 100 });
+    const copies = await TentativeQuiz.findAll({ where: { id_user: user.id_user }, include: [{ model: SessionQuiz, as: "session", attributes: ["id_session", "titre", "reglages", "essai", "code", "nature", "statut", "fermeture"], where: { nature: "quiz" }, required: true }], order: [["createdAt", "DESC"], ["id_tentative", "DESC"]], limit: 100 });
     return copies
         .filter((c) => !c.session.essai && !saisieParLeProf(c))
         .map((c) => ({

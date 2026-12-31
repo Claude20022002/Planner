@@ -21,6 +21,7 @@ const scope = jest.fn(() => ({ findOne }));
 const fiche = { create: jest.fn() };
 jest.unstable_mockModule("../../models/index.js", () => ({
     Users: { findOne, create, scope }, Etudiant: fiche, Enseignant: fiche, Appartenir: fiche, PasswordResetToken: fiche,
+    Groupe: { findByPk: async (id) => (id === 3 ? { id_groupe: 3 } : null) },
 }));
 jest.unstable_mockModule("../../models/acces.js", () => ({ enTransaction: (fn) => fn({}), requete: jest.fn() }));
 
@@ -122,5 +123,17 @@ describe("création et import", () => {
         expect(errors).toHaveLength(2);
         expect(success.map((u) => u.identifiant)).toEqual(["import.un"]);
         expect(success[0]).not.toHaveProperty("password_hash");
+    });
+    test("import : une ligne vide au milieu, un profil en liste ou un groupe inconnu n'arrêtent rien", async () => {
+        const { success, errors } = await importerComptes([
+            { ...personne, identifiant: "ligne.un", id_groupe: "3" }, null,
+            { ...personne, identifiant: "ligne.trois", profil: [] },
+            { ...personne, identifiant: "ligne.quatre", profil: { niveau: { a: 1 } } },
+            { ...personne, identifiant: "ligne.cinq", id_groupe: 99 },
+            { ...personne, identifiant: "ligne.six" },
+        ]);
+        expect(success.map((u) => u.identifiant)).toEqual(["ligne.un", "ligne.six"]);
+        expect(errors.map((e) => e.error)).toEqual([...Array(3).fill("Ligne d'import invalide"), "Ce groupe n'existe pas"]);
+        expect(fiche.create).toHaveBeenCalledWith({ id_user_etudiant: expect.any(Number), id_groupe: 3 }, expect.anything());
     });
 });

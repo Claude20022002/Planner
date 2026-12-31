@@ -139,7 +139,8 @@ describe("Réservations : l'administration réserve, demandes anciennes validée
 
         await Disponibilite.create({ id_user_enseignant: profs[1].id_user, id_creneau: ref.lun1.id_creneau, date_debut: LUNDI, date_fin: LUNDI, disponible: false, raison_indisponibilite: "Congrès" });
         const indispo = await clients.admin.send("post", "/api/reservations/verifier", reservation({ id_salle: ref.salles.amphi.id_salle, participants: [{ id_user: profs[1].id_user, role: "jury" }] }));
-        expect(indispo.body.violations.find((v) => v.code === "participant_indisponible")?.message).toMatch(/Congrès/);
+        expect(indispo.body.violations.find((v) => v.code === "participant_indisponible")?.message).toMatch(/ : indisponibilité déclarée$/);
+        expect(JSON.stringify(indispo.body)).not.toMatch(/Congrès/);
     });
 
     test("droits : la réservation est propre à l'administration (consulter, réserver, valider, annuler)", async () => {
@@ -251,6 +252,12 @@ describe("Examens et surveillances", () => {
         // Un enseignant ne peut pas être placé à la main comme surveillant
         const manuel = await clients.admin.send("put", `/api/examens/${controle.body.examen.id_session}/surveillants`, { surveillances: [{ id_salle: ref.salles.s2.id_salle, id_user: profB.id_user }] });
         expect(manuel.status).toBe(400);
+
+        // Une personne absente ne surveille pas ; le refus ne donne pas sa raison
+        await Disponibilite.create({ id_user_enseignant: personnel[0].id_user, id_creneau: ref.lun1.id_creneau, date_debut: "2027-04-26", date_fin: "2027-04-26", disponible: false, raison_indisponibilite: "Absence : Raison fictive" });
+        const absente = await clients.admin.send("put", `/api/examens/${controle.body.examen.id_session}/surveillants`, { surveillances: [{ id_salle: ref.salles.s2.id_salle, id_user: personnel[0].id_user }] });
+        expect(absente.body.violations.find((v) => v.code === "surveillant_pris")?.message).toMatch(/ : absence déclarée$/);
+        expect(JSON.stringify(absente.body)).not.toContain("Raison fictive");
 
         // Le même créneau en examen reste un conflit avec la séance
         const examenPendantSeance = await clients.admin.send("post", "/api/examens", epreuve({ titre: "Examen pendant cours", date: "2027-04-26", heure_debut: "09:30", heure_fin: "10:30", groupes: [ref.td1.id_groupe], salles: [{ id_salle: ref.salles.s2.id_salle }] }));

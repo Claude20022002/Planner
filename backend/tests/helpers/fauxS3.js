@@ -29,9 +29,9 @@ export const configurerS3DeTest = () => {
     };
 };
 
-/** Installe un faux S3 et le rend : { objets, appels, panne(bool), retirer() }. */
+/** Installe un faux S3 et le rend : { objets, appels, panne(bool), apresDepot, retirer() }. `apresDepot` : fonction jouée avant la réponse d'un dépôt. */
 export const installerFauxS3 = () => {
-    const faux = { objets: new Map(), appels: [], enPanne: false };
+    const faux = { objets: new Map(), appels: [], enPanne: false, apresDepot: null };
     faux.panne = (etat = true) => {
         faux.enPanne = etat;
     };
@@ -41,6 +41,7 @@ export const installerFauxS3 = () => {
         if (faux.enPanne) throw new Error("faux S3 en panne");
         if (commande instanceof PutObjectCommand) {
             faux.objets.set(`${Bucket}/${Key}`, { contenu: Buffer.from(commande.input.Body), type: commande.input.ContentType, empreinte: commande.input.ChecksumSHA256 });
+            await faux.apresDepot?.();
             return {};
         }
         if (commande instanceof GetObjectCommand) {

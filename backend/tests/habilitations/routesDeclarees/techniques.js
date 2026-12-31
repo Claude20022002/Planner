@@ -29,6 +29,7 @@ export const TECHNIQUES = [
         raison: "intergiciels montés sur un chemin, qui ne répondent pas à une route : limiteurs, en-têtes sans cache, lecture du corps, interrupteurs d'option, réponses 404 et d'erreur sans fuite du corps, périmètre des statistiques",
         routes: [
             "MONTAGE /api/questions-classe sansCacheQuestions",
+            "MONTAGE /api/devoirs sansCacheDevoirs",
             "MONTAGE /api/quiz/webhook anonyme",
             "MONTAGE /api/projets-filiere evaluationsPrivees",
             "MONTAGE /api/evaluations evaluationsPrivees",

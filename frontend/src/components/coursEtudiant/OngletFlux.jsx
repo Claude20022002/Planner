@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Typography } from '@mui/material';
 import { AssignmentOutlined, CalendarToday, CampaignOutlined } from '@mui/icons-material';
-import { devoirsAVenir, listerPublications, PUBLICATIONS_PAR_PAGE } from '../../../../shared/cours/flux.js';
+import { devoirsAVenir, estNouveau, listerPublications, PUBLICATIONS_PAR_PAGE } from '../../../../shared/cours/flux.js';
 import { familleDuSupport } from '../espaceCours/iconeSupport';
 import SondagesOuverts from '../espaceCours/SondagesOuverts';
 import { adresseDevoir, nomDe } from './donneesCours';
@@ -32,10 +32,11 @@ function LignePublication({ publication, onOuvrirSupport }) {
   return <LigneCours {...commun} tete={<Rond Icone={familleDuSupport(objet).Icone} />} onOuvrir={() => onOuvrirSupport(objet)} />;
 }
 
-function Publications({ publications, onOuvrirSupport }) {
+/** `aVenir` : des devoirs sont écrits à côté, le cours n'est pas vide */
+function Publications({ publications, aVenir, onOuvrirSupport }) {
   const { t } = useTranslation();
   const [montrees, setMontrees] = useState(PUBLICATIONS_PAR_PAGE);
-  if (!publications.length) return <Typography>{t('coursEtudiant.cours.vide')}</Typography>;
+  if (!publications.length) return aVenir ? null : <Typography>{t('coursEtudiant.cours.vide')}</Typography>;
   return (
     <Box>
       <Partie titre={t('coursEtudiant.flux.publications')}>
@@ -83,10 +84,10 @@ export default function OngletFlux({ donnees, prochaine, sondages, onRechargerSo
           {montrer && questionnaires.length > 0 && <Partie titre={t('questionnaires.aRemplir')}>{questionnaires.map((q) => <LigneQuestionnaire key={q.id_session} questionnaire={q} />)}</Partie>}
           {/* SondagesOuverts porte déjà sa marge du bas : elle ne s'ajoute pas à l'espace de la colonne */}
           {montrer && sondages.length > 0 && <Box sx={{ marginBlockEnd: -3 }}><SondagesOuverts sondages={sondages} onRecharger={onRechargerSondages} /></Box>}
-          {montrer && aVenir.length > 0 && <Partie titre={t('coursEtudiant.flux.aVenir')}>{aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} />)}</Partie>}
+          {montrer && aVenir.length > 0 && <Partie titre={t('coursEtudiant.flux.aVenir')}>{aVenir.map((d) => <LigneDevoir key={d.id} devoir={d} nouveau={estNouveau(d.donne_le, vuLe) && t('coursEtudiant.nouveau')} />)}</Partie>}
         </Box>
       )}
-      {montrer && <Publications publications={listerPublications({ ...donnees, vuLe })} onOuvrirSupport={onOuvrirSupport} />}
+      {montrer && <Publications publications={listerPublications({ ...donnees, vuLe })} aVenir={aVenir.length > 0} onOuvrirSupport={onOuvrirSupport} />}
       {fiche.prof && <FicheProf {...fiche} idCours={cours.id_cours} onFermer={() => setFiche((f) => ({ ...f, ouverte: false }))} />}
     </Box>
   );

@@ -7,10 +7,10 @@ import { adresseDevoir } from './donneesCours';
 import LigneCours, { Rond } from './LigneCours';
 import { direDevoir, jour } from './phrases';
 
-/** `tete` : la pastille du cours dans « À faire » ; `details` : le nom du cours */
-export function LigneDevoir({ devoir, tete = <Rond Icone={AssignmentOutlined} fort />, details, etatADroite }) {
+/** `tete` : la pastille du cours dans « À faire » ; `details` : le nom du cours ; `nouveau` : le mot à écrire, dans le Flux */
+export function LigneDevoir({ devoir, tete = <Rond Icone={AssignmentOutlined} fort />, details, nouveau, etatADroite }) {
   const { t, i18n } = useTranslation();
-  return <LigneCours tete={tete} titre={devoir.titre} details={details} etat={direDevoir(devoir, t, i18n.language)} etatADroite={etatADroite} vers={adresseDevoir(devoir)} />;
+  return <LigneCours tete={tete} titre={devoir.titre} details={details} etat={direDevoir(devoir, t, i18n.language)} etatADroite={etatADroite} nouveau={nouveau} vers={adresseDevoir(devoir)} />;
 }
 
 /** Un questionnaire non noté à remplir (QJE-14c) : anonyme ou non, son dernier jour, et si la réponse est partie */

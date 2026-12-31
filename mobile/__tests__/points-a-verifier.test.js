@@ -3,6 +3,7 @@ import { AccessibilityInfo } from 'react-native';
 import { bouton, doublerEcrans, parEtiquette, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const parametres = { id: '7' };
+const routeur = {};
 jest.doMock('../../shared/fonctions.js', () => ({ ...jest.requireActual('../../shared/fonctions.js'), DEVOIRS_FICHIER_ACTIFS: true, POINTS_A_VERIFIER_ACTIFS: true }));
 jest.doMock('../src/api/client', () => {
   class ErreurApi extends Error {
@@ -15,11 +16,11 @@ jest.doMock('../src/api/client', () => {
 });
 const mockCopie = { choisirCopie: jest.fn(), envoyerCopie: jest.fn() };
 jest.doMock('../src/devoir/copie', () => mockCopie);
-const { act, monter } = doublerEcrans(jest, { parametres });
+const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const client = require('../src/api/client');
 const EcranEtudiant = require('../src/app/devoir/[id]').default;
-const DevoirsClasse = require('../src/app/classes/[classe]/devoirs').default;
+const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const { fr } = require('../src/enseignant/devoirs/textes');
 const { pointsLus, pointsSaisis } = require('../../shared/devoirs/pointsAVerifier.js');
@@ -101,6 +102,7 @@ describe('étudiant', () => {
     expect(texteEcrit(rendu)).not.toContain('Il reste');
     expect(bloque(rendu, 'Rendre ma copie')).toBe(false);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(1);
     expect(client.planner.mock.calls.every(([, o]) => !o?.method)).toBe(true);
     // Une autre copie se vérifie à son tour
@@ -122,6 +124,7 @@ describe('étudiant', () => {
     await appuyer(rendu, NOM);
     await appuyer(rendu, SOURCES);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(cases(rendu)).toEqual([true, true]);
     await appuyer(rendu, 'Renvoyer « fictif.pdf »');
     expect(mockCopie.envoyerCopie).toHaveBeenCalledTimes(2);
@@ -136,6 +139,7 @@ describe('étudiant', () => {
     await appuyer(rendu, NOM);
     await appuyer(rendu, SOURCES);
     await appuyer(rendu, 'Rendre ma copie');
+    await appuyer(rendu, 'Choisir un fichier');
     expect(cases(rendu)).toEqual([true, false]);
     expect(bloque(rendu, 'Renvoyer « fictif.pdf »')).toBe(true);
   });
@@ -157,8 +161,8 @@ describe('étudiant', () => {
 describe('enseignant, nouveau devoir', () => {
   const ouvrir = async () => {
     parametres.classe = '3-10';
-    const rendu = await monter(DevoirsClasse);
-    await appuyer(rendu, TX.donner);
+    const rendu = await monter(DonnerDevoir);
+    await appuyer(rendu, TX.plusOptions);
     return rendu;
   };
   const publier = async (rendu) => {
@@ -196,6 +200,12 @@ describe('enseignant, nouveau devoir', () => {
     expect(client.planner).toHaveBeenCalledWith('/devoirs/points-a-verifier?id_cours=3&id_groupe=10');
     expect(pointsEcrits(rendu)).toEqual([NOM]);
     expect(texteEcrit(rendu)).toContain('Repris de votre dernier devoir');
+    // Repris tout seuls, ils ne sont pas une saisie à perdre ; corrigés, si
+    expect(routeur.retenue).toBeNull();
+    // Options refermées : le résumé les annonce encore
+    await appuyer(rendu, TX.plusOptions);
+    expect(pointsEcrits(rendu)).toEqual([]);
+    expect(texteEcrit(rendu)).toContain('Retard accepté, 1 point à vérifier repris du dernier devoir');
     await publier(rendu);
     expect(corps().points_a_verifier).toEqual([NOM]);
   });
@@ -218,6 +228,7 @@ describe('enseignant, nouveau devoir', () => {
     derniers = () => Promise.resolve({ points_a_verifier: [NOM] });
     creation = () => Promise.reject(erreurApi(503, 'POINTS_A_VERIFIER_FERMES'));
     const rendu = await ouvrir();
+    await appuyer(rendu, TX.plusOptions); // refermées : le refus les rouvre
     await publier(rendu);
     expect(texteEcrit(rendu)).toContain(TX.pointsRefuses);
     expect(pointsEcrits(rendu)).toEqual([NOM]);

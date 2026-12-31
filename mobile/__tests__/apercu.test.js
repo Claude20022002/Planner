@@ -1,5 +1,5 @@
 // Rôle : signature, mode d'affichage et poids d'un fichier déposé (avenant 4, M8).
-import { controlerEnvoi, formaterPoids, modeDe, modeDuType, natureDe, TYPES_COPIE, TYPES_CV } from '../src/apercu/signatures';
+import { controlerEnvoi, formaterPoids, modeDe, modeDuType, natureDe, TYPES_COPIE, TYPES_COPIE_RENDUE, TYPES_CV } from '../src/apercu/signatures';
 
 const octets = (...nombres) => new Uint8Array(nombres);
 const PDF = octets(0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34);
@@ -33,6 +33,8 @@ test('un PDF, une image, un Word ou un PowerPoint vrais passent ; un exécutable
   expect(controlerEnvoi(ZIP, TYPES_COPIE, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'a.docx').mode).toBe('externe');
   expect(controlerEnvoi(ZIP, TYPES_COPIE, 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'a.pptx').ok).toBe(true);
   expect(controlerEnvoi(OLE, TYPES_COPIE, 'application/msword', 'a.doc').ok).toBe(true);
+  expect(controlerEnvoi(OLE, TYPES_COPIE_RENDUE, 'application/msword', 'a.doc').ok).toBe(false);
+  expect(controlerEnvoi(ZIP, TYPES_COPIE_RENDUE, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'a.docx').ok).toBe(true);
   expect(controlerEnvoi(EXE, TYPES_COPIE, 'application/pdf', 'piege.pdf').ok).toBe(false);
   expect(controlerEnvoi(PNG, TYPES_COPIE, 'image/jpeg', 'piege.jpg').ok).toBe(false);
 });

@@ -5,7 +5,11 @@
 
 export const TAILLE_MAX_OCTETS = 20 * 1024 * 1024;
 
-const EXTENSIONS = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'doc', 'docx', 'ppt', 'pptx']);
+const EXTENSIONS_COPIE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'docx', 'pptx'];
+const EXTENSIONS_ENONCE = [...EXTENSIONS_COPIE, 'doc', 'ppt'];
+
+/** Ce que le sélecteur propose. Une copie n'accepte pas les anciens .doc et .ppt, comme le serveur. */
+export const acceptes = (copie) => (copie ? EXTENSIONS_COPIE : EXTENSIONS_ENONCE).map((e) => `.${e}`).join(',');
 
 const PAR_STATUT = {
   400: 'refus',
@@ -26,15 +30,33 @@ export const cleErreurDepot = (statut, code) => {
   return statut === 409 || statut === 413 ? cleErreur(statut) : 'echecEnvoi';
 };
 
+/** Notée, ou validée sans note (COU-18). Un serveur plus ancien n'envoie pas `traite` : la note suffit. */
+export const estTraite = (rendu) => rendu?.traite === true || (rendu?.note ?? null) !== null;
+
+/** Reçue en fichier, ni notée ni validée. */
+export const aTraiter = (copie) => Boolean(copie.fichier) && !estTraite(copie.rendu);
+
+/** Les copies à traiter d'abord ; le reste garde l'ordre reçu. */
+export const trierCopies = (copies) => [...copies].sort((a, b) => aTraiter(b) - aTraiter(a));
+
+/** Saisie de la note : `{ note }`, nulle si le champ est vide (validée sans note), ou `{ erreur }`. Une note publiée se corrige, elle ne se retire pas. */
+export const lireNote = (saisie, dejaNotee) => {
+  const texte = String(saisie ?? '').trim().replace(',', '.');
+  if (!texte) return dejaNotee ? { erreur: 'noteARemplacer' } : { note: null };
+  const note = Number(texte);
+  return Number.isFinite(note) && note >= 0 && note <= 20 ? { note } : { erreur: 'noteIncorrecte' };
+};
+
 /** Garde tous les champs déjà saisis et pose la clé d'erreur. */
 export const appliquerErreur = (saisie, status, cleForcee) => ({ ...saisie, erreur: cleForcee || cleErreur(status) });
 
-/** « tropLourd », « refuse », ou null si le fichier peut être envoyé. */
-export const avisFichier = (fichier) => {
+/** « tropLourd », « refuse », « ancienFormat » (copie en .doc ou .ppt), ou null si le fichier peut être envoyé. */
+export const avisFichier = (fichier, copie = false) => {
   if (!fichier) return null;
   if (fichier.size > TAILLE_MAX_OCTETS) return 'tropLourd';
   const extension = String(fichier.name ?? '').split('.').pop().toLowerCase();
-  if (!EXTENSIONS.has(extension)) return 'refuse';
+  if (!EXTENSIONS_ENONCE.includes(extension)) return 'refuse';
+  if (copie && !EXTENSIONS_COPIE.includes(extension)) return 'ancienFormat';
   return null;
 };
 

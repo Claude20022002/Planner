@@ -1,14 +1,17 @@
 // Rôle : routes des devoirs fichier (/api/devoirs) : créer, lister, déposer, lire et noter les énoncés et les copies.
 import express from "express";
 import { lireDepot } from "../utils/depotFichier.js";
+import { DELAIS_DEPOT, placesRendus } from "../utils/placesDepot.js";
+import { createRateLimiter, cleCompteOuAdresse } from "../middleware/rateLimiterMiddleware.js";
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js";
-import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
+import { REFUS_COPIE, TAILLE_MAX_DEVOIR, TYPES_COPIE_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { accorderDelai, modifierEcheance } from "../services/devoirs/echeances.js";
 import { derniersPoints, modifierPoints } from "../services/devoirs/pointsAVerifierDevoir.js";
-import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce, noterCopie } from "../services/devoirs/rendusFichier.js";
+import { autoriserCopie, autoriserEnonce, creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, lireCopie, lireEnonce } from "../services/devoirs/rendusFichier.js";
+import { noterCopie, validerCopies } from "../services/devoirs/validerCopies.js";
 
 /**
  * Routes des devoirs fichier (COU-02, lot a), montées avant la garde des quiz.
@@ -22,7 +25,8 @@ import { creerDevoirFichier, deposerCopie, deposerEnonce, detailDevoirFichier, l
  *  - PUT  /:id/copie            copie de l'étudiant
  *  - GET  /:id/copie            sa copie
  *  - GET  /:id/copies/:idUser   copie d'un étudiant (enseignant)
- *  - PUT  /:id/copies/:idUser/note   { note, commentaire? }, fichier facultatif
+ *  - PUT  /:id/copies/:idUser/note   { note, commentaire? }, fichier facultatif ; note nulle : validée sans note (COU-18)
+ *  - POST /:id/copies/valider   { etudiants: [id, …] } : valider sans note leurs copies pas encore traitées (COU-18)
  *  - PUT  /:id/echeance         { date_limite?, regle_retard?, date_fermeture? } : plus de temps pour la classe
  *  - PUT  /:id/delais/:idUser   { jusqu_au } : plus de temps pour un étudiant
  *  - GET  /points-a-verifier      ?id_cours=&id_groupe= : points de son dernier devoir dans cette classe, pour préremplir (COU-17)
@@ -37,7 +41,37 @@ const idDe = (req) => {
     return Number.isInteger(id) && id > 0 ? id : -1;
 };
 
-const lireCorps = lireDepot({ types: TYPES_FICHIER_DEVOIR, tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus" });
+const lecture = { tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus", delaiLecture: DELAIS_DEPOT };
+const lireEnonceEnvoye = lireDepot({ ...lecture, types: TYPES_FICHIER_DEVOIR });
+const lireCopieEnvoyee = lireDepot({ ...lecture, types: TYPES_COPIE_DEVOIR, messageTypeRefuse: REFUS_COPIE });
+// Même limite que la Bibliothèque : 30 dépôts par heure et par compte
+const limiteDepots = createRateLimiter({
+    windowMs: 60 * 60 * 1000,
+    max: 30,
+    keyGenerator: cleCompteOuAdresse,
+    message: "Limite de 30 dépôts par heure atteinte : réessayez plus tard.",
+});
+
+/**
+ * Un dépôt, dans l'ordre : la portée (404 hors de la classe), la limite de débit, une place, puis
+ * seulement la lecture du corps. Le service revérifie tout au moment d'écrire.
+ */
+const depot = (autoriser, lireCorps, route) => [
+    planification(async (req, _res, next) => {
+        await autoriser(req.user, idDe(req));
+        next();
+    }),
+    limiteDepots,
+    placesRendus.prendre,
+    lireCorps,
+    planification(placesRendus.traiter(route)),
+];
+
+// Une réponse peut porter un lien signé, valable cinq minutes : aucun cache ne la garde
+router.use(function sansCacheDevoirs(_req, res, next) {
+    res.set("Cache-Control", "private, no-store");
+    next();
+});
 
 const fichierDe = (req) => ({ contenu: Buffer.isBuffer(req.body) ? req.body : null, type: req.get("Content-Type"), nom: req.query.nom });
 
@@ -56,7 +90,7 @@ router.get("/:id/fichier", garde, planification(async (req, res) => {
     res.json(await detailDevoirFichier(req.user, idDe(req)));
 }));
 
-router.put("/:id/enonce", garde, lireCorps, planification(async (req, res) => {
+router.put("/:id/enonce", garde, ...depot(autoriserEnonce, lireEnonceEnvoye, async (req, res) => {
     res.json(await deposerEnonce(req.user, idDe(req), fichierDe(req)));
 }));
 
@@ -64,8 +98,8 @@ router.get("/:id/enonce", garde, planification(async (req, res) => {
     res.json(await lireEnonce(req.user, idDe(req)));
 }));
 
-router.put("/:id/copie", garde, lireCorps, planification(async (req, res) => {
-    res.json(await deposerCopie(req.user, idDe(req), fichierDe(req)));
+router.put("/:id/copie", garde, ...depot(autoriserCopie, lireCopieEnvoyee, async (req, res) => {
+    res.json(await deposerCopie(req.user, idDe(req), fichierDe(req), { attenteMs: req.placeDepot.attenteMs }));
 }));
 
 router.get("/:id/copie", garde, planification(async (req, res) => {
@@ -78,6 +112,10 @@ router.get("/:id/copies/:idUser", garde, planification(async (req, res) => {
 
 router.put("/:id/copies/:idUser/note", garde, planification(async (req, res) => {
     res.json(await noterCopie(req.user, idDe(req), req.params.idUser, req.body ?? {}));
+}));
+
+router.post("/:id/copies/valider", garde, planification(async (req, res) => {
+    res.json(await validerCopies(req.user, idDe(req), req.body));
 }));
 
 router.put("/:id/echeance", exigerDroit("devoirs.ecrire"), garde, planification(async (req, res) => {

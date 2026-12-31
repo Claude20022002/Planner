@@ -124,9 +124,9 @@ describe("Dépôt natif", () => {
     });
 
     test("deux premiers dépôts simultanés dans une classe vide ne créent qu'une section « Général »", async () => {
-        const autre = await loginAs(classe.profTd2);
+        const [autre, admin] = [await loginAs(classe.profTd2), await loginAs(classe.admin)];
         const base = `/api/classes/${classe.fixture.cours.id_cours}/${classe.td2.id_groupe}`;
-        const [a, b] = await Promise.all([deposer(autre, `${base}/fichiers`, { titre: "A" }), deposer(autre, `${base}/fichiers`, { titre: "B" })]);
+        const [a, b] = await Promise.all([deposer(autre, `${base}/fichiers`, { titre: "A" }), deposer(admin, `${base}/fichiers`, { titre: "B" })]);
         expect([a.status, b.status]).toEqual([201, 201]);
         expect(await SectionCours.count({ where: { id_groupe: classe.td2.id_groupe } })).toBe(1);
         expect(a.body.id_section).toBe(b.body.id_section);
@@ -134,11 +134,11 @@ describe("Dépôt natif", () => {
 });
 
 /** Dépôt dont le corps reste à moitié envoyé : la place est prise, la lecture attend la suite. */
-const depotSuspendu = () => {
+const depotSuspendu = (client = prof) => {
     const frontiere = "borne-question-8-7d1f0c9a";
     const tete = `--${frontiere}\r\nContent-Disposition: form-data; name="title"\r\n\r\nSuspendu\r\n--${frontiere}\r\nContent-Disposition: form-data; name="file"; filename="s.pdf"\r\nContent-Type: application/pdf\r\n\r\n`;
     const corps = Buffer.concat([Buffer.from(tete), PDF, Buffer.from(`\r\n--${frontiere}--\r\n`)]);
-    const entetes = { Cookie: `${prof.accessCookie}; csrf_token=${prof.csrf}`, "X-CSRF-Token": prof.csrf, "Content-Type": `multipart/form-data; boundary=${frontiere}`, "Content-Length": String(corps.length) };
+    const entetes = { Cookie: `${client.accessCookie}; csrf_token=${client.csrf}`, "X-CSRF-Token": client.csrf, "Content-Type": `multipart/form-data; boundary=${frontiere}`, "Content-Length": String(corps.length) };
     const requete = requeteBrute(`${classe.base}/fichiers`, entetes, corps.subarray(0, 100));
     return { ...requete, finir: () => requete.finir(corps.subarray(100)) };
 };
@@ -167,11 +167,13 @@ describe("Borne des dépôts natifs en cours (question 8)", () => {
         await attendrePlaces(0);
     });
     test("un troisième dépôt pendant deux lectures reçoit 429 sans rien écrire ; coupure et succès rendent la place", async () => {
-        const [a, b] = [depotSuspendu(), depotSuspendu()];
+        const [admin, tiers] = [await loginAs(classe.admin), await loginAs(classe.profTd2)];
+        const baseTiers = `/api/classes/${classe.fixture.cours.id_cours}/${classe.td2.id_groupe}`;
+        const [a, b] = [depotSuspendu(), depotSuspendu(admin)];
         await attendrePlaces(2);
         const avant = await compter();
         mode.releverAppels();
-        const troisieme = await deposer(prof, `${classe.base}/fichiers`);
+        const troisieme = await deposer(tiers, `${baseTiers}/fichiers`);
         expect(troisieme.status).toBe(429);
         expect(troisieme.body).toMatchObject({ message: "Trop de dépôts en cours sur le serveur : réessayez dans une minute.", code: "DEPOTS_EN_COURS" });
         expect(troisieme.headers["retry-after"]).toBeUndefined();
@@ -197,12 +199,27 @@ describe("Borne des dépôts natifs en cours (question 8)", () => {
         expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(500);
         espion.mockRestore();
         await attendrePlaces(0);
-        const [x, y] = await Promise.all([deposer(prof, `${classe.base}/fichiers`), deposer(prof, `${classe.base}/fichiers`)]);
+        const admin = await loginAs(classe.admin);
+        const [x, y] = await Promise.all([deposer(prof, `${classe.base}/fichiers`), deposer(admin, `${classe.base}/fichiers`)]);
         expect([x.status, y.status]).toEqual([201, 201]);
     });
 
+    test("un compte n'a qu'un dépôt à la fois : son second est refusé, une autre personne dépose", async () => {
+        const admin = await loginAs(classe.admin);
+        const lent = depotSuspendu();
+        await attendrePlaces(1);
+        const second = await deposer(prof, `${classe.base}/fichiers`);
+        expect(second.status).toBe(429);
+        expect(second.body.code).toBe("DEPOT_DEJA_EN_COURS");
+        expect((await deposer(admin, `${classe.base}/fichiers`)).status).toBe(201);
+        lent.couper();
+        await attendrePlaces(0);
+        expect((await deposer(prof, `${classe.base}/fichiers`)).status).toBe(201);
+        await attendrePlaces(0);
+    });
+
     test("chemin historique : aucune place prise, jamais ce 429", async () => {
-        const [a, b] = [depotSuspendu(), depotSuspendu()];
+        const [a, b] = [depotSuspendu(), depotSuspendu(await loginAs(classe.admin))];
         await attendrePlaces(2);
         MODE_STUDYLIB.installer();
         try {

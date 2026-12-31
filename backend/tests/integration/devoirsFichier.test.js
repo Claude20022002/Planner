@@ -1,7 +1,10 @@
 // Dépôt de fichiers de devoirs et garde de la migration associée.
-import { verifierRefusDepot } from "../helpers/fichiers.js";
+import { creerCatalogueOle, verifierRefusDepot } from "../helpers/fichiers.js";
+import http from "node:http";
+import app from "../../app.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
+import { placesRendus } from "../../utils/placesDepot.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import sequelize from "../../config/db.js";
@@ -28,6 +31,26 @@ let drapeauAvant;
 
 const deposer = (client, url, contenu, type = "application/pdf", nom = "dossier-2099.pdf") =>
     client.agent.put(`${url}?nom=${encodeURIComponent(nom)}`).set("X-CSRF-Token", client.csrf).set("Content-Type", type).send(contenu);
+
+/** Annonce plus de 20 Mo sans les envoyer : le statut n'arrive que si la route répond avant de lire. */
+const annoncer = (client, url) => new Promise((resolve, reject) => {
+    const serveur = app.listen(0, "127.0.0.1", () => {
+        const { port } = serveur.address();
+        const cookie = client.agent.jar.getCookies({ domain: "127.0.0.1", path: "/api", secure: false, script: false }).toValueString();
+        const demande = http.request({
+            port, host: "127.0.0.1", method: "PUT", path: `${url}?nom=gros.pdf`, timeout: 5000,
+            headers: { Cookie: cookie, "X-CSRF-Token": client.csrf, "Content-Type": "application/pdf", "Content-Length": 20 * 1024 * 1024 + 1 },
+        });
+        const finir = (suite, valeur) => {
+            demande.destroy();
+            serveur.close(() => suite(valeur));
+        };
+        demande.on("response", (reponse) => finir(resolve, reponse.statusCode));
+        demande.on("timeout", () => finir(reject, new Error("La route attend le corps annoncé")));
+        demande.on("error", () => {});
+        demande.write(PDF);
+    });
+});
 
 beforeAll(async () => {
     drapeauAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
@@ -150,6 +173,39 @@ describe("devoir fichier", () => {
         const pourLeProf = await (await loginAs(enseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`);
         expect(pourLeProf.status).toBe(200);
         expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`)).status).toBe(404);
+    });
+
+    test("un ancien .doc reste un énoncé possible, mais plus une copie : le refus dit quoi envoyer", async () => {
+        const prof = await loginAs(enseignant);
+        const base = `/api/devoirs/${(await prof.send("post", "/api/devoirs", corps())).body.devoir.id}`;
+        const eleve = await loginAs(etudiant);
+        const ancien = [creerCatalogueOle("doc"), "application/msword", "ancien.doc"];
+        expect((await deposer(prof, `${base}/enonce`, ...ancien)).status).toBe(200);
+        expect(await deposer(eleve, `${base}/copie`, ...ancien)).toMatchObject({ status: 400, body: { message: expect.stringContaining(".docx") } });
+        expect((await eleve.get(`${base}/copie`)).status).toBe(404);
+    });
+
+    test("la portée se juge avant la lecture : un hors classe reçoit 404 même pour un type refusé ou un corps trop gros", async () => {
+        const cree = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
+        const base = `/api/devoirs/${cree.body.devoir.id}`;
+        const [hors, autre] = [await loginAs(etranger), await loginAs(autreEnseignant)];
+        // Un corps lu ou un type jugé d'abord aurait répondu 400 ou 413, ou attendu les 20 Mo annoncés
+        expect((await deposer(hors, `${base}/copie`, PDF, "application/x-msdownload")).status).toBe(404);
+        expect(await annoncer(hors, `${base}/copie`)).toBe(404);
+        expect(await annoncer(autre, `${base}/enonce`)).toBe(404);
+        expect((await deposer(hors, "/api/devoirs/abc/copie", PDF)).status).toBe(404);
+        expect(placesRendus.enCours()).toBe(0);
+    });
+
+    test("trente dépôts par heure et par compte ; un lien signé n'est jamais gardé par un cache", async () => {
+        const cree = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
+        const base = `/api/devoirs/${cree.body.devoir.id}`;
+        const client = await loginAs(etudiant);
+        for (let i = 0; i < 30; i += 1) expect((await deposer(client, `${base}/copie`, PDF)).status).toBe(200);
+        expect((await client.get(`${base}/copie`)).headers["cache-control"]).toBe("private, no-store");
+        expect((await deposer(client, `${base}/copie`, PDF)).status).toBe(429);
+        expect((await deposer(await loginAs(camarade), `${base}/copie`, PDF)).status).toBe(200);
+        expect(placesRendus.enCours()).toBe(0);
     });
 
     test("remplacer tant que ce n'est pas noté ; après la note, 409", async () => {

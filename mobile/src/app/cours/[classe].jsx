@@ -82,7 +82,7 @@ export default function PageDuCours() {
             {onglet === 'flux'
               ? <OngletFlux {...commun} cours={cours} prochaine={prochaineDuCours(cours, donnees?.seances)} enseignants={enseignants} sondages={sondages} onRechargerSondages={rechargerSondages} />
               : <OngletTravaux {...commun} />}
-            {donnees && !donnees.partiel && !publie ? <Message>{tx.espace.vide}</Message> : null}
+            {onglet === 'flux' && donnees && !donnees.partiel && !publie ? <Message>{tx.espace.vide}</Message> : null}
           </>
         ) : null}
       </ScrollView>

@@ -15,6 +15,11 @@ export const devoirsFichierAPI = {
   lienCopie: (id, idUser) => request(`/devoirs/${encodeURIComponent(id)}/copies/${encodeURIComponent(idUser)}`),
   maCopie: (id) => request(`/devoirs/${encodeURIComponent(id)}/copie`),
   noter: (id, idUser, donnees) => request(`/devoirs/${encodeURIComponent(id)}/copies/${encodeURIComponent(idUser)}/note`, { method: 'PUT', body: donnees }),
+  validerCopies: (id, etudiants) => request(`/devoirs/${encodeURIComponent(id)}/copies/valider`, { method: 'POST', body: { etudiants } }),
+  /** Points du dernier devoir de cet enseignant dans cette classe, pour préremplir (COU-17). */
+  derniersPoints: (idCours, idGroupe) => request(`/devoirs/points-a-verifier?${new URLSearchParams({ id_cours: idCours, ...(idGroupe && { id_groupe: idGroupe }) })}`),
+  /** Corrige ou retire des points d'un devoir publié : la liste remplace l'ancienne, vide elle les retire tous. */
+  changerPoints: (id, points) => request(`/devoirs/${encodeURIComponent(id)}/points-a-verifier`, { method: 'PUT', body: { points_a_verifier: points.length ? points : null } }),
 };
 
 const echecDe = (xhr) => {

@@ -35,7 +35,6 @@ const CONNEXION_DEJA_IMPORTEE = [
     "services/mfa.js",
     "services/planning/enseignements.js",
     "services/planning/examens.js",
-    "services/planning/imprevus.js",
     "services/planning/reservations.js",
     "services/planning/seances.js",
     "services/quiz/parties.js",

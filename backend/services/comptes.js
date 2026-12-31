@@ -6,6 +6,9 @@ import { hashPassword, verifierMotDePasse } from "../utils/passwordHelper.js";
 import { pick } from "../utils/validationHelper.js";
 import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
+import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
+import { groupeDemande } from "./etudiants/groupe.js";
 import { IDENTIFIANT_MAX, SAISIE_MAX, identifiantPropre } from "../../shared/identifiant.js";
 
 /**
@@ -108,7 +111,7 @@ export const envoyerInvitation = async (user, lien, { duree } = {}) => {
         const resultat = await sendEmail(courrielInvitation(user, lien, duree));
         return resultat?.success !== false;
     } catch (error) {
-        console.error(`Invitation non envoyée à ${user.email} :`, error.message);
+        console.error(`Invitation non envoyée au compte ${Number(user.id_user)} : ${resumeErreur(error)}`);
         return false;
     }
 };
@@ -139,7 +142,7 @@ export const creerProfil = async (user, profil = {}, transaction) => {
             },
             { transaction }
         );
-        if (profil.id_groupe) await Appartenir.create({ id_user_etudiant: user.id_user, id_groupe: Number(profil.id_groupe) }, { transaction });
+        if (profil.id_groupe) await Appartenir.create({ id_user_etudiant: user.id_user, id_groupe: profil.id_groupe }, { transaction });
     }
 };
 
@@ -185,6 +188,10 @@ export const creerCompte = async (donnees = {}) => {
         }
     }
 
+    const profil = donnees.profil ?? donnees;
+    const groupe = donnees.role === "etudiant" ? await groupeDemande(profil.id_groupe) : { id: null };
+    if (groupe.refus) return { refus: { statut: 400, corps: { message: groupe.refus, error: groupe.refus, code: "GROUPE_INCONNU" } } };
+
     // Compte et fiche (enseignant, étudiant) dans la même transaction : jamais de compte sans fiche
     const { user, lien } = await enTransaction(async (transaction) => {
         const compte = await Users.create(
@@ -197,7 +204,7 @@ export const creerCompte = async (donnees = {}) => {
             },
             { transaction }
         );
-        await creerProfil(compte, donnees.profil ?? donnees, transaction);
+        await creerProfil(compte, { ...profil, id_groupe: groupe.id }, transaction);
         return { user: compte, lien: motDePasse ? null : await creerLienInvitation(compte, transaction) };
     });
     const envoyee = lien ? await envoyerInvitation(user, lien) : false;
@@ -210,9 +217,9 @@ export const creerCompte = async (donnees = {}) => {
  */
 export const importerComptes = async (users) => {
     const results = { success: [], errors: [] };
-    for (const ligne of users) {
-        if (ligne === null || typeof ligne !== "object" || Array.isArray(ligne)) {
-            results.errors.push({ identifiant: "N/A", error: "Ligne d'import invalide" });
+    for (const [index, ligne] of users.entries()) {
+        if (!formeLigneImportPersonne(ligne, "compte")) {
+            results.errors.push({ identifiant: libelleCelluleImport(ligne?.identifiant ?? ligne?.email), error: "Ligne d'import invalide" });
             continue;
         }
         const identifiant = cleAEnregistrer(ligne.identifiant ?? ligne.email);
@@ -231,8 +238,8 @@ export const importerComptes = async (users) => {
             delete userResponse.password_hash;
             results.success.push(userResponse);
         } catch (error) {
-            console.error(`Erreur lors de la création de l'utilisateur ${identifiant}:`, error);
-            results.errors.push({ identifiant: identifiant || "N/A", error: error.message || "Erreur lors de la création" });
+            console.error(`Import de comptes, ligne ${index + 1} non créée : ${resumeErreur(error)}`);
+            results.errors.push({ identifiant: identifiant || "N/A", error: "Erreur lors de la création" });
         }
     }
     return results;

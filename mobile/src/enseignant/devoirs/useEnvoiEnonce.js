@@ -1,6 +1,7 @@
-// Rôle : choisir l'énoncé d'un devoir et l'envoyer avec sa progression ; « Arrêter » paraît après 10 s, comme le dépôt des supports (RI-35). Commun au formulaire et à la fiche du devoir.
-import { useCallback, useEffect, useRef, useState } from 'react';
+// Rôle : choisir l'énoncé d'un devoir et l'envoyer avec sa progression ; « Arrêter » paraît après 10 s, comme le dépôt des supports (RI-35) ; quitter l'écran laisse l'envoi finir. Commun au formulaire et à la fiche du devoir.
+import { useCallback, useRef, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
+import { surFinDeSession } from '../../api/finSession';
 import { effacerCopie, useGardeCopie } from '../../fichiers/copies';
 import { joindreEnonce } from './api';
 
@@ -29,6 +30,7 @@ const choisirEnonce = async () => {
 /**
  * `choisir()` rend le fichier choisi ou null ; sa copie part une fois remplacée ou envoyée, ou quand cet écran se ferme.
  * `envoyer(id, fichier)` rend la réponse du serveur ou lève l'erreur ; `pourcent` est null hors envoi.
+ * Seuls « Arrêter » et la fin de la session l'arrêtent : fermer l'écran le laisse finir.
  * `pendant(action)` entoure un envoi qui commence avant le fichier (créer le devoir) : la copie attend sa fin.
  */
 export default function useEnvoiEnonce() {
@@ -36,7 +38,6 @@ export default function useEnvoiEnonce() {
   const [peutArreter, setPeutArreter] = useState(false);
   const controle = useRef(null);
   const { garder, pendant } = useGardeCopie();
-  useEffect(() => () => controle.current?.abort(), []);
 
   const choisir = useCallback(async () => {
     const fichier = await choisirEnonce();
@@ -47,6 +48,7 @@ export default function useEnvoiEnonce() {
   const envoyer = useCallback((id, fichier) => pendant(async () => {
     const abort = new AbortController();
     controle.current = abort;
+    const nePlusSuivre = surFinDeSession(() => abort.abort());
     setPeutArreter(false);
     const minuteur = setTimeout(() => setPeutArreter(true), DELAI_ARRETER_MS);
     try {
@@ -54,6 +56,7 @@ export default function useEnvoiEnonce() {
       effacerCopie(fichier.uri);
       return reponse;
     } finally {
+      nePlusSuivre();
       clearTimeout(minuteur);
       controle.current = null;
       setPourcent(null);

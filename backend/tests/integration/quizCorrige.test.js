@@ -206,3 +206,14 @@ describe("La fermeture vaut pour toutes les copies", () => {
         expect((await SessionQuiz.findByPk(session.id_session)).statut).toBe("ouverte");
     });
 });
+
+test("mes copies : la dernière d'abord, même quand deux copies datent de la même seconde", async () => {
+    const quiz = await creerQuiz(p);
+    const copies = [];
+    for (let i = 0; i < 2; i += 1) copies.push(await copieNeuve(e2, await donner(p, quiz)));
+    // createdAt n'est pas modifiable par le modèle : la requête directe donne la même seconde aux deux
+    await TentativeQuiz.sequelize.query("UPDATE TentativesQuiz SET createdAt = '2026-12-01 10:00:00' WHERE id_tentative IN (?)", { replacements: [copies.map((c) => c.id_tentative)] });
+    const liste = (await e2.get("/api/passations/mes-tentatives")).body.map((c) => c.id_tentative);
+    const rangs = copies.map((c) => liste.indexOf(c.id_tentative));
+    expect(rangs[0]).toBe(rangs[1] + 1);
+});

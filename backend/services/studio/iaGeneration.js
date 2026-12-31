@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import { enTransaction } from "../../models/acces.js";
 import { Questionnaire, QuestionQuiz, UsageIaQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { journaliser } from "../journalSecurite.js";
@@ -11,6 +12,7 @@ import { genererImage, genererVoix, mediaDisponible, transcrire } from "./iaFour
 import { creerQuestionnaire, exigerEnseignant, insererQuestions, questionnaireDe, vueQuestion } from "./questionnaires.js";
 import { refuserHorsQuizNote } from "./natureQuestionnaire.js";
 import { detailMedia, enregistrerMedia, mediaDe } from "./medias.js";
+import { verrouillerCompte } from "../verrouCompte.js";
 import { avantNettoyage, sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
@@ -34,10 +36,27 @@ const enTache = (promesse) => {
     enCours.add(tache);
 };
 
-const utilisees = (user, nature) => UsageIaQuiz.count({ where: { id_user: user.id_user, nature, statut: { [Op.ne]: "erreur" }, createdAt: { [Op.gte]: new Date(Date.now() - 24 * 3600 * 1000) } } });
+const utilisees = (user, nature, transaction) => UsageIaQuiz.count({ transaction, where: { id_user: user.id_user, nature, statut: { [Op.ne]: "erreur" }, createdAt: { [Op.gte]: new Date(Date.now() - 24 * 3600 * 1000) } } });
 
-const verifierQuota = async (user, nature) => {
-    if ((await utilisees(user, nature)) >= quota(nature)) throw new ErreurMetier(`Limite de ${quota(nature)} par 24 heures atteinte pour cette fonction d'IA : réessayez plus tard`, 429);
+const verifierQuota = async (user, nature, transaction) => {
+    if ((await utilisees(user, nature, transaction)) >= quota(nature)) throw new ErreurMetier(`Limite de ${quota(nature)} par 24 heures atteinte pour cette fonction d'IA : réessayez plus tard`, 429);
+};
+
+/**
+ * Compte puis inscrit l'appel sous le verrou du compte : des demandes envoyées ensemble passent l'une
+ * après l'autre, et le quota tient. À appeler juste avant le fournisseur ; `avant` ajoute un contrôle.
+ */
+const ouvrirUsage = (user, nature, champs = {}, avant = async () => {}) =>
+    enTransaction(async (transaction) => {
+        await verrouillerCompte(user, transaction);
+        await verifierQuota(user, nature, transaction);
+        await avant(transaction);
+        return UsageIaQuiz.create({ id_user: user.id_user, nature, ...champs }, { transaction });
+    });
+
+const refuserSiEnCours = async (user, transaction) => {
+    const enCoursUser = await Questionnaire.findOne({ transaction, where: { id_user: user.id_user, generation_statut: "en_cours", updatedAt: { [Op.gte]: new Date(Date.now() - GENERATION_MAX_MS) } } });
+    if (enCoursUser) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
 };
 
 /** Ce que l'écran peut proposer : fonctions configurées et appels restants sur 24 heures. */
@@ -109,8 +128,7 @@ export const transcrireMedia = async (user, idMedia, { langue } = {}, contexte =
     const media = await mediaDe(user, idMedia, { contenu: true });
     if (media.type === "image") throw new ErreurMetier("Seuls un audio ou une vidéo se transcrivent", 400);
     if (!mediaDisponible("transcription")) throw new ErreurMetier("La transcription n'est pas configurée sur ce serveur", 503);
-    await verifierQuota(user, "transcription");
-    const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "transcription", reglages: { id_media: media.id_media } });
+    const usage = await ouvrirUsage(user, "transcription", { reglages: { id_media: media.id_media } });
     try {
         const t = await transcrire({ contenu: media.contenu, type: media.type_mime, nom: media.nom, langue: LANGUES[langue] ? langue : undefined });
         if (!t.texte) throw new ErreurMetier("Aucune parole reconnue dans ce média", 422);
@@ -178,15 +196,26 @@ export const lancerGenerationStudio = async (user, { id_questionnaire, titre, et
         throw new ErreurMetier(erreur.message, 400);
     }
     await verifierQuota(user, "quiz");
-    const enCoursUser = await Questionnaire.findOne({ where: { id_user: user.id_user, generation_statut: "en_cours", updatedAt: { [Op.gte]: new Date(Date.now() - GENERATION_MAX_MS) } } });
-    if (enCoursUser) throw new ErreurMetier("Une génération est déjà en cours : attendez qu'elle se termine", 409);
+    await refuserSiEnCours(user);
     const preparee = await preparerSource(user, { fichier, plage, id_media, sujet, ecoute: ecoute === true || ecoute === "1" || ecoute === "true" });
     const quiz = id_questionnaire
         ? await questionnaireDe(user, id_questionnaire)
         : await questionnaireDe(user, (await creerQuestionnaire(user, { titre: titre || sujet || preparee.nom?.replace(/\.[a-z0-9]{1,5}$/i, "") || preparee.media?.nom || "Quiz généré", etiquettes })).id_questionnaire);
     await refuserHorsQuizNote(quiz, "L'IA ne génère pas un questionnaire");
-    const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "quiz", id_questionnaire: quiz.id_questionnaire, reglages: { ...reglages, source: preparee.source, sujet: sujet ?? null, id_media: preparee.media?.id_media ?? null }, contexte: preparee.support ?? null });
-    await quiz.update({ generation_statut: "en_cours", generation_erreur: null, id_usage_ia: usage.id_usage });
+    let usage;
+    try {
+        const champs = { id_questionnaire: quiz.id_questionnaire, reglages: { ...reglages, source: preparee.source, sujet: sujet ?? null, id_media: preparee.media?.id_media ?? null }, contexte: preparee.support ?? null };
+        // Le questionnaire passe « en cours » sous le même verrou : la demande suivante le voit
+        usage = await ouvrirUsage(user, "quiz", champs, async (transaction) => {
+            await refuserSiEnCours(user, transaction);
+            await quiz.update({ generation_statut: "en_cours", generation_erreur: null }, { transaction });
+        });
+        await quiz.update({ id_usage_ia: usage.id_usage });
+    } catch (erreur) {
+        // Refusée au dernier moment : le questionnaire créé pour elle ne reste pas vide dans la liste
+        if (!id_questionnaire) await quiz.destroy();
+        throw erreur;
+    }
     enTache(executer(user, quiz, usage, preparee, reglages, contexte));
     return { id_questionnaire: quiz.id_questionnaire, generation: { statut: "en_cours" } };
 };
@@ -205,7 +234,7 @@ export const regenererQuestion = async (user, idQuestion, contexte = null) => {
     const source = r.source === "fichier" && origine?.contexte ? "fichier" : r.source === "media" && origine?.contexte ? "media" : "sujet";
     const sujet = r.sujet || (source === "sujet" ? `${quiz.titre}${quiz.etiquettes?.length ? ` (${quiz.etiquettes.join(", ")})` : ""}` : null);
     const type = TYPES[question.type]?.ia ? question.type : "choix_unique";
-    const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "question", id_questionnaire: quiz.id_questionnaire });
+    const usage = await ouvrirUsage(user, "question", { id_questionnaire: quiz.id_questionnaire });
     try {
         const autres = (await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, attributes: ["enonce"] })).map((q) => q.enonce);
         const reponse = await genererJson({
@@ -232,8 +261,7 @@ export const creerVoix = async (user, { texte, voix, nom } = {}, contexte = null
     const propre = sansBalises(texte).trim();
     if (propre.length < 2 || propre.length > SCRIPT_MAX) throw new ErreurMetier(`Texte à lire : de 2 à ${SCRIPT_MAX} caractères`, 400);
     if (!mediaDisponible("voix")) throw new ErreurMetier("La voix de synthèse n'est pas configurée sur ce serveur", 503);
-    await verifierQuota(user, "voix");
-    const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "voix", reglages: { caracteres: propre.length } });
+    const usage = await ouvrirUsage(user, "voix", { reglages: { caracteres: propre.length } });
     try {
         const audio = await genererVoix({ texte: propre, voix: /^[a-z]{2,20}$/i.test(voix ?? "") ? voix : undefined });
         const media = await enregistrerMedia(user, { contenu: audio.contenu, type: audio.type, nom: nom || "voix.mp3", description: propre.slice(0, 200), transcription: { texte: propre, segments: [] } }, { origine: "ia_voix" });
@@ -260,7 +288,7 @@ export const illustrerQuestion = async (user, idQuestion, { consigne } = {}, con
     await verifierQuota(user, "image");
     const demande = sansBalises(avantNettoyage(consigne, 600)).trim().slice(0, 600);
     const prompt = `Illustration pédagogique claire et sobre, style schéma ou photo réaliste, sans aucun texte ni lettre ni chiffre, pour accompagner cette question d'examen : « ${question.enonce.slice(0, 500)} ».${demande ? ` Précision de l'enseignant : ${demande}` : ""} Ne montre pas la réponse.`;
-    const usage = await UsageIaQuiz.create({ id_user: user.id_user, nature: "image", id_questionnaire: question.id_questionnaire });
+    const usage = await ouvrirUsage(user, "image", { id_questionnaire: question.id_questionnaire });
     try {
         const image = await genererImage({ prompt });
         const media = await enregistrerMedia(user, { contenu: image.contenu, type: image.type, nom: `illustration-${question.id_question}.png`, description: demande || `Illustration : ${question.enonce.slice(0, 180)}` }, { origine: "ia_image" });

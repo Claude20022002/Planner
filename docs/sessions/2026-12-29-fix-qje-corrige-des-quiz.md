@@ -50,6 +50,12 @@ Réunis dans la branche : `main` à `c29a33e22`, puis QJE-19 lot 2, étape 1 à 
 
 La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'envoi après un refus sont testés, mais n'ont pas été vus à l'écran.
 
+### Le 31 décembre, réuni avec `main` à `9c7bffb46`
+
+- Deux conflits, dans `server.js` et `anonymisation.js` : les lignes des deux côtés sont gardées.
+- Serveur sans base : 3 061 réussis. Site : 683 réussis.
+- Avec base, 28 fichiers : tout est vert après deux corrections. « Mes copies » pouvait changer d'ordre pour deux copies de la même seconde ; le tri départage maintenant par numéro, avec un test. Le test de l'épreuve complète envoyait les anciens repères d'une remise en ordre ; il lit ceux de la copie et vérifie que les anciens sont refusés.
+
 ## Vu, non corrigé
 
 - Au temps zéro, le site relit la copie après 1,5 s ; le serveur ne la rend qu'après sa marge de 30 s. L'écran peut rester à 0 pendant ce temps. Existait avant.
