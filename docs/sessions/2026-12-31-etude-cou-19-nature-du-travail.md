@@ -36,11 +36,11 @@ Les quatre du plan, § 3.
 
 ## État laissé
 
-- État, pour `suivi.md` : COU-19 → plan à valider ; migration 0140 à réserver après la validation
+- État, pour `suivi.md` : COU-19 → plan validé par le chef le 31 déc. ; migration 0140 à réserver, puis le serveur
 
 ## Reste à faire, dans l'ordre
 
-1. Validation du chef.
+1. Validation du chef : faite le 31 déc. Réserver la migration 0140 dans `suivi.md`, sur une branche de coordination.
 2. Réserver la migration, puis coder le serveur.
 
 ## Prompt de reprise
@@ -48,5 +48,5 @@ Les quatre du plan, § 3.
 ```text
 Tu reprends COU-19 (formats d'une copie selon la nature du travail), dans ..\travaux-planner\cou-19-nature.
 Lis AGENTS.md, docs/plan/README.md, docs/plan/suivi.md, le plan et cette fiche.
-Aucun code avant la validation du chef.
+Le plan est validé (31 déc.). Aucune migration écrite avant la réservation du numéro 0140.
 ```

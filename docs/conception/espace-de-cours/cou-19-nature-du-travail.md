@@ -6,7 +6,7 @@
 | Branches | `etude/cou-19-nature-du-travail` (ce plan) ; `feat/cou-19-serveur`, `feat/cou-19-telephone`, `feat/cou-19-site` ensuite |
 | Rédigé par | coordination de Cursor (Claude), le 31 décembre 2026 |
 | Taille, migration | S ; **une migration**, une colonne facultative (0140 proposée, pas encore réservée) |
-| **Validé** | en attente du chef |
+| **Validé** | chef, 31 déc. 2026 : « oui je valide » |
 
 ## 1. Objet et critère de « terminé »
 
