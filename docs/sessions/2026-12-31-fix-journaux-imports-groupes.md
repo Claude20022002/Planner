@@ -35,17 +35,16 @@ Correctif, plan court.
 ## Vérifié
 
 - Serveur sans base : suite complète verte (2 683 tests), puis 203 tests ciblés verts après les dernières retouches ; ESLint sans erreur.
-- Reste : les tests avec une base (`routes.etudiants`, `imports`, `users`, `auth`, `identifiant`, `mob11AccesMobile`).
+- Avec une base MySQL jetable : 158 tests verts sur 159 au premier passage. L'échec était un vrai défaut : le contrôle des champs d'un étudiant visait une liste vide et ne s'exécutait pas. Corrigé (`daac95ed1`), le fichier `routes.etudiants` passe, 23 sur 23.
 
 ## État laissé
 
-- État, pour `suivi.md` : QUA-19, lot 12 → codé, tests avec base à passer
+- État, pour `suivi.md` : QUA-19, lot 12 → codé, testé, relecture à faire
 
 ## Reste à faire, dans l'ordre
 
-1. Tests avec une base.
-2. Relecture.
-3. Envoi dans la fenêtre choisie par le chef.
+1. Relecture.
+2. Envoi dans la fenêtre choisie par le chef.
 
 ## Prompt de reprise
 
