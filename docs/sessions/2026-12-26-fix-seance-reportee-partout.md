@@ -64,7 +64,13 @@ Entièrement verte : trois lots d'intégration, mobile, vitrine et parcours comp
 - Tests ciblés, verts : site (`seanceReportee` deux fichiers, `studioPlanification`) 8, serveur (`edtFichier`) 7, téléphone (`bandeau-changements`) 17, vitrine (`presentation-emploi`) 2. L'empreinte des vidéos n'a pas à changer.
 - ESLint : 0 erreur ; 16 avertissements dans `frontend/src`, 17 dans `backend`. `verifier-neutre.mjs` sans erreur.
 - Les tests avec base (MySQL) n'ont pas tourné sur le poste : la CI les lance.
-- **Écrans pas encore regardés.** La vue est prête, avec l'API simulée et des données fictives : `travaux-planner\hors-depot\vue-711-reportee\vue.mjs`.
+- **Écrans regardés le 31 décembre** par la coordination, avec l'API simulée et des données fictives (`travaux-planner\hors-depot\vue-711-reportee\vue.mjs`) : tableau du jour, semaine, fiche et « Mes séances », en clair et en sombre. Aucun défaut.
+
+## Skills appliqués
+
+- `unslop` : phrases courtes, un seul mot pour une séance retirée (« Reportée ») sur le site, dans les avis, les courriels et l'agenda.
+- `impeccable` : le gris sans barre ni rouge se lit en clair et en sombre ; la fiche dit la suite (« Sa nouvelle date vous sera communiquée »).
+- `modern-web-guidance` : aucune technique nouvelle, seuls des textes et des couleurs du thème changent.
 
 ## Trouvé hors du périmètre
 
@@ -72,15 +78,14 @@ Des textes du téléphone, plus anciens que ce correctif, parlent encore d'un co
 
 ## État laissé
 
-- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, #711 en brouillon, CI verte à `649388471`, écrans à regarder avant la fusion.
+- État, pour `suivi.md` (le coordinateur le reporte) : correctif « Reportée » (site et serveur) → codé, #711 en brouillon, écrans regardés, prêt à fusionner quand la CI est verte.
 - `node_modules` sont trois **jonctions** : `frontend` et `backend` vers `adm-01d-navigation`, `mobile` vers `mob-03-image-lancement-court` (`package-lock.json` identiques). Les retirer une à une, le lien seul (`cmd /c rmdir "frontend\node_modules"`, puis `backend`, puis `mobile`), avant `git worktree remove`.
 - Les notifications déjà envoyées gardent « Séance annulée » : seules les nouvelles changent.
 
 ## Reste à faire, dans l'ordre
 
-1. Au signal de la coordination (poste libre) : regarder le tableau du jour, la semaine, la fiche et « Mes séances », en clair et en sombre. Aucun push avant ce signal.
-2. Fusionner #711 (coordination).
-3. Après cette fusion, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
+1. Fusionner #711 (coordination).
+2. Après cette fusion, `mobile/src/semaine/lieu.js` pourra reprendre `nAPasLieu` de `shared/session.js` (doublon sans effet d'ici là).
 
 ## Commandes pour le chef de projet
 
@@ -97,7 +102,7 @@ Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/planning/seance-reportee-partout.md et cette fiche
 (docs/sessions/2026-12-26-fix-seance-reportee-partout.md).
 Fait : textes, aspect gris, tests écrits, catalogue du moteur, deux échecs du premier passage de la CI corrigés (#711).
-main (c003fa528) réunie le 28 déc., tests ciblés verts. Reste : regarder les écrans (vue simulée prête, hors-depot\vue-711-reportee) en clair et en sombre, au signal de la coordination, puis la fusion par elle.
+main (c003fa528) réunie le 28 déc., tests ciblés verts, écrans regardés le 31 déc. Reste : la fusion par la coordination.
 Questions en attente : relecture de l'arabe du studio.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
