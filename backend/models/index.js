@@ -104,6 +104,7 @@ export const SectionCours = resolveur("SectionCours");
 export const Sondage = resolveur("Sondage");
 export const SondageChoix = resolveur("SondageChoix");
 export const SondageParticipation = resolveur("SondageParticipation");
+export const SignalSeance = resolveur("SignalSeance");
 export const SupportCours = resolveur("SupportCours");
 export const LectureSupportCours = resolveur("LectureSupportCours");
 export const QuestionClasse = resolveur("QuestionClasse");

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
 import Bandeau from '../../cours/Bandeau';
+import JeSuisPerdu from '../../cours/JeSuisPerdu';
 import { lireClasse } from '../../cours/donneesCours';
 import { prochaineDuCours } from '../../cours/ficheCours';
 import OngletFlux from '../../cours/OngletFlux';
@@ -76,6 +77,7 @@ export default function PageDuCours() {
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
         {cours ? (
           <>
+            <JeSuisPerdu idCours={cours.id_cours} idGroupe={cours.classes?.[0]?.id_groupe} />
             <OngletsCours onglets={[{ cle: 'flux', libelle: tx.onglets.flux }, { cle: 'travaux', libelle: tx.onglets.travaux }]} actif={onglet} libelle={tx.onglets.libelle} onChoisir={setOnglet} />
             <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={langue} onReessayer={recharger} />
             {donnees?.partiel ? <EtatLecture etat="echec" phrase={tx.espace.partiel} libelleReessayer={tx.reessayer} onReessayer={recharger} /> : null}

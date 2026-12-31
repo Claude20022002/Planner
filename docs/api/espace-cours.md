@@ -103,3 +103,15 @@ En chemin natif, le dépôt et l'ouverture des documents de la classe restent po
 ## 5. Retrait d'un document épinglé (chemin natif)
 
 `DELETE /api/bibliotheque/documents/:uid` répond **409** tant qu'un support de cours de l'école référence ce document. L'auteur du support ou l'administration le détache d'abord par `DELETE /api/supports-cours/:id`, selon les droits de la classe.
+
+## 6. « Je suis perdu » (COU-20)
+
+| Route | Qui | Effet |
+|---|---|---|
+| `GET /api/classes/:idCours/:idGroupe/perdu` | étudiant ou enseignant de la séance | Lit l'état du cours en ce moment |
+| `PUT` même adresse | étudiant de la séance | Signale, pour 5 minutes au plus |
+| `DELETE` même adresse | étudiant de la séance | Retire son signal |
+
+**Réponse 200** : `{ "en_cours": false }` hors du cours. Pendant le cours, l'étudiant lit `{ en_cours, reste_s, signale_s }` (secondes ; `signale_s` est nul sans signal) et l'enseignant `{ en_cours, reste_s, effectif, seuil, perdus }`. `perdus` est nul sous le seuil de 3, zéro compris. Aucune réponse ne porte un nom. `Cache-Control: no-store`.
+
+**Erreurs** : 400 pour un corps ou un paramètre non vide, ou une classe illisible ; 401 ; 403 pour un autre rôle ; 404 hors de ses classes ; 409 `HORS_SEANCE` pour un signal hors du cours.

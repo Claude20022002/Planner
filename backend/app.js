@@ -66,6 +66,7 @@ import quizIaRoutes from "./routes/quizIaRoutes.js";
 import espaceCoursRoutes from "./routes/espaceCoursRoutes.js";
 import questionsClasseRoutes, { CHEMIN_QUESTIONS_CLASSE, erreurPriveeQuestions, sansCacheQuestions } from "./routes/questionsClasseRoutes.js";
 import sondageRoutes from "./routes/sondageRoutes.js";
+import signauxRoutes from "./routes/signauxRoutes.js";
 import etablissementRoutes from "./routes/etablissementRoutes.js";
 import studioQuizRoutes from "./routes/studioQuizRoutes.js";
 import passationRoutes from "./routes/passationRoutes.js";
@@ -258,6 +259,7 @@ app.use("/api/quiz-ia", quizIaRoutes);
 app.use("/api", espaceCoursRoutes);
 app.use(CHEMIN_QUESTIONS_CLASSE, questionsClasseRoutes);
 app.use("/api", sondageRoutes);
+app.use("/api", signauxRoutes);
 app.use("/api", etablissementRoutes);
 // Studio quiz : moteur de quiz natif (docs/archives/plans/studio-quiz.md)
 app.use("/api/studio-quiz", studioQuizRoutes);

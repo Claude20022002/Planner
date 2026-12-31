@@ -51,13 +51,14 @@ sequenceDiagram
     participant P as Prof
     E->>S: je suis perdu (sa classe)
     S->>S: cours en ce moment ? étudiant de cette classe ?
-    S-->>E: signalé jusqu'à 10 h 25
+    S-->>E: signalé, encore 5 minutes
     P->>S: page de la classe ouverte, toutes les 15 s
     S-->>P: 6 étudiants sur 31
 ```
 
 - **Étudiant.** Sur la page du cours, pendant la séance seulement, une ligne « Je suis perdu ». Après l'appui : « Signalé. Votre prof voit un nombre, jamais votre nom. » et l'action « C'est bon, j'ai compris ».
-- **Prof.** En haut de la page de la classe, pendant la séance seulement : « Perdus en ce moment : 6 sur 31 ». À zéro : « Personne n'est perdu ». Pas de liste, pas de son, pas de vibration, et rien au tableau.
+- **Prof.** En haut de la page de la classe, pendant la séance seulement : « Perdus en ce moment : 6 sur 31 ». De zéro à deux signaux : « Moins de 3 étudiants perdus ». Pas de liste, pas de son, pas de vibration, et rien au tableau.
+- **Précision du 31 décembre, pendant le code** : le plan validé affichait « Personne n'est perdu » à zéro. Le passage de zéro à « Moins de 3 » aurait désigné le premier qui appuie. La même phrase couvre donc zéro, un et deux, dans l'esprit de la réponse 2.
 - **La séance en cours** se lit sur le serveur, à l'heure de l'école. Une séance annulée ou reportée ne compte pas.
 
 ### 4.2 Billet de sortie
@@ -71,16 +72,16 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 | Fichier | | Rôle | Taille visée |
 |---|---|---|---|
 | `backend/migrations/0141-signaux-seance.js`, `backend/models/SignalSeance.js` | créés | la table du § 6 | 40 chacun |
-| `backend/services/cours/signaux.js` | créé | séance en cours, signaler, retirer, compter, effacer | 150 |
+| `backend/services/cours/seanceEnCours.js`, `signaux.js` | créés | séance en cours ; signaler, retirer, compter, effacer | 60 et 100 |
 | `backend/routes/signauxRoutes.js` | créé | `GET`, `PUT` et `DELETE /classes/:idCours/:idGroupe/perdu` | 40 |
 | `backend/services/taches/periodiques.js` | modifié | effacement, école par école | +10 |
-| `mobile/src/cours/JeSuisPerdu.jsx`, `mobile/src/classes/PerdusEnCours.jsx`, `mobile/src/cours/signaux.js` | créés | la ligne de l'étudiant, celle du prof, les appels | 80 chacun |
+| `mobile/src/cours/JeSuisPerdu.jsx`, `mobile/src/classes/PerdusEnCours.jsx`, `mobile/src/cours/perdus.js` | créés | la ligne de l'étudiant, celle du prof, les appels | 80 chacun |
 | les deux pages de la classe | modifiées | poser la ligne | +3 chacune |
 | site, page du cours et page de la classe | modifiées | les mêmes lignes, à l'étape 2 | 80 chacune |
 
 ## 6. Données et migration
 
-`SignauxSeance` : `id_affectation`, `jeton`, `expire_le` ; clé sur les deux premiers, effacement en cascade avec la séance. `jeton` est une empreinte de l'étudiant et de la séance, calculée avec un secret du serveur. Elle empêche de compter deux fois la même personne, et la base ne contient pas son numéro. Aucune donnée existante n'est touchée. Le retour arrière supprime la table.
+`SignauxSeance` : `id_affectation`, `jeton`, `expire_le` ; clé sur les deux premiers, effacement en cascade avec la séance. Un signal n'expire jamais après la fin du cours, et une tâche efface les signaux éteints toutes les dix minutes. `jeton` est une empreinte de l'étudiant et de la séance, calculée avec un secret du serveur. Elle empêche de compter deux fois la même personne, et la base ne contient pas son numéro. Aucune donnée existante n'est touchée. Le retour arrière supprime la table.
 
 ## 7. Sécurité et contextes
 
@@ -92,7 +93,8 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 
 - **Contrôle strict des entrées** : deux numéros entiers dans l'adresse, un corps vide ; tout champ en trop est refusé (400). Hors de la classe, 404. Hors de l'heure, 409.
 - Répéter l'appui ne compte qu'une fois. Les réponses ne portent aucun nom ni aucune liste.
-- **Limite à dire** : qui administre le serveur et connaît son secret pourrait retrouver l'auteur d'un signal tant qu'il n'est pas effacé. L'école et le prof ne le peuvent pas.
+- **Limite à dire** : qui administre le serveur et connaît son secret pourrait retrouver l'auteur d'un signal tant qu'il n'est pas effacé. L'école et le prof ne le peuvent pas. Son journal des requêtes garde aussi l'adresse réseau et l'heure d'un appel, comme pour toute page, sans le compte.
+- **Heure du téléphone** : le serveur envoie des durées, pas des heures. Un téléphone mal réglé ne change rien.
 - **Connexion lente ou coupée** : la requête pèse quelques octets. Sans réseau, l'écran dit que le signal n'est pas parti ; il n'est pas envoyé plus tard, il n'aurait plus de sens.
 - **Sans téléphone** : l'étudiant lève la main, ou utilise le site à l'étape 2.
 - Relecture de sécurité avant la fusion : droits nouveaux et table neuve.
@@ -107,7 +109,7 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 
 - Étudiant de la classe, d'un sous-groupe, d'une autre classe ; prof de la séance, co-enseignant, autre prof, administration.
 - Avant, pendant et après la séance ; séance annulée ; fuseau de l'école.
-- Deux appuis comptent pour un ; retrait ; expiration après 5 minutes ; « Moins de 3 » à 1 et 2, chiffre à 3.
+- Deux appuis comptent pour un ; retrait ; expiration après 5 minutes ; « Moins de 3 » de 0 à 2, chiffre à 3.
 - Champ en trop, numéro mal formé, corps non vide : refusés, rien d'écrit.
 - La réponse au prof ne contient ni nom, ni numéro d'étudiant, ni jeton ; la table non plus.
 - Effacement après la séance, dans chaque école.
@@ -115,7 +117,7 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 
 ## 9. Étapes
 
-1. « Je suis perdu » : serveur, puis téléphone. Éteint sur le téléphone tant que le serveur n'est pas en production.
+1. « Je suis perdu » : serveur, puis téléphone. Aucun interrupteur : devant un serveur qui ne connaît pas la fonction, le téléphone n'affiche rien.
 2. La même chose sur le site.
 3. Billet de sortie, avec ou après le lot 1b de QJE-19.
 
