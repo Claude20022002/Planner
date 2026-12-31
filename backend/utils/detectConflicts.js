@@ -6,6 +6,7 @@ import {
 } from "../models/index.js";
 import { Op } from "sequelize";
 import { notifierConflit, notifierAdministrateurs } from "./notificationHelper.js";
+import { resumeErreur } from "./erreurJournal.js";
 
 /**
  * Utilitaires pour la détection automatique des conflits d'horaires
@@ -208,7 +209,7 @@ export const creerConflit = async (conflitData) => {
             });
         }
     } catch (error) {
-        console.error("Erreur lors de l'envoi des notifications de conflit:", error);
+        console.error("Erreur lors de l'envoi des notifications de conflit:", resumeErreur(error));
         // Ne pas bloquer la création du conflit si la notification échoue
     }
 

@@ -12,15 +12,29 @@ const CHEMIN_DEPOT = /^\/api\/(?:bibliotheque\/documents|devoirs\/[^/?]+\/(?:eno
 
 const CHEMIN_EVALUATIONS = /^\/api\/evaluations(?:[/?].*)?$/i;
 
+// Le nom est décodé avant la comparaison : « ?%71=… » désigne aussi le paramètre « q ».
+const PARAMETRES_MASQUES = new Set(["code", "token", "jeton", "c", "q", "recherche"]);
+const nomDecode = (nom) => {
+    try {
+        return decodeURIComponent(nom.replace(/\+/g, " ")).replace(/\[.*$/s, "").trim().toLowerCase();
+    } catch {
+        return null;
+    }
+};
+const masquerParametres = (url) =>
+    url.replace(/([?&])([^=&#?]+)=[^&#]*/g, (entier, separateur, nom) => {
+        const decode = nomDecode(nom);
+        return decode === null || PARAMETRES_MASQUES.has(decode) ? `${separateur}${nom}=***` : entier;
+    });
+
 export const urlMasquee = (url = "") =>
-    (CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&](?:n|%6e)(?:o|%6f)(?:m|%6d)=)[^&#]*/gi, "$1***") : String(url))
+    masquerParametres((CHEMIN_DEPOT.test(url) ? String(url).replace(/([?&](?:n|%6e)(?:o|%6f)(?:m|%6d)=)[^&#]*/gi, "$1***") : String(url))
         .replace(AGENDA_ICS, "/api/agenda/***.ics")
         .replace(LIENS_JOURNAL, "$1")
         .replace(CHEMIN_EVALUATIONS, "/api/evaluations")
         .replace(/^\/api\/questions-classe(?:[/?].*)?$/i, "/api/questions-classe")
         .replace(/^(\/api\/evenements\/[^/?]+\/fichiers\/[^/?]+\/?)\?.*$/i, "$1")
-        .replace(/^(\/api\/projets-filiere(?:\/\d+)?(?:\/fichiers\/\d+)?)(?:[/?].*)?$/i, "$1")
-        .replace(/([?&](?:code|token|jeton|c)=)[^&#]*/gi, "$1***");
+        .replace(/^(\/api\/projets-filiere(?:\/\d+)?(?:\/fichiers\/\d+)?)(?:[/?].*)?$/i, "$1"));
 
 // Remplace le jeton « :url » de morgan pour tous les formats
 morgan.token("url", (req) => urlMasquee(req.originalUrl || req.url));

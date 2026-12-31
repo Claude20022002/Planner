@@ -38,7 +38,7 @@ jest.unstable_mockModule("../../middleware/index.js", () => ({
     authenticateToken: (req, res, next) => req.get("Authorization") ? next() : res.sendStatus(401),
     asyncHandler,
     validateEnseignantCreation: laisserPasser, validateEnseignantUpdate: laisserPasser,
-    validateEtudiantCreation: laisserPasser, handleValidationErrors: laisserPasser, validateCompetences: laisserPasser,
+    validateEtudiantCreation: laisserPasser, validateEtudiantUpdate: laisserPasser, handleValidationErrors: laisserPasser, validateCompetences: laisserPasser,
 }));
 jest.unstable_mockModule("../../middleware/habilitationMiddleware.js", () => ({
     exigerDroit: (droit) => (req, res, next) => req.get("X-Droit") === droit ? next() : res.sendStatus(403),
@@ -97,5 +97,25 @@ describe.each(cas)("import %s", (famille, ligne, modele) => {
         expect(body.errors.map(({ error }) => error)).toEqual(["Ligne d'import invalide", "Ligne d'import invalide"]);
         expect(comptes.findOne).toHaveBeenCalledTimes(1);
         expect(modele.create).toHaveBeenCalledTimes(1);
+    });
+
+    test("une panne de la base ne met aucune donnée de la ligne dans le journal ni dans la réponse", async () => {
+        const donnees = ["compte@exemple.test", "eleve-fictif", "+212600000000", "$2b$12$empreinte"];
+        const panne = Object.assign(new Error(`Duplicate entry '${donnees.join(" ")}'\n    at faux (C:/faux.js:1:1)`), {
+            name: "SequelizeUniqueConstraintError", sql: `INSERT ${donnees}`, parameters: donnees, original: { code: "ER_DUP_ENTRY" },
+        });
+        modele.create.mockRejectedValueOnce(panne);
+        const journal = jest.spyOn(console, "error").mockImplementation(() => {});
+        try {
+            const { body } = await envoyer(famille, [ligne, ligne]).expect(201);
+            expect(body).toMatchObject({ successCount: 1, errorCount: 1, errors: [{ error: "Erreur lors de la création" }] });
+            expect(journal).toHaveBeenCalledTimes(1);
+            const [texte, ...reste] = journal.mock.calls[0];
+            expect(reste).toEqual([]);
+            expect(texte).toMatch(/ligne 1 non créée : SequelizeUniqueConstraintError \(ER_DUP_ENTRY\)/);
+            for (const interdit of [...donnees, "\n", "faux.js"]) expect(texte).not.toContain(interdit);
+        } finally {
+            journal.mockRestore();
+        }
     });
 });
