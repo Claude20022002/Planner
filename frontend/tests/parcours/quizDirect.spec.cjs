@@ -82,6 +82,8 @@ test("quiz en direct : lancé par l'enseignante, joué sur un téléphone et un 
 
   await expect(page.getByText("2 étudiants sont là")).toBeVisible(ETAPE);
   await capturer(page, "attente");
+  // Une demi-seconde après chaque étape, un second appui est pris pour un double clic
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: "Commencer" }).click();
 
   // Question 1 : la bonne réponse sur le téléphone, une fausse sur l'ordinateur
@@ -93,26 +95,30 @@ test("quiz en direct : lancé par l'enseignante, joué sur un téléphone et un 
   await poste.getByRole("radio", { name: /Port 21/ }).click(ETAPE);
 
   // Tout le monde a répondu : la question se ferme d'elle-même
-  await expect(page.getByText("Bonnes réponses : 1 sur 2")).toBeVisible(ETAPE);
+  await expect(page.getByText("Bonnes réponses : 1 sur 2.")).toBeVisible(ETAPE);
   await expect(mobile.getByText("Bonne réponse !")).toBeVisible(ETAPE);
   await expect(poste.getByText("Raté, ce sera pour la prochaine !")).toBeVisible(ETAPE);
   await capturer(page, "correction");
   await capturer(mobile, "telephone-correction");
 
-  await page.getByRole("button", { name: "Classement" }).click();
+  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: "Montrer le classement" }).click();
   await expect(page.getByRole("list", { name: "Classement" })).toContainText(etudiants[1].prenom, ETAPE);
 
   // Question 2 : vrai ou faux, les deux répondent juste
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: "Voir le podium" }).or(page.getByRole("button", { name: "Question suivante" })).click();
   await expect(page.getByRole("heading", { name: "BGP relie des systèmes autonomes." })).toBeVisible(ETAPE);
   await mobile.getByRole("radio", { name: "Vrai" }).click(ETAPE);
   await poste.getByRole("radio", { name: "Vrai" }).click(ETAPE);
-  await expect(page.getByText("Bonnes réponses : 2 sur 2")).toBeVisible(ETAPE);
+  await expect(page.getByText("Bonnes réponses : 2 sur 2.")).toBeVisible(ETAPE);
 
-  // Fin : podium sur l'écran projeté et sur les téléphones
+  // Fin : podium sur l'écran projeté et sur les téléphones ; le tableau ne nomme pas la dernière
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: "Voir le podium" }).click();
   await expect(page.getByRole("heading", { name: "Bravo à toute la classe !" })).toBeVisible(ETAPE);
   await expect(page.getByRole("list", { name: "Podium" })).toContainText(etudiants[1].prenom);
+  await expect(page.getByRole("list", { name: "Podium" }).getByRole("listitem")).toHaveCount(1);
   await capturer(page, "podium");
   await expect(mobile.getByText(/Vous êtes 1er sur 2/)).toBeVisible(ETAPE);
   await expect(poste.getByText(/Vous êtes 2e sur 2/)).toBeVisible(ETAPE);

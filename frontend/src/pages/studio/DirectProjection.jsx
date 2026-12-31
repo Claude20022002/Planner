@@ -1,63 +1,73 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material';
-import { ArrowBack, Fullscreen, FullscreenExit, Stop } from '@mui/icons-material';
-import DashboardLayout from '../../components/layouts/DashboardLayout';
+import { Skeleton } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Fullscreen, FullscreenExit, QuestionMark } from '@mui/icons-material';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
-import CodeAcces from '../../components/studio/editeur/CodeAcces';
-import QuestionDirect from '../../components/studio/direct/QuestionDirect';
-import Repartition from '../../components/studio/direct/Repartition';
-import Classement, { Podium } from '../../components/studio/direct/Classement';
-import { correctionDe, useRelecture, useRestant } from '../../components/studio/direct/outilsDirect';
+import ClassementProjete, { FinProjetee } from '../../components/studio/direct/ClassementProjete';
+import PanneauAcces from '../../components/studio/direct/PanneauAcces';
+import RaccourcisDialog from '../../components/studio/direct/RaccourcisDialog';
+import SceneQuestion from '../../components/studio/direct/SceneQuestion';
+import { useRelecture, useRestant } from '../../components/studio/direct/outilsDirect';
+import { variablesDirect } from '../../components/studio/direct/themeDirect';
+import useEcranProjete from '../../hooks/useEcranProjete';
+import useTelecommande from '../../hooks/useTelecommande';
+import useTitreOnglet from '../../hooks/useTitreOnglet';
 import { directAPI } from '../../services/studioApi';
+import '../../components/studio/direct/tableau.css';
 
 /**
- * Quiz en direct, écran de l'enseignant à projeter (lot SC-1b) : le QR code pendant l'attente,
- * puis chaque question avec son chrono, la correction (bonne réponse, répartition, nuage), le
- * classement et le podium. L'enseignant fait avancer la partie ; le serveur ferme une question
- * dès que le temps est écoulé ou que tout le monde a répondu.
+ * Quiz en direct, tableau à projeter (QJE-19, lot A), en pleine page : à gauche, de quoi rejoindre et le
+ * chrono ; à droite, la question, sa correction, le classement et la fin. L'enseignant fait avancer la
+ * partie au bouton, au clavier ou à la télécommande ; le serveur ferme une question dès que le temps est
+ * écoulé ou que tout le monde a répondu.
  */
 
-/** Actions proposées à chaque étape : [action, clé du libellé], la principale en dernier. */
-const actionsDe = (vue) => {
-  const derniere = vue.index + 1 >= vue.total;
-  if (vue.etape === 'attente') return [['suivante', 'commencer']];
-  if (vue.etape === 'question') return [['fermer', 'voirReponses']];
-  if (vue.etape === 'correction') return [['classement', 'classement'], ['suivante', derniere ? 'podium' : 'suivante']];
-  if (vue.etape === 'classement') return [['suivante', derniere ? 'podium' : 'suivante']];
-  return [];
+/** Un second appui juste après un changement d'étape est un double clic : il sauterait la correction. */
+const PAUSE_MS = 500;
+
+/** Actions de chaque étape : [action, libellé], la principale en dernier. */
+const actionsDe = ({ etape, index, total }) => {
+  const suite = ['suivante', index + 1 >= total ? 'podium' : 'suivante'];
+  if (etape === 'attente') return [['suivante', 'commencer']];
+  if (etape === 'question') return [['fermer', 'fermerVote']];
+  if (etape === 'correction') return [['classement', 'montrerClassement'], suite];
+  return etape === 'classement' ? [suite] : [];
 };
 
 function Attente({ vue }) {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { md: '1fr 1fr' }, alignItems: 'start' }}>
-      <CodeAcces code={vue.code} titre={vue.titre} aide={t('direct.ecran.attente')} />
-      <Box>
-        <Typography component="h2" sx={{ mb: 1, fontSize: 24, fontWeight: 700 }} aria-live="polite">
-          {vue.joueurs ? t('direct.ecran.arrives', { count: vue.joueurs }) : t('direct.ecran.personne')}
-        </Typography>
-        <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1}>
-          {(vue.arrivees ?? []).map((nom) => (
-            <Chip key={nom} label={nom} sx={{ fontSize: 16 }} />
-          ))}
-        </Stack>
-      </Box>
-    </Box>
+    <>
+      <p className="fil">{t('direct.ecran.questions', { count: vue.total })}</p>
+      <p className="compte" role="status">
+        {vue.joueurs ? t('direct.ecran.arrives', { count: vue.joueurs }) : t('direct.ecran.personne')}
+      </p>
+      <ul className="noms">
+        {(vue.arrivees ?? []).map((nom, i) => (
+          <li key={`${nom}-${i}`} dir="auto">{nom}</li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 export default function DirectProjection() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { mode } = useTheme().palette;
   const [vue, setVue] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [envoi, setEnvoi] = useState(false);
-  const [terminer, setTerminer] = useState(false);
-  const [plein, setPlein] = useState(false);
-  const ecran = useRef(null);
+  const [fenetre, setFenetre] = useState(null); // « terminer » ou « raccourcis »
+  const { pleinEcran, basculerPleinEcran } = useEcranProjete();
   const monte = useRef(true);
+  const occupe = useRef(false);
+  const changeLe = useRef(0);
+  const actionsLancees = useRef(0);
+  useTitreOnglet(vue?.titre);
   useEffect(() => {
     monte.current = true;
     return () => {
@@ -66,120 +76,126 @@ export default function DirectProjection() {
   }, []);
 
   const lire = useCallback(async () => {
+    const avant = actionsLancees.current;
     try {
       const v = await directAPI.vue(id);
-      if (monte.current) {
-        setVue(v);
-        setErreur(null);
-      }
+      // Une lecture partie avant un appui rapporterait l'étape d'avant
+      if (!monte.current || avant !== actionsLancees.current) return;
+      setVue(v);
+      setErreur(null);
     } catch (e) {
       if (monte.current) setErreur(e?.message || t('direct.ecran.erreur'));
     }
   }, [id, t]);
   useRelecture(lire, vue?.etape !== 'termine');
   const restant = useRestant(vue, vue?.maintenant_ms);
-
   useEffect(() => {
-    const suivre = () => setPlein(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', suivre);
-    return () => document.removeEventListener('fullscreenchange', suivre);
-  }, []);
-  const basculerPleinEcran = () => (document.fullscreenElement ? document.exitFullscreen() : ecran.current?.requestFullscreen?.());
+    changeLe.current = Date.now();
+  }, [vue?.etape, vue?.index]);
 
   const agir = async (action) => {
+    if (occupe.current || (action !== 'terminer' && Date.now() - changeLe.current < PAUSE_MS)) return;
+    occupe.current = true;
+    actionsLancees.current += 1;
     setEnvoi(true);
+    let relire = false;
     try {
-      setVue(await directAPI.agir(id, action));
-      setErreur(null);
+      const v = await directAPI.agir(id, action);
+      if (monte.current) {
+        setVue(v);
+        setErreur(null);
+      }
     } catch (e) {
-      setErreur(e?.message || t('direct.ecran.erreur'));
+      // Le serveur a changé d'étape juste avant l'appui (temps écoulé) : on montre où il en est
+      if (e?.status === 409) relire = true;
+      else if (monte.current) setErreur(e?.message || t('direct.ecran.erreur'));
     } finally {
-      setEnvoi(false);
+      occupe.current = false;
+      if (monte.current) setEnvoi(false);
     }
+    if (relire) await lire();
   };
 
-  const enJeu = vue && vue.etape !== 'termine';
+  const termine = vue?.etape === 'termine';
+  const actions = vue ? actionsDe(vue) : [];
+  const principale = termine ? () => navigate(`/studio-quiz/passations/${id}`) : actions.length ? () => agir(actions.at(-1)[0]) : null;
+  useTelecommande({ avancer: termine ? null : principale, aide: () => setFenetre('raccourcis') });
+
+  const attente = vue?.etape === 'attente';
   return (
-    <DashboardLayout>
-      <Box ref={ecran} sx={{ bgcolor: 'background.default', p: plein ? { xs: 2, md: 5 } : 0, minHeight: plein ? '100vh' : undefined, overflow: 'auto' }}>
-        <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 3 }}>
-          {!plein && (
-            <Button component={RouterLink} to="/studio-quiz" startIcon={<ArrowBack />}>
-              {t('direct.ecran.retour')}
-            </Button>
+    <div className="cadre-direct" style={variablesDirect(mode)}>
+      <main className={attente ? 'tableau-direct attente' : 'tableau-direct'}>
+        {vue ? <PanneauAcces vue={vue} restant={restant} /> : <div className="acces" />}
+        <div className="scene">
+          {erreur && <p className="alerte" role="alert">{erreur}</p>}
+          {!vue && !erreur && <Skeleton variant="rounded" height={320} />}
+          {vue && <h1 className={attente ? 'grand-titre' : 'lecteur'}><bdi>{vue.titre}</bdi></h1>}
+          <p className="lecteur" role="status">{vue?.etape === 'correction' ? t('direct.ecran.voteFerme') : ''}</p>
+          {vue && (
+            <div key={['question', 'correction'].includes(vue.etape) ? `question-${vue.index}` : vue.etape} className="entre">
+              {attente && <Attente vue={vue} />}
+              {vue.question && ['question', 'correction'].includes(vue.etape) && <SceneQuestion vue={vue} srcMedia={vue.media ? directAPI.urlMedia(id, vue.media.id_media) : null} />}
+              {vue.etape === 'classement' && (
+                <>
+                  <p className="fil">{t('direct.ecran.apresQuestion', { n: vue.index + 1, total: vue.total })}</p>
+                  <h2>{t('direct.ecran.classement')}</h2>
+                  <ClassementProjete classement={vue.classement} equipes={vue.equipes} />
+                </>
+              )}
+              {termine && (
+                <>
+                  <p className="fil"><bdi>{vue.titre}</bdi></p>
+                  <h2>{t('direct.ecran.finTitre')}</h2>
+                  <FinProjetee classement={vue.classement} equipes={vue.equipes} />
+                </>
+              )}
+            </div>
           )}
-          <Typography component="h1" sx={{ fontWeight: 700, fontSize: { xs: 22, md: 28 }, flex: 1, minWidth: 200 }}>
-            {vue?.titre}
-          </Typography>
-          {vue?.code && enJeu && <Chip label={vue.code} sx={{ fontWeight: 700, letterSpacing: '0.2em', fontSize: 18 }} />}
-          <Button onClick={basculerPleinEcran} startIcon={plein ? <FullscreenExit /> : <Fullscreen />}>
-            {plein ? t('direct.ecran.quitterPleinEcran') : t('direct.ecran.pleinEcran')}
-          </Button>
-          {enJeu && (
-            <Button color="error" startIcon={<Stop />} onClick={() => setTerminer(true)}>
-              {t('direct.ecran.terminer')}
-            </Button>
-          )}
-        </Stack>
-
-        {erreur && <Alert severity="error" sx={{ mb: 2 }}>{erreur}</Alert>}
-        {!vue && !erreur && <Skeleton variant="rounded" height={320} />}
-
-        {vue?.etape === 'attente' && <Attente vue={vue} />}
-
-        {vue?.question && ['question', 'correction'].includes(vue.etape) && (
-          <Paper variant="outlined" sx={{ p: { xs: 2, md: 4 }, borderRadius: 4 }}>
-            <QuestionDirect vue={vue} restant={restant} grand srcMedia={vue.media ? directAPI.urlMedia(id, vue.media.id_media) : null} correction={vue.correction ? correctionDe(vue.correction.bonne_reponse) : null} />
-            <Typography sx={{ mt: 3, fontSize: 20, fontWeight: 600 }} aria-live="polite">
-              {vue.etape === 'question' ? t('direct.ecran.recues', { recues: vue.reponses_recues, joueurs: vue.joueurs }) : t('direct.ecran.justes', { justes: vue.correction.justes, recues: vue.reponses_recues })}
-            </Typography>
-            {vue.correction && (
-              <Stack spacing={2} sx={{ mt: 2 }}>
-                <Repartition question={vue.question} correction={vue.correction} />
-                {vue.correction.explication && (
-                  <Alert severity="info" variant="outlined">
-                    <strong>{t('direct.ecran.explication')} : </strong>
-                    {vue.correction.explication}
-                  </Alert>
-                )}
-              </Stack>
+          <div className="commandes">
+            {vue && !termine && (
+              <button type="button" className="bouton discret debut" onClick={() => setFenetre('terminer')}>
+                {t('direct.ecran.terminer')}
+              </button>
             )}
-          </Paper>
-        )}
-
-        {vue?.etape === 'classement' && <Classement classement={vue.classement} equipes={vue.equipes} />}
-
-        {vue?.etape === 'termine' && (
-          <Stack spacing={4}>
-            <Typography component="h2" sx={{ fontWeight: 800, fontSize: { xs: 32, md: 44 }, textAlign: 'center' }}>
-              {t('direct.ecran.finTitre')}
-            </Typography>
-            <Podium joueurs={vue.classement ?? []} />
-            <Classement classement={vue.classement} equipes={vue.equipes} limite={100} />
-          </Stack>
-        )}
-
-        {vue && (
-          <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ mt: 3 }}>
-            {actionsDe(vue).map(([action, libelle], i, liste) => (
-              <Button key={action} size="large" variant={i === liste.length - 1 ? 'contained' : 'outlined'} onClick={() => agir(action)} disabled={envoi} sx={{ minHeight: 52, minWidth: 180 }}>
+            {(!vue || attente || termine) && (
+              <RouterLink className={termine || !vue ? 'bouton discret debut' : 'bouton discret'} to="/studio-quiz">
+                {t('direct.ecran.retour')}
+              </RouterLink>
+            )}
+            <button type="button" className="bouton discret" aria-label={t('direct.raccourcis.titre')} onClick={() => setFenetre('raccourcis')}>
+              <QuestionMark fontSize="small" aria-hidden="true" />
+            </button>
+            <button type="button" className="bouton discret" onClick={basculerPleinEcran}>
+              {pleinEcran ? <FullscreenExit aria-hidden="true" /> : <Fullscreen aria-hidden="true" />}
+              {pleinEcran ? t('direct.ecran.quitterPleinEcran') : t('direct.ecran.pleinEcran')}
+            </button>
+            {actions.slice(0, -1).map(([action, libelle]) => (
+              <button key={action} type="button" className="bouton trait" aria-disabled={envoi} onClick={() => agir(action)}>
                 {t(`direct.ecran.${libelle}`)}
-              </Button>
+              </button>
             ))}
-          </Stack>
-        )}
-      </Box>
+            {principale && (
+              // Même bouton d'une étape à l'autre : le clavier garde sa place
+              <button key="principale" type="button" className="bouton plein" aria-disabled={envoi} onClick={principale}>
+                {t(`direct.ecran.${termine ? 'voirResultats' : actions.at(-1)[1]}`)}
+              </button>
+            )}
+          </div>
+        </div>
+      </main>
+      <RaccourcisDialog ouvert={fenetre === 'raccourcis'} onFermer={() => setFenetre(null)} />
       <ConfirmDialog
-        open={terminer}
+        open={fenetre === 'terminer'}
         title={t('direct.ecran.terminerTitre')}
         message={t('direct.ecran.terminerTexte')}
         confirmLabel={t('direct.ecran.terminer')}
+        cancelLabel={t('common.cancel')}
         onConfirm={() => {
-          setTerminer(false);
+          setFenetre(null);
           agir('terminer');
         }}
-        onCancel={() => setTerminer(false)}
+        onCancel={() => setFenetre(null)}
       />
-    </DashboardLayout>
+    </div>
   );
 }

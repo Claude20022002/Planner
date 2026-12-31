@@ -1,0 +1,165 @@
+/* Tableau d'une partie de quiz (QJE-19, lot A). Les couleurs viennent de themeDirect.js.
+   Nunito ne sert qu'ici, pendant la partie : la création d'un quiz garde Inter. */
+@font-face { font-family: Nunito; src: url('../../../assets/polices/nunito-latin.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+
+.cadre-direct { container-type: inline-size; min-height: 100dvh; background: var(--fond); }
+.cadre-direct .lecteur { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Les tailles suivent la largeur de l'écran projeté : 16 px de base à 1280 px */
+.tableau-direct {
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --volet: var(--jeu); --lettre: var(--sur-jeu); --charniere: transparent;
+  font: 400 max(1.25cqi, 1rem) / 1.4 Nunito, 'Segoe UI', system-ui, sans-serif;
+  min-height: 100dvh; display: grid; grid-template-columns: 17em minmax(0, 1fr); background: var(--fond); color: var(--encre);
+}
+.tableau-direct :is(h1, h2, h3, p, ol, ul) { margin: 0; padding: 0; font: inherit; list-style: none; }
+.tableau-direct small { font-size: 1.15em; }
+
+/* Volets : le code, les lettres et les rangs */
+.tableau-direct .volet { position: relative; isolation: isolate; display: inline-grid; place-items: center; flex: none; min-width: 1.5em; height: 1.7em; padding: 0 0.2em; border-radius: 0.22em; background: var(--volet); color: var(--lettre); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tableau-direct .volet::after { content: ''; position: absolute; inset-inline: 0; top: 50%; z-index: -1; height: 0.06em; background: var(--charniere); }
+.tableau-direct .volet.bon { background: var(--juste); color: var(--sur-juste); }
+.tableau-direct .volet.premier { background: #ffc83d; color: #17395c; }
+/* Un code se lit toujours de gauche à droite, même dans une page en arabe */
+.tableau-direct .code { direction: ltr; width: fit-content; display: flex; flex-wrap: wrap; gap: 0.12em; font-size: 1.36em; }
+
+/* Panneau d'accès, sombre dans les deux thèmes */
+.tableau-direct .acces { --volet: #0f1a2b; --lettre: #edf1f7; --charniere: #2c384b; background: var(--panneau); color: #fff; padding: 2em 1.75em; display: flex; flex-direction: column; gap: 1.4em; min-width: 0; }
+.tableau-direct .acces small { display: block; color: var(--panneau-second); overflow-wrap: anywhere; }
+.tableau-direct .qr { background: #fff; padding: 0.4em; border-radius: 0.5em; width: 100%; aspect-ratio: 1; }
+.tableau-direct .qr img { display: block; width: 100%; }
+.tableau-direct .code + .adresse { margin-top: 0.5em; }
+.tableau-direct .temps { margin-top: auto; }
+.tableau-direct .temps b { display: block; font-size: 5em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tableau-direct .temps b.clos { font-size: 2em; line-height: 1.2; }
+.tableau-direct .temps.presse b { color: #ffc83d; }
+.tableau-direct .temps b.clos + small, .tableau-direct .recues { font-size: 1.4em; }
+.tableau-direct .jauge { height: 0.5em; border-radius: 1em; background: rgb(255 255 255 / 22%); overflow: hidden; margin-top: 0.6em; }
+.tableau-direct :is(.jauge, .piste) i { display: block; height: 100%; border-radius: inherit; transform: scaleX(var(--p)); transform-origin: 0 50%; }
+.tableau-direct .jauge i { background: #fff; }
+.tableau-direct .temps.presse .jauge i { background: #ffc83d; }
+.tableau-direct :is(.jauge, .piste) i:dir(rtl) { transform-origin: 100% 50%; }
+.tableau-direct .arrivages { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.28em; margin-top: 0.5em; }
+.tableau-direct .arrivages i { height: 1.05em; border-radius: 0.18em; background: rgb(255 255 255 / 20%); }
+.tableau-direct .arrivages i.la { background: #fff; }
+
+/* Scène : la question, le classement ou la fin */
+.tableau-direct .scene { padding: 2em 3em 1.75em; display: flex; flex-direction: column; min-width: 0; }
+.tableau-direct .fil { font-size: 1.25em; color: var(--second); }
+.tableau-direct .scene h2, .tableau-direct .grand-titre { font-size: 2.9em; font-weight: 800; line-height: 1.15; margin: 0.35em 0 0.6em; color: var(--jeu); text-wrap: balance; overflow-wrap: anywhere; white-space: pre-line; }
+.tableau-direct .scene h2.long { font-size: 2em; }
+.tableau-direct .reps { display: grid; gap: 0.3em; }
+.tableau-direct .rep { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1.1em; align-items: start; padding: 0.35em 0; }
+/* La première ligne du texte et le nombre se centrent sur le volet */
+.tableau-direct .rep > .volet { font-size: 1.8em; }
+.tableau-direct .rep p { font-size: 2em; font-weight: 600; line-height: 1.25; padding-top: 0.14em; overflow-wrap: anywhere; }
+.tableau-direct .rep .nb { padding-top: 0.28em; min-width: 6.5em; text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-direct .nb b { font-size: 2.1em; font-weight: 800; line-height: 1.2; color: var(--jeu); }
+.tableau-direct .nb span { display: inline-block; min-width: 3.4em; font-size: 1.1em; color: var(--second); }
+.tableau-direct .piste { height: 0.9em; border-radius: 0.3em; margin-top: 0.35em; overflow: hidden; }
+.tableau-direct .corrige .piste { background: var(--filet); }
+.tableau-direct .piste i { background: var(--jeu); }
+.tableau-direct .corrige .rep:not(.bonne) .piste i { background: var(--bord); }
+.tableau-direct .corrige .rep:not(.bonne) :is(p, .nb b) { color: var(--second); }
+.tableau-direct .corrige .rep:not(.bonne) .volet { background: var(--bord); color: #0f1a2b; }
+.tableau-direct .bonne .piste i { background: var(--juste); }
+.tableau-direct .bonne p { font-weight: 800; }
+.tableau-direct .bonne .nb b { color: var(--juste); }
+.tableau-direct .marque { display: inline-flex; align-items: center; gap: 0.3em; margin-inline-start: 0.6em; font-size: 0.72em; font-style: normal; font-weight: 800; color: var(--juste); white-space: nowrap; }
+.tableau-direct .marque svg { font-size: 1.35em; }
+.tableau-direct .scene .bilan { font-size: 1.35em; margin-top: 0.8em; max-width: 62ch; }
+.tableau-direct .bilan b { font-weight: 800; }
+
+/* L'image, le son ou la vidéo de la question : à côté des réponses, ou au-dessus pour un son */
+.tableau-direct .avec-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1em 2.5em; align-items: start; }
+.tableau-direct .avec-media:has(> .audio) { grid-template-columns: minmax(0, 1fr); }
+.tableau-direct .media :is(img, video) { max-height: 27em; }
+.tableau-direct .avec-media .rep p { font-size: 1.6em; padding-top: 0.32em; }
+.tableau-direct .reponse-studio :is(.MuiTypography-root, .MuiInputBase-root) { font-family: inherit; font-size: 1.5em; }
+.tableau-direct .reponse-studio .MuiButtonBase-root { min-height: 4em; }
+.tableau-direct .scene .ecrite { font-size: 1.8em; font-weight: 600; color: var(--second); overflow-wrap: anywhere; }
+.tableau-direct .scene .ecrite.juste { font-weight: 800; color: var(--juste); }
+.tableau-direct .ecrite svg { font-size: 1.2em; vertical-align: -0.2em; }
+.tableau-direct .mots { display: flex; flex-wrap: wrap; gap: 0.2em 1.4em; align-items: baseline; margin-top: 1em; font-weight: 800; }
+.tableau-direct .mots li { font-size: calc(var(--taille) * 1em); line-height: 1.2; overflow-wrap: anywhere; }
+.tableau-direct .mots .fort { color: var(--jeu); }
+.tableau-direct .mots small { font-size: 0.6em; font-weight: 600; color: var(--second); }
+
+/* Avant le départ, le panneau prend la moitié de l'écran : le QR code se lit du fond de la salle */
+.tableau-direct.attente { grid-template-columns: 46% minmax(0, 1fr); }
+.tableau-direct.attente .acces { padding: 2.5em 3em; justify-content: center; align-items: center; gap: 1.5em; text-align: center; }
+.tableau-direct.attente .qr { width: min(23em, 58vh); }
+.tableau-direct.attente .code { font-size: 3.2em; justify-content: center; margin-inline: auto; }
+.tableau-direct.attente small { font-size: 1.4em; }
+.tableau-direct.attente .scene { padding-inline: 2.25em; }
+.tableau-direct .scene .grand-titre { font-size: 3.4em; margin: 0.6em 0 0.2em; }
+.tableau-direct .scene .compte { font-size: 1.75em; font-weight: 700; margin-top: 1em; }
+.tableau-direct .scene .noms { display: flex; flex-wrap: wrap; gap: 0.4em 1.1em; margin-top: 0.8em; font-size: 1.4em; color: var(--second); }
+
+/* Classement et fin */
+.tableau-direct .depart { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3em; }
+.tableau-direct .depart.seul { grid-template-columns: minmax(0, 1fr); max-width: 52em; }
+.tableau-direct .scene h3 { font-size: 1.25em; font-weight: 700; color: var(--second); margin-bottom: 0.4em; }
+.tableau-direct .rang { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1em; align-items: center; padding: 0.17em 0; font-size: 1.35em; border-top: 1px solid var(--filet); }
+.tableau-direct .rang > span:nth-child(2) { overflow-wrap: anywhere; }
+.tableau-direct .rang .volet { min-width: 1.75em; height: 1.5em; }
+.tableau-direct .rang b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tableau-direct .podium .rang { font-size: 2.5em; border: 0; padding: 0.22em 0; }
+.tableau-direct .suite { columns: 2; column-gap: 3em; margin-top: 1.2em; }
+.tableau-direct .suite .rang { break-inside: avoid; }
+.tableau-direct .equipes-fin { margin-top: 1.6em; }
+.tableau-direct .equipes-fin .suite { margin-top: 0; }
+
+/* Commandes de l'enseignant */
+.tableau-direct .commandes { margin-top: auto; padding-top: 1.2em; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.75em; font-size: 1.1em; }
+/* Le texte du premier bouton s'aligne sur celui de la question */
+.tableau-direct .commandes .debut { margin-inline: -0.4em auto; }
+.tableau-direct .bouton { font: inherit; font-weight: 800; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; min-height: max(2.9em, 44px); min-width: 44px; padding: 0.3em 1.2em; border-radius: 0.5em; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; }
+.tableau-direct .bouton.plein { background: var(--jeu); color: var(--sur-jeu); }
+.tableau-direct .bouton.trait { box-shadow: inset 0 0 0 1.5px var(--bord); }
+.tableau-direct .bouton.discret { font-weight: 600; color: var(--second); padding-inline: 0.4em; }
+.tableau-direct .bouton[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.tableau-direct .bouton:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.tableau-direct .alerte { font-size: 1.1em; font-weight: 700; padding: 0.6em 0.9em; margin-bottom: 0.8em; border-radius: 0.5em; box-shadow: inset 0 0 0 2px var(--bord); }
+
+/* Fenêtre étroite ou page agrandie : une colonne, le panneau passe en haut sans le QR code pendant la partie */
+@container (max-width: 700px) {
+  .tableau-direct, .tableau-direct.attente { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .tableau-direct .acces { flex-flow: row wrap; padding: 14px 16px; gap: 10px 20px; align-items: center; justify-content: space-between; }
+  .tableau-direct:not(.attente) :is(.qr, .adresse, .arrivages) { display: none; }
+  .tableau-direct.attente .acces { flex-flow: column; padding: 20px 16px; }
+  .tableau-direct.attente .qr { width: min(12em, 60%); }
+  .tableau-direct.attente .code { font-size: 1.8em; }
+  .tableau-direct .temps { margin: 0; }
+  .tableau-direct .temps b { font-size: 2em; }
+  .tableau-direct .temps b.clos { font-size: 1.5em; }
+  .tableau-direct .scene { padding: 20px 16px; }
+  .tableau-direct .scene :is(h2, .grand-titre) { font-size: 1.6em; }
+  .tableau-direct .rep { grid-template-columns: auto minmax(0, 1fr); }
+  .tableau-direct .rep > .volet, .tableau-direct .rep p, .tableau-direct .avec-media .rep p { font-size: 1.15em; }
+  .tableau-direct .rep p { padding-top: 0.22em; }
+  .tableau-direct .rep .nb { grid-column: 2; text-align: start; padding-top: 0.2em; }
+  .tableau-direct .nb b { font-size: 1.4em; }
+  .tableau-direct .avec-media, .tableau-direct .depart { grid-template-columns: minmax(0, 1fr); }
+  .tableau-direct .podium .rang { font-size: 1.35em; }
+  .tableau-direct .suite { columns: 1; }
+  .tableau-direct .bouton.plein { flex: 1 1 100%; order: -1; }
+}
+
+/* Mouvement : une seule courbe, rien si l'appareil en demande moins */
+@media (prefers-reduced-motion: no-preference) {
+  .tableau-direct .jauge i { transition: transform 320ms linear; }
+  .tableau-direct .arrivages i.la { animation: direct-tombe 200ms var(--courbe); }
+  .tableau-direct .piste i { animation: direct-pousse 480ms var(--courbe) both; }
+  .tableau-direct .code.bascule .volet { animation: direct-tombe 200ms var(--courbe) both; animation-delay: calc(var(--n) * 28ms); }
+  .tableau-direct .entre { animation: direct-entre 320ms var(--courbe); }
+}
+@keyframes direct-pousse { from { transform: scaleX(0); } }
+@keyframes direct-tombe { from { transform: scaleY(0.2); opacity: 0; } }
+@keyframes direct-entre { from { opacity: 0; transform: translateY(12px); } }
+
+/* Contraste forcé : les volets et les barres gardent un bord */
+@media (forced-colors: active) {
+  .tableau-direct :is(.volet, .piste, .jauge, .bouton) { border: 1px solid; }
+  .tableau-direct :is(.piste, .jauge) i, .tableau-direct .arrivages i.la { background: CanvasText; forced-color-adjust: none; }
+}
