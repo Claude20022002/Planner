@@ -125,7 +125,7 @@ Les étapes 1 à 3 partent dans une seule PR.
 ## 10. Risques et retour arrière
 
 - Un prof habitué à la tuile « Quiz » la cherche : la première ligne de « Mes classes » mène à la classe, puis à « Quiz ».
-- La vue de tous les quiz en cours, toutes classes confondues, disparaît du téléphone. Elle reste sur le site.
+- La vue de tous les quiz en cours, toutes classes confondues, disparaît du téléphone. « Mes quiz », sur le site, n’en montre que le nombre.
 - Retour arrière : remettre une ligne dans `rubriquesEnseignant.js`.
 
 ## 11. Hors périmètre
