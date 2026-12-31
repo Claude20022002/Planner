@@ -118,6 +118,12 @@ dates inclusives de l’année scolaire en cours. Le serveur choisit l’année
 marquée active, puis l’année qui contient la date du jour si aucune année
 n’est active. Sans année en cours, la liste est vide.
 
+Un compte étudiant lit les séances publiées : `GET /api/emplois-du-temps/moi` et
+`GET /api/emplois-du-temps/groupe/:id/mensuel`. Il reçoit 404 sur `/api/affectations/:id`,
+`/api/affectations/groupe/:id_groupe`, `/api/emplois-du-temps/groupe/:id` et
+`/api/emplois-du-temps/etudiant/:id`. Pour une salle, `GET /api/emplois-du-temps/salle/:id`
+lui rend `occupations` : la date et les heures de chaque séance, rien d’autre.
+
 `POST /api/affectations` renvoie HTTP 201 après l’enregistrement de la séance.
 Le champ `publication` indique l’issue de la mise à jour de l’emploi du temps publié.
 

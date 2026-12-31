@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import { requete } from "../models/acces.js";
+import { SAISIE_MAX } from "../../shared/identifiant.js";
+import { saisieDe } from "../utils/cleConnexion.js";
 
 /**
  * Middleware de limitation du taux de requêtes (Rate Limiting)
@@ -86,6 +88,7 @@ const defaultOptions = {
     message: "Trop de requêtes depuis cette IP, veuillez réessayer plus tard.",
     skipSuccessfulRequests: false,
     skipFailedRequests: false,
+    entetes: true, // annonce le décompte dans la réponse (X-RateLimit-*)
 };
 
 /**
@@ -126,11 +129,13 @@ export const createRateLimiter = (options = {}) => {
         }
 
         // Ajouter les en-têtes de rate limiting
-        res.set({
-            "X-RateLimit-Limit": config.max,
-            "X-RateLimit-Remaining": Math.max(0, config.max - compte.count),
-            "X-RateLimit-Reset": new Date(compte.reset).toISOString(),
-        });
+        if (config.entetes) {
+            res.set({
+                "X-RateLimit-Limit": config.max,
+                "X-RateLimit-Remaining": Math.max(0, config.max - compte.count),
+                "X-RateLimit-Reset": new Date(compte.reset).toISOString(),
+            });
+        }
 
         // Callback après la réponse (pour skipSuccessfulRequests/skipFailedRequests)
         const originalSend = res.send;
@@ -175,18 +180,28 @@ export const loginIpRateLimiter = createRateLimiter({
     message: "Trop de tentatives de connexion, veuillez réessayer dans 15 minutes.",
 });
 
+// Un texte sans compte se compte sous une seule écriture, comme un compte : sans accents, sans marques, en minuscules
+const texteCompte = (saisie) => saisie.slice(0, SAISIE_MAX).normalize("NFKD").replace(/[\p{M}\p{C}\uFFFC]/gu, "").trim().toLowerCase();
+
+/**
+ * Clé de la limite par compte : le compte trouvé par `chercherCompteDemande`, sinon le texte saisi.
+ * Les deux préfixes empêchent un texte de se faire passer pour un compte. Une saisie qui n'est pas
+ * un texte est refusée par la connexion (400) : rien à compter.
+ */
+export const cleConnexionCompte = (req) => {
+    const saisie = saisieDe(req);
+    if (typeof saisie !== "string") return null;
+    return req.compteDemande ? `compte:${req.compteDemande.id_user}` : `texte:${texteCompte(saisie)}`;
+};
+
 export const loginCompteRateLimiter = createRateLimiter({
     nom: "connexion-compte",
     persistant: true,
     windowMs: 15 * 60 * 1000,
     max: 10,
     skipSuccessfulRequests: true,
-    // Identifiant (nouveaux clients) ou adresse (applications installées) ; non textuel : refusé par
-    // la connexion (400), rien à compter par compte
-    keyGenerator: (req) => {
-        const saisie = req.body?.identifiant ?? req.body?.email;
-        return typeof saisie === "string" ? `compte:${saisie.trim().toLowerCase()}` : null;
-    },
+    entetes: false, // seul le décompte par adresse IP s'annonce
+    keyGenerator: cleConnexionCompte,
     message: "Trop de tentatives de connexion sur ce compte, veuillez réessayer dans 15 minutes.",
 });
 

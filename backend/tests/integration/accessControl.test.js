@@ -191,15 +191,14 @@ describe("Affectations et emplois du temps", () => {
         expect((await clients.admin.get("/api/affectations")).status).toBe(200);
     });
 
-    test("un étudiant voit les séances de son groupe, pas celles d'un autre", async () => {
-        expect((await clients.etudiant.get(`/api/affectations/groupe/${fixture.groupe.id_groupe}`)).status).toBe(200);
-        expect((await clients.etudiant.get(`/api/affectations/groupe/${fixture.autreGroupe.id_groupe}`)).status).toBe(403);
-        expect((await clients.autreEtudiant.get(`/api/affectations/${fixture.affectation.id_affectation}`)).status).toBe(404);
-        expect((await clients.etudiant.get(`/api/affectations/${fixture.affectation.id_affectation}`)).status).toBe(200);
+    test("un étudiant ne lit pas les séances de travail, ni de son groupe ni d'un autre", async () => {
+        for (const chemin of [`groupe/${fixture.groupe.id_groupe}`, `groupe/${fixture.autreGroupe.id_groupe}`, fixture.affectation.id_affectation]) {
+            expect((await clients.etudiant.get(`/api/affectations/${chemin}`)).status).toBe(404);
+        }
     });
 
-    test("l'emploi du temps personnel n'est visible que par son titulaire ou le personnel", async () => {
-        expect((await clients.autreEtudiant.get(`/api/emplois-du-temps/etudiant/${etudiant.id_user}`)).status).toBe(403);
+    test("l'emploi du temps personnel n'est visible que par le personnel qui y a droit", async () => {
+        expect((await clients.autreEtudiant.get(`/api/emplois-du-temps/etudiant/${etudiant.id_user}`)).status).toBe(404);
         expect((await clients.autreEnseignant.get(`/api/emplois-du-temps/enseignant/${enseignant.id_user}`)).status).toBe(403);
         expect((await clients.enseignant.get(`/api/emplois-du-temps/enseignant/${enseignant.id_user}`)).status).toBe(200);
     });

@@ -102,12 +102,12 @@ test("changer d'installation tire un nouvel identifiant d'appareil ; confirmer l
     return fetch.mock.calls[0][1].headers['X-Appareil'];
   };
   const premier = await appareil();
-  expect(premier).toMatch(/^[0-9a-f]{48}$/);
+  expect(premier).toMatch(/^[0-9a-f]{64}$/);
   await installation.choisirInstallation(A);
   expect(await appareil()).toBe(premier);
   await installation.choisirInstallation(B);
   const second = await appareil();
-  expect(second).toMatch(/^[0-9a-f]{48}$/);
+  expect(second).toMatch(/^[0-9a-f]{64}$/);
   expect(second).not.toBe(premier);
 });
 

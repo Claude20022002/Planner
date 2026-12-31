@@ -7,6 +7,7 @@ import { chargerEspace, creerSection, publierSupport, TITRES_SECTIONS } from './
 import { choisirFichierSupport } from './choix';
 import { cleRefusDepot, deposerFichier, deposerLien, reponsePerdue } from './depot';
 import { cleRecu, idsSupports, supportArrive, titreAttendu, titreSection } from '../enseignant/supports/recu';
+import CopieSections from '../enseignant/supports/CopieSections';
 import FeuilleSection from '../enseignant/supports/FeuilleSection';
 import FormulaireSupport from '../enseignant/supports/FormulaireSupport';
 import ListeSupports from '../enseignant/supports/ListeSupports';
@@ -15,6 +16,7 @@ import Appui from '../ui/Appui';
 import EnvoiReussi from '../ui/EnvoiReussi';
 import EtatLecture from '../ui/EtatLecture';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
+import { useCopieTemporaire } from '../fichiers/copies';
 
 const DELAI_ARRETER_MS = 10_000;
 /** Un fichier fait filer la barre avant la coche ; un lien n'a que la coche */
@@ -29,6 +31,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
   const [lienTitre, setLienTitre] = useState('');
   const [lienUrl, setLienUrl] = useState('');
   const [fichier, setFichier] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(fichier?.uri);
   const [pourcent, setPourcent] = useState(null);
   const [peutArreter, setPeutArreter] = useState(false);
   const [refus, setRefus] = useState('');
@@ -178,7 +181,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
           onSection={setSection}
           publier={publier}
           onPublier={setPublier}
-          onEnvoyer={lancerDepot}
+          onEnvoyer={() => pendantEnvoi(lancerDepot)}
         />
       ) : null}
       {/* Hors du formulaire, qui se ferme à la réussite : la même barre va jusqu'à la coche */}
@@ -192,6 +195,7 @@ export default function PartieSupportsEnseignant({ idCours, idGroupe, espace, le
         </Appui>
       ) : null}
       <ListeSupports espace={espace} onModifierSection={(s) => setEdition({ section: s })} />
+      {sections.length ? <CopieSections idCours={idCours} idGroupe={idGroupe} /> : null}
       {edition ? <FeuilleSection idCours={idCours} idGroupe={idGroupe} section={edition.section} relire={onReessayer} fermer={() => setEdition(null)} /> : null}
     </View>
   );

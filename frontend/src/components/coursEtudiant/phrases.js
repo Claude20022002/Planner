@@ -47,7 +47,8 @@ export const direAFaire = ({ nombre, nombreEnRetard }, t) => {
 
 /**
  * Où en est un devoir : `{ ton, texte }`, `ton` valant 'retard', 'fait' ou null. « À rendre le lun. 4 janv., 23:59 »,
- * « En retard, dépôt ouvert jusqu’au… », « Non rendu, dépôt fermé », « Rendu le 18 déc. », « Rendu, note : 15/20 ».
+ * « En retard, dépôt ouvert jusqu’au… », « Non rendu, dépôt fermé », « Rendu le 18 déc. », « Rendu, note : 15/20 »,
+ * « Rendu, validé sans note ».
  */
 export const direDevoir = (d, t, langue, maintenant = new Date()) => {
   const dire = (cle, valeurs) => t(`coursEtudiant.devoir.${cle}`, valeurs);
@@ -56,6 +57,7 @@ export const direDevoir = (d, t, langue, maintenant = new Date()) => {
   if (etat === 'ferme') return { ton: 'retard', texte: dire('ferme') };
   if (etat === 'retard') return { ton: 'retard', texte: d.date_fermeture ? dire('retardJusqua', { date: jourEtHeure(d.date_fermeture, langue) }) : dire('retardOuvert') };
   if (d.note !== null && d.note !== undefined) return { ton: 'fait', texte: dire('note', { note: Number(d.note).toLocaleString(locale(langue)) }) };
+  if (d.traite) return { ton: 'fait', texte: dire('valideSansNote') };
   const date = jour(d.rendu_le, langue);
   const cle = d.en_retard ? 'renduEnRetard' : 'rendu';
   return { ton: 'fait', texte: date ? dire(`${cle}Le`, { date }) : dire(cle) };

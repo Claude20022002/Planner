@@ -96,6 +96,12 @@ export const lignesPubliees = (envois) => {
     return parId;
 };
 
+/** Une association se lit par la propriété (`s.salle`) comme par la réponse JSON : les deux reçoivent la valeur publiée. */
+const joindre = (s, cle, valeur) => {
+    s[cle] = valeur;
+    s.setDataValue(cle, valeur);
+};
+
 /**
  * Rétablit sur des séances chargées en direct ce qui a été publié : date, créneau, salle,
  * enseignant, et l'annulation ou le report sans date s'ils ont été publiés. Ne garde que les séances
@@ -118,15 +124,15 @@ export const appliquerVersionPubliee = async (seances, lignesParId) => {
         if (l.id_creneau && l.id_creneau !== s.id_creneau && creneaux.has(l.id_creneau)) {
             s.setDataValue("id_creneau", l.id_creneau);
             // Une copie par séance : le Ramadan change les horaires selon la date de chacune
-            s.setDataValue("creneau", Creneau.build(creneaux.get(l.id_creneau).get({ plain: true }), { isNewRecord: false }));
+            joindre(s, "creneau", Creneau.build(creneaux.get(l.id_creneau).get({ plain: true }), { isNewRecord: false }));
         }
         if (l.id_salle !== undefined && l.id_salle !== s.id_salle) {
             s.setDataValue("id_salle", l.id_salle);
-            s.setDataValue("salle", salles.get(l.id_salle) ?? null);
+            joindre(s, "salle", salles.get(l.id_salle) ?? null);
         }
         if (l.id_user_enseignant && l.id_user_enseignant !== s.id_user_enseignant && enseignants.has(l.id_user_enseignant)) {
             s.setDataValue("id_user_enseignant", l.id_user_enseignant);
-            s.setDataValue("enseignant", enseignants.get(l.id_user_enseignant));
+            joindre(s, "enseignant", enseignants.get(l.id_user_enseignant));
         }
         if (l.statut && (STATUTS_ANNONCES.includes(s.statut) || STATUTS_ANNONCES.includes(l.statut)) && l.statut !== s.statut) s.setDataValue("statut", l.statut);
     }

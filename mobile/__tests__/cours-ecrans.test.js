@@ -151,12 +151,10 @@ describe('Page d\'un cours', () => {
       'Lundi 28 déc., 8 h 30, Prochaine séance, salle B12',
       'Ada Martin, Votre prof',
       expect.stringMatching(/^Questions de la classe/),
-      'TP 1, En retard, dépôt ouvert jusqu’au mer. 7 janv., 23 h 59',
-      'TP 2, À rendre le lun. 5 janv., 23 h 59',
+      'TP 1, En retard, dépôt ouvert jusqu’au mer. 7 janv., 23 h 59, Nouveau',
+      'TP 2, À rendre le lun. 5 janv., 23 h 59, Nouveau',
       expect.stringMatching(/^Annonce : Dernière, Ada Martin/),
       expect.stringMatching(/^Support : Support 1\.1, Ada Martin, .*Nouveau$/),
-      expect.stringMatching(/^Devoir : TP 1, Ada Martin/),
-      expect.stringMatching(/^Devoir : TP 2, Ada Martin/),
       expect.stringMatching(/^Annonce : Avant-dernière/),
       expect.stringMatching(/^Support : Support 2\.0/),
       expect.stringMatching(/^Support : Support 1\.0/),
@@ -181,14 +179,14 @@ describe('Page d\'un cours', () => {
 
   test('chaque ligne ouvre son objet, aucune ne le gère', async () => {
     parametres.classe = '2-4';
-    poserPage({ ...COMPLET, devoirs: DEVOIRS.slice(0, 2) });
+    poserPage({ ...COMPLET, devoirs: DEVOIRS.slice(0, 3) });
     const rendu = await monter(PageDuCours);
     await toucher(rendu, /Prochaine séance/);
     expect(ouvrirSeance).toHaveBeenCalledWith(routeur, expect.objectContaining({ id: 31, start: new Date('2099-12-28T08:30:00') }));
     const attendus = [
       [/^Ada Martin/, { pathname: '/cours/enseignant/[id]', params: { ...adresse, id: '8' } }],
       [/^TP 2/, { pathname: '/devoir/[id]', params: { id: '2', type: 'fichier' } }],
-      [/^Devoir : TP 1/, { pathname: '/devoir/[id]', params: { id: '1', type: 'fichier' } }],
+      [/^Devoir : Rapport/, { pathname: '/devoir/[id]', params: { id: '3', type: 'fichier' } }],
       [/^Annonce : Dernière/, { pathname: '/annonce/[id]', params: { id: '3' } }],
     ];
     for (const [motif, route] of attendus) {
@@ -228,6 +226,20 @@ describe('Page d\'un cours', () => {
     expect(texteEcrit(rendu)).toMatch(/Ce support n’est plus disponible/);
   });
 
+  test('« Travaux et devoirs » dit qu\'il est vide, sauf si la lecture est incomplète', async () => {
+    const VIDE = 'Aucun support ni devoir dans ce cours pour le moment.';
+    parametres.classe = '2';
+    poserPage({ ...COMPLET, espaces: [], projets: [] });
+    let rendu = await monter(PageDuCours);
+    expect(texteEcrit(rendu)).not.toContain(VIDE);
+    await travaux(rendu);
+    expect(texteEcrit(rendu)).toContain(VIDE);
+    poserPage({ ...COMPLET, espaces: [], projets: [], partiel: true });
+    rendu = await monter(PageDuCours);
+    await travaux(rendu);
+    expect(texteEcrit(rendu)).not.toContain(VIDE);
+  });
+
   test('un cours encore vide : une seule phrase, aucune partie vide', async () => {
     parametres.classe = '2';
     poserPage({ espaces: [], documents: [], enseignants: [{ id_user: 9, prenom: 'Karim', nom: 'Benali' }] });
@@ -236,7 +248,7 @@ describe('Page d\'un cours', () => {
     expect(texteEcrit(rendu)).toMatch(/Votre prof n’a encore rien publié dans ce cours\./);
     expect(parRole(rendu, 'button').map((b) => b.props.accessibilityLabel)).toEqual(['Retour', 'Karim Benali, Votre prof']);
     await travaux(rendu);
-    expect(texteEcrit(rendu)).toMatch(/Votre prof n’a encore rien publié dans ce cours\./);
+    expect(texteEcrit(rendu)).toMatch(/Aucun support ni devoir dans ce cours pour le moment\./);
   });
 
   test('deux enseignants : une ligne chacun ; un devoir seul suffit à remplir le cours', async () => {

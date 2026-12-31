@@ -26,14 +26,8 @@ export const etatApresConnexion = (user) => {
   return user.must_change_password ? 'motDePasseAChanger' : 'connecte';
 };
 
-// Objet collé (U+FFFC), marque d'ordre, espaces sans largeur, marques de sens de lecture : un copier-coller en ajoute, l'écran ne les montre pas.
-const INVISIBLES = /[\uFFFC\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g;
-
-/**
- * L'identifiant tel que le serveur l'attend : sans caractère invisible, ni espace au début ou à la fin. Les
- * lettres, accentuées ou arabes, restent. Jamais appliqué au mot de passe, dont chaque caractère compte.
- */
-export const identifiantPropre = (texte) => String(texte ?? '').replace(INVISIBLES, '').trim();
+// L'identifiant tel que le serveur l'attend : une seule règle pour le serveur et l'application.
+export { identifiantPropre } from '../../../shared/identifiant.js';
 
 // Le serveur crée un jeton de 32 octets en hexadécimal et l'identifiant numérique du compte
 const JETON = /[?&](?:amp;)?token=([a-f0-9]{64})(?![a-f0-9])/i;

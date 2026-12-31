@@ -15,6 +15,7 @@ import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampTexte from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
 import ListeChoix from '../../formulaire/ListeChoix';
+import { useCopieTemporaire } from '../../fichiers/copies';
 import { phraseRefus } from '../../refus/phrase';
 import { useTheme } from '../../theme';
 import BoutonEntete from '../../ui/BoutonEntete';
@@ -46,6 +47,7 @@ export default function GenererQuiz() {
   const [lecture, setLecture] = useState(null);
   const [source, setSource] = useState('sujet');
   const [cible, setCible] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(cible?.fichier?.uri);
   const [sujet, setSujet] = useState('');
   const [nombre, setNombre] = useState(String(NOMBRE_DEFAUT));
   const [difficulte, setDifficulte] = useState('application');
@@ -68,7 +70,7 @@ export default function GenererQuiz() {
     try {
       const reglages = { nombre: Number(nombre), difficulte, langue: i18n.language };
       const { id_questionnaire: idQuiz } =
-        source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await lancerSurFichier(cible.fichier, reglages) : await lancerSurSujet({ sujet, ...reglages });
+        source === 'support' ? await lancerSurSupport(cible.support, reglages) : source === 'fichier' ? await pendantEnvoi(() => lancerSurFichier(cible.fichier, reglages)) : await lancerSurSujet({ sujet, ...reglages });
       await attendreGeneration(idQuiz, { signal: arret.current.signal });
       router.replace({ pathname: '/quiz-enseignant/[id]', params: { id: String(idQuiz), ...classeSuivie(groupe) } });
     } catch (e) {

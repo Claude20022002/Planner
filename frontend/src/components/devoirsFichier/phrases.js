@@ -26,6 +26,23 @@ export const cleErreurDepot = (statut, code) => {
   return statut === 409 || statut === 413 ? cleErreur(statut) : 'echecEnvoi';
 };
 
+/** Notée, ou validée sans note (COU-18). Un serveur plus ancien n'envoie pas `traite` : la note suffit. */
+export const estTraite = (rendu) => rendu?.traite === true || (rendu?.note ?? null) !== null;
+
+/** Reçue en fichier, ni notée ni validée. */
+export const aTraiter = (copie) => Boolean(copie.fichier) && !estTraite(copie.rendu);
+
+/** Les copies à traiter d'abord ; le reste garde l'ordre reçu. */
+export const trierCopies = (copies) => [...copies].sort((a, b) => aTraiter(b) - aTraiter(a));
+
+/** Saisie de la note : `{ note }`, nulle si le champ est vide (validée sans note), ou `{ erreur }`. Une note publiée se corrige, elle ne se retire pas. */
+export const lireNote = (saisie, dejaNotee) => {
+  const texte = String(saisie ?? '').trim().replace(',', '.');
+  if (!texte) return dejaNotee ? { erreur: 'noteARemplacer' } : { note: null };
+  const note = Number(texte);
+  return Number.isFinite(note) && note >= 0 && note <= 20 ? { note } : { erreur: 'noteIncorrecte' };
+};
+
 /** Garde tous les champs déjà saisis et pose la clé d'erreur. */
 export const appliquerErreur = (saisie, status, cleForcee) => ({ ...saisie, erreur: cleForcee || cleErreur(status) });
 

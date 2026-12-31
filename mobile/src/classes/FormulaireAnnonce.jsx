@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { chargerAnnoncesClasse, ecrireAnnonceClasse, joindrePieceAnnonce, phrasePlafond } from './annonces';
 import { retrouverPublication } from './cibles';
 import { choisirPieceAnnonce } from './choix';
+import { useCopieTemporaire } from '../fichiers/copies';
 import ChampTexte from '../formulaire/ChampTexte';
 import BoutonEnvoi from '../formulaire/BoutonEnvoi';
 import Interrupteur from '../formulaire/Interrupteur';
@@ -27,6 +28,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
   const [corps, setCorps] = useState(corpsInitial);
   const [courriel, setCourriel] = useState(false);
   const [piece, setPiece] = useState(null);
+  const pendantEnvoi = useCopieTemporaire(piece?.uri);
   const [erreurs, setErreurs] = useState({});
   const [refus, setRefus] = useState('');
   const [envoi, setEnvoi] = useState(false);
@@ -110,7 +112,7 @@ export default function FormulaireAnnonce({ idGroupe, nomGroupe, titreInitial = 
       ) : null}
       {nomGroupe ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.classes.publicAnnonce', { groupe: nomGroupe })}</Text> : null}
       {refus ? <ErreurAction>{refus}</ErreurAction> : null}
-      <BoutonEnvoi titre={t('app.classes.publierAnnonce')} onPress={publier} envoi={envoi} />
+      <BoutonEnvoi titre={t('app.classes.publierAnnonce')} onPress={() => pendantEnvoi(publier)} envoi={envoi} />
     </View>
   );
 }

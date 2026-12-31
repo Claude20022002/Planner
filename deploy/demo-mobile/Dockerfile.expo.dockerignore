@@ -1,0 +1,9 @@
+*
+!mobile
+!shared
+**/node_modules
+**/.expo
+**/.env*
+mobile/android
+mobile/ios
+mobile/dist-verif

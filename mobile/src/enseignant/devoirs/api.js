@@ -47,8 +47,8 @@ export const chargerDevoirsClasse = async (idCours, idGroupe) => {
     .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
 };
 
-/** Crée le devoir fichier pour ce groupe ; `idSection` : le thème choisi, ou rien ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
-export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, idSection = null, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
+/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
   const cree = await planner('/devoirs', {
     method: 'POST',
     body: {
@@ -59,7 +59,6 @@ export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, idSecti
       id_groupe: Number(idGroupe),
       date_limite: dateLimite.toISOString(),
       regle_retard: regle,
-      ...(idSection ? { id_section: idSection } : {}),
       ...(fermeture ? { date_fermeture: fermeture.toISOString() } : {}),
       ...(points.length ? { points_a_verifier: points } : {}),
     },
@@ -121,6 +120,7 @@ const lireFichier = (f) => (f && typeof f === 'object' ? { nom: texte(f.nom), ty
 const lireRendu = (r) => (r && typeof r === 'object' ? {
   note: nombre(r.note),
   commentaire: texte(r.commentaire),
+  traite: r.traite === true || nombre(r.note) !== null,
   en_retard: r.en_retard === true,
   mode_rendu: r.mode_rendu === 'papier' ? 'papier' : r.mode_rendu === 'fichier' ? 'fichier' : null,
   rendu_le: typeof r.rendu_le === 'string' ? r.rendu_le : null,
@@ -129,9 +129,12 @@ const lireRendu = (r) => (r && typeof r === 'object' ? {
 /** Lien signé de la copie d'un étudiant (lot 5b) : `{ url, nom, type_mime, taille }`. */
 export const lienCopie = (id, idUser) => planner(`/devoirs/${id}/copies/${idUser}`);
 
-/** Note sur 20 et commentaire ; sans fichier déposé, le serveur enregistre un rendu papier (lot 5b). */
+/** Note sur 20 et commentaire ; `note` nulle : validée sans note (COU-18). Sans fichier déposé, le serveur enregistre un rendu papier (lot 5b). */
 export const noterCopie = (id, idUser, { note, commentaire }) =>
   planner(`/devoirs/${id}/copies/${idUser}/note`, { method: 'PUT', body: { note, commentaire: commentaire || null } });
+
+/** Valide sans note les copies de ces étudiants, si elles ne sont pas encore traitées ; rend combien l'ont été (COU-18). */
+export const validerCopies = async (id, etudiants) => (await planner(`/devoirs/${id}/copies/valider`, { method: 'POST', body: { etudiants } })).valides;
 
 /** Plus de temps pour toute la classe : `{ date_limite?, regle_retard?, date_fermeture? }`. Le serveur refuse d'en retirer. */
 export const changerEcheance = (id, change) => planner(`/devoirs/${id}/echeance`, { method: 'PUT', body: change });

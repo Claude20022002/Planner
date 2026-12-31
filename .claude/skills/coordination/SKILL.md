@@ -117,6 +117,15 @@ Le chef fusionne. Vous lui donnez :
 
 Une PR ne se propose à la fusion que si la relecture dit « prête » et que la CI est verte.
 
+## 6 bis. Lire le serveur sans montrer un secret
+
+Règle du chef du 21 déc. 2026 (un jeton affiché par un filtre en liste noire, puis changé) :
+
+- **Jamais** l'environnement complet d'un conteneur (`docker inspect … .Config.Env`, `env`, `printenv`), ni le contenu d'un `.env*` ou du dossier `secrets`, même « masqué ».
+- **Liste blanche** : une variable nommée et non secrète (`grep '^SOLVER_MOTEUR='`), ou les seuls noms (`cut -d= -f1`).
+- Un secret se vérifie par **empreinte tronquée** (`cut -d= -f2- | sha256sum | cut -c1-12`) ou par longueur ; un secret neuf se génère et s'écrit sur le serveur dans la même commande, sans écho ; un jeton se teste depuis le conteneur qui l'a déjà.
+- Un secret affiché malgré tout : le dire au chef tout de suite et proposer sa rotation.
+
 ## 7. Fin de votre session
 
 Appliquez le skill `fin-de-session` à votre propre branche de coordination : `suivi.md`, fiche de session, commandes et prompt de reprise pour le prochain coordinateur.

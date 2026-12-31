@@ -43,9 +43,9 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 |---|---|---|---|---|
 | R2 | `GET /api/affectations` | admin | PLN*, PED*, DIR, SCO, SAL, OBS* | PLN, PED, OBS : filtrée à la portée |
 | R3 | `GET /api/affectations/enseignant/:id_enseignant` | soi ou admin | soi, PLN*, PED*, DIR, SCO |  |
-| R4 | `GET /api/affectations/groupe/:id_groupe` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT | inchangé pour l'étudiant |
+| R4 | `GET /api/affectations/groupe/:id_groupe` | personnel | personnel, ENS, INT | étudiant : 404, il lit les séances publiées (R101, R102) |
 | R5 | `POST /api/affectations/verifier` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
-| R6 | `GET /api/affectations/:id` | connecté (contrôle dans le service) | connecté (contrôle du contrôleur) | étudiant : son groupe ; ENS : ses séances ; personnel |
+| R6 | `GET /api/affectations/:id` | connecté (contrôle dans le service) | connecté (contrôle du contrôleur) | étudiant : 404, il lit les séances publiées (R101, R102) ; ENS : ses séances ; personnel |
 | R7 | `POST /api/affectations` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
 | R8 | `PUT /api/affectations/:id` | admin | PLN* | 404 hors portée ; forcer une règle : PLN-é |
 | R9 | `PUT /api/affectations/:id/lien-visio` | enseignant, admin | ENS, INT (ses séances), PLN* |  |
@@ -209,11 +209,11 @@ Un compte hors des rôles admis reçoit **403** ; un objet hors de sa portée ou
 | N° | Route | Aujourd'hui | Admis après ADM-01 | Portée, remarque |
 |---|---|---|---|---|
 | R99 | `GET /api/emplois-du-temps/enseignant/:id` | soi ou admin | soi, personnel, OBS* |  |
-| R100 | `GET /api/emplois-du-temps/groupe/:id` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT, OBS* | inchangé pour l'étudiant ; OBS dans sa portée |
+| R100 | `GET /api/emplois-du-temps/groupe/:id` | personnel | personnel, ENS, INT, OBS* | étudiant : 404 ; OBS dans sa portée |
 | R101 | `GET /api/emplois-du-temps/moi` | etudiant | ETU | inchangé |
 | R102 | `GET /api/emplois-du-temps/groupe/:id/mensuel` | son groupe (étudiant) ou personnel | étudiant du groupe, personnel, ENS, INT, OBS* | inchangé pour l'étudiant ; OBS dans sa portée |
-| R103 | `GET /api/emplois-du-temps/etudiant/:id` | soi ou personnel | soi, personnel, ENS, INT |  |
-| R104 | `GET /api/emplois-du-temps/salle/:id` | connecté (contrôle dans le service) | connecté | inchangé |
+| R103 | `GET /api/emplois-du-temps/etudiant/:id` | personnel | personnel, ENS, INT | étudiant : 404, il lit R101 |
+| R104 | `GET /api/emplois-du-temps/salle/:id` | connecté (contrôle dans le service) | connecté | étudiant : les horaires occupés seulement |
 | R105 | `POST /api/emplois-du-temps/generer` | admin | PLN-é |  |
 
 ### enseignant

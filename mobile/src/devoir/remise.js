@@ -24,6 +24,9 @@ export const direRendu = (rendu, limite, t, langue) => {
   return ecart ? t('app.remise.enRetard', { date, duree: t(`app.remise.${ecart.cle}`, { count: ecart.count }) }) : t('app.remise.enRetardCourt', { date });
 };
 
+/** Notée, ou validée sans note (COU-18). Un serveur plus ancien n'envoie pas `traite` : la note suffit. */
+export const estTraite = (rendu) => rendu?.traite === true || (rendu?.note ?? null) !== null;
+
 /** Avant la date limite : ce qui se passera après. Rien pour une école dont le serveur ne connaît pas encore la règle. */
 const direRegle = (devoir, t, langue) => (devoir.regle_retard
   ? t(`app.remise.regles.${devoir.regle_retard}`, { date: jourEtHeure(devoir.date_fermeture, langue, LONG) })
@@ -39,12 +42,12 @@ export const direRemise = ({ devoir, rendu }, t, langue, maintenant = new Date()
   const passee = new Date(limite) <= maintenant;
   const fin = devoir.date_fermeture;
   const ferme = devoir.depot_ouvert === false || Boolean(fin && new Date(fin) <= maintenant);
-  const note = rendu?.note !== null && rendu?.note !== undefined;
+  const traite = estTraite(rendu);
   const dire = (cle, valeur) => t(`app.remise.${cle}`, { date: jourEtHeure(valeur, langue, LONG) });
   if (rendu) {
     let aide = '';
-    if (!note && ferme) aide = t('app.remise.remplacerFerme');
-    else if (!note && passee && !rendu.en_retard) aide = t('app.remise.remplacerTard');
+    if (!traite && ferme) aide = t('app.remise.remplacerFerme');
+    else if (!traite && passee && !rendu.en_retard) aide = t('app.remise.remplacerTard');
     return { phrase: direRendu(rendu, limite, t, langue), aide, ferme };
   }
   if (!passee) return { phrase: dire(devoir.delai_accorde ? 'aRendreDelai' : 'aRendre', limite), aide: direRegle(devoir, t, langue), ferme };
