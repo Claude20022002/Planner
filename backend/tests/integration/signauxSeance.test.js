@@ -148,12 +148,13 @@ describe("par le réseau", () => {
 
     test("sans compte, champ en trop, adresse mal formée : refusés, rien d'écrit", async () => {
         expect((await anonymous().get(url)).status).toBe(401);
+        // L'une après l'autre : supertest ferme son serveur dès la première réponse, une demande simultanée serait coupée
         const demandes = [
-            eleve.send("put", url, { id_user: d.eleve.id_user }), eleve.send("put", url, [1]), eleve.send("delete", url, { tous: true }),
-            eleve.send("put", `${url}?id_user=1`), prof.get(`${url}?noms=1`),
-            eleve.send("put", `/api/classes/${d.cours.id_cours}/0/perdu`), eleve.send("put", `/api/classes/1e3/${d.td.id_groupe}/perdu`),
+            () => eleve.send("put", url, { id_user: d.eleve.id_user }), () => eleve.send("put", url, [1]), () => eleve.send("delete", url, { tous: true }),
+            () => eleve.send("put", `${url}?id_user=1`), () => prof.get(`${url}?noms=1`),
+            () => eleve.send("put", `/api/classes/${d.cours.id_cours}/0/perdu`), () => eleve.send("put", `/api/classes/1e3/${d.td.id_groupe}/perdu`),
         ];
-        for (const reponse of await Promise.all(demandes)) expect(reponse.status).toBe(400);
+        for (const demander of demandes) expect((await demander()).status).toBe(400);
         expect((await eleve.send("put", `/api/classes/${d.cours.id_cours}/2147483647/perdu`)).status).toBe(404);
         expect(await SignalSeance.count()).toBe(0);
     });
