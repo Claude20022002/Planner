@@ -109,6 +109,7 @@
 | MOB-24 | Page d’un cours, titre de l’enseignant, sections et leur copie ([plan](../../conception/application/mob-24-page-du-cours.md)) | — | 3 | L | MOB-22 | lots A, B, C et D1 fusionnés ; copie : #758 |
 | MOB-25 | Espace de l’enseignant : page d’une classe, éditeur de quiz, catalogue des jeux ([plan](../../conception/application/mob-25-espace-du-prof.md)) | — | 3 | L | MOB-16 | lots A et B fusionnés (#712) ; lot C en brouillon (#707) |
 | MOB-26 | Mesurer l’usage de l’application, avec l’accord de l’école et de chacun ([plan](../../conception/application/mob-26-donnees-usage.md)) | — | 3 | M | — | plan validé le 28 déc., à faire |
+| MOB-30 | Outils du prof : tirage au sort, groupes, minuteur, à la place de la tuile « Quiz » ([plan](../../conception/application/mob-30-outils.md)) | — | 3 | S | MOB-25 | plan à valider |
 
 ## Critères de « terminé »
 
