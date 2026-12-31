@@ -1,8 +1,10 @@
 import crypto from "crypto";
+import { enTransaction } from "../../models/acces.js";
 import { MediaQuiz, QuestionQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { detecterType, normaliserType, verifierFichier } from "../../utils/fichiers.js";
 import { exigerEnseignant } from "./questionnaires.js";
+import { verrouillerCompte } from "../verrouCompte.js";
 import { avantNettoyage, sansBalises, tropLongPourNettoyer } from "../../../shared/texte/sansBalises.js";
 
 /**
@@ -75,20 +77,23 @@ export const enregistrerMedia = async (user, fichier, { origine = "depot" } = {}
     if (!famille) throw new ErreurMetier("Média : image, audio ou vidéo seulement", 400);
     const tailleMax = tailleMaxPourMedia(typeMime);
     const { contenu, nom } = verifierFichier({ ...fichier, nom: fichier.nom || famille }, { types: TYPES_MEDIAS_ACCEPTES, tailleMax, libelleTypes: "image, audio ou vidéo" });
-    const utilise = (await MediaQuiz.sum("taille", { where: { id_user: user.id_user } })) ?? 0;
-    if (utilise + contenu.length > QUOTA_OCTETS()) throw new ErreurMetier(`Espace des médias plein (${QUOTA_OCTETS() / 1024 / 1024} Mo) : supprimez des médias inutilisés`, 413, "QUOTA_MEDIAS");
-    const media = await MediaQuiz.create({
-        id_user: user.id_user,
-        type: famille,
-        type_mime: typeMime === "audio/x-wav" ? "audio/wav" : typeMime,
-        nom,
-        taille: contenu.length,
-        empreinte: crypto.createHash("sha256").update(contenu).digest("hex"),
-        duree: famille === "image" ? null : lireDuree(fichier.duree),
-        origine,
-        description: lireDescription(fichier.description),
-        transcription: fichier.transcription ?? null,
-        contenu,
+    const media = await enTransaction(async (transaction) => {
+        await verrouillerCompte(user, transaction);
+        const utilise = (await MediaQuiz.sum("taille", { transaction, where: { id_user: user.id_user } })) ?? 0;
+        if (utilise + contenu.length > QUOTA_OCTETS()) throw new ErreurMetier(`Espace des médias plein (${QUOTA_OCTETS() / 1024 / 1024} Mo) : supprimez des médias inutilisés`, 413, "QUOTA_MEDIAS");
+        return MediaQuiz.create({
+            id_user: user.id_user,
+            type: famille,
+            type_mime: typeMime === "audio/x-wav" ? "audio/wav" : typeMime,
+            nom,
+            taille: contenu.length,
+            empreinte: crypto.createHash("sha256").update(contenu).digest("hex"),
+            duree: famille === "image" ? null : lireDuree(fichier.duree),
+            origine,
+            description: lireDescription(fichier.description),
+            transcription: fichier.transcription ?? null,
+            contenu,
+        }, { transaction });
     });
     return vueMedia(media);
 };

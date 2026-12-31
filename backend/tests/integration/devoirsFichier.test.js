@@ -2,6 +2,7 @@
 import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
+import { placesRendus } from "../../utils/placesDepot.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, DevoirRendu, Enseignement, EnseignementEnseignant, EnseignementGroupe, FichierDevoir, Notification, Periode } from "../../models/index.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
 import sequelize from "../../config/db.js";
@@ -150,6 +151,30 @@ describe("devoir fichier", () => {
         const pourLeProf = await (await loginAs(enseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`);
         expect(pourLeProf.status).toBe(200);
         expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`)).status).toBe(404);
+    });
+
+    test("la portée se juge avant la lecture : un hors classe reçoit 404 même pour un type refusé ou un corps trop gros", async () => {
+        const cree = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
+        const base = `/api/devoirs/${cree.body.devoir.id}`;
+        const [hors, autre] = [await loginAs(etranger), await loginAs(autreEnseignant)];
+        const gros = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 + 1)]);
+        // Un corps lu ou un type jugé d'abord aurait répondu 400 ou 413
+        expect((await deposer(hors, `${base}/copie`, PDF, "application/x-msdownload")).status).toBe(404);
+        expect((await deposer(hors, `${base}/copie`, gros)).status).toBe(404);
+        expect((await deposer(autre, `${base}/enonce`, gros)).status).toBe(404);
+        expect((await deposer(hors, "/api/devoirs/abc/copie", PDF)).status).toBe(404);
+        expect(placesRendus.enCours()).toBe(0);
+    });
+
+    test("trente dépôts par heure et par compte ; un lien signé n'est jamais gardé par un cache", async () => {
+        const cree = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
+        const base = `/api/devoirs/${cree.body.devoir.id}`;
+        const client = await loginAs(etudiant);
+        for (let i = 0; i < 30; i += 1) expect((await deposer(client, `${base}/copie`, PDF)).status).toBe(200);
+        expect((await client.get(`${base}/copie`)).headers["cache-control"]).toBe("private, no-store");
+        expect((await deposer(client, `${base}/copie`, PDF)).status).toBe(429);
+        expect((await deposer(await loginAs(camarade), `${base}/copie`, PDF)).status).toBe(200);
+        expect(placesRendus.enCours()).toBe(0);
     });
 
     test("remplacer tant que ce n'est pas noté ; après la note, 409", async () => {

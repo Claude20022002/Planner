@@ -1,5 +1,6 @@
 /** Contrôles d'un dépôt de support avant lecture, et lecture bornée de son formulaire. */
 import { lireDepot } from "../../utils/depotFichier.js";
+import { DELAIS_DEPOT, DEPOT_DEJA_EN_COURS, compteDe } from "../../utils/placesDepot.js";
 import { detecterType, normaliserType } from "../../utils/fichiers.js";
 import { repondreErreurPlanning } from "../../utils/erreursPlanning.js";
 import { ErreurMetier } from "../planning/enseignements.js";
@@ -17,10 +18,12 @@ import { stockageNatif } from "./documentsCours.js";
 /**
  * Borne des dépôts natifs en cours (question 8 du plan, décision du chef du 12 déc.) : chacun garde
  * son corps en mémoire, 21 Mo au plus, puis le décode. Au plus 2 à la fois pour une instance du
- * serveur (compteur du processus), 429 au-delà. Le chemin historique, en flux, n'est pas borné.
+ * serveur (compteur du processus), 429 au-delà, et un seul par compte : personne ne prend les deux
+ * places. Le chemin historique, en flux, n'est pas borné.
  */
 const DEPOTS_NATIFS_MAX = 2;
 let enCours = 0;
+const comptes = new Set();
 
 /** Nombre de dépôts natifs en cours (lu par les tests). */
 export const depotsNatifsEnCours = () => enCours;
@@ -29,9 +32,12 @@ export const depotsNatifsEnCours = () => enCours;
  * Prend une place et la rend une seule fois, à la fin de la réponse ou à la coupure du client.
  * Toute erreur ultérieure (next(err) compris) finit par une réponse ou une coupure : la place revient.
  */
-const prendrePlace = (res) => {
+const prendrePlace = (req, res) => {
+    const compte = compteDe(req);
+    if (comptes.has(compte)) throw new ErreurMetier(DEPOT_DEJA_EN_COURS.message, 429, DEPOT_DEJA_EN_COURS.code);
     if (enCours >= DEPOTS_NATIFS_MAX) throw new ErreurMetier("Trop de dépôts en cours sur le serveur : réessayez dans une minute.", 429, "DEPOTS_EN_COURS");
     enCours += 1;
+    comptes.add(compte);
     let rendue = false;
     const rendre = () => {
         if (rendue) return;
@@ -39,6 +45,7 @@ const prendrePlace = (res) => {
         res.off("finish", rendre);
         res.off("close", rendre);
         enCours -= 1;
+        comptes.delete(compte);
     };
     res.once("finish", rendre);
     res.once("close", rendre);
@@ -58,7 +65,7 @@ export const preparerDepot = (cibleDe) => async (req, res, next) => {
         if (taille > TAILLE_MAX_DEPOT) throw new ErreurMetier("Fichier trop volumineux (20 Mo au plus)", 413);
         if (normaliserType(req.get("Content-Type")) !== "multipart/form-data") throw new ErreurMetier("Formulaire de dépôt attendu", 400);
         const natif = stockageNatif();
-        if (natif) prendrePlace(res);
+        if (natif) prendrePlace(req, res);
         req.depotCours = { ...cible, natif };
         next();
     } catch (erreur) {
@@ -78,6 +85,7 @@ const lireCorps = lireDepot({
     delaiLecture: {
         inactiviteMs: 120_000,
         totalMs: 600_000,
+        debitMinimal: DELAIS_DEPOT.debitMinimal,
         message: "L’envoi du support s’est interrompu. Réessayez quand la connexion est stable.",
         code: "DELAI_LECTURE_DEPOT",
     },
