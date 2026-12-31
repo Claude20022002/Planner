@@ -95,13 +95,15 @@ const defaultOptions = {
  * Créer un rate limiter personnalisé
  * @param {Object} options - Options de configuration ; `keyGenerator(req)` choisit la clé
  *   comptée (l'adresse IP par défaut), une clé nulle laisse passer sans compter ; `persistant`
- *   (avec un `nom` unique) garde les compteurs en base ; `magasin` en impose un (tests)
+ *   (avec un `nom` unique) garde les compteurs en base ; `magasin` en impose un (tests) ;
+ *   `skipSuccessfulRequests` et `skipFailedRequests` : un booléen, ou une fonction de la requête
  */
 export const createRateLimiter = (options = {}) => {
     const config = { ...defaultOptions, ...options };
     const persistant = config.persistant && process.env.RATE_LIMIT_PERSISTANT !== "false";
     const magasin = config.magasin ?? (persistant ? magasinBase(config.nom) : magasinMemoire());
     tousLesMagasins.add(magasin);
+    const choix = (reglage, req) => (typeof reglage === "function" ? reglage(req) : reglage);
     const keyGenerator = config.keyGenerator ?? ((req) => req.ip || req.socket?.remoteAddress);
 
     return async (req, res, next) => {
@@ -142,8 +144,8 @@ export const createRateLimiter = (options = {}) => {
         res.send = function (body) {
             const statusCode = res.statusCode;
             if (
-                (config.skipSuccessfulRequests && statusCode >= 200 && statusCode < 300) ||
-                (config.skipFailedRequests && statusCode >= 400)
+                (choix(config.skipSuccessfulRequests, req) && statusCode >= 200 && statusCode < 300) ||
+                (choix(config.skipFailedRequests, req) && statusCode >= 400)
             ) {
                 magasin.retirer(key).catch((error) => console.error("Limiteur de débit :", error.message));
             }

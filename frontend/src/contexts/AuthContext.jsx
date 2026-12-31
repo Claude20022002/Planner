@@ -3,6 +3,7 @@ import { authAPI } from '../services/api';
 import i18n from '../i18n';
 import { stockageAppelsUtilise } from '../services/appelHorsLigneStockage';
 import { oublierLotsDuStudio } from '../components/studio-planification/oubliLot';
+import { oublierBrouillons } from '../components/studio/joueur/brouillonQuestionnaire';
 
 const AuthContext = createContext(null);
 
@@ -20,9 +21,12 @@ export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const compteAppel = isAuthenticated && user?.role === 'enseignant' ? String(user.id_user) : null;
 
-    // Le lot du studio (sessionStorage) ne survit pas à la déconnexion, d'où qu'elle vienne
+    // Le lot du studio et les brouillons de questionnaire (sessionStorage) ne survivent pas à la déconnexion, d'où qu'elle vienne
     useEffect(() => {
-        const oublier = () => oublierLotsDuStudio();
+        const oublier = () => {
+            oublierLotsDuStudio();
+            oublierBrouillons();
+        };
         window.addEventListener('auth:logout', oublier);
         return () => window.removeEventListener('auth:logout', oublier);
     }, []);

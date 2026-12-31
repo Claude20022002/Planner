@@ -1,4 +1,4 @@
-import { Appartenir, Cours, CoursComposante, Enseignement, EnseignementEnseignant, EnseignementGroupe, Groupe, JeuModule, JeuProfil, JeuProgression, Users } from "../../models/index.js";
+import { Appartenir, Cours, CoursComposante, Enseignement, EnseignementEnseignant, EnseignementGroupe, Groupe, JeuModule, JeuProfil, JeuProgression } from "../../models/index.js";
 import { ancetres } from "../planning/groupes.js";
 import { etatsDuJeu } from './etatsDefis.js';
 import { groupesDeLAnnee } from "../annees/annees.js";
@@ -17,7 +17,7 @@ import { COMMANDES_MAX, LONGUEUR_COMMANDE_MAX, NIVEAU_REPONSE, pointsPour, rejou
  * d'indices : le client ne peut pas les fixer.
  */
 
-const jeuOuErreur = (code) => {
+export const jeuOuErreur = (code) => {
     const jeu = jeuParCode(code);
     if (!jeu) throw new ErreurMetier("Jeu inconnu", 404);
     return jeu;
@@ -68,7 +68,7 @@ export const peutProposerDansModule = async (user, cours) => {
     return (await modulesDuJoueur(user)).includes(cours.id_cours);
 };
 
-const resumeProgression = (jeu, lignes) => {
+export const resumeProgression = (jeu, lignes) => {
     const reussis = lignes.filter((l) => l.code_jeu === jeu.code && defiDuJeu(jeu, l.id_defi));
     return { reussis: reussis.length, avec_solution: reussis.filter((l) => l.avec_solution).length, total: jeu.defis.length, points: reussis.reduce((t, l) => t + l.points, 0), pointsMax: pointsMax(jeu) };
 };
@@ -186,7 +186,7 @@ export const sauvegarderReussite = async (user, jeu, defi, indices = 0, { transa
     return { cree, points: ligne.points, avec_solution: Boolean(ligne.avec_solution), progression: resumeProgression(jeu, lignes) };
 };
 
-const coursOuErreur = async (idCours) => {
+export const coursOuErreur = async (idCours) => {
     const id = Number(idCours);
     const cours = Number.isInteger(id) && id > 0 ? await Cours.findByPk(id, { attributes: ["id_cours", "code_cours", "nom_cours", "id_filiere"] }) : null;
     if (!cours) throw new ErreurMetier("Module introuvable", 404);
@@ -254,35 +254,4 @@ export const inscritsDuModule = async (idCours) => {
     const groupes = tous.filter((g) => vises.has(g.id_groupe) || ancetres(g, parId).some((a) => vises.has(a.id_groupe))).map((g) => g.id_groupe);
     const inscrits = await Appartenir.findAll({ where: { id_groupe: groupes }, attributes: ["id_user_etudiant"] });
     return { groupes, etudiants: [...new Set(inscrits.map((a) => a.id_user_etudiant))] };
-};
-
-/**
- * Suivi d'un module par son enseignant : progression des étudiants qui suivent ce module
- * (nom, prénom, personnage et points seulement), du plus avancé au moins avancé.
- */
-export const suiviDuModule = async (user, code, idCours) => {
-    const cours = await coursDeSesClasses(user, idCours);
-    const jeu = jeuOuErreur(code);
-
-    const { etudiants: ids } = await inscritsDuModule(cours.id_cours);
-    if (!ids.length) return { module: { id_cours: cours.id_cours, code: cours.code_cours, nom: cours.nom_cours }, etudiants: [] };
-
-    const [etudiants, lignes, profils] = await Promise.all([
-        Users.findAll({ where: { id_user: ids, actif: true }, attributes: ["id_user", "nom", "prenom"] }),
-        JeuProgression.findAll({ where: { id_user: ids, code_jeu: jeu.code }, attributes: ["id_user", "code_jeu", "id_defi", "points", "avec_solution"] }),
-        JeuProfil.findAll({ where: { id_user: ids } }),
-    ]);
-    const avatars = new Map(profils.map((p) => [p.id_user, p.avatar]));
-    const parEtudiant = (id) => ({
-        ...resumeProgression(jeu, lignes.filter((l) => l.id_user === id)),
-        defis: lignes.filter((l) => l.id_user === id && defiDuJeu(jeu, l.id_defi)).map((l) => ({
-            id: l.id_defi, titre: defiDuJeu(jeu, l.id_defi).titre, points: l.points, avec_solution: Boolean(l.avec_solution),
-        })),
-    });
-    return {
-        module: { id_cours: cours.id_cours, code: cours.code_cours, nom: cours.nom_cours },
-        etudiants: etudiants
-            .map((e) => ({ id_user: e.id_user, nom: e.nom, prenom: e.prenom, avatar: avatarDe(e.id_user, avatars.get(e.id_user)), ...parEtudiant(e.id_user) }))
-            .sort((a, b) => b.points - a.points || a.nom.localeCompare(b.nom)),
-    };
 };

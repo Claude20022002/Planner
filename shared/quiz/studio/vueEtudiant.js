@@ -17,7 +17,8 @@ export const melanger = (liste, aleatoire = Math.random) => {
 /**
  * Ordre d'affichage tiré pour une question : options, éléments à remettre en ordre, colonne de
  * droite d'une association, listes des trous. L'ordre d'une question « ordre » est toujours mélangé
- * (sinon la réponse serait donnée), et jamais laissé dans l'ordre juste quand c'est évitable.
+ * (sinon la réponse serait donnée), et jamais laissé dans l'ordre juste à partir de trois éléments.
+ * À deux, le seul autre ordre serait prévisible : le tirage reste libre.
  */
 export const tirerOrdre = (question, { melangerOptions = true } = {}, aleatoire = Math.random) => {
     const d = question.donnees;
@@ -30,8 +31,10 @@ export const tirerOrdre = (question, { melangerOptions = true } = {}, aleatoire 
         case "ordre": {
             const juste = ids(d.elements);
             let tire = melanger(juste, aleatoire);
-            for (let essai = 0; essai < 5 && tire.every((id, i) => id === juste[i]); essai += 1) tire = melanger(juste, aleatoire);
-            return { elements: tire };
+            if (juste.length < 3) return { elements: tire };
+            const dansLOrdre = () => tire.every((id, i) => id === juste[i]);
+            for (let essai = 0; essai < 5 && dansLOrdre(); essai += 1) tire = melanger(juste, aleatoire);
+            return { elements: dansLOrdre() ? [...juste.slice(1), juste[0]] : tire };
         }
         case "association":
             return { droites: melanger([...ids(d.paires), ...d.distracteurs.map((_, i) => `d${i + 1}`)], aleatoire) };

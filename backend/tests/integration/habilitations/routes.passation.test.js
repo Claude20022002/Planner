@@ -41,7 +41,7 @@ const ouvrir = async (quiz, corps = {}) => {
 const LIGNES = [
     { r: "R244", methode: "post", url: () => "/api/passations/rejoindre", corps: () => ({ code: session.code }), attendu: { prof: [403], intervenant: [403], eleve: [200] } },
     { r: "R245", methode: "get", url: () => "/api/passations/mes-tentatives", attendu: { prof: [200], intervenant: [200], eleve: [200] } },
-    { r: "R246", methode: "post", url: () => `/api/passations/sessions/${session.id_session}/tentatives`, attendu: { prof: [403], intervenant: [403], eleve: [201] } },
+    { r: "R246", methode: "post", url: () => `/api/passations/sessions/${session.id_session}/tentatives`, corps: () => ({ code: session.code }), attendu: { prof: [403], intervenant: [403], eleve: [201] } },
     { r: "R247", methode: "get", url: () => `/api/passations/tentatives/${tentative}`, attendu: { prof: [404], intervenant: [404], eleve: [200] } },
     { r: "R248", methode: "put", url: () => `/api/passations/tentatives/${tentative}/reponses/${copie.questions[0].id_question}`, corps: () => ({ reponse: "ARP" }), attendu: { prof: [404], intervenant: [404], eleve: [200] } },
     { r: "R249", methode: "post", url: () => `/api/passations/tentatives/${tentative}/rendre`, attendu: { prof: [404], intervenant: [404], eleve: [200] } },
@@ -79,7 +79,7 @@ beforeAll(async () => {
     essai = await ouvrir(quiz, { essai: true });
 
     // La copie de l'étudiant : une tentative en cours, une seule question
-    const commence = await clients.eleve.send("post", `/api/passations/sessions/${session.id_session}/tentatives`);
+    const commence = await clients.eleve.send("post", `/api/passations/sessions/${session.id_session}/tentatives`, { code: session.code });
     expect(commence.status).toBe(201);
     tentative = commence.body.id_tentative;
     copie = (await clients.eleve.get(`/api/passations/tentatives/${tentative}`)).body;

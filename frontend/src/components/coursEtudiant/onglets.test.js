@@ -11,13 +11,15 @@ import { createServer } from 'vite';
 import ar from '../../i18n/coursEtudiant.ar.js';
 import texteFr from '../../i18n/coursEtudiant.fr.js';
 import fr from '../../i18n/fr.js';
+import questionnairesAr from '../../i18n/questionnaires.ar.js';
+import questionnairesFr from '../../i18n/questionnaires.fr.js';
 
 let vite;
 let m;
 const i18n = i18next.createInstance();
 
 before(async () => {
-  await i18n.init({ lng: 'fr', fallbackLng: 'fr', resources: { fr: { translation: { ...fr, coursEtudiant: texteFr } }, ar: { translation: { coursEtudiant: ar } } }, interpolation: { escapeValue: false } });
+  await i18n.init({ lng: 'fr', fallbackLng: 'fr', resources: { fr: { translation: { ...fr, coursEtudiant: texteFr, questionnaires: questionnairesFr } }, ar: { translation: { coursEtudiant: ar, questionnaires: questionnairesAr } } }, interpolation: { escapeValue: false } });
   vite = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)),
     configFile: false,
@@ -93,6 +95,22 @@ test('Flux : panneau des questions ouvert, il est seul', () => {
   const html = flux(plein, { questions: h('p', null, 'panneau'), questionsOuvertes: true });
   assert.ok(html.includes('panneau'));
   assert.doesNotMatch(html, /Publications|À venir|<ul/);
+});
+
+const questionnaire = (id, plus = {}) => ({ id_session: id, titre: `Avis ${id}`, anonyme: true, close_le: '2027-02-01', a_repondu: false, modifiable: false, ...plus });
+
+test('Flux : les questionnaires à remplir, sous la prochaine séance, même quand le cours n’a rien d’autre', () => {
+  const questionnaires = [questionnaire(7), questionnaire(8, { anonyme: false, a_repondu: true, modifiable: true })];
+  const html = flux(vide, { questionnaires });
+  for (const texte of ['À remplir', 'Avis 7', 'Anonyme', 'Jusqu’au 1 févr.', 'Nominatif', 'Réponse envoyée', 'Modifier ma réponse']) assert.ok(html.includes(texte), texte);
+  for (const id of [7, 8]) assert.equal(compter(html, `href="/quiz/questionnaire/${id}"`), 1);
+  assert.equal(compter(html, 'Réponse envoyée'), 1);
+  const complet = flux(plein, { questionnaires, prochaine: { date: '2027-01-11', heure_debut: '08:30:00' } });
+  assert.ok(complet.indexOf('Lundi 11 janv.') < complet.indexOf('À remplir') && complet.indexOf('À remplir') < complet.indexOf('À venir'));
+  assert.ok(!flux(plein).includes('À remplir'));
+  assert.ok(!flux(vide, { questionnaires, questions: h('p', null, 'panneau'), questionsOuvertes: true }).includes('À remplir'));
+  const arabe = flux(vide, { questionnaires }, 'ar');
+  assert.ok(arabe.includes(questionnairesAr.aRemplir) && !arabe.includes('questionnaires.'));
 });
 
 test('Flux : vingt publications, puis le bouton des plus anciennes', () => {
