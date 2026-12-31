@@ -1,5 +1,7 @@
 // Dépôt de fichiers de devoirs et garde de la migration associée.
 import { verifierRefusDepot } from "../helpers/fichiers.js";
+import http from "node:http";
+import app from "../../app.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { placesRendus } from "../../utils/placesDepot.js";
@@ -29,6 +31,26 @@ let drapeauAvant;
 
 const deposer = (client, url, contenu, type = "application/pdf", nom = "dossier-2099.pdf") =>
     client.agent.put(`${url}?nom=${encodeURIComponent(nom)}`).set("X-CSRF-Token", client.csrf).set("Content-Type", type).send(contenu);
+
+/** Annonce plus de 20 Mo sans les envoyer : le statut n'arrive que si la route répond avant de lire. */
+const annoncer = (client, url) => new Promise((resolve, reject) => {
+    const serveur = app.listen(0, "127.0.0.1", () => {
+        const { port } = serveur.address();
+        const cookie = client.agent.jar.getCookies({ domain: "127.0.0.1", path: "/api", secure: false, script: false }).toValueString();
+        const demande = http.request({
+            port, host: "127.0.0.1", method: "PUT", path: `${url}?nom=gros.pdf`, timeout: 5000,
+            headers: { Cookie: cookie, "X-CSRF-Token": client.csrf, "Content-Type": "application/pdf", "Content-Length": 20 * 1024 * 1024 + 1 },
+        });
+        const finir = (suite, valeur) => {
+            demande.destroy();
+            serveur.close(() => suite(valeur));
+        };
+        demande.on("response", (reponse) => finir(resolve, reponse.statusCode));
+        demande.on("timeout", () => finir(reject, new Error("La route attend le corps annoncé")));
+        demande.on("error", () => {});
+        demande.write(PDF);
+    });
+});
 
 beforeAll(async () => {
     drapeauAvant = process.env.DEVOIRS_FICHIER_ACTIFS;
@@ -157,11 +179,10 @@ describe("devoir fichier", () => {
         const cree = await (await loginAs(enseignant)).send("post", "/api/devoirs", corps());
         const base = `/api/devoirs/${cree.body.devoir.id}`;
         const [hors, autre] = [await loginAs(etranger), await loginAs(autreEnseignant)];
-        const gros = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024 + 1)]);
-        // Un corps lu ou un type jugé d'abord aurait répondu 400 ou 413
+        // Un corps lu ou un type jugé d'abord aurait répondu 400 ou 413, ou attendu les 20 Mo annoncés
         expect((await deposer(hors, `${base}/copie`, PDF, "application/x-msdownload")).status).toBe(404);
-        expect((await deposer(hors, `${base}/copie`, gros)).status).toBe(404);
-        expect((await deposer(autre, `${base}/enonce`, gros)).status).toBe(404);
+        expect(await annoncer(hors, `${base}/copie`)).toBe(404);
+        expect(await annoncer(autre, `${base}/enonce`)).toBe(404);
         expect((await deposer(hors, "/api/devoirs/abc/copie", PDF)).status).toBe(404);
         expect(placesRendus.enCours()).toBe(0);
     });
