@@ -23,9 +23,9 @@
 
 ## État laissé
 
-- État, pour `suivi.md` : COU-20 → plan écrit, réponses du chef attendues.
-- Migration : aucun numéro réservé. La demander à la coordination après l'accord.
+- État, pour `suivi.md` : COU-20 → plan validé par le chef le 31 déc., cinq propositions acceptées.
+- Migration : 0141, réservée par la coordination.
 
 ## Prompt de reprise
 
-> Reprends COU-20 dans `..\travaux-planner\cou-20-retours`. Lis AGENTS.md, le plan et cette fiche. Reporte les réponses du chef au § 3, fais réserver la migration, puis code l'étape 1 sur `feat/cou-20-perdu`.
+> Reprends COU-20 dans `..\travaux-planner\cou-20-retours`. Lis AGENTS.md, le plan et cette fiche. Code l'étape 1 sur `feat/cou-20-perdu`.

@@ -5,8 +5,8 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) |
 | Branche | `etude/cou-20-retours-en-cours`, puis `feat/cou-20-perdu` |
 | Rédigé par | Claude (Opus 5.6), coordination, le 2026-12-31 |
-| Taille, migration | M ; une table, numéro à réserver après l'accord |
-| **Validé** | en attente |
+| Taille, migration | M ; une table, migration 0141 |
+| **Validé** | par Claude20022002 le 2026-12-31 (« Oui », avec les cinq propositions du § 3 et la nouvelle table) |
 
 ## 1. Objet et critère de « terminé »
 
@@ -34,11 +34,11 @@ C'est terminé quand :
 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
-| 1 | Combien de temps dure un signal ? | 5 minutes, puis il s'éteint seul. L'étudiant peut le retirer avant, ou appuyer de nouveau. Le nombre dit ainsi qui est perdu maintenant. | | étape 1 |
-| 2 | Que voit le prof quand un ou deux étudiants signalent ? | « Moins de 3 », sans chiffre exact. Dans une petite salle, voir « 1 » s'afficher au moment où quelqu'un touche son téléphone le désigne. | | étape 1 |
-| 3 | Que garde-t-on après le cours ? | Rien. Les signaux s'effacent à la fin de la séance, et ne servent ni à une note, ni à l'assiduité, ni à une statistique. | | étape 1 |
-| 4 | Le « Je n'ai pas compris » prévu dans les quiz ? | Retiré du lot 3 de QJE-19 : la fonction n'existe que dans la classe. | | non |
-| 5 | Le prof peut-il changer les deux questions du billet ? | Oui, avant de lancer. Elles arrivent déjà remplies. | | étape 3 |
+| 1 | Combien de temps dure un signal ? | 5 minutes, puis il s'éteint seul. L'étudiant peut le retirer avant, ou appuyer de nouveau. Le nombre dit ainsi qui est perdu maintenant. | acceptée, 31 déc. | étape 1 |
+| 2 | Que voit le prof quand un ou deux étudiants signalent ? | « Moins de 3 », sans chiffre exact. Dans une petite salle, voir « 1 » s'afficher au moment où quelqu'un touche son téléphone le désigne. | acceptée, 31 déc. | étape 1 |
+| 3 | Que garde-t-on après le cours ? | Rien. Les signaux s'effacent à la fin de la séance, et ne servent ni à une note, ni à l'assiduité, ni à une statistique. | acceptée, 31 déc. | étape 1 |
+| 4 | Le « Je n'ai pas compris » prévu dans les quiz ? | Retiré du lot 3 de QJE-19 : la fonction n'existe que dans la classe. | acceptée, 31 déc. | non |
+| 5 | Le prof peut-il changer les deux questions du billet ? | Oui, avant de lancer. Elles arrivent déjà remplies. | acceptée, 31 déc. | étape 3 |
 
 ## 4. Solution
 
@@ -70,7 +70,7 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 
 | Fichier | | Rôle | Taille visée |
 |---|---|---|---|
-| `backend/migrations/<numéro réservé>-signaux-seance.js`, `backend/models/SignalSeance.js` | créés | la table du § 6 | 40 chacun |
+| `backend/migrations/0141-signaux-seance.js`, `backend/models/SignalSeance.js` | créés | la table du § 6 | 40 chacun |
 | `backend/services/cours/signaux.js` | créé | séance en cours, signaler, retirer, compter, effacer | 150 |
 | `backend/routes/signauxRoutes.js` | créé | `GET`, `PUT` et `DELETE /classes/:idCours/:idGroupe/perdu` | 40 |
 | `backend/services/taches/periodiques.js` | modifié | effacement, école par école | +10 |
