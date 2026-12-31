@@ -34,6 +34,7 @@ import { calendrierAPI, creneauAPI, disponibiliteAPI, imprevuAPI } from '../serv
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { fetchAll } from '../utils/fetchAll';
+import { ajouterJours, estJour, JOURS_AVANT_MAX_POUR_SOI, JOURS_MAX_POUR_SOI, MOTIF_ABSENCE_MAX } from '../../../shared/absences.js';
 import { aujourdhui } from '../../../shared/dates.js';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -300,17 +301,15 @@ export default function Disponibilites() {
                         </Typography>
                         <Stack spacing={2}>
                             <Stack direction="row" spacing={2}>
-                                <TextField type="date" label={t('ref.availability.fields.from')} value={absence?.date_debut ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, date_debut: e.target.value }))} InputLabelProps={{ shrink: true }} required fullWidth />
-                                <TextField type="date" label={t('ref.availability.fields.to')} value={absence?.date_fin ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, date_fin: e.target.value }))} InputLabelProps={{ shrink: true }} inputProps={{ min: absence?.date_debut }} required fullWidth />
+                                <TextField type="date" label={t('ref.availability.fields.from')} value={absence?.date_debut ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, date_debut: e.target.value }))} InputLabelProps={{ shrink: true }} inputProps={{ min: ajouterJours(aujourdhui(), -JOURS_AVANT_MAX_POUR_SOI) }} required fullWidth />
+                                <TextField type="date" label={t('ref.availability.fields.to')} value={absence?.date_fin ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, date_fin: e.target.value }))} InputLabelProps={{ shrink: true }} inputProps={{ min: absence?.date_debut, max: estJour(absence?.date_debut) ? ajouterJours(absence.date_debut, JOURS_MAX_POUR_SOI - 1) : undefined }} helperText={t('incidents.absenceMaxDays', { jours: JOURS_MAX_POUR_SOI })} required fullWidth />
                             </Stack>
-                            <TextField label={t('incidents.reason')} value={absence?.motif ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, motif: e.target.value }))} required />
+                            <TextField label={t('incidents.reason')} value={absence?.motif ?? ''} onChange={(e) => setAbsence((a) => ({ ...a, motif: e.target.value }))} helperText={t('incidents.absenceReasonHelp')} inputProps={{ maxLength: MOTIF_ABSENCE_MAX }} required />
                         </Stack>
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={() => setAbsence(null)}>{t('common.cancel')}</Button>
-                        <Button type="submit" variant="contained" disabled={!absence?.motif.trim()}>
-                            {t('incidents.declare')}
-                        </Button>
+                        <Button type="submit" variant="contained" disabled={!absence?.motif.trim()}>{t('incidents.declare')}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
