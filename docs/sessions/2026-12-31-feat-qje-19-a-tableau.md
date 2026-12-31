@@ -43,6 +43,7 @@ Le tableau que le prof projette pendant un quiz en direct : pleine page, lisible
 - Deux défauts trouvés par ces tests et corrigés : le code se lisait à l'envers dans une page de droite à gauche, et la fenêtre des raccourcis montrait des clés au lieu des textes.
 - **Reste à la CI** : le parcours complet `quizDirect.spec.cjs`, adapté mais non lancé sur le poste.
 - **Reste à l'essai** : un vrai projecteur, dans une salle éclairée.
+- Relecture du 31 au matin : une lecture partie pendant un appui, et arrivée après lui, ramenait l'étape d'avant pendant une seconde. Corrigé, avec un test qui échouait deux fois sur deux avant le correctif. Les 40 écrans repassent.
 
 ## Questions
 

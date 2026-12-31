@@ -79,7 +79,7 @@ export default function DirectProjection() {
     const avant = actionsLancees.current;
     try {
       const v = await directAPI.vue(id);
-      // Une lecture partie avant un appui rapporterait l'étape d'avant
+      // Une lecture partie avant un appui, ou pendant, rapporterait l'étape d'avant
       if (!monte.current || avant !== actionsLancees.current) return;
       setVue(v);
       setErreur(null);
@@ -110,6 +110,7 @@ export default function DirectProjection() {
       if (e?.status === 409) relire = true;
       else if (monte.current) setErreur(e?.message || t('direct.ecran.erreur'));
     } finally {
+      actionsLancees.current += 1;
       occupe.current = false;
       if (monte.current) setEnvoi(false);
     }

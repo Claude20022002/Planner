@@ -30,7 +30,7 @@ async function preparer(page, { mode = 'light', debut = {}, langue = 'fr' } = {}
     const partie = { etape: 'attente', index: -1, ...debut };
     const actions = [];
     const erreurs = [];
-    const options = { conflit: false };
+    const options = { conflit: false, lent: false };
     page.on('pageerror', (e) => erreurs.push(e.message));
     const vue = () => {
         const enCours = ['question', 'correction'].includes(partie.etape);
@@ -46,11 +46,19 @@ async function preparer(page, { mode = 'light', debut = {}, langue = 'fr' } = {}
         const json = (body, status = 200) => route.fulfill({ status, json: body });
         if (chemin === '/auth/me') return json({ user: { id_user: 5, role: 'enseignant', roles: ['enseignant'], prenom: 'Test', nom: 'Essai', droits: ['quiz.creer'] } });
         if (chemin === '/auth/csrf-token') return json({ csrfToken: 'essai' });
-        if (chemin === '/quiz-direct/7') return json(vue());
+        if (chemin === '/quiz-direct/7') {
+            const lue = vue();
+            // Lue avant que l'action n'aboutisse, arrivée après elle ; les suivantes tardent aussi
+            if (options.lent) await new Promise((r) => { setTimeout(r, 1800); });
+            return route.fulfill({ status: 200, json: lue }).catch(() => {});
+        }
         if (chemin.includes('/medias/')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: PIXEL });
         const action = chemin.match(/^\/quiz-direct\/7\/(\w+)$/)?.[1];
         if (action) {
             actions.push(action);
+            if (options.lent) {
+                await new Promise((r) => { setTimeout(r, 1600); });
+            }
             if (options.conflit) {
                 options.conflit = false;
                 partie.etape = 'correction';
@@ -158,6 +166,17 @@ test('le temps s’écoule juste avant l’appui : l’écran suit le serveur, s
     await page.getByRole('button', { name: 'Fermer le vote' }).click();
     await expect(page.getByText('Bonnes réponses : 17 sur 30.')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('une lecture partie pendant l’appui ne ramène pas l’étape d’avant', async ({ page }) => {
+    const { options } = await preparer(page, { debut: { etape: 'question', index: 2 } });
+    await page.waitForTimeout(600);
+    options.lent = true;
+    await page.getByRole('button', { name: 'Fermer le vote' }).click();
+    await expect(page.getByText('Bonnes réponses : 17 sur 30.')).toBeVisible();
+    // Le bouton de l'étape d'avant ne revient à aucun moment
+    const revenu = await page.getByRole('button', { name: 'Fermer le vote' }).waitFor({ timeout: 2500 }).then(() => true, () => false);
+    expect(revenu).toBe(false);
 });
 
 test('Nunito pendant la partie seulement', async ({ page }) => {
