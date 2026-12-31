@@ -55,6 +55,7 @@ La CI doit les jouer avant toute fusion. Le bouton « Garder cet ordre » et l'e
 - Deux conflits, dans `server.js` et `anonymisation.js` : les lignes des deux côtés sont gardées.
 - Serveur sans base : 3 061 réussis. Site : 683 réussis.
 - Avec base, 28 fichiers : tout est vert après deux corrections. « Mes copies » pouvait changer d'ordre pour deux copies de la même seconde ; le tri départage maintenant par numéro, avec un test. Le test de l'épreuve complète envoyait les anciens repères d'une remise en ordre ; il lit ceux de la copie et vérifie que les anciens sont refusés.
+- Parcours `questionnaire.spec.cjs` : rouge dans la CI du 31 décembre, car il attendait le texte de coupure d'avant `58338c517`. Texte du test mis à jour, l'écran n'a pas changé. Les 5 parcours du fichier rejoués sur le poste, verts.
 
 ## Vu, non corrigé
 

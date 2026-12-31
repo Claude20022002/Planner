@@ -129,7 +129,7 @@ test("chemin complet, à 390 px : oubli signalé, brouillon gardé, coupure à l
 
   await page.context().setOffline(true);
   await envoyer(page);
-  await expect(page.getByRole("alert").filter({ hasText: "rien n’est perdu" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Vos réponses restent dans cette page" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Votre réponse" })).toHaveValue("24");
   await page.context().setOffline(false);
   await page.getByRole("button", { name: "Réessayer" }).click();
