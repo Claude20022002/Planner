@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import fr from '../../i18n/devoirsFichier.fr.js';
 import en from '../../i18n/devoirsFichier.en.js';
 import { EtatsDevoir } from './etats.js';
-import { appliquerErreur, aTraiter, avisFichier, cleErreur, cleErreurDepot, cleRegle, estTraite, etatListe, lireEcheance, lireNote, poidsLisible, REGLES_RETARD, trierCopies } from './phrases.js';
+import { acceptes, appliquerErreur, aTraiter, avisFichier, cleErreur, cleErreurDepot, cleRegle, estTraite, etatListe, lireEcheance, lireNote, poidsLisible, REGLES_RETARD, trierCopies } from './phrases.js';
 
 const ecrans = ['listeEnseignant', 'copies', 'formulaire', 'etudiant'];
 const etats = ['chargement', 'echec', 'vide', 'aucun'];
@@ -67,6 +67,17 @@ test('le poids s’affiche et un fichier trop lourd est refusé avant l’envoi'
   assert.equal(avisFichier({ name: 'copie.pdf', size: 20 * 1024 * 1024 }), null);
   assert.equal(avisFichier({ name: 'copie.pdf', size: 20 * 1024 * 1024 + 1 }), 'tropLourd');
   assert.equal(avisFichier({ name: 'virus.exe', size: 100 }), 'refuse');
+});
+
+test('un ancien .doc ou .ppt passe pour un énoncé, pas pour une copie, et le refus s’explique', () => {
+  for (const name of ['rapport.doc', 'expose.PPT']) {
+    assert.equal(avisFichier({ name, size: 100 }), null);
+    assert.equal(avisFichier({ name, size: 100 }, true), 'ancienFormat');
+  }
+  for (const name of ['rapport.docx', 'expose.pptx', 'copie.pdf', 'photo.jpg']) assert.equal(avisFichier({ name, size: 100 }, true), null);
+  assert.equal(acceptes(true).split(',').includes('.doc'), false);
+  assert.equal(acceptes(false).split(',').includes('.doc'), true);
+  assert.ok(fr.ancienFormat && en.ancienFormat);
 });
 
 test('la règle de retard : seconde date après la date limite, et seulement pour « jusqu’à une date »', () => {

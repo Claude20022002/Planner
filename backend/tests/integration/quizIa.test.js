@@ -260,6 +260,23 @@ describe("Quotas", () => {
         expect(res.status).toBe(429);
         expect(res.body.message).toMatch(/Limite de 1 génération/);
     });
+
+    test("cinq demandes ensemble : une seule passe, les autres sont refusées", async () => {
+        const client = await loginAs(prof);
+        // L'IA ne répond qu'à la fin : la demande acceptée reste « en cours » pendant que les autres arrivent
+        let liberer;
+        const signal = new Promise((resolve) => { liberer = resolve; });
+        definirClientIa(async () => {
+            await signal;
+            return { texte: JSON.stringify({ questions: [qcm("Question A"), qcm("Question B"), qcm("Question C")] }), tronque: false, jetons: { entree: 1, sortie: 1 } };
+        });
+        const avant = await GenerationQuiz.count();
+        const statuts = (await Promise.all(Array.from({ length: 5 }, () => deposer(client, { nombre: 3 })))).map((r) => r.status);
+        liberer();
+        await attendreGenerations();
+        expect(statuts.sort()).toEqual([202, 409, 409, 409, 409]);
+        expect(await GenerationQuiz.count()).toBe(avant + 1);
+    });
 });
 
 describe("Brouillon", () => {

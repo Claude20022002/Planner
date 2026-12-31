@@ -9,6 +9,7 @@ import {
     attesterRendu, autoriserDepotRendu, autoriserRemisePapier, deposerRendu, etagRendu, lireMonRendu, lireOctetsRendu, listerRendus,
 } from "../services/vieScolaire/rendusProjetFiliere.js";
 import { lireDepot } from "../utils/depotFichier.js";
+import { DELAIS_DEPOT, placesRendus } from "../utils/placesDepot.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { normaliserType, TYPES_IMAGES_PDF } from "../utils/fichiers.js";
 import { envoyerPieceJointe, preparerPieceJointe } from "../utils/piecesJointesPrivees.js";
@@ -24,7 +25,7 @@ for (const regles of Object.values(TYPES)) {
     regles.libelle = "20 Mio au plus par fichier";
     regles.tailleLisible = "20 Mio";
     // Le trajet B1 du plan demande environ 419 s pour 20 Mio, avant surcoût.
-    regles.delaiLecture = { inactiviteMs: 30_000, totalMs: 600_000, message: "Le dépôt a dépassé le délai.", code: "DEPOT_TROP_LONG" };
+    regles.delaiLecture = { ...DELAIS_DEPOT, message: "Le dépôt a dépassé le délai." };
 }
 
 const lireJson = express.json({ limit: "256kb", inflate: false });
@@ -35,28 +36,12 @@ const PAPIER = "/:id/jalons/:jalon/rendus-papier";
 const EQUIPE = "/:id/equipes/:equipe";
 const MON_EQUIPE = "/:id/mon-equipe";
 
-let depotEnCours = false;
-const limiterDepotBrut = (req, res, next) => {
-    if (Number(req.get("Content-Length")) > TAILLE_MAX_DOCUMENT) return repondreErreur(res, 413, "Fichier : 20 Mio au plus");
-    if (depotEnCours) {
-        res.set({ "Retry-After": "5", Connection: "close" });
-        return repondreErreur(res, 503, "Un dépôt de fichier est en cours. Réessayez.");
-    }
-    // Express conserve le corps en mémoire jusqu'à la confirmation. Un seul corps lourd par processus.
-    depotEnCours = true;
-    req.libererDepot = () => { depotEnCours = false; };
-    res.once("close", () => {
-        if (!req.depotLu) req.libererDepot();
-    });
-    next();
-};
+const refuserTropLourd = (req, res, next) =>
+    Number(req.get("Content-Length")) > TAILLE_MAX_DOCUMENT ? repondreErreur(res, 413, "Fichier : 20 Mio au plus") : next();
 
 const lireCorpsRendu = (req, res, next) => req.typeAttendu === "lien"
     ? lireJson(req, res, next)
-    : limiterDepotBrut(req, res, () => lireDepot(TYPES[req.typeAttendu])(req, res, () => {
-        req.depotLu = true;
-        next();
-    }));
+    : refuserTropLourd(req, res, () => placesRendus.prendre(req, res, () => lireDepot(TYPES[req.typeAttendu])(req, res, next)));
 
 const lireLien = (req) => {
     const lien = req.body?.lien;
@@ -134,19 +119,17 @@ export const routesLivrablesProjets = (routePrivee, parametrePage) => {
         }
         next();
     });
-    router.put(MON_RENDU, avantDepot, lireCorpsRendu, routePrivee(async (req, res) => {
-        try {
-            const typeAttendu = req.typeAttendu;
-            const depot = typeAttendu === "lien" ? { lien: lireLien(req) } : {
-                fichier: preparerPieceJointe({ nom: lireNom(req), type: req.get("Content-Type"), contenu: req.body }, TYPES[typeAttendu]),
-            };
-            const rendu = await deposerRendu(req.user, req.idProjet, req.params.jalon, lireCondition(req), { typeAttendu, ...depot }, contexteDe(req));
-            res.set({ ETag: etagRendu(rendu), "Access-Control-Expose-Headers": "ETag" }).json(rendu);
-        } finally {
-            req.body = undefined;
-            req.libererDepot?.();
-        }
-    }));
+    const ecrireRendu = async (req, res) => {
+        const typeAttendu = req.typeAttendu;
+        const depot = typeAttendu === "lien" ? { lien: lireLien(req) } : {
+            fichier: preparerPieceJointe({ nom: lireNom(req), type: req.get("Content-Type"), contenu: req.body }, TYPES[typeAttendu]),
+        };
+        const rendu = await deposerRendu(req.user, req.idProjet, req.params.jalon, lireCondition(req), { typeAttendu, ...depot }, contexteDe(req));
+        res.set({ ETag: etagRendu(rendu), "Access-Control-Expose-Headers": "ETag" }).json(rendu);
+    };
+    const ecrireFichier = placesRendus.traiter(ecrireRendu);
+    // Un lien ne prend pas de place : il n'y a pas de fichier à garder en mémoire
+    router.put(MON_RENDU, avantDepot, lireCorpsRendu, routePrivee((req, res) => (req.placeDepot ? ecrireFichier : ecrireRendu)(req, res)));
     router.get(RENDUS, routePrivee(async (req, res) => {
         const etat = req.query.etat;
         if (etat !== undefined && !["rendu", "en_retard", "sans_equipe", "a_rendre"].includes(etat)) throw invalide("L’état est invalide.");

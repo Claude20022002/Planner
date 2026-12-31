@@ -3,7 +3,8 @@ import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginA
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
 import { AnneeUniversitaire, Appartenir, CoursComposante, Devoir, Enseignement, EnseignementEnseignant, Periode } from "../../models/index.js";
 import { configurerS3DeTest, installerFauxS3 } from "../helpers/fauxS3.js";
-import { creerCatalogueOle, imagePng } from "../helpers/fichiers.js";
+import { imagePng } from "../helpers/fichiers.js";
+import { creerDocx, creerPptx } from "../helpers/supports.js";
 import sequelize from "../../config/db.js";
 import { down, up } from "../../migrations/0138-points-a-verifier-devoirs.js";
 
@@ -13,8 +14,8 @@ const PDF = Buffer.from("%PDF-1.7\n%dossier-2099\n");
 const pdfDe = (taille) => Buffer.concat([PDF, Buffer.alloc(taille - PDF.length)]);
 const FICHIERS = {
     pdf: ["application/pdf", PDF],
-    word: ["application/msword", creerCatalogueOle("doc")],
-    powerpoint: ["application/vnd.ms-powerpoint", creerCatalogueOle("ppt")],
+    word: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", await creerDocx(["Dossier 2099"])],
+    powerpoint: ["application/vnd.openxmlformats-officedocument.presentationml.presentation", await creerPptx([["Dossier 2099"]])],
     image: ["image/png", imagePng],
 };
 const POINTS = ["Mon nom est ecrit", "Pages numérotées"];
