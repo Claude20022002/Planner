@@ -44,8 +44,8 @@ flowchart LR
     O --> T[Tirage au sort]
     O --> G[Groupes]
     O --> M[Minuteur]
-    O -.étape 5.-> R[Télécommande]
     C[Mes classes] --> Q[Quiz de la classe]
+    C -.plan à part.-> R[Supports : projeter et piloter]
     T & G --> L[Liste de la classe, en mémoire]
 ```
 
@@ -57,7 +57,7 @@ flowchart LR
 
 **Minuteur.** 5, 10, 15 minutes ou une durée libre, de 10 secondes à 3 heures. Le temps restant se calcule depuis l'heure de fin et reste juste après un verrouillage. L'écran reste allumé. À la fin : vibration, texte « Terminé » et annonce au lecteur d'écran. Si le téléphone est verrouillé à ce moment-là, le prof voit « Terminé » en le rouvrant.
 
-**Télécommande.** Plan court séparé : elle demande un écran sur le site, une liaison entre deux appareils, une relecture de sécurité et le stockage de fichiers en production.
+**Télécommande.** Elle ne figure pas dans Outils : elle s'ouvre depuis le support, dans la classe, là où le prof se trouve quand il projette (question du chef, 31 décembre). Plan court séparé : elle demande un écran sur le site, une liaison entre deux appareils, une relecture de sécurité et le stockage de fichiers en production.
 
 ### Brief de design
 
@@ -118,8 +118,6 @@ Public : le supérieur d'abord. Rien n'est propre à un niveau.
 2. Tirage au sort.
 3. Groupes.
 4. Essai du chef sur son iPhone, puis fusion.
-5. Télécommande : plan court à part.
-
 Les étapes 1 à 3 partent dans une seule PR.
 
 ## 10. Risques et retour arrière
@@ -130,4 +128,4 @@ Les étapes 1 à 3 partent dans une seule PR.
 
 ## 11. Hors périmètre
 
-Points d'équipes, QR code d'un lien, bruit de la classe, outils sur le site, outils pour l'étudiant.
+Télécommande d'un support (plan à part, dans la classe), points d'équipes, QR code d'un lien, bruit de la classe, outils sur le site, outils pour l'étudiant.
