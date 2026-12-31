@@ -62,6 +62,9 @@ export const lireSondages = async (api, cours) => {
   return lus.flatMap((s) => (s?.actif ? s.sondages : []));
 };
 
+/** Questionnaires ouverts du cours (QJE-14c) ; éteints ou illisibles : aucun, le cours s'affiche quand même. */
+export const lireQuestionnaires = async (api, cours) => (await api.questionnaires(cours.id_cours).catch(() => null))?.questionnaires ?? [];
+
 /** Relit en arrière-plan les supports de chaque cours, trois cours à la fois ; `surCours(idCours, espaces)` à chaque réponse. Un échec est sauté. */
 export const parcourirEspaces = async (api, cours, surCours) => {
   const file = [...cours];

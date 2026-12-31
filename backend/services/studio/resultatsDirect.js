@@ -3,6 +3,7 @@ import { JoueurDirect, ReponseDirect } from "../../models/index.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
 import { bonneReponse } from "../../../shared/quiz/studio/correction.js";
 import { nuageDeMots, repartition } from "../../../shared/quiz/studio/direct.js";
+import { detailDirect, erreursFrequentes } from "../../../shared/quiz/studio/detailDirect.js";
 import { vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
 
 /**
@@ -91,12 +92,17 @@ const copiesDesJoueurs = (joueurs, reponses, comptees) => {
     });
 };
 
-/** Ce que la classe a répondu à une question, comme l'écran projeté l'a montré à la correction. */
+/**
+ * Ce que la classe a répondu à une question, comme l'écran projeté l'a montré à la correction ;
+ * en plus, pour l'enseignant seul, les textes faux les plus fréquents d'un texte à trous.
+ */
 const detailDe = (question, reponses) => ({
     question: vueEtudiant(question),
     bonne_reponse: bonneReponse(question),
     repartition: repartition(question, reponses),
     nuage: question.type === "reponse_courte" ? nuageDeMots(reponses.filter((r) => typeof r === "string")) : null,
+    ...detailDirect(question, reponses),
+    erreurs: erreursFrequentes(question, reponses),
 });
 
 /**

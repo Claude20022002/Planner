@@ -20,6 +20,9 @@ const repondreEtRendre = async (page) => {
   await rendre.getByRole("button", { name: "Envoyer mes réponses" }).click();
   await expect(page.getByRole("heading", { name: "Réponses envoyées" })).toBeVisible();
   await expect(page.getByText("100 %")).toBeVisible();
+  // Quiz ouvert, sans date : la note, et rien du corrigé
+  await expect(page.getByText("Le corrigé s’ouvrira quand votre enseignant fermera le quiz.")).toBeVisible();
+  await expect(page.getByText("Quel port utilise SSH ?")).toHaveCount(0);
 };
 
 test("studio quiz : création, passation par QR code sur téléphone et par code sur ordinateur, résultats", async ({ page, browser }) => {
@@ -97,13 +100,52 @@ test("studio quiz : création, passation par QR code sur téléphone et par code
   await pc.getByRole("button", { name: "Rejoindre" }).click();
   await pc.getByRole("button", { name: "Commencer" }).click();
   await repondreEtRendre(pc);
-  await ordinateur.close();
 
   // Résultats : deux copies, toutes deux réussies
   await acces.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: "Diffusions" }).click();
+  await expect(page.getByText("Le corrigé s’ouvre à la fermeture.")).toBeVisible();
   await page.getByRole("button", { name: "Résultats" }).click();
   await expect(page.getByRole("row").filter({ hasText: "Réussi" })).toHaveCount(2);
+
+  // Fermer ouvre le corrigé à l'étudiante
+  await page.getByRole("button", { name: "Diffusions" }).click();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  const fermer = page.getByRole("dialog", { name: "Fermer cette diffusion ?" });
+  await expect(fermer).toContainText("Le corrigé s’ouvrira aux étudiants.");
+  await fermer.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(page.getByText("Fermée", { exact: true })).toBeVisible();
+  await pc.reload();
+  await expect(pc.getByText("Quel port utilise SSH ?")).toBeVisible();
+  await pc.goto("/quiz");
+  await expect(pc.getByText(/Corrigé ouvert/)).toBeVisible();
+
+  // Rouvrir : l'avertissement, Échap qui rend le focus, puis « sans date »
+  const rouvrir = page.getByRole("button", { name: "Rouvrir", exact: true });
+  await rouvrir.click();
+  const fenetre = page.getByRole("dialog", { name: "Rouvrir le quiz" });
+  await expect(fenetre).toContainText("Le corrigé sera caché jusqu’à la prochaine fermeture. Des étudiants ont pu le lire.");
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  const violations = await page.evaluate(async () => (await window.axe.run('[role="dialog"]', { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map((v) => v.id));
+  expect(violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(fenetre).toHaveCount(0);
+  await expect(rouvrir).toBeFocused();
+
+  // Une date passée : le refus s'affiche sous le champ, la saisie reste
+  await rouvrir.click();
+  const fin = fenetre.getByLabel("Nouvelle date de fin (facultatif)");
+  await fin.fill("2020-01-01T10:00");
+  await fenetre.getByRole("button", { name: "Rouvrir" }).click();
+  await expect(fenetre.getByRole("alert")).toContainText("La fermeture doit être dans le futur");
+  await expect(fin).toHaveValue("2020-01-01T10:00");
+  await fin.fill("");
+  await fenetre.getByRole("button", { name: "Rouvrir" }).click();
+  await expect(page.getByText("Ouverte", { exact: true })).toBeVisible();
+  await pc.reload();
+  await expect(pc.getByRole("button", { name: /Réseaux, contrôle 1/ })).toBeVisible();
+  await expect(pc.getByText(/Corrigé ouvert/)).toHaveCount(0);
+  await ordinateur.close();
 
   // Diffuser directement depuis « Quiz », sans passer par l'éditeur
   await page.goto("/studio-quiz");

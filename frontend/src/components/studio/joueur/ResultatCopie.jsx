@@ -3,6 +3,7 @@ import { Alert, Box, Button, Chip, Divider, Paper, Stack, Typography } from '@mu
 import { CancelOutlined, CheckCircleOutline, HourglassEmpty, RemoveCircleOutline } from '@mui/icons-material';
 import MediaQuestion from '../MediaQuestion';
 import ReponseQuestion from '../reponses/ReponseQuestion';
+import { localeEcran } from '../../../utils/dates';
 
 /** Statut d'une réponse corrigée : texte et icône (jamais la couleur seule). */
 export function StatutCorrection({ correction }) {
@@ -52,6 +53,13 @@ export function RetourQuestion({ correction }) {
   );
 }
 
+/** Avant la fermeture du quiz : quand le corrigé s'ouvrira. */
+function QuandLeCorrige({ date }) {
+  const { t, i18n } = useTranslation();
+  const jourEtHeure = date && new Date(date).toLocaleString(localeEcran(i18n.language), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return <Typography sx={{ mt: 2 }}>{date ? t('studio.joueur.corrigeLe', { date: jourEtHeure }) : t('studio.joueur.corrigeFermeture')}</Typography>;
+}
+
 export default function ResultatCopie({ copie, srcMedia, onNouvelle, onRetour, libelleRetour }) {
   const { t } = useTranslation();
   const r = copie.resultat;
@@ -86,6 +94,7 @@ export default function ResultatCopie({ copie, srcMedia, onNouvelle, onRetour, l
                 {t('studio.joueur.resultatAttente')}
               </Alert>
             )}
+            {r.corrige_ouvert === false && <QuandLeCorrige date={r.corrige_le} />}
           </>
         )}
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} justifyContent="center" sx={{ mt: 3 }}>
@@ -102,11 +111,6 @@ export default function ResultatCopie({ copie, srcMedia, onNouvelle, onRetour, l
 
       {r?.detail && (
         <Box sx={{ mt: 4 }}>
-          {!r.reponses_visibles && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              {t('studio.joueur.reponsesCachees')}
-            </Alert>
-          )}
           <Stack spacing={2} divider={<Divider flexItem />}>
             {copie.questions.map((q, i) => {
               const correction = parId[q.id_question];
@@ -127,12 +131,12 @@ export default function ResultatCopie({ copie, srcMedia, onNouvelle, onRetour, l
                   <ReponseQuestion
                     question={q}
                     valeur={copie.reponses[q.id_question] ?? null}
-                    correction={r.reponses_visibles ? correction : null}
+                    correction={correction}
                     desactive
                     srcMedia={q.id_media ? srcMedia(q.id_media) : null}
                     media={media}
                   />
-                  {r.reponses_visibles ? <RetourQuestion correction={correction} /> : <Box sx={{ mt: 1.5 }}><StatutCorrection correction={correction} /></Box>}
+                  <RetourQuestion correction={correction} />
                 </Box>
               );
             })}

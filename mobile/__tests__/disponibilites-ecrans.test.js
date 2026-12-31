@@ -23,6 +23,7 @@ const NOM_LUNDI = libelleCreneau(LUNDI, fr, 'fr');
 const REPORT = { id_demande: 31, statut_demande: 'refuse', motif_decision: 'Salle prise', nouvelle_date: '2027-01-12', date_seance_origine: '2027-01-05', affectation: { cours: { nom_cours: 'Module fictif' }, groupe: { nom_groupe: 'Groupe A' } } };
 
 let refusSuppression = null;
+let refusAbsence = null;
 const serveur = () => {
   client.planner.mockImplementation((chemin, options = {}) => {
     if (chemin === '/services/mes-services') return Promise.resolve([]);
@@ -30,7 +31,7 @@ const serveur = () => {
     if (chemin === '/disponibilites/enseignant/7') return Promise.resolve(DECLARATIONS);
     if (chemin === '/demandes-report/enseignant/7') return Promise.resolve([REPORT]);
     if (chemin.startsWith('/disponibilites/') && options.method === 'DELETE') return refusSuppression ? Promise.reject(refusSuppression) : Promise.resolve({});
-    if (chemin === '/imprevus/absences') return Promise.resolve({ absence: {}, seances: [{}, {}] });
+    if (chemin === '/imprevus/absences') return refusAbsence ? Promise.reject(refusAbsence) : Promise.resolve({ absence: {}, seances: [{}, {}] });
     return Promise.reject(Object.assign(new Error('inattendu'), { statut: 500 }));
   });
 };
@@ -41,6 +42,7 @@ const appuyerDernier = async (rendu, libelle) => { await act(async () => { derni
 
 beforeEach(() => {
   refusSuppression = null;
+  refusAbsence = null;
   client.planner.mockReset();
   serveur();
   routeur.back.mockClear?.();
@@ -107,4 +109,16 @@ test('l’absence exige un motif, puis dit le nombre de séances touchées', asy
   const [[, options]] = appels('/imprevus/absences', 'POST');
   expect(options.body.motif).toBe('Maladie');
   expect(texteEcrit(rendu)).toContain(fr.absenceEnregistree(2));
+});
+
+test('l’écran dit qui lit le motif, et le refus de deux absences aux mêmes dates', async () => {
+  refusAbsence = Object.assign(new Error('refus'), { statut: 400, code: 'ABSENCE_DEJA_DECLAREE' });
+  const rendu = await monter(AbsencePeriode);
+  expect(texteEcrit(rendu)).toContain(fr.absenceMotifAide);
+  expect(texteEcrit(rendu)).toContain(fr.absenceDuree);
+  const champ = rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === fr.motif)[0];
+  await act(async () => { champ.props.onChangeText('Déplacement'); });
+  await appuyerDernier(rendu, fr.declarer);
+  expect(Object.keys(appels('/imprevus/absences', 'POST')[0][1].body).sort()).toEqual(['date_debut', 'date_fin', 'motif']);
+  expect(texteEcrit(rendu)).toContain(fr.absenceDejaDeclaree);
 });

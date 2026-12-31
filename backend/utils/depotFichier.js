@@ -3,14 +3,19 @@ import express from "express";
 import { normaliserType } from "./fichiers.js";
 import { repondreErreur } from "./erreurs.js";
 
+const PAS_DEBIT_MS = 10_000;
+
 /** Surveille la lecture brute. À l'expiration, la fermeture HTTP libère le corps partiel d'Express. */
-const surveillerLecture = (req, res, { inactiviteMs, totalMs, message, code }) => {
+const surveillerLecture = (req, res, { inactiviteMs, totalMs, debitMinimal, message, code }) => {
     let terminee = false;
+    let recus = 0;
+    let ecoulees = 0;
     const terminer = () => {
         if (terminee) return false;
         terminee = true;
         clearTimeout(inactivite);
         clearTimeout(total);
+        clearInterval(debit);
         req.off("data", progresser);
         res.off("close", terminer);
         return true;
@@ -23,7 +28,13 @@ const surveillerLecture = (req, res, { inactiviteMs, totalMs, message, code }) =
     };
     const inactivite = setTimeout(expirer, inactiviteMs);
     const total = setTimeout(expirer, totalMs);
+    // Un envoi au goutte-à-goutte n'est jamais inactif : c'est sa moyenne, après la grâce, qui l'arrête.
+    const debit = debitMinimal && setInterval(() => {
+        ecoulees += PAS_DEBIT_MS;
+        if (ecoulees > debitMinimal.graceMs && recus < (debitMinimal.octetsParSeconde * ecoulees) / 1000) expirer();
+    }, PAS_DEBIT_MS);
     const progresser = (octets) => {
+        recus += octets.length;
         if (octets.length) inactivite.refresh();
     };
     res.once("close", terminer);

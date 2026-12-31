@@ -55,6 +55,7 @@ export const EVENEMENTS = [
     "justificatif_decide",
     "justificatif_lu",
     "justificatifs_purges",
+    "raisons_indisponibilite_purgees",
     "evenement_fichier_depose",
     "evenement_fichier_retire",
     "projet_filiere_cree",

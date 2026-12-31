@@ -12,8 +12,10 @@ import { etablissementsServis } from "../../middleware/etablissementMiddleware.j
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
 import { purgerJustificatifs } from "../absences/conservation.js";
+import { purgerRaisonsIndisponibilite } from "../enseignants/absences.js";
 import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
 import { purgerRemisesStage } from "../stages/conservation.js";
+import { purgerQuestionnaires } from "../studio/conservation.js";
 
 // Un verrou MySQL vaut pour tout le serveur de bases : le nom de la base évite qu'une base de test
 // et la production, sur le même serveur, se bloquent l'une l'autre (64 caractères au plus)
@@ -110,11 +112,29 @@ export const purgerRemisesStageDesEcoles = async (maintenant = new Date()) => {
     }
 };
 
+/** QJE-14c : passations de questionnaire et leurs réponses, 12 mois après la fermeture, même fonction éteinte. */
+export const purgerQuestionnairesDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-questionnaires", () => dansEtablissement(ecole, () =>
+            purgerQuestionnaires(maintenant).catch(() => { throw new Error("purge des questionnaires indisponible"); })
+        ), (n) => n ? `questionnaires expirés effacés (${n})` : null, ecole.sequelize);
+    }
+};
+
 /** VSC-03a : les fichiers de justificatifs partent 12 mois après la décision, même fonction fermée. */
 export const purgerJustificatifsDesEcoles = async (maintenant = new Date()) => {
     for (const ecole of etablissementsServis()) {
         await passage("purge-justificatifs", () => dansEtablissement(ecole, () =>
             purgerJustificatifs(maintenant).catch(() => { throw new Error("purge des justificatifs indisponible"); })
         ), (n) => n ? `fichiers de justificatifs effacés (${n})` : null, ecole.sequelize);
+    }
+};
+
+/** T-04 : la raison d'une indisponibilité part 12 mois après la fin de la période. */
+export const purgerRaisonsDesEcoles = async () => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-raisons-indisponibilite", () => dansEtablissement(ecole, () =>
+            purgerRaisonsIndisponibilite().catch(() => { throw new Error("purge des raisons d'indisponibilité indisponible"); })
+        ), (n) => n ? `raisons d'indisponibilité effacées (${n})` : null, ecole.sequelize);
     }
 };

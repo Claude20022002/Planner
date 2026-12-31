@@ -89,6 +89,7 @@ export default {
   refus: 'Ce devoir n’est pas accepté. Vérifiez le titre, la classe, la section et la date limite.',
   classeRefusee: 'Vous ne pouvez pas donner un devoir dans cette classe. Choisissez l’une de vos classes.',
   tropLourd: 'Ce fichier dépasse 20 Mo. Choisissez un fichier plus léger.',
+  ancienFormat: 'Les anciens fichiers .doc et .ppt ne sont pas acceptés. Dans Word ou PowerPoint, enregistrez votre travail en .docx, en .pptx ou en PDF.',
   refuse: 'Ce fichier n’est pas accepté. Envoyez un PDF, un document Word ou PowerPoint, ou une image.',
   dejaNotee: 'Cette copie est déjà notée. Vous ne pouvez plus la remplacer.',
   dejaValidee: 'Cette copie est déjà validée. Vous ne pouvez plus la remplacer.',

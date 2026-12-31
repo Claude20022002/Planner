@@ -45,6 +45,11 @@ const validationSchema = yup.object({
     }),
 });
 
+// Le nom s'imprime sur les documents officiels : l'administration le corrige
+const AIDE_NOM = "Pour corriger votre nom, contactez l'administration";
+// L'aide reste lisible quand le champ est grisé : c'est une consigne, pas une commande (M-13, contraste)
+const CONSIGNE_LISIBLE = { formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } } };
+
 export default function Parametres() {
     const { user, checkAuth } = useAuth();
     const { t } = useTranslation();
@@ -77,19 +82,17 @@ export default function Parametres() {
             try {
                 setError('');
                 setSuccess('');
-                // L'email est modifié par un administrateur seulement ; l'identifiant (clé de connexion)
+                // Le nom et l'email sont modifiés par un administrateur seulement ; l'identifiant (clé de connexion)
                 // se change dans la fiche du compte
                 const dataToSend = {
-                    nom: values.nom,
-                    prenom: values.prenom,
                     telephone: values.telephone,
-                    ...(isAdmin && { email: values.email }),
+                    ...(isAdmin && { nom: values.nom, prenom: values.prenom, email: values.email }),
                 };
                 if (values.password) {
                     dataToSend.password = values.password;
                     dataToSend.current_password = values.currentPassword;
                 }
-                if (values.avatar_url) {
+                if (values.avatar_url && values.avatar_url !== user?.avatar_url) {
                     dataToSend.avatar_url = values.avatar_url;
                 }
                 await userAPI.update(user.id_user, dataToSend);
@@ -166,8 +169,10 @@ export default function Parametres() {
                                 name="nom"
                                 value={formik.values.nom}
                                 onChange={formik.handleChange}
+                                disabled={!isAdmin}
                                 error={formik.touched.nom && Boolean(formik.errors.nom)}
-                                helperText={formik.touched.nom && formik.errors.nom}
+                                helperText={(formik.touched.nom && formik.errors.nom) || (!isAdmin && AIDE_NOM)}
+                                slotProps={CONSIGNE_LISIBLE}
                             />
                             <TextField
                                 fullWidth
@@ -175,8 +180,10 @@ export default function Parametres() {
                                 name="prenom"
                                 value={formik.values.prenom}
                                 onChange={formik.handleChange}
+                                disabled={!isAdmin}
                                 error={formik.touched.prenom && Boolean(formik.errors.prenom)}
-                                helperText={formik.touched.prenom && formik.errors.prenom}
+                                helperText={(formik.touched.prenom && formik.errors.prenom) || (!isAdmin && AIDE_NOM)}
+                                slotProps={CONSIGNE_LISIBLE}
                             />
                             <TextField
                                 fullWidth
@@ -191,8 +198,7 @@ export default function Parametres() {
                                     (formik.touched.email && formik.errors.email) ||
                                     (!isAdmin && "Pour changer d'adresse, contactez l'administration")
                                 }
-                                // L'aide reste lisible quand le champ est grisé : c'est une consigne, pas une commande (M-13, contraste)
-                                slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } } }}
+                                slotProps={CONSIGNE_LISIBLE}
                             />
                             <TextField
                                 fullWidth

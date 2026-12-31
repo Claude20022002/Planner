@@ -1,12 +1,10 @@
 /** Solutions aux imprévus de planning affectant les enseignants et les salles. */
 import { Op } from "sequelize";
-import sequelize from "../../config/db.js";
 import {
     Affectation,
     CompetenceEnseignant,
     Cours,
     Creneau,
-    Disponibilite,
     Enseignant,
     Filiere,
     Groupe,
@@ -18,6 +16,7 @@ import { STATUTS_ACTIFS, seChevauchent, validerAffectation } from "./affectation
 import { occupationsDuJour } from "./occupations.js";
 import { disponibiliteEnseignant } from "./enseignants.js";
 import { messageSeanceReportee } from "./reports.js";
+import { ecrireAbsence } from "../enseignants/absences.js";
 import { enregistrerSeance, notifierChangementSeance } from "./seances.js";
 import { notifierAdministrateurs } from "../../utils/notificationHelper.js";
 import { accorder } from "../../../shared/accords.js";
@@ -66,22 +65,15 @@ export const remplacantsPossibles = async (seance, { limite = 5 } = {}) => {
 /**
  * Absence d'un enseignant sur une période : enregistrée comme indisponibilité sur tous les
  * créneaux (elle bloque donc toute nouvelle séance), et ses séances concernées sont listées
- * avec des remplaçants possibles.
+ * avec des remplaçants possibles. La notification annonce l'absence sans son motif.
  */
 export const declarerAbsence = async ({ id_user, date_debut, date_fin, motif, user }) => {
     const peutTraiter = aDroit(user, "changements.traiter");
-    if (!peutTraiter && user.id_user !== Number(id_user)) throw new ErreurMetier("Vous ne pouvez déclarer que votre propre absence", 403);
-    if (date_fin < date_debut) throw new ErreurMetier("La date de fin précède la date de début", 400);
+    if (!peutTraiter && user.id_user !== id_user) throw new ErreurMetier("Vous ne pouvez déclarer que votre propre absence", 403);
     const enseignant = await Enseignant.findByPk(id_user, { include: [{ model: Users, as: "user" }] });
     if (!enseignant) throw new ErreurMetier("Enseignant introuvable", 404);
 
-    const creneaux = await Creneau.findAll({ attributes: ["id_creneau"] });
-    await sequelize.transaction(async (transaction) => {
-        await Disponibilite.bulkCreate(
-            creneaux.map((c) => ({ id_user_enseignant: Number(id_user), id_creneau: c.id_creneau, date_debut, date_fin, disponible: false, raison_indisponibilite: `Absence : ${motif}` })),
-            { transaction }
-        );
-    });
+    await ecrireAbsence({ id_user, date_debut, date_fin, motif }, { pourSoi: user.id_user === id_user });
 
     const seances = await Affectation.findAll({
         where: { id_user_enseignant: id_user, statut: STATUTS_ACTIFS, date_seance: { [Op.between]: [date_debut, date_fin] } },
@@ -94,12 +86,12 @@ export const declarerAbsence = async ({ id_user, date_debut, date_fin, motif, us
     if (!peutTraiter && touchees.length) {
         await notifierAdministrateurs({
             titre: "Absence d'enseignant",
-            message: `${nomComplet(enseignant.user)} sera absent du ${date_debut} au ${date_fin} (${motif}) : ${accorder(touchees.length, "séance à traiter", "séances à traiter")}.`,
+            message: `${nomComplet(enseignant.user)} sera absent du ${date_debut} au ${date_fin} : ${accorder(touchees.length, "séance à traiter", "séances à traiter")}.`,
             type_notification: "warning",
             lien: "/gestion/imprevus",
         }).catch(() => {});
     }
-    return { absence: { id_user: Number(id_user), date_debut, date_fin, motif }, seances: touchees };
+    return { absence: { id_user, date_debut, date_fin, motif }, seances: touchees };
 };
 
 /** Confie une séance à un autre enseignant (validé par les règles, comme toute modification). */

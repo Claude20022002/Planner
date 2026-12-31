@@ -27,6 +27,7 @@ import {
     setCsrfCookie,
     sha256,
 } from "../config/authCookies.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
 
 /**
  * Identité transmise aux services de la plateforme (connexion unique, phase C) : StudyLib ouvre
@@ -662,12 +663,11 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     // URL de réinitialisation (à adapter selon votre frontend)
     const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/reinitialiser-mot-de-passe?token=${resetToken}&id=${user.id_user}`;
 
-    // Envoyer l'email
-    try {
-        await sendEmail({
-            to: user.email,
-            subject: "Réinitialisation de votre mot de passe - {{produit}}",
-            html: `
+    // L'envoi n'est pas attendu : la durée de la réponse ne dit pas si le compte existe
+    void sendEmail({
+        to: user.email,
+        subject: "Réinitialisation de votre mot de passe - {{produit}}",
+        html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                     <h2 style="color: #1976d2;">Réinitialisation de mot de passe</h2>
                     <p>Bonjour ${escapeHtml(user.prenom)} ${escapeHtml(user.nom)},</p>
@@ -689,7 +689,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
                     </p>
                 </div>
             `,
-            text: `
+        text: `
 Réinitialisation de mot de passe
 
 Bonjour ${user.prenom} ${user.nom},
@@ -703,15 +703,9 @@ Ce lien expire dans 1 heure. Si vous n'avez pas demandé cette réinitialisation
 Cordialement,
 L'équipe {{produit}}
             `,
-        });
-    } catch (error) {
-        console.error("Erreur lors de l'envoi de l'email:", error);
-        // Ne pas révéler l'erreur à l'utilisateur
-    }
+    }).catch((error) => console.error("Lien de réinitialisation non envoyé :", resumeErreur(error)));
 
-    res.json({
-        message: "Si ce compte existe, un lien de réinitialisation a été envoyé",
-    });
+    res.json(genericResponse);
 });
 
 const repondreLienInvalide = (res) => repondreErreur(res, 400, "Token invalide", {

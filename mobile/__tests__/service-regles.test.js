@@ -1,6 +1,6 @@
 // Rôle : logique de Mon service (MOB-23, lot 2) : sections et compte à traiter, heures, créneaux et tri, période proposée, contrôles du formulaire repris du site, corps envoyés, clés d'échec.
 import {
-  cleEchec, corpsLot, creneauxParJour, declarationVide, erreursAbsence, erreursDeclaration, heuresService, nombreATraiter,
+  cleEchec, cleEchecAbsence, corpsLot, creneauxParJour, declarationVide, erreursAbsence, erreursDeclaration, heuresService, nombreATraiter,
   periodeProposee, sectionsServices, trierDeclarations,
 } from '../src/enseignant/service/regles';
 import { fr, en, libelleCreneau } from '../src/enseignant/service/textes';
@@ -65,8 +65,22 @@ test('le vœu ne part que pour « disponible », la raison que pour « indisponi
 });
 
 test('l’absence exige ses dates dans l’ordre et un motif', () => {
-  expect(erreursAbsence({ date_debut: '2027-01-05', date_fin: '2027-01-04', motif: ' ' })).toEqual({ fin: 'finAvantDebut', motif: 'motifRequis' });
-  expect(erreursAbsence({ date_debut: '2027-01-05', date_fin: '2027-01-06', motif: 'Maladie' })).toEqual({});
+  expect(erreursAbsence({ date_debut: '2027-01-05', date_fin: '2027-01-04', motif: ' ' }, '2027-01-05')).toEqual({ fin: 'finAvantDebut', motif: 'motifRequis' });
+  expect(erreursAbsence({ date_debut: '2027-01-05', date_fin: '2027-01-06', motif: 'Maladie' }, '2027-01-05')).toEqual({});
+});
+
+test('l’absence tient dans 60 jours et commence au plus tôt 30 jours avant aujourd’hui', () => {
+  const du = (date_debut, date_fin) => erreursAbsence({ date_debut, date_fin, motif: 'Déplacement' }, '2027-03-31');
+  expect(du('2027-03-01', '2027-04-29')).toEqual({});
+  expect(du('2027-03-01', '2027-04-30')).toEqual({ fin: 'absenceTropLongue' });
+  expect(du('2027-02-28', '2027-03-01')).toEqual({ debut: 'absenceTropAncienne' });
+});
+
+test('un refus d’absence dit sa raison ; un code inconnu garde la phrase commune', () => {
+  const cles = ['ABSENCE_DEJA_DECLAREE', 'DEBUT_TROP_ANCIEN', 'ABSENCE_TROP_LONGUE'].map((code) => cleEchecAbsence({ statut: 400, code }));
+  expect(cles).toEqual(['absenceDejaDeclaree', 'absenceTropAncienne', 'absenceTropLongue']);
+  for (const tx of [fr, en]) for (const cle of cles) expect(typeof tx[cle]).toBe('string');
+  expect(cleEchecAbsence({ statut: 400, code: 'AUTRE' })).toBe('refuse400');
 });
 
 test('chaque échec a sa phrase, dans les deux langues', () => {

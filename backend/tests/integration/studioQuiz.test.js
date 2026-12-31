@@ -1,7 +1,8 @@
 import { verifierRefusDepot } from "../helpers/fichiers.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { TentativeQuiz } from "../../models/index.js";
+import { Op } from "sequelize";
+import { Questionnaire, TentativeQuiz, UsageIaQuiz } from "../../models/index.js";
 import { definirClientIa } from "../../services/ia/client.js";
 import { definirFournisseurMedia } from "../../services/studio/iaFournisseurs.js";
 import { attendreGenerationsStudio } from "../../services/studio/iaGeneration.js";
@@ -52,7 +53,7 @@ const ouvrir = async (idQuiz, corps = {}) => {
 
 const commencer = async (client, session) => {
     expect((await client.send("post", "/api/passations/rejoindre", { code: session.code })).status).toBe(200);
-    const res = await client.send("post", `/api/passations/sessions/${session.id_session}/tentatives`);
+    const res = await client.send("post", `/api/passations/sessions/${session.id_session}/tentatives`, { code: session.code });
     expect(res.status).toBe(201);
     return (await client.get(`/api/passations/tentatives/${res.body.id_tentative}`)).body;
 };
@@ -149,7 +150,11 @@ describe("Passation", () => {
         expect((await repondre(e, copie, "Port de SSH ?", "o2", { marquee: true })).body.marquees).toHaveLength(1);
         await repondre(e, copie, "Protocoles de routage (deux)", ["o1"]);
         await repondre(e, copie, "Sigle de la résolution d'adresse ?", " arp ");
-        await repondre(e, copie, "Ordre DHCP", ["e1", "e2", "e3"]);
+        // Les identifiants de la question ne valent rien ici : la copie montre ses propres repères
+        expect((await repondre(e, copie, "Ordre DHCP", ["e1", "e2", "e3"])).status).toBe(400);
+        const { elements } = copie.questions.find((q) => q.type === "ordre");
+        const rangement = ["Discover", "Offer", "Request"].map((texte) => elements.find((x) => x.texte === texte).id);
+        expect((await repondre(e, copie, "Ordre DHCP", rangement)).status).toBe(200);
         await repondre(e, copie, "Rôle d'un routeur ?", "Il relie des réseaux différents.");
         expect((await repondre(e, copie, "Port de SSH ?", 42)).status).toBe(400);
 
@@ -158,7 +163,7 @@ describe("Passation", () => {
 
         const rendue = (await e.send("post", `/api/passations/tentatives/${copie.id_tentative}/rendre`)).body;
         // 1 + 1 (moitié du choix multiple, notation partielle) + 1 + 1, la réponse rédigée attend l'enseignant
-        expect(rendue.resultat).toMatchObject({ mode: "fin", points: 4, max: 7, complet: false, reussi: null, reponses_visibles: true });
+        expect(rendue.resultat).toMatchObject({ mode: "fin", points: 4, max: 7, complet: false, reussi: null, corrige_ouvert: false });
         expect((await repondre(e, copie, "Port de SSH ?", "o1")).status).toBe(409);
         expect((await e.send("post", `/api/passations/sessions/${session.id_session}/tentatives`)).body.code).toBe("TENTATIVES_EPUISEES");
 
@@ -185,7 +190,7 @@ describe("Passation", () => {
         const quiz = await creerQuiz({ tentatives_max: 1 });
         const session = await ouvrir(quiz.id_questionnaire);
         expect((await e2.send("post", "/api/passations/rejoindre", { code: session.code })).status).toBe(200);
-        const reponses = await Promise.all(Array.from({ length: 5 }, () => e2.send("post", `/api/passations/sessions/${session.id_session}/tentatives`)));
+        const reponses = await Promise.all(Array.from({ length: 5 }, () => e2.send("post", `/api/passations/sessions/${session.id_session}/tentatives`, { code: session.code })));
         expect(reponses.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
         expect(reponses.filter((r) => !r.body.reprise)).toHaveLength(1);
         expect(new Set(reponses.map((r) => r.body.id_tentative)).size).toBe(1);
@@ -304,6 +309,30 @@ describe("Génération par l'IA", () => {
         } finally {
             delete process.env.STUDIO_IA_QUIZ_PAR_JOUR;
         }
+
+        // Une unité avant la fin du quota, cinq demandes ensemble : une seule passe, et les refusées ne laissent aucun quiz vide
+        definirFournisseurMedia("voix", async () => ({ contenu: MP3, type: "audio/mpeg" }));
+        const dejaVoix = await UsageIaQuiz.count({ where: { nature: "voix", statut: { [Op.ne]: "erreur" } } });
+        process.env.STUDIO_IA_VOIX_PAR_JOUR = String(dejaVoix + 1);
+        try {
+            const voix = await Promise.all(Array.from({ length: 5 }, () => p.send("post", "/api/studio-quiz/medias/voix", { texte: "Bonjour à tous." })));
+            expect(voix.map((r) => r.status).sort()).toEqual([201, 429, 429, 429, 429]);
+        } finally {
+            delete process.env.STUDIO_IA_VOIX_PAR_JOUR;
+        }
+        const quizAvant = await Questionnaire.count();
+        let liberer;
+        const signal = new Promise((resolve) => { liberer = resolve; });
+        definirClientIa(async () => {
+            await signal;
+            return { texte: JSON.stringify({ questions: [qcm("Une seule ?")] }), tronque: false, jetons: { entree: 1, sortie: 1 } };
+        });
+        const lancees = await Promise.all(Array.from({ length: 5 }, () => p.send("post", "/api/studio-quiz/ia/generations?sujet=Routage&nombre=1")));
+        liberer();
+        await attendreGenerationsStudio();
+        expect(lancees.filter((r) => r.status < 300)).toHaveLength(1);
+        expect(lancees.filter((r) => r.status === 409)).toHaveLength(4);
+        expect(await Questionnaire.count()).toBe(quizAvant + 1);
         expect((await p.get("/api/studio-quiz/ia")).body).toMatchObject({ texte: true, transcription: true });
     });
 });

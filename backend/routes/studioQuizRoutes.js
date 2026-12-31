@@ -10,6 +10,8 @@ import * as banque from "../services/studio/questionnaires.js";
 import * as sectionsBanque from "../services/studio/sections.js";
 import * as medias from "../services/studio/medias.js";
 import * as sessions from "../services/studio/sessions.js";
+import * as passations from "../services/studio/passationQuestionnaire.js";
+import { syntheseSession } from "../services/studio/syntheseQuestionnaire.js";
 import * as copieSaisie from "../services/studio/copieSaisie.js";
 import * as ia from "../services/studio/iaGeneration.js";
 import * as classquiz from "../services/studio/importClassQuiz.js";
@@ -32,6 +34,7 @@ import * as classquiz from "../services/studio/importClassQuiz.js";
  *  ClassQuiz    GET /classquiz (quiz du service de quiz pas encore importés) · POST /classquiz/importer (les importer, en brouillon)
  *  Passations   GET /sessions?id_questionnaire= · POST /questionnaires/:id/sessions · PUT/DELETE /sessions/:id
  *               GET /sessions/:id/resultats (.csv) · GET /copies/:id · PUT /copies/:id/questions/:idq/note
+ *               GET /sessions/:id/synthese (questionnaire non noté, QJE-14c)
  *               GET /sessions/:id/eleves · POST /sessions/:id/copies-saisies · PUT /copies/:id/saisie (EP-18)
  */
 const router = express.Router();
@@ -125,11 +128,12 @@ router.post("/questions/:id/regenerer", limiteIa, route((req) => ia.regenererQue
 router.post("/questions/:id/illustrer", limiteIa, route((req) => ia.illustrerQuestion(req.user, req.params.id, req.body, contexteDe(req))));
 
 // ── Passations ──
-router.get("/sessions", route((req) => sessions.listerSessions(req.user, req.query)));
-router.post("/questionnaires/:id/sessions", route((req) => sessions.ouvrirSession(req.user, req.params.id, req.body), 201));
-router.put("/sessions/:id", route((req) => sessions.modifierSession(req.user, req.params.id, req.body)));
+router.get("/sessions", route((req) => passations.listerPassations(req.user, req.query)));
+router.post("/questionnaires/:id/sessions", route((req) => passations.ouvrirPassation(req.user, req.params.id, req.body), 201));
+router.put("/sessions/:id", route((req) => passations.modifierPassation(req.user, req.params.id, req.body)));
 router.delete("/sessions/:id", sansContenu((req) => sessions.supprimerSession(req.user, req.params.id)));
 router.get("/sessions/:id/resultats", route((req) => sessions.resultatsSession(req.user, req.params.id)));
+router.get("/sessions/:id/synthese", route((req) => syntheseSession(req.user, req.params.id)));
 router.get(
     "/sessions/:id/resultats.csv",
     planification(async (req, res) => {

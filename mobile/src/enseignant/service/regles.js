@@ -1,5 +1,7 @@
 // Rôle : logique de Mon service (MOB-23, lot 2) : sections des services, heures, créneaux, période proposée, contrôles du formulaire et corps envoyés, repris du site (MesServices.jsx, Disponibilites.jsx) sans règle ajoutée.
 
+import { refusDates } from '../../../../shared/absences.js';
+
 export const SECTIONS_SERVICE = ['propose', 'accepte', 'refuse'];
 export const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 export const VOEUX = ['neutre', 'prefere', 'eviter'];
@@ -82,12 +84,15 @@ export const corpsLot = (f, idsCreneaux) => ({
   raison_indisponibilite: f.disponible ? null : String(f.raison_indisponibilite || '').trim() || null,
 });
 
-/** Absence sur une période : dates remplies, fin au plus tôt le début, motif non vide. */
-export const erreursAbsence = (a) => {
+const REFUS_DATES = { DEBUT_TROP_ANCIEN: { debut: 'absenceTropAncienne' }, ABSENCE_TROP_LONGUE: { fin: 'absenceTropLongue' } };
+
+/** Absence sur une période : dates remplies et dans les limites du serveur, motif non vide. `jour` : aujourd'hui, à l'heure de l'école. */
+export const erreursAbsence = (a, jour) => {
   const erreurs = {};
   if (!a?.date_debut) erreurs.debut = 'dateRequise';
   if (!a?.date_fin) erreurs.fin = 'dateRequise';
   else if (a?.date_debut && a.date_fin < a.date_debut) erreurs.fin = 'finAvantDebut';
+  if (!erreurs.debut && !erreurs.fin) Object.assign(erreurs, REFUS_DATES[refusDates(a, { pourSoi: true, jour })]);
   if (!String(a?.motif || '').trim()) erreurs.motif = 'motifRequis';
   return erreurs;
 };
@@ -105,5 +110,10 @@ export const cleEchec = (erreur) => {
   if (statut === 429) return 'trop';
   return 'echec';
 };
+
+const REFUS_ABSENCE = { ABSENCE_DEJA_DECLAREE: 'absenceDejaDeclaree', DEBUT_TROP_ANCIEN: 'absenceTropAncienne', ABSENCE_TROP_LONGUE: 'absenceTropLongue' };
+
+/** L'absence refusée dit pourquoi, par le code du serveur ; sinon, la phrase commune. */
+export const cleEchecAbsence = (erreur) => REFUS_ABSENCE[erreur?.code] ?? cleEchec(erreur);
 
 export const reseauCoupe = (etat) => etat?.isConnected === false || etat?.isInternetReachable === false;

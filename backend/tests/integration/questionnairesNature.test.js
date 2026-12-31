@@ -7,7 +7,7 @@ import sequelize from "../../config/db.js";
 
 /**
  * QJE-14a : interrupteur éteint, quiz noté inchangé, collègue 404, nature figée,
- * session réelle de questionnaire refusée, essai de l'auteur permis.
+ * session réelle de questionnaire refusée sans date de fin ni classe, essai de l'auteur permis.
  * QJE-14b, étape 1 : capacité, détail fermé, position, ordre et sections, passage en anonyme.
  */
 
@@ -69,7 +69,7 @@ describe("Nature des questionnaires", () => {
         expect(importe.body.nature).toBe("quiz");
     });
 
-    test("collègue 404, nature figée, session réelle refusée, essai permis", async () => {
+    test("collègue 404, nature figée, session réelle refusée sans classe, essai permis", async () => {
         await interrupteur(true);
         const cree = await p.send("post", "/api/studio-quiz/questionnaires", { titre: "Inscription au rattrapage", nature: "questionnaire", anonyme: true });
         expect(cree.status).toBe(201);
@@ -95,8 +95,9 @@ describe("Nature des questionnaires", () => {
         expect(question.body.obligatoire).toBe(true);
 
         const reelle = await p.send("post", `/api/studio-quiz/questionnaires/${id}/sessions`, { titre: "Pour la classe" });
-        expect(reelle.status).toBe(409);
-        expect(reelle.body.code).toBe("REPONSE_NON_OUVERTE");
+        // Depuis QJE-14c, une vraie passation s'ouvre, mais à une classe (questionnairesReponses.test.js)
+        expect(reelle.status).toBe(400);
+        expect(reelle.body.code).toBe("DATE_DE_FIN");
 
         const essai = await p.send("post", `/api/studio-quiz/questionnaires/${id}/sessions`, { essai: true, close_le: "2028-01-15" });
         expect(essai.status).toBe(201);

@@ -9,6 +9,7 @@ import { chargesEnseignants, disponibiliteEnseignant } from "../services/plannin
 import { collisionCleConnexion, creerLienInvitation, empreinteInutilisable, envoyerInvitation, verifierIdentifiant } from "../services/comptes.js";
 import { cleAEnregistrer, verifierAdresse } from "../utils/cleConnexion.js";
 import { verifierLigne } from "../services/enseignants/ligneImport.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
 import { formeLigneImportPersonne, libelleCelluleImport } from "../utils/formeLigneImportPersonne.js";
 import { aUnServiceDansPortee } from "../services/enseignants/portee.js";
 import { conditionPortee } from "../services/habilitations/portee.js";
@@ -249,7 +250,7 @@ export const importEnseignants = asyncHandler(async (req, res) => {
         errors: [],
     };
 
-    for (const enseignantData of enseignants) {
+    for (const [index, enseignantData] of enseignants.entries()) {
         if (!formeLigneImportPersonne(enseignantData, "enseignant")) {
             results.errors.push({ email: libelleCelluleImport(enseignantData?.email), error: "Ligne d'import invalide" });
             continue;
@@ -349,12 +350,11 @@ export const importEnseignants = asyncHandler(async (req, res) => {
             }));
         } catch (error) {
             if (error.message !== "Enseignant déjà existant") {
-                // Sans retour à la ligne : une valeur importée ne peut pas écrire une fausse ligne de journal
-                console.error("Erreur lors de la création d'un enseignant importé :", String(error.stack).replace(/\n|\r/g, ""));
+                console.error(`Import d'enseignants, ligne ${index + 1} non créée : ${resumeErreur(error)}`);
             }
             results.errors.push({
                 email: email || "N/A",
-                error: error.message || "Erreur lors de la création",
+                error: error.message === "Enseignant déjà existant" ? error.message : "Erreur lors de la création",
             });
         }
     }

@@ -19,7 +19,7 @@ import { aujourdhui } from '../../../shared/dates.js';
 
 const ONGLETS = ['flux', 'travaux'];
 
-function Contenu({ donnees, idGroupe, sondages, chargerSondages, vuLe }) {
+function Contenu({ donnees, idGroupe, sondages, chargerSondages, questionnaires, vuLe }) {
   const { t } = useTranslation();
   const [parametres, setParametres] = useSearchParams();
   const ouvrirSupport = useOuvrirSupport();
@@ -48,6 +48,7 @@ function Contenu({ donnees, idGroupe, sondages, chargerSondages, vuLe }) {
             prochaine={seanceAVenir(cours, aujourdhui())}
             sondages={sondages}
             onRechargerSondages={chargerSondages}
+            questionnaires={questionnaires}
             vuLe={vuLe}
             onOuvrirSupport={ouvrirSupport}
             questionsOuvertes={questions}
@@ -61,7 +62,7 @@ function Contenu({ donnees, idGroupe, sondages, chargerSondages, vuLe }) {
 
 function PageCours({ idCours, idGroupe }) {
   const { t } = useTranslation();
-  const { donnees, erreur, introuvable, charger, sondages, chargerSondages, vuLe } = useCours(idCours, idGroupe);
+  const { donnees, erreur, introuvable, charger, sondages, chargerSondages, questionnaires, vuLe } = useCours(idCours, idGroupe);
   const message = introuvable ? 'introuvable' : erreur ? 'echec' : donnees?.partiel ? 'partiel' : null;
   return (
     <DashboardLayout>
@@ -72,7 +73,7 @@ function PageCours({ idCours, idGroupe }) {
         </Alert>
       )}
       {!donnees && !erreur && <Skeleton role="status" aria-label={t('coursEtudiant.cours.chargement')} variant="rounded" height={180} />}
-      {donnees && !introuvable && <Contenu donnees={donnees} idGroupe={Number(idGroupe)} sondages={sondages} chargerSondages={chargerSondages} vuLe={vuLe} />}
+      {donnees && !introuvable && <Contenu donnees={donnees} idGroupe={Number(idGroupe)} sondages={sondages} chargerSondages={chargerSondages} questionnaires={questionnaires} vuLe={vuLe} />}
     </DashboardLayout>
   );
 }
