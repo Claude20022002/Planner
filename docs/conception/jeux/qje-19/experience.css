@@ -1,4 +1,5 @@
 /* Rôle : style des maquettes de l'expérience des quiz (QJE-19). Valeurs de shared/charte/jetons.json. */
+@font-face { font-family: Nunito; src: url("nunito-latin.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 :root {
   --courbe: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
@@ -16,6 +17,16 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
 .clair, .acces { --volet: #0f1a2b; --charniere: #2c384b; }
 .sombre { --volet: #2c384b; --charniere: #0f1a2b; }
 .autre-ecole { --panneau: #4d1f27; --panneau-second: #f0dde0; --action: #752f3b; --choisi: #f0dde0; }
+
+/* La partie seulement (tableau, téléphone de l'étudiant, télécommande du prof) : Nunito et une couleur vive.
+   La même couleur porte la question, les lettres et les barres. L'écran de création garde Inter. */
+.partie { --jeu: #0b63e5; --sur-jeu: #fff; --action: var(--jeu); --sur-action: var(--sur-jeu); --volet: var(--jeu); --lettre: var(--sur-jeu); --charniere: transparent; font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+.partie.sombre { --jeu: #62abfb; --sur-jeu: #0f1a2b; }
+.partie.autre-ecole { --jeu: #b4233f; --sur-jeu: #fff; }
+.partie .acces { --volet: #0f1a2b; --lettre: #edf1f7; --charniere: #2c384b; }
+.partie :is(h2, .volet, .temps b, .bouton) { font-weight: 800; }
+.partie h2 { color: var(--jeu); }
+.partie :is(.rep p, .choix) { font-weight: 600; }
 
 /* Volets : le code, les lettres des réponses et les rangs ont la même forme au tableau et au téléphone. */
 .volet { position: relative; isolation: isolate; display: inline-grid; place-items: center; min-width: 1.5em; height: 1.7em; padding: 0 0.2em; border-radius: 0.22em; background: var(--volet); color: var(--lettre); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; flex: none; }
@@ -60,7 +71,13 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
 .rep .nb b { font-size: 2.1em; font-weight: 700; line-height: 1.2; }
 .rep .nb span { display: inline-block; min-width: 3.4em; font-size: 1.1em; color: var(--second); }
 .piste { height: 0.9em; border-radius: 0.3em; margin-top: 0.35em; overflow: hidden; }
-.montre .piste { background: var(--filet); }
+.montre .piste, .direct .piste { background: var(--filet); }
+.direct .piste i { transition: transform 320ms var(--courbe); }
+.direct .rep .nb b { color: var(--jeu); }
+.enDirect { display: inline-flex; align-items: center; gap: 0.4em; font-weight: 700; color: var(--jeu); }
+.enDirect::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; }
+.seuil { font-size: 1.35em; margin-top: 0.8em; min-height: 1.4em; color: var(--second); }
+.tel .seuil { font-size: 1em; margin-top: 0; }
 .piste i { display: block; height: 100%; border-radius: inherit; background: var(--action); transform: scaleX(var(--p)); transform-origin: 0 50%; }
 .corrige .piste i { background: var(--gris); }
 .corrige .bonne .piste i { background: var(--juste); }
@@ -177,15 +194,19 @@ svg.ic { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke
   .commandes .discret { flex: 1 1 40%; order: 2; padding: 0; white-space: nowrap; }
 }
 
+@media (prefers-reduced-motion: reduce) { .direct .piste i { transition: none; } }
+
 /* Mouvement : 200 ms et 320 ms de la charte, une seule courbe, rien si l'appareil demande moins de mouvement. */
 @media (prefers-reduced-motion: no-preference) {
   .jauge i { transition: transform 320ms linear; }
   .arrivages i.la { animation: tombe 200ms var(--courbe); }
   .montre:not(.fige) .piste i { animation: pousse 320ms var(--courbe) both; }
+  .enDirect::before { animation: bat 1.6s ease-in-out infinite; }
   .code.bascule .volet { animation: tombe 200ms var(--courbe) both; animation-delay: calc(var(--n) * 28ms); }
   .scene.entre { animation: entre 320ms var(--courbe); }
 }
 @keyframes pousse { from { transform: scaleX(0); } }
+@keyframes bat { 50% { opacity: 0.35; } }
 @keyframes tombe { from { transform: scaleY(0.2); opacity: 0; } }
 @keyframes entre { from { opacity: 0; transform: translateY(12px); } }
 

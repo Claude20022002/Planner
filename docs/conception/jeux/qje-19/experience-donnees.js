@@ -39,6 +39,12 @@ const QUIZ = {
     { texte: 'Le stock moyen', nombre: 7 },
   ],
   pourquoi: 'Il couvre la demande pendant que la livraison attendue n’est pas encore arrivée.',
+  // Sondage : le choix de chaque réponse, dans l'ordre d'arrivée
+  sondage: {
+    enonce: 'Quel sujet revoir avant l’examen ?',
+    choix: ['Le stock de sécurité', 'Le point de commande', 'La méthode ABC', 'Le coût de stockage'],
+    votes: [1, 0, 1, 2, 1, 3, 1, 0, 1, 2, 1, 0, 2, 1, 0, 1, 1, 3, 2, 0, 1, 0, 1, 2, 1, 0, 3, 1, 0, 2],
+  },
   arrivees: ['Lina', 'Yanis', 'Sara', 'Omar', 'Inès', 'Hugo', 'Maya', 'Adam', 'Nour', 'Léo', 'Salma', 'Idris', 'Zoé', 'Karim', 'Aya', 'Théo', 'Rim', 'Paul', 'Dina', 'Malik', 'Ève', 'Samy', 'Lou', 'Anas'],
   classement: [
     ['Sara B.', 2710], ['Omar T.', 2655], ['Lina K.', 2540], ['Hugo M.', 2310], ['Nour A.', 2295],

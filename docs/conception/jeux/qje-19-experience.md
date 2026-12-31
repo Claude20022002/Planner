@@ -68,7 +68,7 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 | N° | Question | Proposition | Réponse du chef | Bloque |
 |---|---|---|---|---|
 | 1 | Jusqu'où ressembler à Wooclap ? | Reprendre le déroulé et le rythme, avec le dessin de Planner, comme sur les maquettes. Plus près : seulement après l'avis du juriste. | | tout |
-| 2 | Wooclap fait l'inverse sur trois points déjà décidés : résultats visibles pendant le vote, mots libres affichés puis masqués après coup, réponse sans compte. On garde nos décisions ? | **Oui, sans rien changer.** Le tableau montre que les réponses arrivent, une case par réponse, sans dire lesquelles. | | A, B |
+| 2 | Wooclap fait l'inverse sur trois points déjà décidés : résultats visibles pendant le vote, mots libres affichés puis masqués après coup, réponse sans compte. On garde nos décisions ? | **Oui, sans rien changer.** Le tableau montre que les réponses arrivent, une case par réponse, sans dire lesquelles. | **Résultats en direct pour les sondages** (31 déc., § 3 bis). Le reste de la question attend sa réponse. | A, B |
 | 3 | Montrer d'abord les réponses de la classe, puis la bonne réponse ? | **Oui**, en deux touchers. Sans barres à montrer (réponse courte, nombre, remise en ordre, association, texte à trous, image), on passe directement à la correction. | | B |
 | 4 | Permettre une partie sans chrono ? | **Oui**, « Sans limite de temps » au lancement. 20 s restent le choix de départ. Sans chrono, la rapidité ne compte plus. | | B |
 | 5 | Rendre le classement facultatif ? | **Oui**, un interrupteur au lancement, allumé au départ comme aujourd'hui. Éteint : ni points, ni rang, nulle part, et une fin sans podium (§ 4.3). Juste ou faux reste affiché. | | B |
@@ -77,6 +77,23 @@ Relevé le 29 décembre 2026, sans compte, sur les pages publiques et le centre 
 | 8 | Garder le QR et le code au tableau pendant toute la partie ? | **Oui**, dans la colonne de gauche. Un retardataire entre sans rien demander. Ils disparaissent à l’écran de fin. La question garde les trois quarts de l'écran. | | A |
 | 9 | Rouvrir un vote, ou revenir à une question passée ? | Pas maintenant. Le lot 6 compare deux votes sur la même question : les deux se feront ensemble. | | rien |
 | 10 | Aujourd'hui, les mots écrits à une **réponse courte** vont au tableau dès la correction, sans votre accord. Vous avez décidé l'inverse pour les mots libres. On corrige ? | **Oui.** Le tableau montre la réponse attendue et le nombre de justes. Le prof relit les mots sur son téléphone, retire ce qu'il veut, puis touche « Montrer à la classe », comme pour un nuage. | | B |
+
+## 3 bis. Décisions du chef du 31 décembre
+
+1. **La police est Nunito**, avec une couleur bien visible. Elle ne sert que **pendant la partie** : le tableau, le téléphone de l'étudiant et la télécommande du prof. La création d'un quiz garde Inter.
+2. **Cette couleur est aussi celle des barres** des sondages.
+3. **Les résultats bougent en direct** pour les sondages, « comme Wooclap ».
+
+| Point | Ce que montre la maquette | État |
+|---|---|---|
+| La couleur | bleu vif `#0b63e5` en clair (contraste 4,9 sur le fond), `#62abfb` en sombre ; elle porte la question, les lettres, les barres et le bouton. Une école qui a sa couleur garde la sienne, en version vive. | à confirmer par le chef |
+| Le sondage en direct | les barres se montrent à la 5e réponse, puis avancent toutes les 3 secondes, au tableau et chez le prof ; l'étudiant les voit après avoir voté | à confirmer par le chef |
+| Une question notée | les barres restent cachées pendant le vote, puis s'animent à la fermeture : sinon la classe suit la majorité | proposition inchangée |
+| L'arabe | Nunito n'a pas de lettres arabes : une question en arabe s'affiche dans la police du système | police à choisir |
+
+**Ce que cela remplace.** Le 28 décembre, le chef avait décidé que l'enseignant voit seulement le nombre de réponses tant qu'un sondage est ouvert. La décision du 31 passe avant, pour un sondage joué en direct. Le seuil et le rythme par groupes existent pour cela : quand une barre avance d'une seule voix juste après la réponse d'une personne, on devine son vote. Ils réduisent ce risque sans le supprimer dans une très petite classe.
+
+**Règle pour le serveur.** Le seuil et le rythme s'appliquent **sur le serveur** : avant la 5e réponse, aucun compteur par choix ne part vers un écran ; ensuite, la même photo des compteurs est rendue à tous jusqu'au groupe suivant, et un groupe compte au moins deux nouvelles réponses. Une page relue plus vite ne donne donc rien de plus.
 
 ## 4. Solution
 
@@ -198,6 +215,7 @@ Deux groupes, avec les mots du plan du 26 décembre : **Vérifier** (une bonne r
 |---|---|
 | [clair](qje-19/experience-tableau-1-clair.png), [sombre](qje-19/experience-tableau-1-sombre.png) | tableau avant le départ ; question, réponses qui arrivent |
 | [clair](qje-19/experience-tableau-2-clair.png), [sombre](qje-19/experience-tableau-2-sombre.png) | vote fermé ; bonne réponse |
+| [clair](qje-19/experience-sondage-clair.png), [sombre](qje-19/experience-sondage-sombre.png) | sondage en direct : tableau, prof, étudiant avant et après son vote |
 | [clair](qje-19/experience-tableau-3-clair.png), [sombre](qje-19/experience-tableau-3-sombre.png) | classement ; fin |
 | [clair](qje-19/experience-tableau-4-clair.png), [sombre](qje-19/experience-tableau-4-sombre.png) | nuage de mots (lot 1b) ; association corrigée (lot 2) |
 | [clair](qje-19/experience-tableau-5-clair.png), [sombre](qje-19/experience-tableau-5-sombre.png) | fin sans classement ; fin d'un quiz d'avis ; l'étudiant dans les deux cas |
@@ -276,6 +294,8 @@ La fonction sert d'abord le supérieur. Rien ne lui est réservé.
 - **Les étapes** : `corriger` refusé hors de `resultats`, pour un autre prof (404), avec un champ en trop (400) ; deux appuis n'avancent qu'une fois ; un type sans barres va droit à la correction.
 - **La fermeture** : un choix fait et non envoyé arrive et compte, pour un type avec barres et un type sans ; refusé après 3 secondes ; ni barres, ni bonne réponse dans aucune vue pendant l'attente ; un avis non envoyé ne part pas ; tous ont répondu, aucune attente.
 - **Les anciens écrans**, tels qu'ils sont aujourd'hui, nourris de chaque ligne du tableau du § 4.6 : l'étudiant répond sans chrono, sur le téléphone et sur le site ; il est bloqué à la fermeture ; le prof va jusqu'à la fin de la partie sans `vue=2`.
+- **Le sondage en direct** : à 4 réponses, aucun compteur par choix dans aucune vue ; à 5, les compteurs ; une seule réponse de plus ne change rien ; l'étudiant qui n'a pas voté ne reçoit pas les compteurs ; une question notée ne les donne jamais avant la fermeture.
+- **La police** : Nunito dans les trois écrans de la partie, Inter dans la création.
 - **L'interrupteur** : éteint, une partie se déroule comme aujourd'hui ; changé en pleine partie, elle garde son mode.
 - **Sans chrono** : une réponse tardive vaut autant qu'une réponse rapide ; la question se ferme par le prof ou quand tous ont répondu.
 - **Sans classement** : aucun point gagné ni rang dans aucune vue ; la fin, avec des questions notées et avec des avis seulement.
@@ -327,4 +347,4 @@ Pages lues le 29 décembre 2026 :
 4. Le mouvement des barres et des mots quand les réponses arrivent (une courte vidéo).
 5. Ce que le prof voit sur son propre téléphone.
 
-**Passage du skill `juridique`** : aucun texte, dessin, nom, son ou écran repris dans les maquettes ; aucune capture dans le dépôt ; icônes Lucide (licence ISC, déjà au dépôt) ; police Inter (OFL), non copiée. Wooclap n'est nommé que dans ces documents de travail, comme dans le plan du 26 décembre, jamais dans le produit ni sur le site. Point pour le juriste : jusqu'où la ressemblance d'un parcours est sans risque, au Maroc et dans chaque pays visé.
+**Passage du skill `juridique`** : aucun texte, dessin, nom, son ou écran repris dans les maquettes ; aucune capture dans le dépôt ; icônes Lucide (licence ISC, déjà au dépôt) ; polices Inter et Nunito (OFL 1.1) ; Nunito est copiée avec sa licence. Wooclap n'est nommé que dans ces documents de travail, comme dans le plan du 26 décembre, jamais dans le produit ni sur le site. Point pour le juriste : jusqu'où la ressemblance d'un parcours est sans risque, au Maroc et dans chaque pays visé.
