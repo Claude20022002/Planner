@@ -1,5 +1,5 @@
 // Dépôt de fichiers de devoirs et garde de la migration associée.
-import { verifierRefusDepot } from "../helpers/fichiers.js";
+import { creerCatalogueOle, verifierRefusDepot } from "../helpers/fichiers.js";
 import http from "node:http";
 import app from "../../app.js";
 import { resetDatabase, closeDatabase, createUser, createPlanningFixture, loginAs } from "./helpers/testApp.js";
@@ -173,6 +173,16 @@ describe("devoir fichier", () => {
         const pourLeProf = await (await loginAs(enseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`);
         expect(pourLeProf.status).toBe(200);
         expect((await (await loginAs(autreEnseignant)).get(`/api/devoirs/${idDevoir}/copies/${etudiant.id_user}`)).status).toBe(404);
+    });
+
+    test("un ancien .doc reste un énoncé possible, mais plus une copie : le refus dit quoi envoyer", async () => {
+        const prof = await loginAs(enseignant);
+        const base = `/api/devoirs/${(await prof.send("post", "/api/devoirs", corps())).body.devoir.id}`;
+        const eleve = await loginAs(etudiant);
+        const ancien = [creerCatalogueOle("doc"), "application/msword", "ancien.doc"];
+        expect((await deposer(prof, `${base}/enonce`, ...ancien)).status).toBe(200);
+        expect(await deposer(eleve, `${base}/copie`, ...ancien)).toMatchObject({ status: 400, body: { message: expect.stringContaining(".docx") } });
+        expect((await eleve.get(`${base}/copie`)).status).toBe(404);
     });
 
     test("la portée se juge avant la lecture : un hors classe reçoit 404 même pour un type refusé ou un corps trop gros", async () => {

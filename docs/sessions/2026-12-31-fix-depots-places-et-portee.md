@@ -21,11 +21,13 @@ Correctif, plan court.
 - **Devoirs** : trente dépôts par heure et par compte, comme la Bibliothèque. L'attente d'une place ne met personne en retard.
 - **Quotas** de l'IA et de l'espace des médias : comptés et écrits sous un verrou du compte (`services/verrouCompte.js`).
 - **En-têtes** : une réponse qui porte un lien signé n'est gardée par aucun cache ; l'hôte des fichiers envoie `nosniff`.
-- Aucune migration, aucun écran changé.
+- **Formats d'une copie** : les anciens `.doc` et `.ppt` sont refusés, au serveur, sur le site et sur le téléphone, avec une phrase qui dit quoi envoyer. L'énoncé du prof et la Bibliothèque les acceptent encore.
+- Aucune migration.
 
 ## Décisions
 
-- Pas fait : refuser les `.doc`, les `.ppt` et les PDF à contenu actif dans les copies. Le choix est au chef. Le contrôle des PDF utilisé pour les justificatifs refuserait aussi des rapports ordinaires : beaucoup de PDF faits avec LaTeX portent une action à l'ouverture.
+- Le 31 décembre, le chef a répondu sur les formats : un rapport en PDF ou .docx, une présentation en .pptx ou PDF. Les `.doc` et `.ppt` sortent donc des copies. Choisir les formats selon la nature du travail : plan COU-19.
+- Pas fait : refuser les PDF à contenu actif. Le contrôle des PDF utilisé pour les justificatifs refuserait aussi des rapports ordinaires : beaucoup de PDF faits avec LaTeX portent une action à l'ouverture.
 - Un prof qui dépose dans deux sections en même temps voit son second envoi refusé avec un message clair. Une même zone de dépôt envoie déjà ses fichiers l'un après l'autre.
 
 ## Skills appliqués
@@ -40,6 +42,8 @@ Correctif, plan court.
 - Avec une base MySQL jetable : 128 tests verts sur 129 au second passage. L'échec venait du test lui-même (il envoyait 20 Mo à une route qui répond sans les lire) ; réécrit, le fichier passe, 13 sur 13.
 - Suite complète sans base : 2 682 tests verts sur 2 683. L'échec demandait de déclarer l'en-tête sans cache des devoirs dans la liste des montages ; fait (`194ab7858`), le fichier passe, 9 sur 9.
 
+- Formats d'une copie, le 31 au matin : 24 tests avec base, 15 sans base, 18 du site et 57 du téléphone verts ; ESLint sans erreur.
+
 ## État laissé
 
 - État, pour `suivi.md` : QUA-19, lot 14 → codé, relecture à faire
@@ -48,7 +52,6 @@ Correctif, plan court.
 
 1. Relecture.
 2. Envoi dans la fenêtre choisie par le chef.
-3. Réponse du chef sur les formats refusés dans les copies.
 
 ## Prompt de reprise
 

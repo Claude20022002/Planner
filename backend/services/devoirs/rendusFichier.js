@@ -10,7 +10,7 @@ import { aDroit } from "../habilitations/matrice.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
 import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVisible, peutGerer } from "./accesDevoir.js";
 import { themeDuDevoir, vueTheme } from "./themes.js";
-import { verifierFichierDevoir } from "./fichiers.js";
+import { verifierCopieDevoir, verifierFichierDevoir } from "./fichiers.js";
 import { notifierNouveauDevoirFichier } from "./notificationsFichier.js";
 import { pointsALaCreation } from "./pointsAVerifierDevoir.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
@@ -56,7 +56,7 @@ const lienDe = async (fichier) => {
  * @param {number|null} idUser
  */
 const ranger = async (devoir, idUser, fichier, enregistrerRendu = async () => {}) => {
-    const verifie = verifierFichierDevoir(fichier);
+    const verifie = idUser === null ? verifierFichierDevoir(fichier) : verifierCopieDevoir(fichier);
     const uid = crypto.randomUUID();
     const cle = await deposerObjet("devoirs", uid, verifie);
     let range;

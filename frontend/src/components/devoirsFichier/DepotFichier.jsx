@@ -1,18 +1,19 @@
 /**
  * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
  * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `bloque` : clé du texte qui dit pourquoi la copie ne se remplace plus. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
+ * `copie` : le dépôt d'un étudiant, sans les anciens .doc et .ppt.
  * `points` : ce que l'étudiant coche avant l'envoi (COU-17) ; les cases ne sont pas enregistrées et restent après un échec.
  */
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Typography } from '@mui/material';
 import PointsAVerifier from './PointsAVerifier';
-import { avisFichier, cleErreurDepot, poidsLisible } from './phrases';
+import { acceptes, avisFichier, cleErreurDepot, poidsLisible } from './phrases';
 import { pointsRestants } from './points';
 
 const cible = { minHeight: 44 };
 
-export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer, points = [] }) {
+export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer, points = [], copie = false }) {
   const { t } = useTranslation();
   const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
   const [fichier, setFichier] = useState(null);
@@ -27,7 +28,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
   const choisir = (e) => {
     const choisi = e.target.files?.[0] ?? null;
     e.target.value = '';
-    const avis = avisFichier(choisi);
+    const avis = avisFichier(choisi, copie);
     setFichier(choisi);
     setErreur(avis);
     setProgres(null);
@@ -74,7 +75,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button component="label" variant={fichier ? 'outlined' : 'contained'} sx={cible}>
             {t('devoirsFichier.choisir')}
-            <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx" onChange={choisir} />
+            <input hidden type="file" accept={acceptes(copie)} onChange={choisir} />
           </Button>
           {fichier && !erreur && progres === null && (
             <Button variant="contained" sx={cible} disabled={restants > 0} aria-describedby={restants ? idRestants : undefined} onClick={demanderEnvoi}>

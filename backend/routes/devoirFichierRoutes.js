@@ -6,7 +6,7 @@ import { createRateLimiter, cleCompteOuAdresse } from "../middleware/rateLimiter
 import { exigerDroit } from "../middleware/habilitationMiddleware.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { exigerDevoirsFichierActifs } from "../services/devoirs/fichierActif.js";
-import { TAILLE_MAX_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
+import { REFUS_COPIE, TAILLE_MAX_DEVOIR, TYPES_COPIE_DEVOIR, TYPES_FICHIER_DEVOIR } from "../services/devoirs/fichiers.js";
 import { listerDevoirsFichier } from "../services/devoirs/listeFichier.js";
 import { accorderDelai, modifierEcheance } from "../services/devoirs/echeances.js";
 import { derniersPoints, modifierPoints } from "../services/devoirs/pointsAVerifierDevoir.js";
@@ -41,7 +41,9 @@ const idDe = (req) => {
     return Number.isInteger(id) && id > 0 ? id : -1;
 };
 
-const lireCorps = lireDepot({ types: TYPES_FICHIER_DEVOIR, tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus", delaiLecture: DELAIS_DEPOT });
+const lecture = { tailleMax: TAILLE_MAX_DEVOIR, libelle: "fichier de devoir de 20 Mo au plus", delaiLecture: DELAIS_DEPOT };
+const lireEnonceEnvoye = lireDepot({ ...lecture, types: TYPES_FICHIER_DEVOIR });
+const lireCopieEnvoyee = lireDepot({ ...lecture, types: TYPES_COPIE_DEVOIR, messageTypeRefuse: REFUS_COPIE });
 // Même limite que la Bibliothèque : 30 dépôts par heure et par compte
 const limiteDepots = createRateLimiter({
     windowMs: 60 * 60 * 1000,
@@ -54,7 +56,7 @@ const limiteDepots = createRateLimiter({
  * Un dépôt, dans l'ordre : la portée (404 hors de la classe), la limite de débit, une place, puis
  * seulement la lecture du corps. Le service revérifie tout au moment d'écrire.
  */
-const depot = (autoriser, route) => [
+const depot = (autoriser, lireCorps, route) => [
     planification(async (req, _res, next) => {
         await autoriser(req.user, idDe(req));
         next();
@@ -88,7 +90,7 @@ router.get("/:id/fichier", garde, planification(async (req, res) => {
     res.json(await detailDevoirFichier(req.user, idDe(req)));
 }));
 
-router.put("/:id/enonce", garde, ...depot(autoriserEnonce, async (req, res) => {
+router.put("/:id/enonce", garde, ...depot(autoriserEnonce, lireEnonceEnvoye, async (req, res) => {
     res.json(await deposerEnonce(req.user, idDe(req), fichierDe(req)));
 }));
 
@@ -96,7 +98,7 @@ router.get("/:id/enonce", garde, planification(async (req, res) => {
     res.json(await lireEnonce(req.user, idDe(req)));
 }));
 
-router.put("/:id/copie", garde, ...depot(autoriserCopie, async (req, res) => {
+router.put("/:id/copie", garde, ...depot(autoriserCopie, lireCopieEnvoyee, async (req, res) => {
     res.json(await deposerCopie(req.user, idDe(req), fichierDe(req), { attenteMs: req.placeDepot.attenteMs }));
 }));
 
