@@ -12,5 +12,6 @@ export const resumeErreur = (erreur) => {
     const message = String(erreur?.message ?? "");
     const pile = typeof erreur?.stack === "string" ? erreur.stack.replace(message, () => "") : "";
     const lieux = pile.split(/\r?\n/).filter((ligne) => LIEU.test(ligne)).slice(0, 3).map((ligne) => ligne.trim());
-    return [nom, code && `(${code})`, ...lieux].filter(Boolean).join(" ");
+    // Le résumé tient sur une ligne : une erreur ne peut pas en ajouter une au journal
+    return [nom, code && `(${code})`, ...lieux].filter(Boolean).join(" ").replace(/\n|\r/g, "");
 };
