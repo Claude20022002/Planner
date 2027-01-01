@@ -13,9 +13,16 @@ import { bandeDesNoms } from './tirage';
 /** Défilement du tirage, environ 3 s : le chef a demandé ce jeu le 1er janvier, exception à la charte comme DUREE_REFLET_MS */
 export const DUREE_DEFILE_MS = 3000;
 
+/** Deux vibrations trop proches se confondent : 60 ms au moins entre deux crans */
+export const INTERVALLE_TIC_MS = 60;
+
 const Bloc = Animated.createAnimatedComponent(View);
 
+let dernierTic = 0;
 const tic = () => {
+  const maintenant = Date.now();
+  if (maintenant - dernierTic < INTERVALLE_TIC_MS) return;
+  dernierTic = maintenant;
   if (haptiqueActif()) Haptics.selectionAsync().catch(() => {});
 };
 

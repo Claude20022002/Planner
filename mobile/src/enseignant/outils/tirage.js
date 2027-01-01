@@ -26,15 +26,21 @@ export const basculerAbsent = (tour, id) => (tour.absents.includes(id)
 /** Une classe d'une seule personne, ou un seul présent : le nom s'affiche sans défiler */
 export const doitDefiler = (noms) => (noms?.length ?? 0) > 1;
 
+/** Au plus 30 noms, quelle que soit la classe : assez pour le jeu, sans une bande trop longue */
+export const BANDE_MAX = 30;
+
 /**
- * Bande des noms qui défilent : les présents, plusieurs tours, et le nom tiré en dernier.
+ * Bande des noms qui défilent : au plus 30, le nom tiré en dernier, jamais deux fois de suite à la fin.
  * L'animation ne fait que révéler ce que `tirer` a déjà choisi.
  */
-export const bandeDesNoms = (noms, nomTire, tours = 8) => {
+export const bandeDesNoms = (noms, nomTire) => {
   if (!noms?.length || !nomTire) return [];
   const bande = [];
-  const total = Math.max(noms.length * tours, 12);
-  for (let i = 0; i < total - 1; i += 1) bande.push(noms[i % noms.length]);
+  const avant = BANDE_MAX - 1;
+  for (let i = 0; i < avant; i += 1) bande.push(noms[i % noms.length]);
+  if (bande[bande.length - 1] === nomTire) {
+    bande[bande.length - 1] = noms.find((n) => n !== nomTire) ?? nomTire;
+  }
   bande.push(nomTire);
   return bande;
 };

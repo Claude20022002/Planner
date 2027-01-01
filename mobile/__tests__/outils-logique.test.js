@@ -1,8 +1,8 @@
 // Rôle : logique des outils du prof (MOB-30) : tirage sans répétition, groupes équilibrés, minuteur juste après une veille, mémoire vidée à la déconnexion.
 import { bornerDuree, ecrireReste, etatDe, lancer, pret, resteA, suspendre } from '../src/enseignant/outils/minuteur';
 import { deplacer, nombreDeGroupes, repartir, texteGroupes } from '../src/enseignant/outils/groupes';
-import { TOUR_VIDE, bandeDesNoms, basculerAbsent, doitDefiler, restants, tirer } from '../src/enseignant/outils/tirage';
-import { CORPS_MAX, TITRE_MAX, dejaEnvoyee, empreinteGroupes, tropLong } from '../src/enseignant/outils/envoiGroupes';
+import { BANDE_MAX, TOUR_VIDE, bandeDesNoms, basculerAbsent, doitDefiler, restants, tirer } from '../src/enseignant/outils/tirage';
+import { CORPS_MAX, dejaEnvoyee, empreinteGroupes, tropLong } from '../src/enseignant/outils/envoiGroupes';
 import { classesDesOutils } from '../src/enseignant/outils/classes';
 import { garder, garderListe, lancerMinuteur, lireOutils, reglerMinuteur, viderOutils } from '../src/enseignant/outils/memoire';
 
@@ -49,6 +49,15 @@ describe('tirage au sort', () => {
     expect(bande[bande.length - 1]).toBe('B');
     expect(bande.length).toBeGreaterThan(3);
   });
+  test.each([2, 40, 200])('bande de %i étudiants : 30 noms au plus, tiré en dernier, jamais deux fois de suite à la fin', (n) => {
+    const noms = Array.from({ length: n }, (_, i) => `N${i + 1}`);
+    const tire = noms[0];
+    const bande = bandeDesNoms(noms, tire);
+    expect(bande.length).toBeLessThanOrEqual(BANDE_MAX);
+    expect(bande.length).toBe(BANDE_MAX);
+    expect(bande[bande.length - 1]).toBe(tire);
+    expect(bande[bande.length - 2]).not.toBe(tire);
+  });
 });
 
 describe('groupes', () => {
@@ -75,9 +84,8 @@ describe('groupes', () => {
     expect(texteGroupes([classe(1), []], (n) => `Groupe ${n}`)).toBe('Groupe 1\n- P1 Nom1\n\nGroupe 2');
   });
   test('une liste trop longue pour une annonce est refusée avant l’envoi', () => {
-    expect(tropLong('Liste des groupes', 'ok')).toBe(false);
-    expect(tropLong('x'.repeat(TITRE_MAX + 1), 'ok')).toBe(true);
-    expect(tropLong('Liste des groupes', 'x'.repeat(CORPS_MAX + 1))).toBe(true);
+    expect(tropLong('ok')).toBe(false);
+    expect(tropLong('x'.repeat(CORPS_MAX + 1))).toBe(true);
   });
   test('une liste envoyée ne repart pas ; une retouche change l’empreinte', () => {
     const liste = [classe(1), classe(1)];

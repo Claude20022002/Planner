@@ -182,7 +182,7 @@ test('après l’envoi, la même liste ne repart pas', async () => {
   await appuyer(rendu, 'Former 4 groupes');
   await appuyer(rendu, 'Envoyer aux étudiants');
   await act(async () => { alerte.mock.calls[0][2][1].onPress(); });
-  expect(texte(rendu)).toContain('Les étudiants ont reçu la liste des groupes.');
+  expect(texte(rendu)).toContain('La liste est envoyée aux étudiants.');
   expect(bouton(rendu, 'Envoyer aux étudiants')).toBeUndefined();
   expect(planner.mock.calls.filter(([c, o]) => c === '/annonces' && o?.method === 'POST')).toHaveLength(1);
 });
@@ -195,7 +195,7 @@ test('une liste trop longue est refusée avant l’envoi', async () => {
   await appuyer(rendu, 'Former 2 groupes');
   await appuyer(rendu, 'Envoyer aux étudiants');
   expect(alerte).not.toHaveBeenCalled();
-  expect(texte(rendu)).toContain('10 000 caractères');
+  expect(texte(rendu)).toContain('La liste est trop longue pour une annonce. Partagez-la autrement.');
   expect(planner.mock.calls.some(([c]) => c === '/annonces')).toBe(false);
 });
 
@@ -251,4 +251,123 @@ test('changer de classe pendant l’envoi n’écrit pas sur l’autre classe', 
   await act(async () => { rendre({ id: 1 }); });
   expect(lireOutils().listes['1-9'].groupes.envoi.etat).toBe('ok');
   expect(lireOutils().listes['2-10'].groupes.envoi).toBeUndefined();
+});
+
+test('absent pendant le défilement : le tirage s’arrête et l’écran reste utilisable', async () => {
+  jest.useFakeTimers();
+  const rendu = await monter(Tirage);
+  await appuyer(rendu, 'Revoir la liste');
+  await appuyer(rendu, 'Tirer un étudiant');
+  await act(async () => { mesurer(rendu); });
+  expect(bouton(rendu, 'Voir le résultat')).toBeTruthy();
+  const tire = rendu.root.findAll((n) => n.props.accessibilityRole === 'switch' && String(n.props.accessibilityLabel).startsWith('P1 Nom1'))[0];
+  await act(async () => { tire.props.onPress(); });
+  expect(bouton(rendu, 'Voir le résultat')).toBeUndefined();
+  expect(bouton(rendu, 'Tirer un étudiant')).toBeTruthy();
+  await act(async () => { jest.runOnlyPendingTimers(); });
+  await appuyer(rendu, 'Tirer un étudiant');
+  expect(bouton(rendu, 'Voir le résultat')).toBeTruthy();
+});
+
+test('changer de classe pendant le défilement arrête le tirage', async () => {
+  jest.useFakeTimers();
+  const deux = [...CLASSES, { id_cours: 2, id_groupe: 10, nom_cours: 'Droit', nom_groupe: 'G2' }];
+  repondre(deux);
+  const rendu = await monter(Tirage);
+  const { garder } = require('../src/enseignant/outils/memoire');
+  await act(async () => { garder({ derniere: '1-9' }); });
+  await appuyer(rendu, 'Tirer un étudiant');
+  await act(async () => { mesurer(rendu); });
+  expect(bouton(rendu, 'Voir le résultat')).toBeTruthy();
+  await act(async () => { garder({ derniere: '2-10' }); });
+  expect(bouton(rendu, 'Voir le résultat')).toBeUndefined();
+  expect(bouton(rendu, 'Tirer un étudiant')).toBeTruthy();
+  await act(async () => { jest.runOnlyPendingTimers(); });
+  await appuyer(rendu, 'Tirer un étudiant');
+  expect(bouton(rendu, 'Voir le résultat')).toBeTruthy();
+});
+
+test('pendant le défilement, « déjà passé » et le reste gardent leur valeur d’avant', async () => {
+  jest.useFakeTimers();
+  const rendu = await monter(Tirage);
+  await appuyer(rendu, 'Revoir la liste');
+  expect(texte(rendu)).toContain('Encore 4 sur 4');
+  await appuyer(rendu, 'Tirer un étudiant');
+  await act(async () => { mesurer(rendu); });
+  expect(texte(rendu)).toContain('Encore 4 sur 4');
+  expect(texte(rendu)).not.toContain('Déjà passé');
+  await appuyer(rendu, 'Voir le résultat');
+  expect(texte(rendu)).toContain('Encore 3 sur 4');
+  expect(texte(rendu)).toContain('Déjà passé');
+});
+
+test('changer de classe ne rejoue pas les confettis', async () => {
+  jest.useFakeTimers();
+  const deux = [...CLASSES, { id_cours: 2, id_groupe: 10, nom_cours: 'Droit', nom_groupe: 'G2' }];
+  repondre(deux);
+  const rendu = await monter(Tirage);
+  const { garder, garderListe: garderClasse } = require('../src/enseignant/outils/memoire');
+  await act(async () => { garder({ derniere: '1-9' }); });
+  await appuyer(rendu, 'Tirer un étudiant');
+  await act(async () => { mesurer(rendu); });
+  await appuyer(rendu, 'Voir le résultat');
+  const confettis = (r) => r.root.findAll((n) => Array.isArray(n.props.style) && n.props.style[0]?.width === 8);
+  expect(confettis(rendu).length).toBeGreaterThan(0);
+  await act(async () => { garderClasse('2-10', { eleves: ELEVES, tour: { passes: [1], absents: [], courant: 1 } }); });
+  await act(async () => { garder({ derniere: '2-10' }); });
+  expect(texte(rendu)).toContain('P1 Nom1');
+  expect(confettis(rendu)).toHaveLength(0);
+});
+
+test('le refus s’efface après Refaire, un déplacement et un changement de classe', async () => {
+  mockReduire.valeur = true;
+  const deux = [...CLASSES, { id_cours: 2, id_groupe: 10, nom_cours: 'Droit', nom_groupe: 'G2' }];
+  const longs = [1, 2, 3, 4].map((n) => ({ id_user: n, nom: 'N'.repeat(3000), prenom: `P${n}` }));
+  repondre(deux, longs);
+  const rendu = await monter(Groupes);
+  const { garder, garderListe: garderClasse } = require('../src/enseignant/outils/memoire');
+  await act(async () => { garder({ derniere: '1-9' }); });
+  await appuyer(rendu, 'Former 4 groupes');
+  await appuyer(rendu, 'Envoyer aux étudiants');
+  expect(texte(rendu)).toContain('La liste est trop longue pour une annonce.');
+  await appuyer(rendu, 'Refaire les groupes');
+  expect(texte(rendu)).not.toContain('La liste est trop longue pour une annonce.');
+  await appuyer(rendu, 'Envoyer aux étudiants');
+  expect(texte(rendu)).toContain('La liste est trop longue pour une annonce.');
+  const nom = texte(rendu).match(/P\d N+/)[0];
+  await appuyer(rendu, nom);
+  const cible = rendu.root.findAll((n) => n.props.accessibilityRole === 'radio' && /^Groupe/.test(n.props.accessibilityLabel) && !n.props.accessibilityState.selected && n.props.onPress)[0];
+  await act(async () => { cible.props.onPress(); });
+  expect(texte(rendu)).not.toContain('La liste est trop longue pour une annonce.');
+  await appuyer(rendu, 'Envoyer aux étudiants');
+  expect(texte(rendu)).toContain('La liste est trop longue pour une annonce.');
+  await act(async () => { garderClasse('2-10', { eleves: longs, groupes: { liste: [[longs[0]], [longs[1]], [longs[2]], [longs[3]]], retouche: false } }); });
+  await act(async () => { garder({ derniere: '2-10' }); });
+  expect(texte(rendu)).not.toContain('La liste est trop longue pour une annonce.');
+});
+
+test('pendant l’envoi, le bouton dit « Envoi en cours » ; Refaire et le déplacement attendent', async () => {
+  mockReduire.valeur = true;
+  let rendre;
+  planner.mockImplementation((chemin, options) => {
+    if (chemin === '/annonces' && options?.method === 'POST') return new Promise((ok) => { rendre = ok; });
+    if (String(chemin).endsWith('/eleves')) return Promise.resolve({ etudiants: ELEVES });
+    return Promise.resolve(CLASSES);
+  });
+  const rendu = await monter(Groupes);
+  await appuyer(rendu, 'Former 4 groupes');
+  const avant = JSON.stringify(lireOutils().listes['1-9'].groupes.liste.map((g) => g.map((e) => e.id_user)));
+  await appuyer(rendu, 'Envoyer aux étudiants');
+  await act(async () => { alerte.mock.calls[0][2][1].onPress(); });
+  expect(texte(rendu)).toContain('Envoi en cours');
+  expect(bouton(rendu, 'Envoyer aux étudiants')).toBeUndefined();
+  const envoyer = rendu.root.findAll((n) => n.props.accessibilityLabel === 'Envoi en cours')[0];
+  expect(envoyer.props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+  await appuyer(rendu, 'P1 Nom1');
+  expect(texte(rendu)).not.toContain('Déplacer P1 Nom1');
+  const pied = bouton(rendu, 'Refaire les groupes');
+  expect(pied.props.accessibilityState?.disabled).toBe(true);
+  await act(async () => { pied.props.onPress(); });
+  expect(JSON.stringify(lireOutils().listes['1-9'].groupes.liste.map((g) => g.map((e) => e.id_user)))).toBe(avant);
+  await act(async () => { rendre({ id: 1 }); });
 });

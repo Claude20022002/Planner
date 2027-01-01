@@ -11,10 +11,10 @@ export const fr = {
     ? `${n} groupes. Chaque étudiant lira tous les groupes.`
     : 'Un groupe. Chaque étudiant lira tous les groupes.'),
   envoyerAction: 'Envoyer',
+  envoiEnCours: 'Envoi en cours',
   titreAnnonce: 'Liste des groupes',
-  envoyes: 'Les étudiants ont reçu la liste des groupes.',
-  tropLong: 'La liste dépasse 10 000 caractères. Raccourcissez-la, ou partagez-la.',
-  titreTropLong: 'Le titre dépasse 200 caractères. Raccourcissez-le.',
+  envoyes: 'La liste est envoyée aux étudiants.',
+  tropLong: 'La liste est trop longue pour une annonce. Partagez-la autrement.',
   perdu: 'L’envoi n’a pas été confirmé. Ouvrez les annonces de la classe pour voir si la liste est partie.',
   echecEnvoi: 'La liste n’a pas pu être envoyée. Réessayez.',
 };
@@ -27,10 +27,10 @@ export const en = {
     ? `${n} groups. Each student will read every group.`
     : 'One group. Each student will read every group.'),
   envoyerAction: 'Send',
+  envoiEnCours: 'Sending',
   titreAnnonce: 'Group list',
-  envoyes: 'Students have received the group list.',
-  tropLong: 'The list is longer than 10,000 characters. Shorten it, or share it.',
-  titreTropLong: 'The title is longer than 200 characters. Shorten it.',
+  envoyes: 'The list was sent to students.',
+  tropLong: 'The list is too long for an announcement. Share it another way.',
   perdu: 'The send was not confirmed. Open the class announcements to see whether the list went out.',
   echecEnvoi: 'The list could not be sent. Try again.',
 };
