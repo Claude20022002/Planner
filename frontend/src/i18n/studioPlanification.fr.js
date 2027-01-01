@@ -151,7 +151,7 @@ export default {
       planifie: 'Planifiée',
       confirme: 'Confirmée',
       realise: 'Réalisée',
-      annule: 'Annulée',
+      annule: 'Reportée, date à venir',
       reporte: 'Reportée',
       a_reprogrammer: 'À reprogrammer',
     },

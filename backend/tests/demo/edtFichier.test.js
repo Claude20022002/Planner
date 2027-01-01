@@ -53,7 +53,10 @@ describe("report d'une séance (modèle du courriel de la planification)", () =>
         const reportee = { date: "2026-12-15", debut: "09:00", cours: "Cours d'essai", enseignant: "Mme ESSAI", statut: "a_reprogrammer", motif: "enseignante malade" };
         const messages = messageReport([reportee, { ...reportee, debut: "11:00" }]);
         expect(messages).toEqual([{ titre: "Séance reportée : Cours d'essai", message: "La séance du mardi 15 décembre, 09 h 00 avec Mme ESSAI est reportée à une date ultérieure (enseignante malade).", lien: "/emploi-du-temps?date=2026-12-15" }]);
-        expect(messageReport([{ ...reportee, statut: "annule", motif: undefined }])[0].titre).toMatch(/^Séance annulée/);
+        expect(messageReport([{ ...reportee, statut: "annule", motif: undefined }])[0]).toMatchObject({
+            titre: "Séance reportée : Cours d'essai",
+            message: "La séance du mardi 15 décembre, 09 h 00 avec Mme ESSAI est reportée à une date ultérieure.",
+        });
     });
 
     test("un statut inconnu est refusé", () => {

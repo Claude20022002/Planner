@@ -4,6 +4,7 @@ import { StatusFlap, SupportsCours } from '../../design-system/board';
 import { ds } from '../../design-system/tokens';
 import { couleurDuModule } from './couleurs';
 import { localeEcran } from '../../utils/dates';
+import { nAPasLieu } from '../../utils/session';
 import LienVisio from './LienVisio';
 
 /**
@@ -52,10 +53,11 @@ export default function FicheSeance({ session: s, onClose, onLienVisio }) {
                   {`${s.startLabel} – ${s.endLabel}`}
                   {s.durationMin ? <Box component="span" sx={{ color: 'text.secondary', fontWeight: 600 }}>{` · ${s.durationMin} min`}</Box> : null}
                 </Box>
-                <Box sx={{ mt: 0.5, fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.35, textDecoration: s.status === 'annule' ? 'line-through' : 'none' }}>
+                <Box sx={{ mt: 0.5, fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.35 }}>
                   {s.course}
                 </Box>
                 <Box sx={{ mt: 0.5, fontSize: '0.9375rem', color: 'text.secondary' }}>{[s.teacher, s.group].filter(Boolean).join(' · ')}</Box>
+                {nAPasLieu(s) && <Box sx={{ mt: 0.5, fontSize: '0.9375rem' }}>{t('board.postponedNote')}</Box>}
                 {s.previousLabel && (
                   <Box component="del" sx={{ display: 'block', mt: 0.5, fontSize: '0.875rem', color: 'text.secondary' }}>
                     {t('board.previously', { value: s.previousLabel })}

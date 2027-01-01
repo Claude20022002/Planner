@@ -12,7 +12,7 @@ export default function StatusFlap({ status, variant = 'board', phase }) {
   const { t } = useTranslation();
   const tone = ds.status[status] || ds.status.planifie;
 
-  // La séance en vedette affiche « En cours » / « Prochaine » tant qu'elle n'est ni reportée ni annulée
+  // La séance en vedette affiche « En cours » / « Prochaine » tant qu'elle n'est pas reportée
   const showPhase = phase && (status === 'planifie' || status === 'confirme');
   const label = showPhase ? t(`status.${phase}`) : t(`status.${status}`, { defaultValue: status });
   const boardColor = showPhase ? ds.board.live : tone.board;

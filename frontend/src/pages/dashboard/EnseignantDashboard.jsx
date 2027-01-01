@@ -9,7 +9,7 @@ import { affectationAPI, demandeReportAPI, notificationAPI } from '../../service
 import { fetchAll } from '../../utils/fetchAll';
 import { DepartureBoard, SessionSpotlight } from '../../design-system/board';
 import ChangesList from '../../design-system/board/ChangesList';
-import { byStart, findSpotlight, toBoardSession, toLocalISODate } from '../../utils/session';
+import { byStart, findSpotlight, nAPasLieu, toBoardSession, toLocalISODate } from '../../utils/session';
 import { ds } from '../../design-system/tokens';
 import useLiveRefresh from '../../hooks/useLiveRefresh';
 
@@ -140,7 +140,7 @@ export default function EnseignantDashboard() {
   // action principale, puis le report. Les classes et les quiz ont leur entrée dans le menu
   // (Mes classes, Activités) : un quiz ne dépend pas d'une séance.
   const spotlightActions = (s) =>
-    s.status === 'annule' ? null : (
+    nAPasLieu(s) ? null : (
       <>
         {s.date === toLocalISODate() && (
           <Button

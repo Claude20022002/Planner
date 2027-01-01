@@ -145,7 +145,7 @@ export default {
       planifie: 'مبرمجة',
       confirme: 'مؤكدة',
       realise: 'منجزة',
-      annule: 'ملغاة',
+      annule: 'مؤجلة، التاريخ لاحقًا',
       reporte: 'مؤجلة',
       a_reprogrammer: 'تُعاد برمجتها',
     },

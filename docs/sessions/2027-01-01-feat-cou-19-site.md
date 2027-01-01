@@ -76,3 +76,7 @@ Fait : le serveur (#772, fusionné), le téléphone (#773) et le site (feat/cou-
 Reste : la relecture, l'envoi et la fusion, puis la ligne COU-19 du module.
 Règles : pas de code hors du plan validé ; fiche à jour en fin de session ; suivi.md non modifié ; jamais de git push.
 ```
+
+## Réunion avec `main`, 1er janvier, 13 h 25
+
+`main` (`5b615e3c9`) apporte #761, qui retire le choix de la section du formulaire d’un devoir. Conflit dans `FormulaireDevoir.jsx`, résolu : la nature du travail reste, la section disparaît. Relancés : 652 tests unitaires rapides verts, ESLint sans erreur, construction du site. Les tests qui démarrent Vite et les parcours sont laissés à la CI.
