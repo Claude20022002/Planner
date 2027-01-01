@@ -8,8 +8,11 @@ export const HORIZON_JOURS = 14;
 /** Une séance annulée, ou reportée sans date encore, ne se tient pas */
 const seTient = (seance) => !['annule', 'a_reprogrammer'].includes(seance.status);
 
+/** Un cours commun réunit plusieurs groupes (`id_groupes`) ; un serveur plus ancien ne donne que celui de la séance */
+const reunit = (raw, idGroupe) => [raw?.groupe?.id_groupe, ...(raw?.id_groupes ?? [])].some((id) => Number(id) === Number(idGroupe));
+
 export const seancesDeLaClasse = (seances, idCours, idGroupe) =>
-  (seances ?? []).filter((s) => s.start && seTient(s) && Number(s.raw?.cours?.id_cours) === Number(idCours) && Number(s.raw?.groupe?.id_groupe) === Number(idGroupe));
+  (seances ?? []).filter((s) => s.start && seTient(s) && Number(s.raw?.cours?.id_cours) === Number(idCours) && reunit(s.raw, idGroupe));
 
 /**
  * `aAppeler` : les séances du jour dont le prof peut faire l'appel.

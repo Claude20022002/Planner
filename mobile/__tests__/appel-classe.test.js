@@ -52,6 +52,14 @@ describe('le jour d’une séance', () => {
     expect(libelles[1]).toMatch(/^Étudiants/);
   });
 
+  test('un cours commun à deux groupes s’appelle aussi depuis la page du second', async () => {
+    Object.assign(parametres, { classe: '2-11' });
+    seances = [seance(5, aujourdhui(), { id_groupes: [10, 11] }), seance(6, aujourdhui(), { id_groupes: [10] })];
+    const rendu = await monter(UneClasse);
+    await toucher(rendu, lue(rendu));
+    expect(routeur.push).toHaveBeenCalledWith('/appel/5');
+  });
+
   test('deux séances : le prof choisit laquelle', async () => {
     seances = [seance(8, aujourdhui(), APRES_MIDI), seance(5, aujourdhui())];
     const rendu = await monter(UneClasse);
