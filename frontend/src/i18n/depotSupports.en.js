@@ -18,6 +18,7 @@ export default {
   pauseReseau: 'The network is down. The batch is paused. Resume when the connection is back.',
   pauseQuota: 'The hourly deposit limit is reached. The batch is paused. Try again later.',
   pauseArret: 'The upload is stopped. The batch is paused.',
+  pauseServeur: 'The server could not finish the upload. The batch is paused. Check the section, then resume.',
   bilan: 'Deposit summary',
   publie: 'Published',
   brouillon: 'Draft',

@@ -102,13 +102,13 @@ export default function EspaceClasse() {
           />
         ))}
       </Stack>
-      {/* Une seule place par action : « Nouvelle section » et la copie sont sous la dernière section */}
-      {gere && sections.length > 0 && (
+      {/* « Nouvelle section » reste en classe vide, pour un lien ou un rangement avant le premier fichier. */}
+      {gere && espace && (
         <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           <Button startIcon={<CreateNewFolder />} onClick={nouvelleSection} sx={{ textTransform: 'none' }}>
             {t('espaceCours.nouvelleSection')}
           </Button>
-          {user?.role === 'enseignant' && <CopieSections idCours={idCours} idGroupe={idGroupe} />}
+          {sections.length > 0 && user?.role === 'enseignant' && <CopieSections idCours={idCours} idGroupe={idGroupe} />}
         </Box>
       )}
     </>

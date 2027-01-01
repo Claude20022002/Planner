@@ -54,18 +54,27 @@ export const cibleDepot = (lot) =>
 
 export const tropGros = (fichier) => Number(fichier?.size) > TAILLE_MAX;
 
+const CODES_DEPOT_EN_COURS = new Set(['DEPOTS_EN_COURS', 'DEPOT_DEJA_EN_COURS']);
+
 /**
  * Classe une erreur d'envoi. Un refus de fichier laisse passer les suivants.
- * Réseau, quota, arrêt ou réponse perdue mettent le lot en pause.
+ * 503, 408, quota et dépôts en cours : rien n'est écrit, le fichier reste en attente.
+ * 500, 502, 504, réseau, arrêt ou réponse perdue : le fichier passe à vérifier.
  */
 export const classerErreur = (erreur) => {
   const statut = Number(erreur?.status ?? erreur?.statut);
+  const code = erreur?.code;
   if (erreur?.name === 'AbortError' || erreur?.arrete) return { type: 'arret' };
+  if (statut === 429 && CODES_DEPOT_EN_COURS.has(code)) return { type: 'occupe', raison: erreur.message };
   if (statut === 429) return { type: 'quota', raison: erreur.message };
+  if (statut === 408 || code === 'DELAI_LECTURE_DEPOT') return { type: 'delai', raison: erreur.message };
+  if (statut === 503) return { type: 'stockage', raison: erreur.message };
+  if (statut >= 500) return { type: 'serveur', raison: erreur.message };
   if (erreur?.reseau || erreur?.perdu || !statut) return { type: 'perdu', raison: erreur?.message };
-  if (statut >= 500) return { type: 'perdu', raison: erreur.message };
   return { type: 'refuse', raison: erreur.message };
 };
+
+const PAUSE_SANS_ECRITURE = new Set(['quota', 'occupe', 'stockage', 'delai']);
 
 export const fichiersAReprendre = (lot) => (lot?.lignes ?? []).filter((l) => l.etat === ETATS.ATTENTE);
 
@@ -115,7 +124,6 @@ export const executerLot = async (lot, outils) => {
   for (const ligne of lot.lignes) {
     if (ligne.etat !== ETATS.ATTENTE) continue;
     if (signal?.aborted) {
-      ligne.etat = ETATS.A_VERIFIER;
       lot.pause = 'arret';
       break;
     }
@@ -162,17 +170,17 @@ export const executerLot = async (lot, outils) => {
         ligne.etat = ETATS.REFUSE;
         ligne.raison = classe.raison;
         ligne.progression = 0;
-      } else if (classe.type === 'quota') {
+      } else if (PAUSE_SANS_ECRITURE.has(classe.type)) {
         ligne.etat = ETATS.ATTENTE;
         ligne.progression = 0;
-        lot.pause = 'quota';
+        lot.pause = classe.type;
         lot.messagePause = classe.raison;
         onMaj?.(copier(lot));
         break;
       } else {
         ligne.etat = ETATS.A_VERIFIER;
         ligne.raison = classe.raison ?? (classe.type === 'arret' ? 'arret' : 'perdu');
-        lot.pause = classe.type === 'arret' ? 'arret' : 'reseau';
+        lot.pause = classe.type === 'arret' ? 'arret' : classe.type === 'serveur' ? 'serveur' : 'reseau';
         onMaj?.(copier(lot));
         break;
       }

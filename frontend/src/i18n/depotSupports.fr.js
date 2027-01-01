@@ -18,6 +18,7 @@ export default {
   pauseReseau: 'Le réseau est coupé. Le lot est en pause. Reprenez quand la connexion revient.',
   pauseQuota: 'La limite de dépôts de l’heure est atteinte. Le lot est en pause. Réessayez plus tard.',
   pauseArret: 'L’envoi est arrêté. Le lot est en pause.',
+  pauseServeur: 'Le serveur n’a pas pu terminer l’envoi. Le lot est en pause. Vérifiez la section, puis reprenez.',
   bilan: 'Bilan du dépôt',
   publie: 'Publié',
   brouillon: 'Brouillon',

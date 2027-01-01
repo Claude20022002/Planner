@@ -199,6 +199,94 @@ test('brouillon : si le masquage échoue, le fichier est à vérifier', async ()
   assert.equal(lot.lignes[0].raison, 'masqueEchoue');
 });
 
+test('un 503 laisse le fichier en attente, un 502 le marque à vérifier', async () => {
+  const stockage = lotDe(['a.pdf', 'b.pdf'], { idSection: 4 });
+  await executerLot(stockage, {
+    deposer: async () => {
+      throw Object.assign(new Error('Le stockage des fichiers n\'est pas encore configuré sur ce serveur'), { status: 503 });
+    },
+    masquer: async () => ({}),
+  });
+  assert.equal(stockage.etat, 'pause');
+  assert.equal(stockage.pause, 'stockage');
+  assert.equal(stockage.messagePause, 'Le stockage des fichiers n\'est pas encore configuré sur ce serveur');
+  assert.equal(stockage.lignes[0].etat, ETATS.ATTENTE);
+  assert.deepEqual(fichiersAReprendre(stockage).map((l) => l.nom), ['a.pdf', 'b.pdf']);
+
+  const serveur = lotDe(['a.pdf', 'b.pdf'], { idSection: 4 });
+  await executerLot(serveur, {
+    deposer: async () => {
+      throw Object.assign(new Error('Stockage injoignable'), { status: 502 });
+    },
+    masquer: async () => ({}),
+  });
+  assert.equal(serveur.etat, 'pause');
+  assert.equal(serveur.pause, 'serveur');
+  assert.equal(serveur.lignes[0].etat, ETATS.A_VERIFIER);
+  assert.equal(serveur.lignes[1].etat, ETATS.ATTENTE);
+});
+
+test('un 408 laisse le fichier en attente et montre le message du serveur', async () => {
+  const lot = lotDe(['a.pdf', 'b.pdf'], { idSection: 4 });
+  await executerLot(lot, {
+    deposer: async () => {
+      throw Object.assign(new Error('L\'envoi du support s\'est interrompu. Réessayez quand la connexion est stable.'), {
+        status: 408,
+        code: 'DELAI_LECTURE_DEPOT',
+      });
+    },
+    masquer: async () => ({}),
+  });
+  assert.equal(lot.etat, 'pause');
+  assert.equal(lot.pause, 'delai');
+  assert.equal(lot.messagePause, 'L\'envoi du support s\'est interrompu. Réessayez quand la connexion est stable.');
+  assert.equal(lot.lignes[0].etat, ETATS.ATTENTE);
+  assert.deepEqual(fichiersAReprendre(lot).map((l) => l.nom), ['a.pdf', 'b.pdf']);
+});
+
+test('un 429 de dépôts en cours garde le message du serveur, sans la limite de l\'heure', async () => {
+  const lot = lotDe(['a.pdf', 'b.pdf'], { idSection: 4 });
+  await executerLot(lot, {
+    deposer: async () => {
+      throw Object.assign(new Error('Trop de dépôts en cours sur le serveur : réessayez dans une minute.'), {
+        status: 429,
+        code: 'DEPOTS_EN_COURS',
+      });
+    },
+    masquer: async () => ({}),
+  });
+  assert.equal(lot.etat, 'pause');
+  assert.equal(lot.pause, 'occupe');
+  assert.equal(lot.messagePause, 'Trop de dépôts en cours sur le serveur : réessayez dans une minute.');
+  assert.equal(lot.lignes[0].etat, ETATS.ATTENTE);
+
+  const horaire = lotDe(['c.pdf'], { idSection: 4 });
+  await executerLot(horaire, {
+    deposer: async () => {
+      throw Object.assign(new Error('Trop de dépôts'), { status: 429 });
+    },
+    masquer: async () => ({}),
+  });
+  assert.equal(horaire.pause, 'quota');
+});
+
+test('un arrêt entre deux fichiers laisse le suivant en attente', async () => {
+  const lot = lotDe(['a.pdf', 'b.pdf'], { idSection: 4 });
+  const ctrl = new AbortController();
+  await executerLot(lot, {
+    deposer: async (ligne) => {
+      if (ligne.nom === 'a.pdf') ctrl.abort();
+      return { id_support: 1, id_section: 4, visible: true };
+    },
+    masquer: async () => ({}),
+    signal: ctrl.signal,
+  });
+  assert.equal(lot.lignes[0].etat, ETATS.PUBLIE);
+  assert.equal(lot.lignes[1].etat, ETATS.ATTENTE);
+  assert.equal(lot.pause, 'arret');
+  assert.deepEqual(fichiersAReprendre(lot).map((l) => l.nom), ['b.pdf']);
+});
+
 test('brouillon déjà invisible : aucun masquage', async () => {
   let appels = 0;
   const suite = await assurerBrouillon(

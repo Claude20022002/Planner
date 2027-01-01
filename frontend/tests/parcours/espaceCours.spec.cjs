@@ -69,6 +69,8 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await expect(prof.getByText("Les fichiers iront dans « Général ».")).toBeVisible();
   await expect(prof.getByText("Ils seront publiés pour la classe.")).toBeVisible();
   await expect(prof.getByRole("button", { name: "Ajouter des supports" })).toHaveCount(0);
+  await expect(prof.getByRole("button", { name: "Nouvelle section" })).toBeVisible();
+  await expect(prof.getByRole("button", { name: "Copier vers d’autres groupes" })).toHaveCount(0);
   await zoneVide.focus();
   await expect(zoneVide).toBeFocused();
 

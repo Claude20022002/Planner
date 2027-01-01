@@ -19,6 +19,17 @@ const raisonDe = (t, ligne) => {
   return ligne.raison;
 };
 
+const texteDePause = (t, lot) => {
+  if (lot.pause === 'reseau') return t('depotSupports.pauseReseau');
+  if (lot.pause === 'quota') return t('depotSupports.pauseQuota');
+  if (lot.pause === 'arret') return t('depotSupports.pauseArret');
+  if (lot.pause === 'serveur') return t('depotSupports.pauseServeur');
+  if (lot.pause === 'stockage' || lot.pause === 'delai' || lot.pause === 'occupe') {
+    return lot.messagePause || t('depotSupports.pauseServeur');
+  }
+  return null;
+};
+
 /**
  * Bilan d'un lot de dépôt : progression, publiés, refusés, à vérifier. Reste affiché pendant
  * le rechargement de la classe. Le focus arrive ici après le choix des fichiers.
@@ -45,11 +56,8 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
 
   if (!lot) return null;
 
-  const textePause = {
-    reseau: t('depotSupports.pauseReseau'),
-    quota: t('depotSupports.pauseQuota'),
-    arret: t('depotSupports.pauseArret'),
-  }[lot.pause];
+  const textePause = texteDePause(t, lot);
+  const rendreFocus = () => cadre.current?.focus();
 
   return (
     <Box
@@ -84,7 +92,7 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
       {lot.pause === 'quota' && lot.messagePause && lot.messagePause !== textePause && (
         <Typography variant="body2" sx={{ mt: 0.5 }}>{lot.messagePause}</Typography>
       )}
-      <Stack component="ul" spacing={1} sx={{ mt: 1, ps: 2 }}>
+      <Stack component="ul" spacing={1} sx={{ mt: 1, paddingInlineStart: 2 }}>
         {lot.lignes.map((ligne) => (
           <Box component="li" key={ligne.cle}>
             <Typography variant="body2">
@@ -92,22 +100,45 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
               {' · '}
               {libelleEtat(t, ligne)}
             </Typography>
-            {ligne.etat === ETATS.ENVOI && <LinearProgress variant="determinate" value={ligne.progression} sx={{ mt: 0.5 }} />}
+            {ligne.etat === ETATS.ENVOI && (
+              <LinearProgress
+                variant="determinate"
+                value={ligne.progression}
+                aria-label={ligne.nom}
+                sx={{ mt: 0.5 }}
+              />
+            )}
             {(ligne.etat === ETATS.REFUSE || ligne.etat === ETATS.A_VERIFIER) && (
               <Typography variant="body2" color="text.secondary">{raisonDe(t, ligne)}</Typography>
             )}
           </Box>
         ))}
       </Stack>
-      {bilan.aVerifier.length > 0 && (
-        <Typography variant="body2" sx={{ mt: 1 }}>{t('depotSupports.aVerifierAide')}</Typography>
-      )}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
         {peutArreter && lot.etat === 'envoi' && (
-          <Button type="button" onClick={onArreter} sx={{ textTransform: 'none', minHeight: 44 }}>{t('depotSupports.arreter')}</Button>
+          <Button
+            type="button"
+            onClick={() => {
+              rendreFocus();
+              onArreter();
+            }}
+            sx={{ textTransform: 'none', minHeight: 44 }}
+          >
+            {t('depotSupports.arreter')}
+          </Button>
         )}
         {pause && bilan.restants.length > 0 && (
-          <Button type="button" variant="contained" onClick={onReprendre} sx={{ textTransform: 'none', minHeight: 44 }}>{t('depotSupports.reprendre')}</Button>
+          <Button
+            type="button"
+            variant="contained"
+            onClick={() => {
+              rendreFocus();
+              onReprendre();
+            }}
+            sx={{ textTransform: 'none', minHeight: 44 }}
+          >
+            {t('depotSupports.reprendre')}
+          </Button>
         )}
       </Box>
       {pause && bilan.restants.length > 0 && (
