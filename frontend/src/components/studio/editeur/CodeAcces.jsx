@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import QRCode from 'qrcode';
 import { Box, Button, Dialog, IconButton, Stack, Typography } from '@mui/material';
 import { Close, ContentCopy, Fullscreen, Link as IconeLien } from '@mui/icons-material';
 import { useToast } from '../../../contexts/ToastContext';
 import { lienQuiz } from '../outils';
+import useQrCode from '../useQrCode';
 
 /**
  * Les deux accès d'une passation : le code (saisi dans « Quiz », sur ordinateur comme sur
@@ -13,21 +13,6 @@ import { lienQuiz } from '../outils';
  * projette en classe. Les sessions de jeu s'en servent aussi : `lien` (adresse du QR), `page`
  * (adresse courte affichée en grand) et `aide` remplacent alors ceux du quiz.
  */
-
-// Le QR reste noir sur blanc dans les deux thèmes : c'est ce que les appareils photo lisent le mieux
-const useQr = (lien, largeur) => {
-  const [image, setImage] = useState(null);
-  useEffect(() => {
-    let actif = true;
-    QRCode.toDataURL(lien, { errorCorrectionLevel: 'M', margin: 2, width: largeur, color: { dark: '#000000', light: '#FFFFFF' } })
-      .then((url) => actif && setImage(url))
-      .catch(() => actif && setImage(null));
-    return () => {
-      actif = false;
-    };
-  }, [lien, largeur]);
-  return image;
-};
 
 function CodeEnGrand({ code, taille }) {
   return (
@@ -43,8 +28,8 @@ export default function CodeAcces({ code, titre, lien: lienDonne, page = '/quiz'
   const [grand, setGrand] = useState(false);
   const lien = lienDonne ?? lienQuiz(code);
   const aide = aideDonnee ?? t('studio.passation.codeAide');
-  const qr = useQr(lien, 512);
-  const qrGrand = useQr(lien, 1024);
+  const qr = useQrCode(lien, 512);
+  const qrGrand = useQrCode(lien, 1024);
 
   const copier = async (texte, message) => {
     try {

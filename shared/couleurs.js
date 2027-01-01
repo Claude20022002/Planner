@@ -84,3 +84,44 @@ export const verifierCouleur = (hexa, usage) => {
     }
     return { valide: true, contraste: rapport, seuil, message: null };
 };
+
+/**
+ * Couleur d'une partie de quiz (QJE-19) : la question, les lettres, les barres et le bouton. Une école
+ * qui a sa couleur garde sa teinte, en version vive ; les autres prennent le bleu vif de Planner.
+ */
+export const COULEUR_JEU = { clair: "#0B63E5", sombre: "#62ABFB" };
+// Fonds sur lesquels elle s'écrit : « gris-fond » et « ecran » de la charte
+const FONDS_JEU = { clair: "#F2F5F9", sombre: FOND_PANNEAU };
+
+const versTeinte = (hexa) => {
+    const n = parseInt(hexa.slice(1), 16);
+    const [r, v, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => x / 255);
+    const [max, min] = [Math.max(r, v, b), Math.min(r, v, b)];
+    const ecart = max - min;
+    const l = (max + min) / 2;
+    if (!ecart) return { h: 0, s: 0, l };
+    const h = max === r ? ((v - b) / ecart + 6) % 6 : max === v ? (b - r) / ecart + 2 : (r - v) / ecart + 4;
+    return { h: h * 60, s: ecart / (1 - Math.abs(2 * l - 1)), l };
+};
+
+const versHexa = ({ h, s, l }) => {
+    const voie = (n) => {
+        const k = (n + h / 30) % 12;
+        return hexa2(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return `#${voie(0)}${voie(8)}${voie(4)}`.toUpperCase();
+};
+
+/** { clair, sombre } : la teinte de l'école, la plus vive qui se lit encore (4,5:1) sur chaque fond. */
+export const couleurJeu = (principale) => {
+    if (!HEXA.test(String(principale ?? ""))) return COULEUR_JEU;
+    const { h, s } = versTeinte(principale);
+    // Un gris reste gris : lui inventer une teinte trahirait l'école
+    const vive = s < 0.12 ? s : Math.max(s, 0.7);
+    const chercher = (fond, depart, pas) => {
+        let l = depart;
+        while (contraste(versHexa({ h, s: vive, l }), fond) < SEUILS.principale) l += pas;
+        return versHexa({ h, s: vive, l });
+    };
+    return { clair: chercher(FONDS_JEU.clair, 0.6, -0.01), sombre: chercher(FONDS_JEU.sombre, 0.6, 0.01) };
+};

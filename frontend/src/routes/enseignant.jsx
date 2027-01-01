@@ -17,7 +17,6 @@ const DemandesReport = lazy(() => import('../pages/DemandesReport'));
 const MesQuiz = lazy(() => import('../pages/studio/MesQuiz'));
 const EditeurQuiz = lazy(() => import('../pages/studio/EditeurQuiz'));
 const ResultatsQuiz = lazy(() => import('../pages/studio/Resultats'));
-const DirectProjection = lazy(() => import('../pages/studio/DirectProjection'));
 
 /** Routes de l'Espace enseignant, à placer telles quelles dans <Routes>. */
 export const routesEnseignant = () => [
@@ -33,8 +32,6 @@ export const routesEnseignant = () => [
     ['/demandes-report', DemandesReport],
     ['/studio-quiz', MesQuiz],
     ['/studio-quiz/passations/:id', ResultatsQuiz],
-    // Quiz en direct : l'enseignant projette, l'étudiant joue (lot SC-1b)
-    ['/studio-quiz/direct/:id', DirectProjection],
     ['/studio-quiz/:id', EditeurQuiz],
   ]),
 ];
