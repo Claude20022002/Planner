@@ -78,6 +78,14 @@ const PAUSE_SANS_ECRITURE = new Set(['quota', 'occupe', 'stockage', 'delai']);
 
 export const fichiersAReprendre = (lot) => (lot?.lignes ?? []).filter((l) => l.etat === ETATS.ATTENTE);
 
+/** Un lot en pause garde des fichiers : un nouveau choix les remplacerait, il attend la reprise ou l'abandon. */
+export const lotEnSuspens = (lot) => lot?.etat === 'envoi' || (lot?.etat === 'pause' && fichiersAReprendre(lot).length > 0);
+
+/** Abandonne les fichiers qui attendent ; ce qui est arrivé, refusé ou à vérifier reste au bilan. */
+export const abandonnerRestants = (lot) => ({
+  ...lot, etat: 'termine', pause: null, messagePause: null, lignes: lot.lignes.filter((l) => l.etat !== ETATS.ATTENTE),
+});
+
 export const bilanDe = (lot) => {
   const lignes = lot?.lignes ?? [];
   return {

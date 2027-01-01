@@ -102,6 +102,21 @@ describe.each([MODE_STUDYLIB, MODE_NATIF])("Création des supports, chemin $nom"
         expect((await SectionCours.findByPk(res.body.id_section)).titre).toBe("Général");
     });
 
+    test("un brouillon ne va pas dans la Bibliothèque ; « false » en texte ne le publie pas non plus", async () => {
+        const { id_support } = (await deposer(prof, `${classe.base}/fichiers?visible=false`)).body;
+        const adresse = `/api/supports-cours/${id_support}`;
+        mode.releverAppels();
+        const refus = await prof.send("post", `${adresse}/publier`);
+        expect([refus.status, refus.body.code]).toEqual([409, "SUPPORT_BROUILLON"]);
+        expect(mode.releverAppels()).toBe(0);
+        for (const visible of VALEURS_REFUSEES) expect((await prof.send("put", adresse, { visible })).status).toBe(400);
+        expect(await SupportCours.findByPk(id_support)).toMatchObject({ visible: false, dans_bibliotheque: false });
+
+        expect((await prof.send("put", adresse, { visible: true })).status).toBe(200);
+        // Publié, il passe la garde ; ce faux StudyLib ne connaît pas la suite (voir espaceCours.test.js)
+        expect((await prof.send("post", `${adresse}/publier`)).status).toBe(mode === MODE_NATIF ? 200 : 404);
+    });
+
     test("dépôt de section : le brouillon reste dans la section choisie", async () => {
         const section = await urlSection();
         const creation = jest.spyOn(SupportCours, "create");

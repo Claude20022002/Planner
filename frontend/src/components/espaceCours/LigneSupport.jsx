@@ -71,7 +71,7 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
             {t('espaceCours.deplacerVers', { section: s.titre })}
           </MenuItem>
         ))}
-        {support.type === 'document' && !support.dans_bibliotheque && <MenuItem onClick={action('publier')}>{t('espaceCours.publier')}</MenuItem>}
+        {support.type === 'document' && support.visible && !support.dans_bibliotheque && <MenuItem onClick={action('publier')}>{t('espaceCours.publier')}</MenuItem>}
         <Divider />
         <MenuItem onClick={action('retirer')} sx={{ color: 'error.main' }}>{t('espaceCours.retirer')}</MenuItem>
       </Menu>

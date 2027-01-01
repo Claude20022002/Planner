@@ -138,7 +138,8 @@ export const modifierSupport = async (user, idSupport, { titre, description, vis
     const changements = changementsOuverture({ visible_du, visible_jusqu_au }, support);
     if (titre !== undefined) changements.titre = titreOuDefaut(titre, support.titre);
     if (description !== undefined) changements.description = texteBrut(description, { sujet: "Le descriptif", max: DESCRIPTION_MAX });
-    if (visible !== undefined) changements.visible = Boolean(visible);
+    // « false » en texte vaudrait vrai et publierait un brouillon
+    if (visible !== undefined) changements.visible = visibiliteLien(visible);
     if (ordre !== undefined && Number.isInteger(Number(ordre))) changements.ordre = Number(ordre);
     if (id_section !== undefined && Number(id_section) !== support.id_section) {
         const { section } = await sectionGeree(user, id_section);
@@ -161,10 +162,14 @@ export const retirerSupport = async (user, jeton, idSupport, contexte) => {
     await journaliser(contexte, { evenement: "support_retire", user, details: { id_support: support.id_support, titre: support.titre, id_cours: support.section.id_cours, id_groupe: support.section.id_groupe } });
 };
 
-/** Publie un document de classe dans la Bibliothèque : le même document, pour toute l'école. */
+/**
+ * Publie un document de classe dans la Bibliothèque : le même document, pour toute l'école. Un brouillon
+ * est refusé : ses étudiants liraient dans la Bibliothèque ce que la classe leur cache.
+ */
 export const publierSupport = async (user, jeton, idSupport, contexte) => {
     const support = await supportModifiable(user, idSupport);
     if (support.type !== "document" || support.dans_bibliotheque) throw new ErreurMetier("Ce support est déjà dans la Bibliothèque", 409);
+    if (!support.visible) throw new ErreurMetier("Ce support est un brouillon : publiez-le d'abord pour la classe", 409, "SUPPORT_BROUILLON");
     if (stockageNatif()) {
         await exigerBibliotheque();
         await publierNatif(support);

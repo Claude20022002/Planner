@@ -119,8 +119,11 @@ export const deposerFichier = async ({ idSection, idCours, idGroupe, uri, nom, o
 };
 
 /** Ajoute un lien dans la section, puis le publie ou le garde en brouillon. */
-export const deposerLien = async ({ idSection, idCours, idGroupe, titre, url, publier = true }) => {
+export const deposerLien = async ({ idSection, idCours, idGroupe, titre, url, publier = true, signal }) => {
+  if (signal?.aborted) throw abandon();
   const body = publier ? { titre, url } : { titre, url, visible: false };
-  const support = await planner(cheminDepot({ idSection, idCours, idGroupe }, 'liens'), { method: 'POST', body });
+  const support = await planner(cheminDepot({ idSection, idCours, idGroupe }, 'liens'), { method: 'POST', body, signal }).catch((erreur) => {
+    throw signal?.aborted ? abandon() : erreur;
+  });
   return masquerSiBrouillon(support, publier);
 };

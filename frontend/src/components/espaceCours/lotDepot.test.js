@@ -6,11 +6,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ETATS,
+  abandonnerRestants,
   assurerBrouillon,
   bilanDe,
   creerLot,
   executerLot,
   fichiersAReprendre,
+  lotEnSuspens,
   preparerReprise,
 } from './lotDepot.js';
 
@@ -82,6 +84,12 @@ test('la limite horaire met le lot en pause, le fichier reste à reprendre', asy
   assert.equal(lot.pause, 'quota');
   assert.equal(lot.lignes[1].etat, ETATS.ATTENTE);
   assert.deepEqual(fichiersAReprendre(lot).map((l) => l.nom), ['b.pdf']);
+  // Un nouveau choix effacerait b.pdf : il attend la reprise ou l'abandon
+  assert.equal(lotEnSuspens(lot), true);
+  const abandonne = abandonnerRestants(lot);
+  assert.equal(lotEnSuspens(abandonne), false);
+  assert.deepEqual(abandonne.lignes.map((l) => [l.nom, l.etat]), [['a.pdf', ETATS.PUBLIE]]);
+  assert.equal(lotEnSuspens(null), false);
 });
 
 test('le réseau coupé met le lot en pause', async () => {

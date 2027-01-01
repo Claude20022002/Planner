@@ -35,6 +35,7 @@ const ecranEtudiant = (lien) => {
 const ecranEnseignant = (lien) => {
   if (REPORT.test(lien)) return '/service?partie=reports';
   if (lien === '/disponibilites') return '/service?partie=disponibilites';
+  if (lien === '/mes-services') return '/service?partie=services';
   return lien === '/mes-affectations' ? '/semaine' : null;
 };
 

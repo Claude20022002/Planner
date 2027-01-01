@@ -16,6 +16,7 @@ const CAS = [
   ['/demandes-report', null, '/service?partie=reports'],
   ['/disponibilites', null, '/service?partie=disponibilites'],
   ['/mes-affectations', null, '/semaine'],
+  ['/mes-services', null, '/service?partie=services'],
 ];
 
 test.each(CAS)('%s : étudiant %s, enseignant %s', (lien, etudiant, enseignant) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deposerFichier, deposerFichierClasse, espaceCoursAPI, titreDuFichier } from '../../services/espaceCours';
-import { DELAI_ARRET_MS, creerLot, executerLot, preparerReprise } from './lotDepot';
+import { DELAI_ARRET_MS, abandonnerRestants, creerLot, executerLot, lotEnSuspens, preparerReprise } from './lotDepot';
 
 /**
  * État du lot de dépôt d'une classe : envoi, pause, reprise, arrêt après 10 s.
@@ -51,7 +51,7 @@ export default function useLotDepot({ idCours, idGroupe, onRecharger }) {
   }, [onRecharger]);
 
   const demarrer = useCallback(async ({ fichiers, brouillon, idSection, titreSection }) => {
-    if (!fichiers?.length) return;
+    if (!fichiers?.length || lotEnSuspens(lotRef.current)) return;
     const courant = creerLot({ fichiers, brouillon, idSection, idCours, idGroupe, titreSection });
     poser(courant);
     await lancer(courant);
@@ -63,6 +63,10 @@ export default function useLotDepot({ idCours, idGroupe, onRecharger }) {
     poser({ ...lotRef.current, lignes: lotRef.current.lignes.map((l) => ({ ...l })) });
     await lancer(lotRef.current);
   }, [lancer]);
+
+  const abandonner = useCallback(() => {
+    if (lotRef.current?.etat === 'pause') poser(abandonnerRestants(lotRef.current));
+  }, []);
 
   const arreter = useCallback(() => {
     ctrl.current?.abort();
@@ -81,5 +85,5 @@ export default function useLotDepot({ idCours, idGroupe, onRecharger }) {
     ctrl.current?.abort();
   }, []);
 
-  return { lot, peutArreter, occupe: lot?.etat === 'envoi', demarrer, reprendre, arreter };
+  return { lot, peutArreter, occupe: lotEnSuspens(lot), demarrer, reprendre, abandonner, arreter };
 }

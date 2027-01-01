@@ -16,8 +16,11 @@ Plan court. Visé par la coordination de Cursor le 1er janvier 2027, par délég
 | `/demandes-report`, `/demandes-report?demande=<id>` | liste des alertes | Mon service, onglet Reports |
 | `/disponibilites` | liste des alertes | Mon service, onglet Disponibilités |
 | `/mes-affectations` | liste des alertes | Planning |
+| `/mes-services` | liste des alertes | Mon service, onglet Services |
 
 Dans la liste, le rôle vient du compte. Pour une notification touchée application fermée, le compte n'est pas encore lu : c'est le rôle gardé à la dernière connexion qui sert (`mobile/src/auth/roleGarde.js`, déjà utilisé hors réseau). Un identifiant qui n'est pas un nombre, ou un lien inconnu, mène toujours à la liste des alertes. Aucun changement du serveur ni du site.
+
+**Après relecture.** Le toucher qui lance l'application fermée se lit à part (`getLastNotificationResponse`) : l'écoute seule peut le manquer. Sans session, il attend la connexion, pour que le rôle du compte choisisse l'écran (`mobile/src/alertes/useNotificationTouchee.js`).
 
 ## Vérification
 

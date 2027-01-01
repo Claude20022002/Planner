@@ -73,13 +73,17 @@ export const sessionOuverte = () => Boolean(jetons);
 /** En-têtes d'une image ou d'un fichier lu hors de fetch (composant Image, téléchargement) */
 export const entetesAuthentifies = () => ({ 'X-Client': 'mobile', ...(jetonsSurs()?.acces ? { Authorization: `Bearer ${jetonsSurs().acces}` } : {}) });
 
-const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
+/** `signal` : l'appelant peut arrêter la requête, en plus du délai d'attente. */
+const appeler = async (url, { method = 'GET', body, auth = true, signal } = {}) => {
   if (!configurationSure()) throw new ErreurApi(0, 'Configuration non sécurisée', 'CONFIG_HTTP');
   const surs = jetonsSurs();
   const appareil = url.startsWith(`${apiPlanner()}/`) ? await identifiantInstallation() : null;
   const controleur = new AbortController();
-  const minuterie = setTimeout(() => controleur.abort(), DELAI_MS);
+  const arreter = () => controleur.abort();
+  const minuterie = setTimeout(arreter, DELAI_MS);
+  signal?.addEventListener('abort', arreter);
   try {
+    if (signal?.aborted) arreter();
     const reponse = await fetch(url, {
       method,
       headers: {
@@ -105,6 +109,7 @@ const appeler = async (url, { method = 'GET', body, auth = true } = {}) => {
     throw new ErreurApi(0, 'Réseau indisponible', 'RESEAU');
   } finally {
     clearTimeout(minuterie);
+    signal?.removeEventListener('abort', arreter);
   }
 };
 

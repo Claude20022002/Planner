@@ -71,7 +71,7 @@ export default function EspaceClasse() {
     <>
       {!gere && sondages.actif && <SondagesOuverts sondages={sondages.sondages} onRecharger={sondages.charger} />}
       {gere && (
-        <BilanDepot lot={depot.lot} peutArreter={depot.peutArreter} onArreter={depot.arreter} onReprendre={depot.reprendre} />
+        <BilanDepot lot={depot.lot} peutArreter={depot.peutArreter} onArreter={depot.arreter} onReprendre={depot.reprendre} onAbandonner={depot.abandonner} />
       )}
       {espace && sections.length === 0 && (
         <EmptyState

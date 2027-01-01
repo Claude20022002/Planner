@@ -34,7 +34,7 @@ const texteDePause = (t, lot) => {
  * Bilan d'un lot de dépôt : progression, publiés, refusés, à vérifier. Reste affiché pendant
  * le rechargement de la classe. Le focus arrive ici après le choix des fichiers.
  */
-export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre }) {
+export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre, onAbandonner }) {
   const { t } = useTranslation();
   const cadre = useRef(null);
   const bilan = bilanDe(lot);
@@ -95,7 +95,7 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
       <Stack component="ul" spacing={1} sx={{ mt: 1, paddingInlineStart: 2 }}>
         {lot.lignes.map((ligne) => (
           <Box component="li" key={ligne.cle}>
-            <Typography variant="body2">
+            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
               {ligne.nom}
               {' · '}
               {libelleEtat(t, ligne)}
@@ -109,7 +109,7 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
               />
             )}
             {(ligne.etat === ETATS.REFUSE || ligne.etat === ETATS.A_VERIFIER) && (
-              <Typography variant="body2" color="text.secondary">{raisonDe(t, ligne)}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{raisonDe(t, ligne)}</Typography>
             )}
           </Box>
         ))}
@@ -138,6 +138,18 @@ export default function BilanDepot({ lot, peutArreter, onArreter, onReprendre })
             sx={{ textTransform: 'none', minHeight: 44 }}
           >
             {t('depotSupports.reprendre')}
+          </Button>
+        )}
+        {pause && bilan.restants.length > 0 && (
+          <Button
+            type="button"
+            onClick={() => {
+              rendreFocus();
+              onAbandonner();
+            }}
+            sx={{ textTransform: 'none', minHeight: 44 }}
+          >
+            {t('depotSupports.abandonner')}
           </Button>
         )}
       </Box>

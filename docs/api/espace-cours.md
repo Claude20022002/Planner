@@ -129,6 +129,8 @@ Le corps JSON contient `url` (adresse HTTP ou HTTPS), `titre` (facultatif) et `v
 
 La route exige le même droit que pour un fichier. Elle répond 404 si le compte ne gère pas la cible et 400 si la valeur de `visible` ou l'adresse est invalide. La réponse 201 contient le support créé, dont `id_section` et `visible`.
 
+`PUT /api/supports-cours/:id` n'accepte pour `visible` que les booléens JSON (400 sinon). `POST /api/supports-cours/:id/publier` refuse un brouillon : 409 `SUPPORT_BROUILLON`.
+
 ## 8. Écrire le descriptif d'un support
 
 `PUT /api/supports-cours/:id` avec `{ "description": "…" }` écrit le texte que l'étudiant lit sous le titre. Il vaut pour un fichier comme pour un lien. Un client l'envoie juste après le dépôt, avec l'`id_support` reçu.

@@ -155,3 +155,17 @@ test('le transport conserve le message et le code du refus', async () => {
     FauxXhr.prototype.send = envoyer;
   }
 });
+
+test('« Arrêter » coupe l’envoi d’un lien, qui devient « à vérifier », pas un simple manque de réseau', async () => {
+  const controle = new AbortController();
+  const lien = { idSection: 3, titre: 'Cours', url: 'https://exemple.test/cours', signal: controle.signal };
+  planner.mockImplementationOnce(async (_, { signal }) => {
+    expect(signal).toBe(controle.signal);
+    controle.abort();
+    throw Object.assign(new Error('Réseau indisponible'), { code: 'RESEAU', statut: 0 });
+  });
+  await expect(deposerLien(lien)).rejects.toMatchObject({ name: 'AbortError' });
+  planner.mockClear();
+  await expect(deposerLien(lien)).rejects.toMatchObject({ name: 'AbortError' });
+  expect(planner).not.toHaveBeenCalled();
+});

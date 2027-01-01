@@ -42,8 +42,8 @@ export default function useLotSupports({ idCours, idGroupe, section, relire }) {
 
   const retirer = (cle) => {
     const ligne = lot.lignes.find((item) => item.cle === cle);
-    if (ligne.fichier) gardeRef.current.retirer(ligne.fichier.uri);
-    setLot({ ...lot, lignes: lot.lignes.filter((item) => item.cle !== cle) });
+    if (ligne?.fichier) gardeRef.current.retirer(ligne.fichier.uri);
+    setLot((avant) => ({ ...avant, lignes: avant.lignes.filter((item) => item.cle !== cle) }));
   };
 
   const envoyer = async (publier) => {
@@ -60,7 +60,7 @@ export default function useLotSupports({ idCours, idGroupe, section, relire }) {
         publier,
         signal: abort.signal,
         deposer: ({ fichier, lien }, options) => (lien
-          ? deposerLien({ ...lien, ...cible, idSection: options.idSection, publier: options.publier })
+          ? deposerLien({ ...lien, ...cible, idSection: options.idSection, publier: options.publier, signal: options.signal })
           : garde.pendant(fichier.uri, () => deposerFichier({ ...fichier, ...options, ...cible }))),
         decrire: decrireSupport,
         modifier: (suite) => { if (!garde.ferme) setLot(suite); },
@@ -108,7 +108,7 @@ export default function useLotSupports({ idCours, idGroupe, section, relire }) {
   const decrire = (ligne, texte) => {
     const description = texte.trim();
     if (!ligne.idADecrire || !description) {
-      setLot(remplacerLigne(lot, ligne.cle, { description, ...(ligne.idADecrire && { idADecrire: null, raison: null, message: null }) }));
+      setLot((avant) => remplacerLigne(avant, ligne.cle, { description, ...(ligne.idADecrire && { idADecrire: null, raison: null, message: null }) }));
       return Promise.resolve();
     }
     return reprendreLigne(ligne, () => decrireSupport(ligne.idADecrire, description).then(
@@ -119,8 +119,8 @@ export default function useLotSupports({ idCours, idGroupe, section, relire }) {
 
   return {
     lot, erreurChoix, suivre, peutArreter, occupe, choisir, retirer, envoyer, masquer, decrire,
-    ecrireLien: (lien, cle) => setLot(cle === undefined ? ajouterLien(lot, lien) : corrigerLien(lot, cle, lien)),
+    ecrireLien: (lien, cle) => setLot((avant) => (cle === undefined ? ajouterLien(avant, lien) : corrigerLien(avant, cle, lien))),
     arreter: () => controle.current?.abort(),
-    versSection: (choisie) => setLot({ ...lot, section: choisie.id_section, titre: choisie.titre }),
+    versSection: (choisie) => setLot((avant) => ({ ...avant, section: choisie.id_section, titre: choisie.titre })),
   };
 }
