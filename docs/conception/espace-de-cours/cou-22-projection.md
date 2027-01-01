@@ -130,3 +130,60 @@ L'étape 2 est ce qu'un outil de projection ordinaire n'a pas : le tirage au sor
 ## 9. Hors de cette version
 
 Vidéo et son, annotations à l'écran, plusieurs écrans à la fois, vente séparée du module.
+
+## 10. Avenant 1 : l'appel à l'écran, commandé du téléphone
+
+| | |
+|---|---|
+| Demandé par | le chef, le 1er janvier 2027 |
+| **Validé** | en attente |
+
+**Demande.** Depuis son téléphone, le prof projette le QR code de l'appel. Les étudiants le scannent. La liste des présents se met à jour sur le téléphone du prof, puis il ferme l'appel.
+
+**Ce qui existe**
+
+| Besoin | État |
+|---|---|
+| Un code signé qui change toutes les 30 secondes, valable une minute | fait, serveur (`backend/services/presences/appel.js`) |
+| L'étudiant scanne depuis l'application, un téléphone par compte | fait |
+| Projeter le QR code avec les présents | fait sur le site (`frontend/src/pages/AppelProjection.jsx`), depuis un ordinateur connecté au compte du prof |
+| Ouvrir, marquer et fermer l'appel depuis le téléphone | fait (`mobile/src/app/appel/[id].jsx`) |
+| La liste du téléphone suit les scans | **manque** : elle se lit à l'ouverture de l'écran et après une action du prof |
+| Projeter depuis le téléphone, sans ordinateur connecté au compte du prof | **manque** |
+
+**Déroulement**
+
+1. Le prof ouvre l'appel, puis touche « Projeter le QR code ».
+2. Il scanne le code de l'écran de la salle, comme pour un document.
+3. L'écran montre le QR code de l'appel, le cours, la classe et le nombre de présents sur le nombre d'attendus.
+4. Sur son téléphone, chaque étudiant qui scanne passe à « présent » en moins de 5 secondes. Le prof peut toujours marquer à la main.
+5. Il ferme l'appel. L'écran dit « Appel terminé », puis revient à son code de liaison.
+
+Le serveur donne le code directement à l'écran. L'appel continue donc si le téléphone du prof se verrouille.
+
+**Questions**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| A1 | Quand livrer l'appel à l'écran ? | **En premier, avant les documents.** Il n'a pas de pages à préparer et il éprouve la liaison entre l'écran et le téléphone | |
+| A2 | Que montre l'écran ? | **Le QR code et le nombre de présents, sans aucun nom.** L'écran de la salle n'est connecté à aucun compte. Le site, lui, montre déjà les noms des présents | |
+| A3 | Et dans une salle sans écran ? | **Le même QR code en grand sur le téléphone du prof**, qu'il montre ou fait circuler | |
+| A4 | La liste qui se met à jour seule attend-elle la projection ? | **Non.** Elle se fait tout de suite, dans un petit lot à part : elle sert déjà avec la projection du site | |
+
+**Sécurité**, en plus du § 6 :
+
+- L'écran reçoit le code du moment, jamais le secret qui le signe, ni un nom, ni la liste.
+- Seul un prof de la séance, ou l'administration, peut projeter son appel. Une autre séance répond 404 ou 403, comme aujourd'hui.
+- Fermer l'appel coupe aussitôt le code à l'écran.
+- Une photo du code envoyée hors de la salle reste utilisable une minute au plus, comme aujourd'hui. Un téléphone ne pointe toujours qu'un étudiant.
+
+**Terminé quand** : un prof ouvre l'appel sur un iPhone, le projette sur une télévision, deux étudiants scannent, leurs noms passent à « présent » sur l'iPhone sans rien toucher, et la fermeture vide l'écran. De même avec un Android.
+
+**Lots**
+
+| Lot | Contenu | Taille |
+|---|---|---|
+| 0 | Téléphone : la liste suit les scans pendant que l'appel est ouvert et l'écran visible | S |
+| 1 | Téléphone : le QR code en grand, pour une salle sans écran | S |
+| 2 | Serveur, écran et téléphone : la liaison et l'appel projeté (migration 0148) | L |
+| 3 | Les documents, selon le § 4 | L |
