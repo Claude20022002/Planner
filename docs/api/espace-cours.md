@@ -1,8 +1,8 @@
-# Espace de cours : contrat des dépôts et de l'ouverture des supports (BIB-07a)
+# Espace de cours : créer et ouvrir des supports
 
-**Objet** : les deux routes de dépôt d'un fichier dans une classe et les deux routes d'ouverture d'un support, telles que le site, l'application et toute API les appellent. Le contrat vaut pour les deux chemins de stockage : StudyLib (chemin historique, par défaut) et la Bibliothèque interne (chemin natif, BIB-07a). Un client ne voit aucune différence entre les deux, sauf le message d'une erreur.
+Le site, l'application et les clients de l'API utilisent ces routes pour déposer un fichier, ajouter un lien et ouvrir un support. Le contrat vaut pour StudyLib (chemin historique, par défaut) et la Bibliothèque interne (chemin natif, BIB-07a).
 
-**Plan** : [BIB-07a, § 4 et questions 1, 5, 6](../conception/bibliotheque/bib-07-cours-service-interne.md), visé par le chef le 11 décembre. **Tests** : `backend/tests/integration/espaceCoursContrat.test.js`, joué dans chaque mode.
+Les tests `espaceCoursContrat.test.js` et `espaceCoursVisibilite.test.js` vérifient les deux chemins de stockage. [Plan BIB-07a](../conception/bibliotheque/bib-07-cours-service-interne.md) et [plan COU-21](../conception/espace-de-cours/cou-21-depot-support-simple.md)
 
 ## 1. Conventions
 
@@ -10,16 +10,18 @@
 - **CSRF** : avec le cookie de session, les POST exigent l'en-tête `X-CSRF-Token` (403 sinon). Un client Bearer sans cookie d'authentification n'en envoie pas.
 - **École** : la base et le préfixe de stockage viennent de la session et de l'hôte de la requête (D-01). Une classe, une section ou un support d'une autre école n'existe pas : 404.
 - **Erreurs** : format commun `{ message, code }` de [ERREURS.md](ERREURS.md).
-- **Ordre des contrôles** : compte, limite de débit, droit sur la classe ou la section, longueur annoncée, puis lecture du corps. Un refus de droit (404) arrive avant toute lecture du fichier et tout appel au stockage.
+- Pour un fichier, le serveur contrôle le compte, la limite de débit, le droit sur la classe ou la section, le paramètre `visible`, puis la longueur et le type du corps avant de le lire. Un refus de droit (404) précède la lecture du fichier et tout appel au stockage.
 
 ## 2. Déposer un fichier
 
 | Route | Cible |
 |---|---|
-| `POST /api/classes/:idCours/:idGroupe/fichiers` | Section « Général » de la classe, créée au premier dépôt réussi |
+| `POST /api/classes/:idCours/:idGroupe/fichiers` | Première section de la classe, ou « Général » si la classe est vide |
 | `POST /api/sections-cours/:id/fichiers` | La section donnée |
 
-**Droit** : gérer la classe (administration, enseignant de la classe ou responsable habilité, `services/cours/droits.js`). Un étudiant, ou un enseignant d'une autre classe, reçoit 404.
+La route exige le droit `espace_cours.ecrire` (403) et la gestion de la classe (404 hors de sa classe). Un enseignant de la classe ou un responsable habilité peut déposer un fichier.
+
+`?visible=false` crée un brouillon invisible aux étudiants dès sa création. `?visible=true` ou l'absence de ce paramètre crée un support visible, sous réserve des règles d'ouverture de la section. Toute autre valeur et toute répétition donnent 400.
 
 **Corps** : `multipart/form-data` avec un en-tête `Content-Length`.
 
@@ -49,8 +51,8 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 
 | Statut | Cas |
 |---|---|
-| 400 | Corps qui n'est pas `multipart/form-data`, formulaire illisible, encodage compressé (`Content-Encoding`), `file` absent ou en double, `title` en double, fichier vide, type refusé, contenu qui ne correspond pas à son type |
-| 401, 403 | Jeton invalide ou expiré (401) ; ni cookie ni Bearer, ou jeton CSRF absent ou faux avec un cookie (403) |
+| 400 | Paramètre `visible` invalide ou répété, corps qui n'est pas `multipart/form-data`, formulaire illisible, encodage compressé (`Content-Encoding`), `file` absent ou en double, `title` en double, fichier vide, type refusé, contenu qui ne correspond pas à son type |
+| 401, 403 | Jeton invalide ou expiré (401). Aucun cookie ni Bearer, jeton CSRF absent ou faux avec un cookie, ou droit `espace_cours.ecrire` absent (403). |
 | 404 | Classe ou section introuvable ou non gérée par le compte |
 | 408 | En chemin natif, 120 s sans nouvel octet ou 600 s au total à partir du début de la lecture. Code `DELAI_LECTURE_DEPOT`, message « L’envoi du support s’est interrompu. Réessayez quand la connexion est stable. » |
 | 411 | `Content-Length` absent |
@@ -59,7 +61,7 @@ En chemin historique, Planner contrôle le droit, la longueur et la forme du cor
 | 502 | Stockage ou StudyLib injoignable |
 | 503 | Stockage des fichiers non configuré sur le serveur (chemin natif) |
 
-**Dépôts en cours (chemin natif).** Le fichier d'un dépôt natif est gardé en mémoire pendant l'envoi. Le serveur en accepte donc 2 à la fois au plus. La place se prend après le droit, la longueur et la forme du corps, avant la lecture du corps. Elle se rend à la fin de la réponse, quelle qu'elle soit, ou à la coupure du client. Le compteur vaut pour une instance du serveur. Le limiteur des 30 dépôts par heure passe avant : un refus pour dépôts en cours compte dans les 30. Le chemin historique n'a pas cette borne, puisqu'il transmet le corps en flux.
+**Dépôts en cours (chemin natif).** Le fichier d'un dépôt natif est gardé en mémoire pendant l'envoi. Le serveur en accepte donc 2 à la fois au plus. La place se prend après les contrôles du droit, de la visibilité, de la longueur et du type du corps, avant la lecture du corps. Elle se rend à la fin de la réponse, quelle qu'elle soit, ou à la coupure du client. Le compteur vaut pour une instance du serveur. Le limiteur des 30 dépôts par heure passe avant : un refus pour dépôts en cours compte dans les 30. Le chemin historique n'a pas cette borne, puisqu'il transmet le corps en flux.
 
 Le 408 applicatif ferme la connexion HTTP après la réponse. Le corps partiel est abandonné avant le décodage. La borne HTTP de Node est de 660 s pour la réception de toute requête, en-têtes compris.
 
@@ -103,3 +105,14 @@ En chemin natif, le dépôt et l'ouverture des documents de la classe restent po
 ## 5. Retrait d'un document épinglé (chemin natif)
 
 `DELETE /api/bibliotheque/documents/:uid` répond **409** tant qu'un support de cours de l'école référence ce document. L'auteur du support ou l'administration le détache d'abord par `DELETE /api/supports-cours/:id`, selon les droits de la classe.
+
+## 6. Ajouter un lien
+
+| Route | Cible |
+|---|---|
+| `POST /api/classes/:idCours/:idGroupe/liens` | Première section de la classe, ou « Général » si la classe est vide |
+| `POST /api/sections-cours/:id/liens` | La section donnée |
+
+Le corps JSON contient `url` (adresse HTTP ou HTTPS), `titre` (facultatif) et `visible` (facultatif). Le serveur accepte les booléens JSON `true` et `false`. Un lien créé avec `false` est invisible aux étudiants dès sa création. Sans le champ, le lien est visible sous réserve des règles d'ouverture de la section.
+
+La route exige le même droit que pour un fichier. Elle répond 404 si le compte ne gère pas la cible et 400 si la valeur de `visible` ou l'adresse est invalide. La réponse 201 contient le support créé, dont `id_section` et `visible`.
