@@ -3,8 +3,8 @@ import { useWindowDimensions } from 'react-native';
 
 /** Crans visibles de chaque côté du cran choisi */
 export const VOISINS = 2;
-/** Au-delà, trois colonnes ne tiennent plus sur un écran de 320 points : le reste de l'écran, lui, grandit sans limite */
-export const ECHELLE_MAX = 1.7;
+/** Au-delà, les trois colonnes du minuteur (176 points à l'échelle 1) débordent des 272 que laisse un écran de 320 points : le reste de l'écran, lui, grandit sans limite */
+export const ECHELLE_MAX = 1.5;
 /** Deux chiffres, et l'espace avant l'unité, à l'échelle 1 */
 export const LARGEUR_NOMBRE = 32;
 export const ESPACE_UNITE = 6;

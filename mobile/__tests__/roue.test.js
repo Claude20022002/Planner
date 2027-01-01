@@ -5,6 +5,7 @@ import { act, create } from 'react-test-renderer';
 import { selectionAsync } from 'expo-haptics';
 import { haptiqueActif } from '../src/ui/haptique';
 import Roue from '../src/formulaire/Roue';
+import { poserRoues } from '../src/formulaire/rouesEnCours';
 
 let mockReduire = true;
 jest.mock('react-native-reanimated', () => {
@@ -118,4 +119,19 @@ test('les voisins pâlissent et rapetissent ; animations réduites, ils gardent 
   expect(taille('02')).toBe(1);
   expect(taille('04')).toBeLessThan(taille('03'));
   mockReduire = true;
+});
+
+test('un bouton touché pendant que la roue tourne prend le cran affiché', () => {
+  act(() => {
+    liste().onScrollBeginDrag();
+    liste().onScroll(auCran(4));
+  });
+  expect(onChanger).not.toHaveBeenCalled();
+  act(() => poserRoues());
+  expect(onChanger).toHaveBeenCalledTimes(1);
+  expect(onChanger).toHaveBeenCalledWith(4);
+  // Roue arrêtée : rien à reprendre
+  act(() => { rendu.update(<Roue {...props} valeur={4} onChanger={onChanger} />); });
+  act(() => poserRoues());
+  expect(onChanger).toHaveBeenCalledTimes(1);
 });

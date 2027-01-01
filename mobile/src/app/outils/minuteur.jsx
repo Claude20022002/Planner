@@ -16,6 +16,7 @@ import { useRecentsMinuteur } from '../../enseignant/outils/recentsMinuteur';
 import ListeRecents from '../../enseignant/outils/ListeRecents';
 import { Description, Duree } from '../../enseignant/outils/ReglageMinuteur';
 import { textesMinuteur } from '../../enseignant/outils/textesMinuteur';
+import { poserRoues } from '../../formulaire/rouesEnCours';
 import { heure } from '../../quand';
 
 const BATTEMENT_MS = 250;
@@ -49,7 +50,9 @@ export default function Minuteur() {
   };
   const nom = nomMinuteur.trim();
   const demarrer = () => {
-    if (etat === 'pret' && peutLancer(minuteur)) retenir({ s: minuteur.duree / 1000, nom });
+    poserRoues();
+    const regle = lireOutils().minuteur;
+    if (etat === 'pret' && peutLancer(regle)) retenir({ s: regle.duree / 1000, nom });
     lancerMinuteur(langue);
   };
   const relancer = (recent) => {

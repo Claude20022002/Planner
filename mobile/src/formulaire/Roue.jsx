@@ -5,6 +5,7 @@ import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { selectionAsync } from 'expo-haptics';
 import { haptiqueActif } from '../ui/haptique';
 import Cran from './Cran';
+import { inscrireRoue } from './rouesEnCours';
 import { ECHELLE_MAX, ESPACE_UNITE, LARGEUR_NOMBRE, VOISINS, useMesuresRoue } from './mesuresRoue';
 
 const REPOS_MS = 100;
@@ -64,6 +65,7 @@ export default function Roue({ libelle, min = 0, max, valeur, onChanger, affiche
   // Les crans gardent la même fonction d'un rendu à l'autre : tourner la roue ne les redessine pas
   const choisirRef = useRef(choisir);
   useLayoutEffect(() => { choisirRef.current = choisir; });
+  useEffect(() => inscrireRoue(() => { if (geste.current) choisirRef.current(centre.current, true); }), []);
   const toucherCran = useCallback((n) => choisirRef.current(n, true), []);
   const lire = (e) => borner(min + Math.round(e.nativeEvent.contentOffset.y / hauteur), min, max);
   const attendreArret = () => {

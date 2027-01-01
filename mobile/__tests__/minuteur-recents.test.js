@@ -1,5 +1,6 @@
 // Rôle : durées récentes et nom du minuteur (MOB-30, avenant 2) : ordre, doublons, cinq au plus, effacement, copie abîmée, autre compte.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Dimensions, ScrollView } from 'react-native';
 import { bouton, doublerEcrans, parEtiquette, texteEcrit } from '../aides-test/ecrans';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -12,6 +13,7 @@ const { poserTitulaire } = require('../src/titulaire');
 const { CLE_RECENTS, DUREES_DE_DEPART, ajouterRecent, lireRecents } = require('../src/enseignant/outils/recentsMinuteur');
 const { annulerMinuteur, lireOutils, nommerMinuteur, viderOutils } = require('../src/enseignant/outils/memoire');
 const Minuteur = require('../src/app/outils/minuteur').default;
+const Roue = require('../src/formulaire/Roue').default;
 
 const appuyer = (rendu, libelle) => act(async () => { await bouton(rendu, libelle).props.onPress(); });
 const ecrireCopie = (donnees) => AsyncStorage.setItem(PREFIXE + CLE_RECENTS, JSON.stringify({ donnees, le: '2027-01-01T10:00:00Z', compte: 7 }));
@@ -80,4 +82,50 @@ test('« Effacer » vide la liste pour de bon ; la déconnexion la remet au dép
   expect(await lireRecents()).toEqual([]);
   await viderCache();
   expect(await lireRecents()).toEqual(DUREES_DE_DEPART);
+});
+
+const roue = (rendu, libelle) => rendu.root.findAllByType(Roue).find((n) => n.props.libelle === libelle);
+/** Fait tourner la roue jusqu'au cran `n`, sans la laisser s'arrêter */
+const tourner = (rendu, libelle, n) => {
+  const liste = roue(rendu, libelle).findByType(ScrollView).props;
+  act(() => {
+    liste.onScrollBeginDrag();
+    liste.onScroll({ nativeEvent: { contentOffset: { y: n * liste.snapToInterval } } });
+  });
+};
+
+test('« Démarrer » pendant que deux roues tournent part avec la durée affichée', async () => {
+  const rendu = await monter(Minuteur);
+  tourner(rendu, 'Heures', 1);
+  tourner(rendu, 'Minutes', 20);
+  await appuyer(rendu, 'Démarrer');
+  expect(lireOutils().minuteur.duree).toBe(80 * 60_000);
+  expect((await lireRecents())[0]).toEqual({ s: 4800, nom: '' });
+});
+
+test('déconnexion pendant la première lecture : le nom ne passe pas au compte suivant', async () => {
+  let finir;
+  const lire = AsyncStorage.getItem.getMockImplementation();
+  AsyncStorage.getItem.mockImplementation(() => new Promise((resoudre) => { finir = () => resoudre(null); }));
+  const rendu = await monter(Minuteur);
+  await act(async () => { nommerMinuteur('Nom du premier'); });
+  act(() => { bouton(rendu, 'Démarrer').props.onPress(); });
+  await act(async () => { await viderOutils(); });
+  poserTitulaire(8);
+  AsyncStorage.getItem.mockImplementation(lire);
+  await act(async () => { finir(); });
+  expect(await AsyncStorage.getItem(PREFIXE + CLE_RECENTS)).toBeNull();
+  expect(await lireRecents()).toEqual(DUREES_DE_DEPART);
+});
+
+test('320 points et texte à 200 % : les trois colonnes tiennent dans la bande', async () => {
+  const avant = Dimensions.get('window');
+  const poser = (fenetre) => act(() => { Dimensions.set({ window: fenetre, screen: fenetre }); });
+  poser({ width: 320, height: 640, scale: 2, fontScale: 2 });
+  const rendu = await monter(Minuteur);
+  const largeurs = rendu.root.findAll((n) => n.type === 'View' && n.props.accessibilityRole === 'adjustable').map((n) => n.props.style.flexBasis);
+  expect(largeurs).toHaveLength(3);
+  // 320, moins 16 de chaque côté de l'écran et 8 de chaque côté de la bande
+  expect(largeurs.reduce((a, b) => a + b)).toBeLessThanOrEqual(272);
+  poser(avant);
 });

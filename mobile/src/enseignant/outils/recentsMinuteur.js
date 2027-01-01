@@ -1,6 +1,7 @@
 // Rôle : les dernières durées du minuteur (MOB-30, avenant 2), gardées sur ce téléphone dans le cache du compte : la déconnexion les efface.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ecrireCache, lireCache } from '../../cache';
+import { lireOutils } from './memoire';
 import { DUREE_MAX_S, DUREE_MIN_S, NOM_MAX } from './minuteur';
 
 export const CLE_RECENTS = 'minuteur-recents';
@@ -37,7 +38,12 @@ export function useRecentsMinuteur() {
     poser(liste);
     return ecrireCache(CLE_RECENTS, liste);
   }, [poser]);
-  const retenir = useCallback(async (recent) => ecrire(ajouterRecent(lus.current ?? await lireRecents(), recent)), [ecrire]);
+  const retenir = useCallback(async (recent) => {
+    const { session } = lireOutils();
+    const liste = lus.current ?? await lireRecents();
+    // Déconnexion pendant la lecture : cette durée et son nom ne vont pas au compte suivant
+    if (lireOutils().session === session) await ecrire(ajouterRecent(lus.current ?? liste, recent));
+  }, [ecrire]);
   const effacer = useCallback(() => ecrire([]), [ecrire]);
   return { recents, retenir, effacer };
 }
