@@ -63,7 +63,7 @@ export const deposerFichier = async (req, cible) => {
         id_document: document.id,
         type_mime: document.mime_type ?? null,
         taille: await poidsNouveauSupport(document, req.user.id_user, (signal) => lireDocument(cible.jeton, document.id, signal)),
-        visible: req.depotCours.visible,
+        visible: req.depotCours?.visible ?? true,
     });
 };
 
