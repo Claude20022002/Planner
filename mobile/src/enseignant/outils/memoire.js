@@ -3,12 +3,12 @@ import { Vibration } from 'react-native';
 import { annoncer } from '../../ui/annoncer';
 import { haptiqueActif } from '../../ui/haptique';
 import { programmerFinMinuteur, retirerFinMinuteur } from './finMinuteur';
-import { lancer, pret, resteA, suspendre } from './minuteur';
+import { NOM_MAX, lancer, pret, resteA, suspendre } from './minuteur';
 import { textesMinuteur } from './textesMinuteur';
 
 const VIBRATION_FIN = [0, 500, 250, 500];
 // `session` change à la déconnexion : une lecture partie avant n'écrit plus rien
-const depart = () => ({ session: {}, minuteur: pret(5 * 60), notificationMinuteur: null, classes: null, derniere: null, listes: {} });
+const depart = () => ({ session: {}, minuteur: pret(5 * 60), nomMinuteur: '', notificationMinuteur: null, classes: null, derniere: null, listes: {} });
 
 let etat = depart();
 let alarme = null;
@@ -37,6 +37,9 @@ export const reglerMinuteur = (secondes) => {
   if (etat.minuteur.fin === null && !etat.minuteur.enPause) garder({ minuteur: pret(secondes) });
 };
 
+/** Le nom reste quand la durée change, comme sur un iPhone ; il part avec la déconnexion */
+export const nommerMinuteur = (nom) => garder({ nomMinuteur: nom.slice(0, NOM_MAX) });
+
 export const lancerMinuteur = (langue) => {
   const minuteur = lancer(etat.minuteur, Date.now());
   if (minuteur === etat.minuteur) return;
@@ -56,7 +59,7 @@ export const lancerMinuteur = (langue) => {
   garder({ minuteur, notificationMinuteur: null });
   const programmation = programmerFinMinuteur(minuteur.fin, langue, () => {
     if (etat.minuteur === minuteur) garder({ notificationMinuteur: 'programmation' });
-  });
+  }, etat.nomMinuteur.trim());
   return programmation.then((notificationMinuteur) => {
     if (etat.minuteur !== minuteur) return;
     garder({ notificationMinuteur });

@@ -3,43 +3,34 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import useEcranAllume from '../../direct/ecranAllume';
+import Pause from 'lucide-react-native/icons/pause';
+import Play from 'lucide-react-native/icons/play';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import X from 'lucide-react-native/icons/x';
 import Anneau from '../../enseignant/outils/Anneau';
-import BoutonOutil from '../../enseignant/outils/BoutonOutil';
+import BoutonRond from '../../enseignant/outils/BoutonRond';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
-import { annulerMinuteur, lancerMinuteur, lireOutils, reglerMinuteur, suivreOutils, suspendreMinuteur } from '../../enseignant/outils/memoire';
-import { DUREE_MAX_S, DUREES_MIN, ecrireReste, etatDe, peutLancer, resteA } from '../../enseignant/outils/minuteur';
+import { annulerMinuteur, lancerMinuteur, lireOutils, nommerMinuteur, reglerMinuteur, suivreOutils, suspendreMinuteur } from '../../enseignant/outils/memoire';
+import { ecrireReste, etatDe, peutLancer, resteA } from '../../enseignant/outils/minuteur';
+import { useRecentsMinuteur } from '../../enseignant/outils/recentsMinuteur';
+import ListeRecents from '../../enseignant/outils/ListeRecents';
+import { Description, Duree } from '../../enseignant/outils/ReglageMinuteur';
 import { textesMinuteur } from '../../enseignant/outils/textesMinuteur';
-import Choix from '../../formulaire/Choix';
-import Roue from '../../formulaire/Roue';
+import { useRegistreRoues } from '../../formulaire/rouesEnCours';
 import { heure } from '../../quand';
-import PiedAction from '../../ui/PiedAction';
 
 const BATTEMENT_MS = 250;
-const HEURES_MAX = DUREE_MAX_S / 3600;
-const deux = (n) => String(n).padStart(2, '0');
-
-function Reglage({ tx, secondes }) {
-  const h = Math.floor(secondes / 3600);
-  const m = Math.floor(secondes / 60) % 60;
-  const s = secondes % 60;
-  const max = h === HEURES_MAX ? 0 : 59;
-  return (
-    <View className="gap-4 px-4 pt-4">
-      <View className="flex-row gap-2">
-        <Roue libelle={tx.heures} max={HEURES_MAX} valeur={h} onChanger={(n) => reglerMinuteur(n * 3600 + (n === HEURES_MAX ? 0 : m * 60 + s))} />
-        <Roue libelle={tx.minutes} max={max} valeur={m} afficher={deux} onChanger={(n) => reglerMinuteur(h * 3600 + n * 60 + s)} />
-        <Roue libelle={tx.secondes} max={max} valeur={s} afficher={deux} onChanger={(n) => reglerMinuteur(h * 3600 + m * 60 + n)} />
-      </View>
-      <Choix libelle={tx.rapides} options={DUREES_MIN.map((n) => ({ id: n * 60, nom: tx.rapide(n) }))} valeur={secondes} onChoisir={reglerMinuteur} />
-    </View>
-  );
-}
+// Pendant le décompte, l'écran n'a rien d'autre à montrer : l'anneau et ses boutons se tiennent au milieu. Sur un petit écran, le contenu défile.
+const AU_MILIEU = { flexGrow: 1, justifyContent: 'center', gap: 32 };
 
 export default function Minuteur() {
   const { i18n } = useTranslation();
   const langue = i18n.language;
   const tx = textesMinuteur(langue);
-  const { minuteur, notificationMinuteur } = useSyncExternalStore(suivreOutils, lireOutils);
+  const { minuteur, nomMinuteur, notificationMinuteur } = useSyncExternalStore(suivreOutils, lireOutils);
+  const { recents, retenir, effacer } = useRecentsMinuteur();
+  const roues = useRegistreRoues();
+  const enMouvement = useSyncExternalStore(roues.suivre, roues.enMouvement);
   const [maintenant, setMaintenant] = useState(Date.now);
   const etat = etatDe(minuteur, maintenant);
   const reste = resteA(minuteur, maintenant);
@@ -61,27 +52,53 @@ export default function Minuteur() {
     faire();
     setMaintenant(Date.now());
   };
-  const demarrer = () => lancerMinuteur(langue);
-  const [libelle, faire] = {
-    pret: [tx.demarrer, demarrer],
-    pause: [tx.reprendre, demarrer],
-    tourne: [tx.pause, suspendreMinuteur],
-    fini: [tx.recommencer, annulerMinuteur],
+  const nom = nomMinuteur.trim();
+  const demarrer = () => {
+    roues.poser();
+    const regle = lireOutils().minuteur;
+    if (etat === 'pret' && peutLancer(regle)) retenir({ s: regle.duree / 1000, nom });
+    lancerMinuteur(langue);
+  };
+  const relancer = (recent) => {
+    reglerMinuteur(recent.s);
+    nommerMinuteur(recent.nom);
+    retenir(recent);
+    agir(() => lancerMinuteur(langue))();
+  };
+  const [icone, libelle, faire] = {
+    pret: [Play, tx.demarrer, demarrer],
+    pause: [Play, tx.reprendre, demarrer],
+    tourne: [Pause, tx.pause, suspendreMinuteur],
+    fini: [RotateCcw, tx.recommencer, annulerMinuteur],
   }[etat];
-  const raison = etat === 'pret' && !peutLancer(minuteur) ? tx.tropCourt : undefined;
+  // Une roue qui tourne n'a pas encore donné sa valeur : le bouton reste ouvert, et l'appui l'arrête sur le cran affiché
+  const raison = etat === 'pret' && !enMouvement && !peutLancer(minuteur) ? tx.tropCourt : undefined;
 
   return (
-    <EcranOutil titre={tx.titre} pied={<PiedAction libelle={libelle} onPress={agir(faire)} raison={raison} />}>
-      {etat === 'pret' ? <Reglage tx={tx} secondes={minuteur.duree / 1000} /> : (
-        <View className="flex-1 items-center justify-center gap-3 px-4 py-4">
-          <Anneau part={Math.min(1, reste / minuteur.duree)} texte={texteReste} libelle={tx.reste(texteReste)} />
-          <Text className="text-center font-demi text-base text-lettre">
-            {etat === 'tourne' ? tx.fin(heure(new Date(minuteur.fin), langue)) : etat === 'pause' ? tx.enPause : tx.termine}
-          </Text>
-          {etat !== 'fini' ? <BoutonOutil libelle={tx.annuler} onPress={agir(annulerMinuteur)} /> : null}
+    <EcranOutil titre={tx.titre}>
+      <View testID="minuteur" style={etat === 'pret' ? { gap: 16 } : AU_MILIEU}>
+        {etat === 'pret' ? <Duree tx={tx} secondes={minuteur.duree / 1000} roues={roues} /> : (
+          <View className="items-center gap-3 px-4">
+            <Anneau part={Math.min(1, reste / minuteur.duree)} texte={texteReste} libelle={tx.reste(texteReste)} />
+            {nom ? <Text className="text-center font-demi text-lg text-lettre">{nom}</Text> : null}
+            <Text className="text-center font-demi text-base text-lettre">
+              {etat === 'tourne' ? tx.fin(heure(new Date(minuteur.fin), langue)) : etat === 'pause' ? tx.enPause : tx.termine}
+            </Text>
+          </View>
+        )}
+        <View className="flex-row justify-between px-6">
+          <BoutonRond icone={X} libelle={tx.annuler} onPress={agir(annulerMinuteur)} inactif={etat === 'pret' || etat === 'fini'} />
+          <BoutonRond icone={icone} plein libelle={libelle} onPress={agir(faire)} inactif={Boolean(raison)} aide={raison} />
         </View>
-      )}
+      </View>
+      {raison ? <Text className="px-4 text-center font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{raison}</Text> : null}
       {aide ? <Text className="px-4 font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{aide}</Text> : null}
+      {etat === 'pret' ? (
+        <>
+          <Description tx={tx} nom={nomMinuteur} />
+          <ListeRecents recents={recents} tx={tx} onLancer={relancer} onEffacer={effacer} />
+        </>
+      ) : null}
     </EcranOutil>
   );
 }

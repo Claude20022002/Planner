@@ -1,5 +1,5 @@
 // Rôle : vérifier l’heure du devoir, les raccourcis, la fermeture des dépôts et les délais.
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, ScrollView } from 'react-native';
 import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
 
 const parametres = {};
@@ -12,6 +12,7 @@ const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').defaul
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const ChampDate = require('../src/formulaire/ChampDate').default;
 const ChoixEcheance = require('../src/enseignant/devoirs/ChoixEcheance').default;
+const Roue = require('../src/formulaire/Roue').default;
 const { fr, en } = require('../src/enseignant/devoirs/textes');
 const { heureLisible, verifierEcheance } = require('../src/enseignant/choixDate');
 const { heure } = require('../src/quand');
@@ -199,4 +200,18 @@ describe('donner plus de temps', () => {
 
 test('les deux langues ont les mêmes textes', () => {
   expect(Object.keys(en.devoirsEnseignant)).toEqual(Object.keys(fr.devoirsEnseignant));
+});
+
+test('« Valider » pendant que la roue tourne prend l’heure affichée', async () => {
+  const rendu = await donner();
+  await appuyer(rendu, ligne('23:59'));
+  for (const [libelle, n] of [['Heures', 14], ['Minutes', 21]]) {
+    const liste = rendu.root.findAll((x) => x.type === Roue && x.props.libelle === libelle)[0].findByType(ScrollView).props;
+    act(() => {
+      liste.onScrollBeginDrag();
+      liste.onScroll({ nativeEvent: { contentOffset: { y: n * liste.snapToInterval } } });
+    });
+  }
+  await appuyer(rendu, 'Valider');
+  expect(texteEcrit(rendu)).toContain(heure('14:21', 'fr'));
 });

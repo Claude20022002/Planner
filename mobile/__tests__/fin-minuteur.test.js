@@ -1,6 +1,6 @@
 // Rôle : vérifier le cycle de vie de la notification locale et le repli du minuteur.
 import { Platform, Vibration } from 'react-native';
-import { annulerMinuteur, lancerMinuteur, lireOutils, reglerMinuteur, suspendreMinuteur, viderOutils } from '../src/enseignant/outils/memoire';
+import { annulerMinuteur, lancerMinuteur, lireOutils, nommerMinuteur, reglerMinuteur, suspendreMinuteur, viderOutils } from '../src/enseignant/outils/memoire';
 import { resteA } from '../src/enseignant/outils/minuteur';
 import { annoncer } from '../src/ui/annoncer';
 
@@ -58,6 +58,19 @@ test('une notification avec le son du téléphone est prévue à l’heure de fi
   jest.runOnlyPendingTimers();
   expect(Vibration.vibrate).not.toHaveBeenCalled();
   expect(annoncer).not.toHaveBeenCalled();
+});
+
+test('la notification dit le nom du minuteur, 40 caractères au plus ; la déconnexion l’oublie', async () => {
+  nommerMinuteur(`  Exercice 3${'x'.repeat(60)}`);
+  await lancerMinuteur('fr');
+  expect(programmees.get(ID).content).toMatchObject({ title: 'Minuteur terminé', body: `Exercice 3${'x'.repeat(28)}` });
+  await annulerMinuteur();
+  nommerMinuteur('   ');
+  await lancerMinuteur('fr');
+  expect(programmees.get(ID).content).not.toHaveProperty('body');
+  nommerMinuteur('Exposé');
+  await viderOutils();
+  expect(lireOutils().nomMinuteur).toBe('');
 });
 
 test('Android sans autorisation d’alerter dans l’application : rien n’est demandé, et la fin vibre', async () => {

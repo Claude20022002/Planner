@@ -2,7 +2,8 @@
 
 export const DUREE_MIN_S = 10;
 export const DUREE_MAX_S = 3 * 60 * 60;
-export const DUREES_MIN = [5, 10, 15];
+/** Le nom donné au minuteur s'affiche sur l'écran verrouillé : court */
+export const NOM_MAX = 40;
 
 export const bornerDuree = (secondes) => Math.min(DUREE_MAX_S, Math.max(0, Math.round(Number(secondes)) || 0));
 
