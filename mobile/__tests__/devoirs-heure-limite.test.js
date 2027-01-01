@@ -80,7 +80,9 @@ describe('règle de l’heure', () => {
 describe('donner un devoir', () => {
   test('cinq choix visibles, 23 h 59 coché ; 18 h en un appui', async () => {
     const rendu = await donner();
-    const heures = parRole(rendu, 'radio').map((n) => n.props.accessibilityLabel).slice(0, 5);
+    // Les natures du travail (COU-19) sont au-dessus : on lit les cinq choix à partir du premier horaire
+    const choix = parRole(rendu, 'radio').map((n) => n.props.accessibilityLabel);
+    const heures = choix.slice(choix.indexOf(MINUIT), choix.indexOf(MINUIT) + 5);
     expect(heures).toEqual([MINUIT, HUIT, heure('12:00', 'fr'), DIX_HUIT, TX.autreHeure]);
     expect(cochees(rendu)).toContain(MINUIT);
     expect(champ(rendu, TX.autreHeure)).toBeUndefined();

@@ -1,4 +1,4 @@
-// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, date limite (jour et heure de l'école), puis « Plus d'options » ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie ; quitter avec une saisie commencée se confirme.
+// Rôle : donner un devoir avec fichier à un groupe (MOB-16, lot 5a) : titre, consigne, énoncé facultatif, nature du travail (COU-19), date limite (jour et heure de l'école), puis « Plus d'options » ; groupe confirmé avant l'envoi ; refus et réponse perdue sans perdre la saisie ; quitter avec une saisie commencée se confirme.
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +11,12 @@ import { annoncer } from '../../ui/annoncer';
 import useSaisieEnCours from '../../ui/useSaisieEnCours';
 import { phraseRefus } from '../../refus/phrase';
 import { formaterPoids } from '../../apercu/signatures';
+import { NATURE_AUTRE } from '../../../../shared/devoirs/natures.js';
 import { pointsSaisis } from '../../../../shared/devoirs/pointsAVerifier.js';
 import { POINTS_A_VERIFIER_ACTIFS } from '../../../../shared/fonctions.js';
 import { chargerDerniersPoints, chargerDevoirsClasse, creerDevoir, devoirsFermes, pointsFermes } from './api';
 import ChoixEcheance from './ChoixEcheance';
+import ChoixNature from './ChoixNature';
 import OptionsDevoir, { OPTIONS_VIDES, optionsChangees } from './OptionsDevoir';
 import { ECHEANCE_VIDE, lireEcheance } from './regle';
 import useEnvoiEnonce from './useEnvoiEnonce';
@@ -37,6 +39,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
   const [consignes, setConsignes] = useState('');
   const [limite, setLimite] = useState(ECHEANCE_VIDE);
   const [enonce, setEnonce] = useState(null);
+  const [nature, setNature] = useState(NATURE_AUTRE);
   const [options, setOptions] = useState(OPTIONS_VIDES);
   const [ouvertes, setOuvertes] = useState(false);
   const [avecPoints, setAvecPoints] = useState(POINTS_A_VERIFIER_ACTIFS);
@@ -46,7 +49,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
   const { choisir, envoyer, pendant, pourcent, arreter } = useEnvoiEnonce();
   const affiche = useRef(true);
 
-  const commencee = Boolean(titre.trim() || consignes.trim() || enonce || limite.jour || limite.heure !== ECHEANCE_VIDE.heure || optionsChangees(options));
+  const commencee = Boolean(titre.trim() || consignes.trim() || enonce || nature !== NATURE_AUTRE || limite.jour || limite.heure !== ECHEANCE_VIDE.heure || optionsChangees(options));
   useSaisieEnCours(commencee && !envoi, t('app.devoirsEnseignant.quitter'));
 
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
     setEnvoi(true);
     let devoir;
     try {
-      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant, regle, fermeture, points: avecPoints ? pointsSaisis(options.points) : [] });
+      devoir = await creerDevoir({ titre: propre, consignes: consignes.trim(), idCours, idGroupe, dateLimite: instant, regle, fermeture, points: avecPoints ? pointsSaisis(options.points) : [], nature });
     } catch (erreur) {
       if (reponsePerdue(erreur)) devoir = await retrouver({ idCours, idGroupe, titre: propre, instant });
       if (!devoir) {
@@ -136,6 +139,7 @@ export default function FormulaireDevoir({ idCours, idGroupe, nomGroupe, onPubli
           </Appui>
         ) : <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{t('app.devoirsEnseignant.enonceAide')}</Text>}
       </View>
+      <ChoixNature valeur={nature} onChanger={setNature} />
       <ChoixEcheance libelle={t('app.devoirsEnseignant.dateLimite')} libelleHeure={t('app.devoirsEnseignant.heure')} valeur={limite} erreur={erreurs.date} onChanger={(v) => { setLimite(v); effacer('date'); }} />
       <OptionsDevoir
         ouvertes={ouvertes}
