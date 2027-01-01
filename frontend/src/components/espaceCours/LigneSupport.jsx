@@ -9,7 +9,7 @@ import PastilleOuverture from './PastilleOuverture';
 
 /**
  * Un support dans sa section. Toute la ligne ouvre le support ; le menu « ⋮ » (auteur ou
- * administration seulement) renomme, masque, déplace, publie dans la Bibliothèque ou retire.
+ * administration seulement) modifie le titre et le descriptif, masque, déplace, publie dans la Bibliothèque ou retire.
  * Les actions suivent la ligne dans le flux, pas en `secondaryAction` : MUI place celle-ci
  * par `right`, qui ne suit pas `dir="rtl"` (le projet n'a pas de greffon rtl).
  */
@@ -52,7 +52,7 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
               )}
             </Box>
           }
-          secondary={details}
+          secondary={support.description ? <><Box component="span" sx={{ display: 'block', color: 'text.primary', overflowWrap: 'anywhere' }}>{support.description}</Box>{details}</> : details}
         />
       </ListItemButton>
       {gere && support.modifiable ? (
@@ -61,7 +61,7 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
         </IconButton>
       ) : null}
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
-        <MenuItem onClick={action('renommer')}>{t('espaceCours.renommer')}</MenuItem>
+        <MenuItem onClick={action('modifier')}>{t('espaceCours.modifier')}</MenuItem>
         <MenuItem onClick={action('visibilite')}>{t(support.visible ? 'espaceCours.masquer' : 'espaceCours.afficher')}</MenuItem>
         <MenuItem onClick={action('ouverture')}>{t('espaceCours.ouverture.action')}</MenuItem>
         {!premier && <MenuItem onClick={action('monter')}>{t('espaceCours.monter')}</MenuItem>}

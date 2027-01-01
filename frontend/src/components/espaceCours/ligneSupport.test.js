@@ -37,12 +37,12 @@ const support = {
   visible: true, modifiable: true, dans_bibliotheque: false, taille: 12000,
 };
 
-const rendu = () => renderToStaticMarkup(
+const rendu = (plus = {}) => renderToStaticMarkup(
   createElement(I18nextProvider, { i18n },
     createElement(ThemeProvider, { theme: construireTheme('light', 'ar') },
       createElement('div', { dir: 'rtl' },
         createElement(LigneSupport, {
-          support, gere: true, sections: [], idSection: 1, premier: true, dernier: true,
+          support: { ...support, ...plus }, gere: true, sections: [], idSection: 1, premier: true, dernier: true,
           onOuvrir() {}, onAction() {},
         })))),
 );
@@ -61,4 +61,11 @@ test('en rtl, les actions du support suivent le flux, sans ancrage physique', ()
 
 test('le bouton du menu garde son nom accessible', () => {
   assert.deepEqual(nomsDesBoutons(rendu()), ['Actions pour Fiche de TD']);
+});
+
+test('le descriptif se lit sous le titre ; sans lui, aucune ligne vide', () => {
+  const html = rendu({ description: 'À lire avant lundi.' });
+  assert.ok(html.indexOf('Fiche de TD') < html.indexOf('À lire avant lundi.'));
+  assert.ok(rendu().length < html.length);
+  assert.ok(!rendu().includes('display:block;color'));
 });

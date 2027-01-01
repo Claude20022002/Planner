@@ -23,7 +23,7 @@ function LignePublication({ publication, onOuvrirSupport }) {
   const { genre, objet, titre, auteur, groupe, date, nouveau } = publication;
   const commun = {
     titre: t(`coursEtudiant.flux.${genre}`, { titre }),
-    details: [[nomDe(auteur), groupe, direJour(date, t, i18n.language)].filter(Boolean).join(', ')],
+    details: [(genre === 'support' || genre === 'lien') && objet.description, [nomDe(auteur), groupe, direJour(date, t, i18n.language)].filter(Boolean).join(', ')],
     nouveau: nouveau && t('coursEtudiant.nouveau'),
     chevron: false,
   };

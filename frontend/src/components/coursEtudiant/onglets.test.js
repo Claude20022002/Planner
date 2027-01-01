@@ -143,3 +143,16 @@ test('en arabe : aucun repli français, aucun placement physique dans nos styles
   for (const texte of ['Publications', 'À venir', 'Autres devoirs', 'coursEtudiant.']) assert.ok(!html.includes(texte), texte);
   assert.doesNotMatch(html, /[;{](margin|padding|border)-(left|right):(?!0)|[;{](left|right):|text-align:(left|right)/);
 });
+
+test('le descriptif d’un support se lit dans les deux onglets, le poids reste écrit ; celui d’un devoir ne sort pas', () => {
+  const phrase = 'À lire avant lundi.';
+  const donnees = { ...vide, devoirs: [devoir(3, 'Schéma', { rendu: true, description: 'Consigne longue' })], espaces: [{ classe: {}, sections: [{ id_section: 1, titre: 'T', supports: [support(1, 'Énoncé', { description: phrase }), support(2, 'Corrigé', { description: null })] }] }] };
+  for (const langue of ['fr', 'ar']) {
+    for (const html of [flux(donnees, {}, langue), travaux(donnees, langue)]) {
+      assert.equal(compter(html, `<bdi>${phrase}</bdi>`), 1);
+      assert.ok(html.indexOf('Énoncé') < html.indexOf(phrase));
+      assert.ok(!html.includes('Consigne longue'));
+    }
+  }
+  assert.ok(travaux(donnees).includes('PDF, 420 Ko'));
+});

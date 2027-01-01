@@ -65,7 +65,7 @@ export default function LigneCours({ tete, titre, details = [], etat, etatADroit
         <Box component="span" sx={{ flex: 1, minInlineSize: 0, display: 'flex', flexDirection: 'column', gap: 0.25, overflowWrap: 'anywhere', ...(etatADroite && { [LARGE]: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 2 } }) }}>
           <Box component="span" sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minInlineSize: 0 }}>
             <Typography component="span" variant="subtitle1" sx={{ lineHeight: 1.35 }}><bdi>{titre}</bdi></Typography>
-            {details.filter(Boolean).map((ligne) => <Typography key={ligne} component="span" variant="body2" color="text.secondary">{ligne}</Typography>)}
+            {details.filter(Boolean).map((ligne) => <Typography key={ligne} component="span" variant="body2" color="text.secondary"><bdi>{ligne}</bdi></Typography>)}
             {nouveau && <Typography component="span" variant="body2" sx={{ color: 'primary.main', fontWeight: 600 }}>{nouveau}</Typography>}
           </Box>
           <Etat etat={etat} />
