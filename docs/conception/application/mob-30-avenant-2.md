@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branche | `feat/mob-30-minuteur` |
 | Rédigé par | la coordination de Cursor, le 2027-01-01 |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef, le 1er janvier 2027, avec les cinq propositions |
 
 ## 1. Objet et critère de « terminé »
 
@@ -28,11 +28,11 @@ C'est terminé quand le prof :
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Quelles couleurs ? | **Celles de Planner**, en clair et en sombre. La forme vient de l'iPhone, pas le vert ni l'orange | |
-| 2 | Que devient « Sonnerie » ? | **Absente pour l'instant** : un iPhone ne laisse pas une application utiliser ses sonneries. Il faudrait nos propres sons, libres de droits, et une nouvelle version installée. Le son de notification du téléphone reste | |
-| 3 | Que montre « Récents » ? | **Les cinq dernières durées**, avec leur nom, gardées sur ce téléphone et effacées à la déconnexion. La première fois : 5, 10 et 15 min, à la place des durées rapides | |
-| 4 | Où apparaît la description ? | **Sous le temps restant, dans Récents et dans la notification de fin**, donc sur l'écran verrouillé. 40 caractères au plus. Vide : « Minuteur terminé » comme aujourd'hui | |
-| 5 | L'heure limite d'un devoir prend-elle la même forme ? | **Oui**, la roue est la même : une bande, deux colonnes | |
+| 1 | Quelles couleurs ? | **Celles de Planner**, en clair et en sombre. La forme vient de l'iPhone, pas le vert ni l'orange | retenu |
+| 2 | Que devient « Sonnerie » ? | **Absente pour l'instant** : un iPhone ne laisse pas une application utiliser ses sonneries. Il faudrait nos propres sons, libres de droits, et une nouvelle version installée. Le son de notification du téléphone reste | retenu |
+| 3 | Que montre « Récents » ? | **Les cinq dernières durées**, avec leur nom, gardées sur ce téléphone et effacées à la déconnexion. La première fois : 5, 10 et 15 min, à la place des durées rapides | retenu |
+| 4 | Où apparaît la description ? | **Sous le temps restant, dans Récents et dans la notification de fin**, donc sur l'écran verrouillé. 40 caractères au plus. Vide : « Minuteur terminé » comme aujourd'hui | retenu |
+| 5 | L'heure limite d'un devoir prend-elle la même forme ? | **Oui**, la roue est la même : une bande, deux colonnes | retenu |
 
 ## 4. Solution
 
