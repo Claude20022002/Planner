@@ -1,5 +1,5 @@
-// Rôle : onglet Compte (avenant 5, § 3.1) : photo locale, réglages, sites web, carrière de l'étudiant (CV et LinkedIn) ou fiche du prof, absences si elles sont ouvertes, mot de passe, déconnexion.
-import { useEffect, useState } from 'react';
+// Rôle : onglet Compte (avenant 5, § 3.1) : photo locale, réglages, sites web, carrière de l'étudiant (CV et LinkedIn) ou fiche du prof, mot de passe, déconnexion.
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -11,7 +11,6 @@ import GroupeAlertes from '../../compte/GroupeAlertes';
 import GroupeCarriere from '../../compte/GroupeCarriere';
 import GroupeReglages from '../../compte/GroupeReglages';
 import GroupeSurLeWeb from '../../compte/GroupeSurLeWeb';
-import { sonderAbsences } from '../../etudes/justificatifsC';
 import PhotoProfil from '../../compte/PhotoProfil';
 import { textesCompte } from '../../compte/textes';
 import { textesFiche } from '../../compte/ficheTextes';
@@ -61,15 +60,7 @@ export default function Compte() {
     action: t('app.compte.deconnexion'),
     surAction: deconnexion,
   });
-  const [absencesOuvertes, setAbsencesOuvertes] = useState(false);
   useCascade(CASCADE, true);
-
-  useEffect(() => {
-    if (utilisateur?.role !== 'etudiant') return undefined;
-    let vivant = true;
-    sonderAbsences().then((ouverte) => { if (vivant) setAbsencesOuvertes(ouverte); }).catch(() => {});
-    return () => { vivant = false; };
-  }, [utilisateur?.role]);
 
   return (
     <Ecran titre={t('app.onglets.compte')}>
@@ -108,14 +99,6 @@ export default function Compte() {
         ) : null}
 
         <Bloc rang={6}>
-          {absencesOuvertes ? (
-            <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
-              <LigneLien titre={t('app.justificatifs.compteTitre')} aide={t('app.justificatifs.compteAide')} onPress={() => router.push('/etudes/absences')} />
-            </View>
-          ) : null}
-        </Bloc>
-
-        <Bloc rang={7}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <LigneLien
               titre={t('app.compte.agendaAjouter')}
@@ -126,13 +109,13 @@ export default function Compte() {
           </View>
         </Bloc>
 
-        <Bloc rang={8}>
+        <Bloc rang={7}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <LigneLien titre={t('app.connexion.motDePasse')} aide={textes.motDePasseAide} onPress={() => router.push('/changer-mot-de-passe')} />
           </View>
         </Bloc>
 
-        <Bloc rang={9}>
+        <Bloc rang={8}>
           <View className="mx-4 mt-6 overflow-hidden rounded-petit bg-cellule">
             <Appui onPress={demanderDeconnexion} accessibilityRole="button" accessibilityLabel={t('app.compte.deconnexion')} className="min-h-12 items-center justify-center px-4 py-3">
               <Text className="font-demi text-base text-annule">{t('app.compte.deconnexion')}</Text>

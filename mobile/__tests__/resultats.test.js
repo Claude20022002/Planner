@@ -165,15 +165,15 @@ test('les absences demandent du et au du semestre, et une réponse ancienne ne g
   planner.mockImplementation(async (chemin) => {
     if (chemin === '/calendrier/annees') return ANNEES;
     if (chemin === '/justificatifs/mes') return { data: [] };
-    if (String(chemin).startsWith('/justificatifs/absences')) {
+    if (String(chemin).startsWith('/presences/absences')) {
       lectures += 1;
-      if (lectures === 1) return new Promise((resoudre) => { finAncien = () => resoudre({ data: [{ id_affectation: 1, date: '2026-10-01', cours: 'Ancien', etat: 'a_justifier', peut_deposer: false }] }); });
-      return { data: [{ id_affectation: 2, date: '2026-10-02', cours: 'Nouveau', etat: 'a_justifier', peut_deposer: false }] };
+      if (lectures === 1) return new Promise((resoudre) => { finAncien = () => resoudre({ depot_ouvert: true, data: [{ id_affectation: 1, date: '2026-10-01', cours: 'Ancien', etat: 'a_justifier', peut_deposer: false }] }); });
+      return { depot_ouvert: true, data: [{ id_affectation: 2, date: '2026-10-02', cours: 'Nouveau', etat: 'a_justifier', peut_deposer: false }] };
     }
     return { data: [] };
   });
   await act(async () => { rendu = create(<EcranAbsences />); });
-  expect(planner.mock.calls.some(([chemin]) => chemin === '/justificatifs/absences?du=2026-09-01&au=2027-01-15')).toBe(true);
+  expect(planner.mock.calls.some(([chemin]) => chemin === '/presences/absences?du=2026-09-01&au=2027-01-15')).toBe(true);
   expect(textes().join(' ')).toContain('Nouveau');
   await act(async () => { finAncien(); });
   expect(textes().join(' ')).toContain('Nouveau');

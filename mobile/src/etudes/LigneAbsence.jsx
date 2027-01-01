@@ -10,24 +10,25 @@ import { plageLue, plageVisible, typeSeance } from './absences';
 import { dateCourte } from './format';
 import { motifAffiche } from './justificatifsC';
 
-export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
+export default function LigneAbsence({ absence, coche, langue, tx, onPress, lecture = false }) {
   const { couleurs } = useTheme();
   const peut = cochable(absence);
   const etat = tx.etats[absence.etat] || absence.etat;
   const motif = motifAffiche(absence);
   const cours = absence.course || tx.seance;
   const type = typeSeance(absence.type_seance);
-  const visible = [dateCourte(absence.date, langue), plageVisible(absence.heure_debut, absence.heure_fin), cours].filter(Boolean).join(', ');
+  const visible = [dateCourte(absence.date, langue), plageVisible(absence.heure_debut, absence.heure_fin, langue), cours].filter(Boolean).join(', ');
   const lue = [dateCourte(absence.date, langue), plageLue(absence.heure_debut, absence.heure_fin, langue), cours, type].filter(Boolean).join(', ');
+  const etiquette = [lue, etat, motif].filter(Boolean).join(', ');
+  const Cadre = lecture ? View : Appui;
+  const acces = lecture ? { accessible: true } : {
+    onPress: peut ? onPress : undefined,
+    disabled: !peut,
+    accessibilityRole: 'checkbox',
+    accessibilityState: { checked: coche, disabled: !peut },
+  };
   return (
-    <Appui
-      onPress={peut ? onPress : undefined}
-      disabled={!peut}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: coche, disabled: !peut }}
-      accessibilityLabel={motif ? `${lue}, ${etat}, ${motif}` : `${lue}, ${etat}`}
-      className="gap-1 px-4 py-3"
-    >
+    <Cadre {...acces} accessibilityLabel={etiquette} className="gap-1 px-4 py-3">
       <View className="flex-row items-center gap-3">
         <View className="flex-1 gap-1">
           <Text className="font-texte text-base text-lettre">
@@ -43,6 +44,6 @@ export default function LigneAbsence({ absence, coche, langue, tx, onPress }) {
         ) : null}
       </View>
       {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
-    </Appui>
+    </Cadre>
   );
 }

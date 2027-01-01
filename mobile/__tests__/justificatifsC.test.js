@@ -2,10 +2,10 @@
  * Compléments de la version C : tuile, motif, hors connexion.
  * L'envoi lui-même est couvert par les tests du socle (main).
  */
-jest.mock('../src/justificatifs/api', () => ({ mesAbsences: jest.fn() }));
+jest.mock('../src/justificatifs/api', () => ({ lireAbsences: jest.fn() }));
 
 const { ErreurApi } = require('../src/api/client');
-const { mesAbsences } = require('../src/justificatifs/api');
+const { lireAbsences } = require('../src/justificatifs/api');
 const { SEANCES_MAX, TAILLE_MAX_OCTETS } = require('../src/justificatifs/regles');
 const { rubriquesEtudesVisibles } = require('../src/navigation/rubriques');
 const {
@@ -13,7 +13,7 @@ const {
 } = require('../src/etudes/justificatifsC');
 
 beforeEach(() => {
-  mesAbsences.mockReset();
+  lireAbsences.mockReset();
 });
 
 test('le motif ne s’affiche que pour une absence refusée', () => {
@@ -40,15 +40,15 @@ test('sans réseau coupé : trop d’absences, aucune, pas de fichier, fichier t
 });
 
 test('la tuile disparaît seulement si le serveur répond 404 sans code, et la sonde n’est pas rejouée', async () => {
-  mesAbsences.mockResolvedValueOnce([]);
+  lireAbsences.mockResolvedValueOnce([]);
   expect(await sonderAbsences()).toBe(true);
-  expect(mesAbsences).toHaveBeenCalledTimes(1);
+  expect(lireAbsences).toHaveBeenCalledTimes(1);
 
-  mesAbsences.mockRejectedValueOnce(new ErreurApi(404, 'absente'));
+  lireAbsences.mockRejectedValueOnce(new ErreurApi(404, 'absente'));
   expect(await sonderAbsences()).toBe(false);
-  expect(mesAbsences).toHaveBeenCalledTimes(2);
+  expect(lireAbsences).toHaveBeenCalledTimes(2);
 
-  mesAbsences.mockRejectedValueOnce(new ErreurApi(404, 'autre', 'AUTRE'));
+  lireAbsences.mockRejectedValueOnce(new ErreurApi(404, 'autre', 'AUTRE'));
   expect(await sonderAbsences()).toBe(true);
 
   expect(rubriquesEtudesVisibles(false).some((r) => r.cle === 'absences')).toBe(false);

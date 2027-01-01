@@ -93,7 +93,7 @@
 - **Données** : présence (statut, source, heure, appareil, motif, correction et son auteur) ; ouverture de l'appel et son secret ; téléphone lié et demandes de changement ; signalements de présence ; préparations, reçus et choix de l'appel hors ligne ; visa de la séance ; retour de séance (note et mot, **sans nom**) et la liste de qui a répondu — `Presence.js`, `AppelSeance.js`, `AppareilEtudiant.js`, `DemandeTelephone.js`, `SignalementPresence.js`, `AppelHorsLigne.js`, `VisaSeance.js`, `RetourSeance.js`, `RetourSeanceParticipation.js`.
 - **Finalité** : l'assiduité, les heures réalisées (le visa compte pour les heures payées, décision M-1), la lutte contre la fraude à l'appel.
 - **Base proposée** : b ou d ; RGPD 6-1-b ou 6-1-e ; une obligation légale d'assiduité est à vérifier par le juriste. **Mineurs possibles.**
-- **Destinataires internes** : enseignant (sa séance), responsable pédagogique (corrections, sa portée), direction ; l'étudiant (ses présences).
+- **Destinataires internes** : enseignant (sa séance), responsable pédagogique (corrections, sa portée), direction ; l'étudiant (ses présences, et ses absences même si le dépôt de justificatifs est éteint : `GET /api/presences/absences`, MOB-31).
 - **Hors de l'installation** : push ; avec `PUSH_CONTENU=complet`, un nom ou un motif d'absence peut partir chez Expo (réglage de l'exploitant).
 - **Conservation** : reçus de l'appel hors ligne, **12 mois** (`backend/services/presences/horsLigne.js:154`) ; présences, 5 ans après l'année close (Q-12), non codée ; téléphone lié, jusqu'à l'anonymisation.
 

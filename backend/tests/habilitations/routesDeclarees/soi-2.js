@@ -13,6 +13,7 @@ export const SOI_2 = [
         routes: [
             "POST /api/presences/scanner", // R253
             "GET /api/presences/miennes", // R254
+            "GET /api/presences/absences", // MOB-31
             "POST /api/presences/seances/:id/ouvrir", // R255
             "GET /api/presences/seances/:id/code", // R256
             "GET /api/presences/seances/:id", // R257

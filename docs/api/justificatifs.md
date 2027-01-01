@@ -25,6 +25,16 @@ système, ni responsable pédagogique, ni enseignant). Sans le droit : **403** `
 mais sur le dépôt d'un autre étudiant : **404**, jamais 403 (la réponse ne dit pas si le dépôt existe).
 Un compte `admin` hérité porte les six rôles du personnel, dont `scolarite`.
 
+## Lire ses absences, dépôt ouvert ou non : `GET /api/presences/absences?du=&au=` (MOB-31)
+
+Cette route est hors de `/api/justificatifs` : elle répond même si `JUSTIFICATIFS_ACTIFS` est éteint. Elle suit
+la même règle d'absence et la même période que la route décrite plus bas. Étudiant seulement, pour lui-même :
+**403** `ETUDIANTS_SEULEMENT` pour un autre rôle, **400** `PARAMETRE_INCONNU` pour tout champ autre que `du` et `au`.
+
+Réponse : `{ "depot_ouvert": true ou false, "data": [...] }`. Dépôt ouvert, les lignes sont celles de
+`GET /api/justificatifs/absences`. Dépôt éteint, chaque ligne porte seulement `id_affectation`, `date`,
+`heure_debut`, `heure_fin`, `cours`, `type_seance` et `etat`, qui vaut `justifiee` ou `null`.
+
 ## Absences : `GET /absences?du=AAAA-MM-JJ&au=AAAA-MM-JJ`
 
 Absences constatées à l'appel (séance passée, non annulée, appel fermé, aucune présence). Par défaut les

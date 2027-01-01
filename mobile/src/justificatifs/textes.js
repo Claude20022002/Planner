@@ -5,8 +5,6 @@
 
 export const fr = {
   justificatifs: {
-    compteTitre: 'Mes absences',
-    compteAide: 'Voyez vos absences et envoyez un justificatif à la scolarité : une photo ou un PDF.',
     compteOuvrir: 'Ouvrir mes absences',
     titre: 'Mes absences',
     intro: 'Cochez une ou plusieurs absences, puis joignez un justificatif : une photo ou un PDF de 5 Mo au plus.',
@@ -83,8 +81,6 @@ export const fr = {
 
 export const en = {
   justificatifs: {
-    compteTitre: 'My absences',
-    compteAide: 'See your absences and send a note to the registrar: a photo or a PDF.',
     compteOuvrir: 'Open my absences',
     titre: 'My absences',
     intro: 'Tick one or more absences, then attach a note: a photo or a PDF of 5 MB at most.',

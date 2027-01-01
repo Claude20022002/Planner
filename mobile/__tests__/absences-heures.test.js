@@ -1,6 +1,6 @@
 // Rôle : heures et mois des absences, et les titres de résultats sans point en trop.
 import { fr, en, remplir } from '../src/etudes/textes';
-import { groupesParMois, minutesSeance, syntheseHeures, texteHeures } from '../src/etudes/absences';
+import { groupesParMois, minutesSeance, syntheseHeures } from '../src/etudes/absences';
 
 test('une séance fait la différence de ses heures, sinon zéro', () => {
   expect(minutesSeance('08:00', '10:30')).toBe(150);
@@ -16,9 +16,6 @@ test('les heures justifiées sont celles de l’état justifiee, le reste est à
     { etat: 'en_attente', heure_debut: '', heure_fin: '' },
   ]);
   expect(compte).toEqual({ justifiees: 120, nonJustifiees: 90 });
-  expect(texteHeures(150, 'fr')).toBe('2,5');
-  expect(texteHeures(120, 'fr')).toBe('2');
-  expect(texteHeures(90, 'en')).toBe('1.5');
 });
 
 test('les absences se groupent par mois, le plus récent d’abord', () => {
@@ -51,7 +48,7 @@ test('le titre Mes notes et la date publiée n’ajoutent pas un point', () => {
     incomplet: 'Notes incomplètes',
   });
   expect(fr.etudes.absences.deposer).toBe('Déposer un justificatif');
-  expect(fr.etudes.absences.etats.justifiee).toBe('Absence justifiée');
+  expect(fr.etudes.absences.etats.justifiee).toBe('Justifiée');
   expect(fr.etudes.absences.etats.a_justifier).toBe('Non justifiée');
   expect(fr.etudes.absences.etats.en_attente).toBe('Justificatif en cours d’examen');
 });

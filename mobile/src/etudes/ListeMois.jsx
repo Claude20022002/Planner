@@ -5,8 +5,8 @@ import { groupesParMois } from './absences';
 import { moisLibelle } from './format';
 import LigneAbsence from './LigneAbsence';
 
-/** `tx` : les phrases de l'écran (états, séance). `moisInconnu` : le titre si la date manque. */
-export default function ListeMois({ absences, langue, tx, moisInconnu, selection, onPress }) {
+/** `tx` : les phrases de l'écran (états, séance). `moisInconnu` : le titre si la date manque. `lecture` : dépôt éteint, rien à cocher. */
+export default function ListeMois({ absences, langue, tx, moisInconnu, selection, onPress, lecture }) {
   return groupesParMois(absences).map(([cle, lignes]) => (
     <View key={cle || 'sans-date'} className="gap-2">
       <Text className="font-demi text-base text-lettre" accessibilityRole="header">
@@ -20,6 +20,7 @@ export default function ListeMois({ absences, langue, tx, moisInconnu, selection
             coche={selection.includes(absence.id)}
             langue={langue}
             tx={tx}
+            lecture={lecture}
             onPress={() => onPress(absence)}
           />
         ))}

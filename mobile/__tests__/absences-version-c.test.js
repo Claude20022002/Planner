@@ -7,7 +7,7 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import EcranAbsences from '../src/app/etudes/absences';
 import { plageLue } from '../src/etudes/absences';
 import { fr } from '../src/etudes/textes';
-import { mesAbsences, mesDepots, retirerDepot } from '../src/justificatifs/api';
+import { lireAbsences, mesDepots, retirerDepot } from '../src/justificatifs/api';
 
 const mockPush = jest.fn();
 jest.mock('react-native-reanimated', () => require('../aides-test/animation'));
@@ -51,7 +51,7 @@ jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('../src/ui/Squelette', () => ({ SqueletteListe: () => null }));
 jest.mock('../src/etudes/Diagrammes', () => () => null);
 jest.mock('../src/justificatifs/api', () => ({
-  mesAbsences: jest.fn(),
+  lireAbsences: jest.fn(),
   mesDepots: jest.fn(),
   retirerDepot: jest.fn(),
 }));
@@ -65,10 +65,10 @@ const textes = () => rendu.root.findAllByType(Text).map((n) => [].concat(n.props
 beforeEach(async () => {
   jest.clearAllMocks();
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  mesAbsences.mockResolvedValue([{
+  lireAbsences.mockResolvedValue({ depotOuvert: true, absences: [{
     id_affectation: 12, date: '2026-12-03', heure_debut: '08:30', cours: 'Algorithmique',
     etat: 'a_justifier', peut_deposer: true,
-  }]);
+  }] });
   mesDepots.mockResolvedValue([{
     id: 7, statut: 'en_attente', depose_le: '2026-12-03T12:00:00Z', seances: [2, 3],
   }]);
@@ -126,12 +126,12 @@ test('rien n’est retiré avant la confirmation et Garder conserve le dépôt',
   expect(noeuds(rendu.root, View, prefixe + 'retirer')).toHaveLength(0);
 });
 
-test('les diagrammes restent sous la synthèse et au-dessus de la liste par mois', () => {
+test('les diagrammes viennent sous la liste par mois (MOB-31)', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'etudes', 'absences.jsx'), 'utf8');
   const synthese = source.indexOf('<SyntheseAbsences');
   const diagrammes = source.indexOf('<Diagrammes');
   const liste = source.indexOf('<ListeMois');
   expect(synthese).toBeGreaterThan(-1);
-  expect(diagrammes).toBeGreaterThan(synthese);
-  expect(liste).toBeGreaterThan(diagrammes);
+  expect(liste).toBeGreaterThan(synthese);
+  expect(diagrammes).toBeGreaterThan(liste);
 });
