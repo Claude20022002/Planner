@@ -69,3 +69,14 @@ test('le descriptif se lit sous le titre ; sans lui, aucune ligne vide', () => {
   assert.ok(rendu().length < html.length);
   assert.ok(!rendu().includes('display:block;color'));
 });
+
+// Un texte à 60 % d'opacité passe sous le contraste AA : un support masqué n'atténue que son icône.
+test("un support masqué garde un texte lisible : l'atténuation reste sur l'icône", () => {
+  const html = rendu({ visible: false });
+  const opaciteDe = (piece) => {
+    const classe = html.match(new RegExp(`class="[^"]*${piece}[^"]*?(css-[\\w-]+)"`))[1];
+    return [...html.matchAll(new RegExp(`\\.${classe}\\{[^}]*?[{;]opacity:([\\d.]+)`, 'g'))].map((m) => Number(m[1]));
+  };
+  assert.deepEqual(opaciteDe('MuiListItemButton-root'), []);
+  assert.deepEqual(opaciteDe('MuiListItemIcon-root'), [0.6]);
+});

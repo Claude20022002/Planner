@@ -36,6 +36,7 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
   - serveur : le nombre s'arrête à un de moins que l'effectif, car « 4 sur 4 » désigne toute la classe ; un étudiant inscrit dans deux groupes signale dans la séance de la classe ouverte ;
   - téléphone : une page ouverte avant le cours le voit commencer ; sans réseau, le signal et la ligne s'éteignent à l'heure ; le QR code se retire dès que l'application quitte le premier plan, et une réponse tardive ne le remet pas.
 - Troisième relecture, « Je suis perdu » : la page envoie le groupe du lien ; le signal et le cours finissent à l'heure même si une lecture attend sa réponse ; un droit retiré efface le nombre tout de suite ; une réponse lente ne rouvre pas un cours fini.
+- Contrôle « Parcours de démonstration » rouge sur `0279abc2d` : la ligne d'un support masqué, à 60 % d'opacité, avait un texte sous le contraste AA. Seule l'icône s'atténue maintenant ; test ajouté, parcours de l'espace de cours rejoué et vert sur le poste.
 - Deux remarques écartées après vérification : le statut « reporté » est celui d'une séance déjà déplacée, qui a lieu à son nouveau créneau (plan précisé, test ajouté) ; l'application n'existe qu'en français et en anglais, l'arabe ne se traite pas pour une seule fonction.
 
 ## Skills appliqués

@@ -31,12 +31,14 @@ export default function LigneSupport({ support, gere, sections, idSection, premi
     setAncre(null);
     onAction(nom, support, valeur);
   };
+  // Seule l'icône s'atténue : un texte pâli ne se lit plus assez (contraste AA), l'étiquette dit déjà l'état
+  const accessible = support.visible && ['libre', 'ouvert'].includes(etatOuverture(support).etat);
   const autresSections = sections.filter((s) => s.id_section !== idSection);
 
   return (
     <ListItem disablePadding sx={{ textAlign: 'start' }}>
-      <ListItemButton onClick={() => onOuvrir(support)} sx={{ flex: 1, borderRadius: 1, textAlign: 'start', opacity: support.visible && ['libre', 'ouvert'].includes(etatOuverture(support).etat) ? 1 : 0.6 }}>
-        <ListItemIcon sx={{ minWidth: 44, color: 'primary.main' }}>
+      <ListItemButton onClick={() => onOuvrir(support)} sx={{ flex: 1, borderRadius: 1, textAlign: 'start' }}>
+        <ListItemIcon sx={{ minWidth: 44, color: 'primary.main', opacity: accessible ? 1 : 0.6 }}>
           <Icone aria-hidden="true" />
         </ListItemIcon>
         <ListItemText
