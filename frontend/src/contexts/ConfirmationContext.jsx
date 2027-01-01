@@ -40,6 +40,7 @@ export function ConfirmationProvider({ children }) {
         title={demande?.titre ?? t('common.confirmTitle')}
         message={demande?.message ?? ''}
         confirmLabel={demande?.libelle ?? t('common.delete')}
+        cancelLabel={t('common.cancel')}
         onConfirm={() => repondre(true)}
         onCancel={() => repondre(false)}
       />

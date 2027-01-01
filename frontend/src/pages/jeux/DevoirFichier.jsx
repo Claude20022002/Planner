@@ -1,5 +1,5 @@
 /**
- * Page d'un devoir fichier (COU-02, lot b) : l'enseignant dépose l'énoncé et note,
+ * Page d'un devoir fichier (COU-02, lot b) : l'enseignant dépose l'énoncé, note et peut accepter tous les formats (COU-19),
  * l'étudiant lit les consignes, coche les points à vérifier (COU-17), dépose sa copie et voit le retard, la règle du devoir, la note et le commentaire.
  * Le drapeau éteint ramène à la page d'où chacun vient.
  */
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Box, Button, Typography } from '@mui/material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import { DEVOIRS_FICHIER_ACTIFS } from '../../../../shared/fonctions.js';
+import { natureLue } from '../../../../shared/devoirs/natures.js';
 import { pointsLus } from '../../../../shared/devoirs/pointsAVerifier.js';
 import { useAuth } from '../../contexts/AuthContext';
 import { localeEcran } from '../../utils/dates';
@@ -18,6 +19,7 @@ import { cleRegle, estTraite, poidsLisible } from '../../components/devoirsFichi
 import { useDetailDevoir } from '../../components/devoirsFichier/charger';
 import DepotFichier from '../../components/devoirsFichier/DepotFichier';
 import Copies from '../../components/devoirsFichier/Copies';
+import NaturePubliee from '../../components/devoirsFichier/NaturePubliee';
 import PointsPublies from '../../components/devoirsFichier/PointsPublies';
 
 const cible = { minHeight: 44 };
@@ -67,6 +69,7 @@ function Enseignant({ id }) {
       <RegleRetard devoir={devoir} />
       <Typography variant="h6" component="h2">{t('devoirsFichier.consignes')}</Typography>
       <Typography sx={{ whiteSpace: 'pre-wrap' }}>{devoir.consignes || t('devoirsFichier.sansConsigne')}</Typography>
+      <NaturePubliee idDevoir={id} nature={natureLue(devoir.nature)} onFait={charger} />
       <PointsPublies idDevoir={id} points={pointsLus(devoir.points_a_verifier)} onFait={charger} />
       <Typography variant="h6" component="h2">{t('devoirsFichier.enonce')}</Typography>
       {enonce && (
@@ -134,6 +137,7 @@ function Etudiant({ id }) {
       <Typography variant="h6" component="h2">{t('devoirsFichier.maCopie')}</Typography>
       <DepotFichier
         copie
+        nature={natureLue(devoir.nature)}
         existant={copie}
         points={pointsLus(devoir.points_a_verifier)}
         bloque={traite && (note ? 'dejaNotee' : 'dejaValidee')}

@@ -1,11 +1,12 @@
 /**
- * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, titre, consignes, date limite, règle de retard,
- * points à vérifier facultatifs (COU-17).
+ * Fenêtre « Donner un devoir » (COU-02, lot b) : classe, titre, consignes, date limite, nature du travail (COU-19),
+ * règle de retard, points à vérifier facultatifs (COU-17).
  * Les quatre états portent sur la liste des classes. La saisie reste après un refus.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, TextField, Typography } from '@mui/material';
+import { NATURE_AUTRE, NATURES } from '../../../../shared/devoirs/natures.js';
 import { enseignantAPI } from '../../services/api';
 import { devoirsFichierAPI } from '../../services/devoirsFichier';
 import { useToast } from '../../contexts/ToastContext';
@@ -25,7 +26,7 @@ const dansUneSemaine = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const saisieVide = () => ({ titre: '', consignes: '', date: dansUneSemaine(), regle: 'accepter', fermeture: '', erreur: null });
+const saisieVide = () => ({ titre: '', consignes: '', nature: NATURE_AUTRE, date: dansUneSemaine(), regle: 'accepter', fermeture: '', erreur: null });
 
 export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = null }) {
   const { t } = useTranslation();
@@ -82,6 +83,7 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
         consignes: saisie.consignes.trim(),
         id_cours: classe.id_cours,
         id_groupe: classe.id_groupe,
+        ...(saisie.nature !== NATURE_AUTRE && { nature: saisie.nature }),
         ...(points.aEnvoyer.length > 0 && { points_a_verifier: points.aEnvoyer }),
         ...donnees,
       });
@@ -117,6 +119,9 @@ export default function FormulaireDevoir({ ouvert, fermer, cree, preselection = 
             )}
             <TextField label={t('devoirsFichier.titreLabel')} value={saisie.titre} onChange={changer('titre')} error={Boolean(champs.titre)} helperText={champs.titre ? t(champs.titre) : undefined} inputProps={{ maxLength: 255 }} />
             <TextField label={t('devoirsFichier.consignesLabel')} value={saisie.consignes} onChange={changer('consignes')} multiline minRows={3} inputProps={{ maxLength: 5000 }} />
+            <TextField select label={t('natureDevoir.titre')} value={saisie.nature} onChange={changer('nature')} helperText={t('natureDevoir.formatsAcceptes', { formats: t(`natureDevoir.formats.${saisie.nature}`) })}>
+              {NATURES.map((n) => <MenuItem key={n} value={n}>{t(`natureDevoir.natures.${n}`)}</MenuItem>)}
+            </TextField>
             <TextField type="datetime-local" label={t('devoirsFichier.dateLabel')} value={saisie.date} onChange={changer('date')} error={Boolean(champs.date)} helperText={champs.date ? t(champs.date) : undefined} InputLabelProps={{ shrink: true }} />
             <TextField select label={t('devoirsFichier.apresLimite')} value={saisie.regle} onChange={changer('regle')} helperText={t(`devoirsFichier.regles.${saisie.regle}Aide`)}>
               {REGLES_RETARD.map((r) => <MenuItem key={r} value={r}>{t(`devoirsFichier.regles.${r}`)}</MenuItem>)}

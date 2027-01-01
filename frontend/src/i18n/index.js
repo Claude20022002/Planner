@@ -94,6 +94,9 @@ import depotSupportsAr from './depotSupports.ar.js';
 import coursEtudiantFr from './coursEtudiant.fr.js';
 import coursEtudiantEn from './coursEtudiant.en.js';
 import coursEtudiantAr from './coursEtudiant.ar.js';
+import natureDevoirFr from './natureDevoir.fr.js';
+import natureDevoirEn from './natureDevoir.en.js';
+import natureDevoirAr from './natureDevoir.ar.js';
 import pointsAVerifierFr from './pointsAVerifier.fr.js';
 import pointsAVerifierEn from './pointsAVerifier.en.js';
 import pointsAVerifierAr from './pointsAVerifier.ar.js';
@@ -168,6 +171,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
             depotSupports: depotSupportsFr,
+            natureDevoir: natureDevoirFr,
             pointsAVerifier: pointsAVerifierFr,
             coursEtudiant: coursEtudiantFr,
             justificatifs: justificatifsFr,
@@ -221,6 +225,7 @@ i18n.use(initReactI18next).init({
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
             depotSupports: depotSupportsEn,
+            natureDevoir: natureDevoirEn,
             pointsAVerifier: pointsAVerifierEn,
             coursEtudiant: coursEtudiantEn,
             justificatifs: justificatifsEn,
@@ -257,6 +262,7 @@ i18n.use(initReactI18next).init({
             evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             coursEtudiant: coursEtudiantAr,
+            natureDevoir: natureDevoirAr,
             pointsAVerifier: pointsAVerifierAr,
             justificatifs: justificatifsAr,
             ficheEnseignant: ficheEnseignantAr,
