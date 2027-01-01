@@ -20,5 +20,8 @@ export const TYPES_PAR_NATURE = Object.freeze({
 
 export const NATURES = Object.freeze(Object.keys(TYPES_PAR_NATURE));
 
+/** Nature lue dans une réponse du serveur ; null pour « autre », rien, ou une nature que cette version ne connaît pas. */
+export const natureLue = (nature) => (NATURES.includes(nature) && nature !== NATURE_AUTRE ? nature : null);
+
 /** Types MIME d'une copie. Nature vide ou inconnue (serveur plus récent que l'application) : ceux d'« autre ». */
 export const typesDeNature = (nature) => (NATURES.includes(nature) ? TYPES_PAR_NATURE[nature] : TYPES_PAR_NATURE[NATURE_AUTRE]);

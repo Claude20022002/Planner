@@ -3,13 +3,29 @@
  * saisie gardée après un refus, poids lisible, fichier acceptable avant l'envoi.
  */
 
+import { typesDeNature } from '../../../../shared/devoirs/natures.js';
+
 export const TAILLE_MAX_OCTETS = 20 * 1024 * 1024;
 
-const EXTENSIONS_COPIE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'docx', 'pptx'];
-const EXTENSIONS_ENONCE = [...EXTENSIONS_COPIE, 'doc', 'ppt'];
+const MIME = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+};
 
-/** Ce que le sélecteur propose. Une copie n'accepte pas les anciens .doc et .ppt, comme le serveur. */
-export const acceptes = (copie) => (copie ? EXTENSIONS_COPIE : EXTENSIONS_ENONCE).map((e) => `.${e}`).join(',');
+const EXTENSIONS_ENONCE = Object.keys(MIME);
+
+/** Extensions d'une copie, d'après la table commune avec le serveur : sans nature, toutes sauf les anciens .doc et .ppt. */
+const extensionsCopie = (nature) => EXTENSIONS_ENONCE.filter((e) => typesDeNature(nature).includes(MIME[e]));
+
+/** Ce que le sélecteur propose. `nature` : le travail attendu (COU-19), pour une copie. */
+export const acceptes = (copie, nature = null) => (copie ? extensionsCopie(nature) : EXTENSIONS_ENONCE).map((e) => `.${e}`).join(',');
 
 const PAR_STATUT = {
   400: 'refus',
@@ -50,13 +66,14 @@ export const lireNote = (saisie, dejaNotee) => {
 /** Garde tous les champs déjà saisis et pose la clé d'erreur. */
 export const appliquerErreur = (saisie, status, cleForcee) => ({ ...saisie, erreur: cleForcee || cleErreur(status) });
 
-/** « tropLourd », « refuse », « ancienFormat » (copie en .doc ou .ppt), ou null si le fichier peut être envoyé. */
-export const avisFichier = (fichier, copie = false) => {
+/** « tropLourd », « refuse », « ancienFormat » (copie en .doc ou .ppt), ou null si le fichier peut être envoyé. Un format hors de la nature du devoir est « refuse ». */
+export const avisFichier = (fichier, copie = false, nature = null) => {
   if (!fichier) return null;
   if (fichier.size > TAILLE_MAX_OCTETS) return 'tropLourd';
   const extension = String(fichier.name ?? '').split('.').pop().toLowerCase();
   if (!EXTENSIONS_ENONCE.includes(extension)) return 'refuse';
-  if (copie && !EXTENSIONS_COPIE.includes(extension)) return 'ancienFormat';
+  if (copie && !extensionsCopie(null).includes(extension)) return 'ancienFormat';
+  if (copie && !extensionsCopie(nature).includes(extension)) return 'refuse';
   return null;
 };
 
@@ -86,18 +103,6 @@ export const lireEcheance = ({ date, regle, fermeture }, maintenant = new Date()
 export const cleRegle = ({ regle_retard: regle, depot_ouvert: ouvert }) => {
   if (ouvert === false) return 'depotFermeDepuis';
   return REGLES_RETARD.includes(regle) ? `regles.${regle}Dit` : '';
-};
-
-const MIME = {
-  pdf: 'application/pdf',
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  doc: 'application/msword',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  ppt: 'application/vnd.ms-powerpoint',
-  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 };
 
 /** Type annoncé au serveur, déduit de l'extension. */
