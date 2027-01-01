@@ -5,7 +5,7 @@ import { act, create } from 'react-test-renderer';
 import { selectionAsync } from 'expo-haptics';
 import { haptiqueActif } from '../src/ui/haptique';
 import Roue from '../src/formulaire/Roue';
-import { poserRoues } from '../src/formulaire/rouesEnCours';
+import { ContexteRoues, creerRegistre } from '../src/formulaire/rouesEnCours';
 
 let mockReduire = true;
 jest.mock('react-native-reanimated', () => {
@@ -121,17 +121,25 @@ test('les voisins pâlissent et rapetissent ; animations réduites, ils gardent 
   mockReduire = true;
 });
 
-test('un bouton touché pendant que la roue tourne prend le cran affiché', () => {
+test('un bouton touché pendant que la roue tourne prend le cran affiché, et laisse celles d’un autre formulaire', () => {
+  const sien = creerRegistre();
+  const autre = creerRegistre();
+  const dans = (valeur) => <ContexteRoues.Provider value={sien}><Roue {...props} valeur={valeur} onChanger={onChanger} /></ContexteRoues.Provider>;
+  act(() => { rendu.update(dans(2)); });
+  expect(sien.enMouvement()).toBe(false);
   act(() => {
     liste().onScrollBeginDrag();
     liste().onScroll(auCran(4));
   });
+  expect(sien.enMouvement()).toBe(true);
+  act(() => autre.poser());
   expect(onChanger).not.toHaveBeenCalled();
-  act(() => poserRoues());
+  act(() => sien.poser());
+  expect(sien.enMouvement()).toBe(false);
   expect(onChanger).toHaveBeenCalledTimes(1);
   expect(onChanger).toHaveBeenCalledWith(4);
   // Roue arrêtée : rien à reprendre
-  act(() => { rendu.update(<Roue {...props} valeur={4} onChanger={onChanger} />); });
-  act(() => poserRoues());
+  act(() => { rendu.update(dans(4)); });
+  act(() => sien.poser());
   expect(onChanger).toHaveBeenCalledTimes(1);
 });

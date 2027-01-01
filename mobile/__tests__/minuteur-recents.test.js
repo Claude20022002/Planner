@@ -11,7 +11,7 @@ jest.doMock('../src/notifications', () => ({ Notifications: null }));
 const { PREFIXE, viderCache } = require('../src/cache');
 const { poserTitulaire } = require('../src/titulaire');
 const { CLE_RECENTS, DUREES_DE_DEPART, ajouterRecent, lireRecents } = require('../src/enseignant/outils/recentsMinuteur');
-const { annulerMinuteur, lireOutils, nommerMinuteur, viderOutils } = require('../src/enseignant/outils/memoire');
+const { annulerMinuteur, lireOutils, nommerMinuteur, reglerMinuteur, viderOutils } = require('../src/enseignant/outils/memoire');
 const Minuteur = require('../src/app/outils/minuteur').default;
 const Roue = require('../src/formulaire/Roue').default;
 
@@ -101,6 +101,31 @@ test('« Démarrer » pendant que deux roues tournent part avec la durée affich
   await appuyer(rendu, 'Démarrer');
   expect(lireOutils().minuteur.duree).toBe(80 * 60_000);
   expect((await lireRecents())[0]).toEqual({ s: 4800, nom: '' });
+});
+
+test('de 9 à 10 secondes, « Démarrer » s’ouvre dès que la roue tourne ; arrêtée sous 10, il reste éteint', async () => {
+  const rendu = await monter(Minuteur);
+  await act(async () => { reglerMinuteur(9); });
+  expect(bouton(rendu, 'Démarrer').props.disabled).toBe(true);
+  tourner(rendu, 'Secondes', 10);
+  expect(bouton(rendu, 'Démarrer').props.disabled).toBe(false);
+  await appuyer(rendu, 'Démarrer');
+  expect(lireOutils().minuteur).toMatchObject({ duree: 10_000, fin: expect.any(Number) });
+  await appuyer(rendu, 'Annuler');
+  tourner(rendu, 'Secondes', 4);
+  await appuyer(rendu, 'Démarrer');
+  expect(lireOutils().minuteur).toMatchObject({ duree: 4_000, fin: null });
+  expect(bouton(rendu, 'Démarrer').props.disabled).toBe(true);
+});
+
+test('l’anneau et ses boutons se tiennent au milieu de l’écran pendant le décompte', async () => {
+  const rendu = await monter(Minuteur);
+  const cadre = () => rendu.root.findAll((n) => n.props.testID === 'minuteur')[0].props.style;
+  expect(cadre().justifyContent).toBeUndefined();
+  await appuyer(rendu, 'Démarrer');
+  expect(cadre()).toMatchObject({ flexGrow: 1, justifyContent: 'center' });
+  await appuyer(rendu, 'Pause');
+  expect(cadre()).toMatchObject({ flexGrow: 1, justifyContent: 'center' });
 });
 
 test('déconnexion pendant la première lecture : le nom ne passe pas au compte suivant', async () => {

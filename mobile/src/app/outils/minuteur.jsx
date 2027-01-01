@@ -16,10 +16,12 @@ import { useRecentsMinuteur } from '../../enseignant/outils/recentsMinuteur';
 import ListeRecents from '../../enseignant/outils/ListeRecents';
 import { Description, Duree } from '../../enseignant/outils/ReglageMinuteur';
 import { textesMinuteur } from '../../enseignant/outils/textesMinuteur';
-import { poserRoues } from '../../formulaire/rouesEnCours';
+import { useRegistreRoues } from '../../formulaire/rouesEnCours';
 import { heure } from '../../quand';
 
 const BATTEMENT_MS = 250;
+// Pendant le décompte, l'écran n'a rien d'autre à montrer : l'anneau et ses boutons se tiennent au milieu. Sur un petit écran, le contenu défile.
+const AU_MILIEU = { flexGrow: 1, justifyContent: 'center', gap: 32 };
 
 export default function Minuteur() {
   const { i18n } = useTranslation();
@@ -27,6 +29,8 @@ export default function Minuteur() {
   const tx = textesMinuteur(langue);
   const { minuteur, nomMinuteur, notificationMinuteur } = useSyncExternalStore(suivreOutils, lireOutils);
   const { recents, retenir, effacer } = useRecentsMinuteur();
+  const roues = useRegistreRoues();
+  const enMouvement = useSyncExternalStore(roues.suivre, roues.enMouvement);
   const [maintenant, setMaintenant] = useState(Date.now);
   const etat = etatDe(minuteur, maintenant);
   const reste = resteA(minuteur, maintenant);
@@ -50,7 +54,7 @@ export default function Minuteur() {
   };
   const nom = nomMinuteur.trim();
   const demarrer = () => {
-    poserRoues();
+    roues.poser();
     const regle = lireOutils().minuteur;
     if (etat === 'pret' && peutLancer(regle)) retenir({ s: regle.duree / 1000, nom });
     lancerMinuteur(langue);
@@ -67,22 +71,25 @@ export default function Minuteur() {
     tourne: [Pause, tx.pause, suspendreMinuteur],
     fini: [RotateCcw, tx.recommencer, annulerMinuteur],
   }[etat];
-  const raison = etat === 'pret' && !peutLancer(minuteur) ? tx.tropCourt : undefined;
+  // Une roue qui tourne n'a pas encore donné sa valeur : le bouton reste ouvert, et l'appui l'arrête sur le cran affiché
+  const raison = etat === 'pret' && !enMouvement && !peutLancer(minuteur) ? tx.tropCourt : undefined;
 
   return (
     <EcranOutil titre={tx.titre}>
-      {etat === 'pret' ? <Duree tx={tx} secondes={minuteur.duree / 1000} /> : (
-        <View className="items-center gap-3 px-4 pt-4">
-          <Anneau part={Math.min(1, reste / minuteur.duree)} texte={texteReste} libelle={tx.reste(texteReste)} />
-          {nom ? <Text className="text-center font-demi text-lg text-lettre">{nom}</Text> : null}
-          <Text className="text-center font-demi text-base text-lettre">
-            {etat === 'tourne' ? tx.fin(heure(new Date(minuteur.fin), langue)) : etat === 'pause' ? tx.enPause : tx.termine}
-          </Text>
+      <View testID="minuteur" style={etat === 'pret' ? { gap: 16 } : AU_MILIEU}>
+        {etat === 'pret' ? <Duree tx={tx} secondes={minuteur.duree / 1000} roues={roues} /> : (
+          <View className="items-center gap-3 px-4">
+            <Anneau part={Math.min(1, reste / minuteur.duree)} texte={texteReste} libelle={tx.reste(texteReste)} />
+            {nom ? <Text className="text-center font-demi text-lg text-lettre">{nom}</Text> : null}
+            <Text className="text-center font-demi text-base text-lettre">
+              {etat === 'tourne' ? tx.fin(heure(new Date(minuteur.fin), langue)) : etat === 'pause' ? tx.enPause : tx.termine}
+            </Text>
+          </View>
+        )}
+        <View className="flex-row justify-between px-6">
+          <BoutonRond icone={X} libelle={tx.annuler} onPress={agir(annulerMinuteur)} inactif={etat === 'pret' || etat === 'fini'} />
+          <BoutonRond icone={icone} plein libelle={libelle} onPress={agir(faire)} inactif={Boolean(raison)} aide={raison} />
         </View>
-      )}
-      <View className="flex-row justify-between px-6">
-        <BoutonRond icone={X} libelle={tx.annuler} onPress={agir(annulerMinuteur)} inactif={etat === 'pret' || etat === 'fini'} />
-        <BoutonRond icone={icone} plein libelle={libelle} onPress={agir(faire)} inactif={Boolean(raison)} aide={raison} />
       </View>
       {raison ? <Text className="px-4 text-center font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{raison}</Text> : null}
       {aide ? <Text className="px-4 font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{aide}</Text> : null}

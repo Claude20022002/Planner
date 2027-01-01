@@ -5,7 +5,7 @@
 | Date | 2027-01-01, soir |
 | Branche | `feat/mob-30-minuteur`, depuis `main` (`9a04c8951`) |
 | Plan | [mob-30-avenant-2](../conception/application/mob-30-avenant-2.md), validé par le chef le 1er janvier avec les cinq propositions |
-| État | PR #782 ; relu par Codex, trois défauts corrigés ; essai du chef sur iPhone à faire |
+| État | PR #782 ; relu deux fois par Codex, défauts corrigés ; premier retour du chef traité (minuteur au milieu de l'écran) |
 
 ## Fait
 
@@ -24,7 +24,7 @@
 
 ## Vérifié
 
-- Suite du téléphone : 2 384 tests verts. ESLint : aucune erreur.
+- Suite du téléphone : 2 386 tests verts, après les corrections de 22 h 10. ESLint : aucune erreur.
 - Sans la description transmise à la notification, le nouveau test échoue.
 - Pas encore vu sur un vrai téléphone : le rendu de la roue se juge là.
 
@@ -36,7 +36,14 @@ Trois défauts corrigés, chacun avec un test qui échoue sur l'ancien code :
 2. Trois colonnes débordaient sur 320 points avec un texte à 200 %.
 3. « Démarrer » ou « Valider » pendant que la roue tournait prenait l'ancienne valeur. `rouesEnCours.js` arrête la roue sur le cran affiché.
 
-Non suivi : l'alignement logique de la description (RI-41). L'application n'a pas de langue de droite à gauche ; à revoir avec l'arabe.
+## Retour du chef et contre-relecture, 22 h 10
+
+1. **Chef, essai sur iPhone : « Le minuteur n'est pas centré ».** Pendant le décompte, l'anneau et ses boutons se tiennent au milieu de l'écran. Le réglage reste en haut, au-dessus des récents.
+2. **Codex : de 9 à 10 secondes, « Démarrer » restait éteint jusqu'à l'arrêt de la roue.** Il s'ouvre dès que la roue tourne. Sous 10 secondes à l'arrêt, il s'éteint et la raison s'écrit, comme dans le plan.
+3. **Codex : le « Valider » d'un devoir arrêtait aussi les roues du minuteur resté ouvert.** Chaque formulaire a son registre (`useRegistreRoues`).
+4. **RI-41** : la description s'écrit juste après son nom, sans alignement à droite. La règle bloquante est tenue, sans attendre l'arabe.
+
+Sans ces corrections, les tests du point 1 et du point 2 échouent ; celui du point 3 vérifie deux registres.
 
 ## Questions
 
@@ -44,8 +51,8 @@ Aucune.
 
 ## Reste à faire, dans l'ordre
 
-1. Essai du chef sur iPhone, retouches.
-2. CI verte, contre-relecture des corrections, fusion avec l'accord du chef.
+1. Le chef revoit le minuteur centré sur son iPhone.
+2. Contre-relecture des corrections de 22 h 10, CI verte, fusion avec l'accord du chef.
 
 ## Prompt de reprise
 

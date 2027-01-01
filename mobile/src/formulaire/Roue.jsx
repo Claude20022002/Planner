@@ -1,11 +1,11 @@
 // Rôle : faire défiler une colonne de nombres, ou l’ajuster d’un cran au toucher et au lecteur d’écran.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { selectionAsync } from 'expo-haptics';
 import { haptiqueActif } from '../ui/haptique';
 import Cran from './Cran';
-import { inscrireRoue } from './rouesEnCours';
+import { ContexteRoues } from './rouesEnCours';
 import { ECHELLE_MAX, ESPACE_UNITE, LARGEUR_NOMBRE, VOISINS, useMesuresRoue } from './mesuresRoue';
 
 const REPOS_MS = 100;
@@ -22,6 +22,7 @@ const vibrer = () => {
 export default function Roue({ libelle, min = 0, max, valeur, onChanger, afficher = String, unite, largeurUnite = 0 }) {
   const { echelle, hauteur } = useMesuresRoue();
   const reduire = useReducedMotion();
+  const registre = useContext(ContexteRoues);
   const cible = borner(valeur, min, max);
   const [cran, setCran] = useState(cible);
   const [offsetInitial] = useState(() => ({ x: 0, y: (cible - min) * hauteur }));
@@ -31,18 +32,24 @@ export default function Roue({ libelle, min = 0, max, valeur, onChanger, affiche
   const geometrie = useRef({ hauteur, min, max });
   const geste = useRef(null);
   const repos = useRef(null);
+  const choisirRef = useRef(null);
+  const poser = useCallback(() => { if (geste.current) choisirRef.current(centre.current, true); }, []);
+  const noter = useCallback((suivant) => {
+    geste.current = suivant;
+    registre?.signaler(poser, suivant !== null);
+  }, [registre, poser]);
 
   useLayoutEffect(() => {
     const avant = geometrie.current;
     if (centre.current === cible && avant.hauteur === hauteur && avant.min === min && avant.max === max) return;
     geometrie.current = { hauteur, min, max };
     clearTimeout(repos.current);
-    geste.current = null;
+    noter(null);
     centre.current = cible;
     setCran(cible);
     position.set((cible - min) * hauteur);
     liste.current?.scrollTo({ y: (cible - min) * hauteur, animated: false });
-  }, [cible, hauteur, min, max, position]);
+  }, [cible, hauteur, min, max, position, noter]);
   useEffect(() => () => clearTimeout(repos.current), []);
 
   const recentrer = (n, animated = false) => {
@@ -56,16 +63,15 @@ export default function Roue({ libelle, min = 0, max, valeur, onChanger, affiche
   };
   const choisir = (n, anime = false) => {
     clearTimeout(repos.current);
-    geste.current = null;
+    noter(null);
     const choix = borner(n, min, max);
     marquer(choix);
     if (anime) recentrer(choix, !reduire);
     if (choix !== cible) onChanger(choix);
   };
   // Les crans gardent la même fonction d'un rendu à l'autre : tourner la roue ne les redessine pas
-  const choisirRef = useRef(choisir);
   useLayoutEffect(() => { choisirRef.current = choisir; });
-  useEffect(() => inscrireRoue(() => { if (geste.current) choisirRef.current(centre.current, true); }), []);
+  useEffect(() => registre?.inscrire(poser), [registre, poser]);
   const toucherCran = useCallback((n) => choisirRef.current(n, true), []);
   const lire = (e) => borner(min + Math.round(e.nativeEvent.contentOffset.y / hauteur), min, max);
   const attendreArret = () => {
@@ -106,7 +112,7 @@ export default function Roue({ libelle, min = 0, max, valeur, onChanger, affiche
         disableIntervalMomentum={reduire}
         snapToInterval={hauteur}
         scrollEventThrottle={16}
-        onScrollBeginDrag={() => { clearTimeout(repos.current); geste.current = 'doigt'; }}
+        onScrollBeginDrag={() => { clearTimeout(repos.current); noter('doigt'); }}
         onScroll={(e) => {
           position.set(e.nativeEvent.contentOffset.y);
           if (!geste.current) return;
@@ -116,13 +122,13 @@ export default function Roue({ libelle, min = 0, max, valeur, onChanger, affiche
         onScrollEndDrag={(e) => {
           if (!geste.current) return;
           marquer(lire(e));
-          geste.current = 'arret';
+          noter('arret');
           attendreArret();
         }}
         onMomentumScrollBegin={() => {
           if (!geste.current) return;
           clearTimeout(repos.current);
-          geste.current = 'elan';
+          noter('elan');
         }}
         onMomentumScrollEnd={(e) => { if (geste.current) choisir(lire(e)); }}
       >

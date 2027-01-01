@@ -10,7 +10,7 @@ import { SousChamp } from '../../formulaire/ChampTexte';
 import BandeRoues from '../../formulaire/BandeRoues';
 import Choix from '../../formulaire/Choix';
 import Roue from '../../formulaire/Roue';
-import { poserRoues } from '../../formulaire/rouesEnCours';
+import { useRegistreRoues } from '../../formulaire/rouesEnCours';
 import { heure as ecrireHeure } from '../../quand';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
@@ -26,6 +26,7 @@ const deux = (n) => String(n).padStart(2, '0');
 
 function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
   const tx = textesHeure(langue);
+  const roues = useRegistreRoues();
   const [projet, setProjet] = useState(() => heureLisible(heure) ? heure : HEURE_PAR_DEFAUT);
   // Le dernier réglage, lisible tout de suite : « Valider » peut arrêter une roue et la lire dans le même geste
   const dernier = useRef(projet);
@@ -34,7 +35,7 @@ function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
     setProjet(suivant);
   };
   const validerAffiche = () => {
-    poserRoues();
+    roues.poser();
     valider(dernier.current);
   };
   const [h, m] = projet.split(':').map(Number);
@@ -42,7 +43,7 @@ function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
   return (
     <Feuille titre={titre} fermer={fermer} clavier style={{ maxHeight: '92%' }}>
       <Defilement style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 16, padding: 16 }} keyboardShouldPersistTaps="handled">
-        <BandeRoues>
+        <BandeRoues registre={roues}>
           <Roue unite={() => tx.h} largeurUnite={LARGEUR_UNITE} libelle={tx.heures} max={23} valeur={h} afficher={deux} onChanger={(n) => regler(`${deux(n)}:${dernier.current.slice(3)}`)} />
           <Roue unite={() => tx.min} largeurUnite={LARGEUR_UNITE} libelle={tx.minutes} max={59} valeur={m} afficher={deux} onChanger={(n) => regler(`${dernier.current.slice(0, 2)}:${deux(n)}`)} />
         </BandeRoues>

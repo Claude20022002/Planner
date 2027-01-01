@@ -22,14 +22,14 @@ const reglerHeures = regler('h');
 const reglerMinutes = regler('m');
 const reglerSecondes = regler('s');
 
-export function Duree({ tx, secondes }) {
+export function Duree({ tx, secondes, roues }) {
   const { echelle, largeurEcran } = useMesuresRoue();
   const entier = largeurEcran / echelle >= LARGEUR_ENTIERE;
   const { h, m, s } = decouper(secondes);
   const max = h === HEURES_MAX ? 0 : 59;
   return (
     <View className="px-4">
-      <BandeRoues>
+      <BandeRoues registre={roues}>
         <Roue libelle={tx.heures} unite={entier ? tx.uniteHeures : () => 'h'} largeurUnite={entier ? 56 : 14} max={HEURES_MAX} valeur={h} onChanger={reglerHeures} />
         <Roue libelle={tx.minutes} unite={entier ? tx.uniteMinutes : () => 'min'} largeurUnite={entier ? 68 : 34} max={max} valeur={m} onChanger={reglerMinutes} />
         <Roue libelle={tx.secondes} unite={() => 's'} largeurUnite={14} max={max} valeur={s} onChanger={reglerSecondes} />
@@ -52,7 +52,7 @@ export function Description({ tx, nom }) {
         returnKeyType="done"
         accessibilityLabel={tx.description}
         className="min-h-12 min-w-32 flex-1 font-texte text-lettre"
-        style={[SAISIE, { textAlign: 'right' }]}
+        style={SAISIE}
       />
     </View>
   );
