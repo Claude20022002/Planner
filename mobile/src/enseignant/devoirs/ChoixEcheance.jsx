@@ -1,6 +1,6 @@
 // Rôle : choisir le jour et l’heure d’un devoir, de la fin des dépôts ou du délai d’un étudiant.
 import { useState } from 'react';
-import { Keyboard, ScrollView, Text, View } from 'react-native';
+import { Keyboard, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Clock from 'lucide-react-native/icons/clock';
 import { aujourdhui } from '../../../../shared/dates.js';
@@ -13,6 +13,7 @@ import { heure as ecrireHeure } from '../../quand';
 import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import Icone from '../../ui/Icone';
+import Defilement from '../../verre/Defilement';
 import Feuille from '../../verre/Feuille';
 import { HEURES_COURANTES, HEURE_PAR_DEFAUT, heureLisible } from '../choixDate';
 import { textesHeure } from './textesHeure';
@@ -23,16 +24,17 @@ function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
   const tx = textesHeure(langue);
   const [projet, setProjet] = useState(() => heureLisible(heure) ? heure : HEURE_PAR_DEFAUT);
   const [h, m] = projet.split(':').map(Number);
+  // `clavier` : seul l'en-tête se glisse, sinon tourner une roue vers le bas ferait descendre la feuille
   return (
     <Feuille titre={titre} fermer={fermer} clavier style={{ maxHeight: '92%' }}>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 16, padding: 16 }} keyboardShouldPersistTaps="handled">
+      <Defilement style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 16, padding: 16 }} keyboardShouldPersistTaps="handled">
         <View className="flex-row gap-2">
           <Roue libelle={tx.heures} max={23} valeur={h} afficher={deux} onChanger={(n) => setProjet((p) => `${deux(n)}:${p.slice(3)}`)} />
           <Roue libelle={tx.minutes} max={59} valeur={m} afficher={deux} onChanger={(n) => setProjet((p) => `${p.slice(0, 2)}:${deux(n)}`)} />
         </View>
         <Choix libelle={tx.raccourcis} options={HEURES_COURANTES.map((id) => ({ id, nom: ecrireHeure(id, langue) }))} valeur={projet} onChoisir={setProjet} />
         <BoutonEnvoi titre={tx.valider} onPress={() => valider(projet)} />
-      </ScrollView>
+      </Defilement>
     </Feuille>
   );
 }
