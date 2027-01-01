@@ -11,6 +11,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import LigneEtudiant from '../../appel/LigneEtudiant';
 import SqueletteAppel from '../../appel/SqueletteAppel';
 import useAttente from '../../appel/useAttente';
+import useSuiviAppel from '../../appel/useSuiviAppel';
 import { compter, raisonDuRefus } from '../../appel/statuts';
 import { chargerAppel, fermerAppel, marquerEtudiant, ouvrirAppel } from '../../api/donnees';
 import { textesEnseignant } from '../../enseignant/textes';
@@ -36,7 +37,7 @@ const heureEcoleDe = (instant) => {
 /**
  * En ligne seulement : les noms ne quittent pas la mémoire de l'écran et rien ne s'écrit sur le
  * téléphone. Une marque s'affiche tout de suite, puis se confirme ; un refus la remet dans son état
- * d'avant, avec sa raison en bandeau lu par le lecteur d'écran.
+ * d'avant, avec sa raison en bandeau lu par le lecteur d'écran. Appel ouvert, la liste suit les scans.
  */
 export default function AppelSeance() {
   const { id } = useLocalSearchParams();
@@ -76,6 +77,9 @@ export default function AppelSeance() {
     if (idValide) charger();
   }, [idValide, charger]);
 
+  const ouvert = Boolean(donnees?.appel?.ouvert);
+  const { coupe, pendantUneMarque } = useSuiviAppel({ id, actif: ouvert && !action, recevoir: setDonnees });
+
   const reessayer = () => {
     setChargement(true);
     setErreur(null);
@@ -94,7 +98,7 @@ export default function AppelSeance() {
     setEnAttente(idUser);
     poser(statut);
     try {
-      await marquerEtudiant(id, idUser, statut);
+      await pendantUneMarque(() => marquerEtudiant(id, idUser, statut));
     } catch (e) {
       poser(avant);
       setRefus(raisonDuRefus(e));
@@ -142,9 +146,8 @@ export default function AppelSeance() {
   );
 
   const s = donnees?.seance;
-  const ouvert = Boolean(donnees?.appel?.ouvert);
   const comptes = compter(donnees?.etudiants ?? []);
-  const raison = refus ? tx.appel.refus[refus] : null;
+  const raison = refus ? tx.appel.refus[refus] : coupe ? tx.appel.suiviCoupe : null;
   const etatAppel = ouvert
     ? tx.appel.ouvertA(heure(heureEcoleDe(donnees.appel.ouvert_le), i18n.language))
     : donnees?.appel?.ferme_le

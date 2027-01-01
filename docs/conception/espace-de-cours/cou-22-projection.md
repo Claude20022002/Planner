@@ -187,3 +187,5 @@ Le serveur donne le code directement à l'écran. L'appel continue donc si le t�
 | 1 | Téléphone : le QR code en grand, pour une salle sans écran | S |
 | 2 | Serveur, écran et téléphone : la liaison et l'appel projeté (migration 0148) | L |
 | 3 | Les documents, selon le § 4 | L |
+
+**Précision du lot 0, au codage (1er janvier 2027).** Le serveur accepte 500 demandes par compte et par quart d'heure. La projection du site, ouverte avec le même compte, en prend déjà environ 330. Relue toutes les 4 secondes sans arrêt, la liste du téléphone en prendrait 225 et bloquerait le compte du prof pendant l'appel. Le téléphone relit donc toutes les 4 secondes, et toutes les 15 secondes quand rien n'a changé depuis 2 minutes. Un retardataire peut mettre 15 secondes à paraître. Le lot 2 donnera à l'appel sa propre limite, comme le quiz en direct.
