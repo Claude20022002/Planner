@@ -7,6 +7,7 @@ import { ErreurMetier } from "../planning/enseignements.js";
 import { classeAutorisee, modereClasse } from "./droits.js";
 import { permissionsLectures } from "./lecturesSupports.js";
 import { changementsOuverture, conditionOuverte } from "./ouverture.js";
+import { texteBrut } from "./texteBrut.js";
 
 /**
  * Sections de l'espace de cours d'une classe, et la vue de l'espace entier (sections et supports).
@@ -32,13 +33,7 @@ const descriptionSection = ({ nature, objectif } = {}) => {
         if (!vide(nature) && !TYPES_COMPOSANTE.includes(nature)) throw new ErreurMetier("Choisissez CM, TD, TP ou Projet, ou laissez la nature vide", 400);
         champs.nature = vide(nature) ? null : nature;
     }
-    if (objectif !== undefined) {
-        if (!vide(objectif) && typeof objectif !== "string") throw new ErreurMetier("L'objectif doit être du texte", 400);
-        const texte = (objectif ?? "").trim();
-        if (Array.from(texte).length > OBJECTIF_MAX) throw new ErreurMetier(`L'objectif tient en ${OBJECTIF_MAX} caractères au plus`, 400);
-        if (/<(?:\/?[a-z]|[!?])/iu.test(texte) || texte.includes("\0")) throw new ErreurMetier("L'objectif accepte uniquement du texte brut", 400);
-        champs.objectif = texte || null;
-    }
+    if (objectif !== undefined) champs.objectif = texteBrut(objectif, { sujet: "L'objectif", max: OBJECTIF_MAX });
     return champs;
 };
 
@@ -48,6 +43,7 @@ const versSupport = (s, user, { moderateur }) => ({
     id_support: s.id_support,
     type: s.type,
     titre: s.titre,
+    description: s.description ?? null,
     url: s.type === "lien" ? s.url : null,
     type_mime: s.type_mime,
     taille: s.taille,
