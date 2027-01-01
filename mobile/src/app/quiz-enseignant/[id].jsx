@@ -29,7 +29,7 @@ export default function UnQuiz() {
   // Au retour de « Donner » ou du site, le quiz se relit ; une carte ouverte garde ce qui est écrit
   useFocusEffect(useCallback(() => { charger(); }, [charger]));
 
-  const partir = () => (router.canGoBack() ? router.back() : router.replace('/quiz-enseignant'));
+  const partir = () => (router.canGoBack() ? router.back() : router.replace('/classes'));
   const retour = async () => {
     if (await quitter()) {
       partir();

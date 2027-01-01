@@ -7,6 +7,7 @@ import { viderCopiesDocuments } from '../documents/fichiers';
 import { viderSelecteurs } from '../fichiers/copies';
 import { oublierCarriere } from '../compte/carriere';
 import { oublierPhotos } from '../compte/photo';
+import { viderOutils } from '../enseignant/outils/memoire';
 import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
 import { lireRefus } from '../refus/phrase';
 import { DUREE_MS } from '../ui/mouvement';
@@ -35,6 +36,7 @@ const purgerTelephone = async () => {
   await etape(() => viderSelecteurs());
   await etape(() => oublierCarriere());
   await etape(() => oublierPhotos());
+  await etape(() => viderOutils());
   await etape(() => viderCache());
 };
 
