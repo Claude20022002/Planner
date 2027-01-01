@@ -1,0 +1,11 @@
+{
+  "name": "Banc du solveur · message",
+  "nodes": [
+    {"parameters": {"httpMethod": "POST", "path": "REMPLACER-PAR-UN-CHEMIN-SECRET", "responseMode": "onReceived", "options": {}},
+     "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [240, 300], "id": "a1"},
+    {"parameters": {"chatId": "REMPLACER", "text": "={{ $json.body.titre }}\n{{ $json.body.texte }}", "additionalFields": {"appendAttribution": false}},
+     "name": "Telegram", "type": "n8n-nodes-base.telegram", "typeVersion": 1.2, "position": [520, 300], "id": "a2"}
+  ],
+  "connections": {"Webhook": {"main": [[{"node": "Telegram", "type": "main", "index": 0}]]}},
+  "settings": {"executionOrder": "v1"}
+}

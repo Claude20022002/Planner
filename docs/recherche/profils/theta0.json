@@ -1,0 +1,39 @@
+{
+ "schema": "profil.v1",
+ "nom": "theta0",
+ "version": "0.0.0",
+ "base": "superieur_prive",
+ "modules": {
+  "calendrier": {"actif": false, "source": "hypothese", "ref": "modèle actuel : semaine type"},
+  "marge": {"actif": false, "source": "hypothese", "ref": "sans tolérance : comportement v1.1 (contrat § 3.6)"},
+  "declarees": {"actif": true, "source": "hypothese", "ref": "contrat § 3.4"},
+  "stabilite": {"actif": false, "source": "hypothese", "ref": "non codé (PARAMETER_CATALOG § A, « Stabilité »)"}
+ },
+ "regles": {
+  "c01": {"niveau": "dur", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "c02": {"niveau": "dur", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h01": {"niveau": "dur", "cat": "SAL.REGLE.CONFLIT", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h02": {"niveau": "dur", "cat": "ENS.REGLE.CONFLIT", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h03": {"niveau": "dur", "cat": "GRP.REGLE.CONFLIT", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h04": {"niveau": "dur", "cat": "SAL.REGLE.CAPACITE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h05": {"niveau": "dur", "cat": "SAL.REGLE.TYPE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h06": {"niveau": "dur", "cat": "SAL.REGLE.EQUIPEMENTS", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h07": {"niveau": "dur", "cat": "SAL.REGLE.REQUISE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h08": {"niveau": "dur", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h09": {"niveau": "dur", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h10": {"niveau": "dur", "cat": "ENS.REGLE.INDISPONIBLE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h12": {"niveau": "dur", "cat": "LOG.REGLE.TRAJET_REALISABLE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "h11": {"niveau": "dur", "source": "hypothese", "ref": "instance : parametres.maxMinutesJourGroupe, maxMinutesJourEnseignant"},
+  "s01": {"niveau": "souple", "poids": 10, "cat": "HOR.REGLE.UN_CAMPUS_PAR_JOUR", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s02": {"niveau": "souple", "poids": 20, "cat": "MAT.REGLE.JOURS_DIFFERENTS", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s03": {"niveau": "souple", "poids": 5, "cat": "PED.PROG.CM_AVANT_TD", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s04": {"niveau": "souple", "poids": 5, "cat": "HOR.REGLE.TROUS", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s05": {"niveau": "souple", "poids": 3, "cat": "PRF.ENS.CRENEAUX_EVITER", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s06": {"niveau": "souple", "poids": 1, "cat": "PRF.ENS.CRENEAUX_PREFERES", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s07": {"niveau": "souple", "poids": 5, "cat": "SAL.REGLE.DISTANCIEL_SANS_SALLE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s08": {"niveau": "souple", "poids": 1, "parametres": {"marge_places": 10}, "cat": "SAL.REGLE.TAILLE_ADAPTEE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s09": {"niveau": "souple", "poids": 2, "parametres": {"pause_max_minutes": 30}, "cat": "HOR.REGLE.CHANGEMENT_SALLE", "source": "hypothese", "ref": "contrat § 3.2-3.3 : comportement actuel ; hypothèse provisoire (MODELE_FICHES § 6)"},
+  "s10": {"niveau": "coupe", "source": "hypothese", "ref": "sans marge, s10 = 0 (contrat § 3.6)"},
+  "m01": {"niveau": "coupe", "source": "hypothese", "ref": "sans calendrier (contrat § 3.7)"}
+ }
+}

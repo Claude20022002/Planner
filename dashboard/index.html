@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banc d’essai du solveur · Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Données embarquées (file://) : générées par outils/empaqueter.mjs -->
+  <!-- resume.js commité (<50 Ko). Pour 10k runs : node dashboard/outils/empaqueter.mjs --fictif puis pointer ici vers data/summary.js -->
+  <script src="data/resume.js"></script>
+</head>
+<body>
+  <div id="bandeau-fictif" class="bandeau-fictif" hidden role="status"></div>
+
+  <header class="entete">
+    <div>
+      <h1 id="titre-page">Banc d’essai du solveur</h1>
+      <p class="sous-titre" id="sous-titre">Résultats MOT-14 · lecture hors ligne</p>
+    </div>
+    <div class="entete-actions">
+      <button type="button" class="btn" id="btn-theme" aria-pressed="false">Sombre</button>
+      <button type="button" class="btn" id="btn-lang">EN</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="colonne-gauche">
+      <div id="score"></div>
+      <section class="filtres" aria-labelledby="titre-filtres">
+        <h2 id="titre-filtres">Filtres</h2>
+        <form id="form-filtres">
+          <label><span data-i18n="scenario">Scénario</span>
+            <select name="scenario" id="f-scenario"><option value="">Tous</option></select>
+          </label>
+          <label><span data-i18n="tension">Tension</span>
+            <select name="tension" id="f-tension"><option value="">Tous</option></select>
+          </label>
+          <label><span data-i18n="solveur">Solveur</span>
+            <select name="solver" id="f-solver"><option value="">Tous</option></select>
+          </label>
+          <label><span data-i18n="fils">Fils</span>
+            <select name="threads" id="f-threads"><option value="">Tous</option></select>
+          </label>
+          <label><span data-i18n="profil">Profil</span>
+            <select name="profile" id="f-profile"><option value="">Tous</option></select>
+          </label>
+        </form>
+      </section>
+      <section class="bloc-meta" aria-labelledby="titre-env">
+        <h2 id="titre-env">Environnement</h2>
+        <dl id="env-dl"></dl>
+      </section>
+    </div>
+
+    <div class="colonne-droite">
+      <section class="vue" aria-labelledby="titre-vue">
+        <div class="onglets" role="tablist" aria-label="Vues">
+          <button type="button" class="onglet" role="tab" id="tab-temps" aria-selected="true" data-vue="temps">Temps vs taille</button>
+          <button type="button" class="onglet" role="tab" id="tab-anytime" aria-selected="false" data-vue="anytime">Qualité vs temps</button>
+          <button type="button" class="onglet" role="tab" id="tab-gap" aria-selected="false" data-vue="gap">Évolution du gap</button>
+          <button type="button" class="onglet" role="tab" id="tab-memoire" aria-selected="false" data-vue="memoire">Mémoire</button>
+          <button type="button" class="onglet" role="tab" id="tab-comparaison" aria-selected="false" data-vue="comparaison">Comparaison</button>
+          <button type="button" class="onglet" role="tab" id="tab-reussite" aria-selected="false" data-vue="reussite">Taux de réussite</button>
+        </div>
+        <h2 id="titre-vue">Temps vs taille</h2>
+        <div id="graphique" class="graphique" role="img" aria-labelledby="titre-vue"></div>
+        <div id="tableau-secours"></div>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="titre-hyp">
+        <h2 id="titre-hyp">Hypothèses</h2>
+        <ul id="liste-hypotheses"></ul>
+      </section>
+
+      <section class="bloc-meta" aria-labelledby="titre-def">
+        <h2 id="titre-def">Définitions</h2>
+        <dl id="liste-definitions"></dl>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

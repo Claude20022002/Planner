@@ -1,0 +1,198 @@
+// Applique et annule un placement en mettant à jour les seuls compteurs touchés.
+import java.util.Arrays;
+
+final class Etat {
+    final Donnees d;
+    final int[] creneau, salle, position, occupation;
+    final Journee[] journees;
+    final DeltaDeclare declare;
+    final long[] score = new long[Score.NOMBRE];
+    private final int[] enseignements;
+    private final int largeur;
+    private long[] poidsGuide;
+
+    Etat(Donnees donnees) {
+        d = donnees;
+        int n = d.lecons.length;
+        creneau = new int[n];
+        salle = new int[n];
+        position = new int[n];
+        Arrays.fill(creneau, -1);
+        Arrays.fill(salle, -1);
+        Arrays.fill(position, -1);
+        score[Score.ABSENTE] = n;
+        for (Donnees.Lecon l : d.lecons) if (l.fixe) score[Score.REFERENCE]++;
+        largeur = d.grille.positions.length;
+        occupation = new int[(d.ressources + d.salles.length) * largeur];
+        journees = new Journee[d.ressources * 6];
+        enseignements = new int[d.enseignements * 6];
+        declare = new DeltaDeclare(this);
+    }
+
+    void poser(int l, int c, int s) {
+        if (creneau[l] >= 0) throw new IllegalStateException("Leçon déjà placée.");
+        creneau[l] = c;
+        salle[l] = s;
+        position[l] = 2 * c + d.lecons[l].longueur;
+        if (poidsGuide != null) poidsGuide[l] = prixUnitaire(l, c, s);
+        modifier(l, 1);
+    }
+
+    void retirer(int l) {
+        if (creneau[l] < 0) throw new IllegalStateException("Leçon déjà retirée.");
+        modifier(l, -1);
+        if (poidsGuide != null) poidsGuide[l] = 0;
+        creneau[l] = salle[l] = position[l] = -1;
+    }
+
+    Journee journee(int u, int jour) {
+        return journees[6 * u + jour];
+    }
+
+    private void modifier(int l, int sens) {
+        Donnees.Lecon lecon = d.lecons[l];
+        int p = position[l], c = creneau[l], s = salle[l];
+        Grille.Position h = d.grille.positions[p];
+        score[Score.ABSENTE] -= sens;
+        if (lecon.fixe && c == lecon.fixeC && s == lecon.fixeS) score[Score.REFERENCE] -= sens;
+        modifierUnitaire(lecon, c, s, sens);
+        if (s >= 0) modifierOccupation(d.ressources + s, p, Score.SALLE, sens);
+        int index = lecon.enseignement * 6 + h.jour();
+        int nombre = enseignements[index];
+        enseignements[index] += sens;
+        score[Score.JOUR] += sens > 0 ? nombre : -enseignements[index];
+        for (int autre : lecon.ordreCm) {
+            int q = position[autre];
+            if (q < 0) continue;
+            int ordre = d.grille.temps[p] - d.grille.temps[q];
+            if (lecon.cm ? ordre > 0 : ordre < 0) score[Score.CM] += sens;
+        }
+        int campus = s < 0 ? -1 : d.salles[s].campus();
+        for (int u : lecon.ressources) modifierRessource(l, p, u, campus, sens);
+        if (d.declarations.paquets.length > 0 || d.declarations.plages.length > 0) declare.modifier(l, sens);
+    }
+
+    private void modifierUnitaire(Donnees.Lecon l, int c, int s, int sens) {
+        Grille.Creneau h = d.grille.creneaux[c];
+        if (l.regime >= 0 && l.regime != h.regime()) score[Score.REGIME] += sens;
+        if (l.longueur == 1 && h.suivant() < 0) score[Score.DOUBLE] += sens;
+        score[Score.INDISPONIBLE] += (long)sens * l.voeux[0][c];
+        score[Score.EVITER] += (long)sens * l.voeux[1][c];
+        score[Score.PREFERE] += (long)sens * l.voeux[2][c];
+        if (s < 0) {
+            if (!l.distance) score[Score.PRESENTIEL] += sens;
+            return;
+        }
+        int ecart = d.salles[s].capacite() - l.effectif;
+        if (ecart < 0) {
+            int manque = l.effectif - d.salles[s].limite();
+            if (manque > 0) score[Score.CAPACITE] += (long)sens * (1 + manque / 10);
+            score[Score.SURPLUS] += sens * d.salles[s].surplus(l.effectif);
+        }
+        score[Score.TYPE] += sens * (l.defautsSalle[s] & 1);
+        score[Score.EQUIPEMENT] += sens * (l.defautsSalle[s] >>> 1);
+        if (l.distance) score[Score.DISTANCE] += sens;
+        score[Score.TAILLE] += (long)sens * Math.max(0, (ecart - 1) / 10);
+    }
+
+    void activerGuidage() {
+        poidsGuide = new long[d.lecons.length];
+        for (int l = 0; l < poidsGuide.length; l++) {
+            if (creneau[l] >= 0) poidsGuide[l] = prixUnitaire(l, creneau[l], salle[l]);
+        }
+    }
+
+    long prixHoraire(int l, int c) {
+        Donnees.Lecon lecon = d.lecons[l];
+        return (long)lecon.voeux[1][c] * d.poids[4] - (long)lecon.voeux[2][c] * d.poids[5];
+    }
+
+    private long prixUnitaire(int l, int c, int s) {
+        long prix = prixHoraire(l, c) + (long)d.lecons[l].meilleurSouhait * d.poids[5];
+        if (s < 0) return prix;
+        if (d.lecons[l].distance) prix += d.poids[6];
+        Donnees.Salle piece = d.salles[s];
+        return prix + piece.surplus(d.lecons[l].effectif)
+                + Math.max(0, (piece.capacite() - d.lecons[l].effectif - 1) / 10) * (long)d.poids[7];
+    }
+
+    long poidsGuide(int l) {
+        Grille.Position h = d.grille.positions[position[l]];
+        return poidsGuide[l] + (seances(l, h.jour()) - 1L) * d.poids[1];
+    }
+
+    int seances(int l, int jour) {
+        return enseignements[6 * d.lecons[l].enseignement + jour];
+    }
+
+    int collisions(int u, int p) {
+        int base = u * largeur;
+        int total = 0;
+        for (int q : d.grille.chevauchements[p]) total += occupation[base + q];
+        return total;
+    }
+
+    private void modifierOccupation(int u, int p, int code, int sens) {
+        int i = u * largeur + p;
+        if (sens < 0) occupation[i]--;
+        score[code] += (long)sens * collisions(u, p);
+        if (sens > 0) occupation[i]++;
+    }
+
+    private void modifierRessource(int l, int p, int u, int campus, int sens) {
+        boolean groupe = u < d.groupes;
+        modifierOccupation(u, p, groupe ? Score.GROUPE : Score.ENSEIGNANT, sens);
+        Grille.Position h = d.grille.positions[p];
+        int index = u * 6 + h.jour();
+        Journee j = journees[index];
+        if (j == null) journees[index] = j = new Journee(d, groupe);
+        int limite = groupe ? d.limiteGroupe : d.limiteEnseignant;
+        int ancien = Score.plafond(j.minutes, limite);
+        j.minutes += h.duree() * sens;
+        score[Score.MINUTES] += Score.plafond(j.minutes, limite) - ancien;
+        if (groupe) j.changerGroupe(d.grille, p, campus, sens, score);
+        if (campus >= 0 && j.agenda != null) modifierAgenda(j.agenda, l, p, groupe, sens);
+    }
+
+    private void modifierAgenda(Agenda agenda, int l, int p, boolean groupe, int sens) {
+        int n = d.lecons.length;
+        int cle = d.grille.ordre[p] * n + l;
+        int index = agenda.chercher(cle);
+        if (sens > 0) index = -index - 1;
+        int gauche = agenda.avant(index), droite = agenda.apres(index + (sens < 0 ? 1 : 0));
+        modifierLien(gauche, droite, groupe, -sens);
+        modifierLien(gauche, cle, groupe, sens);
+        modifierLien(cle, droite, groupe, sens);
+        if (sens > 0) agenda.ajouter(cle, index);
+        else agenda.retirer(index);
+    }
+
+    private void modifierLien(int gauche, int droite, boolean groupe, int sens) {
+        if (gauche < 0 || droite < 0) return;
+        int n = d.lecons.length;
+        int a = gauche % n, b = droite % n;
+        int pause = d.grille.positions[position[b]].debut() - d.grille.positions[position[a]].fin();
+        if (pause < 0) return;
+        int s = salle[a], t = salle[b];
+        if (pause < d.trajets[d.salles[s].campus()][d.salles[t].campus()]) score[Score.TRAJET] += sens;
+        if (groupe && pause <= 30 && s != t && d.lecons[a].typeSalle < 0 && d.lecons[b].typeSalle < 0) {
+            score[Score.CHANGEMENT] += sens;
+        }
+    }
+
+    long dur() {
+        return Score.dur(score);
+    }
+
+    long durConstruction() {
+        return dur() + declare.correctionConstruction;
+    }
+
+    long moyen() {
+        return Score.moyen(score);
+    }
+
+    long cout() {
+        return Score.cout(d, score);
+    }
+}
