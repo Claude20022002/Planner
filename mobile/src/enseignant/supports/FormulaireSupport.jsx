@@ -1,39 +1,65 @@
-// Rôle : formulaire de dépôt d'un support (MOB-23, lot 1 ; textes du § 12 : MOB-16, lot 3) : lien ou fichier, section, publier ou brouillon, envoi.
+// Rôle : ajouter un lien à une section et permettre le masquage sur un ancien serveur.
+import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { publierSupport } from '../../classes/api';
+import { cleRefusDepot, deposerLien, reponsePerdue } from '../../classes/depot';
 import ChampTexte from '../../formulaire/ChampTexte';
 import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
-import Appui from '../../ui/Appui';
+import ActionSupport from './ActionSupport';
+import DestinationSupport from './DestinationSupport';
+import { cleRecu } from './recu';
 
-/**
- * Sans état : PartieSupportsEnseignant garde la saisie et la copie du fichier, pour qu'elles restent après un refus.
- * `mode` : 'lien' ou 'fichier'.
- */
-export default function FormulaireSupport({ mode, fichier, lien, onLien, sections, section, onSection, publier, onPublier, onEnvoyer }) {
+export default function FormulaireSupport({ idCours, idGroupe, sections, relire, fermer, confirmer }) {
   const { t } = useTranslation();
+  const [titre, setTitre] = useState('');
+  const [url, setUrl] = useState('');
+  const [section, setSection] = useState(sections[0]?.id_section ?? null);
+  const [refus, setRefus] = useState('');
+  const [aMasquer, setAMasquer] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+  const verrou = useRef(false);
+
+  const nomSection = sections.find((item) => item.id_section === section)?.titre ?? t('app.classes.sectionGenerale');
+
+  const enregistrer = async (publier) => {
+    if (verrou.current) return;
+    verrou.current = true;
+    setEnvoi(true);
+    try {
+      if (aMasquer) await publierSupport(aMasquer, false);
+      else await deposerLien({ idSection: section, idCours, idGroupe, titre, url, publier });
+      confirmer(t(cleRecu(publier), { section: nomSection }));
+    } catch (erreur) {
+      if (erreur?.name === 'BrouillonNonMasque' || aMasquer) {
+        setAMasquer(erreur.id_support ?? aMasquer);
+        setRefus(t('app.classes.masqueEchoue'));
+        relire?.();
+      } else if (reponsePerdue(erreur)) {
+        setRefus(t('app.classes.lienIncertain'));
+        relire?.();
+      } else {
+        setRefus(t(cleRefusDepot(erreur, 'lien')));
+      }
+    } finally {
+      verrou.current = false;
+      setEnvoi(false);
+    }
+  };
+
   return (
     <View className="gap-3 px-4">
-      {mode === 'lien' ? (
+      {!aMasquer ? (
         <>
-          <ChampTexte libelle={t('app.classes.titreLien')} value={lien.titre} onChangeText={(titre) => onLien({ ...lien, titre })} />
-          <ChampTexte libelle={t('app.classes.adresseLien')} value={lien.url} onChangeText={(url) => onLien({ ...lien, url })} autoCapitalize="none" />
+          <ChampTexte libelle={t('app.classes.titreLien')} value={titre} onChangeText={setTitre} editable={!envoi} />
+          <ChampTexte libelle={t('app.classes.adresseLien')} value={url} onChangeText={setUrl} editable={!envoi} autoCapitalize="none" />
+          <DestinationSupport section={section} sections={sections} onChoisir={envoi ? undefined : (item) => setSection(item.id_section)} />
         </>
-      ) : (
-        <Text className="font-texte text-base text-lettre">{fichier?.nom}</Text>
-      )}
-      <Text className="font-texte text-sm text-lettre-attenuee">{t('app.classes.section')}</Text>
-      {sections.map((s) => (
-        <Appui key={s.id_section} onPress={() => onSection(s.id_section)} accessibilityRole="button" accessibilityState={{ selected: section === s.id_section }} className={`min-h-12 justify-center rounded-petit px-4 ${section === s.id_section ? 'bg-accent' : 'bg-cellule'}`}>
-          <Text className={section === s.id_section ? 'font-demi text-base text-sur-accent' : 'font-texte text-base text-lettre'}>{s.titre}</Text>
-        </Appui>
-      ))}
-      <Appui onPress={() => onPublier(true)} accessibilityRole="button" accessibilityState={{ selected: publier }} className="min-h-12 justify-center">
-        <Text className="font-texte text-base text-lettre">{publier ? '● ' : ''}{t('app.classes.publier')}</Text>
-      </Appui>
-      <Appui onPress={() => onPublier(false)} accessibilityRole="button" accessibilityState={{ selected: !publier }} className="min-h-12 justify-center">
-        <Text className="font-texte text-base text-lettre">{!publier ? '● ' : ''}{t('app.classes.brouillon')}</Text>
-      </Appui>
-      <BoutonEnvoi titre={t(publier ? 'app.classes.deposer' : 'app.classes.enregistrerBrouillon')} onPress={onEnvoyer} raison={section ? '' : t('app.classes.sectionRequise')} />
+      ) : null}
+      {refus ? <Text accessibilityLiveRegion="polite" className="font-texte text-sm text-lettre">{refus}</Text> : null}
+      <BoutonEnvoi titre={t(aMasquer ? 'app.classes.masquerLien' : 'app.classes.publierLien')} onPress={() => enregistrer(!aMasquer)} envoi={envoi} />
+      {!aMasquer ? <ActionSupport titre={t('app.classes.brouillon')} onPress={() => enregistrer(false)} disabled={envoi} /> : null}
+      <ActionSupport titre={t('app.commun.annuler')} onPress={fermer} disabled={envoi} />
     </View>
   );
 }

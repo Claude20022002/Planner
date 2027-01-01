@@ -83,12 +83,11 @@ const ENVOIS = {
     },
   },
   support: {
-    publier: 'app.classes.deposer',
+    publier: 'app.classes.publierFichiers',
     ouvrir: async () => {
       const rendu = await monter(PartieSupports, { idCours: 3, idGroupe: 10, espace: { sections: [{ id_section: 5, titre: 'Séances', supports: [] }] }, lecture: null, onReessayer: jest.fn() });
-      await toucher(rendu, t('app.classes.ajouter'));
-      await toucher(rendu, t('app.classes.fichier'));
-      await toucher(rendu, 'Séances');
+      await toucher(rendu, t('app.classes.choisirFichiers'));
+      expect(mockDocument).toHaveBeenCalledWith(expect.objectContaining({ multiple: true, copyToCacheDirectory: true }));
       return rendu;
     },
   },
@@ -165,6 +164,7 @@ test.each(Object.keys(ENVOIS))('%s : écran fermé pendant la lecture du fichier
   await act(async () => { lecture.resoudre(new Blob(['octets'])); });
   await act(async () => {});
   expect(la()).toBe(false);
+  if (nom === 'support') expect(envoyes).toEqual([]);
 });
 
 test.each(EN_DEUX_TEMPS)('%s : un échec avec l’écran ouvert garde le fichier, et le second essai part', async (nom) => {

@@ -1,5 +1,6 @@
 // Rôle : choisir un fichier pour un support de classe, ou une pièce d’annonce (MOB-23, lot 1).
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 
 const TYPES = [
   'application/pdf',
@@ -16,10 +17,18 @@ const fichierDe = (asset) => ({
   octets: asset.size || asset.fileSize || 0,
 });
 
-export const choisirFichierSupport = async () => {
-  const choix = await DocumentPicker.getDocumentAsync({ type: TYPES, copyToCacheDirectory: true, multiple: false });
-  if (choix.canceled || !choix.assets?.length) return null;
-  return fichierDe(choix.assets[0]);
+export const choisirFichiersSupports = async () => {
+  const choix = await DocumentPicker.getDocumentAsync({ type: TYPES, copyToCacheDirectory: true, multiple: true, base64: false });
+  if (choix.canceled) return [];
+  return choix.assets.map((asset) => {
+    const fichier = fichierDe(asset);
+    if (fichier.octets) return fichier;
+    try {
+      return { ...fichier, octets: asset.file?.size ?? new File(asset.uri).size };
+    } catch {
+      return fichier;
+    }
+  });
 };
 
 export const choisirPieceAnnonce = async () => {

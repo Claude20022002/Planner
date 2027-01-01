@@ -40,7 +40,7 @@ jest.mock('../src/apercu/octets', () => ({ premiersOctets: async () => new Uint8
 const mockJoindre = jest.fn();
 jest.mock('../src/enseignant/devoirs/api', () => ({ joindreEnonce: (...a) => mockJoindre(...a) }));
 
-const { effacerCopie, useCopieTemporaire, viderSelecteurs } = require('../src/fichiers/copies');
+const { creerGardeLotCopies, effacerCopie, useCopieTemporaire, viderSelecteurs } = require('../src/fichiers/copies');
 const { choisirCopie } = require('../src/devoir/copie');
 const useEnvoiCopie = require('../src/devoir/useEnvoiCopie').default;
 const enonce = require('../src/enseignant/devoirs/useEnvoiEnonce');
@@ -231,4 +231,49 @@ test('photo d’un retour de stage : seule la version réduite reste', async () 
   mockReduire.mockImplementation(async () => { poser(reduite); return { uri: reduite, width: 1600, height: 900 }; });
   expect((await photoStage.choisirPhoto()).uri).toBe(reduite);
   expect([...mockDisque]).toEqual([reduite]);
+});
+
+describe('copies d’un lot de supports', () => {
+  const retenirLecture = () => {
+    let finir;
+    const envoi = new Promise((suite) => { finir = suite; });
+    return { envoi: () => envoi, finir };
+  };
+
+  test('retirer un fichier efface sa copie et fermer protège la lecture en cours', async () => {
+    const arreter = jest.fn();
+    const lot = creerGardeLotCopies(arreter);
+    const lecture = retenirLecture();
+    const c = 'file:///cache/DocumentPicker/c.pdf';
+    poser(A, B, c);
+    [A, B, c].forEach(lot.garder);
+    const envoi = lot.pendant(A, lecture.envoi);
+    lot.retirer(B);
+    expect([la(A), la(B), la(c)]).toEqual([true, false, true]);
+    lot.fermer();
+    expect(arreter).toHaveBeenCalledTimes(1);
+    expect([la(A), la(c)]).toEqual([true, false]);
+    lecture.finir();
+    await envoi;
+    expect(la(A)).toBe(false);
+  });
+
+  test('déconnexion : purge les copies sans interrompre une lecture locale', async () => {
+    const arreter = jest.fn();
+    const lot = creerGardeLotCopies(arreter);
+    const lecture = retenirLecture();
+    poser(A, B);
+    lot.garder(A);
+    lot.garder(B);
+    const envoi = lot.pendant(A, lecture.envoi);
+    const purge = viderSelecteurs();
+    expect(arreter).toHaveBeenCalledTimes(1);
+    expect([la(A), la(B)]).toEqual([true, false]);
+    lecture.finir();
+    await Promise.all([envoi, purge]);
+    expect(la(A)).toBe(false);
+    poser(B);
+    lot.garder(B);
+    expect(la(B)).toBe(false);
+  });
 });
