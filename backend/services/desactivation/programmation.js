@@ -76,7 +76,7 @@ const empechement = async (user, jour) => {
         throw erreur;
     }
     const futures = user.role === "enseignant" ? await seancesFutures(user.id_user, jour) : [];
-    if (futures.length) return { raison: `${accorder(futures.length, "séance à venir", "séances à venir")} à confier à un remplaçant ou à annuler`, details: { seances: futures.length } };
+    if (futures.length) return { raison: `${accorder(futures.length, "séance à venir", "séances à venir")} à confier à un remplaçant ou à reporter`, details: { seances: futures.length } };
     return null;
 };
 

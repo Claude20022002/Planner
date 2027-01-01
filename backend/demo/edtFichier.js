@@ -79,7 +79,7 @@ export const periode = (seances) => {
 };
 
 /**
- * Une alerte par cours reporté ou annulé (deux créneaux du même cours le même jour n'en font qu'une),
+ * Une alerte par cours reporté (deux créneaux du même cours le même jour n'en font qu'une),
  * sur le modèle du courriel de la planification : cours, jour, enseignant, motif.
  */
 export const messageReport = (seances) => {
@@ -90,11 +90,10 @@ export const messageReport = (seances) => {
     }
     return [...vus.values()].map((s) => {
         const [, m, j] = s.date.split("-").map(Number);
-        const annule = s.statut === "annule";
         const quand = `${jourDe(s.date)} ${j} ${MOIS[m - 1]}, ${s.debut.replace(":", " h ")}`;
         return {
-            titre: `${annule ? "Séance annulée" : "Séance reportée"} : ${s.cours}`,
-            message: `La séance du ${quand} avec ${s.enseignant} est ${annule ? "annulée" : "reportée à une date ultérieure"}${s.motif ? ` (${s.motif})` : ""}.`,
+            titre: `Séance reportée : ${s.cours}`,
+            message: `La séance du ${quand} avec ${s.enseignant} est reportée à une date ultérieure${s.motif ? ` (${s.motif})` : ""}.`,
             // Toucher l'alerte ouvre la semaine de la séance (alertes/liens.js de l'application)
             lien: `/emploi-du-temps?date=${s.date}`,
         };

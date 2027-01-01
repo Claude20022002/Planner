@@ -1,7 +1,7 @@
 /**
  * Parcours « désactiver un compte » (plan multi-établissements, lot ME-17) : l'administration crée
  * un compte, le désactive avec un motif, le réactive, programme sa désactivation ; un enseignant qui
- * a des séances à venir ne se désactive qu'après le choix de les annuler (aperçu avant d'appliquer).
+ * a des séances à venir ne se désactive qu'après le choix de les reporter (aperçu avant d'appliquer).
  * Le compte de l'essai est créé ici : les autres parcours partagent la base et gardent leurs comptes.
  */
 const { test, expect } = require("@playwright/test");
@@ -84,7 +84,7 @@ test("désactivation : motif, réactivation, programmation, et séances d'un ens
   await fenetre.getByRole("button", { name: "Programmer la désactivation" }).click();
   await expect(ligne).toContainText("Désactivation le");
 
-  // Un enseignant avec des séances à venir : l'aperçu les montre, le choix d'annuler est obligatoire
+  // Un enseignant avec des séances à venir : l'aperçu les montre, le choix de les reporter est obligatoire
   // Plus de 50 comptes depuis les données du studio (EDT-09 E2) : la liste est paginée par le serveur
   // et sa recherche ne filtre que la page affichée ; on avance de page en page jusqu'à l'enseignante
   const listeUtilisateurs = () => page.waitForResponse((r) => r.url().includes("/api/users?") && r.request().method() === "GET");
@@ -107,9 +107,9 @@ test("désactivation : motif, réactivation, programmation, et séances d'un ens
   await expect(fenetreProf.getByText(/séances? à venir/).first()).toBeVisible();
   const validerProf = fenetreProf.getByRole("button", { name: "Désactiver", exact: true });
   await expect(validerProf).toBeDisabled();
-  await fenetreProf.getByRole("checkbox", { name: /Annuler/ }).check();
+  await fenetreProf.getByRole("checkbox", { name: /Reporter/ }).check();
   await expect(validerProf).toBeEnabled();
-  // On s'arrête là : annuler les séances casserait les parcours suivants
+  // On s'arrête là : reporter les séances casserait les parcours suivants
   await fenetreProf.getByRole("button", { name: "Annuler", exact: true }).click();
   await expect(prof).toContainText("Actif");
 });

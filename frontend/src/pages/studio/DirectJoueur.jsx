@@ -5,7 +5,7 @@ import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/mat
 import { CancelOutlined, CheckCircleOutline, HourglassEmpty } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import QuestionDirect from '../../components/studio/direct/QuestionDirect';
-import { Podium } from '../../components/studio/direct/Classement';
+import Podium from '../../components/studio/direct/Podium';
 import { correctionDe, useRelecture, useRestant } from '../../components/studio/direct/outilsDirect';
 import { directAPI } from '../../services/studioApi';
 import { ordreDeDepart } from '../../../../shared/quiz/studio/direct.js';

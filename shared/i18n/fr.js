@@ -8,8 +8,9 @@ const partage = {
     confirme: 'Confirmée',
     reporte: 'Reportée',
     // Report accepté sans date (R-1) : la séance reste à sa date d'origine, signalée
-    a_reprogrammer: 'Reportée · date à venir',
-    annule: 'Annulée',
+    a_reprogrammer: 'Reportée',
+    // Un cours se reporte, il ne s'annule pas (chef, 26 déc.) : la valeur en base reste « annule »
+    annule: 'Reportée',
     realise: 'Réalisée',
     live: 'En cours',
     next: 'Prochaine',
@@ -36,6 +37,8 @@ const partage = {
     noSessionsBody: "Votre emploi du temps ne contient pas de séance dans les prochains jours. Les changements apparaîtront ici dès qu'ils seront publiés.",
     changed: 'Modifiée',
     previously: 'Avant : {{value}}',
+    // Fiche d'une séance qui n'a pas lieu à sa date
+    postponedNote: 'Cette séance est reportée. Sa nouvelle date vous sera communiquée.',
     // Séance en cours : son heure de fin, plus claire qu'un « dans 2 heures » qui se lisait « commence dans »
     endsAt: 'Fin à {{heure}}',
     weekTitle: 'Semaine du {{date}}',

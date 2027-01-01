@@ -3,7 +3,7 @@ import { Box, Skeleton, useMediaQuery } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { useTranslation } from 'react-i18next';
 import { ds, lineColor } from '../tokens';
-import { formatDayLabel, phaseDeLaLigne, toLocalISODate } from '../../utils/session';
+import { formatDayLabel, nAPasLieu, phaseDeLaLigne, toLocalISODate } from '../../utils/session';
 import { localeEcran } from '../../utils/dates';
 import FlapTiles from './FlapTiles';
 import FlapText from './FlapText';
@@ -21,8 +21,6 @@ const LAMP_COLORS = {
   live: ds.board.live,
   next: ds.board.live,
   reporte: ds.board.delayed,
-  a_reprogrammer: ds.board.delayed,
-  annule: ds.board.cancelled,
 };
 
 function Clock({ language }) {
@@ -138,8 +136,6 @@ export default function DepartureBoard({
                   wordBreak: 'normal',
                   hyphens: 'auto',
                   color: dimmed ? palette.dim : palette.text,
-                  textDecoration: s.status === 'annule' ? 'line-through' : 'none',
-                  textDecorationColor: ds.board.cancelled,
                 }}
               >
                 {s.course}
@@ -369,8 +365,9 @@ export default function DepartureBoard({
                   )}
                   {group.items.map((s) => {
                     const isSpot = spotlight?.session?.id === s.id;
-                    const lamp = LAMP_COLORS[phaseDeLaLigne(s, spotlight, maintenant) ?? s.status];
-                    const dimmed = s.status === 'annule';
+                    // Pas lieu à sa date : ligne et lampe grises, ni rouge ni barrée (chef, 26 déc.)
+                    const dimmed = nAPasLieu(s);
+                    const lamp = dimmed ? palette.dim : LAMP_COLORS[phaseDeLaLigne(s, spotlight, maintenant) ?? s.status];
                     return (
                       <Fragment key={s.id}>
                         <Box

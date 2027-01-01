@@ -64,9 +64,10 @@ const changementsDetailles = (avant, apres) => {
     const changements = [];
     for (const l of apres) {
         const ancien = parId.get(l.id);
-        // Une annulation se dit une fois ; une séance annulée jamais publiée ne se dit pas
+        // Une séance annulée se dit « Reporté » (chef, 26 déc.), une fois ; jamais publiée, elle ne se dit pas. Pas de « date à venir » :
+        // après une régénération, la nouvelle date est dans le même message, à la ligne « Ajout »
         if (annulee(l)) {
-            if (ancien && !annulee(ancien)) changements.push(changement(l, `Annulé : ${quand(l)} · ${nomSeance(l)}`, ancien));
+            if (ancien && !annulee(ancien)) changements.push(changement(l, `Reporté : ${quand(l)} · ${nomSeance(l)}`, ancien));
             continue;
         }
         // De même pour un report sans date : dit une fois, et pas s'il n'a jamais été publié
@@ -88,7 +89,7 @@ const changementsDetailles = (avant, apres) => {
         }
         if (details.length) changements.push(changement(l, `Modifié : ${nomSeance(l)} (${details.join(" ; ")})`, ancien));
     }
-    for (const l of avant.filter((x) => !restants.has(x.id) && !horsCours(x))) changements.push(changement(l, `Annulé ou retiré : ${quand(l)} · ${nomSeance(l)}`, l));
+    for (const l of avant.filter((x) => !restants.has(x.id) && !horsCours(x))) changements.push(changement(l, `Retiré : ${quand(l)} · ${nomSeance(l)}`, l));
     return changements.sort((x, y) => x.date.localeCompare(y.date));
 };
 
