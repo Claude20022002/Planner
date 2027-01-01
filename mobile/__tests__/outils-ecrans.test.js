@@ -31,9 +31,26 @@ jest.mock('../src/verre/Feuille', () => {
 });
 jest.mock('../src/verre/Defilement', () => ({ children }) => children);
 jest.mock('../src/direct/ecranAllume', () => jest.fn());
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (f, ...args) => f(...args) }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
-  return { __esModule: true, default: { View }, FadeIn: { duration: () => undefined }, useReducedMotion: () => true };
+  const { useState } = require('react');
+  const partagee = (depart) => {
+    let valeur = depart;
+    return { get: () => valeur, set: (suivante) => { valeur = suivante; } };
+  };
+  return {
+    __esModule: true,
+    default: { View, createAnimatedComponent: (c) => c },
+    FadeIn: { duration: () => undefined },
+    useReducedMotion: () => true,
+    useSharedValue: (depart) => useState(() => partagee(depart))[0],
+    useAnimatedStyle: (style) => style(),
+    useAnimatedReaction: () => {},
+    withTiming: (vers) => vers,
+    cancelAnimation: () => {},
+    Easing: { bezier: () => 0 },
+  };
 });
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };

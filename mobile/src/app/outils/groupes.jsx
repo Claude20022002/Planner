@@ -1,17 +1,23 @@
-// Rôle : répartir une classe en groupes (MOB-30) : par nombre ou par taille, déplacer quelqu'un, partager la liste.
-import { useState } from 'react';
-import { Share, Text, View } from 'react-native';
+// Rôle : répartir une classe en groupes (MOB-30) : par nombre ou par taille, déplacer quelqu'un, envoyer la liste aux étudiants, la partager.
+import { useRef, useState } from 'react';
+import { Alert, Share, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ecrireAnnonceClasse } from '../../classes/annonces';
 import BoutonOutil from '../../enseignant/outils/BoutonOutil';
 import ChoixClasse from '../../enseignant/outils/ChoixClasse';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
+import { TITRE_MAX, dejaEnvoyee, empreinteGroupes, reponsePerdue, tropLong } from '../../enseignant/outils/envoiGroupes';
 import { deplacer, nomComplet, nombreDeGroupes, repartir, texteGroupes } from '../../enseignant/outils/groupes';
+import { garderListe, lireOutils } from '../../enseignant/outils/memoire';
 import { textesOutils } from '../../enseignant/outils/textes';
+import { textesTirage } from '../../enseignant/outils/textesTirage';
 import useClasseOutils from '../../enseignant/outils/useClasseOutils';
 import FeuilleChoix from '../../etudes/FeuilleChoix';
 import ChampPas from '../../formulaire/ChampPas';
 import Choix from '../../formulaire/Choix';
 import Appui from '../../ui/Appui';
+import EnvoiReussi from '../../ui/EnvoiReussi';
+import ErreurAction from '../../ui/ErreurAction';
 import Groupe from '../../ui/Groupe';
 import PiedAction from '../../ui/PiedAction';
 import confirmer from '../../ui/confirmer';
@@ -21,14 +27,20 @@ const DEPART = { nombre: 4, taille: 4 };
 export default function Groupes() {
   const { i18n } = useTranslation();
   const tx = textesOutils(i18n.language);
+  const jeu = textesTirage(i18n.language);
   const outil = useClasseOutils();
   const [mode, setMode] = useState('nombre');
   const [valeurs, setValeurs] = useState(DEPART);
   const [choisi, setChoisi] = useState(null);
-  const { eleves = [], groupes, garder } = outil;
+  const [envoi, setEnvoi] = useState(false);
+  const [refus, setRefus] = useState('');
+  const occupe = useRef(false);
+  const { eleves = [], groupes, garder, classe } = outil;
   const liste = groupes?.liste ?? [];
   const valeur = Math.min(valeurs[mode], eleves.length);
   const nombre = nombreDeGroupes(eleves.length, mode, valeur);
+  const envoye = dejaEnvoyee(groupes);
+  const perdu = groupes?.envoi?.etat === 'perdu' && groupes.envoi.empreinte === empreinteGroupes(liste);
 
   const former = () => garder({ groupes: { liste: repartir(eleves, nombre), retouche: false } });
   const demander = () => (groupes?.retouche
@@ -36,6 +48,52 @@ export default function Groupes() {
     : former());
   const partager = () => Share.share({ message: texteGroupes(liste, tx.groupe) }).catch(() => {});
   const vers = (rang) => garder({ groupes: { liste: deplacer(liste, choisi.id_user, rang), retouche: true } });
+
+  const poserEnvoi = (cle, session, empreinte, etat) => {
+    if (lireOutils().session !== session) return;
+    const actuel = lireOutils().listes[cle]?.groupes;
+    if (!actuel || empreinteGroupes(actuel.liste) !== empreinte) return;
+    garderListe(cle, { groupes: { ...actuel, envoi: { empreinte, etat } } });
+  };
+
+  const publier = async (cle, idGroupe, session, listeFigee, titre, corps) => {
+    if (occupe.current) return;
+    occupe.current = true;
+    setEnvoi(true);
+    setRefus('');
+    const empreinte = empreinteGroupes(listeFigee);
+    try {
+      await ecrireAnnonceClasse({ idGroupe, titre, corps, envoyerEmail: false });
+      poserEnvoi(cle, session, empreinte, 'ok');
+    } catch (erreur) {
+      if (reponsePerdue(erreur)) poserEnvoi(cle, session, empreinte, 'perdu');
+      else if (lireOutils().session === session) setRefus(jeu.echecEnvoi);
+    }
+    occupe.current = false;
+    setEnvoi(false);
+  };
+
+  const demanderEnvoi = () => {
+    if (!liste.length || envoye || envoi || occupe.current || !classe) return;
+    const titre = jeu.titreAnnonce;
+    const corps = texteGroupes(liste, tx.groupe);
+    if (titre.length > TITRE_MAX) {
+      setRefus(jeu.titreTropLong);
+      return;
+    }
+    if (tropLong(titre, corps)) {
+      setRefus(jeu.tropLong);
+      return;
+    }
+    const cle = classe.id;
+    const idGroupe = classe.id_groupe;
+    const session = lireOutils().session;
+    const listeFigee = liste;
+    Alert.alert(jeu.envoyerTitre(classe.nom), jeu.envoyerAide(liste.length), [
+      { text: tx.annuler, style: 'cancel' },
+      { text: jeu.envoyerAction, onPress: () => publier(cle, idGroupe, session, listeFigee, titre, corps) },
+    ], { cancelable: true });
+  };
 
   return (
     <EcranOutil titre={tx.outils.groupes.titre} pied={eleves.length ? <PiedAction libelle={liste.length ? tx.refaire : tx.former(nombre)} onPress={demander} /> : null}>
@@ -58,7 +116,13 @@ export default function Groupes() {
           </View>
         ))}
         {liste.length ? (
-          <BoutonOutil libelle={tx.partager} onPress={partager} />
+          <View className="gap-3 px-4">
+            {envoye ? <EnvoiReussi>{jeu.envoyes}</EnvoiReussi> : null}
+            {perdu ? <ErreurAction>{jeu.perdu}</ErreurAction> : null}
+            {refus ? <ErreurAction>{refus}</ErreurAction> : null}
+            {envoye ? null : <BoutonOutil libelle={jeu.envoyer} onPress={demanderEnvoi} />}
+            <BoutonOutil libelle={tx.partager} onPress={partager} />
+          </View>
         ) : null}
       </ChoixClasse>
       <FeuilleChoix

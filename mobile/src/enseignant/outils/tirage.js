@@ -22,3 +22,19 @@ export const tirer = (eleves, tour, hasard = Math.random) => {
 export const basculerAbsent = (tour, id) => (tour.absents.includes(id)
   ? { ...tour, absents: tour.absents.filter((a) => a !== id) }
   : { passes: tour.passes.filter((p) => p !== id), absents: [...tour.absents, id], courant: tour.courant === id ? null : tour.courant });
+
+/** Une classe d'une seule personne, ou un seul présent : le nom s'affiche sans défiler */
+export const doitDefiler = (noms) => (noms?.length ?? 0) > 1;
+
+/**
+ * Bande des noms qui défilent : les présents, plusieurs tours, et le nom tiré en dernier.
+ * L'animation ne fait que révéler ce que `tirer` a déjà choisi.
+ */
+export const bandeDesNoms = (noms, nomTire, tours = 8) => {
+  if (!noms?.length || !nomTire) return [];
+  const bande = [];
+  const total = Math.max(noms.length * tours, 12);
+  for (let i = 0; i < total - 1; i += 1) bande.push(noms[i % noms.length]);
+  bande.push(nomTire);
+  return bande;
+};

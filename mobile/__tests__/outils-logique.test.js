@@ -1,7 +1,8 @@
 // Rôle : logique des outils du prof (MOB-30) : tirage sans répétition, groupes équilibrés, minuteur juste après une veille, mémoire vidée à la déconnexion.
 import { bornerDuree, ecrireReste, etatDe, lancer, pret, resteA, suspendre } from '../src/enseignant/outils/minuteur';
 import { deplacer, nombreDeGroupes, repartir, texteGroupes } from '../src/enseignant/outils/groupes';
-import { TOUR_VIDE, basculerAbsent, restants, tirer } from '../src/enseignant/outils/tirage';
+import { TOUR_VIDE, bandeDesNoms, basculerAbsent, doitDefiler, restants, tirer } from '../src/enseignant/outils/tirage';
+import { CORPS_MAX, TITRE_MAX, dejaEnvoyee, empreinteGroupes, tropLong } from '../src/enseignant/outils/envoiGroupes';
 import { classesDesOutils } from '../src/enseignant/outils/classes';
 import { garder, garderListe, lancerMinuteur, lireOutils, reglerMinuteur, viderOutils } from '../src/enseignant/outils/memoire';
 
@@ -41,6 +42,13 @@ describe('tirage au sort', () => {
     expect(tirer([], TOUR_VIDE).courant).toBeNull();
     expect(tirer(classe(1), basculerAbsent(TOUR_VIDE, 1)).courant).toBeNull();
   });
+  test('le nom montré en dernier est celui qui a été tiré ; un seul présent ne défile pas', () => {
+    expect(doitDefiler(['A'])).toBe(false);
+    expect(doitDefiler(['A', 'B'])).toBe(true);
+    const bande = bandeDesNoms(['A', 'B', 'C'], 'B');
+    expect(bande[bande.length - 1]).toBe('B');
+    expect(bande.length).toBeGreaterThan(3);
+  });
 });
 
 describe('groupes', () => {
@@ -65,6 +73,17 @@ describe('groupes', () => {
   });
   test('la liste partagée porte les noms, sans identifiant', () => {
     expect(texteGroupes([classe(1), []], (n) => `Groupe ${n}`)).toBe('Groupe 1\n- P1 Nom1\n\nGroupe 2');
+  });
+  test('une liste trop longue pour une annonce est refusée avant l’envoi', () => {
+    expect(tropLong('Liste des groupes', 'ok')).toBe(false);
+    expect(tropLong('x'.repeat(TITRE_MAX + 1), 'ok')).toBe(true);
+    expect(tropLong('Liste des groupes', 'x'.repeat(CORPS_MAX + 1))).toBe(true);
+  });
+  test('une liste envoyée ne repart pas ; une retouche change l’empreinte', () => {
+    const liste = [classe(1), classe(1)];
+    const groupes = { liste, envoi: { etat: 'ok', empreinte: empreinteGroupes(liste) } };
+    expect(dejaEnvoyee(groupes)).toBe(true);
+    expect(dejaEnvoyee({ liste: [classe(2)], envoi: groupes.envoi })).toBe(false);
   });
 });
 
