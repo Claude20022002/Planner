@@ -85,7 +85,7 @@ describe("Terminer l'appel après coup (M-1)", () => {
         const annulee = await seanceLe(jourDecale(-1), "annule");
         const refus = await terminer(enseignant, annulee);
         expect(refus.status).toBe(409);
-        expect(refus.body.message).toMatch(/annulée/);
+        expect(refus.body.message).toMatch(/reportée/);
         expect(await AppelSeance.findByPk(annulee.id_affectation)).toBeNull();
     });
 

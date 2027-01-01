@@ -74,7 +74,7 @@ describe("Report à une date ultérieure", () => {
         expect(await titres(prof.id_user)).toContain("Report accepté, date à venir");
         const avis = await Notification.findOne({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } });
         expect(avis.message).toContain("date ultérieure");
-        // Publiée aussitôt : l'étudiant la voit « reportée · date à venir » à sa date d'origine
+        // Publiée aussitôt : l'étudiant la voit « Reportée » à sa date d'origine
         expect(await vueEtudiant("2027-03-01", "2027-03-07", seance.id_affectation)).toMatchObject({ statut: "a_reprogrammer", date_seance: "2027-03-01" });
         // L'EDT du mois la garde, marquée reportée
         expect(await caseDuMois(seance.id_affectation)).toMatchObject({ type: "seance", statut: "a_reprogrammer", heure_debut: "09:00" });
@@ -113,7 +113,7 @@ describe("Report à une date ultérieure", () => {
         expect((await DemandeReport.findByPk(demande.id_demande)).statut_demande).toBe("approuve");
     });
 
-    test("à la publication du mois, un report sans date se dit une fois, sans « Annulé ou retiré »", () => {
+    test("à la publication du mois, un report sans date se dit une fois, sans « Retiré »", () => {
         const ligne = { id: 1, date: "2027-03-01", debut: "09:00", fin: "10:45", cours: "Réseaux", type: "CM", salle: "P-R1", enseignant: "A B", statut: "planifie" };
         const sansDate = { ...ligne, statut: "a_reprogrammer" };
         expect(changementsEntre([ligne], [sansDate])).toEqual([expect.stringMatching(/^Reporté, date à venir : .* · Réseaux \(CM\)$/)]);

@@ -139,13 +139,13 @@ const depuisSeance = (s, { avecGroupe = false } = {}) => {
         uid: `seance-${s.id_affectation}`,
         debut: instantLocal(s.date_seance, s.creneau.heure_debut),
         fin: instantLocal(s.date_seance, s.creneau.heure_fin),
-        titre: `${aReprogrammer ? "Reporté, date à venir : " : annule ? "Annulé : " : s.statut === "reporte" ? "Reporté : " : ""}${nomCours}${type ? ` (${type})` : ""}`,
+        titre: `${aReprogrammer ? "Reporté, date à venir : " : annule || s.statut === "reporte" ? "Reporté : " : ""}${nomCours}${type ? ` (${type})` : ""}`,
         lieu: lieuDe(s),
         description: [
             s.enseignant ? `Enseignant : ${s.enseignant.prenom} ${s.enseignant.nom}` : null,
             avecGroupe && s.groupe ? `Groupe : ${s.groupe.nom_groupe}` : null,
             s.statut === "reporte" ? "Séance reportée : nouvel horaire." : null,
-            aReprogrammer ? "Séance reportée : la nouvelle date vous sera communiquée." : annule ? "Séance annulée." : null,
+            aReprogrammer ? "Séance reportée : la nouvelle date vous sera communiquée." : annule ? "Séance reportée. Sa nouvelle date apparaît dans votre emploi du temps dès qu'elle est fixée." : null,
         ]
             .filter(Boolean)
             .join("\n"),

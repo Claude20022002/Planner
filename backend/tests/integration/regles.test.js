@@ -238,7 +238,9 @@ describe("Forçage par l'administration", () => {
         expect(response.status).toBe(200);
         const ouverts = await Conflit.findAll({ where: { resolu: false }, include: [{ association: "affectations", where: { id_affectation: forcee.id_affectation } }] });
         expect(ouverts).toHaveLength(0);
-        expect(await Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance annulée" } })).toBe(1);
+        const avis = await Notification.findAll({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } });
+        expect(avis).toHaveLength(1);
+        expect(avis[0].message).toBe("« Bases NoSQL » du lundi 1 mars 2027 est reportée : la nouvelle date vous sera communiquée.");
         expect(await HistoriqueAffectation.count({ where: { id_affectation: forcee.id_affectation, action: "annulation" } })).toBe(1);
     });
 
@@ -250,12 +252,15 @@ describe("Forçage par l'administration", () => {
 
 describe("Reports soumis aux règles", () => {
     let seanceReportee;
+    // La séance retirée plus haut a déjà laissé un avis du même titre : chaque test compte l'écart
+    const avisDeReport = () => Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } });
 
     beforeAll(async () => {
         seanceReportee = (await creer({ date_seance: "2027-03-15", id_groupe: ref.promo.id_groupe, id_salle: ref.salles.labo.id_salle })).body.affectation;
     });
 
     test("validé par l'administration : à confirmer, la séance ne bouge pas, seul l'enseignant est prévenu", async () => {
+        const avant = await avisDeReport();
         const demande = await clients.profA.send("post", "/api/demandes-report", { id_affectation: seanceReportee.id_affectation, motif: "Jury externe", nouvelle_date: "2027-03-16" });
         expect(demande.status).toBe(201);
         const response = await clients.admin.send("patch", `/api/demandes-report/${demande.body.id_demande}/traiter`, { action: "approuver" });
@@ -263,10 +268,11 @@ describe("Reports soumis aux règles", () => {
         expect(response.body.demande).toMatchObject({ statut_demande: "a_confirmer", id_creneau_nouveau: ref.creneaux.mar1.id_creneau, id_user_decision: admin.id_user });
         expect((await Affectation.findByPk(seanceReportee.id_affectation)).date_seance).toBe("2027-03-15");
         expect((await Notification.findOne({ where: { id_user: profA.id_user, titre: "Report à confirmer" } })).message).toContain("mardi 16 mars 2027 à 09:00");
-        expect(await Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } })).toBe(0);
+        expect((await avisDeReport()) - avant).toBe(0);
     });
 
     test("confirmé par l'enseignant : la séance passe au créneau de même rang le nouveau jour, l'origine est gardée", async () => {
+        const avant = await avisDeReport();
         const demande = await DemandeReport.findOne({ where: { id_affectation: seanceReportee.id_affectation } });
         const response = await clients.profA.send("patch", `/api/demandes-report/${demande.id_demande}/confirmer`, { action: "accepter" });
         expect([response.status, response.body.demande?.statut_demande]).toEqual([200, "approuve"]);
@@ -280,7 +286,7 @@ describe("Reports soumis aux règles", () => {
         });
         expect(await HistoriqueAffectation.count({ where: { id_affectation: seanceReportee.id_affectation, action: "report" } })).toBe(1);
         // L'étudiant d'un TD de la promotion est prévenu, l'administration aussi
-        expect(await Notification.count({ where: { id_user: etudiant.id_user, titre: "Séance reportée" } })).toBe(1);
+        expect((await avisDeReport()) - avant).toBe(1);
         expect(await Notification.count({ where: { id_user: admin.id_user, titre: "Report confirmé par l'enseignant" } })).toBe(1);
     });
 
