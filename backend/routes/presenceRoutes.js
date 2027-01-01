@@ -5,6 +5,7 @@ import express from "express";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 import { ACCESS_COOKIE } from "../config/authCookies.js";
 import { planification } from "../utils/erreursPlanning.js";
+import { lireMesAbsences } from "../services/absences/lecture.js";
 import { contexteDe } from "../services/journalSecurite.js";
 import {
     codeDeLAppel,
@@ -36,6 +37,7 @@ import { etatPourLAppel, terminerApresCoup } from "../services/presences/apresCo
  *  - PUT  /api/presences/seances/:id/verification/:idUser    { present } : vu dans la salle, ou absent (signalé)
  *  - POST /api/presences/scanner                             { code } : l'étudiant scanne le QR, depuis l'application
  *  - GET  /api/presences/miennes                             mes présences (étudiant)
+ *  - GET  /api/presences/absences?du=&au=                    mes absences, même si le dépôt de justificatifs est éteint (étudiant)
  *  - GET  /api/presences/signalements                        soupçons de fraude récents (administration)
  *  - GET  /api/presences/etudiants/:idUser/telephone         téléphone lié au compte : { lie, lie_le } (administration)
  *  - DELETE /api/presences/etudiants/:idUser/telephone       délier (nouveau téléphone) : { delie } (administration)
@@ -66,6 +68,11 @@ router.post("/scanner", planification(async (req, res) => {
 
 router.get("/miennes", planification(async (req, res) => {
     res.json({ data: await mesPresences(req.user) });
+}));
+
+router.get("/absences", planification(async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.json(await lireMesAbsences(req.user, req.query));
 }));
 
 router.post("/seances/:id/ouvrir", planification(async (req, res) => {

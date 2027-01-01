@@ -1,4 +1,4 @@
-// Rôle : absences de l'étudiant, lues sur le serveur, et dépôt d'un justificatif.
+// Rôle : absences de l'étudiant, lues sur le serveur ; dépôt d'un justificatif seulement si l'école l'a ouvert.
 import { useCallback, useRef, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -13,12 +13,13 @@ import Diagrammes from '../../etudes/Diagrammes';
 import { diagrammesDepuisResume } from '../../etudes/diagrammesAbsences';
 import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
 import ListeMois from '../../etudes/ListeMois';
+import MesDepots from '../../etudes/MesDepots';
 import SyntheseAbsences from '../../etudes/SyntheseAbsences';
 import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
 import { bornesAbsence, suivreChoix } from '../../etudes/periodesFiltre';
 import { estHorsLigne } from '../../etudes/resultatsApi';
 import { remplir, textesEtudes } from '../../etudes/textes';
-import { mesAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
+import { lireAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
 import {
   SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
 } from '../../justificatifs/regles';
@@ -26,8 +27,6 @@ import { useTheme } from '../../theme';
 import Appui from '../../ui/Appui';
 import BoutonEntete from '../../ui/BoutonEntete';
 import EnvoiReussi from '../../ui/EnvoiReussi';
-import Groupe from '../../ui/Groupe';
-import PastilleStatut from '../../ui/PastilleStatut';
 import { useMessageLaisse } from '../../ui/messageLaisse';
 import { couleursRoue } from '../../ui/rafraichir';
 import { SqueletteListe } from '../../ui/Squelette';
@@ -53,6 +52,7 @@ export default function EcranAbsences() {
   const serie = useRef(suivreChoix());
   const [resume, setResume] = useState(null);
   const [bornes, setBornes] = useState(null);
+  const [depotOuvert, setDepotOuvert] = useState(false);
   const [depots, setDepots] = useState([]);
   const [selection, setSelection] = useState([]);
   const [etat, setEtat] = useState(DEPART);
@@ -72,14 +72,13 @@ export default function EcranAbsences() {
       horsLigne: false,
     }));
     try {
-      const [liste, mes] = await Promise.all([
-        mesAbsences(demande ? { du: demande.du, au: demande.au } : undefined),
-        mesDepots(),
-      ]);
+      const lu = await lireAbsences(demande ? { du: demande.du, au: demande.au } : undefined);
+      const mes = lu.depotOuvert ? await mesDepots() : [];
       if (!serie.current.garde(ticket)) return;
-      const forme = mettreEnForme(liste);
+      const forme = mettreEnForme(lu.absences);
       deja.current = true;
       setResume(forme);
+      setDepotOuvert(lu.depotOuvert);
       setDepots(mes);
       setSelection((ids) => ids.filter((id) => forme.absences.some((absence) => absence.id === id && absence.peut_deposer)));
       setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: false, rafraichit: false });
@@ -202,9 +201,11 @@ export default function EcranAbsences() {
               <>
                 {vide ? <Message>{bornes ? absTx.videPeriode : tx.vide}</Message> : null}
                 {resume.absences.length ? <SyntheseAbsences absences={resume.absences} tx={absTx} langue={i18n.language} /> : null}
-                <Diagrammes figures={diagrammesDepuisResume(resume)} tx={absTx} langue={i18n.language} couleurs={couleurs} empile={empile} />
                 {resume.absences.some(cochable) ? (
                   <Text className="font-texte text-base text-lettre">{absTx.intro}</Text>
+                ) : null}
+                {!depotOuvert && resume.absences.some((absence) => absence.etat !== 'justifiee') ? (
+                  <Text className="font-texte text-base text-lettre">{absTx.versScolarite}</Text>
                 ) : null}
                 <ListeMois
                   absences={resume.absences}
@@ -213,37 +214,10 @@ export default function EcranAbsences() {
                   moisInconnu={absTx.moisInconnu}
                   selection={selection}
                   onPress={basculer}
+                  lecture={!depotOuvert}
                 />
-                <Text className="font-demi text-base text-lettre">{tx.mesDepots}</Text>
-                {depots.length === 0 ? <Message>{tx.aucunDepot}</Message> : (
-                  <Groupe classe="">
-                    {depots.map((depot) => {
-                      const motif = depot.motif_refus ? String(depot.motif_refus) : '';
-                      const date = dateCourte(depot.depose_le, i18n.language);
-                      const nombre = t('app.justificatifs.absencesCouvertes', { count: depot.seances.length });
-                      const resumeDepot = [date && t('app.justificatifs.depose', { date }), nombre].filter(Boolean).join(', ');
-                      return (
-                        <View key={depot.id} className="gap-2 px-4 py-3">
-                          <Text className="font-texte text-base text-lettre">{resumeDepot}</Text>
-                          <PastilleStatut>{depot.statut === 'en_attente' ? tx.enAttente : tx.traite}</PastilleStatut>
-                          {motif ? <Text className="font-texte text-sm text-lettre">{motif}</Text> : null}
-                          {depot.statut === 'en_attente' ? (
-                            <Appui
-                              onPress={() => demanderRetrait(depot)}
-                              disabled={retrait === depot.id}
-                              accessibilityRole="button"
-                              accessibilityLabel={tx.retirer}
-                              exterieur="self-start"
-                              className="min-h-[44px] justify-center rounded-petit border border-bord px-4"
-                            >
-                              <Text className="font-demi text-base text-lettre">{tx.retirer}</Text>
-                            </Appui>
-                          ) : null}
-                        </View>
-                      );
-                    })}
-                  </Groupe>
-                )}
+                <Diagrammes figures={diagrammesDepuisResume(resume)} tx={absTx} langue={i18n.language} couleurs={couleurs} empile={empile} />
+                {depotOuvert ? <MesDepots depots={depots} tx={tx} retrait={retrait} onRetirer={demanderRetrait} /> : null}
               </>
             ) : null}
           </>

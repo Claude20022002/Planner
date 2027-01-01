@@ -79,9 +79,9 @@ test('le type affiché est CM, TD, TP ou Projet', () => {
 test('la ligne dit le début et la fin, le type en petit, et l’heure parlée', () => {
   const rendu = monterLigne(ligne({ heure_debut: '08:00', heure_fin: '09:45', type_seance: 'TD' }));
   const lue = plageLue('08:00', '09:45', 'fr');
-  expect(plageVisible('08:00:00', '09:45:00')).toBe('08:00 – 09:45');
+  expect(parler(plageVisible('08:00:00', '09:45:00', 'fr'))).toBe('8 h à 9 h 45');
   expect(parler(lue)).toBe('de 8 h à 9 h 45');
-  expect(chaines(rendu).join(' ')).toContain('08:00 – 09:45');
+  expect(parler(chaines(rendu).join(' '))).toContain('8 h à 9 h 45');
   expect(chaines(rendu)).toContain(' TD');
   expect(etiquette(rendu)).toContain(lue);
   expect(etiquette(rendu)).toContain('TD');
@@ -90,17 +90,17 @@ test('la ligne dit le début et la fin, le type en petit, et l’heure parlée',
 
 test('une seule heure reste seule, sans tiret, et un type inconnu ne s’affiche pas', () => {
   const debut = monterLigne(ligne({ heure_debut: '08:00', heure_fin: '', type_seance: '' }));
-  expect(plageVisible('08:00', '')).toBe('08:00');
-  expect(chaines(debut).join(' ')).toContain('08:00');
-  expect(chaines(debut).join(' ')).not.toContain('–');
+  expect(parler(plageVisible('08:00', '', 'fr'))).toBe('8 h');
+  expect(parler(chaines(debut).join(' '))).toContain('8 h');
+  expect(chaines(debut).join(' ')).not.toContain(' à ');
   expect(parler(etiquette(debut))).toContain('8 h');
   expect(chaines(debut).join(' ')).not.toMatch(/\b(CM|TD|TP|Projet)\b/);
   act(() => debut.unmount());
 
   const fin = monterLigne(ligne({ heure_debut: '', heure_fin: '09:45', type_seance: 'Séminaire' }));
-  expect(plageVisible('', '09:45')).toBe('09:45');
-  expect(chaines(fin).join(' ')).toContain('09:45');
-  expect(chaines(fin).join(' ')).not.toContain('–');
+  expect(parler(plageVisible('', '09:45', 'fr'))).toBe('9 h 45');
+  expect(parler(chaines(fin).join(' '))).toContain('9 h 45');
+  expect(chaines(fin).join(' ')).not.toContain(' à ');
   expect(chaines(fin).join(' ')).not.toContain('Séminaire');
   expect(etiquette(fin)).not.toContain('Séminaire');
   act(() => fin.unmount());

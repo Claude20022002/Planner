@@ -2,8 +2,7 @@
  * Absences de l'étudiant : met en forme la liste du serveur.
  * Le téléphone ne recalcule plus les présences. Il additionne les heures des séances reçues.
  */
-import { localeEcran } from '../../../shared/dates.js';
-import { deA } from '../quand';
+import { deA, heure } from '../quand';
 
 const TYPES_SEANCE = new Set(['CM', 'TD', 'TP', 'Projet']);
 
@@ -24,13 +23,11 @@ const heureChiffre = (valeur) => {
   return `${String(heures).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 };
 
-const TIRET_HEURE = ' \u2013 ';
-
-/** « 08:00 – 09:45 », les chiffres du portail. Une seule heure lisible : elle seule, sans tiret. La forme parlée est `plageLue`. */
-export const plageVisible = (debut, fin) => {
-  const a = heureChiffre(debut);
-  const b = heureChiffre(fin);
-  if (a && b) return a + TIRET_HEURE + b;
+/** « 8 h à 9 h 45 ». Une seule heure lisible : elle seule. La forme parlée est `plageLue`. */
+export const plageVisible = (debut, fin, langue) => {
+  const a = heure(heureChiffre(debut), langue);
+  const b = heure(heureChiffre(fin), langue);
+  if (a && b) return String(langue || '').startsWith('en') ? `${a} to ${b}` : `${a} à ${b}`;
   return a || b;
 };
 
@@ -100,10 +97,15 @@ export const syntheseHeures = (absences) => {
   return { justifiees, nonJustifiees };
 };
 
-/** Nombre d'heures, selon la langue. L'unité est dans le libellé, pas dans le chiffre. */
-export const texteHeures = (minutes, langue) => {
-  const heures = Math.max(0, Number(minutes) || 0) / 60;
-  return heures.toLocaleString(localeEcran(langue), { maximumFractionDigits: 2 });
+/** « 7 h 30 », « 45 min » ; en anglais « 7 h 30 min ». L'espace ne se coupe pas. */
+export const dureeLisible = (minutes, langue) => {
+  const total = Math.max(0, Math.round(Number(minutes) || 0));
+  const heures = Math.floor(total / 60);
+  const reste = total % 60;
+  if (!heures) return `${reste}\u00a0min`;
+  if (!reste) return `${heures}\u00a0h`;
+  const fin = String(langue || '').startsWith('en') ? `${reste}\u00a0min` : String(reste).padStart(2, '0');
+  return `${heures}\u00a0h\u00a0${fin}`;
 };
 
 /** Groupes [clé AAAA-MM, absences], du plus récent au plus ancien. Sans date : clé vide, en dernier. */

@@ -110,6 +110,7 @@
 | MOB-25 | Espace de l’enseignant : page d’une classe, éditeur de quiz, catalogue des jeux ([plan](../../conception/application/mob-25-espace-du-prof.md)) | — | 3 | L | MOB-16 | lots A et B fusionnés (#712) ; lot C en brouillon (#707) |
 | MOB-26 | Mesurer l’usage de l’application, avec l’accord de l’école et de chacun ([plan](../../conception/application/mob-26-donnees-usage.md)) | — | 3 | M | — | plan validé le 28 déc., à faire |
 | MOB-30 | Outils du prof : tirage au sort, groupes, minuteur, à la place de la tuile « Quiz » ([plan](../../conception/application/mob-30-outils.md)) | — | 3 | S | MOB-25 | codé le 31 déc., essai du chef à faire |
+| MOB-31 | L'étudiant voit ses absences, même si le dépôt de justificatifs est éteint ([plan](../../conception/application/mob-31-absences.md)) | — | 3 | S | VSC-03a | codé le 1er janv., relecture et essai du chef à faire |
 
 ## Critères de « terminé »
 

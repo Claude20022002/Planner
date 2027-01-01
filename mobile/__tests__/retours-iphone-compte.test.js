@@ -12,7 +12,6 @@ jest.mock('../src/compte/GroupeAlertes', () => mockVide());
 jest.mock('../src/compte/GroupeSurLeWeb', () => mockVide());
 jest.mock('../src/compte/PhotoProfil', () => mockVide());
 jest.mock('../src/compte/GroupeCarriere', () => ({ __esModule: true, default: () => require('react').createElement('Carriere') }));
-jest.mock('../src/etudes/justificatifsC', () => ({ sonderAbsences: jest.fn(async () => false) }));
 jest.mock('../src/agenda', () => ({ ajouterAuCalendrier: jest.fn() }));
 jest.mock('../src/verre/Feuille', () => require('../aides-test/feuille'));
 jest.mock('../src/api/donnees', () => ({ chargerConventions: jest.fn(async () => []) }));
@@ -34,6 +33,8 @@ test('la carrière reste à l’étudiant ; le prof n’a que sa fiche', async (
   const etudiant = await monter(Compte());
   expect(etudiant.root.findAllByType('Carriere')).toHaveLength(1);
   expect(texteEcrit(etudiant)).not.toContain(textesFiche('fr').compteTitre);
+  // Une seule entrée vers les absences : les applications (MOB-31)
+  expect(texteEcrit(etudiant)).not.toMatch(/absence/i);
 
   mockCompte.utilisateur = { id_user: 8, role: 'enseignant' };
   const prof = await monter(Compte());

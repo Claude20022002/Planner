@@ -1,6 +1,6 @@
 // Rôle : compléments de la version C pour les absences (tuile, diagrammes, hors connexion).
 // La logique du dépôt est celle de main (mobile/src/justificatifs/).
-import { mesAbsences } from '../justificatifs/api';
+import { lireAbsences } from '../justificatifs/api';
 import { SEANCES_MAX, TAILLE_MAX_OCTETS, fonctionFermee } from '../justificatifs/regles';
 import { textesEtudes } from './textes';
 
@@ -103,7 +103,7 @@ export const depotRecu = (absences, ids) => ids.length > 0 && ids.every((id) => 
  */
 export const sonderAbsences = async () => {
   try {
-    await mesAbsences();
+    await lireAbsences();
     return true;
   } catch (erreur) {
     return !fonctionFermee(erreur);
