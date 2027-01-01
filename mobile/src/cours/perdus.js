@@ -9,6 +9,22 @@ const lirePerdus = (idCours, idGroupe) => planner(chemin(idCours, idGroupe));
 export const signaler = (idCours, idGroupe) => planner(chemin(idCours, idGroupe), { method: 'PUT' });
 export const retirer = (idCours, idGroupe) => planner(chemin(idCours, idGroupe), { method: 'DELETE' });
 
+/** Hors du cours, une lecture par minute : une page ouverte avant l'heure voit le cours commencer. */
+export const ATTENTE_COURS_MS = 60000;
+/** Après une lecture manquée, l'essai suivant n'attend pas la fin du signal ou du cours. */
+const REESSAI_MS = 15000;
+
+/** La vue d'avant, vieillie du temps passé : sans réseau, le signal s'éteint et le cours finit quand même à l'heure. */
+const vieillir = (vue, ecoule_s) => {
+  if (!vue?.en_cours) return vue;
+  const reste_s = vue.reste_s - ecoule_s;
+  if (reste_s <= 0) return { en_cours: false };
+  return { ...vue, reste_s, ...(vue.signale_s != null && { signale_s: vue.signale_s > ecoule_s ? vue.signale_s - ecoule_s : null }) };
+};
+
+/** Le serveur ne connaît pas la fonction, ou la classe n'est pas la sienne : redemander ne sert à rien. */
+const refusDefinitif = (erreur) => erreur?.statut >= 400 && erreur.statut < 500 && erreur.statut !== 429;
+
 /**
  * L'état du cours en ce moment, ou null hors du cours. `delai(vue)` : millisecondes avant la prochaine lecture.
  * Rend `{ vue, coupee, recevoir, relire }` ; `coupee` : la dernière lecture a échoué, la vue est celle d'avant.
@@ -22,15 +38,19 @@ export function usePerdus(idCours, idGroupe, delai) {
 
   const recevoir = useCallback((vue) => {
     numero.current += 1;
-    setLu({ cle, vue, coupee: false });
+    setLu({ cle, vue, coupee: false, le: Date.now() });
   }, [cle]);
   const relire = useCallback(() => {
     if (!cle) return;
     numero.current += 1;
     const mien = numero.current;
     lirePerdus(idCours, idGroupe).then(
-      (vue) => mien === numero.current && setLu({ cle, vue, coupee: false }),
-      () => mien === numero.current && setLu((avant) => ({ cle, vue: avant?.cle === cle ? avant.vue : null, coupee: true }))
+      (vue) => mien === numero.current && setLu({ cle, vue, coupee: false, le: Date.now() }),
+      (erreur) => mien === numero.current && setLu((avant) => {
+        const le = Date.now();
+        const vue = avant?.cle === cle ? vieillir(avant.vue, (le - avant.le) / 1000) : null;
+        return { cle, vue, coupee: true, le, fini: refusDefinitif(erreur) };
+      })
     );
   }, [cle, idCours, idGroupe]);
 
@@ -47,13 +67,21 @@ export function usePerdus(idCours, idGroupe, delai) {
 
   const enCours = lu?.cle === cle && lu.vue?.en_cours === true;
   useEffect(() => {
-    if (!ouvert || !enCours) return undefined;
-    const minuterie = setTimeout(relire, delai(lu.vue));
+    if (!ouvert || lu?.cle !== cle || lu.fini) return undefined;
+    const attente = enCours ? Math.min(delai(lu.vue), lu.coupee ? REESSAI_MS : Infinity) : ATTENTE_COURS_MS;
+    const minuterie = setTimeout(relire, attente);
     return () => clearTimeout(minuterie);
-  }, [ouvert, enCours, lu, relire, delai]);
+  }, [ouvert, enCours, lu, cle, relire, delai]);
 
   return { vue: enCours ? lu.vue : null, coupee: enCours && lu.coupee, recevoir, relire };
 }
+
+/** La phrase de l'enseignant. Le serveur arrête le nombre à un de moins que l'effectif : là, c'est « au moins ». */
+export const direPerdus = (tx, { perdus, effectif, seuil }) => {
+  if (effectif <= seuil) return tx.petite;
+  if (perdus === null) return tx.peu(seuil);
+  return perdus >= effectif - 1 ? tx.auMoins(perdus, effectif) : tx.nombre(perdus, effectif);
+};
 
 export const textesPerdus = (langue) => ((langue || '').startsWith('en') ? en : fr);
 
@@ -67,6 +95,8 @@ export const fr = {
   titreProf: 'En ce moment',
   peu: (seuil) => `Moins de ${seuil} étudiants perdus`,
   nombre: (n, effectif) => `${n} étudiants perdus sur ${effectif}`,
+  auMoins: (n, effectif) => `Au moins ${n} étudiants perdus sur ${effectif}`,
+  petite: 'Classe trop petite : un nombre désignerait quelqu’un.',
   coupee: 'Connexion coupée : ce nombre n’est plus à jour.',
 };
 
@@ -80,5 +110,7 @@ export const en = {
   titreProf: 'Right now',
   peu: (seuil) => `Fewer than ${seuil} students lost`,
   nombre: (n, effectif) => `${n} of ${effectif} students lost`,
+  auMoins: (n, effectif) => `At least ${n} of ${effectif} students lost`,
+  petite: 'Class too small: a number would point to someone.',
   coupee: 'Connection lost: this number is out of date.',
 };

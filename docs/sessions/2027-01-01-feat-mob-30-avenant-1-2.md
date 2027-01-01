@@ -32,10 +32,14 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
   - serveur : un brouillon ne va plus dans la Bibliothèque (409 `SUPPORT_BROUILLON`) ; `visible` n'accepte que les booléens ;
   - site : un nouveau choix n'efface plus un lot en pause, avec « Abandonner ces fichiers » ; un nom long passe à la ligne ;
   - téléphone : « Arrêter » coupe aussi un lien ; deux retraits rapides tiennent ; « Nouveau service proposé » ouvre Mon service ; la notification qui lance l'application ouvre son écran, et attend la connexion s'il n'y a pas de session.
+- Seconde relecture, « Je suis perdu » et QR code :
+  - serveur : le nombre s'arrête à un de moins que l'effectif, car « 4 sur 4 » désigne toute la classe ; un étudiant inscrit dans deux groupes signale dans la séance de la classe ouverte ;
+  - téléphone : une page ouverte avant le cours le voit commencer ; sans réseau, le signal et la ligne s'éteignent à l'heure ; le QR code se retire dès que l'application quitte le premier plan, et une réponse tardive ne le remet pas.
+- Deux remarques écartées après vérification : le statut « reporté » est celui d'une séance déjà déplacée, qui a lieu à son nouveau créneau (plan précisé, test ajouté) ; l'application n'existe qu'en français et en anglais, l'arabe ne se traite pas pour une seule fonction.
 
 ## Skills appliqués
 
-- `relecture-branche` : par Codex (#776, #778) et l'agent de Cursor (#777, #779) ; leurs défauts confirmés sont corrigés ici.
+- `relecture-branche` : par Codex (#776, #778, puis le lot) et l'agent de Cursor (#777, #779, puis le lot) ; leurs défauts confirmés sont corrigés ici.
 - `securite-droits` : garde du brouillon et booléens stricts, avec tests de refus sur les deux chemins de stockage.
 - `protection-donnees` : registre T-09 réuni (descriptif et signaux), rien d'autre n'est ajouté.
 - `modern-web-guidance`, `impeccable`, `conception-mobile` : appliqués par les fiches de chaque partie ; ici, un bouton et un retour à la ligne dans les formes en place.
@@ -43,8 +47,9 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
 
 ## Vérifié
 
-- Téléphone : 2 361 tests verts. Site : 718. Serveur sans base : 3 098 avant les corrections, le reste à la CI.
+- Téléphone : 2 365 tests verts après la seconde relecture. Site : 718. Serveur sans base : 3 098 avant les corrections, le reste à la CI.
 - Avec base : espace de cours et « Je suis perdu », verts. Sans la garde du brouillon, le nouveau test échoue sur les deux chemins.
+- « Je suis perdu » : 13 tests avec base. Sur l'ancien code, 2 échouent, et 2 aussi pour le QR code.
 - Pas d'essai sur un téléphone : le chef essaie l'ensemble après la fusion.
 
 ## Questions
@@ -52,6 +57,7 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
 | N° | Question | Réponse | État |
 |---|---|---|---|
 | 1 | Un prof peut-il mettre un brouillon dans la Bibliothèque ? | Non par prudence, à confirmer par le chef | codé ainsi |
+| 2 | « Je suis perdu » : masquer le nombre jusqu'à 3 étudiants, et dire « Au moins 3 sur 4 » quand presque toute la classe signale ? | Oui par prudence, à confirmer par le chef | codé ainsi |
 
 ## État laissé
 

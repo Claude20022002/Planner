@@ -59,7 +59,8 @@ sequenceDiagram
 - **Étudiant.** Sur la page du cours, pendant la séance seulement, une ligne « Je suis perdu ». Après l'appui : « Signalé. Votre prof voit un nombre, jamais votre nom. » et l'action « C'est bon, j'ai compris ».
 - **Prof.** En haut de la page de la classe, pendant la séance seulement : « Perdus en ce moment : 6 sur 31 ». De zéro à deux signaux : « Moins de 3 étudiants perdus ». Pas de liste, pas de son, pas de vibration, et rien au tableau.
 - **Précision du 31 décembre, pendant le code** : le plan validé affichait « Personne n'est perdu » à zéro. Le passage de zéro à « Moins de 3 » aurait désigné le premier qui appuie. La même phrase couvre donc zéro, un et deux, dans l'esprit de la réponse 2.
-- **La séance en cours** se lit sur le serveur, à l'heure de l'école. Une séance annulée ou reportée ne compte pas.
+- **La séance en cours** se lit sur le serveur, à l'heure de l'école. Une séance annulée ou à reprogrammer ne compte pas. Une séance reportée compte à son nouveau créneau, où elle a lieu.
+- **Précision du 1er janvier, après relecture** : « 4 sur 4 » désigne toute la classe. Le nombre s'arrête à un de moins que l'effectif et se dit alors « Au moins 3 sur 4 ». Jusqu'à 3 étudiants, aucun nombre ne sort. Hors du cours, la page ouverte relit une fois par minute pour voir le cours commencer ; sans réseau, le signal et la ligne s'éteignent à l'heure.
 
 ### 4.2 Billet de sortie
 

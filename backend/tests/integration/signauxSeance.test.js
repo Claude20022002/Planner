@@ -55,6 +55,27 @@ test("une séance annulée ne compte pas, une séance déjà marquée réalisée
     expect((await lire(d.pair)).en_cours).toBe(true);
 });
 
+test("une séance reportée compte à son nouveau créneau, une séance à reprogrammer non", async () => {
+    await seance.update({ statut: "reporte" });
+    expect((await lire(d.pair)).en_cours).toBe(true);
+    await seance.update({ statut: "a_reprogrammer" });
+    expect(await lire(d.pair)).toEqual({ en_cours: false });
+});
+
+test("inscrit dans deux groupes du module, l'étudiant signale dans la séance de la classe ouverte", async () => {
+    const lien = await Appartenir.create({ id_user_etudiant: d.pair.id_user, id_groupe: d.frere.id_groupe });
+    try {
+        const autre = await creerSeance({ id_groupe: d.frere.id_groupe });
+        await signalerPerdu(d.pair, d.cours.id_cours, d.frere.id_groupe, a("10:00"));
+        expect((await SignalSeance.findAll()).map((s) => s.id_affectation)).toEqual([autre.id_affectation]);
+        // Une seule des deux a lieu : la page de l'autre groupe la montre quand même
+        await seance.destroy();
+        expect((await lire(d.pair)).signale_s).toBe(300);
+    } finally {
+        await lien.destroy();
+    }
+});
+
 test("le prof lit « moins de 3 » de zéro à deux signaux, puis le nombre", async () => {
     const vue = { en_cours: true, reste_s: 45 * 60, effectif: 4, seuil: 3 };
     expect(await lire(d.prof)).toEqual({ ...vue, perdus: null });
@@ -64,6 +85,9 @@ test("le prof lit « moins de 3 » de zéro à deux signaux, puis le nombre", as
     expect(await lire(d.prof)).toEqual({ ...vue, perdus: null });
     // L'étudiant d'un sous-groupe suit la séance de son TD
     await signaler(d.eleve);
+    expect(await lire(d.prof)).toEqual({ ...vue, perdus: 3 });
+    // Toute la classe est perdue : « 4 sur 4 » désignerait chacun, le nombre ne bouge plus
+    await signaler(camarades[1]);
     expect(await lire(d.prof)).toEqual({ ...vue, perdus: 3 });
 });
 

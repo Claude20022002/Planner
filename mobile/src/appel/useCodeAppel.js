@@ -1,4 +1,4 @@
-// Rôle : le code de l'appel, renouvelé par le serveur toutes les 30 secondes (COU-22, avenant 1, lot 1) ; il ne s'écrit nulle part et se retire dès qu'il ne peut plus être renouvelé.
+// Rôle : le code de l'appel, renouvelé par le serveur toutes les 30 secondes (COU-22, avenant 1, lot 1) ; il ne s'écrit nulle part et se retire dès qu'il ne peut plus être renouvelé, ou que l'application quitte le premier plan.
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { chargerCodeAppel } from '../api/donnees';
@@ -14,24 +14,23 @@ export default function useCodeAppel(id) {
   useEffect(() => {
     let vivant = true;
     let devant = AppState.currentState !== 'background';
-    let enLecture = false;
+    // Une lecture partie avant un passage en arrière-plan rendrait un code déjà vieux : son tour est passé
+    let tour = 0;
     let minuterie = null;
 
     const lire = async () => {
-      if (enLecture) return;
-      enLecture = true;
+      tour += 1;
+      const mien = tour;
       let delai = REESSAI_MS;
       try {
         const recu = await chargerCodeAppel(id);
-        if (!vivant) return;
+        if (!vivant || mien !== tour) return;
         setCode({ url: recu.url, echec: false });
         delai = Math.max(500, recu.expire_dans_ms + APRES_LA_FIN_MS);
       } catch {
-        if (vivant) setCode({ url: null, echec: true });
+        if (vivant && mien === tour) setCode({ url: null, echec: true });
       } finally {
-        enLecture = false;
-        clearTimeout(minuterie);
-        if (vivant && devant) minuterie = setTimeout(lire, delai);
+        if (vivant && devant && mien === tour) minuterie = setTimeout(lire, delai);
       }
     };
 
@@ -39,6 +38,9 @@ export default function useCodeAppel(id) {
     const abonnement = AppState.addEventListener('change', (etat) => {
       devant = etat === 'active';
       clearTimeout(minuterie);
+      tour += 1;
+      // Rouvert plus tard, l'écran montrerait un code périmé en attendant la réponse
+      setCode({ url: null, echec: false });
       if (devant) lire();
     });
     return () => {

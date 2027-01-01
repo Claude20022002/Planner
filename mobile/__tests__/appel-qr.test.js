@@ -88,10 +88,25 @@ test('en arrière-plan, aucun code ne se demande ; au retour, un code neuf', asy
   await ouvrirEcran();
   await montrer();
   await phase('background');
+  // Le vieux code part tout de suite : au retour, il se verrait jusqu'à la réponse du serveur
+  expect(qr()).toEqual([]);
   await avancer(120000);
   expect(mockDonnees.chargerCodeAppel).toHaveBeenCalledTimes(1);
   await phase('active');
   expect(qr()).toEqual(['https://ecole.test/presence?c=2']);
+});
+
+test('un code demandé avant l’arrière-plan et reçu après le retour ne s’affiche pas', async () => {
+  await ouvrirEcran();
+  let repondre;
+  mockDonnees.chargerCodeAppel.mockImplementationOnce(() => new Promise((suite) => { repondre = suite; }));
+  await montrer();
+  await phase('background');
+  await phase('active');
+  const neuf = qr();
+  expect(neuf).toHaveLength(1);
+  await act(async () => { repondre({ url: 'https://ecole.test/presence?c=vieux', expire_dans_ms: 30000 }); });
+  expect(qr()).toEqual(neuf);
 });
 
 test('appel fermé depuis le site : le QR code se retire', async () => {

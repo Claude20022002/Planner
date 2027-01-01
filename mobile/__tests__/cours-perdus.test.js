@@ -4,7 +4,7 @@ import { bouton, doublerEcrans, parEtiquette, texteEcrit } from '../aides-test/e
 jest.doMock('../src/api/client', () => ({ planner: jest.fn() }));
 const { act, monter } = doublerEcrans(jest);
 const { planner } = require('../src/api/client');
-const { en, fr } = require('../src/cours/perdus');
+const { ATTENTE_COURS_MS, direPerdus, en, fr } = require('../src/cours/perdus');
 const JeSuisPerdu = require('../src/cours/JeSuisPerdu').default;
 const { default: PerdusEnCours, RELECTURE_MS } = require('../src/classes/PerdusEnCours');
 
@@ -23,15 +23,15 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test.each([
-  ['hors du cours', () => planner.mockResolvedValue({ en_cours: false })],
-  ['serveur qui ne connaît pas la fonction', () => planner.mockRejectedValue(refus(404))],
-])('rien ne s’affiche : %s', async (_, poser) => {
+  ['hors du cours', () => planner.mockResolvedValue({ en_cours: false }), 2 * 11],
+  ['serveur qui ne connaît pas la fonction', () => planner.mockRejectedValue(refus(404)), 2],
+])('rien ne s’affiche : %s', async (_, poser, lectures) => {
   poser();
   expect((await monter(JeSuisPerdu, CLASSE)).toJSON()).toBeNull();
   expect((await monter(PerdusEnCours, CLASSE)).toJSON()).toBeNull();
-  await attendre(10 * 60 * 1000);
-  // Aucune lecture répétée hors du cours
-  expect(planner).toHaveBeenCalledTimes(2);
+  for (let minute = 0; minute < 10; minute += 1) await attendre(ATTENTE_COURS_MS);
+  // Hors du cours, une lecture par minute pour le voir commencer ; fonction inconnue, plus aucune
+  expect(planner).toHaveBeenCalledTimes(lectures);
 });
 
 test('sans classe connue, aucun appel', async () => {
@@ -88,6 +88,36 @@ test('le prof lit « moins de 3 », puis le nombre, relu toutes les 15 secondes'
   expect(texteEcrit(rendu)).toContain(fr.coupee);
   await attendre(RELECTURE_MS);
   expect(rendu.toJSON()).toBeNull();
+});
+
+test('page ouverte avant le cours : la ligne paraît quand il commence', async () => {
+  planner.mockResolvedValueOnce({ en_cours: false }).mockResolvedValue(etudiant());
+  const rendu = await monter(JeSuisPerdu, CLASSE);
+  expect(rendu.toJSON()).toBeNull();
+  await attendre(ATTENTE_COURS_MS);
+  expect(bouton(rendu, fr.perdu)).toBeDefined();
+});
+
+test('réseau coupé pendant le cours : le signal s’éteint et la ligne disparaît à l’heure, sans le serveur', async () => {
+  planner.mockResolvedValueOnce(etudiant(300, 600)).mockRejectedValue(refus(0));
+  const rendu = await monter(JeSuisPerdu, CLASSE);
+  await attendre(302 * 1000);
+  expect(bouton(rendu, fr.perdu)).toBeDefined();
+  await attendre(315 * 1000);
+  expect(rendu.toJSON()).toBeNull();
+
+  planner.mockReset().mockResolvedValueOnce({ ...prof(6), reste_s: 60 }).mockRejectedValue(refus(0));
+  const duProf = await monter(PerdusEnCours, CLASSE);
+  await attendre(45 * 1000);
+  expect(texteEcrit(duProf)).toContain(fr.coupee);
+  await attendre(30 * 1000);
+  expect(duProf.toJSON()).toBeNull();
+});
+
+test('un nombre qui désignerait toute la classe ne s’écrit pas', () => {
+  expect(direPerdus(fr, { perdus: 5, effectif: 31, seuil: 3 })).toBe('5 étudiants perdus sur 31');
+  expect(direPerdus(fr, { perdus: 3, effectif: 4, seuil: 3 })).toBe('Au moins 3 étudiants perdus sur 4');
+  expect(direPerdus(fr, { perdus: null, effectif: 3, seuil: 3 })).toBe(fr.petite);
 });
 
 test('écran quitté : plus aucune lecture', async () => {
