@@ -114,6 +114,32 @@ test('réseau coupé pendant le cours : le signal s’éteint et la ligne dispar
   expect(duProf.toJSON()).toBeNull();
 });
 
+test('une lecture sans réponse n’empêche ni le signal de s’éteindre ni le cours de finir', async () => {
+  const jamais = () => new Promise(() => {});
+  planner.mockResolvedValueOnce(etudiant(300, 600)).mockImplementation(jamais);
+  const rendu = await monter(JeSuisPerdu, CLASSE);
+  await attendre(300 * 1000);
+  expect(bouton(rendu, fr.perdu)).toBeDefined();
+  await attendre(300 * 1000);
+  expect(rendu.toJSON()).toBeNull();
+
+  planner.mockReset().mockResolvedValueOnce({ ...prof(6), reste_s: 60 }).mockImplementation(jamais);
+  const duProf = await monter(PerdusEnCours, CLASSE);
+  await attendre(59 * 1000);
+  expect(texteEcrit(duProf)).toContain('6 étudiants');
+  await attendre(1000);
+  expect(duProf.toJSON()).toBeNull();
+});
+
+test('le droit retiré pendant le cours : le nombre disparaît tout de suite', async () => {
+  planner.mockResolvedValueOnce(prof(6)).mockRejectedValue(refus(404));
+  const rendu = await monter(PerdusEnCours, CLASSE);
+  await attendre(RELECTURE_MS);
+  expect(rendu.toJSON()).toBeNull();
+  await attendre(5 * RELECTURE_MS);
+  expect(planner).toHaveBeenCalledTimes(2);
+});
+
 test('un nombre qui désignerait toute la classe ne s’écrit pas', () => {
   expect(direPerdus(fr, { perdus: 5, effectif: 31, seuil: 3 })).toBe('5 étudiants perdus sur 31');
   expect(direPerdus(fr, { perdus: 3, effectif: 4, seuil: 3 })).toBe('Au moins 3 étudiants perdus sur 4');

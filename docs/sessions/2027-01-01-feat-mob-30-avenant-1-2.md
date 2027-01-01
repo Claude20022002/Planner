@@ -35,6 +35,7 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
 - Seconde relecture, « Je suis perdu » et QR code :
   - serveur : le nombre s'arrête à un de moins que l'effectif, car « 4 sur 4 » désigne toute la classe ; un étudiant inscrit dans deux groupes signale dans la séance de la classe ouverte ;
   - téléphone : une page ouverte avant le cours le voit commencer ; sans réseau, le signal et la ligne s'éteignent à l'heure ; le QR code se retire dès que l'application quitte le premier plan, et une réponse tardive ne le remet pas.
+- Troisième relecture, « Je suis perdu » : la page envoie le groupe du lien ; le signal et le cours finissent à l'heure même si une lecture attend sa réponse ; un droit retiré efface le nombre tout de suite.
 - Deux remarques écartées après vérification : le statut « reporté » est celui d'une séance déjà déplacée, qui a lieu à son nouveau créneau (plan précisé, test ajouté) ; l'application n'existe qu'en français et en anglais, l'arabe ne se traite pas pour une seule fonction.
 
 ## Skills appliqués
@@ -47,7 +48,7 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
 
 ## Vérifié
 
-- Téléphone : 2 365 tests verts après la seconde relecture. Site : 718. Serveur sans base : 3 098 avant les corrections, le reste à la CI.
+- Téléphone : 2 370 tests verts après la troisième relecture. Site : 718. Serveur sans base : 3 098 avant les corrections, le reste à la CI.
 - Avec base : espace de cours et « Je suis perdu », verts. Sans la garde du brouillon, le nouveau test échoue sur les deux chemins.
 - « Je suis perdu » : 13 tests avec base. Sur l'ancien code, 2 échouent, et 2 aussi pour le QR code.
 - Pas d'essai sur un téléphone : le chef essaie l'ensemble après la fusion.
@@ -56,8 +57,8 @@ Chaque partie suit son plan validé. La réunion n'ajoute aucune fonction, seule
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Un prof peut-il mettre un brouillon dans la Bibliothèque ? | Non par prudence, à confirmer par le chef | codé ainsi |
-| 2 | « Je suis perdu » : masquer le nombre jusqu'à 3 étudiants, et dire « Au moins 3 sur 4 » quand presque toute la classe signale ? | Oui par prudence, à confirmer par le chef | codé ainsi |
+| 1 | Un prof peut-il mettre un brouillon dans la Bibliothèque ? | Non | confirmé par le chef le 1er janv. |
+| 2 | « Je suis perdu » : masquer le nombre jusqu'à 3 étudiants, et dire « Au moins 3 sur 4 » quand presque toute la classe signale ? | Oui | confirmé par le chef le 1er janv. |
 
 ## État laissé
 

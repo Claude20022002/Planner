@@ -22,6 +22,11 @@ const vieillir = (vue, ecoule_s) => {
   return { ...vue, reste_s, ...(vue.signale_s != null && { signale_s: vue.signale_s > ecoule_s ? vue.signale_s - ecoule_s : null }) };
 };
 
+const vieillirLecture = (lu) => {
+  const le = Date.now();
+  return { ...lu, vue: vieillir(lu.vue, (le - lu.le) / 1000), le };
+};
+
 /** Le serveur ne connaît pas la fonction, ou la classe n'est pas la sienne : redemander ne sert à rien. */
 const refusDefinitif = (erreur) => erreur?.statut >= 400 && erreur.statut < 500 && erreur.statut !== 429;
 
@@ -47,9 +52,8 @@ export function usePerdus(idCours, idGroupe, delai) {
     lirePerdus(idCours, idGroupe).then(
       (vue) => mien === numero.current && setLu({ cle, vue, coupee: false, le: Date.now() }),
       (erreur) => mien === numero.current && setLu((avant) => {
-        const le = Date.now();
-        const vue = avant?.cle === cle ? vieillir(avant.vue, (le - avant.le) / 1000) : null;
-        return { cle, vue, coupee: true, le, fini: refusDefinitif(erreur) };
+        const fini = refusDefinitif(erreur);
+        return { ...(avant?.cle === cle && !fini ? vieillirLecture(avant) : { cle, vue: null, le: Date.now() }), coupee: true, fini };
       })
     );
   }, [cle, idCours, idGroupe]);
@@ -72,6 +76,14 @@ export function usePerdus(idCours, idGroupe, delai) {
     const minuterie = setTimeout(relire, attente);
     return () => clearTimeout(minuterie);
   }, [ouvert, enCours, lu, cle, relire, delai]);
+
+  // L'heure passe même si une lecture attend encore sa réponse : le signal et le cours finissent sans elle
+  useEffect(() => {
+    if (!ouvert || !enCours) return undefined;
+    const fin = Math.min(lu.vue.reste_s, lu.vue.signale_s ?? Infinity) * 1000;
+    const minuterie = setTimeout(() => setLu((avant) => (avant === lu ? vieillirLecture(avant) : avant)), Math.max(0, lu.le + fin - Date.now()));
+    return () => clearTimeout(minuterie);
+  }, [ouvert, enCours, lu]);
 
   return { vue: enCours ? lu.vue : null, coupee: enCours && lu.coupee, recevoir, relire };
 }
