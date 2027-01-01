@@ -15,7 +15,8 @@ import { effacerPushToken, enregistrerPushToken, lirePushToken } from './auth/st
 export const pushActive = process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH !== '0';
 
 // shouldSetBadge reste faux : au premier plan, l'application pose elle-même le total (pastilles).
-if (pushActive) Notifications?.setNotificationHandler({
+// Posé même quand le push est coupé : la fin du minuteur (MOB-30) est une alerte locale, muette sans lui.
+Notifications?.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 

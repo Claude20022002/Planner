@@ -2,6 +2,7 @@
  * Dépôt d'un énoncé ou d'une copie (COU-02, lot b) : le poids est montré avant l'envoi,
  * la progression et « Arrêter » pendant l'envoi, « Annuler » avant un remplacement. `bloque` : clé du texte qui dit pourquoi la copie ne se remplace plus. `ferme` : le dépôt n'est plus possible, la raison est écrite par la page.
  * `copie` : le dépôt d'un étudiant, sans les anciens .doc et .ppt.
+ * `nature` : le travail attendu (COU-19), déjà lu par `natureLue` ; les formats se lisent avant le choix, et un refus les rappelle.
  * `points` : ce que l'étudiant coche avant l'envoi (COU-17) ; les cases ne sont pas enregistrées et restent après un échec.
  */
 import { useId, useState } from 'react';
@@ -13,7 +14,7 @@ import { pointsRestants } from './points';
 
 const cible = { minHeight: 44 };
 
-export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer, points = [], copie = false }) {
+export default function DepotFichier({ existant, bloque, ferme = false, envoyer, onFini, libelleDeposer, libelleRemplacer, points = [], copie = false, nature = null }) {
   const { t } = useTranslation();
   const unites = { ko: t('devoirsFichier.ko'), mo: t('devoirsFichier.mo') };
   const [fichier, setFichier] = useState(null);
@@ -23,12 +24,15 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
   const [confirmer, setConfirmer] = useState(false);
   const [coches, setCoches] = useState([]);
   const idRestants = useId();
+  const idFormats = useId();
   const restants = pointsRestants(points, coches);
+  const formats = nature ? t(`natureDevoir.formats.${nature}`) : '';
+  const phraseErreur = (cle) => (nature && ['refuse', 'ancienFormat'].includes(cle) ? t('natureDevoir.mauvaisFormat', { formats }) : t(`devoirsFichier.${cle}`));
 
   const choisir = (e) => {
     const choisi = e.target.files?.[0] ?? null;
     e.target.value = '';
-    const avis = avisFichier(choisi, copie);
+    const avis = avisFichier(choisi, copie, nature);
     setFichier(choisi);
     setErreur(avis);
     setProgres(null);
@@ -68,14 +72,15 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
           {existant.nom} ({poidsLisible(existant.taille, unites)})
         </Typography>
       )}
+      {nature && !bloque && !ferme && <Typography id={idFormats}>{t('natureDevoir.aRendreEn', { formats })}</Typography>}
       {!bloque && !ferme && <PointsAVerifier points={points} coches={coches} fige={progres !== null} changer={setCoches} />}
       {bloque ? (
         <Typography role="status">{t(`devoirsFichier.${bloque}`)}</Typography>
       ) : ferme ? null : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          <Button component="label" variant={fichier ? 'outlined' : 'contained'} sx={cible}>
+          <Button component="label" aria-describedby={nature ? idFormats : undefined} variant={fichier ? 'outlined' : 'contained'} sx={cible}>
             {t('devoirsFichier.choisir')}
-            <input hidden type="file" accept={acceptes(copie)} onChange={choisir} />
+            <input hidden type="file" accept={acceptes(copie, nature)} onChange={choisir} />
           </Button>
           {fichier && !erreur && progres === null && (
             <Button variant="contained" sx={cible} disabled={restants > 0} aria-describedby={restants ? idRestants : undefined} onClick={demanderEnvoi}>
@@ -90,7 +95,7 @@ export default function DepotFichier({ existant, bloque, ferme = false, envoyer,
       {fichier && !erreur && progres === null && restants > 0 && (
         <Typography id={idRestants} role="status" variant="body2">{t('pointsAVerifier.restants', { count: restants })}</Typography>
       )}
-      {erreur && <Typography role="alert" color="error">{t(`devoirsFichier.${erreur}`)}</Typography>}
+      {erreur && <Typography role="alert" color="error">{phraseErreur(erreur)}</Typography>}
       {progres !== null && (
         <Box>
           <Typography role="status">{t('devoirsFichier.envoi', { progres })}</Typography>

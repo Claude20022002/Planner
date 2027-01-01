@@ -6,7 +6,9 @@ import { annoncer } from '../../../ui/annoncer';
 import { classerLecture } from '../../../ui/EtatLecture';
 import { ajouterQuestion, dupliquerQuestion, lireIa, lireQuiz, marquerRelue, modifierQuestion, modifierQuiz, ordonnerQuestions, regenererQuestion, supprimerQuestion } from '../api';
 import { disponibilite } from '../generation';
+import { decrireMedia } from '../medias';
 import { brouillonVide, depuisQuestion, estModifie, verifier, versQuestion } from '../question';
+import useMedias from './useMedias';
 
 const idsDe = (questions) => questions.map((q) => q.id_question);
 
@@ -38,6 +40,10 @@ export default function useEditeurQuiz(id) {
   // La carte telle qu'elle est maintenant : un enregistrement lancé en sortant ne lit pas un ancien rendu
   const courante = useRef(null);
   const depart = useRef(null);
+  // Une image part : la carte l'attend, sinon elle s'enregistrerait sans elle
+  const imagePart = useRef(false);
+  const questions = quiz?.questions ?? [];
+  const [medias, connaitre] = useMedias(questions);
 
   const poser = useCallback((suivante) => {
     courante.current = suivante;
@@ -65,6 +71,8 @@ export default function useEditeurQuiz(id) {
     setEnvoi(true);
     try {
       const corps = versQuestion(b, origine);
+      const decrit = b.id_media && b.description_media !== undefined && b.description_media.trim() !== (medias[b.id_media]?.description ?? '');
+      if (decrit) connaitre(await decrireMedia(b.id_media, b.description_media.trim()));
       ranger(await (origine ? modifierQuestion(origine.id_question, corps) : ajouterQuestion(id, corps)));
       poser(null);
       return true;
@@ -82,6 +90,10 @@ export default function useEditeurQuiz(id) {
     const c = courante.current;
     if (!c) return Promise.resolve(true);
     if (depart.current) return depart.current;
+    if (imagePart.current) {
+      setErreur(t('app.quizProf.media.enCours'));
+      return Promise.resolve(false);
+    }
     if (!estModifie(c.b, c.initial)) {
       poser(null);
       return Promise.resolve(true);
@@ -123,8 +135,6 @@ export default function useEditeurQuiz(id) {
       setOccupe(null);
     }
   };
-
-  const questions = quiz?.questions ?? [];
 
   const deplacer = (q, sens) => {
     const ids = ordreDeplace(idsDe(questions), q.id_question, sens);
@@ -168,7 +178,14 @@ export default function useEditeurQuiz(id) {
   return {
     quiz, questions, iaPossible, lecture, charger, refus, occupe,
     carte, erreur, envoi, ouvrir, nouvelle, quitter,
-    ecrire: (b) => courante.current && poser({ ...courante.current, b }),
+    medias, connaitre,
+    // Une fonction reçoit le brouillon du moment : une image arrive après ce qui s'est écrit pendant son envoi
+    ecrire: (b) => courante.current && poser({ ...courante.current, b: typeof b === 'function' ? b(courante.current.b) : b }),
+    attendreImage: (part) => {
+      imagePart.current = part;
+      // Arrivée ou refusée, l'image ne se fait plus attendre
+      if (!part) setErreur((e) => (e === t('app.quizProf.media.enCours') ? '' : e));
+    },
     abandonner: () => poser(null),
     deplacer, dupliquer, supprimer, relue, regenerer, modifier,
   };

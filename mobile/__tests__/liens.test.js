@@ -18,6 +18,11 @@ test('justificatif : la décision ouvre l\'écran des absences de la version C',
   expect(ecranDeLien('/absences/../alertes')).toBe('/alertes');
 });
 
+test('fin du minuteur : l’alerte ouvre le minuteur, rien d’autre des outils', () => {
+  expect(ecranDeLien('/outils/minuteur')).toBe('/outils/minuteur');
+  expect(ecranDeLien('/outils/tirage')).toBe('/alertes');
+});
+
 test('annonce, emploi du temps, liens externes', () => {
   expect(ecranDeLien('/annonces/7')).toBe('/annonce/7');
   expect(ecranDeLien('/emploi-du-temps/etudiant')).toBe('/semaine');

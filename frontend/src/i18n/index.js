@@ -88,9 +88,15 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import depotSupportsFr from './depotSupports.fr.js';
+import depotSupportsEn from './depotSupports.en.js';
+import depotSupportsAr from './depotSupports.ar.js';
 import coursEtudiantFr from './coursEtudiant.fr.js';
 import coursEtudiantEn from './coursEtudiant.en.js';
 import coursEtudiantAr from './coursEtudiant.ar.js';
+import natureDevoirFr from './natureDevoir.fr.js';
+import natureDevoirEn from './natureDevoir.en.js';
+import natureDevoirAr from './natureDevoir.ar.js';
 import pointsAVerifierFr from './pointsAVerifier.fr.js';
 import pointsAVerifierEn from './pointsAVerifier.en.js';
 import pointsAVerifierAr from './pointsAVerifier.ar.js';
@@ -164,6 +170,8 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            depotSupports: depotSupportsFr,
+            natureDevoir: natureDevoirFr,
             pointsAVerifier: pointsAVerifierFr,
             coursEtudiant: coursEtudiantFr,
             justificatifs: justificatifsFr,
@@ -216,6 +224,8 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            depotSupports: depotSupportsEn,
+            natureDevoir: natureDevoirEn,
             pointsAVerifier: pointsAVerifierEn,
             coursEtudiant: coursEtudiantEn,
             justificatifs: justificatifsEn,
@@ -252,6 +262,7 @@ i18n.use(initReactI18next).init({
             evaluations: evaluationsAr,
             questionsClasse: questionsClasseAr,
             coursEtudiant: coursEtudiantAr,
+            natureDevoir: natureDevoirAr,
             pointsAVerifier: pointsAVerifierAr,
             justificatifs: justificatifsAr,
             ficheEnseignant: ficheEnseignantAr,
@@ -266,6 +277,7 @@ i18n.use(initReactI18next).init({
             monStage: monStageAr,
             attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
+            depotSupports: depotSupportsAr,
             studio: studioAr,
             questionnaires: questionnairesAr,
             notifs: notifsAr,

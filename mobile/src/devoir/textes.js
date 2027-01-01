@@ -1,4 +1,4 @@
-// Rôle : textes de la remise d'un devoir (COU-02, suivi des rendus ; COU-17, points à vérifier), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
+// Rôle : textes de la remise d'un devoir (COU-02, suivi des rendus ; COU-17, points à vérifier ; COU-19, formats attendus), fondus dans l'espace « app » par i18n.js. Français, puis anglais sur le même sens.
 
 export const fr = {
   remise: {
@@ -29,6 +29,14 @@ export const fr = {
     pointsAide: 'Relisez votre copie et cochez chaque point. Planner ne les vérifie pas à votre place.',
     pointsRestants: 'Il reste {{count}} point à cocher avant d’envoyer.',
     pointsRestants_other: 'Il reste {{count}} points à cocher avant d’envoyer.',
+    aRendreEn: 'À rendre en {{formats}}.',
+    mauvaisFormat: 'Ce fichier n’a pas le bon format. Ce devoir se rend en {{formats}}. Choisissez un autre fichier.',
+    formats: {
+      rapport: 'PDF ou Word (.docx)',
+      presentation: 'PowerPoint (.pptx) ou PDF',
+      manuscrit: 'photo ou PDF',
+      autre: 'PDF, Word (.docx), PowerPoint (.pptx) ou photo',
+    },
     comment: 'Comment rendre votre copie ?',
     prendrePhoto: 'Prendre une photo',
     choisirPhoto: 'Choisir une photo',
@@ -81,6 +89,14 @@ export const en = {
     pointsAide: 'Go over your work and tick each item. Planner doesn’t check them for you.',
     pointsRestants: '{{count}} item left to tick before you send.',
     pointsRestants_other: '{{count}} items left to tick before you send.',
+    aRendreEn: 'Accepted formats: {{formats}}.',
+    mauvaisFormat: 'This file isn’t in the right format. Accepted formats: {{formats}}. Choose another file.',
+    formats: {
+      rapport: 'PDF or Word (.docx)',
+      presentation: 'PowerPoint (.pptx) or PDF',
+      manuscrit: 'photo or PDF',
+      autre: 'PDF, Word (.docx), PowerPoint (.pptx) or photo',
+    },
     comment: 'How do you want to hand in your work?',
     prendrePhoto: 'Take a photo',
     choisirPhoto: 'Choose a photo',

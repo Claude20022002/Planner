@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { corpsSection } from '../../../shared/cours/section.js';
 import { champsSection } from '../components/espaceCours/champsSection';
+import { champsSupport, corpsSupport } from '../components/espaceCours/champsSupport';
 import { espaceCoursAPI } from '../services/espaceCours';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirmation } from '../contexts/ConfirmationContext';
@@ -68,9 +69,9 @@ export default function useEspaceCours(idCours, idGroupe, saisir) {
   const actionSupport = async (nom, support, valeur) => {
     const section = sections.find((s) => s.supports.some((x) => x.id_support === support.id_support));
     switch (nom) {
-      case 'renommer': {
-        const v = await saisir({ titre: t('espaceCours.renommer'), champs: [{ nom: 'titre', libelle: t('espaceCours.titre'), valeur: support.titre, requis: true }] });
-        if (v) await faire(() => espaceCoursAPI.modifierSupport(support.id_support, { titre: v.titre }));
+      case 'modifier': {
+        const v = await saisir({ titre: t('espaceCours.modifierSupport'), champs: champsSupport(t, support) });
+        if (v) await faire(() => espaceCoursAPI.modifierSupport(support.id_support, corpsSupport(v)));
         break;
       }
       case 'visibilite':

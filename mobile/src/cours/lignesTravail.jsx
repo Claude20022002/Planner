@@ -29,7 +29,7 @@ const direSupport = (s, tx, quand) => {
 
 export function LigneSupport({ support, quand, nouveau, tx, onPress }) {
   const local = support.type !== 'lien' && Boolean(dejaTelecharge({ id: `classe-${support.id_support}`, file_size: support.taille, mime_type: support.type_mime }));
-  return <LigneCours tete={<Rond icone={iconeSupport(support)} />} titre={support.titre} details={[direSupport(support, tx.supports, quand), local && tx.supports.surTelephone]} nouveau={nouveau} chevron={false} onPress={onPress} />;
+  return <LigneCours tete={<Rond icone={iconeSupport(support)} />} titre={support.titre} details={[support.description, direSupport(support, tx.supports, quand), local && tx.supports.surTelephone]} nouveau={nouveau} chevron={false} onPress={onPress} />;
 }
 
 const PHRASES = { horsLigne: 'horsLigne', introuvable: 'retire' };

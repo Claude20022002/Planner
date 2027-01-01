@@ -12,7 +12,7 @@ import PastilleOuverture from './PastilleOuverture';
  * dépôt, l'ajout d'un lien ou d'un document de la Bibliothèque, et le menu de la section (modifier, masquer, monter, descendre,
  * supprimer si elle est vide). L'étudiant ne voit que le titre et les supports.
  */
-export default function SectionCours({ section, sections, gere, premiere, derniere, onOuvrir, onActionSupport, onActionSection, onRecharger }) {
+export default function SectionCours({ section, sections, gere, premiere, derniere, onOuvrir, onActionSupport, onActionSection, onDeposer, depotOccupe }) {
   const { t } = useTranslation();
   const [ancre, setAncre] = useState(null);
   const titreId = `section-${section.id_section}`;
@@ -61,7 +61,7 @@ export default function SectionCours({ section, sections, gere, premiere, dernie
 
       {gere && (
         <>
-          <ZoneDepot idSection={section.id_section} onDepose={onRecharger} />
+          <ZoneDepot section={section} desactive={depotOccupe} onDeposer={onDeposer} />
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
             <Button size="small" startIcon={<AddLink />} onClick={() => onActionSection('lien', section)} sx={{ textTransform: 'none' }}>
               {t('espaceCours.ajouterLien')}

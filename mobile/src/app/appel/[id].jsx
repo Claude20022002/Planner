@@ -7,10 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import Lock from 'lucide-react-native/icons/lock';
+import QrCode from 'lucide-react-native/icons/qr-code';
 import Ecran, { Message } from '../../board/Ecran';
+import FeuilleQr from '../../appel/FeuilleQr';
 import LigneEtudiant from '../../appel/LigneEtudiant';
 import SqueletteAppel from '../../appel/SqueletteAppel';
 import useAttente from '../../appel/useAttente';
+import useSuiviAppel from '../../appel/useSuiviAppel';
 import { compter, raisonDuRefus } from '../../appel/statuts';
 import { chargerAppel, fermerAppel, marquerEtudiant, ouvrirAppel } from '../../api/donnees';
 import { textesEnseignant } from '../../enseignant/textes';
@@ -36,7 +39,7 @@ const heureEcoleDe = (instant) => {
 /**
  * En ligne seulement : les noms ne quittent pas la mémoire de l'écran et rien ne s'écrit sur le
  * téléphone. Une marque s'affiche tout de suite, puis se confirme ; un refus la remet dans son état
- * d'avant, avec sa raison en bandeau lu par le lecteur d'écran.
+ * d'avant, avec sa raison en bandeau lu par le lecteur d'écran. Appel ouvert, la liste suit les scans.
  */
 export default function AppelSeance() {
   const { id } = useLocalSearchParams();
@@ -51,6 +54,7 @@ export default function AppelSeance() {
   const [refus, setRefus] = useState(null);
   const [action, setAction] = useState(false);
   const [enAttente, setEnAttente] = useState(null);
+  const [qr, setQr] = useState(false);
   // La forme des lignes, seulement quand la lecture dure plus d'une seconde (RI-35)
   const attente = useAttente(chargement);
 
@@ -76,6 +80,9 @@ export default function AppelSeance() {
     if (idValide) charger();
   }, [idValide, charger]);
 
+  const ouvert = Boolean(donnees?.appel?.ouvert);
+  const { coupe, pendantUneMarque } = useSuiviAppel({ id, actif: ouvert && !action, recevoir: setDonnees });
+
   const reessayer = () => {
     setChargement(true);
     setErreur(null);
@@ -94,7 +101,7 @@ export default function AppelSeance() {
     setEnAttente(idUser);
     poser(statut);
     try {
-      await marquerEtudiant(id, idUser, statut);
+      await pendantUneMarque(() => marquerEtudiant(id, idUser, statut));
     } catch (e) {
       poser(avant);
       setRefus(raisonDuRefus(e));
@@ -106,6 +113,7 @@ export default function AppelSeance() {
 
   const ouvrir = async () => {
     setAction(true);
+    setQr(false);
     setRefus(null);
     try {
       await ouvrirAppel(id);
@@ -142,9 +150,9 @@ export default function AppelSeance() {
   );
 
   const s = donnees?.seance;
-  const ouvert = Boolean(donnees?.appel?.ouvert);
   const comptes = compter(donnees?.etudiants ?? []);
-  const raison = refus ? tx.appel.refus[refus] : null;
+  const compteur = tx.appel.compteur(comptes.presents, comptes.attendus);
+  const raison = refus ? tx.appel.refus[refus] : coupe ? tx.appel.suiviCoupe : null;
   const etatAppel = ouvert
     ? tx.appel.ouvertA(heure(heureEcoleDe(donnees.appel.ouvert_le), i18n.language))
     : donnees?.appel?.ferme_le
@@ -176,7 +184,7 @@ export default function AppelSeance() {
       {donnees ? (
         <View className="gap-1 px-4 pt-3 pb-2">
           <Text className="font-gras text-base text-lettre" style={{ fontVariant: ['tabular-nums'] }}>
-            {[tx.appel.compteur(comptes.presents, comptes.attendus), comptes.retards ? tx.appel.retards(comptes.retards) : null].filter(Boolean).join(' · ')}
+            {[compteur, comptes.retards ? tx.appel.retards(comptes.retards) : null].filter(Boolean).join(' · ')}
           </Text>
           <Text className="font-texte text-xs text-lettre-attenuee">{etatAppel}</Text>
         </View>
@@ -220,7 +228,20 @@ export default function AppelSeance() {
       ) : null}
       {/* Le bouton existe même sans inscrit : une séance sans étudiant se ferme aussi */}
       {donnees ? (
-        <View className="border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
+        <View className="gap-2 border-t border-filet bg-fond px-4 pt-3" style={{ paddingBottom: margeBas + 12 }}>
+          {ouvert ? (
+            <Appui
+              onPress={() => setQr(true)}
+              disabled={action}
+              className="min-h-12 flex-row items-center justify-center gap-2 rounded-petit border border-filet bg-cellule px-4"
+              accessibilityRole="button"
+              accessibilityState={{ disabled: action }}
+              accessibilityLabel={tx.appel.qrAfficher}
+            >
+              <Icone de={QrCode} taille={22} couleur={couleurs.accent} />
+              <Text className="font-demi text-base text-accent">{tx.appel.qrAfficher}</Text>
+            </Appui>
+          ) : null}
           <Appui
             haptique
             onPress={ouvert ? fermer : ouvrir}
@@ -238,6 +259,8 @@ export default function AppelSeance() {
           </Appui>
         </View>
       ) : null}
+      {/* L'appel fermé ailleurs retire aussi le QR code */}
+      {qr && ouvert ? <FeuilleQr id={id} compteur={compteur} fermer={() => setQr(false)} tx={tx} /> : null}
     </Ecran>
   );
 }

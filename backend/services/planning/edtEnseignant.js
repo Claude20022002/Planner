@@ -8,7 +8,9 @@ import { retirerRemplacees } from "./seancesRemplacees.js";
 /**
  * Emploi du temps de l'enseignant connecté (MOB-02) : la **même forme** que celui de l'étudiant
  * (`/emplois-du-temps/moi`, monEmploiDuTemps.js), pour que l'application l'affiche avec les mêmes
- * composants et la même normalisation (`shared/session.js`), plus un champ `peut_appeler` par séance.
+ * composants et la même normalisation (`shared/session.js`), plus deux champs
+ * par séance : `peut_appeler`, et `id_groupes`, les groupes réunis par l'enseignement (l'appel les attend
+ * tous ; sans lui, la page du second groupe ne retrouvait pas la séance).
  *
  * La sélection des séances suit le publié et les services affectés à l'enseignant ; une séance
  * remplacée par une régénération n'y est pas (seancesRemplacees.js).
@@ -42,11 +44,13 @@ export const edtEnseignantMobile = async (user, { du, au, aujourdhui }) => {
                     { model: CoursComposante, as: "composante", attributes: ["type", "modalite", "mention"] },
                     // Nécessaires à `peutFaireAppel` : qui est principal, qui est co-enseignant
                     { model: EnseignementEnseignant, as: "services", attributes: ["id_user", "role", "statut_service"], required: false },
+                    { model: Groupe, as: "groupes", attributes: ["id_groupe"], through: { attributes: [] }, required: false },
                 ],
             },
         ],
     }));
 
+    const groupesReunis = (a) => [...new Set([a.id_groupe, ...(a.enseignement?.groupes ?? []).map((g) => g.id_groupe)].filter(Boolean))];
     const ids = [...new Set(affectations.map((a) => a.id_groupe).filter(Boolean))];
     const groupes = ids.length
         ? await Groupe.findAll({ where: { id_groupe: ids }, attributes: ["id_groupe", "nom_groupe", "id_filiere", "niveau"] })
@@ -57,7 +61,7 @@ export const edtEnseignantMobile = async (user, { du, au, aujourdhui }) => {
         du: debut,
         au: fin,
         groupes: groupes.map((g) => ({ id_groupe: g.id_groupe, nom_groupe: g.nom_groupe })),
-        seances: affectations.map((a) => ({ ...seanceApi(a), peut_appeler: peutFaireAppel(user, a) })),
+        seances: affectations.map((a) => ({ ...seanceApi(a), peut_appeler: peutFaireAppel(user, a), id_groupes: groupesReunis(a) })),
         evenements,
         examens,
     };

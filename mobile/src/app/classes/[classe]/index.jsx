@@ -14,7 +14,9 @@ import { DEVOIRS_FICHIER_ACTIFS } from '../../../../../shared/fonctions.js';
 import { annoncesDuGroupe } from '../../../classes/annonces';
 import { compterSupports } from '../../../classes/api';
 import EcranClasse, { nomClasse } from '../../../classes/EcranClasse';
+import LigneAppel from '../../../classes/LigneAppel';
 import LignePartie from '../../../classes/LignePartie';
+import PerdusEnCours from '../../../classes/PerdusEnCours';
 import { cheminDePartie, cheminDesSondages } from '../../../classes/parties';
 import { dernierSupport, plusRecente } from '../../../classes/resume';
 import { useClasse } from '../../../classes/useClasse';
@@ -51,7 +53,9 @@ function PageDeClasse() {
       retour="/classes"
     >
       <View className="pb-10">
+        <PerdusEnCours idCours={classe.idCours} idGroupe={idGroupe} />
         <Groupe>
+          <LigneAppel key="appel" cle={cle} idCours={classe.idCours} idGroupe={idGroupe} />
           <LignePartie key="eleves" icone={Users} titre={t('app.classes.parties.eleves')} nombre={eleves} onPress={ouvrir('eleves')} />
           <LignePartie key="supports" icone={FileText} titre={t('app.classes.parties.supports')} nombre={compterSupports(espace)} phrase={dater('app.classes.dernierSupport', dernierSupport(espace))} onPress={ouvrir('supports')} />
           <LignePartie key="annonces" icone={Megaphone} titre={t('app.classes.parties.annonces')} nombre={envoyees?.length} phrase={dater('app.classes.derniereAnnonce', plusRecente(envoyees?.map((a) => a.date)))} onPress={ouvrir('annonces')} />

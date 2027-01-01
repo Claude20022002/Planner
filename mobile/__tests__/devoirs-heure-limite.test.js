@@ -1,4 +1,4 @@
-// Rôle : heure limite d'un devoir (retours d'essai du 28 déc., § 4.4) : quatre heures courantes en un appui, une heure libre tapée en chiffres, une heure illisible refusée sous son champ et jamais remplacée, l'heure du site gardée.
+// Rôle : vérifier l’heure du devoir, les raccourcis, la fermeture des dépôts et les délais.
 import { AccessibilityInfo } from 'react-native';
 import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans';
 
@@ -11,15 +11,17 @@ const { act, monter } = doublerEcrans(jest, { parametres });
 const DonnerDevoir = require('../src/app/classes/[classe]/donner-devoir').default;
 const FicheDevoir = require('../src/app/classe-enseignant/devoir/[id]').default;
 const ChampDate = require('../src/formulaire/ChampDate').default;
+const ChoixEcheance = require('../src/enseignant/devoirs/ChoixEcheance').default;
 const { fr, en } = require('../src/enseignant/devoirs/textes');
-const { heureLisible, heureTapee, verifierEcheance } = require('../src/enseignant/choixDate');
+const { heureLisible, verifierEcheance } = require('../src/enseignant/choixDate');
 const { heure } = require('../src/quand');
-const { dansJours, instantEcole } = require('../../shared/dates.js');
+const { configurerHorloge, dansJours, instantEcole, oublierHorloge } = require('../../shared/dates.js');
 
 const TX = fr.devoirsEnseignant;
 const HUIT = heure('08:00', 'fr');
 const DIX_HUIT = heure('18:00', 'fr');
 const MINUIT = heure('23:59', 'fr');
+const ligne = (h, titre = 'Heure limite') => `${titre}, ${h ? heure(h, 'fr') : 'Choisir une heure'}`;
 const a = (jours, h) => instantEcole(dansJours(jours), h).toISOString();
 const devoirA = (h) => ({ id: 77, titre: 'TP réseaux', id_cours: 3, id_groupe: 10, date_limite: a(3, h), ouvert: true, regle_retard: 'accepter', date_fermeture: null });
 
@@ -34,6 +36,13 @@ const taper = (rendu, libelle, texte) => act(async () => champ(rendu, libelle).p
 const date = (rendu, libelle = TX.dateLimite) => rendu.root.findAll((n) => n.type === ChampDate && n.props.libelle === libelle)[0];
 const choisirJour = (rendu, jours, libelle) => act(async () => date(rendu, libelle).props.onChoisir(dansJours(jours)));
 const cochees = (rendu) => parRole(rendu, 'radio').filter((n) => n.props.accessibilityState?.checked).map((n) => n.props.accessibilityLabel);
+const roue = (rendu, libelle) => parRole(rendu, 'adjustable').find((n) => n.props.accessibilityLabel === libelle);
+const cran = (rendu, libelle, actionName) => act(async () => roue(rendu, libelle).props.onAccessibilityAction({ nativeEvent: { actionName } }));
+const choisirHeure = async (rendu, actuelle, raccourci) => {
+  await appuyer(rendu, ligne(actuelle));
+  await appuyer(rendu, raccourci);
+  await appuyer(rendu, 'Valider');
+};
 
 const donner = async (jours = 3) => {
   Object.assign(parametres, { classe: '3-10' });
@@ -51,6 +60,7 @@ const donnerTemps = async (h) => {
 };
 
 beforeEach(() => {
+  configurerHorloge({ decalages: [{ depuis: '2026-01-01T00:00:00Z', minutes: 60 }] });
   devoir = devoirA('23:59');
   mockPlanner.mockReset().mockImplementation((chemin, options = {}) => {
     if (options.method) return Promise.resolve({ devoir });
@@ -61,11 +71,13 @@ beforeEach(() => {
   });
   jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
 });
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  oublierHorloge();
+  jest.restoreAllMocks();
+});
 
 describe('règle de l’heure', () => {
-  test('quatre chiffres deviennent une heure, et s’effacent un par un', () => {
-    expect(['1', '14', '142', '1420', '14:20', '14:2', '14:', '14209'].map(heureTapee)).toEqual(['1', '14', '14:2', '14:20', '14:20', '14:2', '14', '14:20']);
+  test('seules les heures et les minutes de l’horloge sont lisibles', () => {
     expect(['00:00', '08:00', '23:59'].every(heureLisible)).toBe(true);
     expect(['25:00', '24:00', '12:60', '14', '', undefined].some(heureLisible)).toBe(false);
   });
@@ -75,72 +87,97 @@ describe('règle de l’heure', () => {
     expect(verifierEcheance({ jour: dansJours(3), heure: '' })).toEqual({ erreur: 'heureInvalide' });
     expect(verifierEcheance({ jour: '', heure: '25:00' })).toEqual({ erreur: 'dateRequise' });
   });
+  test('l’heure doit être à venir et à moins d’un an, dans le fuseau de l’école', () => {
+    const maintenant = new Date('2027-01-01T13:20:00Z');
+    expect(verifierEcheance({ jour: '2027-01-01', heure: '14:20' }, maintenant)).toEqual({ erreur: 'datePassee' });
+    expect(verifierEcheance({ jour: '2027-01-01', heure: '14:21' }, maintenant).instant.toISOString()).toBe('2027-01-01T13:21:00.000Z');
+    expect(verifierEcheance({ jour: '2028-01-02', heure: '14:21' }, maintenant)).toEqual({ erreur: 'dateLoin' });
+  });
 });
 
 describe('donner un devoir', () => {
-  test('cinq choix visibles, 23 h 59 coché ; 18 h en un appui', async () => {
+  test('23 h 59 affiché, quatre raccourcis dans la feuille, 18 h après validation', async () => {
     const rendu = await donner();
-    const heures = parRole(rendu, 'radio').map((n) => n.props.accessibilityLabel).slice(0, 5);
-    expect(heures).toEqual([MINUIT, HUIT, heure('12:00', 'fr'), DIX_HUIT, TX.autreHeure]);
+    expect(roue(rendu, 'Heures')).toBeUndefined();
+    await appuyer(rendu, ligne('23:59'));
+    const raccourcis = parRole(rendu, 'radio').map((n) => n.props.accessibilityLabel);
+    expect(raccourcis.slice(raccourcis.indexOf(MINUIT), raccourcis.indexOf(MINUIT) + 4)).toEqual([MINUIT, HUIT, heure('12:00', 'fr'), DIX_HUIT]);
     expect(cochees(rendu)).toContain(MINUIT);
-    expect(champ(rendu, TX.autreHeure)).toBeUndefined();
     await appuyer(rendu, DIX_HUIT);
     expect(cochees(rendu)).toContain(DIX_HUIT);
+    expect(bouton(rendu, ligne('23:59'))).toBeDefined();
+    await appuyer(rendu, 'Valider');
+    expect(bouton(rendu, ligne('18:00'))).toBeDefined();
     await appuyer(rendu, TX.publier);
     expect(envois()[0].date_limite).toBe(a(3, '18:00'));
   });
 
-  test('« 1420 » part à 14:20, à l’heure de l’école', async () => {
+  test('les deux roues choisissent une heure à la minute près, dans le fuseau de l’école', async () => {
     const rendu = await donner();
-    await appuyer(rendu, TX.autreHeure);
-    expect(champ(rendu, TX.autreHeure).props).toMatchObject({ value: '', keyboardType: 'number-pad' });
-    await taper(rendu, TX.autreHeure, '1420');
-    expect(champ(rendu, TX.autreHeure).props.value).toBe('14:20');
+    await appuyer(rendu, ligne('23:59'));
+    await appuyer(rendu, DIX_HUIT);
+    await cran(rendu, 'Heures', 'decrement');
+    await cran(rendu, 'Minutes', 'increment');
+    await appuyer(rendu, 'Valider');
     await appuyer(rendu, TX.publier);
-    expect(envois()[0].date_limite).toBe(a(3, '14:20'));
+    expect(envois()[0].date_limite).toBe(a(3, '17:01'));
   });
 
-  test.each(['2500', '14', ''])('« %s » : la phrase est sous l’heure, pas sous la date, et rien ne part', async (saisie) => {
-    const rendu = await donner();
-    await appuyer(rendu, TX.autreHeure);
-    await taper(rendu, TX.autreHeure, saisie);
-    await appuyer(rendu, TX.publier);
-    expect(envois()).toHaveLength(0);
-    expect(champ(rendu, TX.autreHeure).props.accessibilityHint).toBe(TX.heureInvalide);
+  test.each(['25:00', '14', ''])('heure illisible « %s » : la phrase apparaît sous l’heure et la feuille permet de corriger', async (saisie) => {
+    const onChanger = jest.fn();
+    const rendu = await monter(ChoixEcheance, { libelle: TX.dateLimite, libelleHeure: TX.heure, valeur: { jour: dansJours(3), heure: saisie }, erreur: TX.heureInvalide, onChanger });
+    expect(bouton(rendu, ligne()).props.accessibilityHint).toBe(TX.heureInvalide);
     expect(date(rendu).props.erreur).toBeFalsy();
     expect(texteEcrit(rendu).split(TX.heureInvalide)).toHaveLength(2);
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(TX.heureInvalide);
+    await choisirHeure(rendu, undefined, HUIT);
+    expect(onChanger).toHaveBeenCalledWith({ jour: dansJours(3), heure: '08:00' });
   });
 
-  test('date absente et heure « 2500 » : la phrase de la date, sous la date', async () => {
+  test('date absente : la phrase est annoncée sous la date et rien ne part', async () => {
     const rendu = await donner(0);
-    await appuyer(rendu, TX.autreHeure);
-    await taper(rendu, TX.autreHeure, '2500');
+    await choisirHeure(rendu, '23:59', HUIT);
     await appuyer(rendu, TX.publier);
     expect(date(rendu).props.erreur).toBe(TX.dateRequise);
-    expect(champ(rendu, TX.autreHeure).props.accessibilityHint).toBeFalsy();
+    expect(bouton(rendu, ligne('08:00')).props.accessibilityHint).toBeFalsy();
     expect(texteEcrit(rendu)).not.toContain(TX.heureInvalide);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(TX.dateRequise);
+    expect(envois()).toHaveLength(0);
   });
 
-  test('taper une heure courante garde le champ ; choisir une pastille le referme', async () => {
+  test('fermer la feuille sans valider conserve la dernière heure validée', async () => {
     const rendu = await donner();
-    await appuyer(rendu, TX.autreHeure);
-    await taper(rendu, TX.autreHeure, '1800');
-    expect(champ(rendu, TX.autreHeure).props.value).toBe('18:00');
-    await appuyer(rendu, TX.autreHeure);
-    expect(champ(rendu, TX.autreHeure).props.value).toBe('18:00');
+    await appuyer(rendu, ligne('23:59'));
     await appuyer(rendu, HUIT);
-    expect(champ(rendu, TX.autreHeure)).toBeUndefined();
+    await appuyer(rendu, 'Fermer');
+    expect(roue(rendu, 'Heures')).toBeUndefined();
     await appuyer(rendu, TX.publier);
-    expect(envois()[0].date_limite).toBe(a(3, '08:00'));
+    expect(envois()[0].date_limite).toBe(a(3, '23:59'));
+  });
+
+  test('la règle de retard utilise la roue pour régler la fermeture des dépôts', async () => {
+    const rendu = await donner();
+    await appuyer(rendu, TX.plusOptions);
+    await appuyer(rendu, TX.regles.delai);
+    await choisirJour(rendu, 3, TX.finDepots);
+    await appuyer(rendu, ligne('23:59', TX.heureFin));
+    await appuyer(rendu, HUIT);
+    await appuyer(rendu, 'Valider');
+    await appuyer(rendu, TX.publier);
+    expect(envois()).toHaveLength(0);
+    expect(date(rendu, TX.finDepots).props.erreur).toBe(TX.fermetureAvant);
+    await choisirJour(rendu, 4, TX.finDepots);
+    await appuyer(rendu, TX.publier);
+    expect(envois()[0].date_fermeture).toBe(a(4, '08:00'));
   });
 });
 
 describe('donner plus de temps', () => {
-  test('l’heure posée depuis le site s’ouvre dans « Autre heure » et reste, si seul le jour change', async () => {
+  test('l’heure posée depuis le site s’affiche dans les roues et reste si seul le jour change', async () => {
     const rendu = await donnerTemps('14:20');
-    expect(cochees(rendu)).toContain(TX.autreHeure);
-    expect(champ(rendu, TX.autreHeure).props).toMatchObject({ value: '14:20', autoFocus: false });
+    await appuyer(rendu, ligne('14:20'));
+    expect(roue(rendu, 'Heures').props.accessibilityValue.now).toBe(14);
+    expect(roue(rendu, 'Minutes').props.accessibilityValue.now).toBe(20);
+    await appuyer(rendu, 'Valider');
     await appuyer(rendu, TX.enregistrerDate);
     expect(texteEcrit(rendu)).toContain(TX.plusTard);
     await choisirJour(rendu, 6);
@@ -150,11 +187,11 @@ describe('donner plus de temps', () => {
 
   test('le même jour, une heure plus tôt est refusée, une heure plus tard est acceptée', async () => {
     const rendu = await donnerTemps('12:00');
-    await appuyer(rendu, HUIT);
+    await choisirHeure(rendu, '12:00', HUIT);
     await appuyer(rendu, TX.enregistrerDate);
     expect(envois()).toHaveLength(0);
     expect(date(rendu).props.erreur).toBe(TX.plusTard);
-    await appuyer(rendu, DIX_HUIT);
+    await choisirHeure(rendu, '08:00', DIX_HUIT);
     await appuyer(rendu, TX.enregistrerDate);
     expect(envois()).toEqual([{ date_limite: a(3, '18:00') }]);
   });

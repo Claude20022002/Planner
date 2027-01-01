@@ -30,6 +30,7 @@ export const depuisQuestion = (q) => {
     bonnes: q?.type === 'choix_multiple' ? [...(d.bonnes ?? [])] : d.bonne ? [d.bonne] : [],
     reponse: d.reponse !== false,
     saisie: SAISIES[q?.type]?.lire(d) ?? null,
+    id_media: q?.id_media ?? null,
   };
 };
 
@@ -37,7 +38,7 @@ export const depuisQuestion = (q) => {
 export const changerType = (b, type) => {
   const vide = brouillonVide(type);
   const options = b.options.length ? b.options : vide.options;
-  return { ...vide, enonce: b.enonce, explication: b.explication, points: b.points, options, bonnes: type === 'choix_unique' ? b.bonnes.slice(0, 1) : type === 'choix_multiple' ? b.bonnes : [] };
+  return { ...vide, enonce: b.enonce, explication: b.explication, points: b.points, id_media: b.id_media, description_media: b.description_media, options, bonnes: type === 'choix_unique' ? b.bonnes.slice(0, 1) : type === 'choix_multiple' ? b.bonnes : [] };
 };
 
 const idLibre = (options) => {
@@ -57,8 +58,8 @@ export const basculerBonne = (b, id) => {
 };
 
 /**
- * Corps envoyé au serveur. `origine` : la question relue, dont on garde le média, l'extrait et la durée
- * (le téléphone ne les modifie pas). Une nouvelle question vaut 1 point (avenant, Q7),
+ * Corps envoyé au serveur. `origine` : la question relue, dont on garde la durée, et l'extrait tant que
+ * le média est le même (le téléphone ne les modifie pas). Une nouvelle question vaut 1 point (avenant, Q7),
  * que l'enseignant peut changer.
  */
 export const versQuestion = (b, origine = null) => {
@@ -77,8 +78,8 @@ export const versQuestion = (b, origine = null) => {
     enonce: b.enonce.trim(),
     points: b.points,
     explication: b.explication.trim() || null,
-    id_media: origine?.id_media ?? null,
-    extrait: origine?.extrait ?? null,
+    id_media: b.id_media,
+    extrait: b.id_media && b.id_media === origine?.id_media ? origine.extrait ?? null : null,
     duree_s: origine?.duree_s ?? null,
     donnees,
   };

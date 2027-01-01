@@ -5,7 +5,7 @@ const routeur = {};
 const parametres = {};
 jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
-jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn(async () => null) }));
+jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichiersSupports: jest.fn(async () => []) }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const { planner } = require('../src/api/client');
@@ -77,31 +77,32 @@ describe('la page de la classe', () => {
   });
 });
 
-describe('un seul bouton d’ajout à la fois : Supports', () => {
-  test('sans section, seulement les créer ; avec, « Ajouter » laisse sa place au choix et « Annuler » le rend', async () => {
+describe('les supports déposés', () => {
+  test('une seule action pleine, « Déposer un support », qui ouvre son écran ; les sections se gèrent dans « Par section »', async () => {
     const vide = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(vide)).toContain(TC.creerSections);
-    expect(boutons(vide)).not.toContain(TC.ajouter);
+    expect(boutons(vide)).toContain(TC.deposerSupport);
+    expect(boutons(vide)).not.toContain(TC.creerSections);
+    await toucher(vide, TC.parSection);
+    expect(boutons(vide)).toEqual(expect.arrayContaining([TC.nouvelleSection, TC.creerSections]));
 
     sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
     const rendu = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(rendu)).toContain(TC.ajouter);
-    expect(boutons(rendu)).not.toContain('Annuler');
-    await toucher(rendu, TC.ajouter);
-    expect(boutons(rendu)).not.toContain(TC.ajouter);
-    expect(boutons(rendu)).toEqual(expect.arrayContaining([TC.fichier, TC.lien]));
-    await toucher(rendu, 'Annuler');
-    expect(boutons(rendu)).toContain(TC.ajouter);
-    expect(boutons(rendu)).not.toContain(TC.lien);
+    await toucher(rendu, TC.parSection);
+    expect(boutons(rendu)).not.toContain(TC.creerSections);
+    await toucher(rendu, TC.deposerSupport);
+    expect(routeur.push).toHaveBeenLastCalledWith('/classes/2-10/deposer');
   });
 
-  test('aucun fichier choisi : le choix reste, sans formulaire vide', async () => {
-    sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
-    const rendu = await afficher(Supports, { classe: '2-10' });
-    await toucher(rendu, TC.ajouter);
-    await toucher(rendu, TC.fichier);
-    expect(boutons(rendu)).toContain(TC.lien);
-    expect(boutons(rendu)).not.toContain(TC.deposer);
+  test('par date, le plus récent en haut, avec le descriptif, la section et l’état', async () => {
+    const ligne = (id, titre, createdAt, plus) => ({ id_support: id, type: 'document', titre, createdAt, visible: true, description: null, ...plus });
+    sections = [
+      { id_section: 1, titre: 'Cours', visible: true, supports: [ligne(1, 'Chapitre 1', '2026-09-10T10:00:00Z')] },
+      { id_section: 2, titre: 'TD', visible: true, supports: [ligne(2, 'Exercices', new Date().toISOString(), { visible: false, description: 'Pour jeudi.' })] },
+    ];
+    const texte = texteEcrit(await afficher(Supports, { classe: '2-10' }));
+    const places = ['Aujourd’hui', 'Exercices', 'Pour jeudi.', 'TD, Brouillon', '10 septembre', 'Chapitre 1', 'Cours, Publié'].map((mot) => texte.indexOf(mot));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 });
 

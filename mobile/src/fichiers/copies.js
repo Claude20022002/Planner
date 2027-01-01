@@ -18,6 +18,8 @@ export const effacerCopie = (uri) => {
 
 /** Déconnexion : tout ce que les sélecteurs ont laissé, quel que soit l'écran. */
 export const viderSelecteurs = () => {
+  for (const fermer of gardesLots) fermer();
+  if (lecturesLots.size) return Promise.allSettled([...lecturesLots]).then(viderSelecteurs);
   for (const nom of DOSSIERS_SELECTEURS) {
     try {
       const dossier = new Directory(Paths.cache, nom);
@@ -73,4 +75,55 @@ export const useCopieTemporaire = (uri) => {
   const garde = useGardeCopie();
   useEffect(() => { garde.garder(uri); }, [garde, uri]);
   return garde.pendant;
+};
+
+const gardesLots = new Set();
+const lecturesLots = new Set();
+
+const effacerCopieLot = (uri) => {
+  if (uri?.startsWith('blob:')) URL.revokeObjectURL?.(uri);
+  else effacerCopie(uri);
+};
+
+/** Un lot libère chaque copie séparément. Le vidage des sélecteurs attend les lectures actives. */
+export const creerGardeLotCopies = (arreter) => {
+  const gardees = new Set();
+  const lectures = new Map();
+  let ferme = false;
+
+  const retirer = (uri) => {
+    gardees.delete(uri);
+    if (!lectures.has(uri)) effacerCopieLot(uri);
+  };
+
+  const fermer = () => {
+    if (ferme) return;
+    ferme = true;
+    gardesLots.delete(fermer);
+    arreter();
+    gardees.forEach(retirer);
+  };
+
+  gardesLots.add(fermer);
+  return {
+    get ferme() { return ferme; },
+    garder: (uri) => {
+      if (ferme) retirer(uri);
+      else gardees.add(uri);
+    },
+    retirer,
+    fermer,
+    pendant: async (uri, envoi) => {
+      const lecture = Promise.resolve().then(envoi);
+      lectures.set(uri, lecture);
+      lecturesLots.add(lecture);
+      try {
+        return await lecture;
+      } finally {
+        lectures.delete(uri);
+        lecturesLots.delete(lecture);
+        if (!gardees.has(uri)) effacerCopieLot(uri);
+      }
+    },
+  };
 };

@@ -59,6 +59,7 @@ Ce n'est pas un second Moodle. Le quotidien visé est celui d'une classe : suppo
 | COU-17 | Points à vérifier par l'étudiant avant de rendre sa copie, écrits par l'enseignant | — | libre | S | COU-02 | plan révisé et validé le 28 déc. (types et poids retirés) ; serveur écrit (`feat/cou-17-serveur`, migration 0138, éteint) ; téléphone écrit (`feat/cou-17-telephone`, éteint) ; site écrit (`feat/cou-17-site`, éteint), à relire |
 | COU-18 | Valider un travail rendu sans mettre de note, une copie à la fois ou toutes les copies restantes | — | libre | S | COU-02 | plan validé le 29 déc. ; serveur fusionné (#754, sans migration) ; téléphone (`feat/cou-18-telephone`) et site (`feat/cou-18-site`) écrits ; recette des écrans à faire |
 | COU-19 | Les formats d’une copie selon la nature du travail (rapport, présentation, travail à la main) | — | libre | S | COU-02 | plan validé par le chef le 31 déc. : [cou-19-nature-du-travail.md](../../conception/espace-de-cours/cou-19-nature-du-travail.md) ; serveur écrit (`feat/cou-19-serveur`, migration 0140) ; téléphone et site à faire |
+| COU-20 | « Je suis perdu » pendant le cours et billet de sortie ([plan](../../conception/espace-de-cours/cou-20-perdu-et-billet.md)) | — | libre | M | QJE-19 (lot 1b) pour le billet | plan validé par le chef le 31 déc. ; étape 1 écrite (serveur et téléphone, `feat/cou-20-perdu`, migration 0141) ; site et billet à faire |
 
 ## Critères de « terminé »
 

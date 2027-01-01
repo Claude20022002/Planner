@@ -32,7 +32,7 @@
 | T-06 | Appel, présences, visa, retours de séance | étudiants, enseignants ; mineurs possibles | non | reçus hors ligne 12 mois ; le reste non codé |
 | T-07 | Justificatifs d'absence | étudiants ; mineurs possibles | **santé possible** | fichier 12 mois ; décision 5 ans après l'année close (R-4), non codée |
 | T-08 | Examens, places, surveillances | étudiants, enseignants | non | 5 ans après l'année close (R-5), non codée |
-| T-09 | Espace de cours : supports, ouvertures, questions, sondages | étudiants, enseignants | non | 90 jours (ouvertures) ; questions 90 j après l'année |
+| T-09 | Espace de cours : supports, ouvertures, questions, sondages, signaux « Je suis perdu » | étudiants, enseignants | non | 90 jours (ouvertures) ; questions 90 j après l'année ; signaux 5 minutes |
 | T-10 | Devoirs, copies, notes de devoirs | étudiants, enseignants | non | fichiers 2 ans ; notes 5 ans après l'année close (R-7), non codée |
 | T-11 | Quiz, tentatives et résultats ; questionnaires non notés | étudiants, enseignants | non | quiz : fin de l'année plus 90 jours (R-8), non codée ; questionnaires non notés : 12 mois après la fermeture |
 | T-12 | Génération par IA à partir du contenu de l'enseignant | enseignants | non | textes 30 jours ; médias effacés avec le quiz (R-9), non codé |
@@ -111,11 +111,12 @@
 - **Conservation** : 5 ans après l'année close (R-5, décidée le 11 déc., pas encore codée).
 
 ### T-09 · Espace de cours : supports, ouvertures, questions, sondages
-- **Données** : sections et supports (auteur) ; **première ouverture** d'un support par étudiant (COU-05) ; questions et réponses en texte libre, signalements (COU-04) ; sondages : comptes de réponses par choix, et qui a répondu (pas quoi) — `SectionCours.js`, `SupportCours.js`, `LectureSupportCours.js`, `QuestionsClasse.js`, `Sondage.js`, `SondageChoix.js`, `SondageParticipation.js`.
+- **Données** : sections et supports (auteur, descriptif facultatif écrit par le prof) ; **première ouverture** d'un support par étudiant (COU-05) ; questions et réponses en texte libre, signalements (COU-04) ; sondages : comptes de réponses par choix, et qui a répondu (pas quoi) — `SectionCours.js`, `SupportCours.js`, `LectureSupportCours.js`, `QuestionsClasse.js`, `Sondage.js`, `SondageChoix.js`, `SondageParticipation.js`.
+- **Signaux « Je suis perdu »** (COU-20) : la séance, une empreinte de l'étudiant propre à cette séance, l'heure d'extinction — `SignalSeance.js`. L'enseignant de la séance lit un nombre, à partir de 3. Ni note, ni assiduité, ni statistique. Limite : l'exploitant, qui a le secret du serveur, pourrait refaire l'empreinte pendant ces minutes ; son journal des requêtes garde l'adresse réseau et l'heure d'un appel, sans le compte.
 - **Base proposée** : b ou d, ou e pour les ouvertures ; RGPD 6-1-b, 6-1-e ou 6-1-f. Pour COU-04 et COU-05, **l'école confirme** la base, l'information, la durée et ses formalités CNDP avant d'allumer l'interrupteur (`lectures_supports_actives`, `questions_classe_actives` de `ConfigurationEtablissement`) ; mineurs exclus sauf visa distinct du chef (décisions du 5 déc., `decisions.md`, lignes 992 et 998).
 - **Destinataires internes** : ouvertures, les seuls enseignants affectés à la classe ; questions, les étudiants et l'enseignant de la classe, modération par le responsable pédagogique.
 - **Fichiers des supports** (BIB-07a) : dans StudyLib par défaut ; avec `SUPPORTS_COURS_STOCKAGE=bibliotheque`, dans le stockage de l'installation sous le préfixe de l'école, comme documents de portée « classe » de T-19 (`backend/services/cours/documentsCours.js`). L'ouverture signe un lien de 5 minutes sans noter de téléchargement ; aucune donnée nouvelle.
-- **Conservation** : ouvertures **90 jours** (`backend/services/cours/lecturesSupports.js:10`) ; fils de questions **90 jours après la fin de l'année**, signalements clos **30 jours** (`backend/services/cours/questions/purge.js`) ; supports tant que le cours existe, réponses aux sondages 90 jours après leur clôture (R-6, décidée le 11 déc., pas encore codée).
+- **Conservation** : ouvertures **90 jours** (`backend/services/cours/lecturesSupports.js:10`) ; fils de questions **90 jours après la fin de l'année**, signalements clos **30 jours** (`backend/services/cours/questions/purge.js`) ; supports tant que le cours existe, réponses aux sondages 90 jours après leur clôture (R-6, décidée le 11 déc., pas encore codée). Un signal « Je suis perdu » (COU-20) s'éteint au bout de **5 minutes**, jamais après la fin du cours ; une tâche efface les signaux éteints toutes les dix minutes, dans chaque école (`purgerSignauxDesEcoles`).
 
 ### T-10 · Devoirs, copies, notes de devoirs
 - **Données** : devoirs (auteur) ; rendus (réponses, note, commentaire, retard, copie papier ou fichier) ; fichiers — `Devoir.js`, `DevoirRendu.js`, `FichierDevoir.js`.
@@ -260,7 +261,7 @@ Les 119 modèles de `backend/models/` (92 fichiers ; `acces.js`, `definitions.js
 | T-06 | `Presence`, `AppelSeance`, `AppareilEtudiant`, `DemandeTelephone`, `SignalementPresence`, `PreparationsAppel` (AppelHorsLigne.js), `RecusAppelHorsLigne` (AppelHorsLigne.js), `ChoixAppelHorsLigne` (AppelHorsLigne.js), `VisaSeance`, `RetourSeance`, `RetourSeanceParticipation` |
 | T-07 | `JustificatifAbsence` (justificatifs.js), `JustificatifSeance` (justificatifs.js) |
 | T-08 | `SessionExamen`, `PlacementExamen`, `Surveillance` |
-| T-09 | `SectionCours`, `SupportCours`, `LectureSupportCours`, `QuestionClasse` (QuestionsClasse.js), `ReponseQuestionClasse` (QuestionsClasse.js), `SignalementQuestionClasse` (QuestionsClasse.js), `Sondage`, `SondageChoix`, `SondageParticipation` |
+| T-09 | `SectionCours`, `SupportCours`, `LectureSupportCours`, `QuestionClasse` (QuestionsClasse.js), `ReponseQuestionClasse` (QuestionsClasse.js), `SignalementQuestionClasse` (QuestionsClasse.js), `Sondage`, `SondageChoix`, `SondageParticipation`, `SignalSeance` |
 | T-10 | `Devoir`, `DevoirRendu`, `FichierDevoir` |
 | T-11 | `Questionnaire` (studio.js), `QuestionQuiz` (studio.js), `SessionQuiz` (studio.js), `TentativeQuiz` (studio.js), `ReponseAnonyme` (studio.js), `ParticipationAnonyme` (studio.js), `QuizPartie`, `QuizResultat`, `JoueurDirect` (quizDirect.js), `ReponseDirect` (quizDirect.js), `OidcPayload` |
 | T-12 | `GenerationQuiz`, `UsageIaQuiz` (studio.js), `MediaQuiz` (studio.js) |

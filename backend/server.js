@@ -16,7 +16,7 @@ import { demarrerRenvoiQuotidien } from "./services/calendrier/envoiEdt.js";
 import { purgerAppelsHorsLigne } from "./services/presences/horsLigne.js";
 import { purgerFichiersDevoirs } from "./services/devoirs/purgerFichiers.js";
 import { demarrerRappelsAppel } from "./services/presences/rappelAppel.js";
-import { passage, purgerJustificatifsDesEcoles, purgerOuverturesDesEcoles, purgerProjetsFiliereDesEcoles, purgerQuestionnairesDesEcoles, purgerQuestionsDesEcoles, purgerRaisonsDesEcoles, purgerRemisesStageDesEcoles } from "./services/taches/periodiques.js";
+import { passage, purgerJustificatifsDesEcoles, purgerOuverturesDesEcoles, purgerProjetsFiliereDesEcoles, purgerQuestionnairesDesEcoles, purgerQuestionsDesEcoles, purgerRaisonsDesEcoles, purgerRemisesStageDesEcoles, purgerSignauxDesEcoles } from "./services/taches/periodiques.js";
 import { passerDesactivations } from "./services/desactivation/programmation.js";
 import { resumerEnvois } from "./services/envois/resumeEnvois.js";
 // En production, sans clé de sceau dédiée, aucun diplôme ne se signe : le serveur refuse de démarrer
@@ -103,6 +103,10 @@ const seedIfRequested = async () => {
         };
         purgerSecurite();
         setInterval(purgerSecurite, 24 * 60 * 60 * 1000).unref();
+
+        // « Je suis perdu » (COU-20) : les signaux éteints partent toutes les dix minutes
+        void purgerSignauxDesEcoles();
+        setInterval(() => void purgerSignauxDesEcoles(), 10 * 60 * 1000).unref();
 
         // Emploi du temps du mois (R4) : chaque soir, les mois publiés qui ont changé sont renvoyés aux classes
         demarrerRenvoiQuotidien();

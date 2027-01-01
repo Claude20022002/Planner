@@ -1,4 +1,4 @@
-// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02). Il coche les points à vérifier avant d'envoyer (COU-17). Une copie écrite à la main part en photo.
+// Rôle : devoir rendu en fichier. L'énoncé et la copie s'ouvrent dans l'aperçu. La signature est lue avant l'envoi. L'étudiant lit s'il a rendu, quand, s'il est en retard, et ce que permet la règle du devoir (COU-02). Il coche les points à vérifier avant d'envoyer (COU-17) et lit les formats attendus (COU-19). Une copie écrite à la main part en photo.
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -15,6 +15,7 @@ import EtatLecture, { classerLecture } from '../ui/EtatLecture';
 import Passage from '../ui/Passage';
 import ProgressionEnvoi from '../ui/ProgressionEnvoi';
 import { SqueletteListe } from '../ui/Squelette';
+import { natureLue, typesDeNature } from '../../../shared/devoirs/natures.js';
 import { pointsLus } from '../../../shared/devoirs/pointsAVerifier.js';
 import ChoisirCopie, { RelirePhoto } from './ChoisirCopie';
 import PointsAVerifier from './PointsAVerifier';
@@ -27,7 +28,7 @@ const ouvrirApercu = (router, id, source, fichier) => router.push({
   params: { source, id: String(id), titre: fichier.nom, nom: fichier.nom, mime: fichier.type_mime ?? '', taille: String(fichier.taille ?? '') },
 });
 
-const REFUS_CHOIX = { signature: 'app.devoirs.signature', appareil: 'app.remise.appareilRefuse', lourde: 'app.remise.photoLourde', photo: 'app.remise.photoErreur' };
+const REFUS_CHOIX = { appareil: 'app.remise.appareilRefuse', lourde: 'app.remise.photoLourde', photo: 'app.remise.photoErreur' };
 const REFUS_ENVOI = { arrete: 'app.devoirs.envoiArrete', ferme: 'app.remise.refusFerme' };
 
 export default function DevoirFichier() {
@@ -43,6 +44,10 @@ export default function DevoirFichier() {
   const [ouvert, setOuvert] = useState(false); // les trois façons de rendre sa copie
   const [photo, setPhoto] = useState(null); // photo à relire avant l'envoi
   const [sens, setSens] = useState(null); // d'une étape à l'autre : 'avant' ou 'retour' ; rien à l'ouverture
+  const nature = natureLue(detail?.devoir?.nature);
+  const enPhoto = typesDeNature(nature).includes('image/jpeg');
+  const formats = nature ? t(`app.remise.formats.${nature}`) : '';
+  const mauvaisFormat = nature ? t('app.remise.mauvaisFormat', { formats }) : t('app.devoirs.signature');
   const copie = useEnvoiCopie();
   const choix = useChoixCopie();
 
@@ -78,7 +83,7 @@ export default function DevoirFichier() {
     }
     else if (fait.raison === 'signature') {
       setAttente(null);
-      setErreur(t('app.devoirs.signature'));
+      setErreur(mauvaisFormat);
       return;
     } else setErreur(t(REFUS_ENVOI[fait.raison] ?? 'app.devoirs.envoiErreur'));
     if (fait.raison === 'ferme') setAttente(null);
@@ -90,13 +95,15 @@ export default function DevoirFichier() {
     setErreur('');
     setRecu(''); // jamais la coche d'avant à côté d'une erreur
     choix.oublierRefus();
+    // Un rapport ou une présentation ne se rend pas en photo : il reste une seule façon, qui s'ouvre tout de suite
+    if (!enPhoto) return choisir('fichier');
     setSens('avant');
-    setOuvert(true);
+    return setOuvert(true);
   };
 
   const choisir = async (source) => {
     setErreur('');
-    const choisi = await choix.choisir(source);
+    const choisi = await choix.choisir(source, nature);
     if (!choisi) return;
     setOuvert(false);
     if (source === 'fichier') {
@@ -126,7 +133,8 @@ export default function DevoirFichier() {
   const points = pointsLus(d?.points_a_verifier);
   const restants = points.filter((p) => !coches.includes(p)).length;
   const raison = restants ? t('app.remise.pointsRestants', { count: restants }) : '';
-  const refus = choix.refus ? t(REFUS_CHOIX[choix.refus] ?? 'app.devoirs.lectureErreur') : '';
+  const direRefus = () => (choix.refus === 'signature' ? mauvaisFormat : t(REFUS_CHOIX[choix.refus] ?? 'app.devoirs.lectureErreur'));
+  const refus = choix.refus ? direRefus() : '';
   const boutons = depot && !ouvert && !photo; // sinon, l'étape en cours a les siens
   const retour = (
     <BoutonEntete icone={ArrowLeft} libelle={t('app.commun.retour')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
@@ -164,6 +172,7 @@ export default function DevoirFichier() {
             {!traite ? (
               <View className="mt-2 gap-3">
                 {remise.aide ? <Text className="font-texte text-sm leading-5 text-lettre-attenuee">{remise.aide}</Text> : null}
+                {depot && nature ? <Text className="font-demi text-base text-lettre">{t('app.remise.aRendreEn', { formats })}</Text> : null}
                 {depot ? <PointsAVerifier points={points} coches={coches} fige={copie.envoi || ouvert} onChanger={setCoches} /> : null}
                 <ErreurAnnoncee>{erreur || refus}</ErreurAnnoncee>
                 {choix.refus === 'appareil' ? (
@@ -173,13 +182,13 @@ export default function DevoirFichier() {
                 ) : null}
                 {depot && ouvert ? <Passage key="choix" sens={sens}><ChoisirCopie occupe={choix.occupe} onChoisir={choisir} onAnnuler={renoncer} /></Passage> : null}
                 {depot && photo && !ouvert ? <Passage key="photo" sens={sens}><RelirePhoto photo={photo} occupe={choix.occupe} raison={raison} onEnvoyer={() => partir(photo)} onReprendre={() => choisir(photo.source)} onAnnuler={renoncer} /></Passage> : null}
-                {boutons && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} raison={raison} /> : null}
+                {boutons && attente && !copie.envoi ? <BoutonEnvoi titre={t('app.devoirs.renvoyer', { nom: attente.nom })} onPress={() => partir(attente)} envoi={choix.occupe} raison={raison} /> : null}
                 {boutons && attente && !copie.envoi && !raison ? (
-                  <Appui onPress={rendre} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
+                  <Appui onPress={rendre} disabled={choix.occupe} accessibilityRole="button" className="min-h-12 items-center justify-center rounded-petit border border-bord px-4">
                     <Text className="font-demi text-base text-lettre">{t('app.devoirs.autreFichier')}</Text>
                   </Appui>
                 ) : null}
-                {boutons && (!attente || copie.envoi) ? <Passage key="rendre" sens={sens}><BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi} raison={raison} /></Passage> : null}
+                {boutons && (!attente || copie.envoi) ? <Passage key="rendre" sens={sens}><BoutonEnvoi titre={t(detail.copie ? 'app.remise.remplacer' : 'app.devoirs.rendre')} onPress={rendre} envoi={copie.envoi || choix.occupe} raison={raison} /></Passage> : null}
                 <ProgressionEnvoi pourcent={copie.pourcent} onArreter={copie.arretable ? copie.arreter : undefined} recu={recu} />
               </View>
             ) : null}

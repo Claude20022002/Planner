@@ -367,6 +367,9 @@ export const chargerAppel = (id) => planner(`/presences/seances/${encodeURICompo
 /** Ouvre (ou rouvre) l'appel ; un autre jour que celui de la séance, le serveur refuse (409). */
 export const ouvrirAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/ouvrir`, { method: 'POST' });
 
+/** Code du moment : { url, expire_dans_ms, presents, attendus } ; appel pas ouvert, le serveur refuse (409). */
+export const chargerCodeAppel = (id) => planner(`/presences/seances/${encodeURIComponent(id)}/code`);
+
 /** Statut d'un étudiant attendu : { statut, present } ; un statut se retouche, rien n'est définitif. */
 export const marquerEtudiant = (id, idUser, statut) =>
   planner(`/presences/seances/${encodeURIComponent(id)}/etudiants/${encodeURIComponent(idUser)}`, { method: 'PUT', body: { statut } });

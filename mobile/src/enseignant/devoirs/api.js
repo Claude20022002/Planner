@@ -1,7 +1,8 @@
-// Rôle : devoirs avec fichier de l'enseignant (MOB-16, lots 5a et 5b ; COU-02, COU-17) : liste d'une classe, création, énoncé avec progression et Arrêter, détail ; lecture nettoyée des réponses de /api/devoirs.
+// Rôle : devoirs avec fichier de l'enseignant (MOB-16, lots 5a et 5b ; COU-02, COU-17, COU-19) : liste d'une classe, création, énoncé avec progression et Arrêter, détail ; lecture nettoyée des réponses de /api/devoirs.
 import { apiPlanner, configurationSure } from '../../config';
 import { ErreurApi, entetesAuthentifies, planner, renouvelerJetons } from '../../api/client';
 import { lireFichierLocal } from '../../justificatifs/lecture';
+import { NATURE_AUTRE, natureLue } from '../../../../shared/devoirs/natures.js';
 import { pointsLus } from '../../../../shared/devoirs/pointsAVerifier.js';
 
 export const TAILLE_MAX_ENONCE = 20 * 1024 * 1024;
@@ -34,6 +35,7 @@ export const lireDevoir = (d) => {
     regle_retard: ['delai', 'fermer'].includes(d.regle_retard) ? d.regle_retard : 'accepter',
     date_fermeture: typeof d.date_fermeture === 'string' ? d.date_fermeture : null,
     points_a_verifier: pointsLus(d.points_a_verifier),
+    nature: natureLue(d.nature),
   };
 };
 
@@ -47,8 +49,8 @@ export const chargerDevoirsClasse = async (idCours, idGroupe) => {
     .sort((a, b) => String(b.date_limite).localeCompare(String(a.date_limite)));
 };
 
-/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17). Rend le devoir lu. */
-export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null, points = [] }) => {
+/** Crée le devoir fichier pour ce groupe ; `dateLimite` et `fermeture` : dates réelles ; `points` : textes prêts à partir (COU-17) ; `nature` : le travail attendu (COU-19). Rend le devoir lu. */
+export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLimite, regle = 'accepter', fermeture = null, points = [], nature = NATURE_AUTRE }) => {
   const cree = await planner('/devoirs', {
     method: 'POST',
     body: {
@@ -61,6 +63,7 @@ export const creerDevoir = async ({ titre, consignes, idCours, idGroupe, dateLim
       regle_retard: regle,
       ...(fermeture ? { date_fermeture: fermeture.toISOString() } : {}),
       ...(points.length ? { points_a_verifier: points } : {}),
+      ...(nature !== NATURE_AUTRE ? { nature } : {}),
     },
   });
   return lireDevoir(cree?.devoir ?? cree) ?? { id: identifiant(cree?.id) };
@@ -145,6 +148,9 @@ export const chargerDerniersPoints = async (idCours, idGroupe) =>
 
 /** Corrige ou retire des points d'un devoir publié : la liste remplace l'ancienne, vide elle les retire tous. */
 export const changerPoints = (id, points) => planner(`/devoirs/${id}/points-a-verifier`, { method: 'PUT', body: { points_a_verifier: points.length ? points : null } });
+
+/** Accepte tous les formats de copie d'un devoir publié ; le serveur refuse tout autre changement de nature (COU-19). */
+export const accepterTousFormats = (id) => planner(`/devoirs/${id}/nature`, { method: 'PUT', body: { nature: NATURE_AUTRE } });
 
 /** Sa propre date limite pour un étudiant. */
 export const accorderDelai = (id, idUser, instant) => planner(`/devoirs/${id}/delais/${idUser}`, { method: 'PUT', body: { jusqu_au: instant.toISOString() } });

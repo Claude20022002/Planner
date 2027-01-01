@@ -108,7 +108,7 @@ export default function Alertes() {
       }
     }
     if (e.genre === 'annonce') router.push(`/annonce/${e.id}`);
-    else if (alerteOuvrable(e.lien)) router.push(ecranDeLien(e.lien));
+    else if (alerteOuvrable(e.lien, utilisateur?.role)) router.push(ecranDeLien(e.lien, utilisateur?.role));
   };
 
   const toutLire = () => {

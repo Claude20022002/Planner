@@ -38,9 +38,9 @@ export default function BlocSupports({ classe, nomCours, code }) {
             premiere={i === 0}
             icone={<Icone de={lien ? Link : FileText} taille={20} couleur={couleurs.accent} />}
             titre={s.titre}
-            detail={detail}
+            detail={s.description ? `${detail}\n${s.description}` : detail}
             onPress={() => rouvrir(s)}
-            accessibilityLabel={[s.titre, detail].filter(Boolean).join(', ')}
+            accessibilityLabel={[s.titre, detail, s.description].filter(Boolean).join(', ')}
           />
         );
       })}

@@ -101,3 +101,14 @@ test('sans installation, aucun appel ne part', async () => {
   await expect(client.planner('/auth/me')).rejects.toMatchObject({ code: 'CONFIG_HTTP' });
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test("l'appelant arrête sa requête : elle est coupée, et rien ne reste accroché à son signal", async () => {
+  const controle = new AbortController();
+  fetch.mockImplementationOnce((_, { signal }) => new Promise((_suite, rejeter) => { signal.addEventListener('abort', () => rejeter(new Error('coupée'))); }));
+  const envoi = client.planner('/sections-cours/3/liens', { method: 'POST', body: {}, signal: controle.signal });
+  const fin = expect(envoi).rejects.toMatchObject({ code: 'RESEAU' });
+  await new Promise((suite) => { setTimeout(suite, 0); });
+  controle.abort();
+  await fin;
+  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+});

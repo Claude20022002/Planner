@@ -69,7 +69,7 @@ const donner = (params) => afficher(Donner, { id: '5', ...params });
 describe('écran Quiz', () => {
   test('l’ancienne adresse des quiz et jeux l’ouvre, et aucun jeu n’y paraît', async () => {
     const ancienne = await afficher(Direct);
-    expect(ancienne.root.findAll((n) => n.props.href)[0].props.href).toBe('/quiz-enseignant');
+    expect(ancienne.root.findAll((n) => n.props.href)[0].props.href).toBe('/classes');
     const texte = texteEcrit(await afficher(Quiz));
     for (const jeu of JEUX) expect(texte).not.toContain(libelle(jeu.titre, 'fr'));
     expect(planner.mock.calls.map(([c]) => c)).not.toContain('/jeux');

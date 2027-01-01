@@ -42,41 +42,76 @@ export const espaceCoursAPI = {
 /** Le serveur rend une erreur au format commun { message } ; sinon un message générique. */
 const erreurDe = (xhr) => {
   try {
-    return new Error(JSON.parse(xhr.responseText)?.message || `Erreur ${xhr.status}`);
+    const corps = JSON.parse(xhr.responseText);
+    return Object.assign(new Error(corps?.message || `Erreur ${xhr.status}`), { status: xhr.status, code: corps?.code });
   } catch {
-    return new Error(`Erreur ${xhr.status}`);
+    return Object.assign(new Error(`Erreur ${xhr.status}`), { status: xhr.status });
   }
 };
 
-const envoyer = (idSection, fichier, titre, onProgression, csrf) =>
+const adresseDepot = (cible, brouillon) => {
+  const chemin = cible.idSection
+    ? `/sections-cours/${cible.idSection}/fichiers`
+    : `/classes/${cible.idCours}/${cible.idGroupe}/fichiers`;
+  return `${API_BASE_URL}${chemin}${brouillon ? '?visible=false' : ''}`;
+};
+
+const perdu = () => Object.assign(new Error('Connexion interrompue'), { reseau: true, status: 0 });
+
+const envoyer = (cible, fichier, titre, onProgression, csrf, { brouillon, signal } = {}) =>
   new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(Object.assign(new Error('arrete'), { name: 'AbortError' }));
+      return;
+    }
     const donnees = new FormData();
     donnees.append('title', titre);
     donnees.append('file', fichier);
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${API_BASE_URL}/sections-cours/${idSection}/fichiers`);
+    xhr.open('POST', adresseDepot(cible, brouillon));
     xhr.withCredentials = true;
     if (csrf) xhr.setRequestHeader('X-CSRF-Token', csrf);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgression?.(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => (xhr.status === 201 ? resolve(JSON.parse(xhr.responseText)) : reject(Object.assign(erreurDe(xhr), { status: xhr.status })));
-    xhr.onerror = () => reject(new Error('Connexion interrompue'));
+    xhr.onload = () => {
+      if (xhr.status !== 201) {
+        reject(erreurDe(xhr));
+        return;
+      }
+      try {
+        resolve(JSON.parse(xhr.responseText));
+      } catch {
+        reject(Object.assign(perdu(), { perdu: true }));
+      }
+    };
+    xhr.onerror = () => reject(perdu());
+    xhr.ontimeout = () => reject(perdu());
+    xhr.onabort = () => reject(Object.assign(new Error('arrete'), { name: 'AbortError' }));
+    const arreter = () => xhr.abort();
+    signal?.addEventListener('abort', arreter);
     xhr.send(donnees);
   });
+
+const deposerVers = async (cible, fichier, titre, onProgression, options) => {
+  try {
+    return await envoyer(cible, fichier, titre, onProgression, await ensureCsrfToken(), options);
+  } catch (e) {
+    if (e.status !== 401) throw e;
+    await authAPI.refreshToken();
+    return envoyer(cible, fichier, titre, onProgression, await ensureCsrfToken(), options);
+  }
+};
 
 /**
  * Dépose un fichier dans une section, avec sa progression (0 à 100). XMLHttpRequest plutôt que
  * fetch : seul lui donne la progression de l'envoi. Jeton d'accès expiré (401) : un
- * renouvellement, puis un second essai.
+ * renouvellement, puis un second essai. `options.brouillon` ajoute `?visible=false`.
  */
-export const deposerFichier = async (idSection, fichier, titre, onProgression) => {
-  try {
-    return await envoyer(idSection, fichier, titre, onProgression, await ensureCsrfToken());
-  } catch (e) {
-    if (e.status !== 401) throw e;
-    await authAPI.refreshToken();
-    return envoyer(idSection, fichier, titre, onProgression, await ensureCsrfToken());
-  }
-};
+export const deposerFichier = (idSection, fichier, titre, onProgression, options) =>
+  deposerVers({ idSection }, fichier, titre, onProgression, options);
+
+/** Premier dépôt d'une classe vide : le serveur crée « Général » et rend `id_section`. */
+export const deposerFichierClasse = (idCours, idGroupe, fichier, titre, onProgression, options) =>
+  deposerVers({ idCours, idGroupe }, fichier, titre, onProgression, options);
 
 /** Titre proposé pour un fichier : son nom sans extension. */
 export const titreDuFichier = (fichier) => String(fichier?.name ?? '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Document';

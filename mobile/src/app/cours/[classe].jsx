@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Ecran, { Message } from '../../board/Ecran';
 import Bandeau from '../../cours/Bandeau';
+import JeSuisPerdu from '../../cours/JeSuisPerdu';
 import { lireClasse } from '../../cours/donneesCours';
 import { prochaineDuCours } from '../../cours/ficheCours';
 import OngletFlux from '../../cours/OngletFlux';
@@ -37,7 +38,8 @@ export default function PageDuCours() {
   const params = useLocalSearchParams();
   const [onglet, setOnglet] = useState(params.partie === 'supports' ? 'travaux' : 'flux');
   const [rate, setRate] = useState(null);
-  const { cours, introuvable } = useCoursDeLaListe(lireClasse(params.classe), texte(params.nom), texte(params.ligne));
+  const demandee = lireClasse(params.classe);
+  const { cours, introuvable } = useCoursDeLaListe(demandee, texte(params.nom), texte(params.ligne));
   const { donnees, sondages, vuLe, etat, recharger, tirer, rechargerSondages } = useEspaceCours(cours);
 
   const espaces = donnees?.espaces ?? [];
@@ -46,6 +48,9 @@ export default function PageDuCours() {
   const groupes = espaces.length ? espaces.map((e) => e.classe) : cours?.classes ?? [];
   const enseignants = (donnees?.enseignants?.length ? donnees.enseignants : cours?.enseignants) ?? [];
   const publie = espaces.some((e) => e.sections.length > 0) || ['documents', 'devoirs', 'projets', 'annonces'].some((cle) => donnees?.[cle]?.length > 0) || sondages.length > 0;
+
+  // Inscrit dans deux groupes du même cours : celui du lien, sinon le premier
+  const groupeVise = (cours?.classes?.find((c) => c.id_groupe === demandee?.idGroupe) ?? cours?.classes?.[0])?.id_groupe;
 
   // L'adresse telle quelle : un cours ouvert par une notification peut manquer à la liste
   const adresse = { classe: texte(params.classe), nom, ligne: code };
@@ -76,6 +81,7 @@ export default function PageDuCours() {
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
         {cours ? (
           <>
+            <JeSuisPerdu idCours={cours.id_cours} idGroupe={groupeVise} />
             <OngletsCours onglets={[{ cle: 'flux', libelle: tx.onglets.flux }, { cle: 'travaux', libelle: tx.onglets.travaux }]} actif={onglet} libelle={tx.onglets.libelle} onChoisir={setOnglet} />
             <EtatsEcran etat={etat} donnees={donnees} tx={{ ...tx.espace, reessayer: tx.reessayer, horsLigne: tx.horsLigne }} langue={langue} onReessayer={recharger} />
             {donnees?.partiel ? <EtatLecture etat="echec" phrase={tx.espace.partiel} libelleReessayer={tx.reessayer} onReessayer={recharger} /> : null}

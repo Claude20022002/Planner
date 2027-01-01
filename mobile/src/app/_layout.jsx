@@ -2,7 +2,7 @@
 import '../../global.css';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { Stack, usePathname, useRouter } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as Network from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,12 +26,11 @@ import { adresseLogo, chargerIdentite, identiteEcole, nomOuverture } from '../ec
 import { lireInstallation } from '../installation';
 import { ECRANS_EN_FONDU, OPTIONS_FONDU, OPTIONS_PILE } from '../navigation/transitions';
 import { appliquerMarque } from '../marque';
-import { ecranDeLien } from '../alertes/liens';
+import useNotificationTouchee from '../alertes/useNotificationTouchee';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Racine() {
-  const router = useRouter();
   const [langueChargee, setLangueChargee] = useState(false);
   const [ecoleChargee, setEcoleChargee] = useState(false);
   const [preferenceTheme, setPreferenceTheme] = useState(null);
@@ -63,15 +62,6 @@ export default function Racine() {
   useEffect(() => {
     if (policesChargees && langueChargee && ecoleChargee && preferenceTheme) SplashScreen.hideAsync().catch(() => {});
   }, [policesChargees, langueChargee, ecoleChargee, preferenceTheme]);
-
-  // Toucher une notification ouvre l'écran correspondant
-  useEffect(() => {
-    if (!Notifications) return undefined;
-    const abonnement = Notifications.addNotificationResponseReceivedListener((reponse) => {
-      router.push(ecranDeLien(reponse.notification.request.content.data?.lien));
-    });
-    return () => abonnement.remove();
-  }, [router]);
 
   if (!policesChargees || !langueChargee || !ecoleChargee || !preferenceTheme) return null;
 
@@ -139,6 +129,7 @@ function usePastilles() {
 /** Navigation de l'application, aux couleurs du thème choisi ; le logo Planner puis celui de l'école passent par-dessus au lancement */
 function Pile() {
   usePastilles();
+  useNotificationTouchee(useAuth().etat === 'connecte');
   const { couleurs, barreStatut, polices } = useTheme();
   const ecole = identiteEcole();
   const [intro, setIntro] = useState(!introJouee);

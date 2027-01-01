@@ -22,6 +22,13 @@ export const lecteursDuSupport = (idSupport) => planner(`/supports-cours/${idSup
 export const publierSupport = (idSupport, visible) =>
   planner(`/supports-cours/${idSupport}`, { method: 'PUT', body: { visible } });
 
+/** Écrit le descriptif d'un support déjà déposé. Un serveur plus ancien répond sans le garder : c'est un échec, pas un succès muet. */
+export const decrireSupport = async (idSupport, description) => {
+  const support = await planner(`/supports-cours/${idSupport}`, { method: 'PUT', body: { description } });
+  if (support?.description !== description) throw new Error('Descriptif non gardé');
+  return support;
+};
+
 /** Nombre de supports d'une classe, d'après l'espace. */
 export const compterSupports = (espace) =>
   (espace?.sections ?? []).reduce((n, s) => n + (s.supports?.length ?? 0), 0);

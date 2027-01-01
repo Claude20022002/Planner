@@ -14,7 +14,7 @@ jest.doMock('../src/api/client', () => {
   }
   return { planner: jest.fn(), ErreurApi, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() };
 });
-jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn() }));
+jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichiersSupports: jest.fn() }));
 jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
