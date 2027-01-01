@@ -18,6 +18,7 @@ import { chercherDocuments, lireDocument, publierDocument, supprimerDocument, tr
 import { chercherNatif, deposerNatif, epinglerNatif, lienNatif, publierNatif, retirerNatif, stockageNatif } from "./documentsCours.js";
 import { formulaireDepot } from "./depotSupport.js";
 import { visibiliteLien } from "./visibiliteSupport.js";
+import { texteBrut } from "./texteBrut.js";
 import { exigerBibliotheque } from "../etablissement/fonctionnalites.js";
 import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
@@ -27,6 +28,7 @@ import { COMPTE_AVEC_TITRE, vueEnseignant } from "../enseignants/titres.js";
 import { classesAvecDevoirs } from "../devoirs/listeFichier.js";
 
 const TITRE_MAX = 200;
+const DESCRIPTION_MAX = 300;
 const titreOuDefaut = (titre, defaut) => String(titre ?? "").trim().slice(0, TITRE_MAX) || defaut;
 
 /** Section visée par un ajout : celle donnée, ou « Général » de la classe. */
@@ -131,10 +133,11 @@ const supportModifiable = async (user, idSupport) => {
     return support;
 };
 
-export const modifierSupport = async (user, idSupport, { titre, visible, visible_du, visible_jusqu_au, id_section, ordre } = {}) => {
+export const modifierSupport = async (user, idSupport, { titre, description, visible, visible_du, visible_jusqu_au, id_section, ordre } = {}) => {
     const support = await supportModifiable(user, idSupport);
     const changements = changementsOuverture({ visible_du, visible_jusqu_au }, support);
     if (titre !== undefined) changements.titre = titreOuDefaut(titre, support.titre);
+    if (description !== undefined) changements.description = texteBrut(description, { sujet: "Le descriptif", max: DESCRIPTION_MAX });
     if (visible !== undefined) changements.visible = Boolean(visible);
     if (ordre !== undefined && Number.isInteger(Number(ordre))) changements.ordre = Number(ordre);
     if (id_section !== undefined && Number(id_section) !== support.id_section) {

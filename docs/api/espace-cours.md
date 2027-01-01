@@ -116,3 +116,13 @@ En chemin natif, le dépôt et l'ouverture des documents de la classe restent po
 Le corps JSON contient `url` (adresse HTTP ou HTTPS), `titre` (facultatif) et `visible` (facultatif). Le serveur accepte les booléens JSON `true` et `false`. Un lien créé avec `false` est invisible aux étudiants dès sa création. Sans le champ, le lien est visible sous réserve des règles d'ouverture de la section.
 
 La route exige le même droit que pour un fichier. Elle répond 404 si le compte ne gère pas la cible et 400 si la valeur de `visible` ou l'adresse est invalide. La réponse 201 contient le support créé, dont `id_section` et `visible`.
+
+## 7. Écrire le descriptif d'un support
+
+`PUT /api/supports-cours/:id` avec `{ "description": "…" }` écrit le texte que l'étudiant lit sous le titre. Il vaut pour un fichier comme pour un lien. Un client l'envoie juste après le dépôt, avec l'`id_support` reçu.
+
+- Texte brut, 300 caractères au plus. Une balise, un texte plus long ou un autre type donne 400 et ne change rien.
+- `null`, une chaîne vide ou des espaces retirent le descriptif. Sans le champ, il ne change pas.
+- L'auteur du support et le responsable qui modère la classe l'écrivent (403 sinon, 404 hors de la classe).
+
+`GET /api/classes/:idCours/:idGroupe/supports` rend `description` pour chaque support, `null` s'il n'y en a pas. Un brouillon reste absent de la réponse faite à un étudiant, descriptif compris.

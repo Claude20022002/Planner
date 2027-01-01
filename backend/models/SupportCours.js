@@ -12,6 +12,8 @@ const SupportCours = sequelize.define(
         id_section: { type: DataTypes.INTEGER, allowNull: false },
         type: { type: DataTypes.STRING(10), allowNull: false, validate: { isIn: [["document", "lien"]] } },
         titre: { type: DataTypes.STRING(200), allowNull: false },
+        // Texte brut facultatif, lu par les étudiants sous le titre (COU-21, services/cours/texteBrut.js)
+        description: { type: DataTypes.STRING(300), allowNull: true },
         id_document: { type: DataTypes.CHAR(36), allowNull: true },
         url: { type: DataTypes.STRING(2048), allowNull: true },
         type_mime: { type: DataTypes.STRING(120), allowNull: true },
