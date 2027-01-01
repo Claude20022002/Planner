@@ -5,7 +5,7 @@
 | Module | [COU](../../plan/modules/COU-espace-de-cours.md) |
 | Branche | `etude/cou-22-projection` (ce plan), puis une branche par lot |
 | Rédigé par | Claude (Opus 5.6), coordination, le 2027-01-01 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 1er janvier 2027, avec les sept propositions |
 
 ## 1. Objet et critère de « terminé »
 
@@ -84,13 +84,13 @@ sequenceDiagram
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Quel récepteur d'abord ? | **Une page web**, sans rien installer. Elle sert les ordinateurs de salle, Samsung et LG. Le cahier des charges commence par une application Android TV : elle vient à l'étape 3 | |
-| 2 | La projection sans Internet ? | **Étape 3, après un essai**. Elle demande une application sur la télévision et un module dans notre application : elle ne marchera pas dans Expo Go. L'essai dira si l'iPhone le permet bien | |
-| 3 | Le PowerPoint ? | **PDF et images d'abord**. Ensuite, une conversion sur le serveur, dans un programme isolé, car un fichier reçu peut être piégé. Les animations ne seront pas gardées | |
-| 4 | Que peut projeter un étudiant ? | **Ses fichiers et les supports de ses cours.** L'écran montre son nom. Un prof relié peut reprendre l'écran à tout moment | |
-| 5 | Qui peut prendre un écran libre ? | **Tout compte de l'école qui lit le code affiché dans la salle.** Un écran occupé ne montre plus de code | |
-| 6 | Que garde le serveur ? | **Les images, le temps de la projection, puis rien.** L'heure, le compte et l'écran restent 24 heures, pour répondre à un abus | |
-| 7 | Quand coder ? | **Après COU-21 et MOB-30, avenant 1**, et après les essais de #767, #769, #771 et #773 | |
+| 1 | Quel récepteur d'abord ? | **Une page web**, sans rien installer. Elle sert les ordinateurs de salle, Samsung et LG. Le cahier des charges commence par une application Android TV : elle vient à l'étape 3 | oui, 1er janv. |
+| 2 | La projection sans Internet ? | **Étape 3, après un essai**. Elle demande une application sur la télévision et un module dans notre application : elle ne marchera pas dans Expo Go. L'essai dira si l'iPhone le permet bien | oui, 1er janv. |
+| 3 | Le PowerPoint ? | **PDF et images d'abord**. Ensuite, une conversion sur le serveur, dans un programme isolé, car un fichier reçu peut être piégé. Les animations ne seront pas gardées | oui, 1er janv. |
+| 4 | Que peut projeter un étudiant ? | **Ses fichiers et les supports de ses cours.** L'écran montre son nom. Un prof relié peut reprendre l'écran à tout moment | oui, 1er janv. |
+| 5 | Qui peut prendre un écran libre ? | **Tout compte de l'école qui lit le code affiché dans la salle.** Un écran occupé ne montre plus de code | oui, 1er janv. |
+| 6 | Que garde le serveur ? | **Les images, le temps de la projection, puis rien.** L'heure, le compte et l'écran restent 24 heures, pour répondre à un abus | oui, 1er janv. |
+| 7 | Quand coder ? | **Après COU-21 et MOB-30, avenant 1**, et après les essais de #767, #769, #771 et #773 | oui, 1er janv. |
 
 ## 6. Sécurité
 
@@ -107,7 +107,7 @@ sequenceDiagram
 | Étape | Lot | Contenu | Taille |
 |---|---|---|---|
 | **0. Essai** | | une page d'essai sur de vraies télévisions, une Samsung et une LG : image, plein écran, veille, délai. Aucun code de Planner | S |
-| **1. Première version** | Serveur | codes, projections, images provisoires, commandes ; une migration, numéro à réserver | L |
+| **1. Première version** | Serveur | codes, projections, images provisoires, commandes ; migration 0148 | L |
 | | Écran | la page légère, à part du site | M |
 | | Téléphone | « Projeter », la préparation des pages, la télécommande, pour le prof et l'étudiant | L |
 | **2. La classe à l'écran** | | minuteur, tirage au sort, groupes et quiz envoyés à l'écran ; notes et miniatures ; PowerPoint | L |
