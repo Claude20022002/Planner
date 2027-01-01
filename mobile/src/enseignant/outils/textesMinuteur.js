@@ -17,7 +17,7 @@ const fr = {
   fin: (heure) => `Fin à ${heure}`,
   tropCourt: 'Choisissez au moins 10 secondes.',
   refusee: 'Pour être prévenu même écran verrouillé, autorisez les notifications dans les réglages du téléphone.',
-  indisponible: 'Gardez l’application ouverte pour être prévenu puisque la notification est indisponible.',
+  indisponible: 'Gardez l’application ouverte pour être prévenu. Ce téléphone ne peut pas afficher l’alerte.',
 };
 
 const en = {
@@ -38,7 +38,7 @@ const en = {
   fin: (heure) => `Ends at ${heure}`,
   tropCourt: 'Choose at least 10 seconds.',
   refusee: 'To get an alert while the screen is locked, allow notifications in your phone settings.',
-  indisponible: 'Keep the app open to get an alert because notifications are unavailable.',
+  indisponible: 'Keep the app open to get an alert. This phone cannot show it otherwise.',
 };
 
 export const textesMinuteur = (langue) => langue?.startsWith('en') ? en : fr;

@@ -10,8 +10,9 @@
  * sondage, lot EC-9) ouvre l'écran du cours.
  */
 
+// « /outils/minuteur » : l'alerte de fin du minuteur, posée par le téléphone lui-même (MOB-30)
 // « /absences » : la décision d'un justificatif (VSC-03a) ouvre l'écran des absences
-const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux', '/absences']);
+const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux', '/absences', '/outils/minuteur']);
 const ANNONCE = /^\/annonces\/(\d+)$/;
 // « /appel/<id> » : le rappel d'appel d'une séance, ouvert à son enseignant (MOB-02)
 const APPEL = /^\/appel\/(\d{1,10})$/;

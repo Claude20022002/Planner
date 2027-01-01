@@ -41,6 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  delete process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH;
   await viderOutils();
   jest.restoreAllMocks();
   jest.useRealTimers();
@@ -50,13 +51,24 @@ test('une notification avec le son du téléphone est prévue à l’heure de fi
   expect(mockNotifications.getPermissionsAsync).not.toHaveBeenCalled();
   await lancerMinuteur('fr');
   expect(programmees.get(ID)).toEqual({
-    identifier: ID, content: { title: 'Minuteur terminé', sound: 'default' }, trigger: { date: DEPART + 60_000, type: 'date' },
+    identifier: ID, content: { title: 'Minuteur terminé', sound: 'default', data: { lien: '/outils/minuteur' } }, trigger: { date: DEPART + 60_000, type: 'date' },
   });
   jest.setSystemTime(DEPART + 63_000);
   expect(resteA(lireOutils().minuteur, Date.now())).toBe(0);
   jest.runOnlyPendingTimers();
   expect(Vibration.vibrate).not.toHaveBeenCalled();
   expect(annoncer).not.toHaveBeenCalled();
+});
+
+test('Android sans autorisation d’alerter dans l’application : rien n’est demandé, et la fin vibre', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH = '0';
+  await lancerMinuteur('fr');
+  expect(lireOutils().notificationMinuteur).toBe('indisponible');
+  expect(mockNotifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  expect(programmees.size).toBe(0);
+  jest.advanceTimersByTime(60_000);
+  expect(Vibration.vibrate).toHaveBeenCalledTimes(1);
 });
 
 test('pause, reprise, annulation et déconnexion retirent ou replacent la même notification', async () => {

@@ -42,12 +42,11 @@ function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
  * Le jour est contrôlé d'abord : jour rempli et heure illisible, elle parle de l'heure ; sinon, de la date.
  */
 export default function ChoixEcheance({ libelle, libelleHeure, valeur, erreur, onChanger }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const { couleurs } = useTheme();
   const [ouvert, setOuvert] = useState(false);
   const langue = i18n.language;
   const tx = textesHeure(langue);
-  const titre = libelleHeure === t('app.devoirsEnseignant.heure') ? tx.limite : libelleHeure;
   const lisible = heureLisible(valeur.heure);
   const erreurHeure = valeur.jour && !lisible ? erreur : '';
   const ecrite = lisible ? ecrireHeure(valeur.heure, langue) : tx.choisir;
@@ -73,19 +72,19 @@ export default function ChoixEcheance({ libelle, libelleHeure, valeur, erreur, o
         <Appui
           onPress={ouvrir}
           accessibilityRole="button"
-          accessibilityLabel={`${titre}, ${ecrite}`}
+          accessibilityLabel={`${libelleHeure}, ${ecrite}`}
           accessibilityHint={erreurHeure || undefined}
           className={`min-h-12 flex-row items-center gap-3 rounded-commande border bg-cellule px-3 py-2 ${erreurHeure ? 'border-annule' : 'border-filet'}`}
         >
           <View className="flex-1 flex-row flex-wrap items-center justify-between gap-2">
-            <Text className="shrink font-demi text-base text-lettre">{titre}</Text>
+            <Text className="shrink font-demi text-base text-lettre">{libelleHeure}</Text>
             <Text className="font-texte text-base text-lettre">{ecrite}</Text>
           </View>
           <Icone de={Clock} taille={20} couleur={couleurs.lettreAttenuee} />
         </Appui>
         <SousChamp erreur={erreurHeure} />
       </View>
-      {ouvert ? <FeuilleHeure titre={titre} heure={valeur.heure} langue={langue} fermer={fermer} valider={valider} /> : null}
+      {ouvert ? <FeuilleHeure titre={libelleHeure} heure={valeur.heure} langue={langue} fermer={fermer} valider={valider} /> : null}
     </>
   );
 }

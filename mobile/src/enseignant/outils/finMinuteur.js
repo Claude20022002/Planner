@@ -18,7 +18,10 @@ const accordee = (permission) => permission.granted || permission.status === 'gr
   || (Platform.OS === 'ios' && permission.ios?.status != null
     && permission.ios.status === Notifications.IosAuthorizationStatus?.PROVISIONAL);
 
-const disponible = () => Notifications && (Platform.OS === 'ios' || Platform.OS === 'android');
+// Avec le push coupé, app.config.js retire aussi l'autorisation d'alerter du manifeste Android : rien à demander
+const sansAutorisationAndroid = () => Platform.OS === 'android' && process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH === '0';
+
+const disponible = () => Notifications && ['ios', 'android'].includes(Platform.OS) && !sansAutorisationAndroid();
 
 export const programmerFinMinuteur = async (fin, langue, avantProgrammer) => {
   const courante = ++demande;
@@ -53,7 +56,7 @@ export const programmerFinMinuteur = async (fin, langue, avantProgrammer) => {
       avantProgrammer?.();
       await Notifications.scheduleNotificationAsync({
         identifier: IDENTIFIANT,
-        content: { title: tx.termine, sound: 'default' },
+        content: { title: tx.termine, sound: 'default', data: { lien: '/outils/minuteur' } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fin, ...(android ? { channelId: IDENTIFIANT } : {}) },
       });
       return courante === demande ? 'programmee' : null;

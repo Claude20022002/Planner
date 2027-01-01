@@ -52,6 +52,12 @@ function lireConfigExpo(env) {
   return JSON.parse(json);
 }
 
+test.each(['0', '1'])('push à %s : une alerte du téléphone se montre et sonne, application ouverte', async (valeur) => {
+  chargerPush(valeur);
+  const { handleNotification } = Notifications.setNotificationHandler.mock.calls[0][0];
+  expect(await handleNotification()).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
+});
+
 test.each([
   ['Android production', build.production.env],
   ['iPhone development', build.development.ios.env],
@@ -92,7 +98,8 @@ test('même avec un projet EAS, le lot ne demande aucune permission et n’inscr
   for (const appel of [
     Notifications.getPermissionsAsync, Notifications.setNotificationChannelAsync,
     Notifications.requestPermissionsAsync, Notifications.getExpoPushTokenAsync,
-    Notifications.setNotificationHandler, Notifications.setBadgeCountAsync,
+    // setNotificationHandler n'y est plus (MOB-30) : il montre l'alerte locale du minuteur, sans permission ni jeton
+    Notifications.setBadgeCountAsync,
     planner, lirePushToken, enregistrerPushToken,
   ]) expect(appel).not.toHaveBeenCalled();
 });
