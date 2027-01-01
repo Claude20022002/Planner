@@ -10,8 +10,9 @@ import { aDroit } from "../habilitations/matrice.js";
 import { DUREE_LIEN_SECONDES, deposerObjet, lienSigne, supprimerObjet } from "../bibliotheque/stockage.js";
 import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVisible, peutGerer } from "./accesDevoir.js";
 import { themeDuDevoir, vueTheme } from "./themes.js";
-import { verifierFichierDevoir } from "./fichiers.js";
+import { verifierCopieDevoir, verifierFichierDevoir } from "./fichiers.js";
 import { notifierNouveauDevoirFichier } from "./notificationsFichier.js";
+import { lireNature } from "./nature.js";
 import { pointsALaCreation } from "./pointsAVerifierDevoir.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
 import { estTraitee, refuserSiTraitee, verrouillerDevoir } from "./validerCopies.js";
@@ -56,7 +57,7 @@ const lienDe = async (fichier) => {
  * @param {number|null} idUser
  */
 const ranger = async (devoir, idUser, fichier, enregistrerRendu = async () => {}) => {
-    const verifie = verifierFichierDevoir(fichier);
+    const verifie = idUser === null ? verifierFichierDevoir(fichier) : verifierCopieDevoir(fichier, devoir.nature);
     const uid = crypto.randomUUID();
     const cle = await deposerObjet("devoirs", uid, verifie);
     let range;
@@ -97,6 +98,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
     const limite = dateAVenir(dateLimite, "date_limite doit être une date à venir (un an au plus)");
     const regle = lireRegle(donnees, limite);
     const points = pointsALaCreation(donnees);
+    const nature = lireNature(donnees.nature);
     if (typeof titre !== "string" || !titre.trim()) throw new ErreurMetier("Le titre est obligatoire", 400);
     const texteConsignes = typeof consignes === "string" ? consignes.trim() : "";
     if (texteConsignes.length > 5000) throw new ErreurMetier("Les consignes tiennent en 5 000 caractères au plus", 400);
@@ -127,6 +129,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         date_limite: limite,
         ...regle,
         points_a_verifier: points,
+        nature,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
     return { devoir: { ...enTeteDevoir(devoir), theme: vueTheme(theme) }, notifies };
@@ -166,6 +169,9 @@ export const detailDevoirFichier = async (user, id) => {
     };
 };
 
+/** Portée d'un dépôt d'énoncé, vérifiée avant de lire le fichier. */
+export const autoriserEnonce = exigerGestion;
+
 /** Déposer ou remplacer l'énoncé (enseignant de la classe). */
 export const deposerEnonce = async (user, id, fichier) => {
     const devoir = await exigerGestion(user, id);
@@ -182,17 +188,25 @@ export const lireEnonce = async (user, id) => {
     return lienDe(enonce);
 };
 
-/** Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME. Copie notée ou validée : 409. */
-export const deposerCopie = async (user, id, fichier) => {
+/** Ce qu'un étudiant peut déposer à cette heure : 404 hors de la classe, 409 si sa copie est traitée ou le dépôt fermé. */
+export const autoriserCopie = async (user, id, arrivee = new Date()) => {
     const devoir = await devoirFichierOuErreur(id);
     if (!(await estVise(devoir, user))) throw new ErreurMetier("Devoir introuvable", 404);
     const copie = { id_devoir: devoir.id_devoir, id_user: user.id_user };
     refuserSiTraitee(await DevoirRendu.findOne({ where: copie }));
-    // L'heure d'arrivée fait foi, avant de ranger le fichier : un stockage lent ne met personne en retard
-    const arrivee = new Date();
     const dates = echeancesDe(devoir, await delaiDe(devoir, user.id_user));
     if (depotRefuse(dates, arrivee)) throw new ErreurMetier("Le dépôt est fermé pour ce devoir", 409, "DEPOT_FERME");
-    const enRetard = estEnRetard(dates, arrivee);
+    return { devoir, copie, enRetard: estEnRetard(dates, arrivee) };
+};
+
+/**
+ * Déposer ou remplacer sa copie. Après la date limite, la règle du devoir décide : marquée en retard, ou 409 DEPOT_FERME.
+ * L'heure d'arrivée fait foi, avant de ranger le fichier. Ni un stockage lent ni l'attente d'une place
+ * (`attenteMs`) ne mettent quelqu'un en retard.
+ */
+export const deposerCopie = async (user, id, fichier, { attenteMs = 0 } = {}) => {
+    const arrivee = new Date(Date.now() - attenteMs);
+    const { devoir, copie, enRetard } = await autoriserCopie(user, id, arrivee);
     const { ligne, remplace } = await ranger(devoir, user.id_user, fichier, async (transaction) => {
         // Relu sous le verrou : l'enseignant a pu traiter la copie pendant l'envoi du fichier
         const rendu = await DevoirRendu.findOne({ where: copie, transaction });

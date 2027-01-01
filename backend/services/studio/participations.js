@@ -1,4 +1,4 @@
-import { ReponseDirect, SessionQuiz, TentativeQuiz } from "../../models/index.js";
+import { ReponseAnonyme, ReponseDirect, SessionQuiz, TentativeQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 
 /**
@@ -11,6 +11,7 @@ import { ErreurMetier } from "../planning/enseignements.js";
 const COMPTES = [
     (where) => TentativeQuiz.count({ where }),
     (where) => ReponseDirect.count({ where }),
+    (where) => ReponseAnonyme.count({ where }),
 ];
 
 /**

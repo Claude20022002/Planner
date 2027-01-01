@@ -3,12 +3,13 @@ import { UniqueConstraintError } from "sequelize";
 import { versionsPourEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { Affectation, MediaQuiz, QuestionQuiz, SectionQuestionnaire, SessionQuiz, TentativeQuiz, Users } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { estQuestionnaire, exigerOuvertSiQuestionnaire, refuserSessionReelle } from "./natureQuestionnaire.js";
+import { estQuestionnaire, exigerOuvertSiQuestionnaire, refuserCopieNotee } from "./natureQuestionnaire.js";
 import { mesClasses } from "../planning/mesClasses.js";
 import { champCsv } from "../planning/suivi.js";
 import { exigerEnseignant, questionnaireDe } from "./questionnaires.js";
 import { lireReglages, lireTitre } from "./reglages.js";
-import { noterQuestionAMain, rendreCopiesExpirees, rendreToutesLesCopies } from "./copies.js";
+import { noterQuestionAMain, rendreCopiesExpirees } from "./copies.js";
+import { quizFerme } from "./corrige.js";
 import { analyserQuestions, statistiques } from "./analyse.js";
 import { refuserSiParticipations } from "./participations.js";
 import { compteursDirects, estDirect, resultatsDirect } from "./resultatsDirect.js";
@@ -50,7 +51,8 @@ const lireJour = (brut) => {
     return jour;
 };
 
-const copieQuestion = (q) => ({
+/** Copies figées à l'ouverture : le quiz peut changer ensuite sans toucher la passation. */
+export const copieQuestion = (q) => ({
     id_question: q.id_question,
     type: q.type,
     enonce: q.enonce,
@@ -64,6 +66,20 @@ const copieQuestion = (q) => ({
     obligatoire: q.obligatoire === true,
     sauts: q.sauts ?? {},
 });
+
+export const copieSection = (s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite });
+
+/** Enregistre la passation sous un code encore libre. */
+export const creerAvecCode = async (donnees) => {
+    for (let essaiCode = 0; essaiCode < 5; essaiCode += 1) {
+        try {
+            return await SessionQuiz.create({ ...donnees, code: tirerCode() });
+        } catch (erreur) {
+            if (!(erreur instanceof UniqueConstraintError)) throw erreur;
+        }
+    }
+    throw new ErreurMetier("Impossible de tirer un code libre : réessayez", 503);
+};
 
 /** Le groupe visé doit être l'une des classes de l'enseignant (ou l'un de leurs sous-groupes). */
 export const verifierGroupe = async (user, idGroupe) => {
@@ -90,6 +106,8 @@ export const vueSession = (s, compteurs = null) => ({
     code: s.code,
     titre: s.titre,
     statut: s.statut,
+    // Fermé par le prof, ou date passée : les écrans affichent cet état
+    fermee: quizFerme(s),
     mode: s.mode ?? "rythme",
     essai: s.essai,
     reglages: s.reglages,
@@ -97,6 +115,7 @@ export const vueSession = (s, compteurs = null) => ({
     fermeture: s.fermeture,
     id_groupe: s.id_groupe,
     id_affectation: s.id_affectation,
+    id_cours: s.id_cours ?? null,
     nature: s.nature ?? "quiz",
     anonyme: s.anonyme === true,
     close_le: s.close_le ?? null,
@@ -113,7 +132,8 @@ export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ou
     if (typeof essai !== "boolean") throw new ErreurMetier("Essai : vrai ou faux", 400);
     const quiz = await questionnaireDe(user, idQuestionnaire);
     await exigerOuvertSiQuestionnaire(quiz);
-    refuserSessionReelle(quiz, essai);
+    // Une vraie passation de questionnaire s'ouvre par passationQuestionnaire.js (QJE-14c)
+    if (essai !== true) refuserCopieNotee(quiz);
     if (quiz.generation_statut === "en_cours") throw new ErreurMetier("L'IA écrit encore les questions de ce quiz", 409);
     const questions = await QuestionQuiz.findAll({ where: { id_questionnaire: quiz.id_questionnaire }, order: [["ordre", "ASC"], ["id_question", "ASC"]] });
     if (!questions.length) throw new ErreurMetier("Ajoutez au moins une question avant d'ouvrir le quiz", 400);
@@ -128,7 +148,7 @@ export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ou
         id_user: user.id_user,
         nature: quiz.nature ?? "quiz",
         anonyme: quiz.anonyme === true,
-        sections: lignesSections.map((s) => ({ id_section: s.id_section, ordre: s.ordre, titre: s.titre, description: s.description, suite: s.suite, id_section_suite: s.id_section_suite })),
+        sections: lignesSections.map(copieSection),
         close_le: estQuestionnaire(quiz) ? lireJour(close_le) : null,
         titre: essai ? `Aperçu : ${quiz.titre}`.slice(0, 200) : lireTitre(titre, { requis: false }) || quiz.titre,
         questions: questions.map(copieQuestion),
@@ -139,14 +159,7 @@ export const ouvrirSession = async (user, idQuestionnaire, { titre, reglages, ou
         id_groupe: essai ? null : await verifierGroupe(user, id_groupe),
         id_affectation: essai ? null : await verifierSeance(user, id_affectation),
     };
-    for (let essaiCode = 0; essaiCode < 5; essaiCode += 1) {
-        try {
-            return vueSession(await SessionQuiz.create({ ...donnees, code: tirerCode() }));
-        } catch (erreur) {
-            if (!(erreur instanceof UniqueConstraintError)) throw erreur;
-        }
-    }
-    throw new ErreurMetier("Impossible de tirer un code libre : réessayez", 503);
+    return vueSession(await creerAvecCode(donnees));
 };
 
 const compteursDe = (copies) => {
@@ -168,23 +181,6 @@ export const listerSessions = async (user, { id_questionnaire } = {}) => {
         compteursDirects(sessions.filter(estDirect)),
     ]);
     return sessions.map((s) => vueSession(s, directs.get(s.id_session) ?? compteursDe(copies.filter((c) => c.id_session === s.id_session))));
-};
-
-/** Fermer rend d'office les copies en cours ; rouvrir est possible tant que la date le permet. */
-export const modifierSession = async (user, id, { statut, fermeture } = {}) => {
-    const session = await sessionDe(user, id);
-    const maj = {};
-    if (fermeture !== undefined) {
-        maj.fermeture = lireDate(fermeture, "Fermeture");
-        if (maj.fermeture && maj.fermeture <= new Date()) throw new ErreurMetier("La fermeture doit être dans le futur", 400);
-    }
-    if (statut !== undefined) {
-        if (!["ouverte", "fermee"].includes(statut)) throw new ErreurMetier("Statut : ouverte ou fermee", 400);
-        maj.statut = statut;
-    }
-    await session.update(maj);
-    if (session.statut === "fermee") await rendreToutesLesCopies(session);
-    return vueSession(session);
 };
 
 export const supprimerSession = async (user, id) => {
@@ -215,6 +211,7 @@ const vueCopie = (c, seuil) => ({
 /** Résultats : copies, statistiques sur la meilleure copie de chaque étudiant, analyse question par question. Un direct n'a pas de copies : resultatsDirect.js. */
 export const resultatsSession = async (user, id) => {
     const session = await sessionDe(user, id);
+    refuserCopieNotee(session);
     if (estDirect(session)) {
         const direct = await resultatsDirect(session);
         return { session: vueSession(session, direct.compteurs), ...direct.resultats };
@@ -246,6 +243,7 @@ const copieDe = async (user, idTentative) => {
     exigerEnseignant(user);
     const copie = await TentativeQuiz.findByPk(Number(idTentative) || 0, { include: [ETUDIANT, { model: SessionQuiz, as: "session" }] });
     if (!copie || copie.session.id_user !== user.id_user) throw new ErreurMetier("Copie introuvable", 404);
+    refuserCopieNotee(copie.session);
     return copie;
 };
 

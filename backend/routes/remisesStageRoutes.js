@@ -10,6 +10,7 @@ import {
 import { TYPES_REMISE } from "../services/stages/conservation.js";
 import { ErreurMetier } from "../services/planning/enseignements.js";
 import { lireDepot } from "../utils/depotFichier.js";
+import { DELAIS_DEPOT, placesRendus } from "../utils/placesDepot.js";
 import { repondreErreur } from "../utils/erreurs.js";
 import { planification } from "../utils/erreursPlanning.js";
 import { normaliserType } from "../utils/fichiers.js";
@@ -24,7 +25,7 @@ for (const regles of Object.values(TYPES)) {
     regles.tailleMax = TAILLE_MAX_DOCUMENT;
     regles.libelle = "20 Mio au plus par fichier";
     regles.tailleLisible = "20 Mio";
-    regles.delaiLecture = { inactiviteMs: 30_000, totalMs: 600_000, message: "Le dépôt a dépassé le délai.", code: "DEPOT_TROP_LONG" };
+    regles.delaiLecture = { ...DELAIS_DEPOT, message: "Le dépôt a dépassé le délai." };
 }
 
 const router = express.Router();
@@ -50,20 +51,8 @@ const pagination = (req) => {
     return { page, limite };
 };
 
-let depotEnCours = false;
-const limiterDepotBrut = (req, res, next) => {
-    if (Number(req.get("Content-Length")) > TAILLE_MAX_DOCUMENT) return repondreErreur(res, 413, "Fichier : 20 Mio au plus");
-    if (depotEnCours) {
-        res.set({ "Retry-After": "5", Connection: "close" });
-        return repondreErreur(res, 503, "Un dépôt de fichier est en cours. Réessayez.");
-    }
-    depotEnCours = true;
-    req.libererDepot = () => { depotEnCours = false; };
-    res.once("close", () => {
-        if (!req.depotLu) req.libererDepot();
-    });
-    next();
-};
+const refuserTropLourd = (req, res, next) =>
+    Number(req.get("Content-Length")) > TAILLE_MAX_DOCUMENT ? repondreErreur(res, 413, "Fichier : 20 Mio au plus") : next();
 
 const lireNom = (req) => {
     try {
@@ -93,22 +82,14 @@ const avantDepot = planification(async (req, res, next) => {
     next();
 });
 
-router.put("/:id/remises/:type/fichier", avantDepot, (req, res, next) => limiterDepotBrut(req, res, () =>
-    lireDepot(TYPES[req.typeAttendu])(req, res, () => {
-        req.depotLu = true;
-        next();
-    })), planification(async (req, res) => {
-    try {
-        const fichier = preparerPieceJointe(
-            { nom: lireNom(req), type: req.get("Content-Type"), contenu: req.body }, TYPES[req.typeAttendu],
-        );
-        const rendu = await deposerRemise(req.user, entier(req.params.id), req.params.type, lireCondition(req), fichier, contexteDe(req));
-        res.set({ ETag: etagRemise(rendu), "Access-Control-Expose-Headers": "ETag" }).json(rendu);
-    } finally {
-        req.body = undefined;
-        req.libererDepot?.();
-    }
-}));
+router.put("/:id/remises/:type/fichier", avantDepot, refuserTropLourd, placesRendus.prendre, (req, res, next) =>
+    lireDepot(TYPES[req.typeAttendu])(req, res, next), planification(placesRendus.traiter(async (req, res) => {
+    const fichier = preparerPieceJointe(
+        { nom: lireNom(req), type: req.get("Content-Type"), contenu: req.body }, TYPES[req.typeAttendu],
+    );
+    const rendu = await deposerRemise(req.user, entier(req.params.id), req.params.type, lireCondition(req), fichier, contexteDe(req));
+    res.set({ ETag: etagRemise(rendu), "Access-Control-Expose-Headers": "ETag" }).json(rendu);
+})));
 
 router.get("/:id/remises/:type/fichier", planification(async (req, res) => {
     const type = typeRemise(req.params.type);

@@ -5,7 +5,8 @@ import { groupesDeLEtudiant } from "../jeux/jeux.js";
 import { actualiser, diffusionDirect, dureeDe, finQuestionMs, infosMedia, maintenantMs, scores } from "./directEtat.js";
 import { MARGE_MS, pointsDirect } from "../../../shared/quiz/studio/direct.js";
 import { bonneReponse, corriger } from "../../../shared/quiz/studio/correction.js";
-import { vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
+import { formeValide, reponseVide } from "../../../shared/quiz/studio/formeReponse.js";
+import { montrerQuestion, montrerReponse, traduireReponse } from "../../../shared/quiz/studio/tirageDirect.js";
 
 /**
  * Quiz en direct du Studio, côté étudiant (lot SC-1a) : rejoindre, répondre pendant le chrono,
@@ -13,7 +14,9 @@ import { vueEtudiant } from "../../../shared/quiz/studio/vueEtudiant.js";
  * que sa réponse. La bonne réponse n'est jamais envoyée avant la correction.
  */
 
-const REPONSE_MAX_OCTETS = 2000;
+/** Taille d'une réponse écrite en JSON : dix trous remplis y tiennent. */
+const REPONSE_MAX = 4000;
+const CHAMPS_ENVOI = ["index", "reponse"];
 
 /** Réservé aux étudiants, et à ceux de la classe visée quand le quiz en a une. */
 const verifierAcces = async (user, session) => {
@@ -41,20 +44,31 @@ export const rejoindreDirect = async (user, id) => {
     return vueJoueur(user, id);
 };
 
+/** Contrôle de l'envoi avant toute lecture en base : deux champs, un numéro entier, une réponse de taille bornée. */
+const lireEnvoi = (corps) => {
+    if (Object.keys(corps).some((champ) => !CHAMPS_ENVOI.includes(champ))) throw new ErreurMetier("Envoi illisible : champ inconnu", 400);
+    if (!Number.isInteger(corps.index)) throw new ErreurMetier("Numéro de question invalide", 400);
+    if (reponseVide(corps.reponse)) throw new ErreurMetier("Choisissez une réponse", 400);
+    if (JSON.stringify(corps.reponse).length > REPONSE_MAX) throw new ErreurMetier("Réponse trop longue", 400);
+    return corps;
+};
+
 /**
  * Enregistre la réponse à la question projetée : une seule par question, pendant le chrono
- * (avec une marge réseau). Rend seulement qu'elle est arrivée : le résultat vient à la correction.
+ * (avec une marge réseau), dans la forme de la question montrée. Rend seulement qu'elle est
+ * arrivée : le résultat vient à la correction.
  */
-export const repondreDirect = async (user, id, { index, reponse } = {}) => {
+export const repondreDirect = async (user, id, corps = {}) => {
+    const { index, reponse: recue } = lireEnvoi(corps);
     const session = await diffusionDirect(id);
     await joueurDe(user, session);
     await actualiser(session);
-    if (session.direct_etape !== "question" || Number(index) !== session.direct_index) throw new ErreurMetier("Trop tard : la question est fermée", 409, "QUESTION_FERMEE");
+    if (session.direct_etape !== "question" || index !== session.direct_index) throw new ErreurMetier("Trop tard : la question est fermée", 409, "QUESTION_FERMEE");
     const delai = maintenantMs() - Number(session.direct_debut_ms);
     if (maintenantMs() > finQuestionMs(session) + MARGE_MS) throw new ErreurMetier("Trop tard : le temps est écoulé", 409, "QUESTION_FERMEE");
-    if (reponse === undefined || reponse === null || reponse === "") throw new ErreurMetier("Choisissez une réponse", 400);
-    if (JSON.stringify(reponse).length > REPONSE_MAX_OCTETS) throw new ErreurMetier("Réponse trop longue", 400);
     const question = session.questions[session.direct_index];
+    if (!formeValide(montrerQuestion(question), recue)) throw new ErreurMetier("Cette réponse ne correspond pas à la question", 400);
+    const reponse = traduireReponse(question, recue);
     const correction = corriger(question, reponse, { partiel: session.reglages.notation_partielle });
     const part = correction.max ? (correction.points ?? 0) / correction.max : 0;
     try {
@@ -100,7 +114,7 @@ export const vueJoueur = async (user, id, { depuis } = {}) => {
         maintenant_ms: maintenantMs(),
     };
     if (!question) return vue;
-    vue.question = vueEtudiant(question);
+    vue.question = montrerQuestion(question, { corrigee: etape !== "question" });
     vue.media = await infosMedia(question);
     const mienne = await ReponseDirect.findOne({ where: { id_session: session.id_session, id_user: user.id_user, index_question: session.direct_index } });
     if (etape === "question") return { ...vue, repondu: Boolean(mienne) };
@@ -108,9 +122,9 @@ export const vueJoueur = async (user, id, { depuis } = {}) => {
     const moi = classement.find((j) => j.id_user === user.id_user);
     return {
         ...vue,
-        bonne_reponse: bonneReponse(question),
+        bonne_reponse: montrerReponse(question, bonneReponse(question)),
         explication: question.explication ?? null,
-        ma_reponse: mienne ? { reponse: mienne.reponse, statut: mienne.statut, points: mienne.points } : null,
+        ma_reponse: mienne ? { reponse: montrerReponse(question, mienne.reponse), statut: mienne.statut, points: mienne.points } : null,
         mon_total: moi?.points ?? 0,
         mon_rang: moi?.rang ?? null,
         joueurs: classement.length,

@@ -118,9 +118,15 @@ export const ecarterHorsChemin = (reponses, dehors) => {
     return Object.fromEntries(Object.entries(reponses ?? {}).filter(([id]) => !hors.has(String(id))));
 };
 
-const reponsePresente = (valeur) => {
-    if (valeur === undefined || valeur === null || valeur === "") return false;
-    if (Array.isArray(valeur) && valeur.length === 0) return false;
+/**
+ * La question a-t-elle une réponse ? Un texte d'espaces n'en est pas une, et une grille n'est remplie
+ * que si chacune de ses lignes a une réponse (QJE-14c, écart E4).
+ */
+const reponsePresente = (question, valeur) => {
+    if (valeur === undefined || valeur === null) return false;
+    if (typeof valeur === "string") return valeur.trim() !== "";
+    if (Array.isArray(valeur)) return valeur.length > 0;
+    if (question.type === "grille_choix") return (question.donnees?.lignes ?? []).every((ligne) => Boolean(valeur[ligne.id]));
     return true;
 };
 
@@ -129,6 +135,6 @@ export const obligatoiresManquants = ({ questions = [], chemin = [], reponses = 
     const sur = new Set(chemin.map(String));
     return questions
         .filter((q) => q.obligatoire && sur.has(String(q.id_question)))
-        .filter((q) => !reponsePresente(reponses[q.id_question] ?? reponses[String(q.id_question)]))
+        .filter((q) => !reponsePresente(q, reponses[q.id_question] ?? reponses[String(q.id_question)]))
         .map((q) => q.id_question);
 };

@@ -10,6 +10,8 @@ import { journaliser } from "../journalSecurite.js";
 import { effacerCopiesDe } from "../devoirs/purgerFichiers.js";
 import { effacerJustificatifsDe } from "../absences/conservation.js";
 import { conditionTypeDocument } from "../documents/porteeRegistre.js";
+import { effacerReponsesNominativesDe } from "../studio/conservation.js";
+import { effacerRaisonsDe } from "../enseignants/absences.js";
 import { effacerObjetCv } from "../enseignants/cv.js";
 import { compteOuErreur } from "./regles.js";
 
@@ -45,6 +47,7 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
         const fiche = await FicheEnseignant.findByPk(user.id_user, { transaction });
         await effacerObjetCv(fiche);
         await effacerContributionsQuestions(idUser, { transaction });
+        await effacerReponsesNominativesDe(user.id_user, { transaction });
         await Users.update(
             {
                 nom: "Ancien compte",
@@ -65,6 +68,7 @@ export const anonymiser = async (acteur, idUser, contexte = null) => {
         await Etudiant.update({ numero_etudiant: `ANON-${user.id_user}` }, { where: { id_user: user.id_user }, transaction });
         await Enseignant.update({ bureau: null, entreprise: null }, { where: { id_user: user.id_user }, transaction });
         await FicheEnseignant.destroy({ where: { id_user: user.id_user }, transaction });
+        await effacerRaisonsDe(user.id_user, { transaction });
         await MfaCodeSecours.destroy({ where: { id_user: user.id_user }, transaction });
         await AppareilEtudiant.destroy({ where: { id_user: user.id_user }, transaction });
         await AbonnementCalendrier.destroy({ where: { id_user: user.id_user }, transaction });

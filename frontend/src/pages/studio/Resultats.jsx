@@ -59,7 +59,7 @@ export default function Resultats() {
           <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}>
             {direct && <Chip size="small" color="primary" variant="outlined" label={t('studio.direct.etiquette')} />}
             <Chip size="small" label={r.session.code} sx={{ fontWeight: 700, letterSpacing: '0.12em' }} />
-            <Chip size="small" color={r.session.statut === 'ouverte' ? 'success' : 'default'} label={r.session.statut === 'ouverte' ? t('studio.passation.ouverte') : t('studio.passation.fermee')} />
+            <Chip size="small" color={r.session.fermee ? 'default' : 'success'} label={t(r.session.fermee ? 'studio.passation.fermee' : 'studio.passation.ouverte')} />
           </Stack>
         </Box>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -73,7 +73,7 @@ export default function Resultats() {
               {t('studio.direct.classement')}
             </Button>
           )}
-          {(direct ? direct.code : r.session.statut === 'ouverte') && (
+          {(direct ? direct.code : !r.session.fermee) && (
             <Button startIcon={<QrCode2 />} onClick={() => setQr((v) => !v)}>
               {t('studio.passation.qr')}
             </Button>

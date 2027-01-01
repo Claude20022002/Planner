@@ -16,7 +16,7 @@ Chaque remise expose `type`, `echeance_le` (à défaut la fin du stage), `etat` 
 ## Dépôt, téléchargement et papier
 
 1. Lire `mon-stage`. Envoyer `If-None-Match: *` au premier dépôt ou `If-Match` avec l’`ETag` (`"version"`) pour remplacer un fichier avant la clôture. Sans précondition : `428`. Version révolue : `412`.
-2. `PUT /remises/:type/fichier` reçoit le corps brut, le MIME et `X-Nom-Fichier`. Rapport : PDF. Présentation : PPTX. Plafond : 20 Mio. Un dépôt concurrent sur le même processus peut recevoir `503`.
+2. `PUT /remises/:type/fichier` reçoit le corps brut, le MIME et `X-Nom-Fichier`. Rapport : PDF. Présentation : PPTX. Plafond : 20 Mio. Un compte n’a qu’un dépôt à la fois : le second reçoit `429` (`DEPOT_DEJA_EN_COURS`). Quand toutes les places du serveur sont prises, la demande attend vingt secondes au plus, puis reçoit `503` (`DEPOTS_EN_COURS`) avec `Retry-After`. Une lecture trop longue ou trop lente reçoit `408`.
 3. `GET /remises/:type/fichier` sert la pièce jointe à l’étudiant ou au référent, avec `nosniff`, `ETag` égal à l’empreinte, `Range` et `If-Range`.
 4. `PUT /remises/:type/papier` : le référent ou la scolarité envoie `{ "remis_le": "AAAA-MM-JJ" }`. Une attestation confirmée est figée. La même attestation rejouée rend le reçu.
 

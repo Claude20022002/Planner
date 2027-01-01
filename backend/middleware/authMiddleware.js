@@ -2,6 +2,7 @@ import { AuthSession, Users } from "../models/index.js";
 import { ACCESS_COOKIE } from "../config/authCookies.js";
 import { verifierJetonAcces } from "../utils/jetons.js";
 import { codesRoles, codesRolesEchus, inclureHabilitations } from "../services/habilitations/roles.js";
+import { resumeErreur } from "../utils/erreurJournal.js";
 
 // Les jetons d'accès sont signés en RS256 (utils/jetons.js) ; le seul secret partagé restant
 // signe les jetons CSRF. Sans lui, en production, un défaut devinable serait utilisé : arrêt.
@@ -151,7 +152,7 @@ export const authenticateToken = async (req, res, next) => {
                 code: "TOKEN_EXPIRED",
             });
         }
-        console.error("Erreur d'authentification:", error);
+        console.error("Erreur d'authentification:", resumeErreur(error));
         return res.status(500).json({
             message: "Erreur d'authentification",
             error: "Une erreur interne est survenue",

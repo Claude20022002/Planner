@@ -6,11 +6,18 @@ const CHAMPS_PAR_FAMILLE = {
     etudiant: ["identifiant", "numero_etudiant", "niveau", "id_groupe", "date_inscription"],
 };
 
+// L'import de comptes accepte les colonnes des deux familles, à plat ou dans « profil »
+CHAMPS_PAR_FAMILLE.compte = [...new Set([...CHAMPS_PAR_FAMILLE.enseignant, ...CHAMPS_PAR_FAMILLE.etudiant, "role"])];
+
 const texteOuVide = (valeur) => valeur == null || typeof valeur === "string";
 const cellule = (valeur) => texteOuVide(valeur) || Number.isFinite(valeur);
 
+const estObjet = (valeur) => valeur !== null && typeof valeur === "object" && !Array.isArray(valeur);
+const profilLisible = (profil) => profil == null || (estObjet(profil) && Object.values(profil).every(cellule));
+
 export const formeLigneImportPersonne = (ligne, famille) =>
-    ligne !== null && typeof ligne === "object" && !Array.isArray(ligne)
+    estObjet(ligne)
+    && (famille !== "compte" || profilLisible(ligne.profil))
     && CHAMPS_TEXTE.every((champ) => texteOuVide(ligne[champ]))
     && [...CHAMPS_COMMUNS, ...CHAMPS_PAR_FAMILLE[famille]].every((champ) => cellule(ligne[champ]))
     && (cellule(ligne.actif) || typeof ligne.actif === "boolean");

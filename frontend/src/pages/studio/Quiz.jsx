@@ -5,6 +5,7 @@ import { Alert, Box, Button, Chip, List, ListItemButton, ListItemText, Paper, St
 import { CheckCircleOutline, CancelOutlined, Timer, Repeat, Quiz as IconeQuiz } from '@mui/icons-material';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import PageHeader from '../../design-system/components/PageHeader';
+import ARemplir from '../../components/studio/ARemplir';
 import { passationAPI } from '../../services/studioApi';
 import { sessionsJeuAPI } from '../../services/api';
 import { localeEcran } from '../../utils/dates';
@@ -73,12 +74,18 @@ export default function Quiz() {
     setErreur(null);
     try {
       const s = await passationAPI.rejoindre(valeur);
+      // Questionnaire non noté : sa propre page
+      if (s.nature === 'questionnaire') {
+        navigate(`/quiz/questionnaire/${s.id_session}`, { replace: Boolean(codeLien) });
+        return;
+      }
       // Quiz en direct : on rejoint la partie de la classe
       if (s.mode === 'direct') {
         navigate(`/quiz/direct/${s.id_session}`, { replace: Boolean(codeLien) });
         return;
       }
-      setSession(s);
+      // Le code qui a trouvé ce quiz : le champ peut changer avant « Commencer »
+      setSession({ ...s, code: String(valeur).toUpperCase().replace(/[^A-Z0-9]/g, '') });
     } catch (err) {
       setSession(null);
       if (err.status !== 404) {
@@ -105,7 +112,7 @@ export default function Quiz() {
   const commencer = async () => {
     setEnvoi(true);
     try {
-      const r = await passationAPI.commencer(session.id_session);
+      const r = await passationAPI.commencer(session.id_session, session.code);
       navigate(`/quiz/tentative/${r.id_tentative}`);
     } catch (err) {
       setErreur(err.message);
@@ -147,6 +154,8 @@ export default function Quiz() {
 
         {session && <Consignes session={session} onCommencer={commencer} envoi={envoi} />}
 
+        <ARemplir />
+
         <Box>
           <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
             {t('studio.joueur.mesResultats')}
@@ -156,11 +165,11 @@ export default function Quiz() {
               {t('studio.joueur.aucunResultat')}
             </Typography>
           ) : (
-            <Paper variant="outlined" sx={{ borderRadius: 3 }}>
+            <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
               <List disablePadding>
                 {historique.map((h) => (
-                  <ListItemButton key={h.id_tentative} divider onClick={() => navigate(`/quiz/tentative/${h.id_tentative}`)} sx={{ gap: 2, minHeight: 56 }}>
-                    <ListItemText primary={h.titre} secondary={`${date(h.debut)}${h.numero > 1 ? ` · #${h.numero}` : ''}`} primaryTypographyProps={{ fontWeight: 600 }} />
+                  <ListItemButton key={h.id_tentative} divider onClick={() => navigate(`/quiz/tentative/${h.id_tentative}`)} sx={{ gap: 2, minHeight: 56, '&:focus-visible': { outlineOffset: -3 } }}>
+                    <ListItemText primary={h.titre} secondary={[date(h.debut), h.numero > 1 ? `#${h.numero}` : null, h.corrige_ouvert ? t('studio.joueur.corrigeOuvert') : null].filter(Boolean).join(' · ')} primaryTypographyProps={{ fontWeight: 600 }} />
                     {h.statut === 'en_cours' ? (
                       <Chip size="small" color="primary" label={t('studio.joueur.reprendre')} />
                     ) : h.pourcentage !== undefined ? (

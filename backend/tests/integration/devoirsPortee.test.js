@@ -98,6 +98,7 @@ const actions = async (compte, id) => {
         ["deposer l'enonce", await deposer(client, `/api/devoirs/${id}/enonce`)],
         ["enonce", await client.get(`/api/devoirs/${id}/enonce`)],
         ["points", await client.send("put", `/api/devoirs/${id}/points-a-verifier`, { points_a_verifier: null })],
+        ["nature", await client.send("put", `/api/devoirs/${id}/nature`, { nature: "autre" })],
         ["delai", await client.send("put", `/api/devoirs/${id}/delais/${amina.id_user}`, { jusqu_au: dans(48) })],
         ["echeance", await client.send("put", `/api/devoirs/${id}/echeance`, { date_limite: dans(36) })],
         ["note", await client.send("put", `${copie}/note`, { note: 12 })],

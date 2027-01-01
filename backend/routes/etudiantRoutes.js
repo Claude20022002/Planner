@@ -14,6 +14,7 @@ import {
     authenticateToken,
     asyncHandler,
     validateEtudiantCreation,
+    validateEtudiantUpdate,
     handleValidationErrors,
 } from "../middleware/index.js";
 import { exigerDroit, exigerDroitOuSoi } from "../middleware/habilitationMiddleware.js";
@@ -56,7 +57,8 @@ router.put(
     "/:id",
     authenticateToken,
     exigerDroit("etudiants.ecrire"),
-    handleValidationErrors,
+    param("id").isInt({ min: 1, max: 2147483647 }).toInt(),
+    validateEtudiantUpdate,
     asyncHandler(updateEtudiant)
 );
 

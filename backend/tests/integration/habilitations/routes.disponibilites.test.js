@@ -6,6 +6,7 @@ import { remplacerRoles } from "../../../services/habilitations/attribution.js";
 import { closeDatabase, createPlanningFixture, createUser, loginAs, resetDatabase } from "../helpers/testApp.js";
 
 const RACINE = "/api/disponibilites";
+const RAISON = "Raison fictive";
 const dates = { date_debut: "2027-01-10", date_fin: "2027-01-20" };
 let titulaire;
 let declaration;
@@ -18,6 +19,7 @@ const declarerPour = (enseignant) => Disponibilite.create({
     id_user_enseignant: enseignant.id_user,
     id_creneau: creneau.id_creneau,
     disponible: false,
+    raison_indisponibilite: RAISON,
 });
 
 const personnel = async (admin, portees) => {
@@ -77,6 +79,18 @@ test.each([
     expect(resSansService.status).toBe(200);
     const lignes = Array.isArray(resSansService.body) ? resSansService.body : [resSansService.body];
     expect(lignes.map((item) => item.id_disponibilite)).toEqual([declarationSansService.id_disponibilite]);
+});
+
+test("R93 à R95 : la raison va à son auteur et à qui traite les changements, pas au responsable pédagogique", async () => {
+    const chemins = [`/enseignant/${titulaire.id_user}`, `/enseignant/${titulaire.id_user}/indisponibilites`, `/${declaration.id_disponibilite}`];
+    for (const chemin of chemins) {
+        const lue = async (nom) => [(await clients[nom].get(RACINE + chemin)).body].flat()[0].raison_indisponibilite;
+        expect(await lue("titulaire")).toBe(RAISON);
+        expect(await lue("planification")).toBe(RAISON);
+        expect(await lue("pedagogique")).toBeNull();
+    }
+    const liste = await clients.admin.get(RACINE);
+    expect(liste.body.find((item) => item.id_disponibilite === declaration.id_disponibilite).raison_indisponibilite).toBe(RAISON);
 });
 
 test("R95 donne la même réponse pour une déclaration indisponible ou absente", async () => {

@@ -5,7 +5,11 @@
 
 export const TAILLE_MAX_OCTETS = 20 * 1024 * 1024;
 
-const EXTENSIONS = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'doc', 'docx', 'ppt', 'pptx']);
+const EXTENSIONS_COPIE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'docx', 'pptx'];
+const EXTENSIONS_ENONCE = [...EXTENSIONS_COPIE, 'doc', 'ppt'];
+
+/** Ce que le sélecteur propose. Une copie n'accepte pas les anciens .doc et .ppt, comme le serveur. */
+export const acceptes = (copie) => (copie ? EXTENSIONS_COPIE : EXTENSIONS_ENONCE).map((e) => `.${e}`).join(',');
 
 const PAR_STATUT = {
   400: 'refus',
@@ -46,12 +50,13 @@ export const lireNote = (saisie, dejaNotee) => {
 /** Garde tous les champs déjà saisis et pose la clé d'erreur. */
 export const appliquerErreur = (saisie, status, cleForcee) => ({ ...saisie, erreur: cleForcee || cleErreur(status) });
 
-/** « tropLourd », « refuse », ou null si le fichier peut être envoyé. */
-export const avisFichier = (fichier) => {
+/** « tropLourd », « refuse », « ancienFormat » (copie en .doc ou .ppt), ou null si le fichier peut être envoyé. */
+export const avisFichier = (fichier, copie = false) => {
   if (!fichier) return null;
   if (fichier.size > TAILLE_MAX_OCTETS) return 'tropLourd';
   const extension = String(fichier.name ?? '').split('.').pop().toLowerCase();
-  if (!EXTENSIONS.has(extension)) return 'refuse';
+  if (!EXTENSIONS_ENONCE.includes(extension)) return 'refuse';
+  if (copie && !EXTENSIONS_COPIE.includes(extension)) return 'ancienFormat';
   return null;
 };
 

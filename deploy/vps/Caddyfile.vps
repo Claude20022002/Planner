@@ -28,6 +28,7 @@ http://{$SITE_ADDRESS} {
 # Téléchargements : liens signés pour l'hôte interne minio:9000 ; lecture seule (GET, HEAD), et
 # OPTIONS pour la requête préalable CORS du site, qui reprend par plages (BIB-07a, plan § 9 bis).
 http://{$FICHIERS_ADDRESS} {
+	header X-Content-Type-Options nosniff
 	@lecture method GET HEAD OPTIONS
 	handle @lecture {
 		reverse_proxy minio:9000 {

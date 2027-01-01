@@ -38,7 +38,7 @@ export const noterCopie = (session, tentative) => {
 
 /**
  * Rend la copie : correction, score, date. Sans effet sur une copie déjà rendue. `transaction` : celle
- * de l'appelant qui relit ensuite les copies (début d'une tentative).
+ * de l'appelant, qui tient le verrou du quiz (début d'une tentative, fermeture, changement de date).
  */
 export const rendreCopie = async (session, tentative, maintenant = new Date(), { transaction } = {}) => {
     if (tentative.statut !== "en_cours") return tentative;
@@ -53,19 +53,20 @@ export const rendreCopie = async (session, tentative, maintenant = new Date(), {
     return tentative.reload({ transaction });
 };
 
-/** Rend d'office les copies d'une session dont le temps est écoulé (lu par les résultats). */
-export const rendreCopiesExpirees = async (session, maintenant = new Date()) => {
+/** Rend d'office les copies d'une session dont le temps est écoulé (résultats, changement de date). */
+export const rendreCopiesExpirees = async (session, maintenant = new Date(), { transaction } = {}) => {
     const enRetard = await TentativeQuiz.findAll({
         where: { id_session: session.id_session, statut: "en_cours", echeance: { [Op.lt]: new Date(maintenant.getTime() - GRACE_MS) } },
+        transaction,
     });
-    for (const tentative of enRetard) await rendreCopie(session, tentative, maintenant);
+    for (const tentative of enRetard) await rendreCopie(session, tentative, maintenant, { transaction });
     return enRetard.length;
 };
 
 /** Rend toutes les copies en cours (session fermée par l'enseignant). */
-export const rendreToutesLesCopies = async (session, maintenant = new Date()) => {
-    const enCours = await TentativeQuiz.findAll({ where: { id_session: session.id_session, statut: "en_cours" } });
-    for (const tentative of enCours) await rendreCopie(session, tentative, maintenant);
+export const rendreToutesLesCopies = async (session, maintenant = new Date(), { transaction } = {}) => {
+    const enCours = await TentativeQuiz.findAll({ where: { id_session: session.id_session, statut: "en_cours" }, transaction });
+    for (const tentative of enCours) await rendreCopie(session, tentative, maintenant, { transaction });
     return enCours.length;
 };
 

@@ -24,6 +24,7 @@ beforeEach(async () => {
     });
     app.post("/borne", lireDepot({ ...options, delaiLecture }), accepter);
     app.post("/libre", lireDepot(options), accepter);
+    app.post("/lent", lireDepot({ ...options, delaiLecture: { ...delaiLecture, inactiviteMs: 15_000, totalMs: 600_000, debitMinimal: { octetsParSeconde: 0.1, graceMs: 20_000 } } }), accepter);
     serveur = app.listen(0, "127.0.0.1");
     await once(serveur, "listening");
 });
@@ -129,3 +130,30 @@ test.each([[9, {}, 413], [4, { "Content-Encoding": "gzip" }, 400]])(
         expect(accepter).not.toHaveBeenCalled();
     },
 );
+
+test("un envoi au goutte-à-goutte est coupé après la grâce, sans jamais être inactif", async () => {
+    const { reponse, fermeture, ecrire } = await ouvrir({ chemin: "/lent", longueur: 8 });
+    await ecrire("a");
+    jest.advanceTimersByTime(10_000);
+    await ecrire("b");
+    jest.advanceTimersByTime(10_000);
+    expect(jest.getTimerCount()).toBeGreaterThan(0); // encore dans la grâce
+    jest.advanceTimersByTime(10_000);
+    expect(await reponse).toMatchObject({ statut: 408, corps: erreurDelai });
+    await fermeture;
+    expect(accepter).not.toHaveBeenCalled();
+    expect(jest.getTimerCount()).toBe(0);
+});
+
+test("un envoi lent mais au-dessus du débit minimal arrive entier", async () => {
+    const { client, reponse, ecrire } = await ouvrir({ chemin: "/lent", longueur: 8 });
+    await ecrire("abcd");
+    jest.advanceTimersByTime(10_000);
+    await ecrire("e");
+    jest.advanceTimersByTime(10_000);
+    await ecrire("f");
+    jest.advanceTimersByTime(10_000);
+    client.end("gh");
+    expect(await reponse).toMatchObject({ statut: 201, corps: { corps: "abcdefgh" } });
+    expect(jest.getTimerCount()).toBe(0);
+});

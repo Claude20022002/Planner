@@ -252,7 +252,11 @@ const studio = {
   },
   direct: textesDirect.ar,
   joueur: {
+    corrigeLe: 'سيُفتح التصحيح في {{date}}.',
+    corrigeFermeture: 'سيُفتح التصحيح عندما يغلق المعلم الاختبار.',
+    corrigeOuvert: 'التصحيح مفتوح',
     saisie: 'إجابتك',
+    ordreGarder: 'الاحتفاظ بهذا الترتيب',
     precedent: 'السابق',
     suivant: 'التالي',
     question: 'السؤال {{n}} من {{total}}',
@@ -267,7 +271,7 @@ const studio = {
     correction: 'التصحيح الظاهر للطالب',
     corrections: {
       immediate: 'بعد كل سؤال (تدريب)',
-      fin: 'في النهاية: النتيجة والتصحيح المفصّل',
+      fin: 'النتيجة في النهاية، والتصحيح عند الإغلاق',
       score: 'في النهاية: النتيجة وحدها',
       jamais: 'أبدًا (المعلم يحتفظ بالنتائج)',
     },
@@ -284,7 +288,24 @@ const studio = {
     anonymat: 'إخفاء الهوية',
     nominatif: 'باسم المجيب',
     anonyme: 'مجهول',
-    anonymatAide: 'مجهول للمؤسسة وللمعلم وللتصدير؛ سجلات الاستعادة، المشفّرة والمحذوفة بعد 30 يومًا، لا يقرأها إلا المشغّل للاستعادة. في الوضع المجهول لا تُقبل إجابة قصيرة أو محررة.',
+    anonymatAide: 'مجهول للمؤسسة وللمعلم وللتصدير. وحده مشغّل الخادم، بوصول تقني، يمكنه الربط بين الإجابة وصاحبها. في الوضع المجهول لا تُقبل إجابة قصيرة أو محررة.',
+  },
+  // Fermer, rouvrir et date du corrigé ; les autres textes de cette partie suivent la langue de repli
+  passation: {
+    ouverte: 'مفتوح',
+    fermee: 'مغلق',
+    fermer: 'إغلاق',
+    rouvrir: 'إعادة الفتح',
+    fermerTitre: 'إغلاق هذا الاختبار؟',
+    fermerTexte: 'الطلاب الذين لم ينتهوا بعد ستُرسل إجاباتهم المحفوظة كما هي.',
+    sansDateCorrige: 'بلا تاريخ، يُفتح التصحيح عندما تغلق الاختبار.',
+    corrigeALaFermeture: 'يُفتح التصحيح عند الإغلاق.',
+    fermerCorrige: 'سيُفتح التصحيح للطلاب.',
+    rouvrirTitre: 'إعادة فتح الاختبار',
+    rouvrirCorrige: 'سيُخفى التصحيح حتى الإغلاق التالي.',
+    rouvrirDejaLu: 'ربما قرأه بعض الطلاب.',
+    nouvelleFin: 'تاريخ إغلاق جديد (اختياري)',
+    nouvelleFinAide: 'بلا تاريخ، يبقى الاختبار مفتوحًا حتى تغلقه.',
   },
 };
 

@@ -75,8 +75,18 @@ describe("Journal de sécurité", () => {
         expect(modif.details).toEqual({ role: { avant: "etudiant", apres: "enseignant" }, actif: { avant: true, apres: false } });
 
         // Rien de sensible modifié : pas d'événement
-        await client.send("put", `/api/users/${cible.id_user}`, { nom: "Autre" });
+        await client.send("put", `/api/users/${cible.id_user}`, { telephone: "0600000000" });
         expect(await evenements({ evenement: "compte_modifie", id_user: cible.id_user })).toHaveLength(1);
+    });
+
+    test("un nom corrigé par l'administration est journalisé, avant et après", async () => {
+        const cible = await createUser("etudiant");
+        const avant = cible.nom;
+        const client = await loginAs(admin);
+        expect((await client.send("put", `/api/users/${cible.id_user}`, { nom: "Autre" })).status).toBe(200);
+        const [modif] = await evenements({ evenement: "compte_modifie", id_user: cible.id_user });
+        expect(modif.details).toEqual({ nom: { avant, apres: "Autre" } });
+        await modif.destroy();
     });
 
     test("consultation réservée à l'administration, filtres et pages", async () => {

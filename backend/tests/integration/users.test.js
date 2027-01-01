@@ -8,7 +8,7 @@ import {
     PASSWORD,
 } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Users, Etudiant, Enseignant } from "../../models/index.js";
+import { Users, Etudiant, Enseignant, JournalSecurite } from "../../models/index.js";
 
 let admin;
 let etudiant;
@@ -71,9 +71,39 @@ describe("Création d'utilisateur par l'admin", () => {
 });
 
 describe("Modification de son propre profil", () => {
+    test("le nom : refusé au titulaire, accepté et journalisé pour l'administrateur", async () => {
+        const compte = await createUser("etudiant");
+        const sien = await loginAs(compte);
+        const adresse = `/api/users/${compte.id_user}`;
+        for (const corps of [{ nom: "Autre" }, { prenom: "Autre", telephone: "0612345602" }]) {
+            const refus = await sien.send("put", adresse, corps);
+            expect(refus.status).toBe(400);
+            expect(refus.body.code).toBe("NOM_RESERVE");
+        }
+        expect(await Users.findByPk(compte.id_user)).toMatchObject({ nom: compte.nom, prenom: compte.prenom, telephone: compte.telephone ?? null });
+        // Une page ouverte avant la mise à jour renvoie le nom inchangé
+        expect((await sien.send("put", adresse, { nom: compte.nom, prenom: compte.prenom, telephone: "0612345603" })).status).toBe(200);
+        expect((await clients.admin.send("put", adresse, { nom: "Corrige" })).status).toBe(200);
+        expect((await Users.findByPk(compte.id_user)).nom).toBe("Corrige");
+        const lignes = await JournalSecurite.findAll({ where: { evenement: "compte_modifie", id_user: compte.id_user } });
+        expect(JSON.stringify(lignes)).toContain("Corrige");
+    });
+
+    test("la photo : une petite image seulement, jamais une adresse", async () => {
+        const compte = await createUser("etudiant");
+        const sien = await loginAs(compte);
+        const adresse = `/api/users/${compte.id_user}`;
+        const png = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]).toString("base64")}`;
+        expect((await sien.send("put", adresse, { avatar_url: png })).status).toBe(200);
+        expect((await sien.send("put", adresse, { avatar_url: "https://exemple.test/photo.png" })).status).toBe(400);
+        expect((await Users.findByPk(compte.id_user)).avatar_url).toBe(png);
+        expect((await sien.send("put", adresse, { avatar_url: null })).status).toBe(200);
+        expect((await Users.findByPk(compte.id_user)).avatar_url).toBeNull();
+    });
+
     test("ne permet ni de devenir admin, ni de se réactiver, ni de changer d'email", async () => {
         const response = await clients.etudiant.send("put", `/api/users/${etudiant.id_user}`, {
-            nom: "NouveauNom",
+            telephone: "0612345601",
             role: "admin",
             actif: true,
             email: "nouvel.email@hestim.test",
@@ -83,7 +113,7 @@ describe("Modification de son propre profil", () => {
         await etudiant.reload();
         expect(etudiant.role).toBe("etudiant");
         expect(etudiant.email).not.toBe("nouvel.email@hestim.test");
-        expect(etudiant.nom).toBe("NouveauNom");
+        expect(etudiant.telephone).toBe("0612345601");
 
         // Et le rôle effectif reste étudiant
         expect((await clients.etudiant.get("/api/users")).status).toBe(403);

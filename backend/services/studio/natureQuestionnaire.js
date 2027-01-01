@@ -2,7 +2,7 @@
  * Nature d'une entrée de la banque (QJE-14a) : interrupteur, nature figée, anonymat figé,
  * question prête à enregistrer. Les quiz notés ne lisent pas l'interrupteur.
  */
-import { ConfigurationEtablissement, TentativeQuiz, SessionQuiz } from "../../models/index.js";
+import { ConfigurationEtablissement, ParticipationAnonyme, TentativeQuiz, SessionQuiz } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
 import { RAPPEL_SUJETS_INTERDITS, validerSelonNature, versionDExport } from "../../../shared/quiz/studio/typesQuestionnaire.js";
 import { verifierSauts, verifierSuite } from "../../../shared/quiz/studio/sections.js";
@@ -52,12 +52,12 @@ export const refuserNatureDifferente = (quiz, demandee) => {
     if (demandee !== (quiz.nature ?? "quiz")) throw new ErreurMetier("La nature se choisit à la création et ne change plus", 409, "NATURE_FIGEE");
 };
 
-/** L'anonymat change tant qu'aucune copie réelle (hors essai) n'existe. */
+/** L'anonymat change tant qu'aucune réponse réelle (hors essai) n'existe, nominative ou anonyme. */
 export const refuserAnonymeFige = async (quiz, demande) => {
     const voulu = lireAnonyme(demande, quiz.nature ?? "quiz");
     if (voulu === (quiz.anonyme === true)) return voulu;
-    const copies = await TentativeQuiz.count({ include: [{ model: SessionQuiz, as: "session", where: { id_questionnaire: quiz.id_questionnaire, essai: false }, required: true }] });
-    if (copies) throw new ErreurMetier("L'anonymat ne change plus : des copies existent déjà", 409);
+    const passations = { include: [{ model: SessionQuiz, as: "session", where: { id_questionnaire: quiz.id_questionnaire, essai: false }, required: true }] };
+    if ((await TentativeQuiz.count(passations)) || (await ParticipationAnonyme.count(passations))) throw new ErreurMetier("L'anonymat ne change plus : des réponses existent déjà", 409);
     return voulu;
 };
 
@@ -141,12 +141,12 @@ export const rejouerSautsEtSuites = (sections, questions) => {
     }
 };
 
-export const refuserSessionReelle = (quiz, essai) => {
-    if (estQuestionnaire(quiz) && essai !== true) throw new ErreurMetier("Les élèves ne répondent pas encore à un questionnaire", 409, "REPONSE_NON_OUVERTE");
-};
-
-export const refuserPassationQuestionnaire = (session) => {
-    if (estQuestionnaire(session)) throw new ErreurMetier("Les élèves ne répondent pas encore à un questionnaire", 409, "REPONSE_NON_OUVERTE");
+/**
+ * Épreuve, copies, résultats et saisie d'une feuille sont ceux des quiz notés. Un questionnaire a ses
+ * propres routes ; en anonyme, ces écrans-là diraient qui a répondu (QJE-14c, écart E10).
+ */
+export const refuserCopieNotee = (entree) => {
+    if (estQuestionnaire(entree)) throw new ErreurMetier("Un questionnaire n'a pas de copie notée", 409, "QUESTIONNAIRE_SANS_COPIE");
 };
 
 export const refuserHorsQuizNote = async (quiz, message) => {

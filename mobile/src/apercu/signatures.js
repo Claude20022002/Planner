@@ -40,6 +40,8 @@ export const modeDuType = (mime) => {
 
 export const TYPES_CV = ['pdf'];
 export const TYPES_COPIE = ['pdf', 'png', 'jpeg', 'webp', 'zip', 'ole'];
+/** Ce qu'un étudiant peut rendre : les anciens .doc et .ppt n'en font plus partie. */
+export const TYPES_COPIE_RENDUE = TYPES_COPIE.filter((nature) => nature !== 'ole');
 
 /** Poids affiché avant le téléchargement. Vide si la taille est inconnue. */
 export const formaterPoids = (octets) => {
