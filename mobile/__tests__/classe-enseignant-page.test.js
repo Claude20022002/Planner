@@ -6,7 +6,7 @@ import { bouton, doublerEcrans, parRole, texteEcrit } from '../aides-test/ecrans
 const routeur = {};
 const parametres = {};
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
-jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn() }));
+jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichiersSupports: jest.fn(async () => []) }));
 jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: jest.fn() }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
@@ -209,12 +209,12 @@ describe('les étudiants', () => {
   });
 });
 
-describe('la saisie d’un support', () => {
+describe('la saisie d’une section', () => {
   test('une relecture manquée garde la saisie et propose Réessayer', async () => {
     const rendu = await ouvrir(Supports);
-    await toucher(rendu, TX.ajouter);
-    await toucher(rendu, TX.lien);
-    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreLien)[0];
+    await toucher(rendu, TX.parSection);
+    await toucher(rendu, TX.nouvelleSection);
+    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreSection)[0];
     await act(async () => champ().props.onChangeText('Cours en ligne'));
     reponses.espace = () => Promise.reject(Object.assign(new Error('réseau'), { code: 'RESEAU' }));
     const relire = rendu.root.findAll((n) => typeof n.props.onReessayer === 'function')[0].props.onReessayer;

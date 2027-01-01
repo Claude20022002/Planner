@@ -113,3 +113,45 @@ test('si le masquage du brouillon échoue, le dépôt le dit et garde l’identi
     idSection: 3, titre: 'Cours', url: 'https://exemple.test/cours', publier: false,
   })).rejects.toMatchObject({ name: 'BrouillonNonMasque', id_support: 12 });
 });
+
+test('un brouillon natif passe par la route de classe avec visible dans l’adresse et sans PUT', async () => {
+  const envoyer = FauxXhr.prototype.send;
+  FauxXhr.prototype.send = function send() {
+    this.responseText = JSON.stringify({ id_support: 12, id_section: 8, visible: false });
+    this.onload();
+  };
+  try {
+    const support = await deposerFichier({
+      idCours: 2, idGroupe: 10, uri: 'file://cours.pdf', nom: 'cours.pdf', octets: 4, publier: false,
+    });
+    expect(FauxXhr.dernier.url).toBe('https://ecole.test/api/classes/2/10/fichiers?visible=false');
+    expect(support).toEqual({ id_support: 12, id_section: 8, visible: false });
+    expect(planner).not.toHaveBeenCalled();
+  } finally {
+    FauxXhr.prototype.send = envoyer;
+  }
+});
+
+test('le lien naît en brouillon sans PUT si le serveur prend en charge visible', async () => {
+  planner.mockResolvedValueOnce({ id_support: 12, id_section: 3, visible: false });
+  await deposerLien({ idSection: 3, titre: 'Cours', url: 'https://exemple.test/cours', publier: false });
+  expect(planner).toHaveBeenCalledWith('/sections-cours/3/liens', {
+    method: 'POST', body: { titre: 'Cours', url: 'https://exemple.test/cours', visible: false },
+  });
+  expect(planner).toHaveBeenCalledTimes(1);
+});
+
+test('le transport conserve le message et le code du refus', async () => {
+  const envoyer = FauxXhr.prototype.send;
+  FauxXhr.prototype.send = function send() {
+    this.status = 429;
+    this.responseText = JSON.stringify({ message: 'Attendez la fin du premier dépôt.', code: 'DEPOT_DEJA_EN_COURS' });
+    this.onload();
+  };
+  try {
+    await expect(deposerFichier({ idSection: 3, uri: 'file://cours.pdf', nom: 'cours.pdf', octets: 4 }))
+      .rejects.toMatchObject({ statut: 429, messageServeur: 'Attendez la fin du premier dépôt.', code: 'DEPOT_DEJA_EN_COURS' });
+  } finally {
+    FauxXhr.prototype.send = envoyer;
+  }
+});

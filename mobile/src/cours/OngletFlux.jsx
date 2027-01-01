@@ -32,7 +32,7 @@ function LignePublication({ publication, tx, langue, onPress }) {
   const { genre, objet } = publication;
   const tete = genre === 'devoir' ? <Rond icone={ClipboardList} fort /> : <Rond icone={genre === 'annonce' ? Megaphone : iconeSupport(objet)} />;
   const detail = [nomDe(publication.auteur), publication.groupe, direJour(publication.date, tx, langue)].filter(Boolean).join(', ');
-  return <LigneCours tete={tete} titre={remplir(tx.flux[genre], { titre: publication.titre })} details={[detail]} nouveau={publication.nouveau ? tx.nouveau : ''} chevron={false} onPress={onPress} />;
+  return <LigneCours tete={tete} titre={remplir(tx.flux[genre], { titre: publication.titre })} details={[(genre === 'support' || genre === 'lien') && objet.description, detail]} nouveau={publication.nouveau ? tx.nouveau : ''} chevron={false} onPress={onPress} />;
 }
 
 /** `ouvrir` : { seance, enseignant, questions, devoir, support, annonce, bibliotheque } ; `rate` : { support, etat } du dernier support qui ne s'est pas ouvert */
