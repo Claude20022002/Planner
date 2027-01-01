@@ -136,7 +136,7 @@ Vidéo et son, annotations à l'écran, plusieurs écrans à la fois, vente sép
 | | |
 |---|---|
 | Demandé par | le chef, le 1er janvier 2027 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 1er janvier 2027, avec les quatre propositions |
 
 **Demande.** Depuis son téléphone, le prof projette le QR code de l'appel. Les étudiants le scannent. La liste des présents se met à jour sur le téléphone du prof, puis il ferme l'appel.
 
@@ -165,10 +165,10 @@ Le serveur donne le code directement à l'écran. L'appel continue donc si le t�
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| A1 | Quand livrer l'appel à l'écran ? | **En premier, avant les documents.** Il n'a pas de pages à préparer et il éprouve la liaison entre l'écran et le téléphone | |
-| A2 | Que montre l'écran ? | **Le QR code et le nombre de présents, sans aucun nom.** L'écran de la salle n'est connecté à aucun compte. Le site, lui, montre déjà les noms des présents | |
-| A3 | Et dans une salle sans écran ? | **Le même QR code en grand sur le téléphone du prof**, qu'il montre ou fait circuler | |
-| A4 | La liste qui se met à jour seule attend-elle la projection ? | **Non.** Elle se fait tout de suite, dans un petit lot à part : elle sert déjà avec la projection du site | |
+| A1 | Quand livrer l'appel à l'écran ? | **En premier, avant les documents.** Il n'a pas de pages à préparer et il éprouve la liaison entre l'écran et le téléphone | oui, 1er janv. |
+| A2 | Que montre l'écran ? | **Le QR code et le nombre de présents, sans aucun nom.** L'écran de la salle n'est connecté à aucun compte. Le site, lui, montre déjà les noms des présents | oui, 1er janv. |
+| A3 | Et dans une salle sans écran ? | **Le même QR code en grand sur le téléphone du prof**, qu'il montre ou fait circuler | oui, 1er janv. |
+| A4 | La liste qui se met à jour seule attend-elle la projection ? | **Non.** Elle se fait tout de suite, dans un petit lot à part : elle sert déjà avec la projection du site | oui, 1er janv. |
 
 **Sécurité**, en plus du § 6 :
 
