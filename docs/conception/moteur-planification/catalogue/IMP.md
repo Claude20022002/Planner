@@ -14,7 +14,7 @@ Ce qui arrive après la publication : le moteur répare sans tout recommencer.
 | `IMP.ACTION.REMPLACE_SALLE` | Remplacement d'une salle | Trouve une salle libre et adaptée. | gestion | booleen | `true` | global | non | — | 3 | — | etablissement | permanent | saisie (imprévus de l'administration) | 17.20 |
 | `IMP.ACTION.AJOUT` | Ajout d'une séance | Une séance s'ajoute après coup. | gestion | booleen | `true` | global | non | — | 3 | — | etablissement | permanent | saisie | 17.21 |
 | `IMP.ACTION.SUPPRESSION` | Suppression d'une séance | Une séance se retire ; son volume revient à placer. | gestion | booleen | `true` | global | non | — | 3 | — | etablissement | permanent | saisie | 17.22 |
-| `IMP.ACTION.ANNULATION` | Annulation d'un cours | La séance reste visible comme annulée. | gestion | booleen | `true` | global | non | — | 3 | — | etablissement | permanent | saisie | 17.23 |
+| `IMP.ACTION.ANNULATION` | Report d'un cours sans date | La séance reste visible, marquée « Reportée ». | gestion | booleen | `true` | global | non | — | 3 | — | etablissement | permanent | saisie | 17.23 |
 
 ## Causes
 
@@ -23,7 +23,7 @@ Ce qui arrive après la publication : le moteur répare sans tout recommencer.
 | `IMP.CAUSE.ABSENCE` | Absences imprévues | Liste les séances touchées et propose report ou remplacement. | gestion | structure | — | global | non | — | 2 | — | etablissement | datee | saisie (imprévus) | 17.25 |
 | `IMP.CAUSE.PANNE_SALLE` | Pannes de salles | Liste les séances touchées et propose une autre salle. | gestion | structure | — | global | non | — | 2 | — | etablissement | datee | saisie (imprévus) | 17.26 |
 | `IMP.CAUSE.PANNE_MATERIEL` | Indisponibilités de matériel | Comme une panne, pour un équipement seul. | gestion | structure | — | global | non | — | 2 | — | etablissement | datee | absent | 17.27 |
-| `IMP.CAUSE.FERMETURE` | Fermetures exceptionnelles | Journée annulée : toutes les séances du jour sont à reprogrammer. | gestion | structure | — | global | non | — | 2 | — | etablissement | datee | saisie (imprévus) | 17.28 |
+| `IMP.CAUSE.FERMETURE` | Fermetures exceptionnelles | Journée sans cours : toutes les séances du jour sont à reprogrammer. | gestion | structure | — | global | non | — | 2 | — | etablissement | datee | saisie (imprévus) | 17.28 |
 
 ## Cycle d'une version
 

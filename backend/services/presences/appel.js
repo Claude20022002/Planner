@@ -114,7 +114,7 @@ export const resume = (seance) => ({
 /** Ouvrir (ou rouvrir) l'appel, le jour de la séance seulement. */
 export const ouvrirAppel = (user, id, maintenant = new Date()) => avecAppelVerrouille(id, async (transaction) => {
     const seance = await seanceDeLEnseignant(user, id, transaction);
-    if (seance.statut === "annule") throw new ErreurMetier("Séance annulée", 409);
+    if (seance.statut === "annule") throw new ErreurMetier("Séance reportée", 409);
     if (String(seance.date_seance).slice(0, 10) !== aujourdhui(maintenant)) throw new ErreurMetier("L'appel se fait le jour de la séance", 409);
     const existant = await AppelSeance.findByPk(seance.id_affectation, { transaction });
     const change = !existant || Boolean(existant.ferme_le);
