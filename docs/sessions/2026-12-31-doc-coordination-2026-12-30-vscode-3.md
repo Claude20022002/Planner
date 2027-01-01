@@ -49,7 +49,18 @@ Lis AGENTS.md, docs/plan/README.md, le haut de docs/plan/suivi.md, cette fiche
 (docs/sessions/2026-12-31-doc-coordination-2026-12-30-vscode-3.md) et celle de la branche
 feat/edt-09-accueil-apercus (docs/sessions/2026-12-31-feat-edt-09-accueil-apercus-5.md).
 Applique les skills coordination et relecture-branche, puis fin-de-session à la clôture.
-Fait : Cybel, étapes 1 à 3. Reste : étape 4, avec la clé que le chef pose hors du dépôt ; ne jamais la lire ni l'afficher.
-Règles : rien du studio dans main avant l'essai accepté ; données fictives seulement ; pousser seulement la branche
-de coordination ; aucun co-auteur ; production et fusions seulement sur accord du chef.
+Applique aussi unslop à tout texte écrit.
+Fait : Cybel, étapes 1 à 3, vérifiées avec un faux modèle seulement. Le 1er janvier, à la demande du chef, le studio du
+port 5195 a été relancé avec le relais, depuis edt-09-accueil-apercus/frontend (vite preview, détaché de toute session).
+Son journal : travaux-planner/etudes-hors-depot/essai-studio-seul-2026-12-30/studio-5195.log.
+Commence par voir si le chef a posé son fichier de modèles : http://localhost:5195/cybel/etat liste les noms, sans clé.
+Ce fichier est relu à chaque demande : aucun redémarrage après sa création. Ne jamais l'ouvrir, l'afficher, ni demander la clé.
+Reste, dans l'ordre : (1) étape 4, quarante phrases fictives en trois langues par modèle, avec réussite, durée et jetons ;
+(2) réglages ; (3) relecture de sécurité par l'équipe 6, puis seconde lecture de a43edda17 avant toute PR ;
+(4) impeccable et modern-web-guidance sur l'écran ; (5) essai des planificateurs.
+En attente du chef : autres modèles que Claude ou non ; vraies disponibilités des enseignants ; audit de sécurité.
+Règles : rien du studio dans main avant l'essai complet accepté ; données fictives seulement ; pas de code hors du plan
+validé ; pousser seulement la branche de coordination, après verifier-neutre, verifier-sensible et la recherche d'IP ;
+aucun co-auteur ; production et fusions seulement sur accord du chef ; un test lourd à la fois ;
+n'arrêter que les programmes que la session a lancés, sinon demander au chef.
 ```
