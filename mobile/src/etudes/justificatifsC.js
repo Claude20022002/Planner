@@ -1,6 +1,7 @@
 // Rôle : compléments de la version C pour les absences (tuile, diagrammes, hors connexion).
 // La logique du dépôt est celle de main (mobile/src/justificatifs/).
-import { lireAbsences } from '../justificatifs/api';
+import { ErreurApi } from '../api/client';
+import { lireAbsences, mesDepots } from '../justificatifs/api';
 import { SEANCES_MAX, TAILLE_MAX_OCTETS, fonctionFermee } from '../justificatifs/regles';
 import { textesEtudes } from './textes';
 
@@ -96,6 +97,23 @@ export const envoiBloque = ({ ids, fichier, coupe }) => {
 export const depotRecu = (absences, ids) => ids.length > 0 && ids.every((id) => (absences || []).some(
   (absence) => Number(absence.id_affectation) === id && (absence.etat === 'en_attente' || absence.etat === 'justifiee')
 ));
+
+/**
+ * Tout ce que l'écran montre : { depotOuvert, absences, depots }. Si l'école éteint le dépôt entre les
+ * deux lectures, les absences sont relues : elles restent lisibles, sans le dépôt.
+ */
+export const lireEcranAbsences = async (periode) => {
+  const lu = await lireAbsences(periode);
+  if (!lu.depotOuvert) return { ...lu, depots: [] };
+  try {
+    return { ...lu, depots: await mesDepots() };
+  } catch (erreur) {
+    if (!fonctionFermee(erreur)) throw erreur;
+  }
+  const relu = await lireAbsences(periode);
+  if (relu.depotOuvert) throw new ErreurApi(503, 'Dépôt en cours de changement', 'DEPOT_INSTABLE');
+  return { ...relu, depots: [] };
+};
 
 /**
  * Une seule lecture pour la tuile. 404 sans code : la tuile disparaît.

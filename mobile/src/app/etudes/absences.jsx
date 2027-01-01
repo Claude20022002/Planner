@@ -15,11 +15,11 @@ import FiltreAnneeSemestre from '../../etudes/FiltreAnneeSemestre';
 import ListeMois from '../../etudes/ListeMois';
 import MesDepots from '../../etudes/MesDepots';
 import SyntheseAbsences from '../../etudes/SyntheseAbsences';
-import { phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
+import { lireEcranAbsences, phrasesEcran, peutReessayer } from '../../etudes/justificatifsC';
 import { bornesAbsence, suivreChoix } from '../../etudes/periodesFiltre';
 import { estHorsLigne } from '../../etudes/resultatsApi';
 import { remplir, textesEtudes } from '../../etudes/textes';
-import { lireAbsences, mesDepots, retirerDepot } from '../../justificatifs/api';
+import { retirerDepot } from '../../justificatifs/api';
 import {
   SEANCES_MAX, basculer as basculerSelection, cleErreur, cochable, fonctionFermee,
 } from '../../justificatifs/regles';
@@ -72,14 +72,13 @@ export default function EcranAbsences() {
       horsLigne: false,
     }));
     try {
-      const lu = await lireAbsences(demande ? { du: demande.du, au: demande.au } : undefined);
-      const mes = lu.depotOuvert ? await mesDepots() : [];
+      const lu = await lireEcranAbsences(demande ? { du: demande.du, au: demande.au } : undefined);
       if (!serie.current.garde(ticket)) return;
       const forme = mettreEnForme(lu.absences);
       deja.current = true;
       setResume(forme);
       setDepotOuvert(lu.depotOuvert);
-      setDepots(mes);
+      setDepots(lu.depots);
       setSelection((ids) => ids.filter((id) => forme.absences.some((absence) => absence.id === id && absence.peut_deposer)));
       setEtat({ chargement: false, erreur: false, horsLigne: false, eteinte: false, rafraichit: false });
     } catch (erreur) {
@@ -188,9 +187,9 @@ export default function EcranAbsences() {
             <EnvoiReussi classe="p-4">{recu}</EnvoiReussi>
             {etat.horsLigne && !resume ? <Message>{tx.listeHorsLigne}</Message> : null}
             {etat.chargement && !resume ? <SqueletteListe nombre={3} libelle={tx.chargement} /> : null}
-            {etat.erreur && !resume && peutReessayer(etat.eteinte) ? (
+            {(etat.erreur || (etat.horsLigne && resume)) && peutReessayer(etat.eteinte) ? (
               <View className="gap-3">
-                <Message>{tx.echec}</Message>
+                <Message>{resume ? absTx.nonRelue : tx.echec}</Message>
                 <Appui onPress={() => charger(false)} haptique accessibilityRole="button" accessibilityLabel={tx.reessayer} className="min-h-12 items-center justify-center rounded-petit bg-accent px-4">
                   <Text className="font-demi text-base text-sur-accent">{tx.reessayer}</Text>
                 </Appui>

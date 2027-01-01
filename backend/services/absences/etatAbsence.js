@@ -91,10 +91,17 @@ export const seancesDeLEtudiant = async (idUser, ids, jour = aujourdhui()) => {
     return { attendues, absentes: await absentesParmi(idUser, attendues, jour) };
 };
 
+/** Une date vraie, en une seule chaîne : ni 30 février, ni paramètre répété. */
+const dateVraie = (valeur) => {
+    if (typeof valeur !== "string" || !FORME_DATE.test(valeur)) return false;
+    const date = new Date(`${valeur}T12:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === valeur;
+};
+
 const dateOuErreur = (valeur, defaut) => {
     if (valeur === undefined || valeur === "") return defaut;
-    if (!FORME_DATE.test(String(valeur)) || Number.isNaN(Date.parse(`${valeur}T12:00:00Z`))) throw new ErreurMetier("Les dates se donnent au format AAAA-MM-JJ", 400, "DATE_INVALIDE");
-    return String(valeur);
+    if (!dateVraie(valeur)) throw new ErreurMetier("Les dates se donnent au format AAAA-MM-JJ", 400, "DATE_INVALIDE");
+    return valeur;
 };
 
 /** Les absences de l'étudiant sur une période (90 jours par défaut, 366 au plus), avec leur état. */

@@ -1,7 +1,6 @@
 import { apiPlanner } from '../config';
 import { ErreurApi, entetesAuthentifies, planner } from '../api/client';
 import { lireFichierLocal } from './lecture';
-import { fonctionFermee } from './regles';
 
 /**
  * Appels des justificatifs d'absence (VSC-03a, lot 2 ; contrat : docs/api/justificatifs.md). Le fichier part
@@ -15,21 +14,28 @@ const DELAI_ENVOI_MS = 60_000;
 /** Sans `du` et `au` ensemble, le serveur garde sa fenêtre de 90 jours. Avec les deux, la période choisie. */
 const suitePeriode = ({ du, au } = {}) => (du && au ? `?du=${encodeURIComponent(du)}&au=${encodeURIComponent(au)}` : '');
 
+// Une réponse sans liste est une lecture ratée, jamais « aucune absence »
+const listeDe = (reponse) => {
+  if (!Array.isArray(reponse?.data)) throw new ErreurApi(502, 'Réponse illisible', 'REPONSE_ILLISIBLE');
+  return reponse.data;
+};
+
 /** Les absences vues par le dépôt : fermées (404) avec lui. */
-export const mesAbsences = async (periode) => (await planner(`/justificatifs/absences${suitePeriode(periode)}`))?.data ?? [];
+export const mesAbsences = async (periode) => listeDe(await planner(`/justificatifs/absences${suitePeriode(periode)}`));
 
 /**
  * Les absences à lire, dépôt ouvert ou non (MOB-31) : { depotOuvert, absences }. Un serveur plus ancien
- * ne connaît pas cette route : l'application lit alors celle du dépôt, comme avant.
+ * ne connaît pas cette route et répond 404, avec ou sans code : l'application lit alors celle du dépôt, comme avant.
  */
 export const lireAbsences = async (periode) => {
+  let reponse;
   try {
-    const reponse = await planner(`/presences/absences${suitePeriode(periode)}`);
-    return { depotOuvert: reponse?.depot_ouvert === true, absences: reponse?.data ?? [] };
+    reponse = await planner(`/presences/absences${suitePeriode(periode)}`);
   } catch (erreur) {
-    if (!fonctionFermee(erreur)) throw erreur;
+    if (erreur?.statut !== 404) throw erreur;
     return { depotOuvert: true, absences: await mesAbsences(periode) };
   }
+  return { depotOuvert: reponse?.depot_ouvert === true, absences: listeDe(reponse) };
 };
 export const mesDepots = async () => (await planner('/justificatifs/mes'))?.data ?? [];
 export const retirerDepot = (id) => planner(`/justificatifs/${encodeURIComponent(id)}`, { method: 'DELETE' });

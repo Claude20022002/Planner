@@ -115,7 +115,8 @@ test("les autres rôles reçoivent 403, sans compte 401", async () => {
 test("la période : deux dates vraies, dans l'ordre, 366 jours au plus", async () => {
     const jour = d.joursAvant(3);
     expect(ids(await etu.get(`${URL}?du=${jour}&au=${jour}`))).toEqual([d.s.a2.id_affectation]);
-    for (const suite of ["du=hier", "du=2026-13-40", "du[a]=1", `du=${jour}&du=${jour}`, `du=${jour}&au=${d.joursAvant(9)}`, `du=${d.joursAvant(400)}&au=${jour}`]) {
+    expect((await etu.get(`${URL}?du=2028-02-29&au=2028-02-29`)).status).toBe(200);
+    for (const suite of ["du=hier", "du=2026-13-40", "du[a]=1", "du=2026-02-30", `du[]=${jour}`, `du=${jour}&du=${jour}`, `du=${jour}&au=${d.joursAvant(9)}`, `du=${d.joursAvant(400)}&au=${jour}`]) {
         expect({ suite, statut: (await etu.get(`${URL}?${suite}`)).status }).toEqual({ suite, statut: 400 });
     }
 });
