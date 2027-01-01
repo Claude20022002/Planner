@@ -12,6 +12,7 @@ import { devoirFichierOuErreur, estVise, etudiantsVises, exigerGestion, exigerVi
 import { themeDuDevoir, vueTheme } from "./themes.js";
 import { verifierCopieDevoir, verifierFichierDevoir } from "./fichiers.js";
 import { notifierNouveauDevoirFichier } from "./notificationsFichier.js";
+import { lireNature } from "./nature.js";
 import { pointsALaCreation } from "./pointsAVerifierDevoir.js";
 import { dateAVenir, depotRefuse, echeancesDe, enTeteDevoir, estEnRetard, lireRegle } from "./reglesRetard.js";
 import { estTraitee, refuserSiTraitee, verrouillerDevoir } from "./validerCopies.js";
@@ -56,7 +57,7 @@ const lienDe = async (fichier) => {
  * @param {number|null} idUser
  */
 const ranger = async (devoir, idUser, fichier, enregistrerRendu = async () => {}) => {
-    const verifie = idUser === null ? verifierFichierDevoir(fichier) : verifierCopieDevoir(fichier);
+    const verifie = idUser === null ? verifierFichierDevoir(fichier) : verifierCopieDevoir(fichier, devoir.nature);
     const uid = crypto.randomUUID();
     const cle = await deposerObjet("devoirs", uid, verifie);
     let range;
@@ -97,6 +98,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
     const limite = dateAVenir(dateLimite, "date_limite doit être une date à venir (un an au plus)");
     const regle = lireRegle(donnees, limite);
     const points = pointsALaCreation(donnees);
+    const nature = lireNature(donnees.nature);
     if (typeof titre !== "string" || !titre.trim()) throw new ErreurMetier("Le titre est obligatoire", 400);
     const texteConsignes = typeof consignes === "string" ? consignes.trim() : "";
     if (texteConsignes.length > 5000) throw new ErreurMetier("Les consignes tiennent en 5 000 caractères au plus", 400);
@@ -127,6 +129,7 @@ export const creerDevoirFichier = async (user, donnees = {}) => {
         date_limite: limite,
         ...regle,
         points_a_verifier: points,
+        nature,
     });
     const notifies = await notifierNouveauDevoirFichier(devoir, await etudiantsVises(devoir));
     return { devoir: { ...enTeteDevoir(devoir), theme: vueTheme(theme) }, notifies };
