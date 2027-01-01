@@ -1,40 +1,84 @@
-/** Lignes du catalogue existant, avec une attribution distincte pour les activités originales alignées sur le programme. */
-import { Box, Button, LinearProgress, Link, Skeleton, Typography } from '@mui/material';
+/** Rôle : le catalogue des jeux du prof, sur ordinateur : recherche, domaines, jeu de la semaine, « Reprendre » et rayons (MOB-25 lot C). */
+import { useMemo, useState } from 'react';
+import { Box, Button, ButtonBase, Skeleton, TextField, Typography, useMediaQuery } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import Panneau, { Capitales, LignePanneau } from './Panneau';
-import { boutonPanneauPlein } from './styles';
-import { ds } from '../../design-system/tokens';
 import { libelle } from '../../../../shared/jeux/catalogue.js';
+import FicheJeu from './FicheJeu';
+import JeuALaUne from './JeuALaUne';
+import RayonJeux from './RayonJeux';
+import { chercherJeux, jeuDeLaSemaine, jeuxAReprendre, jeuxDuCatalogue, rayonsDesJeux } from './rayons';
 
-/** Conserve la disposition du catalogue et les indicateurs de progression pour le terminal comme pour les simulations. */
-export default function CatalogueJeux({ accueil, erreur, jouer }) {
-    const { t, i18n } = useTranslation();
-    return <Panneau titre={t('jeux.catalogue')} titreId="catalogue-titre">
-        {!accueil && !erreur && <Skeleton variant="rectangular" height={96} sx={{ bgcolor: ds.board.cell }} />}
-        {(accueil?.jeux ?? []).map((jeu, i) => {
-            const p = jeu.progression;
-            const pourcentage = p.total ? Math.round((100 * p.reussis) / p.total) : 0;
-            return <LignePanneau key={jeu.code} premier={i === 0} lampe={p.reussis > 0 ? ds.board.live : null}
-                action={<Button variant="contained" sx={boutonPanneauPlein} onClick={() => jouer(jeu.code)}>{p.reussis > 0 ? t('jeux.continuer') : t('jeux.jouer')}</Button>}>
-                <Capitales sx={{ display: 'block', fontSize: '1.125rem' }}>{libelle(jeu.titre, i18n.language)}</Capitales>
-                <Box sx={{ fontSize: '0.9375rem', color: ds.board.letterDim, maxWidth: '72ch', mt: 0.25 }}>{libelle(jeu.resume, i18n.language)}</Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1, maxWidth: 420 }}>
-                    <LinearProgress variant="determinate" value={pourcentage} aria-label={t('jeux.progression', { count: p.reussis, total: p.total, points: p.points })}
-                        sx={{ flex: 1, height: 4, borderRadius: '2px', bgcolor: ds.board.seam, '& .MuiLinearProgress-bar': { bgcolor: ds.board.letter } }} />
-                    <Capitales sx={{ fontSize: '0.8125rem', color: ds.board.letterDim, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                        {p.reussis}/{p.total} · {t('jeux.points', { count: p.points })}
-                    </Capitales>
-                </Box>
-                <Box sx={{ fontSize: '0.75rem', color: ds.board.letterDim, mt: 0.75 }}>
-                    {jeu.source ? <>
-                        {t('jeux.source', { nom: jeu.source.nom, auteur: jeu.source.auteur, licence: jeu.source.licence })}{' '}
-                        <Link href={jeu.source.url} target="_blank" rel="noopener noreferrer" sx={{ color: ds.board.letter }}>{t('jeux.voirSource')}</Link>
-                    </> : <>
-                        {t('simulations.original')}{jeu.curriculum && <> · {t('simulations.curriculum', { discipline: libelle(jeu.curriculum.discipline, i18n.language), niveaux: jeu.curriculum.niveaux.join(', ') })}</>}
-                    </>}
-                </Box>
-            </LignePanneau>;
-        })}
-        <LignePanneau><Typography variant="body2" sx={{ color: ds.board.letterDim }}>{t('jeux.bientot')}</Typography></LignePanneau>
-    </Panneau>;
+/** Les domaines : un seul est choisi, souligné et en gras (la couleur n'est pas seule à le dire). */
+function Domaines({ rayons, choix, onChoisir }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <Box role="group" aria-label={t('catalogueJeux.domaines')} sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3, borderBottom: 1, borderColor: 'divider' }}>
+      {[{ code: '', titre: null }, ...rayons].map(({ code, titre }) => {
+        const actif = choix === code;
+        return (
+          <ButtonBase
+            key={code || 'tous'}
+            aria-pressed={actif}
+            onClick={() => onChoisir(code)}
+            sx={{ minHeight: 48, typography: 'body1', fontWeight: actif ? 700 : 500, color: actif ? 'primary.main' : 'text.secondary', borderBottom: 3, borderColor: actif ? 'primary.main' : 'transparent' }}
+          >
+            {code ? libelle(titre, i18n.language) : t('catalogueJeux.tous')}
+          </ButtonBase>
+        );
+      })}
+    </Box>
+  );
+}
+
+/** `accueil` null : chargement, ou lecture manquée (`erreur`, dite plus haut dans la page). */
+export default function CatalogueJeux({ accueil, erreur, onJouer, onLancer }) {
+  const { t, i18n } = useTranslation();
+  // Un petit appareil tactile sans souris n'a que le message. Un ordinateur garde ses jeux à toute largeur :
+  // zoomé à 200 %, un écran de 1 366 px n'en fait plus que 683 (WCAG 1.4.4).
+  const petitTactile = useMediaQuery('(max-width:899.95px) and (pointer: coarse)', { noSsr: true });
+  const souris = useMediaQuery('(any-pointer: fine)', { noSsr: true });
+  const ordinateur = !petitTactile || souris;
+  const [texte, setTexte] = useState('');
+  const [domaine, setDomaine] = useState('');
+  const [fiche, setFiche] = useState(null);
+  const jeux = useMemo(() => jeuxDuCatalogue(accueil?.jeux), [accueil]);
+
+  const filtre = Boolean(texte.trim() || domaine);
+  const trouves = chercherJeux(jeux, texte, i18n.language).filter((jeu) => !domaine || jeu.domaine === domaine);
+  const une = filtre ? null : jeuDeLaSemaine(jeux);
+  const aReprendre = filtre ? [] : jeuxAReprendre(jeux);
+  const toutAfficher = () => {
+    setTexte('');
+    setDomaine('');
+  };
+  const lancer = onLancer && ((jeu) => {
+    setFiche(null);
+    onLancer(jeu);
+  });
+
+  return (
+    <Box component="section" aria-labelledby="catalogue-titre" sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+        <Typography id="catalogue-titre" variant="h2" component="h2">{t('catalogueJeux.titre')}</Typography>
+        {ordinateur && jeux.length > 0 && (
+          <TextField type="search" size="small" label={t('catalogueJeux.chercher')} value={texte} onChange={(e) => setTexte(e.target.value)} sx={{ width: 300, maxWidth: '100%' }} />
+        )}
+      </Box>
+      {!ordinateur && <Typography>{t('catalogueJeux.ordinateur')}</Typography>}
+      {ordinateur && !accueil && !erreur && <Skeleton variant="rounded" height={300} />}
+      {ordinateur && jeux.length > 0 && (
+        <>
+          <Domaines rayons={rayonsDesJeux(jeux)} choix={domaine} onChoisir={setDomaine} />
+          <Typography role="status" variant="body2" color="text.secondary">
+            {filtre && (trouves.length ? t('catalogueJeux.resultats', { count: trouves.length }) : t('catalogueJeux.aucun'))}
+          </Typography>
+          {filtre && !trouves.length && <Box><Button variant="outlined" onClick={toutAfficher}>{t('catalogueJeux.toutAfficher')}</Button></Box>}
+          {une && <JeuALaUne jeu={une} onJouer={onJouer} onLancer={onLancer} />}
+          {aReprendre.length > 0 && <RayonJeux id="rayon-reprendre" titre={t('catalogueJeux.reprendre')} jeux={aReprendre} avancement onChoisir={onJouer} />}
+          {rayonsDesJeux(trouves).map((r) => <RayonJeux key={r.code} id={`rayon-${r.code}`} titre={libelle(r.titre, i18n.language)} jeux={r.jeux} onChoisir={setFiche} />)}
+        </>
+      )}
+      <FicheJeu jeu={ordinateur ? fiche : null} onFermer={() => setFiche(null)} onJouer={onJouer} onLancer={lancer} />
+    </Box>
+  );
 }

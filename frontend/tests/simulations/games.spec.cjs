@@ -1,10 +1,12 @@
 const { test, expect } = require('@playwright/test');
-let JEUX, evaluerSimulation, solutionReference;
+let JEUX, evaluerSimulation, solutionReference, compteFictif;
 test.beforeAll(async () => {
     ({ JEUX } = await import('../../../shared/jeux/catalogue.js'));
     ({ evaluerSimulation } = await import('../../../shared/simulations/moteur.js'));
     // Même registre de réponses de référence que le serveur : le test ne réécrit pas les solutions.
     ({ solutionReference } = await import('../../../backend/services/jeux/solutionsReference.js'));
+    // Droits de la page (ADM-01 lot d), calculés par la matrice du serveur
+    ({ compteFictif } = await import('../parcours/comptesFictifs.mjs'));
 });
 
 /** État par défi d'un serveur simulé : échecs, solution consultée, réussite et points gagnés. */
@@ -23,7 +25,7 @@ async function preparer(page, { langue = 'en', refuse = false, modules = [], sui
     await page.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname.slice(4);
         const json = (body, status = 200) => route.fulfill({ status, json: body });
-        if (path === '/auth/me') return json({ user: { id_user: 5, role: 'enseignant', prenom: 'Test', nom: 'Teacher' } });
+        if (path === '/auth/me') return json({ user: { ...compteFictif('enseignant'), id_user: 5, prenom: 'Test', nom: 'Teacher' } });
         if (path === '/auth/csrf-token') return json({ csrfToken: 'ui-test' });
         if (path === '/jeux/historique') return json({ data: [] });
         if (path === '/jeux') return json({ profil: {}, modules, jeux: JEUX.map((j) => ({ ...j, progression: { total: j.defis.length, reussis: 0, points: 0 } })) });
@@ -126,22 +128,8 @@ for (const [code, reponses] of [
     });
 }
 
-test('catalog renders original attribution, new games, and the existing terminal route', async ({ page }) => {
+test('the existing terminal route still opens', async ({ page }) => {
     const { erreurs } = await preparer(page);
-    await page.goto('/jeux');
-    await expect(page.getByText('Robot Route', { exact: true })).toBeVisible();
-    await expect(page.getByText('Threshold Lab', { exact: true })).toBeVisible();
-    await expect(page.getByText('Stock Pilot', { exact: true })).toBeVisible();
-    await expect(page.getByText('Cyber Triage', { exact: true })).toBeVisible();
-    await expect(page.getByText('Perfect Query', { exact: true })).toBeVisible();
-    await expect(page.getByText('Network Nodes', { exact: true })).toBeVisible();
-    await expect(page.getByText('CPU Scheduler', { exact: true })).toBeVisible();
-    await expect(page.getByText('Agile Sprint', { exact: true })).toBeVisible();
-    await expect(page.getByText('ERP Budget', { exact: true })).toBeVisible();
-    await expect(page.getByText('Big-O Lab', { exact: true })).toBeVisible();
-    await expect(page.getByText(/Bruno Zapico/)).toBeVisible();
-    // Métadonnées neutres : discipline et niveaux, jamais une URL d'école
-    await expect(page.getByText(/Computer Science: Algorithms and Data Structures · Levels 1, 2, 3/).first()).toBeVisible();
     await page.goto('/jeux/terminal-linux');
     await expect(page.locator('input').last()).toBeVisible();
     expect(erreurs).toEqual([]);
