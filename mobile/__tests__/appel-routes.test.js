@@ -2,7 +2,7 @@
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
 
 const { planner } = require('../src/api/client');
-const { chargerAppel, chargerSeances, fermerAppel, marquerEtudiant, ouvrirAppel, poserRoleDuCompte, roleDuCompte, versSeance } = require('../src/api/donnees');
+const { chargerAppel, chargerCodeAppel, chargerSeances, fermerAppel, marquerEtudiant, ouvrirAppel, poserRoleDuCompte, roleDuCompte, versSeance } = require('../src/api/donnees');
 
 beforeEach(() => {
   planner.mockReset();
@@ -15,6 +15,8 @@ test("l'appel d'une séance : lecture, ouverture, marque d'un étudiant, fermetu
   expect(planner).toHaveBeenLastCalledWith('/presences/seances/12');
   await ouvrirAppel(12);
   expect(planner).toHaveBeenLastCalledWith('/presences/seances/12/ouvrir', { method: 'POST' });
+  await chargerCodeAppel(12);
+  expect(planner).toHaveBeenLastCalledWith('/presences/seances/12/code');
   await marquerEtudiant(12, 48, 'retard');
   expect(planner).toHaveBeenLastCalledWith('/presences/seances/12/etudiants/48', { method: 'PUT', body: { statut: 'retard' } });
   await fermerAppel(12);
