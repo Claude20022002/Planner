@@ -5,7 +5,7 @@
 | Module | [Espace de cours](../../plan/modules/COU-espace-de-cours.md) |
 | Branche | `etude/cou-21-depot-support-simple`, base `63c57391b` |
 | Rédigé par | Codex, le 1er janvier 2027 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 1er janvier 2027, avec les propositions du § 6 |
 
 ## 1. Objet et parcours actuel
 
@@ -39,6 +39,8 @@ flowchart LR
 - Après 10 s, « Arrêter » coupe la requête et met le lot en pause. Après coupure ou arrêt, marquer le fichier en cours « À vérifier ». Relire la classe. Un titre identique ne prouve pas l'arrivée. « Reprendre » relance seulement les fichiers sans écriture possible. Les autres demandent une vérification du prof. Effacer les copies confirmées ou retirées, puis le reste à la fermeture ou à la déconnexion. [Relecture actuelle](../../../mobile/src/enseignant/supports/recu.js#L15-L23), [cache et garde](../../../mobile/src/fichiers/copies.js#L8-L29).
 - Pour un brouillon, écrire `visible: false` à la création. Le mobile masque aujourd'hui après le dépôt. Garder `espace_cours.ecrire`, le contrôle de classe avant lecture, les 404 hors classe, les contrôles de contenu et les règles d'ouverture. Isolation I-1, I-5, I-10 et I-11. Les supports restent conservés tant que le cours existe. [Masquage](../../../mobile/src/classes/depot.js#L69-L94), [cible et historique](../../../backend/services/cours/supports.js#L34-L68), [natif](../../../backend/services/cours/documentsCours.js#L58-L71), [ouverture](../../../backend/services/cours/supports.js#L173-L183), [registre](../../conformite/registre-traitements.md#L117-L118).
 
+**Précision de la coordination, 1er janvier.** Le formulaire passe parfois tel quel à StudyLib : un champ de plus y serait illisible ou refusé. Le brouillon s'écrit donc dans l'adresse du dépôt, `?visible=false`. Seuls `true` et `false` passent. Toute autre valeur donne 400, après le contrôle du droit et avant la lecture du fichier. Sans ce réglage, le support est visible, comme aujourd'hui. Un lien prend `visible`, vrai ou faux, dans son corps. Le client lit `visible` dans la réponse : un serveur plus ancien ignore la demande, et le client masque alors le support comme il le fait aujourd'hui.
+
 ## 5. Lots proposés pour la voie A
 
 Un propriétaire par lot. Intégrer le serveur avant les clients. Au retour arrière, retirer d'abord les nouvelles entrées des clients.
@@ -52,6 +54,8 @@ Un propriétaire par lot. Intégrer le serveur avant les clients. Au retour arri
 **Études et recette.** Pilote du supérieur. EP-20 utilise le stockage actuel de COU sans bibliothèque partagée. En EP-18 A et C, projeter ou imprimer les documents disponibles, sinon déposer plus tard. En B, couper le réseau sur Slow 3G et mesurer les octets (EP-19). R10 et N3 gardent le poids et la reprise du téléchargement. Vérifier la grille RI § 9, le lecteur d'écran, 320 px, 200 % et le sens droite à gauche. [Études](../../etude-marche/14-reprendre-et-depasser.md#L54), [COU-05](cou-05-n3-reprise.md), [règles d'interface](../../plan/regles-interface.md#9-grille-de-relecture-dun-écran).
 
 ## 6. Questions au chef
+
+Le chef a retenu les trois propositions le 1er janvier 2027.
 
 1. Plusieurs lignes ou un support avec plusieurs pièces ? Retenir A, un support par fichier.
 2. La première section, ou Général en classe vide, convient-elle par défaut ? Garder cette règle et rendre la destination visible avant l'envoi. Garder Cours, TP et TD en option, selon [MOB-23](../application/mob-23-applications-enseignant.md#L62).
