@@ -49,8 +49,10 @@ export function usePerdus(idCours, idGroupe, delai) {
     if (!cle) return;
     numero.current += 1;
     const mien = numero.current;
+    // Le temps compte depuis la demande : une réponse lente ne rouvre pas un cours déjà fini
+    const depart = Date.now();
     lirePerdus(idCours, idGroupe).then(
-      (vue) => mien === numero.current && setLu({ cle, vue, coupee: false, le: Date.now() }),
+      (vue) => mien === numero.current && setLu(vieillirLecture({ cle, vue, coupee: false, le: depart })),
       (erreur) => mien === numero.current && setLu((avant) => {
         const fini = refusDefinitif(erreur);
         return { ...(avant?.cle === cle && !fini ? vieillirLecture(avant) : { cle, vue: null, le: Date.now() }), coupee: true, fini };

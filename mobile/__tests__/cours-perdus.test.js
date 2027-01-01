@@ -131,6 +131,17 @@ test('une lecture sans réponse n’empêche ni le signal de s’éteindre ni le
   expect(duProf.toJSON()).toBeNull();
 });
 
+test('une réponse lente reçue après la fin du cours ne fait pas revenir le nombre', async () => {
+  let repondre;
+  planner.mockResolvedValueOnce({ ...prof(6), reste_s: 20 }).mockImplementationOnce(() => new Promise((suite) => { repondre = suite; })).mockResolvedValue({ en_cours: false });
+  const rendu = await monter(PerdusEnCours, CLASSE);
+  await attendre(RELECTURE_MS);
+  await attendre(6000);
+  expect(rendu.toJSON()).toBeNull();
+  await act(async () => { repondre({ ...prof(6), reste_s: 5 }); });
+  expect(rendu.toJSON()).toBeNull();
+});
+
 test('le droit retiré pendant le cours : le nombre disparaît tout de suite', async () => {
   planner.mockResolvedValueOnce(prof(6)).mockRejectedValue(refus(404));
   const rendu = await monter(PerdusEnCours, CLASSE);
