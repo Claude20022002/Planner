@@ -6,6 +6,36 @@ Une ligne par fonction. L'état passe à « en cours » (avec la branche) au pre
 
 États : à faire · en cours · PR ouverte · fait · reporté (plus tard, sans date) · gelé (attend la reprise de la vente) · conditionnel (attend une décision).
 
+## État au 31 décembre 2026, après-midi (coordinateur de VS Code, studio de planification)
+
+- **École complète acceptée par le chef.** Étape 4 du studio seul prête : recette de douze tâches passée, mode d'emploi et feuille de retours écrits. Reste l'essai avec les planificateurs.
+- **Cybel avec une vraie IA** : plan **validé par le chef** (`docs/conception/emploi-du-temps/edt-09-studio-cybel-ia.md`, sur la branche du studio), avec plusieurs modèles au choix. Étapes 1 à 3 codées sur `feat/edt-09-accueil-apercus`, en local, avec Codex ([mission](missions/edt-09-cybel-codex.md)), vérifiées avec un faux modèle. Reste l'étape 4 : la clé, que le chef pose hors du dépôt, les quarante phrases, puis la relecture de sécurité.
+
+## État au 31 décembre 2026, 8 h (coordinateur de VS Code, studio de planification)
+
+- **Studio seul, étape 3b codée et vérifiée** (`feat/edt-09-accueil-apercus`, `05f24a088`, en local) : école complète inventée, 516 séances, 50 groupes, 76 enseignants, 41 salles. 652 tests, dix-huit parcours, durées sous les limites. **Attend l'accord du chef.**
+- **Demandes du chef du 31 décembre faites** : plein écran du tableau, raccourcis, zoom à deux doigts, tous les écrans revus.
+- **Ensuite** : étape 4 (recette, mode d'emploi, feuille de retours), puis seconde lecture de sécurité de `a43edda17` avant toute PR du studio.
+
+## État au 30 décembre 2026, 23 h 10 (coordinateur de VS Code, studio de planification)
+
+- **Le studio seul remplace l'essai dans Planner** (chef, ce soir). Plan validé, `feat/edt-09-studio-seul`, en local. Étape 1, l'accueil : codée, relue, 17 tests et contrôle navigateur passés (`debb5a268`), **acceptée par le chef**, avec le bleu de l'école (`6a0f28d40`). Animations de l'accueil refaites et **acceptées**. Étape 2, le tableau du jour : codée et relue. En-tête complet avec assistant simulé, Recueillir, Construire, Résultats et Retoucher : codés et branchés. Le 31 déc. : fond de nuages et de feuilles, assistante nommée **Cybel**, onglets Modifier et Règles branchés, **toutes les pages acceptées par le chef**. Même nuit, à sa demande : passages entre pages refaits, Recueillir devenu un **classeur modifiable**, fichier **Excel** écrit et repris, lien **Google Drive** (`bf7f9c023`, 510 tests, onze parcours), **accepté**. Demandes suivantes du 31 déc. codées avec Codex et l'agent de Cursor : contraintes, disponibilités, simulation, reports, annonces, distribution, aide, paramètres (637 tests, dix-huit parcours), **acceptées par le chef**. Reste : la base fictive (étape 3b), dans une nouvelle session, puis la recette, la capture de la base fictive (3b), puis la recette et la feuille de retours (4).
+- **Réunion faite** sur cette branche : réajustement, style et tableau du jour. 374 tests du site et 534 tests du serveur verts, sans base. Rien rejoué avec MySQL ni dans un navigateur.
+- **En code chez Codex** : Retoucher seul, avec son service local. Ensuite la capture des données, puis les trois autres temps.
+- **Parcours court de Codex** (dépôt local `studio-autonome`, `000c7002`) : rendu, relu, dix tests verts. Il sert de modèle aux quatre temps.
+- **Seconde lecture de `a43edda17`** demandée à la relecture de sécurité ; obligatoire avant toute PR du studio.
+- **Copie des branches du studio** : faite sur le disque externe du chef, restauration testée (25 branches et le parcours court).
+
+## État au 30 décembre 2026, 21 h 45 (coordinateur de VS Code, studio de planification)
+
+État des onze sessions du studio : [fiche du 30 décembre](../sessions/2026-12-30-doc-coordination-2026-12-30-vscode.md).
+
+- **Studio (EDT-09), en local** : réajustement fini (`feat/edt-09-e7c`, `082d36e7`), style corrigé par Codex (`feat/edt-09-style`, `15dee165`). Les deux restent à réunir, avec un conflit dans `CarteSeance.jsx`, puis à rejouer dans un navigateur.
+- **Studio autonome** : conception écrite le 28 décembre dans un dépôt local séparé, à la demande du chef. Aucun code. Le mode de calcul et les données du premier essai attendent le chef.
+- **Essai local du studio** arrêté par le redémarrage du poste, base fictive à recréer.
+- **Au chef** : place du Studio autonome par rapport à l'essai dans Planner, et cinq questions du studio et de l'accueil (fiche, « Questions »).
+- La demande d'essai de `01500983` (état du 27 décembre) est périmée : la production est à `c29a33e22`.
+
 ## État au 30 décembre 2026, 14 h (coordination de Cursor, à la demande du chef)
 
 Compte rendu complet, session par session : [bilan du 30 décembre](bilan-coordination-2026-12-30.md).
@@ -1347,7 +1377,7 @@ Réserver ici **avant** d'écrire une migration. Le moteur de migrations (Umzug)
 | [SER-02](modules/SER-services-annexes.md) | Transport | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [SER-03](modules/SER-services-annexes.md) | Internat | 7 | M | reporté (avec SER-01) ; parité, placée le 26 nov. |  |
 | [EDT-06](modules/EDT-emploi-du-temps.md) | Convocations aux examens (sans VSC-02 depuis le 26 nov.) | 3 | S | plan visé par le chef le 7 déc. (migration 0111 ; liste « à afficher » au supérieur seul) ; PR ouverte, relue prête le 8 déc. ; fusion accordée par le chef le 9 déc. (0111) | #429, #452 |
-| [EDT-09](modules/EDT-emploi-du-temps.md) | Studio de planification | 3 | XL | en cours, coordination de VS Code : D1, E2, E3 et E9 sur `main` ; la suite reste en local jusqu’à l’essai complet accepté par le chef ; dernier rapport le 28 déc. | #608, #653, #654, #704, `feat/edt-09-style` |
+| [EDT-09](modules/EDT-emploi-du-temps.md) | Studio de planification | 3 | XL | en cours, coordination de VS Code : D1, E2, E3 et E9 sur `main` ; la suite reste en local ; **studio seul** en code pour l’essai des planificateurs (30 déc.) | #608, #653, #654, #704, `feat/edt-09-style` |
 | [EDT-11](modules/EDT-emploi-du-temps.md) | Attente de la génération | 3 | S | fait | #636 |
 | [EDT-12](modules/EDT-emploi-du-temps.md) | Absences déclarées dans la page Imprévus, avec leur motif | libre | S | à faire : plan accepté par le chef le 29 déc. ; code après le lot des absences | `etude/edt-absences-declarees` (locale) |
 | [INS-04](modules/INS-admissions.md) | Prospects et campagnes | 6 | M | à faire ; parité, placée le 26 nov. |  |
