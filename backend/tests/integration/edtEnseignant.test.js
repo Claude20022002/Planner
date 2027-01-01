@@ -1,6 +1,6 @@
 import { resetDatabase, closeDatabase, createUser, loginAs } from "./helpers/testApp.js";
 import { resetRateLimiters } from "../../middleware/rateLimiterMiddleware.js";
-import { Affectation, AnneeUniversitaire, Campus, Cours, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, Evenement, Filiere, Groupe, Periode, Salle } from "../../models/index.js";
+import { Affectation, AnneeUniversitaire, Campus, Cours, CoursComposante, Creneau, Enseignement, EnseignementEnseignant, EnseignementGroupe, Evenement, Filiere, Groupe, Periode, Salle } from "../../models/index.js";
 
 /**
  * MOB-02 · emploi du temps de l'enseignant connecté, pour l'application : même forme que celui de
@@ -11,6 +11,7 @@ let enseignant;
 let voisin;
 let etudiant;
 let clients;
+let groupes;
 
 const DU = "2027-03-01";
 const AU = "2027-03-31";
@@ -27,6 +28,8 @@ beforeAll(async () => {
     const campus = await Campus.findOne({ where: { code: "N" } });
     const filiere = await Filiere.create({ code_filiere: "ENS", nom_filiere: "Enseignant" });
     const groupe = await Groupe.create({ nom_groupe: "ENS-1A", niveau: "1ère année", annee: 1, effectif: 24, annee_scolaire: "2026-2027", type_groupe: "td", id_filiere: filiere.id_filiere });
+    const second = await Groupe.create({ nom_groupe: "ENS-1B", niveau: "1ère année", annee: 1, effectif: 24, annee_scolaire: "2026-2027", type_groupe: "td", id_filiere: filiere.id_filiere });
+    groupes = [groupe.id_groupe, second.id_groupe];
     const salle = await Salle.create({ nom_salle: "N-ENS1", type_salle: "Salle de cours", capacite: 40, id_campus: campus.id_campus });
     const creneau = await Creneau.create({ jour_semaine: "mardi", heure_debut: "09:00", heure_fin: "10:45", duree_minutes: 105, rang: 1 });
     const cours = await Cours.create({ code_cours: "ENS-MAT", nom_cours: "Mathématiques", niveau: "1ère année", volume_horaire: 30, type_cours: "TD", semestre: "S2", id_filiere: filiere.id_filiere });
@@ -44,6 +47,9 @@ beforeAll(async () => {
         { id_enseignement: coEnseigne.id_enseignement, id_user: voisin.id_user, role: "principal", statut_service: "accepte" },
         { id_enseignement: tiers.id_enseignement, id_user: voisin.id_user, role: "principal", statut_service: "accepte" },
     ]);
+
+    // L'enseignement partagé réunit les deux groupes ; la séance n'est rattachée qu'au premier
+    await EnseignementGroupe.bulkCreate(groupes.map((id_groupe) => ({ id_enseignement: coEnseigne.id_enseignement, id_groupe })));
 
     const seance = (extra) => ({
         statut: "planifie",
@@ -104,6 +110,15 @@ describe("GET /api/emplois-du-temps/enseignant/moi", () => {
         const remplacee = seances.find((s) => s.date_seance === "2027-03-30");
         expect(remplacee).toMatchObject({ peut_appeler: false });
         expect(seances.map((s) => s.cours.code_cours)).toEqual(expect.arrayContaining(["ENS-MAT", "ENS-PHY"]));
+    });
+
+    test("une séance qui réunit deux groupes les donne tous les deux, une seule fois chacun", async () => {
+        const { seances } = (await lire(clients.enseignant)).body;
+        const reunie = seances.filter((s) => s.date_seance === "2027-03-16");
+        expect(reunie).toHaveLength(1);
+        expect([...reunie[0].id_groupes].sort((a, b) => a - b)).toEqual([...groupes].sort((a, b) => a - b));
+        // Sans enseignement, ou sans groupe réuni : celui de la séance, seul
+        expect(seances.find((s) => s.date_seance === "2027-03-02").id_groupes).toEqual([groupes[0]]);
     });
 
     test("les événements de la période suivent la même lecture que pour l'étudiant", async () => {
