@@ -1,9 +1,9 @@
 // Rôle : envoi d'un fichier avec son avancée et son arrêt. `fetch` ne dit pas les octets partis : l'envoi natif (XMLHttpRequest) les dit.
 
-/** Code du refus, lu dans la réponse ; rien si elle n'est pas lisible. */
-const codeDe = (texte) => {
+/** La réponse du serveur ; rien si elle n'est pas lisible. */
+const lire = (texte) => {
   try {
-    return JSON.parse(texte)?.code;
+    return JSON.parse(texte);
   } catch {
     return undefined;
   }
@@ -11,7 +11,7 @@ const codeDe = (texte) => {
 
 /**
  * `contenu` : les octets (Uint8Array) ; `signal` arrête l'envoi ; `surProgression` reçoit le pourcentage parti.
- * Rend { statut, ok }, et `code` quand le serveur nomme son refus. Réseau coupé ou envoi arrêté : la promesse est rejetée, l'appelant lit `signal.aborted`.
+ * Rend { statut, ok, donnees }, et `code` quand le serveur nomme son refus. Réseau coupé ou envoi arrêté : la promesse est rejetée, l'appelant lit `signal.aborted`.
  */
 export default function envoyerFichier({ url, methode = 'PUT', entetes = {}, contenu, signal, surProgression = () => {} }) {
   if (signal?.aborted) return Promise.reject(new Error('arrêté'));
@@ -23,7 +23,8 @@ export default function envoyerFichier({ url, methode = 'PUT', entetes = {}, con
     });
     requete.onload = () => {
       const ok = requete.status >= 200 && requete.status < 300;
-      resoudre({ statut: requete.status, ok, ...(ok ? {} : { code: codeDe(requete.responseText) }) });
+      const donnees = lire(requete.responseText);
+      resoudre({ statut: requete.status, ok, ...(ok ? { donnees } : { code: donnees?.code }) });
     };
     requete.onerror = requete.ontimeout = requete.onabort = () => rejeter(new Error('envoi interrompu'));
     requete.open(methode, url);
