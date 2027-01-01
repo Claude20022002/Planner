@@ -15,6 +15,7 @@ import { annoncesDuGroupe } from '../../../classes/annonces';
 import { compterSupports } from '../../../classes/api';
 import EcranClasse, { nomClasse } from '../../../classes/EcranClasse';
 import LignePartie from '../../../classes/LignePartie';
+import PerdusEnCours from '../../../classes/PerdusEnCours';
 import { cheminDePartie, cheminDesSondages } from '../../../classes/parties';
 import { dernierSupport, plusRecente } from '../../../classes/resume';
 import { useClasse } from '../../../classes/useClasse';
@@ -51,6 +52,7 @@ function PageDeClasse() {
       retour="/classes"
     >
       <View className="pb-10">
+        <PerdusEnCours idCours={classe.idCours} idGroupe={idGroupe} />
         <Groupe>
           <LignePartie key="eleves" icone={Users} titre={t('app.classes.parties.eleves')} nombre={eleves} onPress={ouvrir('eleves')} />
           <LignePartie key="supports" icone={FileText} titre={t('app.classes.parties.supports')} nombre={compterSupports(espace)} phrase={dater('app.classes.dernierSupport', dernierSupport(espace))} onPress={ouvrir('supports')} />

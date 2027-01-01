@@ -47,6 +47,7 @@ import SupportCours from "./SupportCours.js";
 import Sondage from "./Sondage.js";
 import SondageChoix from "./SondageChoix.js";
 import SondageParticipation from "./SondageParticipation.js";
+import SignalSeance from "./SignalSeance.js";
 import MfaCodeSecours from "./MfaCodeSecours.js";
 import JournalSecurite from "./JournalSecurite.js";
 import GenerationQuiz from "./GenerationQuiz.js";
@@ -609,6 +610,9 @@ Sondage.hasMany(SondageParticipation, { foreignKey: "id_sondage", as: "participa
 Sondage.belongsTo(Cours, { foreignKey: "id_cours", as: "cours" });
 Sondage.belongsTo(Groupe, { foreignKey: "id_groupe", as: "groupe" });
 
+// « Je suis perdu » (COU-20) : le signal ne connaît que sa séance
+SignalSeance.belongsTo(Affectation, { foreignKey: "id_affectation", onDelete: "CASCADE" });
+
 // Double authentification
 Users.hasMany(MfaCodeSecours, { foreignKey: "id_user", as: "codesSecours", onDelete: "CASCADE" });
 MfaDefi.belongsTo(Users, { foreignKey: "id_user", as: "user", targetKey: "id_user" });
@@ -743,6 +747,7 @@ export {
     Sondage,
     SondageChoix,
     SondageParticipation,
+    SignalSeance,
     SupportCours,
     MfaCodeSecours,
     JournalSecurite,

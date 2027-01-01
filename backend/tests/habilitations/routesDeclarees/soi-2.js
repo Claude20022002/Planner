@@ -98,6 +98,15 @@ export const SOI_2 = [
     },
     {
         categorie: "soi",
+        raison: "contrôle dans le service : l'étudiant attendu à la séance en cours pour son propre signal, l'enseignant de cette séance pour le nombre",
+        routes: [
+            "GET /api/classes/:idCours/:idGroupe/perdu", // A176
+            "PUT /api/classes/:idCours/:idGroupe/perdu", // A177
+            "DELETE /api/classes/:idCours/:idGroupe/perdu", // A178
+        ],
+    },
+    {
+        categorie: "soi",
         raison: "contrôle dans le service : avis publiés de l'école, auteur pour sa photo et son retrait",
         routes: [
             "GET /api/avis-stage", // A086

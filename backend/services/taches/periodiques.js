@@ -11,6 +11,7 @@ import { dansEtablissement } from "../../contexte/etablissement.js";
 import { etablissementsServis } from "../../middleware/etablissementMiddleware.js";
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
+import { purgerSignaux } from "../cours/signaux.js";
 import { purgerJustificatifs } from "../absences/conservation.js";
 import { purgerRaisonsIndisponibilite } from "../enseignants/absences.js";
 import { purgerProjetsFiliere } from "../vieScolaire/conservationProjetsFiliere.js";
@@ -100,6 +101,15 @@ export const purgerQuestionsDesEcoles = async (maintenant = new Date()) => {
         await passage("purge-questions-classe", () => dansEtablissement(ecole, () =>
             purgerQuestionsClasse(maintenant).catch(() => { throw new Error("purge des questions indisponible"); })
         ), ({ fils, signalements }) => fils || signalements ? `fils expirés : ${fils}, signalements expirés : ${signalements}` : null, ecole.sequelize);
+    }
+};
+
+/** COU-20 : un signal « Je suis perdu » éteint quitte la base, sans ligne de journal. */
+export const purgerSignauxDesEcoles = async (maintenant = new Date()) => {
+    for (const ecole of etablissementsServis()) {
+        await passage("purge-signaux-seance", () => dansEtablissement(ecole, () =>
+            purgerSignaux(maintenant).catch(() => { throw new Error("purge des signaux indisponible"); })
+        ), () => null, ecole.sequelize);
     }
 };
 
