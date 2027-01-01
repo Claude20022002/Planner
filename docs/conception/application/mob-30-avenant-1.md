@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md) |
 | Branche | `etude/mob-30-avenant-1` (ce plan), puis une branche par lot |
 | Rédigé par | Claude (Opus 5.6), coordination, le 2027-01-01 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 1er janvier 2027, avec les six propositions |
 
 ## 1. Objet et critère de « terminé »
 
@@ -34,12 +34,12 @@ Cet avenant remplace, dans le [plan de MOB-30](mob-30-outils.md), « sans roue q
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | La roue : la nôtre, ou celle du téléphone ? | **La nôtre**, même geste que sur iPhone, identique sur Android. Celle du téléphone ajoute un paquet, et Android montrerait une horloge | |
-| 2 | À la fin du minuteur, un son ? | **Oui**, une notification avec le son du téléphone, aussi quand il est verrouillé. En mode silencieux, il vibre seulement | |
-| 3 | Le tirage : quelle forme de jeu ? | **Les noms défilent comme une machine à sous**, environ 3 secondes, avec de petites vibrations, puis quelques confettis. Une roue dessinée devient illisible au-delà d'une douzaine de noms | |
-| 4 | Les groupes : comment les étudiants les reçoivent-ils ? | **Une annonce à la classe**, sans e-mail, après confirmation. Chacun lit tous les groupes. « Partager » reste en second choix | |
-| 5 | L'appel dans la classe : que montrer les autres jours ? | **La ligne « Appel » reste toujours visible**. Le jour d'une séance, elle ouvre l'appel. Sinon, elle dit quand est la prochaine séance | |
-| 6 | La tablette : quand ? | **Un plan à part, après ces lots**, avant la publication dans les boutiques | |
+| 1 | La roue : la nôtre, ou celle du téléphone ? | **La nôtre**, même geste que sur iPhone, identique sur Android. Celle du téléphone ajoute un paquet, et Android montrerait une horloge | retenu |
+| 2 | À la fin du minuteur, un son ? | **Oui**, une notification avec le son du téléphone, aussi quand il est verrouillé. En mode silencieux, il vibre seulement | retenu |
+| 3 | Le tirage : quelle forme de jeu ? | **Les noms défilent comme une machine à sous**, environ 3 secondes, avec de petites vibrations, puis quelques confettis. Une roue dessinée devient illisible au-delà d'une douzaine de noms | retenu |
+| 4 | Les groupes : comment les étudiants les reçoivent-ils ? | **Une annonce à la classe**, sans e-mail, après confirmation. Chacun lit tous les groupes. « Partager » reste en second choix | retenu |
+| 5 | L'appel dans la classe : que montrer les autres jours ? | **La ligne « Appel » reste toujours visible**. Le jour d'une séance, elle ouvre l'appel. Sinon, elle dit quand est la prochaine séance | retenu |
+| 6 | La tablette : quand ? | **Un plan à part, après ces lots**, avant la publication dans les boutiques | retenu |
 
 ## 4. Solution
 
