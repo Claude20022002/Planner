@@ -88,6 +88,9 @@ import tableauDeBordFr from './tableauDeBord.fr.js';
 import tableauDeBordEn from './tableauDeBord.en.js';
 import devoirsFichierFr from './devoirsFichier.fr.js';
 import devoirsFichierEn from './devoirsFichier.en.js';
+import depotSupportsFr from './depotSupports.fr.js';
+import depotSupportsEn from './depotSupports.en.js';
+import depotSupportsAr from './depotSupports.ar.js';
 import coursEtudiantFr from './coursEtudiant.fr.js';
 import coursEtudiantEn from './coursEtudiant.en.js';
 import coursEtudiantAr from './coursEtudiant.ar.js';
@@ -164,6 +167,7 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementFr,
             tableauDeBord: tableauDeBordFr,
             devoirsFichier: devoirsFichierFr,
+            depotSupports: depotSupportsFr,
             pointsAVerifier: pointsAVerifierFr,
             coursEtudiant: coursEtudiantFr,
             justificatifs: justificatifsFr,
@@ -216,6 +220,7 @@ i18n.use(initReactI18next).init({
             etablissement: etablissementEn,
             tableauDeBord: tableauDeBordEn,
             devoirsFichier: devoirsFichierEn,
+            depotSupports: depotSupportsEn,
             pointsAVerifier: pointsAVerifierEn,
             coursEtudiant: coursEtudiantEn,
             justificatifs: justificatifsEn,
@@ -266,6 +271,7 @@ i18n.use(initReactI18next).init({
             monStage: monStageAr,
             attenteGeneration: attenteGenerationAr,
             documents: documentsAr,
+            depotSupports: depotSupportsAr,
             studio: studioAr,
             questionnaires: questionnairesAr,
             notifs: notifsAr,

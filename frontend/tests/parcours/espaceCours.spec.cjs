@@ -15,6 +15,19 @@ const capturer = async (page, nom) => {
   if (process.env.PARCOURS_CAPTURES) await page.screenshot({ path: path.join(process.env.PARCOURS_CAPTURES, `${nom}.png`), fullPage: true });
 };
 
+const pdf = (name) => ({ name, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") });
+
+// Glisser-déposer : même voie que le choix au clavier, sans passer par le sélecteur.
+const deposerParGlisser = async (page, fichiers) => {
+  const zone = page.getByRole("button", { name: "Choisir des fichiers à déposer" }).first();
+  const dataTransfer = await page.evaluateHandle((liste) => {
+    const transfert = new DataTransfer();
+    for (const f of liste) transfert.items.add(new File([f.contenu], f.nom, { type: "application/pdf" }));
+    return transfert;
+  }, fichiers.map((f) => ({ nom: f.name, contenu: "%PDF-1.4\n%%EOF\n" })));
+  await zone.dispatchEvent("drop", { dataTransfer });
+};
+
 // Le rattrapage de la CI (retries: 1) rejoue le test sur la même base : un essai précédent, même
 // interrompu, a pu laisser ses supports et ses sections. L'enseignante les retire par l'interface,
 // puis les sections vidées ; au premier passage, la classe est déjà vide et rien ne se passe.
@@ -40,7 +53,7 @@ const viderClasse = async (page) => {
 
 test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ browser }) => {
   // Deux comptes et la première compilation des pages par le site de développement
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const { enseignante, etudiants, motDePasse, seance } = lireDonnees();
   const prof = await browser.newPage();
   await seConnecter(prof, { email: enseignante.email, motDePasse, role: "enseignant" });
@@ -50,12 +63,45 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await viderClasse(prof);
   await expect(prof.getByText("Aucun support dans cette classe")).toBeVisible({ timeout: 20_000 });
   await capturer(prof, "espace-vide");
-  await prof.getByRole("button", { name: "Ajouter des supports" }).click();
-  await expect(prof.getByRole("heading", { name: "Général" })).toBeVisible();
+  // COU-21 : classe vide, la zone de dépôt est là sans « Ajouter des supports »
+  const zoneVide = prof.getByRole("button", { name: "Choisir des fichiers à déposer" });
+  await expect(zoneVide).toBeVisible();
+  await expect(prof.getByText("Les fichiers iront dans « Général ».")).toBeVisible();
+  await expect(prof.getByText("Ils seront publiés pour la classe.")).toBeVisible();
+  await expect(prof.getByRole("button", { name: "Ajouter des supports" })).toHaveCount(0);
+  await zoneVide.focus();
+  await expect(zoneVide).toBeFocused();
 
   // Dépôt d'un fichier par la zone de dépôt (titre proposé : le nom du fichier)
-  await prof.locator('input[type="file"]').setInputFiles({ name: "Chapitre_1-Introduction.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") });
+  await prof.locator('input[type="file"]').setInputFiles(pdf("Chapitre_1-Introduction.pdf"));
+  await expect(prof.getByRole("region", { name: "Bilan du dépôt" })).toBeVisible({ timeout: 15_000 });
+  await expect(prof.getByRole("heading", { name: "Général" })).toBeVisible({ timeout: 15_000 });
   await expect(prof.getByText("Chapitre 1 Introduction")).toBeVisible({ timeout: 15_000 });
+
+  // Sélection multiple au clavier, bilan, puis glisser-déposer
+  await prof.getByRole("button", { name: "Choisir des fichiers à déposer" }).focus();
+  await prof.locator('input[type="file"]').setInputFiles([pdf("Annexe_A.pdf"), pdf("Annexe_B.pdf")]);
+  await expect(prof.getByRole("region", { name: "Bilan du dépôt" })).toBeVisible({ timeout: 15_000 });
+  await expect(prof.getByText("Annexe A")).toBeVisible({ timeout: 15_000 });
+  await expect(prof.getByText("Annexe B")).toBeVisible({ timeout: 15_000 });
+  await deposerParGlisser(prof, [pdf("Annexe_C.pdf")]);
+  await expect(prof.getByText("Annexe C")).toBeVisible({ timeout: 15_000 });
+
+  // Limite horaire : le lot se met en pause, Reprendre relance le fichier resté en attente
+  await prof.route("**/fichiers**", (route) => route.fulfill({ status: 429, json: { message: "Trop de dépôts pour cette heure." } }));
+  await prof.locator('input[type="file"]').setInputFiles(pdf("Annexe_D.pdf"));
+  await expect(prof.getByText("Le lot est en pause.")).toBeVisible({ timeout: 10_000 });
+  await expect(prof.getByRole("button", { name: "Reprendre" })).toBeVisible();
+  await prof.unroute("**/fichiers**");
+  await prof.getByRole("button", { name: "Reprendre" }).click();
+  await expect(prof.getByText("Annexe D")).toBeVisible({ timeout: 15_000 });
+
+  // Brouillon : invisible pour l'étudiant
+  await prof.getByRole("button", { name: "Garder en brouillon" }).click();
+  await expect(prof.getByText("Ils resteront en brouillon. Les étudiants ne les verront pas.")).toBeVisible();
+  await prof.locator('input[type="file"]').setInputFiles(pdf("Notes_brouillon.pdf"));
+  await expect(prof.getByText("Notes brouillon")).toBeVisible({ timeout: 15_000 });
+  await prof.getByRole("button", { name: "Publier les fichiers" }).click();
 
   // Un lien, puis une nouvelle section
   await prof.getByRole("button", { name: "Ajouter un lien" }).click();
@@ -129,6 +175,7 @@ test("espace de cours : l'enseignante dépose, l'étudiant consulte", async ({ b
   await expect(etu.getByRole("tab", { name: "Flux", selected: true })).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByText("Support : Chapitre 1 Introduction")).toBeVisible({ timeout: 20_000 });
   await expect(etu.getByText("Le modèle OSI")).toBeVisible();
+  await expect(etu.getByText("Notes brouillon")).toHaveCount(0);
   await expect(etu.getByText("La directive NIS 2")).toHaveCount(0);
   await expect(etu.getByRole("heading", { name: "Semaine 2" })).toHaveCount(0);
   await expect(etu.getByRole("button", { name: /Actions pour/ })).toHaveCount(0);
