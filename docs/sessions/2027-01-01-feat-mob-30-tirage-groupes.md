@@ -9,43 +9,43 @@
 
 ## Objectif de la session
 
-Lot B de l'avenant 1 : le tirage au sort défile comme une machine à sous, puis les groupes s'envoient aux étudiants par une annonce.
+Corriger le lot B après la relecture de `4de748385` : tirage bloqué, résultat lu trop tôt, bande trop longue, confettis rejoués, refus qui reste, envoi sans signe, textes, code mort. Puis relire le lot C en lecture seule.
 
 ## Plan
 
-[mob-30-avenant-1.md](../conception/application/mob-30-avenant-1.md), validé par le chef le 1er janvier 2027. Départ `6a21e7277`.
+[mob-30-avenant-1.md](../conception/application/mob-30-avenant-1.md), validé par le chef le 1er janvier 2027. Corrections demandées par la coordination le 1er janvier, 12 h 12. Départ `4de748385`.
 
 ## Fait
 
 - `7a349350b` : tirage révélé par le défilement, envoi des groupes, tests.
+- `4de748385` : fiche de session du lot B.
+- Corrections de la relecture : tirage arrêté si l’étudiant tiré est marqué absent ou si la classe change pendant le défilement ; « déjà passé » et le reste inchangés jusqu’à la révélation ; bande de 30 noms au plus ; vibrations espacées d’au moins 60 ms ; confettis remis à faux au changement de classe ; refus effacé après Refaire, un déplacement et un changement de classe ; bouton « Envoi en cours » désactivé, Refaire et déplacement en attente ; textes de succès et de liste trop longue ; contrôle de longueur du titre retiré.
 
-`tirer()` choisit d'abord l'étudiant. Les noms des présents défilent environ 3 s (`DUREE_DEFILE_MS`), ralentissent, s'arrêtent sur le nom tiré. Vibration légère au passage des noms si `haptiqueActif()`, puis vibration de réussite et quelques confettis. Un appui pendant le défilement montre le résultat. Deux appuis rapides ne tirent qu'une personne. Quitter l'écran arrête le minuteur du défilement. Mouvement réduit : le nom s'affiche tout de suite, sans confettis. Le lecteur d'écran n'entend que le nom final. « Marquer absent » n'apparaît qu'à l'arrêt. Un seul présent ne défile pas.
-
-« Envoyer aux étudiants » demande confirmation (classe et nombre de groupes, chacun lira tous les groupes), puis `ecrireAnnonceClasse` avec `envoyerEmail: false`. Corps : `texteGroupes`. Titre au-delà de 200 caractères ou corps au-delà de 10 000 : refus avant l'envoi. Après succès, la même liste ne repart pas. Réponse perdue : rien n'est renvoyé seul. « Partager la liste » reste en second. L'état de l'envoi est dans `garder({ groupes: … })`. `textes.js`, `i18n.js` et `memoire.js` n'ont pas été touchés.
+`tirer()` choisit d’abord l’étudiant. Les noms des présents défilent environ 3 s (`DUREE_DEFILE_MS`). Un appui pendant le défilement montre le résultat. Mouvement réduit : le nom s’affiche tout de suite. « Envoyer aux étudiants » demande confirmation, puis `ecrireAnnonceClasse` avec `envoyerEmail: false`. Titre fixe « Liste des groupes ». Corps au-delà de 10 000 caractères : refus avant l’envoi.
 
 ## Skills appliqués
 
-- `unslop` : textes courts, phrases entières, boutons-verbes (« Envoyer », « Voir le résultat »).
-- `conception-mobile` : une action principale, Reanimated sur position et opacité, mouvement réduit, lecteur d'écran.
-- `impeccable` : registre produit, couleurs de la charte (`jeu`, bleus), pas de bandeau latéral ni de dégradé de texte.
-- `expo-animation` : `withTiming` et `translateY` sur le fil de l'interface ; durée de 3 s nommée, exception demandée par le chef comme `DUREE_REFLET_MS`.
-- `expo-design-system` : jetons de `shared/charte`, pas de couleur en dur hors charte.
-- `react-native-best-practices` : pas de `setState` par image ; hauteur du nom mesurée par `onLayout`.
-- `securite-droits` : l'annonce passe par la route déjà gardée `POST /annonces`, portée groupe du prof.
-- `protection-donnees` : le corps ne porte que les noms déjà connus de la classe ; rien n'est écrit sur le téléphone.
+- `unslop` : « La liste est envoyée aux étudiants. » ; « Envoi en cours » ; la liste trop longue dit de la partager autrement, sans demander de la raccourcir.
+- `conception-mobile` : le bouton d’envoi dit l’attente et se désactive ; Refaire attend aussi (RI-35).
+- `impeccable` : registre produit, mêmes boutons, pas de nouvel ornement.
+- `expo-animation` : défilement toujours en `translateY` ; vibrations au plus toutes les 60 ms.
+- `expo-design-system` : jetons de la charte, pas de couleur nouvelle.
+- `react-native-best-practices` : bande plafonnée à 30 noms, plus 320 textes pour 40 étudiants.
+- `securite-droits` : l’annonce passe toujours par `POST /annonces`, portée groupe.
+- `protection-donnees` : le corps ne porte que les noms déjà connus de la classe.
 - `fin-de-session` : commits locaux, fiche, `suivi.md` non modifié.
 - `equipe` : lot B seulement, fichiers du lot.
-- `relecture-branche` : hors de cette session, c'est le coordinateur qui relit.
+- `relecture-branche` : relecture croisée du lot C, lecture seule, commit `8ce629baa`.
 
 ## Vérifié
 
-- `outils-logique.test.js` : 30 tests, 30 verts.
+- `outils-logique.test.js` : 33 tests, 33 verts.
 - `outils-ecrans.test.js` : 12 tests, 12 verts.
-- `outils-tirage-groupes.test.js` : 11 tests, 11 verts.
+- `outils-tirage-groupes.test.js` : 17 tests, 17 verts.
 - ESLint sur les fichiers du lot : aucune erreur.
-- Mutation : sans le verrou des deux appuis, le test des deux appuis échoue (annonce lue 2 fois). Sans la confirmation, le test « rien ne part sans confirmation » échoue.
-- Suite entière, parcours, appareil réel : non lancés ici (consigne : le coordinateur lance la suite).
-- Essai iPhone (vibration, 3 s, lecteur d'écran) : à faire.
+- Mutation : sans l’arrêt du défilement, les tests « absent pendant le défilement » et « changer de classe pendant le défilement » échouent. Sans le plafond de 30, les tests de bande pour 2, 40 et 200 étudiants échouent (16, 320 et 1 600 noms). Sans l’effacement du refus, le test « le refus s’efface » échoue dès Refaire.
+- Suite entière, parcours, appareil réel : non lancés ici.
+- Essai iPhone : à faire.
 
 ## Grille du § 9
 
@@ -56,10 +56,10 @@ Lot B de l'avenant 1 : le tirage au sort défile comme une machine à sous, puis
 5. Oui. Cibles `min-h-12` (48 px).
 6. Oui. Déplacer un étudiant : toucher le nom, puis le groupe. Pas de glisser.
 7. Oui. Envoyer et refaire demandent confirmation, boutons « Annuler » et « Envoyer » ou « Refaire ».
-8. Oui. Les états de chargement, d'échec et de classe vide restent ceux de `ChoixClasse`.
-9. Oui. Liste trop longue, réponse perdue et échec d'envoi disent quoi faire. La liste reste à l'écran.
-10. Oui pour le français et l'anglais du lot. L'arabe n'est pas dans `textes.js` des outils aujourd'hui ; l'intégration le portera.
-11. L'envoi n'affiche pas d'indicateur dans le bouton. À reprendre si l'attente dépasse 1 s à l'essai.
+8. Oui. Les états de chargement, d’échec et de classe vide restent ceux de `ChoixClasse`.
+9. Oui. Liste trop longue, réponse perdue et échec d’envoi disent quoi faire. La liste reste à l’écran.
+10. Oui pour le français et l’anglais du lot. L’arabe n’est pas dans `textes.js` des outils aujourd’hui ; l’intégration le portera.
+11. Oui. Pendant l’envoi, le bouton dit « Envoi en cours » et se désactive.
 12. Non vérifié à 320 px ni à 200 % sur appareil. La hauteur du nom suit `onLayout`.
 13. Oui. Pas de `marginLeft` ni de `left` de mise en page. Les confettis bougent en `translateX`.
 14. Non. Pas de mesure EP-3 dans cette session.
@@ -68,14 +68,14 @@ Lot B de l'avenant 1 : le tirage au sort défile comme une machine à sous, puis
 
 | N° | Question | Réponse | État |
 |---|---|---|---|
-| 1 | Titre de l'annonce | « Liste des groupes » / « Group list », choisi ici faute d'indication dans le plan | à confirmer à l'intégration |
+| 1 | Titre de l’annonce | « Liste des groupes » / « Group list », accepté par la relecture | clos |
 
 ## État laissé
 
-- État de la fonction, pour `suivi.md` : MOB-30 avenant 1, lot B → codé, relecture à faire
+- État de la fonction, pour `suivi.md` : MOB-30 avenant 1, lot B → corrections faites, relecture à faire
 - Fichier du module : non modifié (intégration)
 
-## Reste à faire, dans l'ordre
+## Reste à faire, dans l’ordre
 
 1. Relecture du coordinateur.
 2. Intégration des textes dans `textes.js` et `i18n.js`.
@@ -87,18 +87,18 @@ Lot B de l'avenant 1 : le tirage au sort défile comme une machine à sous, puis
 git -C "..\travaux-planner\mob-30-tirage" push -u origin feat/mob-30-tirage-groupes
 ```
 
-La PR attend l'intégration des lots A, B et C.
+La PR attend l’intégration des lots A, B et C.
 
 ## Prompt de reprise
 
 ```text
 Tu reprends MOB-30 lot B (tirage et groupes) du chantier MOB, sur la branche feat/mob-30-tirage-groupes,
 dans le dossier ..\travaux-planner\mob-30-tirage.
-Lis d'abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
+Lis d’abord AGENTS.md, docs/plan/README.md, docs/plan/suivi.md,
 la conception docs/conception/application/mob-30-avenant-1.md et cette fiche.
-Fait : tirage en défilement, envoi des groupes par annonce, tests du lot.
+Fait : tirage en défilement, envoi des groupes par annonce, corrections de la relecture du 1er janvier.
 Reste : relecture, intégration des textes, essai sur téléphone.
-Questions en attente : titre de l'annonce « Liste des groupes ».
+Questions en attente : aucune.
 Règles : pas de code hors du plan validé ; questions avant toute supposition ;
 fiche de session à jour en fin de session, suivi.md non modifié ; jamais de git push.
 ```
