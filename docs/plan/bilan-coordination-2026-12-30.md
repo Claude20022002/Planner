@@ -1,16 +1,16 @@
 # Où en est Planner : compte rendu du 30 décembre 2026
 
-Demandé par le chef le 30 décembre. Il couvre le travail de la coordination de Cursor et de ses sessions depuis le 27 décembre. Relevé à 14 h.
+Demandé par le chef le 30 décembre. Il couvre le travail de la coordination de Cursor et de ses sessions depuis le 27 décembre. Relevé à 14 h, PR mises à jour le soir.
 
 **D'où viennent ces comptes rendus.** Aucune des quatorze sessions n'était ouverte le 30 décembre, elles n'ont donc pas pu répondre. Leurs parties viennent de leurs fiches, de leurs commits et de leurs derniers messages. Celle de la coordination est écrite par elle-même.
 
 ## 1. En bref
 
 - **Application mobile** : le code des deux rôles, étudiant et enseignant, est écrit pour l'essentiel. Il manque surtout les essais sur de vrais téléphones.
-- **`main`** est à `e9e36517d`. Les PR #752, #753 et #754 y sont entrées le 30 décembre à 13 h 47, tous contrôles verts. La CI de `main` tourne encore.
-- **Production** : version `c29a33e22`, mise en ligne le 29 décembre à 12 h 16. Les trois PR du 30 n'y sont pas.
+- **`main`** est à `989d441ac`. Huit PR y sont entrées le 30 décembre, tous contrôles verts : #752 à #754 à 13 h 47, #755 à #759 le soir. Sa CI tourne encore.
+- **Production** : version `c29a33e22`, mise en ligne le 29 décembre à 12 h 16. Les huit PR du 30 n'y sont pas.
 - **Démonstration pour des testeurs** : installée sur le serveur, à part de la production, et ouverte depuis le 29 décembre pour l'essai du chef. Sa première remise à zéro de nuit a réussi.
-- **Quatre PR ouvertes le 30 décembre** : #755, #756, #757 et #758. Elles sont relues, leurs contrôles tournent.
+- **PR ouverte** : #761, qui retire le choix de section quand le prof donne un devoir sur le site.
 - **Point le plus urgent** : la production n'a aucune sauvegarde automatique (§ 5).
 
 ## 2. Ce qui attend le chef
@@ -45,10 +45,10 @@ Demandé par le chef le 30 décembre. Il couvre le travail de la coordination de
 
 | Session | Fait | Reste |
 |---|---|---|
-| Cours de l'étudiant (COU-16) | Flux, Travaux et devoirs, À faire, sur le téléphone (#724) et le site (#725) ; clôture (#746) ; deux correctifs, partis dans #751 | le chef regarde les écrans du site ; #725 a laissé un choix de thème côté enseignant, retiré par `fix/cou-16-devoir-sans-theme`, à envoyer après #757 |
-| Points à vérifier (COU-17) | serveur (#734), téléphone (#741), site écrit | #757 ; voir les écrans ; aligner les textes du téléphone ; allumer la fonction |
-| Copie validée sans note (COU-18) | serveur (#754), téléphone et site écrits, 2 104 tests du téléphone et 644 du site verts | #755 et #756 ; voir les écrans |
-| Titre et sections de l'enseignant (MOB-24) | serveur (#740), saisie (#744), copie des sections écrite | #758 ; voir les écrans |
+| Cours de l'étudiant (COU-16) | Flux, Travaux et devoirs, À faire, sur le téléphone (#724) et le site (#725) ; clôture (#746) ; deux correctifs, partis dans #751 | le chef regarde les écrans du site ; #725 a laissé un choix de thème côté enseignant, retiré par #761, ouverte |
+| Points à vérifier (COU-17) | serveur (#734), téléphone (#741), site (#757) | voir les écrans ; aligner les textes du téléphone ; allumer la fonction |
+| Copie validée sans note (COU-18) | serveur (#754), téléphone (#755) et site (#756), 2 104 tests du téléphone et 644 du site verts | voir les écrans |
+| Titre et sections de l'enseignant (MOB-24) | serveur (#740), saisie (#744), copie des sections (#758) | voir les écrans |
 | Écrans à finir | #709 terminée et relue, COU-17 pour le site, copie des sections | #709 attend le chef |
 
 ### Sessions des quiz
@@ -74,13 +74,13 @@ Demandé par le chef le 30 décembre. Il couvre le travail de la coordination de
 
 | Sujet | PR |
 |---|---|
-| Téléphone, étudiant | #701, #702, #717, #718, #724, #726, #731, #732, #737, #741, #752 |
-| Téléphone, enseignant | #694, #698, #712, #714, #730, #735, #738, #743, #744 |
-| Devoirs et cours, serveur et site | #719, #721, #722 (0136), #723 (0135), #725, #734 (0138), #740, #746, #754 |
+| Téléphone, étudiant | #701, #702, #717, #718, #724, #726, #731, #732, #737, #741, #752, #755 |
+| Téléphone, enseignant | #694, #698, #712, #714, #730, #735, #738, #743, #744, #758 |
+| Devoirs et cours, serveur et site | #719, #721, #722 (0136), #723 (0135), #725, #734 (0138), #740, #746, #754, #756, #757 |
 | Quiz | #703, #710, #736, #748 |
 | Emploi du temps | #706, #733, #739 |
 | Contrôle des entrées et droits | #705, #742, #751, plan #745 |
-| CI, tests et documentation | #697, #708, #713, #727, #728, #729, #747, #749 |
+| CI, tests et documentation | #697, #708, #713, #727, #728, #729, #747, #749, #759 |
 | Publication et démonstration | #699, #700, #753 |
 
 ## 5. Problèmes rencontrés et solutions
@@ -102,7 +102,7 @@ Demandé par le chef le 30 décembre. Il couvre le travail de la coordination de
 ## 6. Ce qui reste, dans l'ordre
 
 1. **Sauvegardes** de la production (§ 2, n° 1).
-2. **Fusionner** #755, #756, #757 et #758 quand elles sont vertes, puis `fix/cou-16-devoir-sans-theme`.
+2. **Fusionner** #761 quand elle est verte.
 3. **Essai du chef** sur la démonstration, corrections, puis testeurs pendant 7 jours. Ensuite, fermeture et retrait. L'APK Android reste à construire.
 4. **Fenêtre de #709** : fusion par le chef, mise en production, puis les branches qui attendent.
 5. **QJE-19** : lot 1b, lot 2 étapes 2 à 4, et l'expérience après les réponses du chef.
