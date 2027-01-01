@@ -68,6 +68,7 @@ node --require ./jest.esm-fix.js node_modules/jest/bin/jest.js --runInBand --run
 ## Écarts et questions
 
 - Relecture de la coordination, 1er janvier : diff lu en entier, conforme au plan. Elle a retiré `choisirFichierSupport` et onze textes que plus aucun écran ne cite, puis commité les fichiers.
+- Suite entière du téléphone, lancée par la coordination : 4 échecs sur 2 139 tests. Quatre phrases disaient « serveur », mot refusé à l’écran ; elles sont corrigées. Trois tests décrivaient l’ancien bouton « Ajouter » ; ils suivent le plan et protègent la même chose : un seul formulaire à la fois, rien de vide, la saisie gardée après une relecture manquée.
 - Aucun écart de comportement identifié lors des tests ciblés. Sur un ancien serveur, un brouillon peut devenir visible jusqu’au masquage prévu par le contrat.
 - Le coordinateur doit commiter les fichiers avec un accès en écriture à Git, relire la grille et lancer la suite mobile entière. Il tient le fichier du module et `suivi.md`.
 - Aucune question de produit ouverte pour ce lot.

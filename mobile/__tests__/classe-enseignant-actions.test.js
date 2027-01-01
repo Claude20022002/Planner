@@ -5,7 +5,7 @@ const routeur = {};
 const parametres = {};
 jest.mock('../src/verre/Verre', () => ({ FondFlou: () => null, Verre: () => null, useMargeOnglets: () => 0 }));
 jest.doMock('../src/api/client', () => ({ planner: jest.fn(), ErreurApi: class extends Error {}, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn() }));
-jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichierSupport: jest.fn(async () => null) }));
+jest.doMock('../src/classes/choix', () => ({ choisirPieceAnnonce: jest.fn(async () => null), choisirFichiersSupports: jest.fn(async () => []) }));
 const { act, monter } = doublerEcrans(jest, { routeur, parametres });
 
 const { planner } = require('../src/api/client');
@@ -77,31 +77,30 @@ describe('la page de la classe', () => {
   });
 });
 
-describe('un seul bouton d’ajout à la fois : Supports', () => {
-  test('sans section, seulement les créer ; avec, « Ajouter » laisse sa place au choix et « Annuler » le rend', async () => {
+describe('le dépôt d’un support : Supports', () => {
+  test('sans section, on peut déposer ou créer les trois ; « Ajouter un lien » prend la place du choix et « Annuler » le rend', async () => {
     const vide = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(vide)).toContain(TC.creerSections);
-    expect(boutons(vide)).not.toContain(TC.ajouter);
+    expect(boutons(vide)).toEqual(expect.arrayContaining([TC.choisirFichiers, TC.creerSections]));
 
     sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
     const rendu = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(rendu)).toContain(TC.ajouter);
+    expect(boutons(rendu)).toContain(TC.choisirFichiers);
+    expect(boutons(rendu)).not.toContain(TC.creerSections);
     expect(boutons(rendu)).not.toContain('Annuler');
-    await toucher(rendu, TC.ajouter);
-    expect(boutons(rendu)).not.toContain(TC.ajouter);
-    expect(boutons(rendu)).toEqual(expect.arrayContaining([TC.fichier, TC.lien]));
+    await toucher(rendu, TC.ajouterLien);
+    expect(boutons(rendu)).not.toContain(TC.choisirFichiers);
+    expect(boutons(rendu)).toContain(TC.publierLien);
     await toucher(rendu, 'Annuler');
-    expect(boutons(rendu)).toContain(TC.ajouter);
-    expect(boutons(rendu)).not.toContain(TC.lien);
+    expect(boutons(rendu)).toContain(TC.choisirFichiers);
+    expect(boutons(rendu)).not.toContain(TC.publierLien);
   });
 
   test('aucun fichier choisi : le choix reste, sans formulaire vide', async () => {
     sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
     const rendu = await afficher(Supports, { classe: '2-10' });
-    await toucher(rendu, TC.ajouter);
-    await toucher(rendu, TC.fichier);
-    expect(boutons(rendu)).toContain(TC.lien);
-    expect(boutons(rendu)).not.toContain(TC.deposer);
+    await toucher(rendu, TC.choisirFichiers);
+    expect(boutons(rendu)).toContain(TC.ajouterLien);
+    expect(boutons(rendu)).not.toContain(TC.publierFichiers);
   });
 });
 
