@@ -67,7 +67,7 @@ Le chef a retenu les trois propositions le 1er janvier 2027.
 |---|---|
 | Demandé par | le chef, le 1er janvier 2027, pendant l'essai sur son iPhone, avec une image d'exemple |
 | Rédigé par | la coordination de Cursor, le 1er janvier 2027 |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 1er janvier 2027, avec les cinq propositions du § 7.6 et la migration 0149 |
 
 ![Maquette des quatre écrans du téléphone](cou-21/maquette-depot-telephone.png)
 
@@ -87,7 +87,7 @@ La maquette utilise des données fictives, les couleurs et la police de la chart
 
 - La date de dépôt est déjà rendue par le serveur (`createdAt`, `backend/services/cours/sections.js`). Le regroupement se fait sur le téléphone, au jour de l'école.
 - L'envoi d'un lien et le lot de fichiers existent (`mobile/src/classes/depot.js`, `mobile/src/enseignant/supports/lotDepot.js`). Le lot doit accepter un lien.
-- `SupportsCours` n'a aucun champ pour un descriptif. Il faut une colonne `description`, 300 caractères, vide par défaut. Migration additive, à réserver après validation : **0149** est le premier numéro libre.
+- `SupportsCours` n'a aucun champ pour un descriptif. Il faut une colonne `description`, 300 caractères, vide par défaut. Migration additive, numéro **0149**, réservé.
 - Le formulaire d'un fichier part parfois tel quel à StudyLib, et une adresse se retrouve dans les journaux. Le descriptif passe donc par `PUT /supports-cours/:id`, juste après le dépôt. S'il échoue, le support reste déposé, et le bilan propose de renvoyer le descriptif seul.
 
 ### 7.3 Règles du descriptif
@@ -114,6 +114,8 @@ Le serveur part de `feat/cou-21-serveur`, le téléphone de `feat/cou-21-telepho
 Sans la migration, les lots du téléphone marchent quand même : le descriptif ne s'affiche que si le serveur rend ce champ.
 
 ### 7.6 Questions au chef
+
+Le chef a retenu les cinq propositions le 1er janvier 2027.
 
 1. Un descriptif par support, ou un seul pour tout le dépôt ? Proposition : un par support, facultatif.
 2. « Supports déposés » montre-t-il la classe ouverte, ou toutes les classes du prof ? Proposition : la classe ouverte.
