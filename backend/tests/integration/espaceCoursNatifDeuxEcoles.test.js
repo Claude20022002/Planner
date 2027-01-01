@@ -117,6 +117,28 @@ test("un support de A absent de B : 404 dans B, sans lien ni retrait", async () 
     expect(await dansA(() => SupportCours.count({ where: { id_support: a.body.id_support } }))).toBe(1);
 });
 
+test("dépôt visant une classe ou une section propre à A : 404 dans B, même si la visibilité est invalide", async () => {
+    const classe = await dansA(() => creerClasseCours());
+    const profA = await connecter(HOTE_A, classe.prof);
+    const section = await profA.send("post", `${classe.base}/sections`, { titre: "Supports" });
+    expect(section.status).toBe(201);
+    const avantA = await dansA(() => SupportCours.count());
+    const avantB = await dansB(() => SupportCours.count());
+    const objets = mode.s3.objets.size;
+    mode.releverAppels();
+
+    for (const cible of [classe.base, `/api/sections-cours/${section.body.id_section}`]) {
+        for (const valeur of ["false", "invalide"]) {
+            const res = await ecoles.B.prof.deposer(`${cible}/fichiers?visible=${valeur}`, PDF_B);
+            expect(res.status).toBe(404);
+        }
+    }
+    expect(await dansA(() => SupportCours.count())).toBe(avantA);
+    expect(await dansB(() => SupportCours.count())).toBe(avantB);
+    expect(mode.s3.objets.size).toBe(objets);
+    expect(mode.releverAppels()).toBe(0);
+});
+
 test("un uid de A référencé ou posé dans B ne mène jamais au fichier de A", async () => {
     const a = await ecoles.A.prof.deposer(`${ecoles.A.classe.base}/fichiers`, PDF_A);
     const docA = await dansA(() => DocumentBibliotheque.findOne({ where: { uid: a.body.id_document } }));

@@ -65,7 +65,9 @@ export const deposerNatif = async (user, cible, { titre, fichier }) => {
     await enregistrerDocument(user, fichier, { id_cours: cible.cours.id_cours, type: "cours", titre, portee: "classe" }, {
         ensuite: async (document, transaction) => {
             const section = await sectionDuSupport(user, cible, transaction);
-            support = await creerSupport(user, section, { titre, id_document: document.uid, type_mime: document.type_mime, taille: document.taille }, transaction);
+            support = await creerSupport(user, section, {
+                titre, id_document: document.uid, type_mime: document.type_mime, taille: document.taille, visible: cible.visible,
+            }, transaction);
         },
     });
     return support;

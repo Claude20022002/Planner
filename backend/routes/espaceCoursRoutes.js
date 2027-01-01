@@ -13,6 +13,7 @@ import { copierSections } from "../services/cours/copieSections.js";
 import { ajouterLien, chercherBibliotheque, cibleDuDepot, deposerFichier, epinglerDocument, mesCours, modifierSupport, ouvrirSupport, publierSupport, retirerSupport } from "../services/cours/supports.js";
 import { jetonDe } from "../services/cours/studylib.js";
 import { lireCorpsNatif, preparerDepot } from "../services/cours/depotSupport.js";
+import { visibiliteDepot } from "../services/cours/visibiliteSupport.js";
 import { lecteursDuSupport } from "../services/cours/lecturesSupports.js";
 import { appelsDeLaClasse, elevesDeLaClasse, exporterPresences } from "../services/presences/historique.js";
 import { ecrireMaFiche, lireEnseignantsDuCours, lireMaFiche, verifierEnseignant } from "../services/enseignants/fiche.js";
@@ -46,7 +47,14 @@ const limiteDepots = createRateLimiter({
 
 const classe = (req) => ({ idCours: req.params.idCours, idGroupe: req.params.idGroupe, jeton: jetonDe(req) });
 const section = (req) => ({ idSection: req.params.id, jeton: jetonDe(req) });
-const depot = (cible) => [limiteDepots, preparerDepot((req) => cibleDuDepot(req.user, cible(req))), lireCorpsNatif];
+const depot = (cible) => [
+    limiteDepots,
+    preparerDepot(async (req) => {
+        const autorisee = await cibleDuDepot(req.user, cible(req));
+        return { ...autorisee, visible: visibiliteDepot(req.originalUrl) };
+    }),
+    lireCorpsNatif,
+];
 const lirePdfCv = lireDepot(REGLES_CV);
 const reserverAuxEnseignants = planification((req, _res, next) => {
     verifierEnseignant(req.user);
