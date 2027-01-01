@@ -5,7 +5,7 @@
 | Date | 2027-01-01, soir |
 | Branche | `feat/mob-31-absences`, depuis `main` (`9a04c8951`) |
 | Plan | [mob-31-absences](../conception/application/mob-31-absences.md), validé par le chef le 1er janvier avec les cinq propositions |
-| État | codé, testé, en local ; relu par Codex, quatre défauts corrigés, contre-relecture demandée ; essai sur iPhone à faire, puis PR |
+| État | codé, testé, en local ; relu deux fois par Codex, défauts corrigés ; essai sur iPhone à faire, puis PR |
 
 ## Fait
 
@@ -37,11 +37,11 @@
 Aucune fuite de données. Quatre défauts, tous corrigés avec un test :
 
 1. Le repli vers un ancien serveur ne partait pas : ce serveur répond 404 avec le code `INTROUVABLE`.
-2. Une réponse sans liste passait pour « aucune absence ».
+2. Une réponse sans liste, ou sans dire si le dépôt est ouvert, passait pour « aucune absence ».
 3. Le dépôt éteint entre les deux lectures bloquait l'écran. Une relecture ratée le dit maintenant, et laisse réessayer.
 4. Le 30 février et une date répétée étaient acceptés. Le contrôle est partagé avec les routes du dépôt.
 
-Un point n'est pas suivi : après une relecture ratée, les cases restent. Le choix de l'étudiant est gardé sans réseau, et le serveur vérifie chaque dépôt.
+Un point n'est pas suivi : après une relecture ratée, les cases restent. Le choix de l'étudiant est gardé sans réseau, et le serveur vérifie chaque dépôt. Codex propose de désactiver « Déposer » et « Retirer » jusqu'à une relecture réussie : à trancher avant d'ouvrir le dépôt dans une école.
 
 ## Questions
 

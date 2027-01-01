@@ -15,8 +15,9 @@ const DELAI_ENVOI_MS = 60_000;
 const suitePeriode = ({ du, au } = {}) => (du && au ? `?du=${encodeURIComponent(du)}&au=${encodeURIComponent(au)}` : '');
 
 // Une réponse sans liste est une lecture ratée, jamais « aucune absence »
+const illisible = () => new ErreurApi(502, 'Réponse illisible', 'REPONSE_ILLISIBLE');
 const listeDe = (reponse) => {
-  if (!Array.isArray(reponse?.data)) throw new ErreurApi(502, 'Réponse illisible', 'REPONSE_ILLISIBLE');
+  if (!Array.isArray(reponse?.data)) throw illisible();
   return reponse.data;
 };
 
@@ -35,7 +36,8 @@ export const lireAbsences = async (periode) => {
     if (erreur?.statut !== 404) throw erreur;
     return { depotOuvert: true, absences: await mesAbsences(periode) };
   }
-  return { depotOuvert: reponse?.depot_ouvert === true, absences: listeDe(reponse) };
+  if (typeof reponse?.depot_ouvert !== 'boolean') throw illisible();
+  return { depotOuvert: reponse.depot_ouvert, absences: listeDe(reponse) };
 };
 export const mesDepots = async () => (await planner('/justificatifs/mes'))?.data ?? [];
 export const retirerDepot = (id) => planner(`/justificatifs/${encodeURIComponent(id)}`, { method: 'DELETE' });

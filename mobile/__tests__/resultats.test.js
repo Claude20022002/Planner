@@ -167,8 +167,8 @@ test('les absences demandent du et au du semestre, et une réponse ancienne ne g
     if (chemin === '/justificatifs/mes') return { data: [] };
     if (String(chemin).startsWith('/presences/absences')) {
       lectures += 1;
-      if (lectures === 1) return new Promise((resoudre) => { finAncien = () => resoudre({ data: [{ id_affectation: 1, date: '2026-10-01', cours: 'Ancien', etat: 'a_justifier', peut_deposer: false }] }); });
-      return { data: [{ id_affectation: 2, date: '2026-10-02', cours: 'Nouveau', etat: 'a_justifier', peut_deposer: false }] };
+      if (lectures === 1) return new Promise((resoudre) => { finAncien = () => resoudre({ depot_ouvert: true, data: [{ id_affectation: 1, date: '2026-10-01', cours: 'Ancien', etat: 'a_justifier', peut_deposer: false }] }); });
+      return { depot_ouvert: true, data: [{ id_affectation: 2, date: '2026-10-02', cours: 'Nouveau', etat: 'a_justifier', peut_deposer: false }] };
     }
     return { data: [] };
   });

@@ -88,7 +88,7 @@ test('une panne n’est pas prise pour un serveur ancien', async () => {
 });
 
 test('une réponse sans liste est une lecture ratée, pas « aucune absence »', async () => {
-  for (const vide of [null, {}, { depot_ouvert: true }]) {
+  for (const vide of [null, {}, { depot_ouvert: true }, { data: [] }, { depot_ouvert: 'true', data: [] }]) {
     repondre({ '/presences/absences': vide });
     await expect(lireAbsences()).rejects.toMatchObject({ code: 'REPONSE_ILLISIBLE' });
   }
