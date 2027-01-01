@@ -1,81 +1,75 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, ButtonBase, LinearProgress, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Typography } from '@mui/material';
 import { CloudUpload } from '@mui/icons-material';
-import { deposerFichier, titreDuFichier } from '../../services/espaceCours';
-import { useToast } from '../../contexts/ToastContext';
+import { etatOuverture } from '../../utils/ouverture';
+import { localeEcran } from '../../utils/dates';
 
 // Mêmes types que la Bibliothèque accepte pour un document de classe (StoreClassDocumentRequest)
 const ACCEPTES = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp';
-const TAILLE_MAX = 20 * 1024 * 1024;
 
 /**
- * Zone de dépôt d'une section : glisser-déposer ou choisir un ou plusieurs fichiers. Chaque
- * fichier part seul, avec sa barre de progression ; un fichier refusé n'arrête pas les autres.
- * Le titre proposé est le nom du fichier, modifiable ensuite.
+ * Zone de dépôt d'une section, ou de la classe vide : destination et mode avant le choix,
+ * glisser-déposer ou clavier. « Garder en brouillon » reste un choix secondaire.
  */
-export default function ZoneDepot({ idSection, onDepose }) {
-  const { t } = useTranslation();
-  const toast = useToast();
+export default function ZoneDepot({ section, titreVide, desactive, onDeposer }) {
+  const { t, i18n } = useTranslation();
   const champ = useRef(null);
   const [survol, setSurvol] = useState(false);
-  const [envois, setEnvois] = useState([]); // [{ cle, nom, progression }]
+  const [brouillon, setBrouillon] = useState(false);
+  const titre = section?.titre ?? titreVide;
+  const ouverture = section ? etatOuverture(section) : { etat: 'libre' };
+  const jour = ouverture.date
+    ? new Date(`${ouverture.date}T12:00:00`).toLocaleDateString(localeEcran(i18n.language), { day: 'numeric', month: 'long' })
+    : null;
 
-  const envoyer = async (fichiers) => {
-    for (const fichier of fichiers) {
-      if (fichier.size > TAILLE_MAX) {
-        toast.error(t('espaceCours.depot.tropGros', { nom: fichier.name }));
-        continue;
-      }
-      const cle = `${fichier.name}-${Date.now()}`;
-      setEnvois((e) => [...e, { cle, nom: fichier.name, progression: 0 }]);
-      try {
-        await deposerFichier(idSection, fichier, titreDuFichier(fichier), (p) =>
-          setEnvois((e) => e.map((x) => (x.cle === cle ? { ...x, progression: p } : x)))
-        );
-        onDepose?.();
-      } catch (e) {
-        toast.error(t('espaceCours.depot.echec', { nom: fichier.name, raison: e.message }));
-      } finally {
-        setEnvois((e) => e.filter((x) => x.cle !== cle));
-      }
-    }
-  };
-
-  const deposer = (e) => {
-    e.preventDefault();
-    setSurvol(false);
-    envoyer([...(e.dataTransfer?.files ?? [])]);
+  const lancer = (liste) => {
+    const fichiers = [...liste];
+    if (!fichiers.length || desactive) return;
+    onDeposer?.(fichiers, { brouillon, idSection: section?.id_section ?? null, titreSection: titre });
   };
 
   return (
     <Box sx={{ mt: 1 }}>
+      <Typography variant="body2">{section ? t('depotSupports.destination', { section: titre }) : t('depotSupports.destinationVide')}</Typography>
+      <Typography variant="body2" color="text.secondary">
+        {brouillon ? t('depotSupports.brouillons') : t('depotSupports.publies')}
+      </Typography>
+      {section && !section.visible && <Typography variant="body2">{t('depotSupports.sectionMasquee')}</Typography>}
+      {ouverture.etat === 'ferme' && <Typography variant="body2">{t('depotSupports.sectionFermee')}</Typography>}
+      {ouverture.etat === 'programme' && <Typography variant="body2">{t('depotSupports.sectionProgrammee', { date: jour })}</Typography>}
       <ButtonBase
+        disabled={desactive}
         onClick={() => champ.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
-          setSurvol(true);
+          if (!desactive) setSurvol(true);
         }}
         onDragLeave={() => setSurvol(false)}
-        onDrop={deposer}
-        aria-label={t('espaceCours.depot.choisir')}
+        onDrop={(e) => {
+          e.preventDefault();
+          setSurvol(false);
+          lancer(e.dataTransfer?.files ?? []);
+        }}
+        aria-label={t('depotSupports.choisir')}
         sx={{
           width: '100%',
+          mt: 1,
           py: 1.5,
           px: 2,
           gap: 1.5,
+          minHeight: 44,
           justifyContent: 'flex-start',
           border: '1px dashed',
           borderColor: survol ? 'primary.main' : 'divider',
           bgcolor: survol ? 'action.hover' : 'transparent',
           borderRadius: 1,
           color: 'text.secondary',
-          transition: 'border-color 120ms, background-color 120ms',
           '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
         }}
       >
         <CloudUpload aria-hidden="true" />
-        <Typography variant="body2">{t('espaceCours.depot.consigne')}</Typography>
+        <Typography variant="body2">{t('depotSupports.consigne')}</Typography>
       </ButtonBase>
       <input
         ref={champ}
@@ -83,19 +77,20 @@ export default function ZoneDepot({ idSection, onDepose }) {
         multiple
         accept={ACCEPTES}
         hidden
+        disabled={desactive}
         onChange={(e) => {
-          envoyer([...e.target.files]);
+          lancer(e.target.files ?? []);
           e.target.value = '';
         }}
       />
-      {envois.map((x) => (
-        <Box key={x.cle} sx={{ mt: 1 }} role="status" aria-live="polite">
-          <Typography variant="caption" color="text.secondary">
-            {t('espaceCours.depot.enCours', { nom: x.nom, progression: x.progression })}
-          </Typography>
-          <LinearProgress variant="determinate" value={x.progression} />
-        </Box>
-      ))}
+      <Button
+        type="button"
+        disabled={desactive}
+        onClick={() => setBrouillon((v) => !v)}
+        sx={{ mt: 0.5, textTransform: 'none', minHeight: 44 }}
+      >
+        {brouillon ? t('depotSupports.publier') : t('depotSupports.garderBrouillon')}
+      </Button>
     </Box>
   );
 }

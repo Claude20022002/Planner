@@ -21,12 +21,12 @@ export function LigneQuestionnaire({ questionnaire: q }) {
   return <LigneCours tete={<Rond Icone={FactCheckOutlined} fort />} titre={q.titre} details={details} etat={q.a_repondu ? { ton: 'fait', texte: dire('dejaRempli') } : null} vers={`/quiz/questionnaire/${q.id_session}`} />;
 }
 
-/** « PDF, 420 Ko » : le poids reste écrit avant tout téléchargement (N3, R10) ; pour un lien, son site */
+/** Le descriptif du prof, puis « PDF, 420 Ko » : le poids reste écrit avant tout téléchargement (N3, R10) ; pour un lien, son site */
 export function LigneSupport({ support, date, nouveau, onOuvrir }) {
   const { t } = useTranslation();
   const { Icone, libelle } = familleDuSupport(support);
   const lien = support.type === 'lien';
   const poids = !lien && support.taille ? poidsLisible(support.taille, { ko: t('coursEtudiant.unites.ko'), mo: t('coursEtudiant.unites.mo') }) : null;
   const detail = [t(`coursEtudiant.familles.${libelle}`), lien ? domaineDe(support.url) : poids].filter(Boolean).join(', ');
-  return <LigneCours tete={<Rond Icone={Icone} />} titre={support.titre} details={[detail]} etat={{ ton: null, texte: date }} etatADroite nouveau={nouveau} chevron={false} onOuvrir={() => onOuvrir(support)} />;
+  return <LigneCours tete={<Rond Icone={Icone} />} titre={support.titre} details={[support.description, detail]} etat={{ ton: null, texte: date }} etatADroite nouveau={nouveau} chevron={false} onOuvrir={() => onOuvrir(support)} />;
 }
