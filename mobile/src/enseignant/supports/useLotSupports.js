@@ -1,21 +1,21 @@
-// Rôle : garder le lot et ses copies à l'écran, de la sélection à la fin du dépôt.
+// Rôle : garder le lot et ses copies à l'écran, du premier ajout à la fin du dépôt.
 import { useEffect, useRef, useState } from 'react';
-import { publierSupport } from '../../classes/api';
+import { decrireSupport, publierSupport } from '../../classes/api';
 import { choisirFichiersSupports } from '../../classes/choix';
-import { deposerFichier } from '../../classes/depot';
+import { deposerFichier, deposerLien } from '../../classes/depot';
 import { creerGardeLotCopies } from '../../fichiers/copies';
-import { creerLot, DELAI_ARRET_MS, executerLot, peutReprendre, remplacerLigne } from './lotDepot';
+import { ajouterFichiers, ajouterLien, corrigerLien, creerLot, DELAI_ARRET_MS, descriptifRefuse, executerLot, peutReprendre, remplacerLigne } from './lotDepot';
 
-export default function useLotSupports({ idCours, idGroupe, relire }) {
-  const [lot, setLot] = useState(null);
+export default function useLotSupports({ idCours, idGroupe, section, relire }) {
+  const [lot, setLot] = useState(() => creerLot(section?.id_section ?? null, section?.titre));
   const [erreurChoix, setErreurChoix] = useState(false);
   const [suivre, setSuivre] = useState(false);
   const [peutArreter, setPeutArreter] = useState(false);
-  const [masquage, setMasquage] = useState(false);
+  const [occupe, setOccupe] = useState(false);
   const gardeRef = useRef(null);
   const controle = useRef(null);
   const choixEnCours = useRef(false);
-  const masqueEnCours = useRef(false);
+  const suiteEnCours = useRef(false);
 
   useEffect(() => {
     const garde = creerGardeLotCopies(() => controle.current?.abort());
@@ -23,7 +23,7 @@ export default function useLotSupports({ idCours, idGroupe, relire }) {
     return () => garde.fermer();
   }, []);
 
-  const choisir = async (section) => {
+  const choisir = async () => {
     const garde = gardeRef.current;
     if (!garde || garde.ferme || choixEnCours.current) return;
     choixEnCours.current = true;
@@ -32,7 +32,7 @@ export default function useLotSupports({ idCours, idGroupe, relire }) {
       const fichiers = await choisirFichiersSupports();
       const uniques = [...new Map(fichiers.map((fichier) => [fichier.uri, fichier])).values()];
       uniques.forEach(({ uri }) => garde.garder(uri));
-      if (!garde.ferme && uniques.length) setLot(creerLot(uniques, section?.id_section ?? null, section?.titre));
+      if (!garde.ferme && uniques.length) setLot((avant) => ajouterFichiers(avant, uniques));
     } catch {
       if (!garde.ferme) setErreurChoix(true);
     } finally {
@@ -42,29 +42,27 @@ export default function useLotSupports({ idCours, idGroupe, relire }) {
 
   const retirer = (cle) => {
     const ligne = lot.lignes.find((item) => item.cle === cle);
-    gardeRef.current.retirer(ligne.fichier.uri);
-    const lignes = lot.lignes.filter((item) => item.cle !== cle);
-    setLot(lignes.length ? { ...lot, lignes } : null);
-  };
-
-  const fermer = () => {
-    lot.lignes.forEach(({ fichier }) => { if (fichier) gardeRef.current.retirer(fichier.uri); });
-    setLot(null);
+    if (ligne.fichier) gardeRef.current.retirer(ligne.fichier.uri);
+    setLot({ ...lot, lignes: lot.lignes.filter((item) => item.cle !== cle) });
   };
 
   const envoyer = async (publier) => {
     const garde = gardeRef.current;
-    if (!garde || garde.ferme || controle.current || masqueEnCours.current) return;
+    if (!garde || garde.ferme || controle.current || suiteEnCours.current || !lot.lignes.length) return;
     if (lot.etat !== 'pret' && !peutReprendre(lot)) return;
     const abort = new AbortController();
     controle.current = abort;
     const suivi = setTimeout(() => setSuivre(true), 1000);
     const arret = setTimeout(() => setPeutArreter(true), DELAI_ARRET_MS);
+    const cible = { idCours, idGroupe };
     try {
       await executerLot(lot, {
         publier,
         signal: abort.signal,
-        deposer: (fichier, options) => garde.pendant(fichier.uri, () => deposerFichier({ ...fichier, ...options, idCours, idGroupe })),
+        deposer: ({ fichier, lien }, options) => (lien
+          ? deposerLien({ ...lien, ...cible, idSection: options.idSection, publier: options.publier })
+          : garde.pendant(fichier.uri, () => deposerFichier({ ...fichier, ...options, ...cible }))),
+        decrire: decrireSupport,
         modifier: (suite) => { if (!garde.ferme) setLot(suite); },
         liberer: garde.retirer,
         relire: () => { if (!garde.ferme) relire?.(); },
@@ -81,27 +79,48 @@ export default function useLotSupports({ idCours, idGroupe, relire }) {
     }
   };
 
-  const masquer = async (ligne) => {
+  /** Une seule action à la fois sur un support déjà déposé ; `action` rend ce que devient sa ligne. */
+  const reprendreLigne = async (ligne, action) => {
     const garde = gardeRef.current;
-    if (garde.ferme || masqueEnCours.current) return;
-    masqueEnCours.current = true;
-    setMasquage(true);
+    if (garde.ferme || suiteEnCours.current) return;
+    suiteEnCours.current = true;
+    setOccupe(true);
     try {
-      await publierSupport(ligne.idAMasquer, false);
-      if (garde.ferme) return;
-      setLot(remplacerLigne(lot, ligne.cle, { idAMasquer: null, etat: 'brouillon', raison: null }));
-      relire?.();
-    } catch {
-      // Le bilan conserve le refus et permet de retenter le masquage.
+      const suite = await action();
+      if (!garde.ferme) setLot((avant) => remplacerLigne(avant, ligne.cle, suite));
     } finally {
-      masqueEnCours.current = false;
-      if (!garde.ferme) setMasquage(false);
+      suiteEnCours.current = false;
+      if (!garde.ferme) setOccupe(false);
     }
   };
 
+  const masquer = (ligne) => reprendreLigne(ligne, async () => {
+    try {
+      await publierSupport(ligne.idAMasquer, false);
+    } catch {
+      return {}; // Le bilan conserve le refus et permet de retenter le masquage.
+    }
+    relire?.();
+    return { idAMasquer: null, etat: 'brouillon', raison: ligne.idADecrire ? 'descriptifEchoue' : null };
+  });
+
+  /** Avant le dépôt, le texte reste sur la ligne ; après un descriptif perdu, il part seul. Vidé, il n'y a plus rien à envoyer. */
+  const decrire = (ligne, texte) => {
+    const description = texte.trim();
+    if (!ligne.idADecrire || !description) {
+      setLot(remplacerLigne(lot, ligne.cle, { description, ...(ligne.idADecrire && { idADecrire: null, raison: null, message: null }) }));
+      return Promise.resolve();
+    }
+    return reprendreLigne(ligne, () => decrireSupport(ligne.idADecrire, description).then(
+      () => ({ description, idADecrire: null, raison: null, message: null }),
+      (erreur) => ({ description, ...descriptifRefuse(ligne.idADecrire, erreur) }),
+    ));
+  };
+
   return {
-    lot, erreurChoix, suivre, peutArreter, masquage, choisir, retirer, fermer, envoyer, masquer,
+    lot, erreurChoix, suivre, peutArreter, occupe, choisir, retirer, envoyer, masquer, decrire,
+    ecrireLien: (lien, cle) => setLot(cle === undefined ? ajouterLien(lot, lien) : corrigerLien(lot, cle, lien)),
     arreter: () => controle.current?.abort(),
-    versSection: (section) => setLot({ ...lot, section: section.id_section, titre: section.titre }),
+    versSection: (choisie) => setLot({ ...lot, section: choisie.id_section, titre: choisie.titre }),
   };
 }

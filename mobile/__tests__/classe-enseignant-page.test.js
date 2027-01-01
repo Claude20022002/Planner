@@ -209,11 +209,12 @@ describe('les étudiants', () => {
   });
 });
 
-describe('la saisie d’un support', () => {
+describe('la saisie d’une section', () => {
   test('une relecture manquée garde la saisie et propose Réessayer', async () => {
     const rendu = await ouvrir(Supports);
-    await toucher(rendu, TX.ajouterLien);
-    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreLien)[0];
+    await toucher(rendu, TX.parSection);
+    await toucher(rendu, TX.nouvelleSection);
+    const champ = () => rendu.root.findAll((n) => typeof n.props.onChangeText === 'function' && n.props.accessibilityLabel === TX.titreSection)[0];
     await act(async () => champ().props.onChangeText('Cours en ligne'));
     reponses.espace = () => Promise.reject(Object.assign(new Error('réseau'), { code: 'RESEAU' }));
     const relire = rendu.root.findAll((n) => typeof n.props.onReessayer === 'function')[0].props.onReessayer;

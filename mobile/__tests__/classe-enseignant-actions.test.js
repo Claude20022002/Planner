@@ -77,30 +77,32 @@ describe('la page de la classe', () => {
   });
 });
 
-describe('le dépôt d’un support : Supports', () => {
-  test('sans section, on peut déposer ou créer les trois ; « Ajouter un lien » prend la place du choix et « Annuler » le rend', async () => {
+describe('les supports déposés', () => {
+  test('une seule action pleine, « Déposer un support », qui ouvre son écran ; les sections se gèrent dans « Par section »', async () => {
     const vide = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(vide)).toEqual(expect.arrayContaining([TC.choisirFichiers, TC.creerSections]));
+    expect(boutons(vide)).toContain(TC.deposerSupport);
+    expect(boutons(vide)).not.toContain(TC.creerSections);
+    await toucher(vide, TC.parSection);
+    expect(boutons(vide)).toEqual(expect.arrayContaining([TC.nouvelleSection, TC.creerSections]));
 
     sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
     const rendu = await afficher(Supports, { classe: '2-10' });
-    expect(boutons(rendu)).toContain(TC.choisirFichiers);
+    await toucher(rendu, TC.parSection);
     expect(boutons(rendu)).not.toContain(TC.creerSections);
-    expect(boutons(rendu)).not.toContain('Annuler');
-    await toucher(rendu, TC.ajouterLien);
-    expect(boutons(rendu)).not.toContain(TC.choisirFichiers);
-    expect(boutons(rendu)).toContain(TC.publierLien);
-    await toucher(rendu, 'Annuler');
-    expect(boutons(rendu)).toContain(TC.choisirFichiers);
-    expect(boutons(rendu)).not.toContain(TC.publierLien);
+    await toucher(rendu, TC.deposerSupport);
+    expect(routeur.push).toHaveBeenLastCalledWith('/classes/2-10/deposer');
   });
 
-  test('aucun fichier choisi : le choix reste, sans formulaire vide', async () => {
-    sections = [{ id_section: 1, titre: 'Cours', visible: true, supports: [] }];
-    const rendu = await afficher(Supports, { classe: '2-10' });
-    await toucher(rendu, TC.choisirFichiers);
-    expect(boutons(rendu)).toContain(TC.ajouterLien);
-    expect(boutons(rendu)).not.toContain(TC.publierFichiers);
+  test('par date, le plus récent en haut, avec le descriptif, la section et l’état', async () => {
+    const ligne = (id, titre, createdAt, plus) => ({ id_support: id, type: 'document', titre, createdAt, visible: true, description: null, ...plus });
+    sections = [
+      { id_section: 1, titre: 'Cours', visible: true, supports: [ligne(1, 'Chapitre 1', '2026-09-10T10:00:00Z')] },
+      { id_section: 2, titre: 'TD', visible: true, supports: [ligne(2, 'Exercices', new Date().toISOString(), { visible: false, description: 'Pour jeudi.' })] },
+    ];
+    const texte = texteEcrit(await afficher(Supports, { classe: '2-10' }));
+    const places = ['Aujourd’hui', 'Exercices', 'Pour jeudi.', 'TD, Brouillon', '10 septembre', 'Chapitre 1', 'Cours, Publié'].map((mot) => texte.indexOf(mot));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 });
 

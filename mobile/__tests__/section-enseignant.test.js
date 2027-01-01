@@ -3,7 +3,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 
-jest.mock('lucide-react-native/icons/pencil', () => () => null);
+for (const icone of ['pencil', 'file-text', 'link']) jest.doMock(`lucide-react-native/icons/${icone}`, () => () => null);
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (cle, vars = {}) => {

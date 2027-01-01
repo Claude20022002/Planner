@@ -9,8 +9,8 @@ import EtatLecture from '../ui/EtatLecture';
 
 const PHRASES = { introuvable: 'app.classes.introuvable', accesPerdu: 'app.classes.accesPerdu', horsLigne: 'app.classes.classeHorsLigne' };
 
-/** `classe` : le rendu de useClasse ; `retour` : où aller quand l'écran a été ouvert seul, par une adresse. */
-export default function EcranClasse({ titre, sousTitre, classe, retour, children }) {
+/** `classe` : le rendu de useClasse ; `retour` : où aller quand l'écran a été ouvert seul, par une adresse ; `pied` : l'action principale, fixée sous le contenu. */
+export default function EcranClasse({ titre, sousTitre, classe, retour, pied = null, children }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { lecture, espace, charger } = classe;
@@ -34,6 +34,7 @@ export default function EcranClasse({ titre, sousTitre, classe, retour, children
         {!espace && !lecture ? <EtatLecture etat="chargement" /> : null}
         {espace ? children : null}
       </ScrollView>
+      {pied}
     </Ecran>
   );
 }

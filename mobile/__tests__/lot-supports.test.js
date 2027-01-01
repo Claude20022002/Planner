@@ -1,19 +1,20 @@
 // Rôle : vérifier quels fichiers un lot de supports envoie, garde et efface selon la réponse.
-import { BrouillonNonMasque } from '../src/classes/depot';
-import { creerLot, executerLot, peutReprendre } from '../src/enseignant/supports/lotDepot';
+import { BrouillonNonMasque, cleRefusDepot, reponsePerdue } from '../src/classes/depot';
+import { ajouterFichiers, ajouterLien, corrigerLien, creerLot, executerLot, peutReprendre, toutDepose } from '../src/enseignant/supports/lotDepot';
 
 jest.mock('../src/config', () => ({}));
 jest.mock('../src/api/client', () => ({}));
 jest.mock('../src/justificatifs/lecture', () => ({}));
 
 const fichier = (nom) => ({ nom: nom + '.pdf', uri: nom });
-const creer = () => creerLot(['a', 'b', 'c'].map(fichier), null, undefined);
+const creer = () => ajouterFichiers(creerLot(), ['a', 'b', 'c'].map(fichier));
 const reponse = { id_support: 12, id_section: 3, visible: true };
 const refus = (statut, messageServeur, code) => Object.assign(new Error('Erreur'), { statut, messageServeur, code });
 const etats = (lot) => lot.lignes.map((ligne) => ligne.etat);
 
 const outils = () => ({
   deposer: jest.fn().mockResolvedValue(reponse),
+  decrire: jest.fn().mockResolvedValue({}),
   relire: jest.fn(),
   liberer: jest.fn(),
   modifier: jest.fn(),
@@ -62,7 +63,7 @@ test.each([
   expect(peutReprendre(pause)).toBe(true);
   const fini = await executerLot(pause, o);
   expect(etats(fini)).toEqual(['publie', 'publie', 'publie']);
-  expect(o.deposer.mock.calls.map(([document]) => document.uri)).toEqual(['a', 'b', 'b', 'c']);
+  expect(o.deposer.mock.calls.map(([ligne]) => ligne.fichier.uri)).toEqual(['a', 'b', 'b', 'c']);
   expect(o.deposer.mock.calls[2][1].idSection).toBe(3);
 });
 
@@ -83,7 +84,7 @@ test.each([
   expect(etats(pause)).toEqual(['aVerifier', 'attente', 'attente']);
   expect(pause.lignes[0].fichier).toEqual(fichier('a'));
   const fini = await executerLot(pause, o);
-  expect(o.deposer.mock.calls.map(([document]) => document.uri)).toEqual(['a', 'b', 'c']);
+  expect(o.deposer.mock.calls.map(([ligne]) => ligne.fichier.uri)).toEqual(['a', 'b', 'c']);
   expect(etats(fini)).toEqual(['aVerifier', 'publie', 'publie']);
 });
 
@@ -113,4 +114,59 @@ test('un succès sans identifiant laisse le résultat à vérifier', async () =>
   const pause = await executerLot(creer(), o);
   expect(etats(pause)).toEqual(['aVerifier', 'attente', 'attente']);
   expect(o.relire).toHaveBeenCalledTimes(1);
+});
+
+const LIEN = { titre: 'Animation', url: 'https://exemple.test/tris' };
+
+test('un refus dit ce qui est à corriger, selon que c’est un fichier ou un lien', () => {
+  expect(cleRefusDepot({ statut: 400 }, 'lien')).toBe('app.classes.lienInvalide');
+  for (const statut of [400, 415]) expect(cleRefusDepot({ statut }, 'fichier')).toBe('app.classes.fichierRefuse');
+  expect(cleRefusDepot({ statut: 413 }, 'fichier')).toBe('app.classes.tropLourd');
+  expect(cleRefusDepot({ statut: 503 }, 'fichier')).toBe('app.classes.stockage');
+  expect(cleRefusDepot({ statut: 403 }, 'lien')).toBe('app.classes.depotEchec');
+  expect(cleRefusDepot({ statut: 502 }, 'fichier')).toBe('app.classes.depotNonConfirme');
+  expect([503, 400].map((statut) => reponsePerdue({ statut }))).toEqual([false, false]);
+});
+
+test('un lot mêle fichiers et lien : chacun part à son tour, le descriptif suit le support reçu', async () => {
+  const o = outils();
+  const lot = ajouterLien(ajouterFichiers(creerLot(3, 'TD'), [fichier('a')]), LIEN);
+  lot.lignes[1].description = 'À regarder avant jeudi.';
+  o.deposer.mockResolvedValueOnce({ ...reponse, id_support: 20 }).mockResolvedValueOnce({ ...reponse, id_support: 21 });
+  const fini = await executerLot(lot, o);
+  expect(o.deposer.mock.calls.map(([ligne]) => ligne.lien ?? ligne.fichier.uri)).toEqual(['a', LIEN]);
+  expect(o.decrire.mock.calls).toEqual([[21, 'À regarder avant jeudi.']]);
+  expect(o.liberer.mock.calls).toEqual([['a']]);
+  expect(toutDepose(fini)).toBe(true);
+});
+
+test('un descriptif perdu laisse le support déposé, ne bloque pas la suite et ne renvoie pas le fichier', async () => {
+  const o = outils();
+  const lot = creer();
+  lot.lignes[0].description = 'Chapitre 1';
+  o.decrire.mockRejectedValueOnce(refus(0, '', 'RESEAU'));
+  const fini = await executerLot(lot, o);
+  expect(etats(fini)).toEqual(['publie', 'publie', 'publie']);
+  expect(fini.lignes[0]).toMatchObject({ idADecrire: 12, raison: 'descriptifEchoue', message: null, fichier: null });
+  expect(o.deposer).toHaveBeenCalledTimes(3);
+  expect(toutDepose(fini)).toBe(false);
+  expect(peutReprendre(fini)).toBe(false);
+});
+
+test('un lien refusé se corrige et attend de nouveau son tour, sans renvoyer le reste', async () => {
+  const o = outils();
+  o.deposer.mockRejectedValueOnce(refus(400, 'Adresse invalide'));
+  const fini = await executerLot(ajouterFichiers(ajouterLien(creerLot(3, 'TD'), LIEN), [fichier('a')]), o);
+  expect(etats(fini)).toEqual(['refuse', 'publie']);
+  const corrige = corrigerLien(fini, 0, { ...LIEN, url: 'https://exemple.test/bon' });
+  expect(peutReprendre(corrige)).toBe(true);
+  expect(toutDepose(await executerLot(corrige, o))).toBe(true);
+  expect(o.deposer.mock.calls.map(([ligne]) => ligne.lien?.url ?? ligne.fichier.uri)).toEqual([LIEN.url, 'a', 'https://exemple.test/bon']);
+});
+
+test('un ajout après un retrait garde des clés distinctes ; un lot vide n’est jamais « déposé »', () => {
+  const lot = creer();
+  const reste = ajouterLien({ ...lot, lignes: lot.lignes.slice(0, 1) }, LIEN);
+  expect(reste.lignes.map((l) => l.cle)).toEqual([0, 3]);
+  expect(toutDepose({ ...creerLot(), etat: 'termine' })).toBe(false);
 });

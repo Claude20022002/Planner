@@ -19,6 +19,7 @@ jest.doMock('../src/api/client', () => {
   }
   return { planner: jest.fn(), ErreurApi, entetesAuthentifies: () => ({}), renouvelerJetons: jest.fn(async () => false) };
 });
+jest.doMock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.doMock('../src/config', () => ({ ...jest.requireActual('../src/config'), apiPlanner: () => 'https://ecole.exemple/api', configurationSure: () => true }));
 const mockLire = jest.fn();
 jest.doMock('../src/justificatifs/lecture', () => ({ lireFichierLocal: (...a) => mockLire(...a) }));
@@ -34,7 +35,7 @@ const i18n = require('../src/i18n').default;
 const FormulaireAnnonce = require('../src/classes/FormulaireAnnonce').default;
 const FormulaireDevoir = require('../src/enseignant/devoirs/FormulaireDevoir').default;
 const PartagerStage = require('../src/app/stage/partager').default;
-const PartieSupports = require('../src/classes/PartieSupportsEnseignant').default;
+const EcranDepot = require('../src/enseignant/supports/EcranDepot').default;
 const GenererQuiz = require('../src/app/quiz-enseignant/generer').default;
 const { dansJours } = require('../../shared/dates.js');
 
@@ -83,10 +84,11 @@ const ENVOIS = {
     },
   },
   support: {
-    publier: 'app.classes.publierFichiers',
+    publier: 'app.classes.publierSupports',
     ouvrir: async () => {
-      const rendu = await monter(PartieSupports, { idCours: 3, idGroupe: 10, espace: { sections: [{ id_section: 5, titre: 'Séances', supports: [] }] }, lecture: null, onReessayer: jest.fn() });
-      await toucher(rendu, t('app.classes.choisirFichiers'));
+      const rendu = await monter(EcranDepot, { idCours: 3, idGroupe: 10, sections: [{ id_section: 5, titre: 'Séances', supports: [] }], relire: jest.fn(), quitter: jest.fn(), surDepose: jest.fn() });
+      await toucher(rendu, t('app.classes.ajouterSupport'));
+      await toucher(rendu, t('app.classes.desFichiers'));
       expect(mockDocument).toHaveBeenCalledWith(expect.objectContaining({ multiple: true, copyToCacheDirectory: true }));
       return rendu;
     },
