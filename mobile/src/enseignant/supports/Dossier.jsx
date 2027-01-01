@@ -9,7 +9,7 @@ export default function Dossier({ titre, children }) {
   const rayon = theme.rayons.lg;
   return (
     <View className="mx-4">
-      <View className="self-start px-5 pb-1 pt-3" style={{ backgroundColor: dossier, borderTopStartRadius: rayon, borderTopEndRadius: rayon, minWidth: '45%', maxWidth: '85%' }}>
+      <View className="self-start px-4 pb-1 pt-3" style={{ backgroundColor: dossier, borderTopStartRadius: rayon, borderTopEndRadius: rayon, minWidth: '45%', maxWidth: '85%' }}>
         <Text className="font-demi text-base" style={{ color: surDossier }} numberOfLines={2}>{titre}</Text>
       </View>
       <View className="gap-3 p-4" style={{ backgroundColor: dossier, borderTopEndRadius: rayon, borderBottomStartRadius: rayon, borderBottomEndRadius: rayon }}>

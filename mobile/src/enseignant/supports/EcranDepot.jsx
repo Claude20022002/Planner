@@ -58,7 +58,7 @@ export default function EcranDepot({ idCours, idGroupe, sousTitre, sections, rel
             </Appui>
           ) : null}
         </View>
-        <View className="gap-1 px-4 pb-5">
+        <View className="gap-1 px-4 pb-4">
           <Text className="font-gras text-3xl" style={{ color: teintes.texte }} accessibilityRole="header" maxFontSizeMultiplier={1.4}>{t('app.classes.deposerSupport')}</Text>
           {sousTitre ? <Text className="font-texte text-base" style={{ color: teintes.texteAttenue }}>{sousTitre}</Text> : null}
         </View>
@@ -79,7 +79,7 @@ export default function EcranDepot({ idCours, idGroupe, sousTitre, sections, rel
           {actions.erreurChoix ? <Text accessibilityLiveRegion="polite" className="font-texte text-sm" style={{ color: teintes.surDossier }}>{t('app.classes.choixFichiersEchec')}</Text> : null}
         </Dossier>
 
-        <View className="mt-5 flex-1 justify-between gap-5 rounded-t-grand bg-cellule px-4 pt-5" style={{ paddingBottom: marges.bottom + 16 }}>
+        <View className="mt-4 flex-1 justify-between gap-4 rounded-t-grand bg-cellule px-4 pt-4" style={{ paddingBottom: marges.bottom + 16 }}>
           <View className="gap-3">
             {pret ? null : (
               <Text accessibilityRole="header" accessibilityLiveRegion="polite" className="font-demi text-lg text-lettre">
