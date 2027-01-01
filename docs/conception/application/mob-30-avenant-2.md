@@ -49,9 +49,9 @@ C'est terminé quand le prof :
 | Fichier | | Rôle |
 |---|---|---|
 | `formulaire/Roue.jsx` | modifié | colonne sans cadre, voisins atténués, unité |
-| `formulaire/BandeRoues.jsx` | créé | la bande commune aux colonnes |
+| `formulaire/BandeRoues.jsx`, `Cran.jsx`, `mesuresRoue.js` | créés | la bande, un nombre, les mesures communes |
 | `app/outils/minuteur.jsx` | modifié | l'écran |
-| `enseignant/outils/BoutonRond.jsx`, `RecentsMinuteur.jsx` | créés | boutons ronds ; liste des récents |
+| `enseignant/outils/BoutonRond.jsx`, `ListeRecents.jsx`, `ReglageMinuteur.jsx` | créés | boutons ronds ; liste des récents ; roues et description |
 | `enseignant/outils/recentsMinuteur.js` | créé | lire, ajouter, effacer |
 | `enseignant/outils/{memoire,finMinuteur,textesMinuteur}.js` | modifiés | description, effacement à la déconnexion, textes |
 | `enseignant/devoirs/ChoixEcheance.jsx` | modifié | la même bande |

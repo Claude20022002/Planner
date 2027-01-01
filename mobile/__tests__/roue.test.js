@@ -1,12 +1,21 @@
 // Rôle : vérifier le calage de la roue, ses bornes et la lecture de sa valeur.
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { selectionAsync } from 'expo-haptics';
 import { haptiqueActif } from '../src/ui/haptique';
 import Roue from '../src/formulaire/Roue';
 
-jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
+let mockReduire = true;
+jest.mock('react-native-reanimated', () => {
+  const { View: V } = require('react-native');
+  const { useState } = require('react');
+  const partagee = (depart) => {
+    let valeur = depart;
+    return { get: () => valeur, set: (suivante) => { valeur = suivante; } };
+  };
+  return { __esModule: true, default: { View: V }, useReducedMotion: () => mockReduire, useSharedValue: (v) => useState(() => partagee(v))[0], useAnimatedStyle: (f) => f() };
+});
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(async () => {}) }));
 jest.mock('../src/ui/haptique', () => ({ haptiqueActif: jest.fn(() => true) }));
 
@@ -80,4 +89,33 @@ test('une mise à jour externe change le cran lu et ignore les événements du d
   expect(roue().accessibilityValue).toEqual({ min: 1, max: 4, now: 4, text: '04' });
   expect(onChanger).not.toHaveBeenCalled();
   expect(selectionAsync).not.toHaveBeenCalled();
+});
+
+const ecrits = () => rendu.root.findAllByType(Text).map((n) => n.props.children);
+const styleDuCran = (texte) => Object.assign({}, ...rendu.root.findAllByType(Text).find((n) => n.props.children === texte).parent.props.style);
+
+test('l’unité s’accorde au nombre pendant que la roue tourne ; sans unité, rien ne s’ajoute', () => {
+  expect(ecrits()).toEqual(['01', '02', '03', '04']);
+  const unite = (n) => (n < 2 ? 'minute' : 'minutes');
+  act(() => { rendu.update(<Roue {...props} unite={unite} largeurUnite={60} onChanger={onChanger} />); });
+  expect(ecrits().at(-1)).toBe('minutes');
+  act(() => {
+    liste().onScrollBeginDrag();
+    liste().onScroll(auCran(1));
+  });
+  expect(ecrits().at(-1)).toBe('minute');
+  expect(onChanger).not.toHaveBeenCalled();
+});
+
+test('les voisins pâlissent et rapetissent ; animations réduites, ils gardent leur taille', () => {
+  expect(styleDuCran('02').opacity).toBe(1);
+  expect(styleDuCran('03').opacity).toBeLessThan(1);
+  expect(styleDuCran('04').opacity).toBeLessThan(styleDuCran('03').opacity);
+  expect(styleDuCran('03').transform).toBeUndefined();
+  mockReduire = false;
+  act(() => { rendu.update(<Roue {...props} key="animee" onChanger={onChanger} />); });
+  const taille = (texte) => styleDuCran(texte).transform.find((t) => t.scale !== undefined).scale;
+  expect(taille('02')).toBe(1);
+  expect(taille('04')).toBeLessThan(taille('03'));
+  mockReduire = true;
 });

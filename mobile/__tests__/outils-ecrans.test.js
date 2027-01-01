@@ -18,10 +18,14 @@ jest.mock('lucide-react-native/icons/chevron-down', () => () => null);
 jest.mock('lucide-react-native/icons/chevron-right', () => () => null);
 jest.mock('lucide-react-native/icons/circle-alert', () => () => null);
 jest.mock('lucide-react-native/icons/minus', () => () => null);
+jest.mock('lucide-react-native/icons/pause', () => () => null);
+jest.mock('lucide-react-native/icons/play', () => () => null);
 jest.mock('lucide-react-native/icons/plus', () => () => null);
+jest.mock('lucide-react-native/icons/rotate-ccw', () => () => null);
 jest.mock('lucide-react-native/icons/shuffle', () => () => null);
 jest.mock('lucide-react-native/icons/timer', () => () => null);
 jest.mock('lucide-react-native/icons/users', () => () => null);
+jest.mock('lucide-react-native/icons/x', () => () => null);
 jest.mock('../src/board/Ecran', () => {
   const { Text: T, View } = require('react-native');
   return { __esModule: true, default: ({ titre, retour, children }) => <View><T>{titre}</T>{retour}{children}</View>, Message: ({ children }) => <T>{children}</T> };
@@ -208,8 +212,10 @@ test('à zéro, le motif est écrit et le minuteur ne part pas', async () => {
   expect(bouton(rendu, 'Démarrer').props.accessibilityState.disabled).toBe(true);
   await appuyer(rendu, 'Démarrer');
   expect(useEcranAllume).toHaveBeenLastCalledWith(false);
-  await appuyer(rendu, '5 min');
-  await appuyer(rendu, 'Démarrer');
+  expect(bouton(rendu, 'Annuler').props.disabled).toBe(true);
+  await appuyer(rendu, 'Démarrer 5 min');
+  expect(useEcranAllume).toHaveBeenLastCalledWith(true);
+  expect(bouton(rendu, 'Annuler').props.disabled).toBe(false);
   await appuyer(rendu, 'Annuler');
   expect(bouton(rendu, 'Démarrer')).toBeDefined();
 });

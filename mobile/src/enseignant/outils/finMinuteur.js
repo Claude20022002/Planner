@@ -23,7 +23,7 @@ const sansAutorisationAndroid = () => Platform.OS === 'android' && process.env.E
 
 const disponible = () => Notifications && ['ios', 'android'].includes(Platform.OS) && !sansAutorisationAndroid();
 
-export const programmerFinMinuteur = async (fin, langue, avantProgrammer) => {
+export const programmerFinMinuteur = async (fin, langue, avantProgrammer, nom = '') => {
   const courante = ++demande;
   if (!disponible()) return 'indisponible';
   const tx = textesMinuteur(langue);
@@ -56,7 +56,7 @@ export const programmerFinMinuteur = async (fin, langue, avantProgrammer) => {
       avantProgrammer?.();
       await Notifications.scheduleNotificationAsync({
         identifier: IDENTIFIANT,
-        content: { title: tx.termine, sound: 'default', data: { lien: '/outils/minuteur' } },
+        content: { title: tx.termine, ...(nom && { body: nom }), sound: 'default', data: { lien: '/outils/minuteur' } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fin, ...(android ? { channelId: IDENTIFIANT } : {}) },
       });
       return courante === demande ? 'programmee' : null;
