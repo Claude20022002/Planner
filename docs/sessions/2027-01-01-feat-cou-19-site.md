@@ -22,6 +22,7 @@
 - Étudiant (`DepotFichier.jsx`) : « À rendre en … » au-dessus du bouton. Le sélecteur ne propose que ces formats. Un autre fichier est refusé avant l'envoi, et la phrase rappelle les formats.
 - `phrases.js` : les extensions d'une copie viennent de `shared/devoirs/natures.js`. Le site n'a plus sa propre liste.
 - Textes en français, en anglais et en arabe (`natureDevoir.*.js`).
+- `ConfirmationContext.jsx` : le bouton « Annuler » des confirmations se traduit. Il restait en français sur le site en anglais, avant COU-19 ; la relecture l’a trouvé sur cette fenêtre.
 
 `natureLue`, dans `shared/devoirs/natures.js`, est le même ajout que dans #773. Les deux branches se réunissent sans conflit, dans un ordre ou dans l'autre.
 
@@ -54,7 +55,7 @@ Aucune.
 
 ## Reste à faire, dans l'ordre
 
-1. Relecture croisée, envoi, CI.
+1. Envoi, CI. Relecture croisée faite par l’agent de Cursor, téléphone et site : aucun bon fichier refusé, aucun mauvais fichier envoyé.
 2. Fusion, après l'essai du téléphone ou avant : les deux sont indépendants.
 3. COU-19 est alors terminé.
 

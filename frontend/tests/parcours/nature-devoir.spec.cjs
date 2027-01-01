@@ -80,6 +80,18 @@ test("l'enseignant choisit la nature, puis accepte tous les formats après confi
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { name: "Nature du travail" })).toBeVisible();
   await verifierAxe(page);
+
+  // En anglais, toute la fenêtre est traduite, « Annuler » compris ; annuler ne change rien
+  await page.evaluate(() => localStorage.setItem("hp.lang", "en"));
+  await page.reload();
+  await page.getByRole("button", { name: "Accept all formats" }).click();
+  const anglais = page.getByRole("dialog", { name: "Accept all formats for this assignment?" });
+  await anglais.getByRole("button", { name: "Cancel" }).click();
+  await expect(anglais).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Type of work" })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem("hp.lang", "fr"));
+  await page.reload();
+
   const ouvrir = page.getByRole("button", { name: "Accepter tous les formats" });
   await ouvrir.click();
   const question = page.getByRole("dialog", { name: "Accepter tous les formats pour ce devoir ?" });
