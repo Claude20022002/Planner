@@ -27,6 +27,7 @@
 ## Skills appliqués
 
 - `securite-droits` : droit `devoirs.ecrire` et gestion du devoir exigés ; 404 hors de la classe, avant tout message sur la nature ; un seul champ accepté ; nature lue en base au dépôt ; l'action rejoint le test de portée.
+- `protection-donnees` : la nature décrit le devoir, pas une personne. Le modèle `Devoir` est déjà au registre (T-10), sa durée ne change pas, rien ne part vers un service et rien ne s'ajoute aux journaux. Registre inchangé.
 - `unslop` : commentaires et phrases de refus courts, un seul nom par chose.
 
 ## Vérifié
