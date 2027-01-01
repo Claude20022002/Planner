@@ -1,4 +1,8 @@
-/** Supports de classe : liens et documents, sur StudyLib ou sur la Bibliothèque interne. */
+/**
+ * Supports d'une classe : liens et documents. Planner range et donne les droits ; les fichiers sont dans
+ * StudyLib (chemin historique) ou dans la Bibliothèque interne (chemin natif, documentsCours.js), selon
+ * l'installation. Un document historique déjà rangé chez nous s'ouvre par Planner (fichierSupport.js).
+ */
 import { Op } from "sequelize";
 import { Affectation, Cours, EnvoiEdt, SectionCours, SupportCours, Users } from "../../models/index.js";
 import { journaliser } from "../journalSecurite.js";
@@ -13,6 +17,8 @@ import { lienFichierSupport } from "./fichierSupport.js";
 import { chercherDocuments, lireDocument, publierDocument, supprimerDocument, transmettreDepot } from "./studylib.js";
 import { chercherNatif, deposerNatif, epinglerNatif, lienNatif, publierNatif, retirerNatif, stockageNatif } from "./documentsCours.js";
 import { formulaireDepot } from "./depotSupport.js";
+import { visibiliteLien } from "./visibiliteSupport.js";
+import { texteBrut } from "./texteBrut.js";
 import { exigerBibliotheque } from "../etablissement/fonctionnalites.js";
 import { anneeCourante } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
@@ -21,14 +27,8 @@ import { servicesDesCours } from "../enseignants/servicesDuCours.js";
 import { COMPTE_AVEC_TITRE, vueEnseignant } from "../enseignants/titres.js";
 import { classesAvecDevoirs } from "../devoirs/listeFichier.js";
 
-/**
- * Supports d'une classe : documents (déposés depuis la classe ou épinglés depuis la Bibliothèque)
- * et liens. Planner range et donne les droits. Les fichiers sont dans StudyLib (chemin historique)
- * ou dans la Bibliothèque interne (chemin natif, documentsCours.js), selon le réglage d'installation.
- * Chemin historique : un document déjà rangé dans la Bibliothèque de Planner s'ouvre par Planner (fichierSupport.js).
- */
-
 const TITRE_MAX = 200;
+const DESCRIPTION_MAX = 300;
 const titreOuDefaut = (titre, defaut) => String(titre ?? "").trim().slice(0, TITRE_MAX) || defaut;
 
 /** Section visée par un ajout : celle donnée, ou « Général » de la classe. */
@@ -65,11 +65,14 @@ export const deposerFichier = async (req, cible) => {
         id_document: document.id,
         type_mime: document.mime_type ?? null,
         taille: await poidsNouveauSupport(document, req.user.id_user, (signal) => lireDocument(cible.jeton, document.id, signal)),
+        visible: req.depotCours?.visible ?? true,
     });
 };
 
-export const ajouterLien = async (user, cible, { titre, url } = {}) => {
-    const { section } = await sectionCible(user, cible);
+export const ajouterLien = async (user, cible, { titre, url, visible: demande } = {}) => {
+    const { section: choisie, cours, groupe } = await cibleDuDepot(user, cible);
+    const visible = visibiliteLien(demande);
+    const section = choisie ?? await sectionGenerale(user, cours, groupe);
     let adresse;
     try {
         adresse = new URL(String(url ?? "").trim());
@@ -77,7 +80,7 @@ export const ajouterLien = async (user, cible, { titre, url } = {}) => {
         throw new ErreurMetier("Adresse invalide", 400);
     }
     if (!["https:", "http:"].includes(adresse.protocol) || adresse.href.length > 2048) throw new ErreurMetier("Adresse invalide : http ou https seulement", 400);
-    return creerSupport(user, section, { type: "lien", titre: titreOuDefaut(titre, adresse.hostname), url: adresse.href });
+    return creerSupport(user, section, { type: "lien", titre: titreOuDefaut(titre, adresse.hostname), url: adresse.href, visible });
 };
 
 /**
@@ -130,10 +133,11 @@ const supportModifiable = async (user, idSupport) => {
     return support;
 };
 
-export const modifierSupport = async (user, idSupport, { titre, visible, visible_du, visible_jusqu_au, id_section, ordre } = {}) => {
+export const modifierSupport = async (user, idSupport, { titre, description, visible, visible_du, visible_jusqu_au, id_section, ordre } = {}) => {
     const support = await supportModifiable(user, idSupport);
     const changements = changementsOuverture({ visible_du, visible_jusqu_au }, support);
     if (titre !== undefined) changements.titre = titreOuDefaut(titre, support.titre);
+    if (description !== undefined) changements.description = texteBrut(description, { sujet: "Le descriptif", max: DESCRIPTION_MAX });
     if (visible !== undefined) changements.visible = Boolean(visible);
     if (ordre !== undefined && Number.isInteger(Number(ordre))) changements.ordre = Number(ordre);
     if (id_section !== undefined && Number(id_section) !== support.id_section) {
