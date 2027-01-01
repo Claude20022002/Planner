@@ -5,7 +5,7 @@
 | Module | [MOB](../../plan/modules/MOB-application.md), avec la règle d'absence de VSC-03a |
 | Branche | `feat/mob-31-absences` |
 | Rédigé par | la coordination de Cursor, le 2027-01-01 |
-| **Validé** | en attente du chef |
+| **Validé** | par le chef, le 1er janvier 2027, avec les cinq propositions |
 
 ## 1. Objet et critère de « terminé »
 
@@ -27,11 +27,11 @@ C'est terminé quand l'étudiant :
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| 1 | Le dépôt de justificatifs s'ouvre-t-il aussi ? | **Non.** Il reste éteint : il reçoit des documents de santé et attend l'accord écrit et la liste de contrôle. Cette vue est en lecture seule | |
-| 2 | Que dit-on à l'étudiant qui veut justifier ? | « Pour justifier une absence, adressez-vous à la scolarité. » | |
-| 3 | Que montre le haut de l'écran ? | **Le nombre d'absences et leur durée totale.** Les diagrammes restent, sous la liste | |
-| 4 | Où est l'entrée ? | **Seulement dans les applications, groupe Études.** La ligne en double dans Compte disparaît | |
-| 5 | Quand une absence apparaît-elle ? | **Dès que le prof ferme l'appel.** S'il corrige l'appel, elle disparaît. Aucune alerte envoyée pour l'instant | |
+| 1 | Le dépôt de justificatifs s'ouvre-t-il aussi ? | **Non.** Il reste éteint : il reçoit des documents de santé et attend l'accord écrit et la liste de contrôle. Cette vue est en lecture seule | retenu |
+| 2 | Que dit-on à l'étudiant qui veut justifier ? | « Pour justifier une absence, adressez-vous à la scolarité. » | retenu |
+| 3 | Que montre le haut de l'écran ? | **Le nombre d'absences et leur durée totale.** Les diagrammes restent, sous la liste | retenu |
+| 4 | Où est l'entrée ? | **Seulement dans les applications, groupe Études.** La ligne en double dans Compte disparaît | retenu |
+| 5 | Quand une absence apparaît-elle ? | **Dès que le prof ferme l'appel.** S'il corrige l'appel, elle disparaît. Aucune alerte envoyée pour l'instant | retenu |
 
 ## 4. Solution
 
