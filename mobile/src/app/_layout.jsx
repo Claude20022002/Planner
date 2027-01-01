@@ -26,7 +26,7 @@ import { adresseLogo, chargerIdentite, identiteEcole, nomOuverture } from '../ec
 import { lireInstallation } from '../installation';
 import { ECRANS_EN_FONDU, OPTIONS_FONDU, OPTIONS_PILE } from '../navigation/transitions';
 import { appliquerMarque } from '../marque';
-import { ecranDeLien } from '../alertes/liens';
+import { ecranDeNotification } from '../alertes/notification';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -68,7 +68,7 @@ export default function Racine() {
   useEffect(() => {
     if (!Notifications) return undefined;
     const abonnement = Notifications.addNotificationResponseReceivedListener((reponse) => {
-      router.push(ecranDeLien(reponse.notification.request.content.data?.lien));
+      ecranDeNotification(reponse).then((ecran) => router.push(ecran));
     });
     return () => abonnement.remove();
   }, [router]);
