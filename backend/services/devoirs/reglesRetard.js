@@ -49,7 +49,7 @@ export const estEnRetard = ({ limite }, renduLe = new Date()) => limite <= new D
 export const retireDuTemps = (avant, apres) =>
     apres.limite < avant.limite || (apres.fermeture?.getTime() ?? Infinity) < (avant.fermeture?.getTime() ?? Infinity);
 
-/** En-tête d'un devoir, avec ses points à vérifier (COU-17) et les dates qui valent pour celui qui lit. */
+/** En-tête d'un devoir, avec ses points à vérifier (COU-17), sa nature (COU-19) et les dates qui valent pour celui qui lit. */
 export const enTeteDevoir = (devoir, jusquAu = null, maintenant = new Date()) => {
     const dates = echeancesDe(devoir, jusquAu);
     return {
@@ -66,5 +66,6 @@ export const enTeteDevoir = (devoir, jusquAu = null, maintenant = new Date()) =>
         depot_ouvert: !dates.fermeture || dates.fermeture > maintenant,
         delai_accorde: Boolean(jusquAu),
         points_a_verifier: devoir.points_a_verifier ?? null,
+        nature: devoir.nature ?? null,
     };
 };
