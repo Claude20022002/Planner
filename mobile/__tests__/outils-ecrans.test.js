@@ -7,7 +7,9 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('../src/theme', () => ({ useTheme: () => ({ couleurs: {} }) }));
 jest.mock('../src/ui/Appui', () => {
   const { View } = require('react-native');
-  return ({ children, className, haptique, exterieur, ...props }) => <View {...props}>{children}</View>;
+  return function AppuiDouble({ children, className, haptique, exterieur, ...props }) {
+    return <View {...props}>{children}</View>;
+  };
 });
 jest.mock('../src/ui/Icone', () => () => null);
 jest.mock('lucide-react-native/icons/arrow-left', () => () => null);
@@ -27,7 +29,9 @@ jest.mock('../src/board/Ecran', () => {
 jest.mock('../src/ui/Squelette', () => ({ SqueletteListe: () => null }));
 jest.mock('../src/verre/Feuille', () => {
   const { Text: T, View } = require('react-native');
-  return ({ titre, children }) => <View><T>{titre}</T>{children}</View>;
+  return function FeuilleDouble({ titre, children }) {
+    return <View><T>{titre}</T>{children}</View>;
+  };
 });
 jest.mock('../src/verre/Defilement', () => ({ children }) => children);
 jest.mock('../src/direct/ecranAllume', () => jest.fn());
@@ -58,6 +62,7 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, Redirect: ({ href
 let mockRole = 'enseignant';
 jest.mock('../src/api/donnees', () => ({ roleDuCompte: () => mockRole }));
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
+jest.mock('../src/notifications', () => ({ Notifications: null }));
 
 require('../src/i18n');
 const { planner } = require('../src/api/client');
@@ -174,8 +179,11 @@ test('groupes : former, déplacer, partager les noms seulement', async () => {
 test('minuteur : lancer, pause longue, reprise au bon temps ; il ne lit aucune classe', async () => {
   jest.useFakeTimers();
   const rendu = await monter(Minuteur);
-  await appuyer(rendu, 'Lancer');
+  expect(rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'adjustable')).toHaveLength(3);
+  await appuyer(rendu, 'Démarrer');
   expect(useEcranAllume).toHaveBeenLastCalledWith(true);
+  expect(texte(rendu)).toContain('Fin à');
+  expect(texte(rendu)).toContain('Gardez l’application ouverte');
   await act(async () => { jest.advanceTimersByTime(60_000); });
   expect(texte(rendu)).toContain('04:00');
   await appuyer(rendu, 'Pause');
@@ -183,8 +191,25 @@ test('minuteur : lancer, pause longue, reprise au bon temps ; il ne lit aucune c
   await appuyer(rendu, 'Reprendre');
   expect(texte(rendu)).toContain('04:00');
   await act(async () => { jest.advanceTimersByTime(241_000); });
-  expect(texte(rendu)).toContain('Terminé');
+  expect(texte(rendu)).toContain('Minuteur terminé');
   expect(planner).not.toHaveBeenCalled();
   await demonter();
   jest.useRealTimers();
+});
+
+test('à zéro, le motif est écrit et le minuteur ne part pas', async () => {
+  const rendu = await monter(Minuteur);
+  const minutes = rendu.root.findAll((n) => typeof n.type === 'string' && n.props.accessibilityRole === 'adjustable' && n.props.accessibilityLabel === 'Minutes')[0];
+  for (let i = 0; i < 5; i += 1) {
+    await act(async () => minutes.props.onAccessibilityAction({ nativeEvent: { actionName: 'decrement' } }));
+  }
+  expect(minutes.props.accessibilityValue.now).toBe(0);
+  expect(texte(rendu)).toContain('Choisissez au moins 10 secondes.');
+  expect(bouton(rendu, 'Démarrer').props.accessibilityState.disabled).toBe(true);
+  await appuyer(rendu, 'Démarrer');
+  expect(useEcranAllume).toHaveBeenLastCalledWith(false);
+  await appuyer(rendu, '5 min');
+  await appuyer(rendu, 'Démarrer');
+  await appuyer(rendu, 'Annuler');
+  expect(bouton(rendu, 'Démarrer')).toBeDefined();
 });

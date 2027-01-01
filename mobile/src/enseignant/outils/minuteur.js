@@ -4,23 +4,29 @@ export const DUREE_MIN_S = 10;
 export const DUREE_MAX_S = 3 * 60 * 60;
 export const DUREES_MIN = [5, 10, 15];
 
-export const bornerDuree = (secondes) => Math.min(DUREE_MAX_S, Math.max(DUREE_MIN_S, Math.round(Number(secondes)) || DUREE_MIN_S));
+export const bornerDuree = (secondes) => Math.min(DUREE_MAX_S, Math.max(0, Math.round(Number(secondes)) || 0));
 
 /** `fin` : l'instant de la fin quand il tourne ; `reste` : les millisecondes gardées quand il est arrêté */
-export const pret = (secondes) => ({ duree: bornerDuree(secondes) * 1000, reste: bornerDuree(secondes) * 1000, fin: null });
+export const pret = (secondes) => {
+  const duree = bornerDuree(secondes) * 1000;
+  return { duree, reste: duree, fin: null, enPause: false };
+};
+
+export const peutLancer = (m) => m.fin === null && m.duree >= DUREE_MIN_S * 1000 && m.reste > 0;
 
 export const resteA = (m, maintenant) => (m.fin === null ? m.reste : Math.max(0, m.fin - maintenant));
 
-export const lancer = (m, maintenant) => ({ ...m, fin: maintenant + resteA(m, maintenant) });
+export const lancer = (m, maintenant) => peutLancer(m) ? { ...m, fin: maintenant + m.reste, enPause: false } : m;
 
-export const suspendre = (m, maintenant) => ({ ...m, reste: resteA(m, maintenant), fin: null });
+export const suspendre = (m, maintenant) => {
+  const reste = resteA(m, maintenant);
+  return m.fin !== null && reste > 0 ? { ...m, reste, fin: null, enPause: true } : m;
+};
 
 /** prêt, tourne, pause ou fini */
 export const etatDe = (m, maintenant) => {
-  const reste = resteA(m, maintenant);
-  if (!reste) return 'fini';
-  if (m.fin !== null) return 'tourne';
-  return reste === m.duree ? 'pret' : 'pause';
+  if (m.fin !== null) return resteA(m, maintenant) > 0 ? 'tourne' : 'fini';
+  return m.enPause ? 'pause' : 'pret';
 };
 
 const deux = (n) => String(n).padStart(2, '0');
