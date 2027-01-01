@@ -17,7 +17,7 @@ Plan court. Visé par la coordination de Cursor le 1er janvier 2027, par délég
 | `/disponibilites` | liste des alertes | Mon service, onglet Disponibilités |
 | `/mes-affectations` | liste des alertes | Planning |
 
-Le rôle vient du compte. Un identifiant qui n'est pas un nombre, ou un lien inconnu, mène toujours à la liste des alertes. Aucun changement du serveur ni du site.
+Dans la liste, le rôle vient du compte. Pour une notification touchée application fermée, le compte n'est pas encore lu : c'est le rôle gardé à la dernière connexion qui sert (`mobile/src/auth/roleGarde.js`, déjà utilisé hors réseau). Un identifiant qui n'est pas un nombre, ou un lien inconnu, mène toujours à la liste des alertes. Aucun changement du serveur ni du site.
 
 ## Vérification
 

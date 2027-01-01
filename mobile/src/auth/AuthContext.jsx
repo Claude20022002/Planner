@@ -1,18 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { chargerJetons, definirJetons, definirSurSessionPerdue, ErreurApi, jetonsCourants, planner } from '../api/client';
 import { desinscrireDesNotifications, inscrireSiAutorise } from '../push';
-import { ecrireCache, lireCache, viderCache } from '../cache';
+import { viderCache } from '../cache';
 import { definirTitulaire, restaurerTitulaire, viderApercu } from '../apercu/dossier';
 import { viderCopiesDocuments } from '../documents/fichiers';
 import { viderSelecteurs } from '../fichiers/copies';
 import { oublierCarriere } from '../compte/carriere';
 import { oublierPhotos } from '../compte/photo';
-import { etatApresConnexion, roleDe, roleDeLaSession } from './regles';
+import { etatApresConnexion, roleDeLaSession } from './regles';
+import { garderRole, lireRoleGarde } from './roleGarde';
 import { lireRefus } from '../refus/phrase';
 import { DUREE_MS } from '../ui/mouvement';
-
-/** Rôle du dernier compte accueilli, dans le cache de l'application (`planner.cache.role`, vidé à la déconnexion). */
-const CLE_ROLE = 'role';
 
 /** Le voile de départ reste au moins ce temps : plus court, il clignoterait au lieu de se lire comme une étape. */
 export const DUREE_MIN_DEPART_MS = 800;
@@ -92,7 +90,7 @@ export function AuthProvider({ children }) {
         throw new ErreurConnexion('app.connexion.erreurRole');
       }
       definirTitulaire(user?.id_user);
-      ecrireCache(CLE_ROLE, roleDe(user)).catch(() => {});
+      garderRole(user);
       setUtilisateur(user);
       setEtat(suite);
       // Les alertes ne bloquent pas l'entrée ; la première demande vient de PropositionAlertes.jsx
@@ -124,8 +122,7 @@ export function AuthProvider({ children }) {
         if (erreur instanceof ErreurApi && erreur.code === 'RESEAU') {
           // Le dernier compte accueilli retrouve ses copies de l'aperçu, lisibles sans réseau
           await restaurerTitulaire();
-          const garde = await lireCache(CLE_ROLE).catch(() => null);
-          setRoleGarde(roleDeLaSession(null, garde?.donnees));
+          setRoleGarde(await lireRoleGarde());
           setEtat('connecte');
         }
         else await oublier();
