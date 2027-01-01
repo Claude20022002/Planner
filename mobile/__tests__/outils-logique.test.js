@@ -7,6 +7,7 @@ import { garder, garderListe, lancerMinuteur, lireOutils, reglerMinuteur, viderO
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../src/api/client', () => ({ planner: jest.fn() }));
+jest.mock('../src/notifications', () => ({ Notifications: null }));
 const { Vibration } = require('react-native');
 
 const classe = (n) => Array.from({ length: n }, (_, i) => ({ id_user: i + 1, nom: `Nom${i + 1}`, prenom: `P${i + 1}` }));
@@ -79,7 +80,16 @@ describe('minuteur', () => {
     expect(etatDe(pause, 500_000)).toBe('pause');
     expect(resteA(lancer(pause, 500_000), 510_000)).toBe(30_000);
   });
-  test.each([[0, 10], [-5, 10], ['x', 10], [999_999, 10_800], [90, 90]])('durée %p ramenée à %i s', (demande, attendu) => expect(bornerDuree(demande)).toBe(attendu));
+  test.each([[0, 0], [-5, 0], ['x', 0], [9, 9], [999_999, 10_800], [90, 90]])('durée %p ramenée à %i s', (demande, attendu) => {
+    expect(bornerDuree(demande)).toBe(attendu);
+    expect(lancer(pret(demande), 1000).fin).toBe(attendu < 10 ? null : 1000 + attendu * 1000);
+  });
+  test('une pause immédiate reste une pause et les dernières secondes reprennent', () => {
+    const marche = lancer(pret(10), 1000);
+    expect(etatDe(suspendre(marche, 1000), 1000)).toBe('pause');
+    const pause = suspendre(marche, 9000);
+    expect(lancer(pause, 20_000).fin).toBe(22_000);
+  });
   test.each([[300_000, '05:00'], [59_001, '01:00'], [3_900_000, '1:05:00'], [0, '00:00']])('%i ms s’écrit %s', (ms, attendu) => expect(ecrireReste(ms)).toBe(attendu));
 });
 

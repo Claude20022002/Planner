@@ -1,68 +1,87 @@
-// Rôle : minuteur du prof (MOB-30) : durée, temps restant en grand, pause ; il continue quand on ouvre une autre page.
+// Rôle : régler et suivre le minuteur du prof, même après avoir quitté l’écran.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import useEcranAllume from '../../direct/ecranAllume';
+import Anneau from '../../enseignant/outils/Anneau';
 import BoutonOutil from '../../enseignant/outils/BoutonOutil';
 import EcranOutil from '../../enseignant/outils/EcranOutil';
-import { lancerMinuteur, lireOutils, reglerMinuteur, suivreOutils, suspendreMinuteur } from '../../enseignant/outils/memoire';
-import { DUREE_MAX_S, DUREES_MIN, ecrireReste, etatDe, resteA } from '../../enseignant/outils/minuteur';
-import { textesOutils } from '../../enseignant/outils/textes';
+import { annulerMinuteur, lancerMinuteur, lireOutils, reglerMinuteur, suivreOutils, suspendreMinuteur } from '../../enseignant/outils/memoire';
+import { DUREE_MAX_S, DUREES_MIN, ecrireReste, etatDe, peutLancer, resteA } from '../../enseignant/outils/minuteur';
+import { textesMinuteur } from '../../enseignant/outils/textesMinuteur';
 import Choix from '../../formulaire/Choix';
-import ChampPas from '../../formulaire/ChampPas';
+import Roue from '../../formulaire/Roue';
+import { heure } from '../../quand';
 import PiedAction from '../../ui/PiedAction';
-import { annoncer } from '../../ui/annoncer';
 
 const BATTEMENT_MS = 250;
+const HEURES_MAX = DUREE_MAX_S / 3600;
+const deux = (n) => String(n).padStart(2, '0');
+
+function Reglage({ tx, secondes }) {
+  const h = Math.floor(secondes / 3600);
+  const m = Math.floor(secondes / 60) % 60;
+  const s = secondes % 60;
+  const max = h === HEURES_MAX ? 0 : 59;
+  return (
+    <View className="gap-4 px-4 pt-4">
+      <View className="flex-row gap-2">
+        <Roue libelle={tx.heures} max={HEURES_MAX} valeur={h} onChanger={(n) => reglerMinuteur(n * 3600 + (n === HEURES_MAX ? 0 : m * 60 + s))} />
+        <Roue libelle={tx.minutes} max={max} valeur={m} afficher={deux} onChanger={(n) => reglerMinuteur(h * 3600 + n * 60 + s)} />
+        <Roue libelle={tx.secondes} max={max} valeur={s} afficher={deux} onChanger={(n) => reglerMinuteur(h * 3600 + m * 60 + n)} />
+      </View>
+      <Choix libelle={tx.rapides} options={DUREES_MIN.map((n) => ({ id: n * 60, nom: tx.rapide(n) }))} valeur={secondes} onChoisir={reglerMinuteur} />
+    </View>
+  );
+}
 
 export default function Minuteur() {
   const { i18n } = useTranslation();
-  const tx = textesOutils(i18n.language);
-  const { minuteur } = useSyncExternalStore(suivreOutils, lireOutils);
+  const langue = i18n.language;
+  const tx = textesMinuteur(langue);
+  const { minuteur, notificationMinuteur } = useSyncExternalStore(suivreOutils, lireOutils);
   const [maintenant, setMaintenant] = useState(Date.now);
   const etat = etatDe(minuteur, maintenant);
-  const reste = ecrireReste(resteA(minuteur, maintenant));
-  const secondes = minuteur.duree / 1000;
+  const reste = resteA(minuteur, maintenant);
+  const texteReste = ecrireReste(reste);
+  const aide = notificationMinuteur === 'refusee' || notificationMinuteur === 'indisponible' ? tx[notificationMinuteur] : null;
   useEcranAllume(etat === 'tourne');
 
   useEffect(() => {
     if (minuteur.fin === null) return undefined;
     const battement = setInterval(() => {
-      setMaintenant(Date.now());
-      if (Date.now() >= minuteur.fin) clearInterval(battement);
+      const instant = Date.now();
+      setMaintenant(instant);
+      if (instant >= minuteur.fin) clearInterval(battement);
     }, BATTEMENT_MS);
     return () => clearInterval(battement);
-  }, [minuteur]);
-  useEffect(() => { if (etat === 'fini') annoncer(tx.termine); }, [etat, tx]);
+  }, [minuteur.fin]);
 
-  // L'heure est relue à l'appui : après une longue pause, l'écran repart du bon temps
   const agir = (faire) => () => {
     faire();
     setMaintenant(Date.now());
   };
-  const action = {
-    pret: [tx.lancer, lancerMinuteur],
-    pause: [tx.reprendre, lancerMinuteur],
+  const demarrer = () => lancerMinuteur(langue);
+  const [libelle, faire] = {
+    pret: [tx.demarrer, demarrer],
+    pause: [tx.reprendre, demarrer],
     tourne: [tx.pause, suspendreMinuteur],
-    fini: [tx.recommencer, () => reglerMinuteur(secondes)],
+    fini: [tx.recommencer, annulerMinuteur],
   }[etat];
+  const raison = etat === 'pret' && !peutLancer(minuteur) ? tx.tropCourt : undefined;
 
   return (
-    <EcranOutil titre={tx.outils.minuteur.titre} pied={<PiedAction libelle={action[0]} onPress={agir(action[1])} />}>
-      <View className="flex-1 items-center justify-center px-4 py-10" accessible accessibilityRole="timer" accessibilityLabel={etat === 'fini' ? tx.termine : tx.tempsRestant(reste)}>
-        <Text className="font-gras text-lettre" style={{ fontSize: 88, fontVariant: ['tabular-nums'], alignSelf: 'stretch', textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1}>{reste}</Text>
-        {etat === 'fini' ? <Text className="font-demi text-lg text-lettre">{tx.termine}</Text> : null}
-      </View>
-      {etat === 'pret' ? (
-        <View className="gap-4 px-4">
-          <Choix libelle={tx.duree} options={DUREES_MIN.map((n) => ({ id: n * 60, nom: tx.minutes(n) }))} valeur={secondes} onChoisir={reglerMinuteur} />
-          <ChampPas libelle={tx.champMinutes} valeur={Math.floor(secondes / 60)} affiche={tx.minutes(Math.floor(secondes / 60))} max={DUREE_MAX_S / 60} onChanger={(n) => reglerMinuteur(n * 60 + (secondes % 60))} />
-          <ChampPas libelle={tx.champSecondes} valeur={secondes % 60} affiche={tx.secondes(secondes % 60)} max={50} pas={10} onChanger={(n) => reglerMinuteur(Math.floor(secondes / 60) * 60 + n)} />
+    <EcranOutil titre={tx.titre} pied={<PiedAction libelle={libelle} onPress={agir(faire)} raison={raison} />}>
+      {etat === 'pret' ? <Reglage tx={tx} secondes={minuteur.duree / 1000} /> : (
+        <View className="flex-1 items-center justify-center gap-3 px-4 py-4">
+          <Anneau part={Math.min(1, reste / minuteur.duree)} texte={texteReste} libelle={tx.reste(texteReste)} />
+          <Text className="text-center font-demi text-base text-lettre">
+            {etat === 'tourne' ? tx.fin(heure(new Date(minuteur.fin), langue)) : etat === 'pause' ? tx.enPause : tx.termine}
+          </Text>
+          {etat !== 'fini' ? <BoutonOutil libelle={tx.annuler} onPress={agir(annulerMinuteur)} /> : null}
         </View>
-      ) : null}
-      {etat === 'pause' ? (
-        <BoutonOutil libelle={tx.recommencer} onPress={() => reglerMinuteur(secondes)} />
-      ) : null}
+      )}
+      {aide ? <Text className="px-4 font-texte text-sm text-lettre" accessibilityLiveRegion="polite">{aide}</Text> : null}
     </EcranOutil>
   );
 }

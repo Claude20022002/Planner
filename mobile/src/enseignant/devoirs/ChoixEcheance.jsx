@@ -1,14 +1,41 @@
-// Rôle : un jour et une heure pour un devoir (COU-02) : date limite, fin des dépôts en retard, délai d'un étudiant. Quatre heures courantes en un appui, ou une heure libre tapée en chiffres. Mêmes règles partout : à venir, moins d'un an, à l'heure de l'école.
+// Rôle : choisir le jour et l’heure d’un devoir, de la fin des dépôts ou du délai d’un étudiant.
 import { useState } from 'react';
+import { Keyboard, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Clock from 'lucide-react-native/icons/clock';
 import { aujourdhui } from '../../../../shared/dates.js';
+import BoutonEnvoi from '../../formulaire/BoutonEnvoi';
 import ChampDate from '../../formulaire/ChampDate';
-import ChampTexte from '../../formulaire/ChampTexte';
+import { SousChamp } from '../../formulaire/ChampTexte';
 import Choix from '../../formulaire/Choix';
+import Roue from '../../formulaire/Roue';
 import { heure as ecrireHeure } from '../../quand';
-import { HEURES_COURANTES, heureLisible, heureTapee } from '../choixDate';
+import { useTheme } from '../../theme';
+import Appui from '../../ui/Appui';
+import Icone from '../../ui/Icone';
+import Feuille from '../../verre/Feuille';
+import { HEURES_COURANTES, HEURE_PAR_DEFAUT, heureLisible } from '../choixDate';
+import { textesHeure } from './textesHeure';
 
-const AUTRE = 'autre';
+const deux = (n) => String(n).padStart(2, '0');
+
+function FeuilleHeure({ titre, heure, langue, fermer, valider }) {
+  const tx = textesHeure(langue);
+  const [projet, setProjet] = useState(() => heureLisible(heure) ? heure : HEURE_PAR_DEFAUT);
+  const [h, m] = projet.split(':').map(Number);
+  return (
+    <Feuille titre={titre} fermer={fermer} clavier style={{ maxHeight: '92%' }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 16, padding: 16 }} keyboardShouldPersistTaps="handled">
+        <View className="flex-row gap-2">
+          <Roue libelle={tx.heures} max={23} valeur={h} afficher={deux} onChanger={(n) => setProjet((p) => `${deux(n)}:${p.slice(3)}`)} />
+          <Roue libelle={tx.minutes} max={59} valeur={m} afficher={deux} onChanger={(n) => setProjet((p) => `${p.slice(0, 2)}:${deux(n)}`)} />
+        </View>
+        <Choix libelle={tx.raccourcis} options={HEURES_COURANTES.map((id) => ({ id, nom: ecrireHeure(id, langue) }))} valeur={projet} onChoisir={setProjet} />
+        <BoutonEnvoi titre={tx.valider} onPress={() => valider(projet)} />
+      </ScrollView>
+    </Feuille>
+  );
+}
 
 /**
  * `valeur` : `{ jour, heure }` ; `onChanger` reçoit la valeur entière. `erreur` : une seule phrase, déjà traduite.
@@ -16,31 +43,49 @@ const AUTRE = 'autre';
  */
 export default function ChoixEcheance({ libelle, libelleHeure, valeur, erreur, onChanger }) {
   const { t, i18n } = useTranslation();
-  // Une heure posée depuis le site (14:20) ouvre « Autre heure ». Ensuite, seul un appui l'ouvre ou la ferme : « 18:00 » tapé ne retire pas le champ des doigts.
-  const [libre, setLibre] = useState(() => !HEURES_COURANTES.includes(valeur.heure));
-  const surHeure = Boolean(valeur.jour) && !heureLisible(valeur.heure);
-  const changerHeure = (heure) => onChanger({ ...valeur, heure });
-  const choisir = (id) => {
-    if (id === AUTRE && libre) return;
-    setLibre(id === AUTRE);
-    changerHeure(id === AUTRE ? '' : id);
+  const { couleurs } = useTheme();
+  const [ouvert, setOuvert] = useState(false);
+  const langue = i18n.language;
+  const tx = textesHeure(langue);
+  const titre = libelleHeure === t('app.devoirsEnseignant.heure') ? tx.limite : libelleHeure;
+  const lisible = heureLisible(valeur.heure);
+  const erreurHeure = valeur.jour && !lisible ? erreur : '';
+  const ecrite = lisible ? ecrireHeure(valeur.heure, langue) : tx.choisir;
+  const ouvrir = () => {
+    Keyboard.dismiss();
+    setOuvert(true);
   };
-  const options = [...HEURES_COURANTES.map((h) => ({ id: h, nom: ecrireHeure(h, i18n.language) })), { id: AUTRE, nom: t('app.devoirsEnseignant.autreHeure') }];
+  const fermer = () => setOuvert(false);
+  const valider = (heure) => {
+    onChanger({ ...valeur, heure });
+    fermer();
+  };
   return (
     <>
-      <ChampDate libelle={libelle} valeur={valeur.jour} min={aujourdhui()} erreur={surHeure ? '' : erreur} onChoisir={(jour) => onChanger({ ...valeur, jour })} />
-      <Choix libelle={libelleHeure} options={options} valeur={libre ? AUTRE : valeur.heure} onChoisir={choisir} />
-      {libre ? (
-        <ChampTexte
-          libelle={t('app.devoirsEnseignant.autreHeure')}
-          value={valeur.heure}
-          onChangeText={(texte) => changerHeure(heureTapee(texte))}
-          erreur={surHeure ? erreur : ''}
-          keyboardType="number-pad"
-          maxLength={5}
-          autoFocus={!valeur.heure}
-        />
-      ) : null}
+      <ChampDate
+        libelle={libelle}
+        valeur={valeur.jour}
+        min={aujourdhui()}
+        erreur={erreurHeure ? '' : erreur}
+        onChoisir={(jour) => onChanger({ ...valeur, jour })}
+      />
+      <View className="gap-1">
+        <Appui
+          onPress={ouvrir}
+          accessibilityRole="button"
+          accessibilityLabel={`${titre}, ${ecrite}`}
+          accessibilityHint={erreurHeure || undefined}
+          className={`min-h-12 flex-row items-center gap-3 rounded-commande border bg-cellule px-3 py-2 ${erreurHeure ? 'border-annule' : 'border-filet'}`}
+        >
+          <View className="flex-1 flex-row flex-wrap items-center justify-between gap-2">
+            <Text className="shrink font-demi text-base text-lettre">{titre}</Text>
+            <Text className="font-texte text-base text-lettre">{ecrite}</Text>
+          </View>
+          <Icone de={Clock} taille={20} couleur={couleurs.lettreAttenuee} />
+        </Appui>
+        <SousChamp erreur={erreurHeure} />
+      </View>
+      {ouvert ? <FeuilleHeure titre={titre} heure={valeur.heure} langue={langue} fermer={fermer} valider={valider} /> : null}
     </>
   );
 }
