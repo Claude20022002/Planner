@@ -33,7 +33,8 @@ export default function Groupes() {
   const [valeurs, setValeurs] = useState(DEPART);
   const [choisi, setChoisi] = useState(null);
   const [envoi, setEnvoi] = useState(false);
-  const [refus, setRefus] = useState('');
+  // { cle, texte } : le refus d'un envoi reste à la classe pour laquelle il est parti
+  const [refus, setRefus] = useState(null);
   const occupe = useRef(false);
   const { eleves = [], groupes, garder, classe } = outil;
   const idClasse = classe?.id ?? null;
@@ -46,13 +47,13 @@ export default function Groupes() {
 
   if (idClasse !== idVu) {
     setIdVu(idClasse);
-    setRefus('');
+    setRefus(null);
     setChoisi(null);
   }
 
   const former = () => {
     if (envoi || occupe.current) return;
-    setRefus('');
+    setRefus(null);
     garder({ groupes: { liste: repartir(eleves, nombre), retouche: false } });
   };
   const demander = () => (groupes?.retouche
@@ -61,7 +62,7 @@ export default function Groupes() {
   const partager = () => Share.share({ message: texteGroupes(liste, tx.groupe) }).catch(() => {});
   const vers = (rang) => {
     if (envoi || occupe.current) return;
-    setRefus('');
+    setRefus(null);
     garder({ groupes: { liste: deplacer(liste, choisi.id_user, rang), retouche: true } });
   };
 
@@ -76,14 +77,14 @@ export default function Groupes() {
     if (occupe.current) return;
     occupe.current = true;
     setEnvoi(true);
-    setRefus('');
+    setRefus(null);
     const empreinte = empreinteGroupes(listeFigee);
     try {
       await ecrireAnnonceClasse({ idGroupe, titre, corps, envoyerEmail: false });
       poserEnvoi(cle, session, empreinte, 'ok');
     } catch (erreur) {
       if (reponsePerdue(erreur)) poserEnvoi(cle, session, empreinte, 'perdu');
-      else if (lireOutils().session === session) setRefus(jeu.echecEnvoi);
+      else if (lireOutils().session === session) setRefus({ cle, texte: jeu.echecEnvoi });
     }
     occupe.current = false;
     setEnvoi(false);
@@ -94,7 +95,7 @@ export default function Groupes() {
     const titre = jeu.titreAnnonce;
     const corps = texteGroupes(liste, tx.groupe);
     if (tropLong(corps)) {
-      setRefus(jeu.tropLong);
+      setRefus({ cle: classe.id, texte: jeu.tropLong });
       return;
     }
     const cle = classe.id;
@@ -131,7 +132,7 @@ export default function Groupes() {
           <View className="gap-3 px-4">
             {envoye ? <EnvoiReussi>{jeu.envoyes}</EnvoiReussi> : null}
             {perdu ? <ErreurAction>{jeu.perdu}</ErreurAction> : null}
-            {refus ? <ErreurAction>{refus}</ErreurAction> : null}
+            {refus?.cle === idClasse ? <ErreurAction>{refus.texte}</ErreurAction> : null}
             {envoye ? null : envoi ? (
               <View accessibilityRole="button" accessibilityState={{ disabled: true, busy: true }} accessibilityLabel={jeu.envoiEnCours} className="min-h-12 items-center justify-center self-center rounded-petit border border-filet px-4">
                 <Text className="font-demi text-base text-lettre">{jeu.envoiEnCours}</Text>

@@ -346,6 +346,28 @@ test('le refus s’efface après Refaire, un déplacement et un changement de cl
   expect(texte(rendu)).not.toContain('La liste est trop longue pour une annonce.');
 });
 
+test('un refus arrivé après un changement de classe ne se montre pas dans l’autre', async () => {
+  mockReduire.valeur = true;
+  let refuser;
+  const deux = [...CLASSES, { id_cours: 2, id_groupe: 10, nom_cours: 'Droit', nom_groupe: 'G2' }];
+  planner.mockImplementation((chemin, options) => {
+    if (chemin === '/annonces' && options?.method === 'POST') return new Promise((_, non) => { refuser = non; });
+    if (String(chemin).endsWith('/eleves')) return Promise.resolve({ etudiants: ELEVES });
+    return Promise.resolve(deux);
+  });
+  const rendu = await monter(Groupes);
+  const { garder } = require('../src/enseignant/outils/memoire');
+  await act(async () => { garder({ derniere: '1-9' }); });
+  await appuyer(rendu, 'Former 4 groupes');
+  await appuyer(rendu, 'Envoyer aux étudiants');
+  await act(async () => { alerte.mock.calls[0][2][1].onPress(); });
+  await act(async () => { garderListe('2-10', { eleves: ELEVES, groupes: { liste: [[ELEVES[0]], [ELEVES[1]]], retouche: false } }); garder({ derniere: '2-10' }); });
+  await act(async () => { refuser(Object.assign(new Error('refus'), { statut: 403 })); });
+  expect(texte(rendu)).not.toContain('La liste n’a pas pu être envoyée.');
+  await act(async () => { garder({ derniere: '1-9' }); });
+  expect(bouton(rendu, 'Envoyer aux étudiants')).toBeTruthy();
+});
+
 test('pendant l’envoi, le bouton dit « Envoi en cours » ; Refaire et le déplacement attendent', async () => {
   mockReduire.valeur = true;
   let rendre;
