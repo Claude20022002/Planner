@@ -30,7 +30,7 @@ Le chef a validé le lot serveur et le contrat multipart au § 4 le 1er janvier.
 - Jest avec le filtre « Validation de la visibilité sans base ». 3 tests réussis. En forçant le dépôt à rendre `true`, 1 test échoue et 2 passent. La règle rétablie, les 3 tests passent.
 - ESLint et `node --check` passent sur les 6 fichiers JavaScript touchés. `git diff --check`, `verifier-neutre` et `verifier-sensible` sur les fichiers suivis passent.
 - MySQL 8.4, lancé par la coordination : 6 suites de l'espace de cours, 63 tests verts. Sans la visibilité dans le chemin natif, 2 tests échouent.
-- Non lancé : la suite entière du serveur. La CI la joue.
+- Premier passage de la CI (#775) : 3 tests de `tests/utils/poidsSupport.test.js` en échec. Ils appellent le dépôt StudyLib sans passer par la route, donc sans `depotCours`. Corrigé : sans réglage, le support est visible, comme avant ce lot. 43 tests du fichier verts. La suite avec base reste à la CI.
 
 ## Écart, tranché par la coordination
 
