@@ -132,7 +132,7 @@ Le mur de questions (P-104), l'historique des signaux, une alerte sonore chez le
 |---|---|
 | Demandé par | le chef, le 2 janvier 2027 |
 | Taille, migration | S, sans migration |
-| **Validé** | en attente |
+| **Validé** | par le chef, le 2 janvier 2027, avec les quatre propositions : « il faut pas que ça gêne à la diffusion du cours » |
 
 **Demande.** Le prof reçoit simplement une notification quand des étudiants sont perdus dans son cours. Aujourd'hui, il doit ouvrir la page de la classe pour le voir. Cet avenant remplace « pas de son, pas de vibration » du § 4.1.
 
@@ -147,10 +147,12 @@ Le mur de questions (P-104), l'historique des signaux, une alerte sonore chez le
 
 | N° | Question | Proposition | Réponse du chef |
 |---|---|---|---|
-| F1 | À partir de combien d'étudiants ? | **Trois**, comme pour le nombre affiché. Avec un seul, le prof verrait qui vient de toucher son téléphone. Une classe de trois étudiants ou moins n'envoie donc rien | |
-| F2 | À quelle fréquence ? | **Une notification toutes les dix minutes au plus**, et seulement si trois étudiants sont encore perdus | |
-| F3 | Que lit-on sur un téléphone verrouillé ? | **« Des étudiants sont perdus dans votre cours »**, sans le nom du cours. Cette phrase passe par Expo, puis Apple ou Google. Aujourd'hui, toutes nos notifications disent « Nouvelle alerte. Ouvrez l'application pour la lire. », et le prof devrait ouvrir l'application pour comprendre | |
-| F4 | Garder la ligne « Perdus en ce moment » dans la page de la classe ? | **Oui.** La notification prévient, la ligne dit si cela continue | |
+| F1 | À partir de combien d'étudiants ? | **Trois**, comme pour le nombre affiché. Avec un seul, le prof verrait qui vient de toucher son téléphone. Une classe de trois étudiants ou moins n'envoie donc rien | oui, 2 janv. |
+| F2 | À quelle fréquence ? | **Une notification toutes les dix minutes au plus**, et seulement si trois étudiants sont encore perdus | oui, 2 janv. |
+| F3 | Que lit-on sur un téléphone verrouillé ? | **« Des étudiants sont perdus dans votre cours »**, sans le nom du cours. Cette phrase passe par Expo, puis Apple ou Google. Aujourd'hui, toutes nos notifications disent « Nouvelle alerte. Ouvrez l'application pour la lire. », et le prof devrait ouvrir l'application pour comprendre | oui, 2 janv. |
+| F4 | Garder la ligne « Perdus en ce moment » dans la page de la classe ? | **Oui.** La notification prévient, la ligne dit si cela continue | oui, 2 janv. |
+
+**Sans gêner le cours.** La notification arrive sans son ni vibration. L'écran de la salle est une page à part : il ne reçoit jamais les alertes du téléphone. Un prof qui recopie l'écran de son téléphone, par la fonction de la télévision, peut montrer la bannière ; elle ne contient ni nom ni nombre. Sur Android, le silence passe par un nouveau canal, « Pendant le cours », créé par la nouvelle version de l'application.
 
 **Sécurité**
 

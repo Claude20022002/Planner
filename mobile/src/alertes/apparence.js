@@ -6,6 +6,7 @@ const MODULES_PAR_LIEN = [
   [/^\/emploi-du-temps(?:[/?]|$)/, 'planning'],
   [/^\/mes-examens(?:[/?]|$)/, 'evaluations'],
   [/^\/mes-cours\//, 'cours'],
+  [/^\/mes-classes\/.*\?perdu=/, 'cours'],
   [/^\/(?:jeux|quiz)(?:[/?]|$)/, 'activites'],
   [/^\/absences$/, 'presences'],
   [/^\/demandes\/\d+$/, 'documents'],
@@ -28,7 +29,7 @@ const PASTILLES = {
     [/^(?:horaires|retour aux horaires)/, 'horaires'],
   ],
   evaluations: [[/./, 'examen']],
-  cours: [[/^nouveau sondage/, 'sondage']],
+  cours: [[/^nouveau sondage/, 'sondage'], [/perdus$/, 'perdus']],
   activites: [[/^quiz/, 'quiz'], [/^résultats/, 'resultats'], [/^devoir corrigé/, 'corrige'], [/^nouveau devoir/, 'devoir']],
   presences: [[/^justificatif accepté/, 'accepte'], [/^justificatif/, 'examine'], [/téléphone/, 'telephone']],
 };

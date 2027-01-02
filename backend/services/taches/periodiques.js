@@ -11,6 +11,7 @@ import { dansEtablissement } from "../../contexte/etablissement.js";
 import { etablissementsServis } from "../../middleware/etablissementMiddleware.js";
 import { purgerLecturesSupports } from "../cours/lecturesSupports.js";
 import { purgerQuestionsClasse } from "../cours/questions/purge.js";
+import { purgerAvisPerdus } from "../cours/avisPerdus.js";
 import { purgerSignaux } from "../cours/signaux.js";
 import { purgerJustificatifs } from "../absences/conservation.js";
 import { purgerRaisonsIndisponibilite } from "../enseignants/absences.js";
@@ -104,11 +105,11 @@ export const purgerQuestionsDesEcoles = async (maintenant = new Date()) => {
     }
 };
 
-/** COU-20 : un signal « Je suis perdu » éteint quitte la base, sans ligne de journal. */
+/** COU-20 : un signal « Je suis perdu » éteint et l'avis d'un cours fini quittent la base, sans ligne de journal. */
 export const purgerSignauxDesEcoles = async (maintenant = new Date()) => {
     for (const ecole of etablissementsServis()) {
         await passage("purge-signaux-seance", () => dansEtablissement(ecole, () =>
-            purgerSignaux(maintenant).catch(() => { throw new Error("purge des signaux indisponible"); })
+            Promise.all([purgerSignaux(maintenant), purgerAvisPerdus(maintenant)]).catch(() => { throw new Error("purge des signaux indisponible"); })
         ), () => null, ecole.sequelize);
     }
 };

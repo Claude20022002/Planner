@@ -11,6 +11,8 @@
  * dépendent du rôle : chaque écran n'existe que pour celui qui reçoit l'alerte.
  */
 
+import { lireAvisPerdus } from '../../../shared/cours/avisPerdus.js';
+
 // « /outils/minuteur » : l'alerte de fin du minuteur, posée par le téléphone lui-même (MOB-30)
 // « /absences » : la décision d'un justificatif (VSC-03a) ouvre l'écran des absences
 const ECRANS_AUTORISES = new Set(['/', '/semaine', '/alertes', '/jeux', '/absences', '/outils/minuteur']);
@@ -33,6 +35,9 @@ const ecranEtudiant = (lien) => {
 };
 
 const ecranEnseignant = (lien) => {
+  // « Des étudiants sont perdus » : la page de la classe, qui dit si cela continue (COU-20)
+  const perdus = lireAvisPerdus(lien);
+  if (perdus) return `/classes/${perdus.idCours}-${perdus.idGroupe}`;
   if (REPORT.test(lien)) return '/service?partie=reports';
   if (lien === '/disponibilites') return '/service?partie=disponibilites';
   if (lien === '/mes-services') return '/service?partie=services';
