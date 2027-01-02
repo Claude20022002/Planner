@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLN · Vue d’ensemble · Planification · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Planification</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Planification</h1>
+      <p class="qui">Claire Fontaine · PLN · toute l’école</p>
+      <p class="qui"><span class="pastille pastille-info" role="status">Emploi du temps · version 3 : brouillon</span></p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Claire Fontaine calcule, ajuste et publie. Les prochaines séances et « Planifier une séance » sont ici, plus sur la direction.</p>
+      <ul>
+        <li>Résoudre les conflits et replacer les reports acceptés → À traiter</li>
+        <li>Voir ce qui démarre, par campus → Prochaines séances</li>
+        <li>Savoir où en est la semaine → Cette semaine</li>
+        <li>Voir les épreuves qui approchent → Examens à venir</li>
+        <li>Planifier une séance → action principale (RI-01, § 4.7)</li>
+        <li>État de la version de l’emploi du temps → pastille permanente de l’en-tête (RI-09)</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#planifier">Planifier une séance</a>
+      <a class="bouton bouton-ligne" href="#traiter">Voir les conflits</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-traiter" id="traiter">
+        <h2 id="t-traiter">À traiter</h2>
+        <p class="periode">Que dois-je résoudre ?</p>
+        <ul class="liste">
+          <li><div><strong>2 conflits ouverts</strong><div class="meta">Salle A04 occupée deux fois, jeudi 10 h</div></div><span class="pastille pastille-alerte">Conflit</span></li>
+          <li><div><strong>1 report accepté à replacer</strong><div class="meta">Algorithmique · groupe B2 · séance de vendredi</div></div><span class="pastille pastille-attente">Report</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-departs" id="departs">
+        <h2 id="t-departs">Prochaines séances</h2>
+        <p class="periode">Qu’est-ce qui démarre ? · aujourd’hui et deux jours · campus Nord</p>
+        <ul class="liste">
+          <li><div><strong>8 h 30 · Bases de données · A1 · salle A04</strong><div class="meta">Inès Caron</div></div><span class="pastille pastille-ok">Confirmée</span></li>
+          <li><div><strong>10 h 00 · Algorithmique · B2 · salle B12</strong><div class="meta">Inès Caron</div></div><span class="pastille pastille-info">Planifiée</span></li>
+        </ul>
+        <p><a href="#departs">Ouvrir l’emploi du temps</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-semaine" id="semaine">
+        <h2 id="t-semaine">Cette semaine</h2>
+        <p class="periode">Où en est ma semaine ? · semaine du 12 au 16 octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>412</b><span>séances planifiées</span></div>
+          <div class="chiffre"><b>58</b><span>enseignants qui ont cours</span></div>
+        </div>
+      </section>
+      <section class="bloc" aria-labelledby="t-examens" id="examens">
+        <h2 id="t-examens">Examens à venir</h2>
+        <p class="periode">Quelles épreuves approchent ? · 14 prochains jours</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>5</b><span>épreuves</span></div>
+        </div>
+        <p><a href="#examens">Ouvrir les examens</a></p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

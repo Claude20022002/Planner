@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PED · Vue d’ensemble · Pédagogie · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Pédagogie</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Pédagogie</h1>
+      <p class="qui">Hugo Marchand · PED · Licence Informatique</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Hugo Marchand décrit l’enseignement de sa portée et vise les séances.</p>
+      <ul>
+        <li>Savoir si ses filières sont prêtes pour la génération → Préparation</li>
+        <li>Repérer les enseignements en retard et les heures faites → Suivi du mois</li>
+        <li>Confirmer les séances avant la paie → Séances à vérifier</li>
+        <li>Répartir les enseignements → lien (pas de bouton plein : RI-01)</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-texte" href="#preparation">Répartir les enseignements</a>
+      <a class="bouton bouton-texte" href="#suivi">Ouvrir le suivi</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-preparation" id="preparation">
+        <h2 id="t-preparation">Préparation</h2>
+        <p class="periode">Mes filières sont-elles prêtes pour la génération ?</p>
+        <ul class="liste">
+          <li><div><strong>Licence Informatique, première année</strong><div class="meta">2 cours sans enseignant, dont Réseaux · groupe B2</div></div><span class="pastille pastille-attente">Incomplète</span></li>
+          <li><div><strong>Licence Informatique, deuxième année</strong><div class="meta">Tous les enseignements ont un enseignant</div></div><span class="pastille pastille-ok">Prête</span></li>
+        </ul>
+        <p><a href="#preparation">Ouvrir la préparation</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-suivi" id="suivi">
+        <h2 id="t-suivi">Suivi du mois</h2>
+        <p class="periode">Mes enseignements sont-ils en retard ? Combien d’heures réalisées ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>3</b><span>enseignements en retard</span></div>
+          <div class="chiffre"><b>286 h</b><span>heures réalisées</span></div>
+        </div>
+        <p><a href="#suivi">Ouvrir le suivi</a></p>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-verifier" id="verifier">
+        <h2 id="t-verifier">Séances à vérifier</h2>
+        <p class="periode">Quelles séances confirmer avant la paie ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>6</b><span>séances sans appel validé</span></div>
+        </div>
+        <p><a href="#verifier">Les confirmer ou les écarter</a></p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

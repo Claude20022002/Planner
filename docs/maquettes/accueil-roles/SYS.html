@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SYS · Vue d’ensemble · Administration système · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Administration système</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Administration système</h1>
+      <p class="qui">Nadia Perrin · SYS</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Nadia Perrin tient les comptes et la sécurité. Elle n’ouvre pas les données métier.</p>
+      <ul>
+        <li>Savoir si l’école se sert de Planner ce mois → Usage du mois</li>
+        <li>Repérer un événement anormal → Journal : derniers événements</li>
+        <li>Poser le nom, le logo et les couleurs → Identité de l’école (seulement si incomplète)</li>
+        <li>Créer un compte → lien vers Utilisateurs (pas de bouton plein : RI-01)</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-texte" href="#utilisateurs">Créer un compte</a>
+      <a class="bouton bouton-texte" href="#journal">Ouvrir le journal de sécurité</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc" aria-labelledby="t-usage" id="utilisateurs">
+        <h2 id="t-usage">Usage du mois</h2>
+        <p class="periode">L’école se sert-elle de Planner ce mois ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>148</b><span>comptes actifs</span></div>
+          <div class="chiffre"><b>9</b><span>comptes créés</span></div>
+        </div>
+        <p><a href="#utilisateurs">Voir le détail par rôle</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-journal" id="journal">
+        <h2 id="t-journal">Journal : derniers événements</h2>
+        <p class="periode">Est-il arrivé quelque chose d’anormal ? · cinq derniers</p>
+        <ul class="liste">
+          <li><div><strong>Compte bloqué après 5 essais</strong><div class="meta">Hier, 18 h 12</div></div><span class="pastille pastille-info">Connexion</span></li>
+          <li><div><strong>Rôle ajouté à un compte du personnel</strong><div class="meta">Hier, 9 h 40</div></div><span class="pastille pastille-info">Rôle</span></li>
+          <li><div><strong>Mot de passe réinitialisé</strong><div class="meta">Lundi, 14 h 03</div></div><span class="pastille pastille-info">Connexion</span></li>
+        </ul>
+        <p><a href="#journal">Ouvrir le journal de sécurité</a></p>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-identite" id="identite">
+        <h2 id="t-identite">Identité de l’école</h2>
+        <p class="periode">Le nom, le logo et les couleurs sont-ils posés ?</p>
+        <ul class="liste">
+          <li><div><strong>Le logo manque</strong><div class="meta">Il apparaît sur la grille et sur les courriels</div></div><span class="pastille pastille-attente">À faire</span></li>
+        </ul>
+        <p><a href="#identite">Compléter l’identité</a></p>
+        <p class="meta">Ce bloc n’apparaît que tant que l’identité est incomplète.</p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INT · Vue d’ensemble · Espace enseignant · Campus Nova</title>
+  <link rel="stylesheet" href="commun.css">
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <p class="marque">Campus Nova <span>· Espace enseignant</span></p>
+      <a href="index.html">Tous les rôles</a>
+    </div>
+  </header>
+  <main id="contenu" class="page">
+    <div class="entete-page">
+      <h1>Vue d’ensemble · Espace enseignant</h1>
+      <p class="qui">Omar Diallo · INT</p>
+      <p class="quand">Jeudi 15 octobre · Campus Nova</p>
+    </div>
+    <aside class="pourquoi">
+      <h2>Pourquoi ces blocs</h2>
+      <p>Omar Diallo n’intervient que sur ses séances : l’Espace enseignant en version réduite, sans annonce ni écriture du cours (A6).</p>
+      <ul>
+        <li>Savoir où, avec qui, à quelle heure, pour ses séances seulement → Aujourd’hui</li>
+        <li>Faire l’appel de la séance en cours → action principale</li>
+        <li>Retrouver les groupes de ses séances → Mes groupes</li>
+        <li>Rattraper ce qui est en retard → À faire</li>
+        <li>Compter ses heures → Mon service du mois</li>
+      </ul>
+    </aside>
+    <div class="actions">
+      <a class="bouton bouton-plein" href="#jour">Faire l’appel</a>
+      <a class="bouton bouton-ligne" href="#jour">Voir mes séances</a>
+    </div>
+    <div class="blocs">
+      <section class="bloc bloc-large" aria-labelledby="t-jour" id="jour">
+        <h2 id="t-jour">Aujourd’hui</h2>
+        <p class="periode">Où suis-je, avec qui, à quelle heure ? · jeudi 15 octobre · vos séances seulement</p>
+        <ul class="liste">
+          <li><div><strong>16 h 00 · Réseaux · TD · groupe A1</strong><div class="meta">Salle C03 · appel non commencé</div></div><span class="pastille pastille-attente">Appel à faire</span></li>
+        </ul>
+      </section>
+      <section class="bloc" aria-labelledby="t-groupes" id="groupes">
+        <h2 id="t-groupes">Mes groupes</h2>
+        <p class="periode">Quels groupes ai-je ?</p>
+        <ul class="liste">
+          <li><div><strong>Groupe A1 · Réseaux, TD</strong><div class="meta">34 étudiants</div></div></li>
+        </ul>
+        <p><a href="#groupes">Ouvrir mes groupes</a></p>
+      </section>
+      <section class="bloc" aria-labelledby="t-afaire" id="afaire">
+        <h2 id="t-afaire">À faire</h2>
+        <p class="periode">Qu’ai-je en retard ?</p>
+        <ul class="liste">
+          <li><div><strong>Service de novembre à confirmer</strong><div class="meta">18 h proposées · avant le 20 octobre</div></div><span class="pastille pastille-attente">Service</span></li>
+          <li><div><strong>Disponibilités du semestre à renseigner</strong></div><span class="pastille pastille-attente">Disponibilités</span></li>
+        </ul>
+      </section>
+      <section class="bloc bloc-large" aria-labelledby="t-service" id="service">
+        <h2 id="t-service">Mon service du mois</h2>
+        <p class="periode">Combien d’heures ? · octobre</p>
+        <div class="chiffres">
+          <div class="chiffre"><b>6 h</b><span>faites</span></div>
+          <div class="chiffre"><b>18 h</b><span>prévues</span></div>
+        </div>
+        <p><a href="#service">Ouvrir mon service</a></p>
+      </section>
+    </div>
+    <p class="note-pied"><a href="index.html">Retour à la liste des rôles</a></p>
+  </main>
+</body>
+</html>
