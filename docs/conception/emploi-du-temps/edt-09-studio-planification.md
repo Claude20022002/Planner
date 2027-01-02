@@ -493,6 +493,8 @@ Chaque étape est une PR de taille M au plus, avec sa fiche de session et **la g
 
 **Ordre d'exécution : 1, 2, 9, 3, 4, 7, 5, 6, 8** (chef, 12 déc. : le réarrangement passe avant « À placer » et le verrou). Aucun code d'« Appliquer » (étape 3) avant que l'étape 9 soit fusionnée.
 
+**Ordre complet du studio** (avenant d'après nOS, § 9, complété par l'[étude des options de nOS](edt-09-options-nos.md), § 6, visée le 23 déc.) : 1, 2, 9, 3, 4 (**+ M6** : échanger deux séances, plein écran), N-a (**+ M1** : regrouper par module), 7, 5, 6, N-b (**+ M2** : ce qui débloque le plus, « Ignorer »), MOT-13c c1 et c2, N-c, G1 (**+ M3** : résumé avant le calcul), G2 (**+ M4** : charges et occupation), G3, N-d, N-e, report avec groupe (IAG-02), **N-g** (exporter et imprimer), N-f ; puis l'essai ; 8 quand MOT-14 E4 est fusionnée ; l'assistant quand le modèle prévu par QJE-07 est posé. Les étapes N-a à N-g, leurs ajouts et leurs routes sont décrits dans l'[avenant](edt-09-avenant-nos.md), § 9.
+
 **Le plus petit premier pas codable** (étape 1, découpée ; aucune interface, aucun changement de comportement) :
 
 | | |
