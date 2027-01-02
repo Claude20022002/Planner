@@ -68,5 +68,12 @@ export const enListe = (elements, nombreDeLignes) => elements.map((e) => ({ ...e
 export const cleActiveDans = (cle, laCase) => (laCase && cle
   && (cle === `c${laCase.date}|${laCase.ligne}` || laCase.seances.some((s) => cle === `s${s.id_affectation}`)) ? cle : null);
 
+/** Entrée seule suit le rôle de l'élément actif dans la grille. */
+export const actionEntree = (e, element, choisie, peutEcrire) => {
+  if (!element || e.key !== 'Enter' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
+  if (element.laCase) return choisie && peutEcrire ? 'deposer' : 'detail';
+  return element.seance && !choisie ? 'choisir' : null;
+};
+
 /** Touches que la grille traite ; les autres (Tab, lettres, Échap) passent. */
 export const TOUCHES_DE_NAVIGATION = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];

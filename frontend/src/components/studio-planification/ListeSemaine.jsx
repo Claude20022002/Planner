@@ -17,7 +17,7 @@ export default function ListeSemaine({ modele, idTitre, idAide, nav, propsDeLaCa
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification.grille' });
   const jourDe = (c) => t('jour', { jour: nomDuJour(c.date, i18n.language), date: dateCourte(c.date, i18n.language) });
   return (
-    <Box sx={{ overflow: 'auto', maxBlockSize: '70vh', scrollPaddingBlockStart: '3rem' }}>
+    <Box sx={{ overflow: 'auto', maxBlockSize: '70dvh', scrollPaddingBlockStart: '3rem', '& [data-seance]': { touchAction: 'pan-y' } }}>
       <Box role="grid" aria-labelledby={idTitre} aria-describedby={idAide} onKeyDown={nav.surTouche} sx={{ display: 'grid', gap: 0.5 }}>
         {joursDeLaListe(modele).map((jour) => (
           <Box key={jour.date} role="rowgroup" sx={{ display: 'grid', gap: 0.5 }}>

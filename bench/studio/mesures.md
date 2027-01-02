@@ -123,3 +123,23 @@ Ce que montrent ces séries :
 | Ouverture d'une semaine (lecture et indexation) | 50 ms au 95ᵉ centile sur le poste, 300 ms au profil lent | l'ouverture ne doit pas se voir après le chargement |
 | Poids du jeu transféré (compressé) | 100 Kio ; au-delà, chargement par vue (question 19) | environ 2 s sur Slow 3G ; 37 Kio mesurés à 12 000 étudiants |
 | Poids du jeu sans compression | 1 Mio | garde-fou si la compression manque (poste local, autre proxy) |
+
+## EDT-09 E4a · protocole du navigateur sur le build
+
+Le projet `frontend/playwright.mesures.config.cjs` lance le serveur de parcours sur sa base jetable et sert le build avec `vite preview`. Le proxy de l'aperçu vise ce même serveur. Les mesures se lancent sous le verrou de tests du poste, depuis `frontend`.
+
+```powershell
+$env:STUDIO_MESURES = '1'
+$env:STUDIO_PROFIL = '1'
+npx playwright test -c playwright.mesures.config.cjs
+```
+
+| Série, 20 gestes par ligne | Données | Départ et fin | p50 / p95 / max |
+|---|---|---|---|
+| Glisser | Semaine fictive du parcours, 2 séances et 6 créneaux | Premier déplacement du pointeur après la saisie, puis verdict du créneau visé dans la grille | À mesurer |
+| Clavier | Même semaine | Flèche, puis annonce du nouveau verdict dans la barre d'état | À mesurer |
+| « Déplacer vers… » | Une filière de `jeu-fictif.mjs`, 2 promotions, 42 séances, 30 créneaux | Activation clavier de la commande, puis affichage de la liste triée | À mesurer |
+
+Le processeur de Chromium est ralenti par six dans les trois séries. Les gestes utilisent aussi une latence de 2 s et un débit de 50 Ko/s. Le 95ᵉ centile du verdict est à comparer aux 400 ms de RI-51. Pour l'ouverture de la liste, les 400 ms servent de repère, selon l'accord du coordinateur du 25 décembre. Avec `STUDIO_PROFIL=1`, Playwright écrit les profils CPU des gestes dans les résultats locaux.
+
+Il reste à relever les poids gzip du morceau `StudioPlanification` et du morceau `index` sur le build du point de départ et celui d'E4a. Le fichier de verrou était réservé pendant cette session. Les temps du build, les profils CPU et les poids sont donc en attente.

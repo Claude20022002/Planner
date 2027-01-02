@@ -36,8 +36,6 @@ const barre = (page) => page.getByRole("status");
 const grille = (page) => page.getByRole("grid");
 const focus = (page) => page.locator(":focus");
 
-// 1 440 px : à 1 280 px, avec le menu et le volet Changements d'E3b, la zone de la grille fait moins de 700 px
-// (seuil de la vision, § 3.14) et la semaine passe en liste. Limite connue d'E3b, reprise par la mise en page d'E4.
 test("planificateur, au clavier : un seul arrêt, verdict de chaque case, raison sans souris (1 440 px)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const studio = await ouvrir(page);
@@ -53,12 +51,12 @@ test("planificateur, au clavier : un seul arrêt, verdict de chaque case, raison
   await expect(barre(page)).toContainText("Créneau actuel");
   await expect(grille(page).locator('[tabindex="0"]')).toHaveCount(1);
 
-  // Mardi, même créneau : impossible, avec la raison et la ressource ; Entrée ouvre le détail
+  // Mardi, même créneau : impossible, avec la raison et la ressource ; Maj+F10 ouvre le détail
   await page.keyboard.press("ArrowRight");
   await expect(barre(page)).toContainText("Impossible");
   await expect(barre(page)).toContainText(" · ");
   await verifierAccessibilite(page, "séance choisie, bulle ouverte");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Shift+F10");
   const detail = page.getByRole("dialog");
   await expect(detail).toContainText("Bloque le créneau");
   await expect(detail).toContainText("Que faire");
@@ -116,7 +114,6 @@ test.describe("téléphone (390 px, toucher)", () => {
   });
 });
 
-// 1 440 px, pour la même raison : en liste, la flèche gauche ne change pas de jour
 test("arabe : page de droite à gauche, la flèche gauche va au jour suivant", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("hp.lang", "ar"));

@@ -18,17 +18,17 @@ function BandeauStudio({
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'studioPlanification' });
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} data-zone-studio="bandeau">
       <Typography id={idTitre} component="h2" variant="h6">
         {t('semaine.du', { date: formaterDate(semaine, i18n.language) })}
       </Typography>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between' }}>
         <SelecteurVue type={type} id={id} libelles={libelles} groupes={groupes} onChoisir={onChoisir} />
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Button variant="outlined" startIcon={<NavigateBefore />} onClick={() => onSemaine(-7)} sx={sensDeLecture}>
+          <Button variant="outlined" startIcon={<NavigateBefore />} onClick={() => onSemaine(-7)} sx={sensDeLecture} aria-keyshortcuts="PageUp">
             {t('semaine.precedente')}
           </Button>
-          <Button variant="outlined" endIcon={<NavigateNext />} onClick={() => onSemaine(7)} sx={sensDeLecture}>
+          <Button variant="outlined" endIcon={<NavigateNext />} onClick={() => onSemaine(7)} sx={sensDeLecture} aria-keyshortcuts="PageDown">
             {t('semaine.suivante')}
           </Button>
           {peutEcrire && (

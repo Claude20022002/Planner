@@ -8,8 +8,6 @@ const { enTeteCsrf, lireDonnees, seConnecter } = require("./outils.cjs");
 const { adresse, grille, ralentir, verifierAccessibilite } = require("./outilsStudio.cjs");
 
 test.describe.configure({ timeout: 180_000 });
-// La grille demande une zone de 700 px : à 1 280 px, menu et volet du lot compris, la page montre la liste de la
-// semaine (E2). Les gestes sur la grille se jouent donc à 1 440 px.
 const LARGE = { width: 1440, height: 900 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -37,17 +35,17 @@ const remettre = async (page, studio) => {
   const origine = { date_seance: studio.lundi, id_creneau: studio.creneaux.lundi[0] };
   if (s.date_seance !== origine.date_seance || s.id_creneau !== origine.id_creneau) await deplacerParApi(page, s, origine);
 };
-const ouvrirReel = async (page, compte, forme = "grille") => {
+const ouvrirReel = async (page, compte) => {
   const { motDePasse, studio } = lireDonnees();
   await seConnecter(page, { email: (compte ?? studio.planificateur).email, motDePasse, role: "enseignant" });
   await page.goto(adresse({ id: studio.groupe.id, semaine: studio.lundi }));
   await expect(grille(page)).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator(`[data-forme="${forme}"]`)).toBeVisible();
+  await expect(page.locator('[data-forme="grille"]')).toBeVisible();
   return studio;
 };
-// Case d'un jour et d'une bande horaire (« 09:00 », « 10:45 ») ; dans la liste, l'en-tête de ligne commence par le jour
+// Case de la grille repérée par le jour et l'heure de début de la ligne (« 09:00 », « 10:45 »).
 const caseDe = (page, date, debut) => grille(page).getByRole("row")
-  .filter({ has: page.getByRole("rowheader", { name: new RegExp(`(^|, )${debut}`) }) })
+  .filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${debut}`) }) })
   .locator(`[data-case^="${date}|"]`);
 const seanceAChoisir = (page, studio) => caseDe(page, studio.lundi, "09:00").getByRole("button", { name: new RegExp(studio.cours) });
 const plus = (date, jours) => new Date(Date.parse(`${date}T12:00:00Z`) + jours * 864e5).toISOString().slice(0, 10);
@@ -104,9 +102,9 @@ test.describe("contre le serveur d'E3a", () => {
     expect(envois).toHaveLength(1);
   });
 
-  test("à 1 280 px, la liste de la semaine : glisser à la souris vers une case possible pose une carte, un clic juste après choisit une autre séance", async ({ page }) => {
+  test("à 1 280 px dans la grille, glisser pose une carte puis un clic choisit une autre séance", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    const studio = await ouvrirReel(page, undefined, "liste");
+    const studio = await ouvrirReel(page);
     await glisserVers(page, seanceAChoisir(page, studio), caseDe(page, studio.lundi, "10:45"), "possible");
     await expect(page.getByText("Changements en attente : 1")).toBeVisible();
     // Le clic que reçoit la carte au lâcher est avalé ; un vrai clic juste après, sur une autre carte, la choisit

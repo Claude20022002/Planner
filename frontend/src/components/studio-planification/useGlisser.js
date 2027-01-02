@@ -71,7 +71,7 @@ export default function useGlisser({
 
   const poser = useCallback((seance, laCase, extra = {}) => {
     if (!peutEcrire || !donnees || !seance || !laCase) return;
-    const voulu = { date_seance: laCase.date, id_creneau: laCase.id_creneau };
+    const voulu = { date_seance: laCase.date, id_creneau: laCase.id_creneau, id_salle: laCase.id_salle };
     const carte = carteDepuisPose(seance, voulu, extra);
     setLot((l) => revalider(ajouterCarte(l, carte), donnees.jeu));
     pasFait('pose');

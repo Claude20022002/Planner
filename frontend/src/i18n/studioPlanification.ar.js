@@ -2,6 +2,10 @@
 export default {
   titre: 'استوديو التخطيط',
   menu: 'استوديو التخطيط',
+  menuSeance: {
+    titre: 'إجراءات الحصة', deplacer: 'نقل إلى…', salle: 'تغيير القاعة',
+    libelleSalle: 'القاعة', salleActuelle: 'القاعة الحالية', libelleCreneau: 'التوقيت', ajouter: 'إضافة إلى التغييرات',
+  },
   zones: { bandeau: 'الأسبوع المعروض', grille: 'جدول الأسبوع' },
   vue: {
     type: 'عرض',
@@ -51,7 +55,8 @@ export default {
     solution: 'ما العمل: {{solution}}',
     bloquant: 'يمنع هذه الحصة الزمنية',
     nonBloquant: 'للعلم',
-    ouvrir: 'Enter لعرض التفاصيل',
+    ouvrir: 'Shift+F10 لعرض التفاصيل',
+    ouvrirLecture: 'Enter لعرض التفاصيل',
     fermer: 'إغلاق',
   },
   commandes: { annuler: 'تراجع', refaire: 'إعادة' },
@@ -67,7 +72,7 @@ export default {
     region: 'التغييرات، {{count}}',
     titre: 'التغييرات ({{count}})',
     vide: 'ستظهر تغييراتك هنا. لا يُحفظ شيء قبل «تطبيق».',
-    seance: 'الحصة {{id}}',
+    seance: 'الحصة',
     avant: 'قبل: {{valeur}}',
     apres: 'بعد: {{valeur}}',
     sansSalle: 'دون قاعة',
@@ -129,7 +134,7 @@ export default {
   },
   grille: {
     aide: 'اضغط Enter أو انقر لاختيار حصة: تبيّن كل خانة عندئذ هل يمكن نقلها إليها. يعيدك Escape إلى الحصص.',
-    aideEcrire: 'اسحب حصة، أو اخترها ثم انقر خانة. يعيدك Escape إلى الحصص. لا يُحفظ شيء قبل «تطبيق».',
+    aideEcrire: 'اختر حصة، ثم انقر خانة أو المسها. بلوحة المفاتيح، استخدم الأسهم ثم اضغط Enter. يعيدك Escape إلى الحصص. يحفظ «تطبيق» التغييرات.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     coin: 'الساعات',

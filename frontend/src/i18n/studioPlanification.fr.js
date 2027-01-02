@@ -5,6 +5,10 @@
 export default {
   titre: 'Studio de planification',
   menu: 'Studio de planification',
+  menuSeance: {
+    titre: 'Actions de la séance', deplacer: 'Déplacer vers…', salle: 'Changer de salle',
+    libelleSalle: 'Salle', salleActuelle: 'Salle actuelle', libelleCreneau: 'Créneau', ajouter: 'Ajouter aux changements',
+  },
   zones: { bandeau: 'Semaine affichée', grille: 'Grille de la semaine' },
   vue: {
     type: 'Afficher',
@@ -57,7 +61,8 @@ export default {
     solution: 'Que faire : {{solution}}',
     bloquant: 'Bloque le créneau',
     nonBloquant: 'À savoir',
-    ouvrir: 'Entrée pour le détail',
+    ouvrir: 'Maj+F10 pour le détail',
+    ouvrirLecture: 'Entrée pour le détail',
     fermer: 'Fermer',
   },
   commandes: { annuler: 'Annuler', refaire: 'Refaire' },
@@ -73,7 +78,7 @@ export default {
     region: 'Changements, {{count}}',
     titre: 'Changements ({{count}})',
     vide: 'Vos changements apparaîtront ici. Rien n’est enregistré avant « Appliquer ».',
-    seance: 'Séance {{id}}',
+    seance: 'Séance',
     avant: 'Avant : {{valeur}}',
     apres: 'Après : {{valeur}}',
     sansSalle: 'sans salle',
@@ -135,7 +140,7 @@ export default {
   },
   grille: {
     aide: 'Entrée ou un clic choisit une séance : chaque case dit alors si elle peut y aller. Échap revient aux séances.',
-    aideEcrire: 'Glissez une séance, ou choisissez-la puis cliquez un créneau. Échap revient aux séances. Rien n’est enregistré avant « Appliquer ».',
+    aideEcrire: 'Choisissez une séance, puis cliquez ou touchez un créneau. Au clavier, utilisez les flèches puis Entrée. Échap revient aux séances. « Appliquer » enregistre les changements.',
     jour: '{{jour}} {{date}}',
     heures: '{{debut}} – {{fin}}',
     coin: 'Heures',

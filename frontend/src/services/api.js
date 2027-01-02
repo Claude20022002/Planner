@@ -6,7 +6,7 @@ import { envoyerRenduXHR } from './rendusProjet';
 
 // Même origine que le frontend : proxy Vite en dev, nginx en production
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-const CSRF_COOKIE = import.meta.env.PROD ? '__Host-csrf_token' : 'csrf_token';
+const CSRF_COOKIE = import.meta.env.VITE_COOKIE_CSRF || (import.meta.env.PROD ? '__Host-csrf_token' : 'csrf_token');
 
 function getCookie(name) {
     return document.cookie
