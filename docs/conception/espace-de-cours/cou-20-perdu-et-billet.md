@@ -125,3 +125,42 @@ C'est un modèle de l'avis en direct, donc un ajout au lot 1b de QJE-19 et non u
 ## 10. Hors périmètre
 
 Le mur de questions (P-104), l'historique des signaux, une alerte sonore chez le prof. Le bouton « ? » qui explique chaque écran (P-106) se fait à la fin, sur tous les écrans à la fois, ces deux-là compris.
+
+## 11. Avenant 1 : le prof reçoit une notification
+
+| | |
+|---|---|
+| Demandé par | le chef, le 2 janvier 2027 |
+| Taille, migration | S, sans migration |
+| **Validé** | en attente |
+
+**Demande.** Le prof reçoit simplement une notification quand des étudiants sont perdus dans son cours. Aujourd'hui, il doit ouvrir la page de la classe pour le voir. Cet avenant remplace « pas de son, pas de vibration » du § 4.1.
+
+**Déroulement**
+
+1. Trois étudiants ont appuyé sur « Je suis perdu » en même temps : leurs signaux durent cinq minutes.
+2. Les profs de la séance reçoivent « Des étudiants sont perdus. Certains ne suivent plus dans Modélisation UML. » Ni nombre, ni nom.
+3. Toucher la notification ouvre la page de la classe.
+4. Après la fin du cours, la notification s'efface de la liste des alertes, comme les signaux.
+
+**Questions**
+
+| N° | Question | Proposition | Réponse du chef |
+|---|---|---|---|
+| F1 | À partir de combien d'étudiants ? | **Trois**, comme pour le nombre affiché. Avec un seul, le prof verrait qui vient de toucher son téléphone. Une classe de trois étudiants ou moins n'envoie donc rien | |
+| F2 | À quelle fréquence ? | **Une notification toutes les dix minutes au plus**, et seulement si trois étudiants sont encore perdus | |
+| F3 | Que lit-on sur un téléphone verrouillé ? | **« Des étudiants sont perdus dans votre cours »**, sans le nom du cours. Cette phrase passe par Expo, puis Apple ou Google. Aujourd'hui, toutes nos notifications disent « Nouvelle alerte. Ouvrez l'application pour la lire. », et le prof devrait ouvrir l'application pour comprendre | |
+| F4 | Garder la ligne « Perdus en ce moment » dans la page de la classe ? | **Oui.** La notification prévient, la ligne dit si cela continue | |
+
+**Sécurité**
+
+- Seuls les profs de la séance sont prévenus, co-enseignants compris.
+- Aucun texte ne contient un nombre, un nom ou une empreinte. L'étudiant n'apprend pas que la notification est partie.
+- Retirer puis remettre son signal ne relance pas l'envoi avant dix minutes. Deux appuis simultanés n'en envoient qu'une.
+- `docs/envois-sortants.md` et le registre des traitements (T-09) sont mis à jour avant la fusion.
+
+**Limite.** Le prof qui a refusé les notifications, ou dont le téléphone est sans réseau, voit l'alerte dans l'application seulement. Sur le serveur d'essai et la démonstration, l'envoi vers les téléphones est coupé : il faudra l'allumer pour l'essai.
+
+**Tests** : rien à deux signaux, une notification au troisième ; rien au quatrième ; une seconde après dix minutes si trois restent perdus ; classe de trois ; co-enseignant prévenu, autre prof non ; deux appuis au même instant ; texte envoyé à Expo ; effacement après le cours.
+
+**Terminé quand** : trois comptes étudiants appuient pendant une séance, et l'iPhone du prof, verrouillé, affiche la phrase en moins de dix secondes.
