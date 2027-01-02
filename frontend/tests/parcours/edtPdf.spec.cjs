@@ -3,9 +3,10 @@
  * conception-me1-grille-pdf-groupe-b.md) : la grille du PDF est celle des créneaux de l'école, ici
  * la grille des parcours (grille.mjs, celle de HESTIM), et non plus une grille écrite en dur.
  * Avant ME-1, le PDF libellait le 2e créneau « 10h45 - 12h30 » et n'avait pas de vendredi.
+ * UIX-03, vague 1 (page 1) : l'emploi du temps de l'étudiante passe l'audit axe-core, avant le PDF.
  */
 const { test, expect } = require("@playwright/test");
-const { lireDonnees, seConnecter } = require("./outils.cjs");
+const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
 
 test("PDF de l'emploi du temps : la grille des créneaux de l'école", async ({ page }) => {
   test.setTimeout(120_000);
@@ -13,6 +14,8 @@ test("PDF de l'emploi du temps : la grille des créneaux de l'école", async ({ 
   await seConnecter(page, { email: etudiants[0].email, motDePasse, role: "etudiant" });
   await page.goto("/emploi-du-temps/etudiant");
   await expect(page.getByText(seance.cours).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("main .MuiSkeleton-root")).toHaveCount(0);
+  await verifierAxe(page);
 
   // Télécharger → PDF officiel : le document s'ouvre dans une fenêtre d'impression
   await page.getByRole("button", { name: "Télécharger" }).click();

@@ -5,6 +5,7 @@
  *    à la fin, pour les parcours suivants (ils partagent la base).
  *  - L'enseignante ouvre les supports d'une classe depuis « Mes classes » : l'espace de la classe
  *    s'ouvre dans Planner (le dépôt lui-même est vérifié par espaceCours.spec.cjs).
+ * UIX-03, vague 1 (page 2) : l'emploi du temps de l'enseignante passe l'audit axe-core.
  */
 const { test, expect } = require("@playwright/test");
 const { lireDonnees, seConnecter, verifierAxe } = require("./outils.cjs");
@@ -72,6 +73,8 @@ test("séance du jour déplacée dans une autre salle : l'étudiante et l'enseig
     await expect(prof.getByText("Séance modifiée").first()).toBeVisible();
     await prof.goto(`/emploi-du-temps/enseignant?date=${seance.date}`);
     await expect(prof.getByText(nouvelle.nom_salle).first()).toBeVisible({ timeout: 15_000 });
+    await expect(prof.locator("main .MuiSkeleton-root")).toHaveCount(0);
+    await verifierAxe(prof);
   } finally {
     const retour = await deplacer(affectation.id_salle);
     expect(retour.ok(), "salle d'origine remise").toBeTruthy();
