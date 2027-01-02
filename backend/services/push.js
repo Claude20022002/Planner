@@ -1,6 +1,7 @@
 import { Expo } from "expo-server-sdk";
 import { Op } from "sequelize";
 import { Notification, PushToken, Users } from "../models/index.js";
+import { lireAvisPerdus } from "../../shared/cours/avisPerdus.js";
 import { sansNotificationsDeDevoirs } from "./quiz/devoirsActifs.js";
 
 /**
@@ -15,16 +16,21 @@ import { sansNotificationsDeDevoirs } from "./quiz/devoirsActifs.js";
  * servi par Planner. Expo ne reçoit le titre et le message que si l'installation le demande :
  * PUSH_CONTENU=complet. Le champ badge est le nombre de non lues du compte, compté à l'envoi
  * avec le même filtre que la liste : un total, pas un ajout, et pas un nom ni un motif.
+ *
+ * Exception (COU-20, avenant 1, accord du chef du 2 janv. 2027) : « Des étudiants sont perdus » part avec sa
+ * phrase, sans nom, nombre ni cours, car le prof ne peut pas ouvrir l'application pour comprendre. Cet avis
+ * est silencieux : il arrive en plein cours.
  */
 
+export const TEXTE_PERDUS = "Des étudiants sont perdus dans votre cours.";
 export const TEXTE_GENERIQUE = "Nouvelle alerte. Ouvrez l'application pour la lire.";
 
 /** Mode du contenu des push : « complet » seulement s'il est demandé ; toute autre valeur donne « generique ». */
 export const modeContenuPush = () => (process.env.PUSH_CONTENU === "complet" ? "complet" : "generique");
 
 /** Titre et texte qui partent chez Expo : ceux de la notification, ou le texte générique. */
-export const contenuPush = ({ titre, message }, mode, produit) =>
-    mode === "complet" ? { titre: String(titre).slice(0, 120), message: String(message ?? "").slice(0, 240) } : { titre: produit, message: TEXTE_GENERIQUE };
+export const contenuPush = ({ titre, message, lien }, mode, produit) =>
+    mode === "complet" ? { titre: String(titre).slice(0, 120), message: String(message ?? "").slice(0, 240) } : { titre: produit, message: lireAvisPerdus(lien) ? TEXTE_PERDUS : TEXTE_GENERIQUE };
 
 let client = null;
 const clientPush = () => {
@@ -121,6 +127,15 @@ const nombresNonLues = async (idUsers) => {
 export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
     if (!actif() || !idUsers.length) return { envoyes: 0 };
     try {
+        const silencieux = lireAvisPerdus(lien) !== null;
+        let ttl;
+        if (silencieux) {
+            // Entre la file et l'envoi, le cours a pu finir. Chargé à l'appel, comme l'identité plus bas
+            const { ids, reste_s } = await (await import("./cours/avisPerdus.js")).destinatairesActuels(lien, idUsers);
+            if (!ids.length) return { envoyes: 0 };
+            idUsers = ids;
+            ttl = reste_s;
+        }
         const jetons = await PushToken.findAll({
             where: { id_user: { [Op.in]: idUsers } },
             include: [{ model: Users, as: "user", attributes: [], where: { actif: true } }],
@@ -129,16 +144,17 @@ export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
         const mode = modeContenuPush();
         // Chargé à l'appel, comme les modèles : l'identité lit la base
         const produit = mode === "complet" ? null : await (await import("./etablissement/identite.js")).nomProduit();
-        const texte = contenuPush({ titre, message }, mode, produit);
+        const texte = contenuPush({ titre, message, lien }, mode, produit);
         const nombres = await nombresNonLues(idUsers);
         const messages = jetons.map((j) => ({
             to: j.token,
-            sound: "default",
+            sound: silencieux ? null : "default",
             title: texte.titre,
             body: texte.message,
             data: lien ? { lien } : {},
             badge: nombres.get(Number(j.id_user)) ?? 0,
-            channelId: "planning",
+            channelId: silencieux ? "cours" : "planning",
+            ...(ttl ? { ttl } : {}),
         }));
         const expo = clientPush();
         const tickets = [];

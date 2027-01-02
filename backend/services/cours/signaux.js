@@ -1,11 +1,13 @@
-// Rôle : COU-20 : « Je suis perdu ». L'étudiant signale pendant la séance ; l'enseignant de la séance lit un nombre, jamais un nom.
+// Rôle : COU-20 : « Je suis perdu ». L'étudiant signale pendant la séance ; l'enseignant de la séance lit un nombre, jamais un nom, et reçoit un avis (avisPerdus.js).
 import { createHmac } from "node:crypto";
 import { Op } from "sequelize";
 import { contexteCourant } from "../../contexte/etablissement.js";
 import { SignalSeance } from "../../models/index.js";
 import { ErreurMetier } from "../planning/enseignements.js";
+import { resumeErreur } from "../../utils/erreurJournal.js";
 import { avecAncetres, avecDescendants } from "../planning/groupes.js";
 import { etudiantsAttendus, peutFaireAppel } from "../presences/appel.js";
+import { prevenirProfs } from "./avisPerdus.js";
 import { classeAutorisee } from "./droits.js";
 import { groupesDeLaSeance, seancesEnCours } from "./seanceEnCours.js";
 
@@ -65,14 +67,25 @@ const nombreAffiche = (perdus, effectif) => {
     return nombre >= SEUIL_AFFICHE ? nombre : null;
 };
 
+const compter = async (seance, maintenant, transaction = undefined) => {
+    const [perdus, attendus] = await Promise.all([
+        SignalSeance.count({ where: vifs(seance.id_affectation, maintenant), transaction }),
+        etudiantsAttendus(seance, transaction),
+    ]);
+    return { perdus: nombreAffiche(perdus, attendus.length), effectif: attendus.length };
+};
+
 const vueProf = async (enCours, maintenant) => {
     if (!enCours) return RIEN;
-    const [perdus, attendus] = await Promise.all([
-        SignalSeance.count({ where: vifs(enCours.seance.id_affectation, maintenant) }),
-        etudiantsAttendus(enCours.seance),
-    ]);
-    return { en_cours: true, reste_s: secondes(enCours.fin, maintenant), effectif: attendus.length, seuil: SEUIL_AFFICHE, perdus: nombreAffiche(perdus, attendus.length) };
+    const { perdus, effectif } = await compter(enCours.seance, maintenant);
+    return { en_cours: true, reste_s: secondes(enCours.fin, maintenant), effectif, seuil: SEUIL_AFFICHE, perdus };
 };
+
+const assezDePerdus = async (...args) => (await compter(...args)).perdus !== null;
+/** L'avis part quand le nombre s'affiche. Un avis manqué ne fait pas échouer le signal, et l'étudiant n'en sait rien. */
+const prevenirSiBesoin = (seance, cours, maintenant) =>
+    prevenirProfs(seance, cours, assezDePerdus, maintenant)
+        .catch((erreur) => console.error("[perdus] avis au prof impossible :", resumeErreur(erreur)));
 
 const reserve = () => new ErreurMetier("Réservé aux étudiants et à l'enseignant de la séance", 403);
 
@@ -90,7 +103,7 @@ const seancePourSignaler = async (user, idCours, idGroupe, maintenant) => {
     const { cours, groupe } = await classeAutorisee(user, idCours, idGroupe);
     const enCours = await seanceDeLEtudiant(user, cours.id_cours, groupe.id_groupe, maintenant);
     if (!enCours) throw new ErreurMetier("Vous n'avez pas ce cours en ce moment", 409, "HORS_SEANCE");
-    return enCours;
+    return { ...enCours, cours };
 };
 
 /** Signaler : cinq minutes, sans dépasser la fin du cours. Un second appui repart pour cinq minutes et ne compte pas deux fois. */
@@ -99,6 +112,7 @@ export const signalerPerdu = async (user, idCours, idGroupe, maintenant = new Da
     const id = enCours.seance.id_affectation;
     const expire = new Date(Math.min(maintenant.getTime() + DUREE_SIGNAL_MS, enCours.fin.getTime()));
     await SignalSeance.upsert({ id_affectation: id, jeton: jetonDuSignal(id, user.id_user), expire_le: expire });
+    await prevenirSiBesoin(enCours.seance, enCours.cours, maintenant);
     return vueEtudiant(user, enCours, maintenant);
 };
 

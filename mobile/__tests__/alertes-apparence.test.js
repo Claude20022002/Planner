@@ -22,6 +22,7 @@ const cas = [
   ['/emploi-du-temps/etudiant', 'Retour aux horaires normaux', 'warning', 'planning', 'horaires'],
   ['/mes-examens', 'Convocation : Analyse', 'warning', 'evaluations', 'examen'],
   ['/mes-cours/31/42', 'Nouveau sondage', 'info', 'cours', 'sondage'],
+  ['/mes-classes/31/42?perdu=7', 'Des étudiants sont perdus', 'info', 'cours', 'perdus'],
   ['/jeux?partie=8', 'Quiz en cours', 'info', 'activites', 'quiz'],
   ['/quiz/code/ABC123', 'Quiz en direct', 'info', 'activites', 'quiz'],
   ['/jeux?resultats=8', 'Résultats du quiz', 'info', 'activites', 'resultats'],

@@ -17,6 +17,7 @@ const CAS = [
   ['/disponibilites', null, '/service?partie=disponibilites'],
   ['/mes-affectations', null, '/semaine'],
   ['/mes-services', null, '/service?partie=services'],
+  ['/mes-classes/31/42?perdu=7', null, '/classes/31-42'],
 ];
 
 test.each(CAS)('%s : étudiant %s, enseignant %s', (lien, etudiant, enseignant) => {
@@ -27,7 +28,7 @@ test.each(CAS)('%s : étudiant %s, enseignant %s', (lien, etudiant, enseignant) 
 });
 
 test('un lien abîmé n’ouvre rien ; les liens communs valent pour les deux rôles', () => {
-  for (const lien of ['/jeux/devoirs-fichier/abc', '/jeux/devoirs-fichier/3/copies', '/quiz/code/', '/demandes-report?demande=x', '/mes-examens/1', '/service']) {
+  for (const lien of ['/jeux/devoirs-fichier/abc', '/jeux/devoirs-fichier/3/copies', '/quiz/code/', '/demandes-report?demande=x', '/mes-examens/1', '/service', '/mes-classes/31/42?perdu=', '/mes-classes/31/42?perdu=7&x=1']) {
     for (const role of ['etudiant', 'enseignant']) expect([lien, ecranDeLien(lien, role)]).toEqual([lien, '/alertes']);
   }
   for (const role of ['etudiant', 'enseignant']) expect(ecranDeLien('/annonces/7', role)).toBe('/annonce/7');
@@ -36,7 +37,7 @@ test('un lien abîmé n’ouvre rien ; les liens communs valent pour les deux r�
 test('chaque écran ouvert existe dans l’application', () => {
   const APP = path.join(__dirname, '../src/app');
   const existe = (chemin) => {
-    const nu = chemin.split('?')[0].replace(/\/\d+$/, '/[id]');
+    const nu = chemin.split('?')[0].replace(/\/\d+-\d+$/, '/[classe]').replace(/\/\d+$/, '/[id]');
     return ['', '/(onglets)'].some((groupe) => [`${groupe}${nu}.jsx`, `${groupe}${nu}/index.jsx`].some((f) => fs.existsSync(path.join(APP, f))));
   };
   for (const ecran of CAS.flatMap(([, a, b]) => [a, b]).filter(Boolean)) expect([ecran, existe(ecran)]).toEqual([ecran, true]);

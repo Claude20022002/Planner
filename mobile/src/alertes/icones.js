@@ -9,6 +9,7 @@ import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 import Clock from 'lucide-react-native/icons/clock';
 import DoorOpen from 'lucide-react-native/icons/door-open';
 import FileText from 'lucide-react-native/icons/file-text';
+import Hand from 'lucide-react-native/icons/hand';
 import Info from 'lucide-react-native/icons/info';
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import Megaphone from 'lucide-react-native/icons/megaphone';
@@ -33,6 +34,7 @@ export const ICONES_PASTILLES = {
   calendrier: CalendarDays,
   horaires: Clock,
   sondage: ListChecks,
+  perdus: Hand,
   quiz: Zap,
   resultats: Trophy,
   devoir: PenLine,

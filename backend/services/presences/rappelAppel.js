@@ -4,6 +4,7 @@ import { AppelSeance, Cours, Creneau, Enseignement, EnseignementEnseignant, Grou
 import { minutes } from "../planning/affectationRules.js";
 import { seancesDeLEnseignant } from "../planning/seancesDeLEnseignant.js";
 import { passage } from "../taches/periodiques.js";
+import { enseignantsDe } from "./appel.js";
 import { accorder } from "../../../shared/accords.js";
 
 /**
@@ -25,13 +26,6 @@ export const lienAppel = (idAffectation) => `/appel/${idAffectation}`;
 
 const heureLocale = (maintenant) => maintenant.toLocaleTimeString("en-GB", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" });
 const jourLocal = (maintenant) => maintenant.toLocaleDateString("en-CA", { timeZone: FUSEAU });
-
-/** Enseignant de la séance et co-enseignants (ceux qui peuvent faire l'appel). */
-const enseignantsDe = (seance) => [
-    ...new Set(
-        [seance.id_user_enseignant, ...(seance.enseignement?.services ?? []).filter((s) => s.role === "co_enseignant" && s.statut_service !== "refuse").map((s) => s.id_user)].filter(Boolean)
-    ),
-];
 
 /**
  * Envoie les rappels dus à cet instant.

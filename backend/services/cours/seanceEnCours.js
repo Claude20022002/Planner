@@ -28,15 +28,16 @@ const decaler = (jour, n) => {
 };
 
 /** Séances du module en cours à cet instant : { seance, fin } ; `fin` est l'instant réel de la fin. */
-export const seancesEnCours = async (idCours, maintenant = new Date()) => {
+export const seancesEnCours = async (idCours, maintenant = new Date(), transaction = undefined) => {
     const jour = maintenant.toLocaleDateString("en-CA", { timeZone: FUSEAU });
     const heure = minutes(maintenant.toLocaleTimeString("en-GB", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" }));
     const proches = await Affectation.findAll({
         where: { id_cours: idCours, date_seance: { [Op.between]: [decaler(jour, -JOURS_AUTOUR), decaler(jour, JOURS_AUTOUR)] } },
         include: INCLUDE,
+        transaction,
     });
     const debutMinute = Math.floor(maintenant.getTime() / 60000) * 60000;
-    return (await versionsPourEnseignant(proches))
+    return (await versionsPourEnseignant(proches, { transaction }))
         .filter((s) => String(s.date_seance).slice(0, 10) === jour && STATUTS_ACTIFS.includes(s.statut) && s.creneau)
         .map((seance) => ({ seance, debut: minutes(seance.creneau.heure_debut), reste: minutes(seance.creneau.heure_fin) - heure }))
         .filter(({ debut, reste }) => debut <= heure && reste > 0)

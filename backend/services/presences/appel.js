@@ -74,6 +74,13 @@ export const peutFaireAppel = (user, seance) =>
     (user.role === "enseignant" &&
         (seance.id_user_enseignant === user.id_user || (seance.enseignement?.services ?? []).some((s) => s.id_user === user.id_user && s.role === "co_enseignant" && s.statut_service !== "refuse")));
 
+/** Enseignant de la séance et co-enseignants (ceux qui peuvent faire l'appel). */
+export const enseignantsDe = (seance) => [
+    ...new Set(
+        [seance.id_user_enseignant, ...(seance.enseignement?.services ?? []).filter((s) => s.role === "co_enseignant" && s.statut_service !== "refuse").map((s) => s.id_user)].filter(Boolean)
+    ),
+];
+
 export const seanceDeLEnseignant = async (user, id, transaction) => {
     const travail = await seanceOuErreur(id, transaction);
     const [seance] = user.role === "enseignant" ? await versionsPourEnseignant([travail], { transaction }) : [travail];

@@ -58,6 +58,17 @@ test.each(['0', '1'])('push à %s : une alerte du téléphone se montre et sonne
   expect(await handleNotification()).toMatchObject({ shouldShowBanner: true, shouldPlaySound: true });
 });
 
+test('pendant le cours, « Des étudiants sont perdus » se montre sans sonner (COU-20)', async () => {
+  const push = chargerPush('1');
+  const { handleNotification } = Notifications.setNotificationHandler.mock.calls[0][0];
+  const recue = (lien) => ({ request: { content: { data: { lien } } } });
+  expect(await handleNotification(recue('/mes-classes/31/42?perdu=7'))).toMatchObject({ shouldShowBanner: true, shouldPlaySound: false });
+  expect(await handleNotification(recue('/annonces/7'))).toMatchObject({ shouldPlaySound: true });
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await push.inscrireAuxNotifications();
+  expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith('cours', expect.objectContaining({ sound: null, enableVibrate: false }));
+});
+
 test.each([
   ['Android production', build.production.env],
   ['iPhone development', build.development.ios.env],

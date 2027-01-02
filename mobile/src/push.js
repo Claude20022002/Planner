@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import { Notifications, pushDisponible } from './notifications';
 import Constants from 'expo-constants';
+import { lireAvisPerdus } from '../../shared/cours/avisPerdus.js';
 import { planner } from './api/client';
 import { effacerPushToken, enregistrerPushToken, lirePushToken } from './auth/stockage';
 
@@ -17,7 +18,8 @@ export const pushActive = process.env.EXPO_PUBLIC_NOTIFICATIONS_PUSH !== '0';
 // shouldSetBadge reste faux : au premier plan, l'application pose elle-même le total (pastilles).
 // Posé même quand le push est coupé : la fin du minuteur (MOB-30) est une alerte locale, muette sans lui.
 Notifications?.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  // « Des étudiants sont perdus » arrive en plein cours : elle se montre sans sonner
+  handleNotification: async (notification) => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: !lireAvisPerdus(notification?.request?.content?.data?.lien), shouldSetBadge: false }),
 });
 
 /**
@@ -41,6 +43,12 @@ export const inscrireAuxNotifications = async () => {
     await Notifications.setNotificationChannelAsync('planning', {
       name: 'Emploi du temps',
       importance: Notifications.AndroidImportance.HIGH,
+    });
+    await Notifications.setNotificationChannelAsync('cours', {
+      name: 'Pendant le cours',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: null,
+      enableVibrate: false,
     });
   }
   let { status } = await Notifications.getPermissionsAsync();

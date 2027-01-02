@@ -80,7 +80,7 @@ Liste relue le 16 novembre 2026. Les envois du serveur ont été revérifiés le
 | Pour l'éteindre | `PUSH_DISABLED=true` sur le serveur ; ou, pour une personne, refuser les notifications sur son téléphone |
 | Code | `backend/services/push.js`, `backend/models/definitions.js` (chaque notification créée part aussi en push) |
 
-Avec le réglage par défaut `PUSH_CONTENU=generique`, la personne lit le détail en ouvrant l’application.
+Avec le réglage par défaut `PUSH_CONTENU=generique`, la personne lit le détail en ouvrant l’application. Une exception (COU-20) : l'avis au prof pendant sa séance part avec « Des étudiants sont perdus dans votre cours. », sans nom, nombre ni nom de cours.
 
 ### Courriels
 
