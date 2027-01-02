@@ -33,7 +33,7 @@ export const regrouperParCours = (classes) => {
       parCours.set(c.id_cours, { id_cours: c.id_cours, code_cours: c.code_cours, nom_cours: c.nom_cours, classes: [], enseignants: [], prochaine_seance: null });
     }
     const cours = parCours.get(c.id_cours);
-    if (!cours.classes.some((k) => k.id_groupe === c.id_groupe)) cours.classes.push({ id_groupe: c.id_groupe, nom_groupe: c.nom_groupe, questions_actives: c.questions_actives === true });
+    if (!cours.classes.some((k) => k.id_groupe === c.id_groupe)) cours.classes.push({ id_groupe: c.id_groupe, nom_groupe: c.nom_groupe, ...(c.mes_classes && { mes_classes: c.mes_classes }), questions_actives: c.questions_actives === true });
     cours.enseignants = fusionnerEnseignants([...cours.enseignants, ...(c.enseignants ?? [])]);
     cours.prochaine_seance = plusProcheSeance(cours.prochaine_seance, c.prochaine_seance ?? null);
   }

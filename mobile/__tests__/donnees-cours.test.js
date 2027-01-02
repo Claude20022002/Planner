@@ -7,7 +7,7 @@ import {
   regrouperParCours,
   reperesDeVisite,
 } from '../src/cours/donneesCours';
-import { estNouveau } from '../../shared/cours/flux.js';
+import { estNouveau, listerPublications, nomsDeMesClasses, rangerParTheme } from '../../shared/cours/flux.js';
 import { en, fr, textesCours } from '../src/cours/textes';
 
 const MAINTENANT = new Date('2026-12-09T10:00:00Z');
@@ -74,4 +74,30 @@ test('textes : mêmes clés en français et en anglais, chaque texte rempli', ()
   expect(textesCours('en-GB')).toBe(en.cours);
   expect(textesCours('fr')).toBe(fr.cours);
   expect(textesCours(undefined)).toBe(fr.cours);
+});
+
+describe('l\'étudiant ne lit que sa classe (COU-16, avenant 1)', () => {
+  const ligne = (id_groupe, nom_groupe, mes_classes) => ({ id_cours: 1, code_cours: 'MOD-A', nom_cours: 'Module A', id_groupe, nom_groupe, ...(mes_classes && { mes_classes }) });
+  const depot = (classe, id) => ({ classe, sections: [{ id_section: id, titre: `Section ${id}`, supports: [{ id_support: id, type: 'lien', titre: `Lien ${id}`, createdAt: '2026-12-20T10:00:00Z' }] }] });
+  const noms = (lignes) => nomsDeMesClasses(regrouperParCours(lignes)[0].classes);
+
+  test('classe et promotion : un seul nom ; promotion seule : sa classe ; deux classes : les deux', () => {
+    expect(noms([ligne(1, 'Promotion', ['Classe B']), ligne(2, 'Classe B', ['Classe B'])])).toEqual(['Classe B']);
+    expect(noms([ligne(1, 'Promotion', ['Classe B'])])).toEqual(['Classe B']);
+    expect(noms([ligne(2, 'Classe B', ['Classe B']), ligne(3, 'Classe C', ['Classe C'])])).toEqual(['Classe B', 'Classe C']);
+  });
+
+  test('sans le champ du serveur, les noms des groupes restent', () => {
+    expect(noms([ligne(1, 'Promotion'), ligne(2, 'Classe B')])).toEqual(['Promotion', 'Classe B']);
+    expect(nomsDeMesClasses(null)).toEqual([]);
+  });
+
+  test('les supports de la promotion restent lus, sans son nom ; deux vraies classes se nomment encore', () => {
+    const [cours] = regrouperParCours([ligne(1, 'Promotion', ['Classe B']), ligne(2, 'Classe B', ['Classe B'])]);
+    const espaces = cours.classes.map((c, i) => depot(c, i + 1));
+    expect(listerPublications({ espaces }).map((p) => [p.titre, p.groupe])).toEqual([['Lien 1', null], ['Lien 2', null]]);
+    expect(rangerParTheme({ espaces }).themes.map((t) => t.groupe)).toEqual([null, null]);
+    const deux = regrouperParCours([ligne(2, 'Classe B', ['Classe B']), ligne(3, 'Classe C', ['Classe C'])])[0].classes.map((c, i) => depot(c, i + 1));
+    expect(listerPublications({ espaces: deux }).map((p) => p.groupe)).toEqual(['Classe B', 'Classe C']);
+  });
 });

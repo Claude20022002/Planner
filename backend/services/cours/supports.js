@@ -7,7 +7,7 @@ import { Op } from "sequelize";
 import { Affectation, Cours, EnvoiEdt, SectionCours, SupportCours, Users } from "../../models/index.js";
 import { journaliser } from "../journalSecurite.js";
 import { ErreurMetier } from "../planning/enseignements.js";
-import { chargerClasse, classeAutorisee, groupesVisiblesPar, modereClasse } from "./droits.js";
+import { chargerClasse, classeAutorisee, modereClasse } from "./droits.js";
 import { ordreSuivant, sectionGeree, sectionGenerale, sectionsPubliees } from "./sections.js";
 import { changementsOuverture, estOuvert } from "./ouverture.js";
 import { enregistrerOuverture } from "./lecturesSupports.js";
@@ -20,7 +20,7 @@ import { formulaireDepot } from "./depotSupport.js";
 import { visibiliteLien } from "./visibiliteSupport.js";
 import { texteBrut } from "./texteBrut.js";
 import { exigerBibliotheque } from "../etablissement/fonctionnalites.js";
-import { anneeCourante } from "../annees/annees.js";
+import { anneeCourante, classesDeLAnnee } from "../annees/annees.js";
 import { lignesPubliees } from "../calendrier/versionPubliee.js";
 import { FUSEAU_ECOLE } from "../../config/fuseau.js";
 import { servicesDesCours } from "../enseignants/servicesDuCours.js";
@@ -250,11 +250,12 @@ const espacesPublies = async (groupes, idCours) => {
 export const donneesCoursEtudiant = async (user, { idCours, questions = false, espaces = true } = {}) => {
     if (user?.role !== "etudiant") throw new ErreurMetier("Réservé aux étudiants", 403, "ETUDIANTS_SEULEMENT");
     const annee = await anneeCourante();
-    const groupes = await groupesVisiblesPar(user, { annee: annee?.id_annee });
+    const nomsClasses = await classesDeLAnnee(user.id_user, { annee: annee?.id_annee });
+    const groupes = [...nomsClasses.keys()];
     const [seances, sections, classesAvecQuestions] = await Promise.all([
         seancesPubliees(groupes, annee, idCours), espaces ? espacesPublies(groupes, idCours) : [], questions ? classesQuestions(user) : [],
     ]);
-    return { annee, groupes, seances, sections, classesAvecQuestions: classesAvecQuestions.filter((s) => !idCours || s.id_cours === idCours) };
+    return { annee, groupes, nomsClasses, seances, sections, classesAvecQuestions: classesAvecQuestions.filter((s) => !idCours || s.id_cours === idCours) };
 };
 
 export const nomsEnseignants = (ids, options = {}) => Users.findAll({
@@ -265,7 +266,7 @@ export const nomsEnseignants = (ids, options = {}) => Users.findAll({
 
 /** « Mes cours » : séances publiées, supports, questions et devoirs avec fichier. */
 export const mesCours = async (user, maintenant = new Date()) => {
-    const { annee, groupes, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { questions: true });
+    const { annee, groupes, nomsClasses, seances, sections, classesAvecQuestions } = await donneesCoursEtudiant(user, { questions: true });
     const devoirs = await classesAvecDevoirs(user, groupes);
     const classes = new Map();
     for (const s of [...seances, ...sections, ...classesAvecQuestions, ...devoirs]) {
@@ -297,7 +298,7 @@ export const mesCours = async (user, maintenant = new Date()) => {
             .sort((a, b) => dateHeure(a).localeCompare(dateHeure(b)) || a.id - b.id)[0];
         return {
             id_cours: cours.id_cours, code_cours: cours.code_cours, nom_cours: cours.nom_cours,
-            id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe,
+            id_groupe: groupe.id_groupe, nom_groupe: groupe.nom_groupe, mes_classes: nomsClasses.get(groupe.id_groupe) ?? [],
             ...(classe.questions_actives === true && { questions_actives: true }),
             enseignants: noms.filter((n) => classe.ids.has(n.id_user)).map(vueEnseignant),
             prochaine_seance: prochaine ? { id_affectation: prochaine.id, date: prochaine.date, heure_debut: prochaine.debut, heure_fin: prochaine.fin, salle: prochaine.salle ?? null } : null,

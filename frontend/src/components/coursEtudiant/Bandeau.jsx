@@ -1,7 +1,7 @@
 /** Bandeau d'un cours (COU-16) : son nom et son groupe sur le bleu nuit de la charte, avec un motif dans sa couleur ; aucune image téléchargée. */
 import { Box, Typography } from '@mui/material';
 import { couleurs as charte } from '../../../../shared/charte/index.js';
-import { couleurCours } from '../../../../shared/cours/flux.js';
+import { couleurCours, nomsDeMesClasses } from '../../../../shared/cours/flux.js';
 
 /** Deux ronds et une bande, du côté de la fin ; caché au lecteur d'écran */
 function Motif({ couleur }) {
@@ -15,7 +15,7 @@ function Motif({ couleur }) {
 }
 
 export default function Bandeau({ cours }) {
-  const groupes = cours.classes.map((c) => c.nom_groupe).filter(Boolean).join(', ');
+  const groupes = nomsDeMesClasses(cours.classes).join(', ');
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '20px', minBlockSize: 116, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 0.5, paddingInline: 2.5, paddingBlock: 2, bgcolor: charte['bleu-nuit'] }}>
       <Motif couleur={couleurCours(cours)} />

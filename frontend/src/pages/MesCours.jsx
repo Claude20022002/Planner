@@ -14,13 +14,13 @@ import Pastille from '../components/coursEtudiant/Pastille';
 import { adresseCours, classerParSeance, nomDe, prochaineEcheance } from '../components/coursEtudiant/donneesCours';
 import { direAFaire, direSeance, jour } from '../components/coursEtudiant/phrases';
 import { useListeCours } from '../hooks/useCoursEtudiant';
-import { classerAFaire } from '../../../shared/cours/flux.js';
+import { classerAFaire, nomsDeMesClasses } from '../../../shared/cours/flux.js';
 import { aujourdhui } from '../../../shared/dates.js';
 
 /** Le prof et le groupe, la prochaine séance, puis une nouveauté au plus : l'échéance passe avant les supports. */
 function LigneDuCours({ cours, seance, echeance, nouveaux }) {
   const { t, i18n } = useTranslation();
-  const qui = [...cours.enseignants.map(nomDe), ...cours.classes.map((c) => c.nom_groupe)].filter(Boolean).join(', ');
+  const qui = [...cours.enseignants.map(nomDe), ...nomsDeMesClasses(cours.classes)].filter(Boolean).join(', ');
   const nouveaute = echeance
     ? t('coursEtudiant.devoir.avant', { date: jour(echeance, i18n.language) })
     : nouveaux > 0 && t('coursEtudiant.nouveauxSupports', { count: nouveaux });
