@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "titre": "",
+    "description": ""
+  },
+  "entete": {
+    "surtitre": "",
+    "titre": "",
+    "relief": "",
+    "accroche": ""
+  },
+  "ecrire": {
+    "surtitre": "",
+    "titre": ""
+  },
+  "canal": {
+    "titre": "",
+    "texte": ""
+  },
+  "parcours": {
+    "titre": "",
+    "liste": [
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      }
+    ],
+    "signalement": "",
+    "avant": "",
+    "solutions": "",
+    "faq": ""
+  },
+  "formulaire": {
+    "nom": "",
+    "email": "",
+    "motif": "",
+    "motifChoisir": "",
+    "motifs": [
+      {
+        "valeur": "",
+        "texte": "",
+        "objet": ""
+      },
+      {
+        "valeur": "",
+        "texte": "",
+        "objet": ""
+      },
+      {
+        "valeur": "",
+        "texte": "",
+        "objet": ""
+      },
+      {
+        "valeur": "",
+        "texte": "",
+        "objet": ""
+      },
+      {
+        "valeur": "",
+        "texte": "",
+        "objet": ""
+      }
+    ],
+    "message": "",
+    "messageAide": "",
+    "compteur": "",
+    "consentement": "",
+    "confidentialite": "",
+    "envoyer": "",
+    "note": "",
+    "corps": "",
+    "erreurs": {
+      "nom": "",
+      "emailVide": "",
+      "emailFaux": "",
+      "motif": "",
+      "message": "",
+      "consentement": ""
+    },
+    "faille": {
+      "titre": "",
+      "texte": "",
+      "lien": ""
+    }
+  },
+  "etapes": {
+    "surtitre": "",
+    "titre": "",
+    "cartes": [
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      },
+      {
+        "titre": "",
+        "texte": ""
+      }
+    ]
+  },
+  "video": {
+    "titre": "",
+    "texte": "",
+    "bouton": ""
+  }
+}

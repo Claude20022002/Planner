@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "titre": "Contact · Planner",
+    "description": "Write to us to see Planner, ask about your school or suggest a partnership."
+  },
+  "entete": {
+    "surtitre": "Contact",
+    "titre": "Let's talk about your school.",
+    "relief": "your school",
+    "accroche": "We read every message and reply through the channel you used."
+  },
+  "ecrire": {
+    "surtitre": "Write to us",
+    "titre": "Your message, in a few lines."
+  },
+  "canal": {
+    "titre": "By email",
+    "texte": "For any request, write directly to this address."
+  },
+  "parcours": {
+    "titre": "How we can help",
+    "liste": [
+      {
+        "titre": "See a demo",
+        "texte": "Planner on a fictional school, with your school's own rules."
+      },
+      {
+        "titre": "A question about your school",
+        "texte": "Tell us your type of school and what you already have; we tell you what Planner does today."
+      },
+      {
+        "titre": "A partnership",
+        "texte": "Do you support schools or train teachers? Let's talk about what we could do together."
+      },
+      {
+        "titre": "Report a vulnerability",
+        "texte": "Write to us without publishing it, through {signalement}."
+      }
+    ],
+    "signalement": "GitHub's private reporting",
+    "avant": "Before writing, you can browse the {solutions} or the {faq}.",
+    "solutions": "solutions by type of school",
+    "faq": "frequently asked questions"
+  },
+  "formulaire": {
+    "nom": "Your name",
+    "email": "Your email address",
+    "motif": "Subject of your message",
+    "motifChoisir": "Choose a subject",
+    "motifs": [
+      {
+        "valeur": "demonstration",
+        "texte": "See a demo",
+        "objet": "Planner demo"
+      },
+      {
+        "valeur": "ecole",
+        "texte": "A question about my school",
+        "objet": "Question about my school"
+      },
+      {
+        "valeur": "partenariat",
+        "texte": "A partnership",
+        "objet": "Partnership"
+      },
+      {
+        "valeur": "faille",
+        "texte": "Report a security vulnerability",
+        "objet": ""
+      },
+      {
+        "valeur": "autre",
+        "texte": "Other",
+        "objet": "Other request"
+      }
+    ],
+    "message": "Your message",
+    "messageAide": "Your type of school, what you already have, what you are looking for.",
+    "compteur": "{n} / 2,000 characters",
+    "consentement": "I agree that this information is used only to answer my request ({confidentialite}).",
+    "confidentialite": "privacy",
+    "envoyer": "Prepare my email",
+    "note": "Your email app opens with your message already written. It is sent when you send it: this site keeps nothing.",
+    "corps": "Name: {nom}\nEmail: {email}\n\n{message}",
+    "erreurs": {
+      "nom": "Enter your name, so we know who to reply to.",
+      "emailVide": "Enter your email address: this is where we will reply.",
+      "emailFaux": "This email address is incomplete: check the at sign and the end of the address, such as “.com”.",
+      "motif": "Choose a subject from the list; if none fits, choose “Other”.",
+      "message": "Write your message: a few lines are enough.",
+      "consentement": "Tick the box so we can use this information to reply to you."
+    },
+    "faille": {
+      "titre": "Vulnerabilities are reported privately",
+      "texte": "So that only the team reads it, use GitHub's private reporting. We acknowledge within 7 days.",
+      "lien": "Report the vulnerability privately"
+    }
+  },
+  "etapes": {
+    "surtitre": "What's next",
+    "titre": "What happens after your message.",
+    "cartes": [
+      {
+        "titre": "We read and reply",
+        "texte": "We read your message and reply to you."
+      },
+      {
+        "titre": "A short conversation",
+        "texte": "To understand your school: its type, its rules, what it already has."
+      },
+      {
+        "titre": "A demo",
+        "texte": "Planner on a fictional school, with your rules."
+      },
+      {
+        "titre": "You decide",
+        "texte": "You choose what comes next, with no commitment."
+      }
+    ]
+  },
+  "video": {
+    "titre": "See Planner before writing",
+    "texte": "The video on the home page shows Planner in a minute and a half.",
+    "bouton": "Watch the video"
+  }
+}

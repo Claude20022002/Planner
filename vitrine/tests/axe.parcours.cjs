@@ -17,7 +17,7 @@ const types = {
 };
 const MODULES = ['planification', 'presences', 'espace-de-cours', 'quiz-et-jeux', 'annonces-et-messages'];
 const AUTRES = ['', 'applications/', 'socle/', 'faq/', 'solutions/', 'comparer/', 'securite/', 'bientot/', 'fonctionnalites/', 'direction/',
-  'scolarite/', 'enseignants/', 'etudiants/', 'bibliotheque-des-jeux/'];
+  'scolarite/', 'enseignants/', 'etudiants/', 'bibliotheque-des-jeux/', 'contact/'];
 const PAGES = ['fr', 'en'].flatMap((l) => [...AUTRES, ...MODULES.map((m) => `applications/${m}/`)].map((p) => `/${l}/${p}`));
 
 async function servir(route) {

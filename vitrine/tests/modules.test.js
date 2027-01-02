@@ -100,7 +100,7 @@ test('le helper garde une place réservée au cadre et au rayon de la série B',
   }
 });
 
-test('l\'adresse de l\'application est vide tant qu\'elle n\'est pas décidée, et le contact mène à l\'accueil', () => {
+test('l\'adresse de l\'application est vide tant qu\'elle n\'est pas décidée, et le contact mène à la page Contact (VIT-16)', () => {
   assert.equal(ADRESSE_APPLICATION, '');
-  assert.equal(cheminContact('fr'), '/fr/#contact');
+  assert.equal(cheminContact('fr'), '/fr/contact/');
 });

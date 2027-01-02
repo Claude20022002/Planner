@@ -1,0 +1,169 @@
+---
+// Formulaire de contact (VIT-02, lot 1) : nom, e-mail, sujet, message, consentement. Le site ne poste rien (CSP
+// « form-action 'none' ») : le script arrête l'envoi et ouvre la messagerie du visiteur avec un e-mail déjà rempli
+// (courriel.js). Le sujet « faille » ne prépare aucun e-mail : il montre le signalement privé de GitHub (SECURITY.md).
+// Les erreurs sont écrites sous chaque champ, dans la langue de la page (verification.js ; RI-20, RI-30, RI-31).
+import { ShieldAlert, CircleAlert } from 'lucide-react';
+import { LONGUEUR_MAX } from './courriel.js';
+
+interface Props {
+  t: (cle: string) => any;
+  email: string;
+  confidentialite: string;
+  signalement: string;
+}
+
+const { t, email, confidentialite, signalement } = Astro.props;
+const motifs = t('formulaire.motifs') as { valeur: string; texte: string; objet: string }[];
+const [avantLien, apresLien] = t('formulaire.consentement').split('{confidentialite}');
+const reglages = {
+  email,
+  objets: Object.fromEntries(motifs.filter((m) => m.objet).map((m) => [m.valeur, m.objet])),
+  corps: t('formulaire.corps'),
+  compteur: t('formulaire.compteur'),
+  erreurs: t('formulaire.erreurs'),
+};
+---
+<form class="formulaire" id="formulaire-contact" data-reglages={JSON.stringify(reglages)}>
+  <div class="champ">
+    <label for="contact-nom">{t('formulaire.nom')}</label>
+    <input id="contact-nom" name="nom" type="text" autocomplete="name" required maxlength="120" aria-describedby="contact-nom-erreur" />
+    <p class="erreur" id="contact-nom-erreur" hidden><CircleAlert aria-hidden="true" size={18} strokeWidth={2} /><span></span></p>
+  </div>
+  <div class="champ">
+    <label for="contact-email">{t('formulaire.email')}</label>
+    <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="contact-email-erreur" />
+    <p class="erreur" id="contact-email-erreur" hidden><CircleAlert aria-hidden="true" size={18} strokeWidth={2} /><span></span></p>
+  </div>
+  <div class="champ">
+    <label for="contact-motif">{t('formulaire.motif')}</label>
+    <select id="contact-motif" name="motif" required aria-describedby="contact-motif-erreur">
+      <option value="">{t('formulaire.motifChoisir')}</option>
+      {motifs.map((m) => <option value={m.valeur}>{m.texte}</option>)}
+    </select>
+    <p class="erreur" id="contact-motif-erreur" hidden><CircleAlert aria-hidden="true" size={18} strokeWidth={2} /><span></span></p>
+  </div>
+  <div class="faille" id="contact-faille" role="status" hidden>
+    <ShieldAlert aria-hidden="true" size={26} strokeWidth={1.5} />
+    <div>
+      <p class="faille-titre">{t('formulaire.faille.titre')}</p>
+      <p>{t('formulaire.faille.texte')}</p>
+      <a href={signalement}>{t('formulaire.faille.lien')}</a>
+    </div>
+  </div>
+  <div class="champ" id="contact-bloc-message">
+    <label for="contact-message">{t('formulaire.message')}</label>
+    <textarea id="contact-message" name="message" rows="6" required maxlength={LONGUEUR_MAX} aria-describedby="contact-message-erreur contact-aide contact-compteur"></textarea>
+    <p class="erreur" id="contact-message-erreur" hidden><CircleAlert aria-hidden="true" size={18} strokeWidth={2} /><span></span></p>
+    <div class="aide">
+      <span id="contact-aide">{t('formulaire.messageAide')}</span>
+      <span id="contact-compteur">{t('formulaire.compteur').replace('{n}', '0')}</span>
+    </div>
+  </div>
+  <div class="champ">
+    <label class="case">
+      <input id="contact-consentement" name="consentement" type="checkbox" required aria-describedby="contact-consentement-erreur" />
+      <span>{avantLien}<a href={confidentialite}>{t('formulaire.confidentialite')}</a>{apresLien}</span>
+    </label>
+    <p class="erreur" id="contact-consentement-erreur" hidden><CircleAlert aria-hidden="true" size={18} strokeWidth={2} /><span></span></p>
+  </div>
+  <button type="submit" id="contact-envoyer">{t('formulaire.envoyer')}</button>
+  <p class="note">{t('formulaire.note')}</p>
+</form>
+
+<script>
+  import { composerMailto, MOTIF_FAILLE } from './courriel.js';
+  import { cleErreur, CHAMPS } from './verification.js';
+
+  const formulaire = document.getElementById('formulaire-contact') as HTMLFormElement | null;
+  if (formulaire) {
+    // Les messages du site remplacent les bulles du navigateur ; sans script, le navigateur garde son contrôle.
+    formulaire.noValidate = true;
+    const reglages = JSON.parse(formulaire.dataset.reglages || '{}');
+    const champs = CHAMPS.map((nom) => formulaire.elements.namedItem(nom) as HTMLInputElement);
+    const motif = formulaire.elements.namedItem('motif') as HTMLSelectElement;
+    const message = formulaire.elements.namedItem('message') as HTMLTextAreaElement;
+    const faille = document.getElementById('contact-faille')!;
+    const blocMessage = document.getElementById('contact-bloc-message')!;
+    const envoyer = document.getElementById('contact-envoyer') as HTMLButtonElement;
+    const compteur = document.getElementById('contact-compteur')!;
+    const touches = new Set<string>();
+    let essaye = false;
+
+    /** Montre l'erreur du champ (montrer) ou seulement l'efface s'il est devenu bon ; rend true si le champ est bon */
+    const verifier = (champ: HTMLInputElement, montrer: boolean) => {
+      const sansObjet = champ === message && motif.value === MOTIF_FAILLE;
+      const cle = sansObjet ? null : cleErreur(champ.name, { valeur: champ.value, coche: champ.checked, formatFaux: champ.validity.typeMismatch });
+      if (montrer || !cle) {
+        const bloc = document.getElementById(`contact-${champ.name}-erreur`)!;
+        bloc.querySelector('span')!.textContent = cle ? reglages.erreurs[cle] : '';
+        bloc.hidden = !cle;
+        if (cle) champ.setAttribute('aria-invalid', 'true'); else champ.removeAttribute('aria-invalid');
+      }
+      return !cle;
+    };
+    const champDe = (cible: EventTarget | null) => champs.find((c) => c === cible);
+
+    // RI-30 : l'erreur apparaît à la sortie d'un champ déjà rempli (jamais sur un champ juste ouvert), s'efface dès la correction
+    formulaire.addEventListener('input', (e) => { const c = champDe(e.target); if (c) { touches.add(c.name); verifier(c, false); } });
+    formulaire.addEventListener('change', (e) => { const c = champDe(e.target); if (c) { touches.add(c.name); verifier(c, false); } });
+    formulaire.addEventListener('focusout', (e) => { const c = champDe(e.target); if (c && (essaye || touches.has(c.name))) verifier(c, true); });
+
+    motif.addEventListener('change', () => {
+      const estFaille = motif.value === MOTIF_FAILLE;
+      faille.hidden = !estFaille;
+      blocMessage.hidden = estFaille;
+      message.required = !estFaille;
+      envoyer.disabled = estFaille;
+      verifier(message, false);
+    });
+    message.addEventListener('input', () => {
+      compteur.textContent = reglages.compteur.replace('{n}', String(message.value.length));
+    });
+    formulaire.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      essaye = true;
+      const enErreur = champs.filter((c) => !verifier(c, true));
+      if (enErreur.length) { enErreur[0].focus(); return; }
+      const donnees = new FormData(formulaire);
+      const adresse = composerMailto(reglages, {
+        motif: motif.value, nom: donnees.get('nom'), email: donnees.get('email'), message: donnees.get('message'),
+      });
+      if (adresse) window.location.href = adresse;
+    });
+  }
+</script>
+
+<style>
+  .formulaire { display: grid; gap: var(--espace-3); padding: var(--espace-4); border-radius: var(--rayon-grand); background: var(--blanc); box-shadow: var(--ombre-carte); text-align: start; }
+  .champ { display: grid; gap: 0.4rem; }
+  .champ[hidden], .faille[hidden], .erreur[hidden] { display: none; }
+  label { font-weight: 600; color: var(--encre); }
+  input[type='text'], input[type='email'], select, textarea {
+    inline-size: 100%; box-sizing: border-box; padding: 0.75rem 0.9rem; border: 1px solid var(--gris-trait); border-radius: var(--rayon-petit);
+    background: var(--blanc); color: var(--encre); font: inherit; transition: border-color var(--duree) var(--courbe);
+  }
+  textarea { resize: vertical; min-block-size: 9rem; }
+  /* Le focus garde le contour de la charte (base.css, RI-16) ; le bord passe en plus au bleu */
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--bleu); }
+  /* Champ en erreur : bord foncé et épaissi, toujours avec le texte et l'icône dessous (RI-20) */
+  .formulaire :is(input[type='text'], input[type='email'], select, textarea)[aria-invalid='true'] { border-color: var(--encre); box-shadow: inset 0 0 0 1px var(--encre); }
+  .erreur { display: flex; align-items: start; gap: 0.4rem; margin: 0; font-size: var(--texte-petit); font-weight: 600; color: var(--encre); }
+  .erreur :global(svg) { flex: none; margin-block-start: 0.1rem; color: var(--bleu-nuit); }
+  .aide { display: flex; justify-content: space-between; gap: var(--espace-2); font-size: var(--texte-petit); color: var(--gris-texte); }
+  #contact-compteur { white-space: nowrap; }
+  .case { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.75rem; font-weight: 400; color: var(--gris-texte); font-size: 0.95rem; }
+  .case input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0.15rem 0 0; accent-color: var(--bleu); }
+  a { color: var(--bleu); text-decoration: underline; text-underline-offset: 0.15em; }
+  button {
+    justify-self: start; min-block-size: 2.75rem; padding: 0.625rem 1.5rem; border: 0; border-radius: var(--rayon-pilule);
+    background: var(--bleu); color: var(--blanc); font: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--duree) var(--courbe);
+  }
+  button:hover { background: var(--bleu-profond); }
+  button:disabled { background: var(--gris-trait); color: var(--gris-texte); cursor: not-allowed; }
+  .note { font-size: var(--texte-petit); color: var(--gris-texte); }
+  .faille { display: grid; grid-template-columns: auto 1fr; gap: var(--espace-2); padding: var(--espace-3); border-radius: var(--rayon); background: var(--gris-fond); color: var(--bleu-nuit); }
+  .faille p { margin: 0 0 0.4rem; }
+  .faille-titre { font-weight: 650; }
+  @media (max-width: 40rem) { .formulaire { padding: var(--espace-3); } button { justify-self: stretch; } }
+</style>
