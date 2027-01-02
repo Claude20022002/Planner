@@ -83,6 +83,7 @@ export const SOI_1 = [
         routes: [
             "GET /api/studio-planification/semaine",
             "GET /api/studio-planification/indicateurs",
+            "GET /api/studio-planification/problemes",
         ],
     },
     {
