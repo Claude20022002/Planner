@@ -1,7 +1,7 @@
-// Rôle : routes de l'assistant de planification (IAG-02, étape 2) : valider le corps, appeler le tour, rendre les refus.
+// Rôle : routes de l'assistant de planification (IAG-02, étapes 2 et 4) : valider le corps, appeler le tour, rendre les refus.
 import { MAX_SEANCES } from "../services/assistantPlanification/contexteSeances.js";
 import { lireSemaine } from "../services/assistantPlanification/periode.js";
-import { assistantActif, apercu, message } from "../services/assistantPlanification/tour.js";
+import { assistantActif, apercu, etat, message } from "../services/assistantPlanification/tour.js";
 
 const invalide = (res, champ, error) => res.status(400).json({ message: "Paramètres invalides", error, code: "DEMANDE_INVALIDE", champ });
 const identifiant = (v) => Number.isInteger(v) && v > 0 && v <= 2147483647;
@@ -36,6 +36,9 @@ const traiter = (calcul) => async (req, res) => {
         throw erreur;
     }
 };
+
+/** GET /api/assistant-planification/etat : allumé, configuré, messages restants ; répond même assistant éteint. */
+export const etatAssistant = async (req, res) => res.json(await etat(req.user));
 
 /** POST /api/assistant-planification/apercu : le texte exact qui partirait, et son empreinte. */
 export const apercuAssistant = traiter(async (req, res) => {
