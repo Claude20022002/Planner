@@ -8,7 +8,7 @@ import useFaviconPlanner from '../common/useFaviconPlanner';
 import MarquePlanner from '../common/MarquePlanner';
 import useTitreOnglet from '../../hooks/useTitreOnglet';
 
-export default function EcranPublic({ children }) {
+export default function EcranPublic({ children, panneau }) {
   const { t, i18n } = useTranslation();
   const { mode, toggleTheme } = useTheme();
   const lignes = t('login.boardLines', { returnObjects: true });
@@ -30,14 +30,14 @@ export default function EcranPublic({ children }) {
         </Box>
       </Box>
       <Box component="main" sx={{ flexGrow: 1, width: '100%', maxWidth: 1120, mx: 'auto', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 0, md: 8 }, alignItems: 'center', px: { xs: 2, sm: 4 }, py: { xs: 5, md: 8 } }}>
-        <Box sx={{ display: { xs: 'none', md: 'block' }, alignSelf: 'stretch', borderInlineEnd: '1px solid', borderColor: 'divider', pe: 6, py: 5 }}>
+        {panneau ?? <Box sx={{ display: { xs: 'none', md: 'block' }, alignSelf: 'stretch', borderInlineEnd: '1px solid', borderColor: 'divider', pe: 6, py: 5 }}>
           <Typography component="h2" variant="h1" sx={{ maxWidth: '18ch', mb: 5 }}>{t('login.boardTitle')}</Typography>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
             {Array.isArray(lignes) && lignes.map((ligne) => <Box component="li" key={ligne} sx={{ py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
               <Typography color="text.secondary">{ligne}</Typography>
             </Box>)}
           </Box>
-        </Box>
+        </Box>}
         <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto', minWidth: 0 }}>{children}</Box>
       </Box>
     </Box>
