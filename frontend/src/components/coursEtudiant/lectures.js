@@ -31,7 +31,7 @@ export const lireListe = async (api) => {
 /** Les espaces des classes du cours : `{ espaces, partiel }`. Une classe fermée est sautée ; aucune lisible : l'erreur. */
 const lireEspaces = async (api, cours) => {
   const lus = await Promise.allSettled(cours.classes.map((c) => api.espace(cours.id_cours, c.id_groupe)));
-  const espaces = lus.filter((r) => r.status === 'fulfilled' && r.value).map(({ value }) => ({ classe: value.classe, sections: value.sections ?? [] }));
+  const espaces = lus.flatMap(({ status, value }, i) => (status === 'fulfilled' && value ? [{ classe: { ...value.classe, mes_classes: cours.classes[i].mes_classes }, sections: value.sections ?? [] }] : []));
   const refus = lus.filter((r) => r.status === 'rejected').map((r) => r.reason);
   if (!espaces.length && refus.length) throw refus.find((e) => !estFermee(e)) ?? refus[0];
   return { espaces, partiel: refus.some((e) => !estFermee(e)) };

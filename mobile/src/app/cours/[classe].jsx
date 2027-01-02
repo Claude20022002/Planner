@@ -9,6 +9,7 @@ import Ecran, { Message } from '../../board/Ecran';
 import Bandeau from '../../cours/Bandeau';
 import JeSuisPerdu from '../../cours/JeSuisPerdu';
 import { lireClasse } from '../../cours/donneesCours';
+import { nomsDeMesClasses } from '../../../../shared/cours/flux.js';
 import { prochaineDuCours } from '../../cours/ficheCours';
 import OngletFlux from '../../cours/OngletFlux';
 import OngletsCours from '../../cours/OngletsCours';
@@ -77,7 +78,7 @@ export default function PageDuCours() {
         contentContainerStyle={{ paddingBottom: margeBas + 24 }}
         refreshControl={<RefreshControl refreshing={etat.rafraichit} onRefresh={tirer} {...couleursRoue(couleurs)} />}
       >
-        <Bandeau cours={{ id_cours: cours?.id_cours, code_cours: code }} nom={nom} groupe={groupes.map((g) => g.nom_groupe).filter(Boolean).join(', ')} />
+        <Bandeau cours={{ id_cours: cours?.id_cours, code_cours: code }} nom={nom} groupe={nomsDeMesClasses(groupes).join(', ')} />
         {introuvable ? <Message>{tx.espace.introuvable}</Message> : null}
         {cours ? (
           <>

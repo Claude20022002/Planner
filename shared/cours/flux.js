@@ -71,18 +71,27 @@ export const trierDevoirs = (devoirs, maintenant = new Date()) => {
   return [...[...retard, ...aRendre].sort(parLimite), ...[...rendu, ...ferme].sort((a, b) => parLimite(b, a))];
 };
 
+/**
+ * Les noms de classe à écrire pour l'étudiant, sans doublon : les siennes (`mes_classes`), jamais sa
+ * promotion. Sans ce champ (ancien serveur, ancienne copie du téléphone), le nom du groupe.
+ */
+export const nomsDeMesClasses = (classes) => [...new Set((classes ?? []).flatMap((c) => (c?.mes_classes?.length ? c.mes_classes : [c?.nom_groupe])).filter(Boolean))];
+
+/** Le groupe ne se précise que si l'étudiant a vraiment plusieurs classes dans le cours. */
+const aPlusieursClasses = (espaces) => nomsDeMesClasses((espaces ?? []).map((e) => e.classe)).length > 1;
+
 // À la même date : ce qui demande un travail d'abord
 const RANG = { devoir: 0, support: 1, lien: 2, annonce: 3 };
 
 /**
  * Les publications d'un cours, de la plus récente à la plus ancienne : { cle, genre, titre, date, auteur,
- * groupe, nouveau, objet }. `genre` : devoir, support, lien ou annonce. Le groupe n'est donné que si le
- * cours réunit plusieurs classes. Ce qui n'a pas de date n'est pas une publication. Un devoir écrit dans
+ * groupe, nouveau, objet }. `genre` : devoir, support, lien ou annonce. Le groupe n'est donné que si
+ * l'étudiant a plusieurs classes dans ce cours. Ce qui n'a pas de date n'est pas une publication. Un devoir écrit dans
  * « À venir » n'est pas répété ici : il y revient une fois rendu ou fermé.
  */
 export const listerPublications = ({ espaces, devoirs, annonces, vuLe, maintenant = new Date() }) => {
   const aVenir = new Set(devoirsAVenir(devoirs, maintenant).map((d) => d.id));
-  const plusieurs = (espaces ?? []).length > 1;
+  const plusieurs = aPlusieursClasses(espaces);
   const ligne = (genre, id, titre, date, objet, groupe) => ({ cle: `${genre}-${id}`, genre, titre, date, auteur: objet.auteur ?? null, groupe: (plusieurs && groupe) || null, nouveau: estNouveau(date, vuLe), objet });
   return [
     ...(devoirs ?? []).filter((d) => !aVenir.has(d.id)).map((d) => ligne('devoir', d.id, d.titre, d.donne_le, d, d.groupe?.nom)),
@@ -99,7 +108,7 @@ export const listerPublications = ({ espaces, devoirs, annonces, vuLe, maintenan
  * prof. Sans devoir, support ni objectif, il n'y est pas. `autres` : les devoirs sans thème.
  */
 export const rangerParTheme = ({ espaces, devoirs, maintenant = new Date() }) => {
-  const plusieurs = (espaces ?? []).length > 1;
+  const plusieurs = aPlusieursClasses(espaces);
   const themes = new Map();
   for (const { classe, sections } of espaces ?? []) {
     for (const s of sections) themes.set(s.id_section, { id: s.id_section, titre: s.titre, nature: s.nature ?? null, objectif: s.objectif ?? null, groupe: plusieurs ? classe.nom_groupe : null, devoirs: [], supports: s.supports });

@@ -53,16 +53,30 @@ export const filtrerParAnnee = async (groupes, options = {}) => {
 /**
  * Groupes d'un étudiant pour une année (l'année en cours par défaut), avec leurs parents.
  * Options : `annee` (identifiant d'une année, pour les archives), `du` et `au` (dates AAAA-MM-JJ).
- * Rend une liste d'identifiants sans doublon.
+ * Rend une Map : identifiant du groupe → noms des classes de l'étudiant qui en dépendent. Une promotion
+ * porte donc le nom de sa classe, même s'il est aussi inscrit directement dans la promotion.
  */
-export const groupesDeLAnnee = async (idUser, options = {}) => {
+export const classesDeLAnnee = async (idUser, options = {}) => {
     const { transaction } = options;
     const directs = (await Appartenir.findAll({ where: { id_user_etudiant: idUser }, include: [{ model: Groupe, as: "groupe" }], transaction }))
         .map((a) => a.groupe)
         .filter(Boolean);
     const retenus = await filtrerParAnnee(directs, options);
-    if (!retenus.length) return [];
+    const classes = new Map();
+    if (!retenus.length) return classes;
     const tous = await Groupe.findAll({ where: { id_filiere: [...new Set(retenus.map((g) => g.id_filiere))] }, transaction });
     const parId = new Map(tous.map((g) => [g.id_groupe, g]));
-    return [...new Set(retenus.flatMap((g) => [g.id_groupe, ...ancetres(g, parId).map((a) => a.id_groupe)]))];
+    const lignees = retenus.map((g) => ({ groupe: g, parents: ancetres(g, parId).map((a) => a.id_groupe) }));
+    const parents = new Set(lignees.flatMap((l) => l.parents));
+    for (const { groupe, parents: siens } of lignees) {
+        for (const id of [groupe.id_groupe, ...siens]) {
+            const noms = classes.get(id) ?? [];
+            if (!parents.has(groupe.id_groupe) && !noms.includes(groupe.nom_groupe)) noms.push(groupe.nom_groupe);
+            classes.set(id, noms);
+        }
+    }
+    return classes;
 };
+
+/** Les mêmes groupes, en liste d'identifiants sans doublon. */
+export const groupesDeLAnnee = async (idUser, options = {}) => [...(await classesDeLAnnee(idUser, options)).keys()];

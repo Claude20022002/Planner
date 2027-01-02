@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import i18next from 'i18next';
+import { nomsDeMesClasses } from '../../../../shared/cours/flux.js';
 import fr from '../../i18n/coursEtudiant.fr.js';
 import { adresseCours, aUneFiche, classerParSeance, compterNouveaux, coursDeLAdresse, lienCourriel, lienHttps, lireDevoir, nomDe, photoDe, prochaineEcheance, projetsDuCours, regrouperParCours } from './donneesCours.js';
 import { lireOnglet, parametresDe } from './ongletCours.js';
@@ -133,4 +134,11 @@ test('un stockage refusé ne casse rien', () => {
   globalThis.localStorage = { getItem() { throw new Error('refus'); }, setItem() { throw new Error('refus'); } };
   assert.deepEqual(lireVisites(1), {});
   assert.doesNotThrow(() => marquerVisite(1, 7));
+});
+
+test('l’étudiant ne lit que sa classe, même si le cours est donné à toute la promotion', () => {
+  const [cours] = regrouperParCours([classe(1, 10, { mes_classes: ['Classe B'] }), classe(1, 11, { nom_groupe: 'Classe B', mes_classes: ['Classe B'] })]);
+  assert.equal(cours.classes.length, 2);
+  assert.deepEqual(nomsDeMesClasses(cours.classes), ['Classe B']);
+  assert.deepEqual(nomsDeMesClasses(regrouperParCours([classe(1, 10), classe(1, 11)])[0].classes), ['Groupe 10', 'Groupe 11']);
 });

@@ -278,10 +278,10 @@ describe("Espace de cours : sections", () => {
 
 describe("Mes cours de l'étudiant", () => {
     test("ses classes qui ont un support publié, sous-groupes compris", async () => {
-        for (const etu of [etuTd1, etuTp1]) {
+        for (const [etu, classe] of [[etuTd1, "TD1"], [etuTp1, "TP1"]]) {
             const res = await (await loginAs(etu)).get("/api/etudiant/cours");
             expect(res.status).toBe(200);
-            expect(res.body).toEqual([expect.objectContaining({ id_cours: fixture.cours.id_cours, id_groupe: td1.id_groupe, nom_groupe: "TD1" })]);
+            expect(res.body).toEqual([expect.objectContaining({ id_cours: fixture.cours.id_cours, id_groupe: td1.id_groupe, nom_groupe: "TD1", mes_classes: [classe] })]);
         }
         expect((await (await loginAs(etuTd2)).get("/api/etudiant/cours")).body).toEqual([]);
         expect((await (await loginAs(prof)).get("/api/etudiant/cours")).status).toBe(403);

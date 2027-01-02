@@ -31,7 +31,7 @@ afterEach(() => jest.restoreAllMocks());
 
 test("une séance publiée ajoute le cours sans support et rend l'enseignant et les horaires publiés", async () => {
     expect(await mesCours(etudiant, maintenant)).toEqual([{
-        ...cours, id_groupe: 3, nom_groupe: "Groupe A", enseignants: [prof],
+        ...cours, id_groupe: 3, nom_groupe: "Groupe A", mes_classes: ["Groupe A"], enseignants: [prof],
         prochaine_seance: { id_affectation: 12, date: "2027-03-02", heure_debut: "10:00", heure_fin: "11:00", salle: "A1" },
     }]);
     expect(modeles.EnvoiEdt.findAll).toHaveBeenCalledWith({ where: { id_groupe: [3], mois: { [Op.between]: ["2026-09", "2027-06"] } } });
@@ -87,7 +87,7 @@ describe("un devoir avec fichier (MOB-24, lot D1)", () => {
     test.each([["donné au groupe", 3], ["donné à tout le module", null]])("%s : le cours entre dans la liste sans séance ni support", async (_, id_groupe) => {
         poser([{ id_groupe }]);
         modeles.EnvoiEdt.findAll.mockResolvedValue([]);
-        expect(await mesCours(etudiant, maintenant)).toEqual([{ ...cours, id_groupe: 3, nom_groupe: "Groupe A", enseignants: [prof], prochaine_seance: null }]);
+        expect(await mesCours(etudiant, maintenant)).toEqual([{ ...cours, id_groupe: 3, nom_groupe: "Groupe A", mes_classes: ["Groupe A"], enseignants: [prof], prochaine_seance: null }]);
     });
 
     test("avec une séance publiée du même cours : une seule carte", async () => {
@@ -114,4 +114,33 @@ test("le titre choisi accompagne le nom, lu dans la même requête ; le grade n'
     expect(modeles.Users.findAll).toHaveBeenCalledTimes(1);
     modeles.Users.findAll.mockResolvedValue([{ ...compte, ficheEnseignant: null }]);
     expect((await mesCours(etudiant, maintenant))[0].enseignants).toEqual([prof]);
+});
+
+describe("les classes de l'étudiant (COU-16, avenant 1)", () => {
+    const promo = { ...groupe, id_groupe: 1, nom_groupe: "Promotion" };
+    const classeA = { ...groupe, id_groupe_parent: 1 };
+    const classeB = { ...groupe, id_groupe: 4, nom_groupe: "Groupe B", id_groupe_parent: 1 };
+    const lire = async (inscriptions) => {
+        modeles.Appartenir.findAll.mockResolvedValue(inscriptions.map((g) => ({ groupe: g })));
+        modeles.Groupe.findAll.mockResolvedValue([promo, classeA, classeB]);
+        modeles.Groupe.findByPk.mockImplementation(async (id) => [promo, classeA, classeB].find((g) => g.id_groupe === id));
+        modeles.EnvoiEdt.findAll.mockResolvedValue([envoi([publiee]), { ...envoi([{ ...publiee, id: 13 }]), id_groupe: 1 }]);
+        modeles.Affectation.findAll.mockResolvedValue([
+            { id_affectation: 12, id_groupe: 3, id_cours: 10, cours }, { id_affectation: 13, id_groupe: 1, id_cours: 10, cours },
+        ]);
+        return Object.fromEntries((await mesCours(etudiant, maintenant)).map((c) => [c.nom_groupe, c.mes_classes]));
+    };
+
+    test("la ligne de la promotion porte le nom de sa classe", async () => {
+        expect(await lire([classeA])).toEqual({ "Groupe A": ["Groupe A"], Promotion: ["Groupe A"] });
+    });
+
+    test("inscrit aussi dans la promotion : sa classe seulement", async () => {
+        expect(await lire([promo, classeA])).toEqual({ "Groupe A": ["Groupe A"], Promotion: ["Groupe A"] });
+    });
+
+    test("deux classes : la promotion porte les deux ; inscrit dans la seule promotion : son nom", async () => {
+        expect((await lire([classeA, classeB])).Promotion).toEqual(["Groupe A", "Groupe B"]);
+        expect((await lire([promo])).Promotion).toEqual(["Promotion"]);
+    });
 });

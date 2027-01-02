@@ -204,3 +204,24 @@ Public : le supérieur d'abord. Rien n'y est propre : une école sans CM, TD ni 
 ## 11. Hors périmètre
 
 La partie « Personnes », les commentaires sous une publication (COU-03), les devoirs sans date limite et la page d'une classe côté prof, sauf le choix du thème.
+
+## 12. Avenant 1 : l'étudiant ne lit que sa classe
+
+| | |
+|---|---|
+| Demandé par | le chef, le 2 janvier 2027, après son essai sur iPhone |
+| Branche | `fix/cou-16-sa-classe` |
+| **Validé** | par la coordination de Cursor, le 2 janvier 2027 : taille S, sans migration ni droit changé, comportement fixé par le chef |
+
+**Défaut.** Le bandeau d'un cours écrit deux classes, par exemple « 3A Info, Info-3B ». L'étudiant est inscrit dans la seconde. La première est sa promotion, que le serveur ajoute parce que des séances et des supports sont donnés à toute la promotion.
+
+**Règle.** L'étudiant lit le nom de sa classe, jamais celui de la promotion. Il garde tout ce qui est donné à la promotion : supports, devoirs, séances, sondages.
+
+**Solution**
+
+- Serveur : chaque ligne de `GET /etudiant/cours` reçoit `mes_classes`, les noms des classes où l'étudiant est inscrit et qui dépendent de ce groupe. Une promotion où il est aussi inscrit ne compte pas si sa classe en dépend. Aucune lecture de plus en base.
+- Téléphone et site : la liste des cours et le bandeau écrivent ces noms, sans doublon. Dans le Flux et dans « Travaux et devoirs », le groupe n'est écrit que si l'étudiant a vraiment deux classes dans ce cours.
+- Un ancien serveur ou une ancienne copie hors ligne n'a pas `mes_classes` : l'affichage d'avant reste.
+- Exception : si les questions sont ouvertes à la fois pour la classe et pour la promotion, les deux entrées gardent leur nom. Ce sont deux fils différents.
+
+**Tests** : classe et promotion donnent un seul nom ; cours donné à la seule promotion : le nom de la classe ; inscription directe aux deux ; étudiant de deux classes ; réponse sans `mes_classes` ; les contenus de la promotion restent lus.
