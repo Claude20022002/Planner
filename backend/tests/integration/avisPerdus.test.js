@@ -1,12 +1,13 @@
 /** COU-20, avenant 1 : l'avis « Des étudiants sont perdus » : seuil, attente, destinataires, texte envoyé à Expo, effacement après le cours. */
 import { jest } from "@jest/globals";
 import { Affectation, Appartenir, Creneau, EnseignementEnseignant, Notification, PushToken, SignalSeance } from "../../models/index.js";
-import { purgerAvisPerdus } from "../../services/cours/avisPerdus.js";
+import { prevenirProfs, purgerAvisPerdus } from "../../services/cours/avisPerdus.js";
 import { retirerPerdu, signalerPerdu } from "../../services/cours/signaux.js";
-import { attendreFilePush, definirClientPush, TEXTE_PERDUS } from "../../services/push.js";
+import { attendreFilePush, definirClientPush, envoyerPush, TEXTE_PERDUS } from "../../services/push.js";
 import { aLHeureDeLEcole } from "./helpers/heureLocale.js";
 import { fabriquerClasseQuestions } from "./helpers/questionsClasse.js";
-import { closeDatabase, createUser, resetDatabase } from "./helpers/testApp.js";
+import sequelize from "../../config/db.js";
+import { closeDatabase, createUser, loginAs, resetDatabase } from "./helpers/testApp.js";
 
 jest.setTimeout(180000);
 const JOUR = "2027-03-15";
@@ -15,6 +16,13 @@ let d, seance, eleves, appels, cours;
 
 const signaler = (qui, quand = "10:00") => signalerPerdu(qui, d.cours.id_cours, d.td.id_groupe, a(quand));
 const avis = () => Notification.findAll({ where: { titre: "Des étudiants sont perdus" }, order: [["id_notification", "ASC"]], raw: true });
+
+/** L'envoi et la lecture prennent l'heure du serveur : seule l'horloge change, les délais restent vrais. */
+const auMoment = async (heure, travail) => {
+    jest.useFakeTimers({ now: a(heure), doNotFake: ["hrtime", "nextTick", "performance", "queueMicrotask", "setImmediate", "clearImmediate", "setInterval", "clearInterval", "setTimeout", "clearTimeout"] });
+    try { await travail(); } finally { jest.useRealTimers(); }
+};
+const a10h = (travail) => auMoment("10:00", travail);
 
 beforeAll(async () => {
     await resetDatabase({ neuve: true });
@@ -90,20 +98,67 @@ test("le co-enseignant de la séance est prévenu, un autre prof du module non",
     await seance.update({ id_enseignement: d.enseignement.id_enseignement });
     for (const e of eleves.slice(0, 3)) await signaler(e);
     expect((await avis()).map((n) => n.id_user)).toEqual([d.prof.id_user]);
-    await Notification.destroy({ where: {} });
     await EnseignementEnseignant.update({ role: "co_enseignant" }, { where: { id_user: d.binome.id_user } });
     await signaler(eleves[3]);
-    expect((await avis()).map((n) => n.id_user).sort()).toEqual([d.prof.id_user, d.binome.id_user].sort());
+    expect((await avis()).map((n) => n.id_user)).toEqual([d.prof.id_user, d.binome.id_user]);
+});
+
+test("effacer l'avis ne relance pas l'envoi avant dix minutes", async () => {
+    for (const e of eleves.slice(0, 3)) await signaler(e);
+    await Notification.destroy({ where: {} });
+    await signaler(eleves[3], "10:05");
+    expect(await avis()).toEqual([]);
+    for (const e of eleves.slice(0, 3)) await signaler(e, "10:11");
+    expect(await avis()).toHaveLength(1);
+});
+
+test.each([
+    ["un signal se retire", () => SignalSeance.destroy({ where: {}, limit: 1 })],
+    ["la séance s'annule", (transaction) => seance.update({ statut: "annule" }, { transaction })],
+    ["la séance change de prof", (transaction) => seance.update({ id_user_enseignant: d.binome.id_user }, { transaction })],
+])("pendant l'attente du verrou, %s : l'ancienne lecture ne décide pas", async (cas, changer) => {
+    for (const e of eleves.slice(0, 2)) await signaler(e);
+    await SignalSeance.create({ id_affectation: seance.id_affectation, jeton: "troisieme", expire_le: a("10:05") });
+    const assez = async (s, _quand, transaction) => (await SignalSeance.count({ where: { id_affectation: s.id_affectation }, transaction })) >= 3;
+    const tenu = await sequelize.transaction();
+    await Affectation.findByPk(seance.id_affectation, { lock: tenu.LOCK.UPDATE, transaction: tenu });
+    const attente = prevenirProfs(seance, d.cours, assez, a("10:00"));
+    await new Promise((fin) => setTimeout(fin, 300));
+    await changer(tenu);
+    await tenu.commit();
+    await attente;
+    expect((await avis()).map((x) => x.id_user)).toEqual(cas.includes("prof") ? [d.binome.id_user] : []);
 });
 
 test("Expo reçoit la phrase seule, sans son : ni cours, ni nombre, ni nom", async () => {
     for (const e of eleves.slice(0, 3)) await signaler(e);
-    await attendreFilePush();
+    await a10h(() => attendreFilePush());
     expect(appels).toHaveLength(1);
-    expect(appels[0]).toMatchObject({ body: TEXTE_PERDUS, sound: null, channelId: "cours" });
+    // Il reste 45 minutes de cours : ensuite, un téléphone éteint ne reçoit plus rien
+    expect(appels[0]).toMatchObject({ body: TEXTE_PERDUS, sound: null, channelId: "cours", ttl: 45 * 60 });
     expect(`${appels[0].title} ${appels[0].body}`).not.toMatch(/\d/);
     expect(JSON.stringify(appels[0])).not.toContain(cours);
     for (const e of eleves) expect(JSON.stringify(appels[0])).not.toContain(e.nom);
+});
+
+test("la file prend du retard : rien ne part après le cours, ni vers un prof retiré de la séance", async () => {
+    for (const e of eleves.slice(0, 3)) await signaler(e);
+    await auMoment("10:45", () => attendreFilePush());
+    expect(appels).toEqual([]);
+    const [{ lien }] = await avis();
+    await seance.update({ id_user_enseignant: d.binome.id_user });
+    await a10h(() => envoyerPush([d.prof.id_user], { titre: "x", message: "x", lien }));
+    expect(appels).toEqual([]);
+});
+
+test("un avis périmé ne se lit plus et ne compte plus, même avant la purge", async () => {
+    for (const e of eleves.slice(0, 3)) await signaler(e);
+    const lire = async (suite = "") => (await (await loginAs(d.prof)).get(`/api/notifications/user/${d.prof.id_user}${suite}`)).body;
+    await a10h(async () => expect(await lire()).toHaveLength(1));
+    await auMoment("10:45", async () => {
+        expect(await lire("/non-lues")).toEqual([]);
+        expect(await lire()).toEqual([]);
+    });
 });
 
 test("un avis impossible ne fait pas échouer le signal", async () => {

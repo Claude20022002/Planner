@@ -127,6 +127,15 @@ const nombresNonLues = async (idUsers) => {
 export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
     if (!actif() || !idUsers.length) return { envoyes: 0 };
     try {
+        const silencieux = lireAvisPerdus(lien) !== null;
+        let ttl;
+        if (silencieux) {
+            // Entre la file et l'envoi, le cours a pu finir. Chargé à l'appel, comme l'identité plus bas
+            const { ids, reste_s } = await (await import("./cours/avisPerdus.js")).destinatairesActuels(lien, idUsers);
+            if (!ids.length) return { envoyes: 0 };
+            idUsers = ids;
+            ttl = reste_s;
+        }
         const jetons = await PushToken.findAll({
             where: { id_user: { [Op.in]: idUsers } },
             include: [{ model: Users, as: "user", attributes: [], where: { actif: true } }],
@@ -136,7 +145,6 @@ export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
         // Chargé à l'appel, comme les modèles : l'identité lit la base
         const produit = mode === "complet" ? null : await (await import("./etablissement/identite.js")).nomProduit();
         const texte = contenuPush({ titre, message, lien }, mode, produit);
-        const silencieux = lireAvisPerdus(lien) !== null;
         const nombres = await nombresNonLues(idUsers);
         const messages = jetons.map((j) => ({
             to: j.token,
@@ -146,6 +154,7 @@ export const envoyerPush = async (idUsers, { titre, message, lien = null }) => {
             data: lien ? { lien } : {},
             badge: nombres.get(Number(j.id_user)) ?? 0,
             channelId: silencieux ? "cours" : "planning",
+            ...(ttl ? { ttl } : {}),
         }));
         const expo = clientPush();
         const tickets = [];

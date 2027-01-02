@@ -67,10 +67,10 @@ const nombreAffiche = (perdus, effectif) => {
     return nombre >= SEUIL_AFFICHE ? nombre : null;
 };
 
-const compter = async (seance, maintenant) => {
+const compter = async (seance, maintenant, transaction = undefined) => {
     const [perdus, attendus] = await Promise.all([
-        SignalSeance.count({ where: vifs(seance.id_affectation, maintenant) }),
-        etudiantsAttendus(seance),
+        SignalSeance.count({ where: vifs(seance.id_affectation, maintenant), transaction }),
+        etudiantsAttendus(seance, transaction),
     ]);
     return { perdus: nombreAffiche(perdus, attendus.length), effectif: attendus.length };
 };
@@ -81,9 +81,10 @@ const vueProf = async (enCours, maintenant) => {
     return { en_cours: true, reste_s: secondes(enCours.fin, maintenant), effectif, seuil: SEUIL_AFFICHE, perdus };
 };
 
+const assezDePerdus = async (...args) => (await compter(...args)).perdus !== null;
 /** L'avis part quand le nombre s'affiche. Un avis manqué ne fait pas échouer le signal, et l'étudiant n'en sait rien. */
 const prevenirSiBesoin = (seance, cours, maintenant) =>
-    prevenirProfs(seance, cours, async () => (await compter(seance, maintenant)).perdus !== null, maintenant)
+    prevenirProfs(seance, cours, assezDePerdus, maintenant)
         .catch((erreur) => console.error("[perdus] avis au prof impossible :", resumeErreur(erreur)));
 
 const reserve = () => new ErreurMetier("Réservé aux étudiants et à l'enseignant de la séance", 403);

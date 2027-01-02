@@ -161,6 +161,13 @@ Le mur de questions (P-104), l'historique des signaux, une alerte sonore chez le
 - Retirer puis remettre son signal ne relance pas l'envoi avant dix minutes. Deux appuis simultanés n'en envoient qu'une.
 - `docs/envois-sortants.md` et le registre des traitements (T-09) sont mis à jour avant la fusion.
 
+**Corrigé à la relecture de sécurité (2 janvier 2027)**
+
+- L'heure, la séance, ses profs et le nombre se relisent après l'attente du verrou, puis l'heure et les profs au moment de l'envoi. L'avis porte aussi le temps qui reste : un téléphone éteint ne le reçoit pas après le cours.
+- Un avis périmé ne se lit plus et ne compte plus, même si l'effacement n'est pas encore passé.
+- Les dix minutes se comptent à part, dans les compteurs du serveur, sous une empreinte : effacer l'avis ne relance pas l'envoi.
+- Reste vrai : un prof qui observe sa salle peut deviner qui a touché son téléphone. Le seuil de trois limite ce risque sans le supprimer.
+
 **Limite.** Le prof qui a refusé les notifications, ou dont le téléphone est sans réseau, voit l'alerte dans l'application seulement. Sur le serveur d'essai et la démonstration, l'envoi vers les téléphones est coupé : il faudra l'allumer pour l'essai.
 
 **Tests** : rien à deux signaux, une notification au troisième ; rien au quatrième ; une seconde après dix minutes si trois restent perdus ; classe de trois ; co-enseignant prévenu, autre prof non ; deux appuis au même instant ; texte envoyé à Expo ; effacement après le cours.
