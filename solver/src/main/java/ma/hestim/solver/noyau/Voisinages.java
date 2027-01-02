@@ -8,6 +8,7 @@ final class Voisinages {
     private final Donnees d;
     private final SplittableRandom hasard;
     private final int[] mobiles, marques;
+    private final long[] masqueMobiles;
     private final Fenetre fenetre;
     private final Guide guide;
     private final boolean fermerKempe;
@@ -23,6 +24,8 @@ final class Voisinages {
         this.fenetre = fenetre;
         mobiles = (fenetre == null ? new Fenetre(d, null) : fenetre).mobiles;
         marques = new int[d.lecons.length];
+        masqueMobiles = new long[d.mots];
+        for (int l : mobiles) masqueMobiles[l >>> 6] |= 1L << l;
         guide = strategie == Strategie.GUIDE ? new Guide(etat) : null;
         fermerKempe = strategie == Strategie.KEMPE;
     }
@@ -152,18 +155,25 @@ final class Voisinages {
             return;
         }
         for (int i = 0; i < coup.taille; i++) {
-            int a = coup.lecons[i], c = coup.creneaux[i];
-            for (int b = 0; b < d.lecons.length; b++) {
-                if (etat.creneau[b] != c || marques[b] == estampille
-                        || !d.conflit(a, b, d.grille.creneaux[c].jour())) continue;
-                int autre = c == c2 ? c1 : c2;
-                if (d.lecons[b].fixe || refuserGelee(b) || !accepte(b, autre)) {
-                    coup.taille = 0;
-                    return;
-                }
+            if (!enchainer(coup.lecons[i], coup.creneaux[i])) {
+                coup.taille = 0;
+                return;
+            }
+        }
+    }
+
+    /** Ajoute les leçons posées au créneau c en conflit avec a, par indices croissants ; faux si l'une ne peut pas bouger. */
+    private boolean enchainer(int a, int c) {
+        int jour = d.grille.creneaux[c].jour(), autre = c == c2 ? c1 : c2, ligne = a * d.mots;
+        for (int w = 0; w < d.mots; w++) {
+            for (long bits = etat.auCreneau(c, w) & d.conflits[ligne + w]; bits != 0; bits &= bits - 1) {
+                int b = w << 6 | Long.numberOfTrailingZeros(bits);
+                if (marques[b] == estampille || d.calendrier != null && !d.conflit(a, b, jour)) continue;
+                if (d.lecons[b].fixe || refuserGelee(b) || !accepte(b, autre)) return false;
                 ajouterKempe(b, autre);
             }
         }
+        return true;
     }
 
     private void suivreChevauchements() {
@@ -204,9 +214,12 @@ final class Voisinages {
     }
 
     private void reaffecter(int l) {
-        int c = etat.creneau[l];
-        for (int autre : mobiles) {
-            if (etat.creneau[autre] == c) coup.ajouter(autre, c, etat.salle[autre]);
+        int c = etat.creneau[l];  // Le recuit ne part que d'un placement complet : c >= 0.
+        for (int w = 0; w < d.mots; w++) {
+            for (long bits = etat.auCreneau(c, w) & masqueMobiles[w]; bits != 0; bits &= bits - 1) {
+                int autre = w << 6 | Long.numberOfTrailingZeros(bits);
+                coup.ajouter(autre, c, etat.salle[autre]);
+            }
         }
     }
 }
